@@ -40,6 +40,6 @@ docs: add ADR for the SMS provider
 2. Check the whole branch, not only the last commit: `git diff main...HEAD`.
 3. Title: the same format as a commit subject, for example `feat(finance): add expense import`.
 4. Description: fill in the template (`.github/pull_request_template.md`). Short is fine.
-5. The project owner reviews every PR.
+5. The project owner reviews every PR (`.github/CODEOWNERS` requests the review automatically).
 6. Merge with **squash and merge**, so the PR title becomes the commit on `main`.
    Delete the branch after the merge.
