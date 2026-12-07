@@ -54,7 +54,10 @@ jobs:
       - name: Check formatting (ruff)
         run: uv run ruff format --check .
       - name: Check for missing migrations
+        # Test settings include the test-only app, so its migrations are checked too.
         run: uv run python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.test
       - name: Tests (pytest)
         run: uv run pytest
 
