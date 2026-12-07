@@ -3,6 +3,45 @@
 Management app for appointment-based service businesses: clients, services, staff schedules,
 stations/rooms, bookings with conflict checks, payroll, finance, SMS/e-mail reminders.
 
-Status: planning done, Stage 0 (foundation + Finance module) starting.
+Status: Stage 0 (foundation + Finance module) in progress.
 
-See [`docs/DECISIONS.md`](docs/DECISIONS.md) and [`docs/adr/`](docs/adr/).
+See [`docs/DECISIONS.md`](docs/DECISIONS.md), [`docs/adr/`](docs/adr/) and
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Run locally
+
+Requirements: Docker with Compose. For frontend checks on the host: Node 24.
+
+```bash
+docker compose up --build
+```
+
+| What | URL |
+| --- | --- |
+| App (Vite dev server) | http://localhost:5173 |
+| API health check | http://localhost:5173/api/health/ |
+| Django admin | http://localhost:5173/admin/ |
+
+Create an admin account: `docker compose exec backend python manage.py createsuperuser`.
+
+Compose also starts PostgreSQL 18 (host port 5433), Redis, a Celery worker and Celery beat.
+Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT` or `FRONTEND_PORT`.
+
+### Checks
+
+```bash
+# Backend (in Docker)
+docker compose exec backend pytest
+docker compose exec backend ruff check .
+docker compose exec backend ruff format --check .
+
+# Frontend (on the host)
+cd frontend && npm ci
+npm run lint && npm run typecheck && npm run format:check && npm run build
+```
+
+### Dependencies
+
+- Backend: `cd backend && uv add <package>`, then `docker compose up -d --build`.
+- Frontend: `cd frontend && npm install <package>`, then `docker compose up -d --build -V frontend`
+  (`-V` refreshes the `node_modules` volume).
