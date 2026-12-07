@@ -125,3 +125,37 @@ class User(AbstractUser):
     def save(self, *args, **kwargs) -> None:
         self.email = UserManager.normalize_email(self.email)
         super().save(*args, **kwargs)
+
+
+class Role(models.TextChoices):
+    OWNER = "owner", _("Owner")
+    MANAGER = "manager", _("Manager")
+    RECEPTION = "reception", _("Reception")
+    STAFF = "staff", _("Staff")
+
+
+class Membership(TenantScopedModel):
+    """Links a user to a business with a role. Deactivated, never deleted.
+
+    One person can work for several businesses in the SaaS phase; for now the app uses the
+    user's oldest active membership (see ``core.tenancy.get_active_membership``).
+    """
+
+    user = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="memberships", verbose_name=_("user")
+    )
+    role = models.CharField(_("role"), max_length=20, choices=Role.choices, default=Role.STAFF)
+    is_active = models.BooleanField(_("active"), default=True)
+
+    class Meta:
+        verbose_name = _("membership")
+        verbose_name_plural = _("memberships")
+        ordering = ["created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant", "user"], name="core_membership_one_per_tenant"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user} - {self.tenant} ({self.role})"

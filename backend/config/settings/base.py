@@ -88,6 +88,45 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    "DEFAULT_THROTTLE_RATES": {
+        "password_reset": "5/hour",
+        "set_password": "20/hour",
+    },
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": env("CACHE_URL", default="redis://localhost:6379/1"),
+    }
+}
+
+# Product name in e-mails; the working name may change, so it is not hard-coded elsewhere.
+APP_NAME = env("APP_NAME", default="Zapisani")
+# Links in e-mails point to the SPA.
+FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173").rstrip("/")
+
+# Accounts and login. Sessions are per device, so one person can be logged in on many devices.
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
+INVITATION_TIMEOUT = 60 * 60 * 24 * 7
+LOGIN_FAILURE_LIMIT = 5
+LOGIN_FAILURE_LIMIT_PER_IP = 20
+LOGIN_LOCKOUT_SECONDS = 15 * 60
+
+# E-mail (Django 6.1 MAILERS). Production uses Brevo SMTP; dev prints e-mails in the worker log.
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Zapisani <no-reply@localhost>")
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": env("SMTP_HOST", default="smtp-relay.brevo.com"),
+            "port": env.int("SMTP_PORT", default=587),
+            "username": env("SMTP_USERNAME", default=""),
+            "password": env("SMTP_PASSWORD", default=""),
+            "use_tls": True,
+            "timeout": 10,
+        },
+    }
 }
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")

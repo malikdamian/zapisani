@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.translation import gettext_lazy as _
 
-from .models import Tenant, User
+from .models import Membership, Tenant, User
 
 
 @admin.register(User)
@@ -30,8 +30,17 @@ class UserAdmin(BaseUserAdmin):
     )
 
 
+class MembershipInline(admin.TabularInline):
+    model = Membership
+    fields = ("user", "role", "is_active")
+    autocomplete_fields = ("user",)
+    extra = 0
+    can_delete = False  # Memberships are deactivated, never deleted.
+
+
 @admin.register(Tenant)
 class TenantAdmin(admin.ModelAdmin):
+    inlines = [MembershipInline]
     list_display = ("name", "slug", "time_zone", "currency", "is_active")
     list_filter = ("is_active",)
     search_fields = ("name", "slug")

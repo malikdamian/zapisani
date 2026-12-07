@@ -3,9 +3,10 @@
 import itertools
 
 import pytest
+from django.core.cache import cache
 from rest_framework.test import APIClient
 
-from core.models import Tenant
+from core.models import Membership, Role, Tenant
 
 _user_numbers = itertools.count(1)
 
@@ -20,38 +21,44 @@ def tenant_b(db):
     return Tenant.objects.create(name="Salon B", slug="salon-b")
 
 
-@pytest.fixture
-def user_tenants(monkeypatch):
-    """Maps user id -> tenant for the request tenant resolver.
-
-    Replaces ``core.tenancy.resolve_tenant`` until FND-4 (#5) reads the tenant from Membership.
-    """
-    mapping = {}
-
-    def resolve(request):
-        user = getattr(request, "user", None)
-        return mapping.get(getattr(user, "pk", None))
-
-    monkeypatch.setattr("core.tenancy.resolve_tenant", resolve)
-    return mapping
+@pytest.fixture(autouse=True)
+def _clear_cache():
+    """Login lockout counters and throttles live in the cache; start every test clean."""
+    cache.clear()
+    yield
+    cache.clear()
 
 
 @pytest.fixture
-def api_client_for(db, user_tenants, django_user_model):
-    """Factory for logged-in API clients.
+def make_member(db, django_user_model):
+    """Factory: ``make_member(tenant, role=..., password=...)`` creates a user with a membership."""
 
-    ``api_client_for(tenant)`` works on that tenant;
-    ``api_client_for(None)`` is a user that belongs to no tenant.
-    """
-
-    def make(tenant):
+    def make(tenant, role=Role.OWNER, password="test-pass-123", **user_fields):
         user = django_user_model.objects.create_user(
-            email=f"user{next(_user_numbers)}@example.com", password="test-pass-123"
+            email=user_fields.pop("email", f"user{next(_user_numbers)}@example.com"),
+            password=password,
+            **user_fields,
         )
         if tenant is not None:
-            user_tenants[user.pk] = tenant
+            Membership.objects.create(tenant=tenant, user=user, role=role)
+        return user
+
+    return make
+
+
+@pytest.fixture
+def api_client_for(make_member):
+    """Factory for logged-in API clients.
+
+    ``api_client_for(tenant)`` is an owner of that tenant (pass ``role=`` for another role);
+    ``api_client_for(None)`` is a user that belongs to no tenant. ``client.user`` is the user.
+    """
+
+    def make(tenant, role=Role.OWNER):
+        user = make_member(tenant, role=role)
         client = APIClient()
         client.force_login(user)
+        client.user = user
         return client
 
     return make
