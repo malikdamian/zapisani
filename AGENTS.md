@@ -34,6 +34,11 @@ docker-compose.yml
 ## Conventions
 - Multi-tenancy from day one: every business table has a `tenant` FK. Filter through a base
   manager/queryset and a view mixin; never return another tenant's data. Tests must cover this.
+  Business models extend `core.models.TenantScopedModel`; their viewsets use
+  `core.api.TenantScopedViewSetMixin` (with `queryset` set) and their serializers extend
+  `core.api.TenantScopedModelSerializer`. `core/tests/test_tenant_isolation.py` then tests every
+  such endpoint automatically and fails if one is not scoped. Code outside views uses
+  `Model.objects.for_tenant(tenant)`.
 - Money as `Decimal` (DecimalField, 2 places), currency PLN. Datetimes stored in UTC,
   displayed in Europe/Warsaw. UI language: Polish (i18n-ready).
 - No hard deletes of business data: archive / soft delete plus change history.
