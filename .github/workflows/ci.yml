@@ -40,7 +40,7 @@ jobs:
       DATABASE_URL: postgres://zapisani:zapisani@localhost:5432/zapisani
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.9.9"
           python-version: "3.14"
