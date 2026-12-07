@@ -27,7 +27,8 @@ jobs:
         env:
           POSTGRES_DB: zapisani
           POSTGRES_USER: zapisani
-          POSTGRES_PASSWORD: zapisani
+          # Throwaway database that lives only for this job, so no password is needed.
+          POSTGRES_HOST_AUTH_METHOD: trust
         ports:
           - 5432:5432
         options: >-
@@ -37,7 +38,7 @@ jobs:
           --health-retries 10
     env:
       DJANGO_SECRET_KEY: ci-only-not-a-secret
-      DATABASE_URL: postgres://zapisani:zapisani@localhost:5432/zapisani
+      DATABASE_URL: postgres://zapisani@localhost:5432/zapisani
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
