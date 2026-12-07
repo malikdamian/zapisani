@@ -1,0 +1,149 @@
+# Polish translations for the backend.
+# Update: makemessages -l pl, edit msgstr, compilemessages (see README).
+msgid ""
+msgstr ""
+"Project-Id-Version: zapisani\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 22:07+0100\n"
+"PO-Revision-Date: 2026-12-07 22:10+0100\n"
+"Last-Translator: \n"
+"Language-Team: Polish\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
+"(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
+"n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+#: core/admin.py:15
+msgid "Personal info"
+msgstr "Dane osobowe"
+
+#: core/admin.py:17
+msgid "Permissions"
+msgstr "Uprawnienia"
+
+#: core/admin.py:20
+msgid "Important dates"
+msgstr "Ważne daty"
+
+#: core/api.py:24
+msgid "Your account is not linked to any business."
+msgstr "Twoje konto nie jest przypisane do żadnej firmy."
+
+#: core/auth_api.py:43
+msgid "This link is invalid or has expired."
+msgstr "Ten link jest nieprawidłowy lub wygasł."
+
+#: core/auth_api.py:105
+msgid "Too many failed attempts. Try again in 15 minutes."
+msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
+
+#: core/auth_api.py:112
+msgid "Invalid e-mail or password."
+msgstr "Nieprawidłowy e-mail lub hasło."
+
+#: core/auth_api.py:116 core/auth_api.py:136
+msgid "Your account is not active in any business."
+msgstr "Twoje konto nie jest aktywne w żadnej firmie."
+
+#: core/models.py:12
+#, python-format
+msgid "%(value)s is not a valid time zone."
+msgstr "%(value)s nie jest prawidłową strefą czasową."
+
+#: core/models.py:16
+msgid "created at"
+msgstr "utworzono"
+
+#: core/models.py:17
+msgid "updated at"
+msgstr "zaktualizowano"
+
+#: core/models.py:26
+msgid "name"
+msgstr "nazwa"
+
+#: core/models.py:28
+msgid "slug"
+msgstr "identyfikator"
+
+#: core/models.py:30
+msgid "time zone"
+msgstr "strefa czasowa"
+
+#: core/models.py:32
+msgid "currency"
+msgstr "waluta"
+
+#: core/models.py:33
+msgid "settings"
+msgstr "ustawienia"
+
+#: core/models.py:34 core/models.py:148
+msgid "active"
+msgstr "aktywny"
+
+#: core/models.py:37 core/models.py:61
+msgid "tenant"
+msgstr "firma"
+
+#: core/models.py:38
+msgid "tenants"
+msgstr "firmy"
+
+#: core/models.py:107
+msgid "e-mail address"
+msgstr "adres e-mail"
+
+#: core/models.py:116 core/models.py:145
+msgid "user"
+msgstr "użytkownik"
+
+#: core/models.py:117
+msgid "users"
+msgstr "użytkownicy"
+
+#: core/models.py:131
+msgid "Owner"
+msgstr "Właściciel"
+
+#: core/models.py:132
+msgid "Manager"
+msgstr "Menedżer"
+
+#: core/models.py:133
+msgid "Reception"
+msgstr "Recepcja"
+
+#: core/models.py:134
+msgid "Staff"
+msgstr "Pracownik"
+
+#: core/models.py:147
+msgid "role"
+msgstr "rola"
+
+#: core/models.py:151
+msgid "membership"
+msgstr "członkostwo"
+
+#: core/models.py:152
+msgid "memberships"
+msgstr "członkostwa"
+
+#: core/team_api.py:19
+msgid "Only the owner can manage the team."
+msgstr "Tylko właściciel może zarządzać zespołem."
+
+#: core/team_api.py:53
+msgid "This person is already in the team."
+msgstr "Ta osoba jest już w zespole."
+
+#: core/team_api.py:93
+msgid "Only pending invitations can be sent again."
+msgstr "Ponownie można wysłać tylko oczekujące zaproszenia."
+
+#: core/team_api.py:102
+msgid "The owner cannot be deactivated."
+msgstr "Nie można dezaktywować właściciela."
