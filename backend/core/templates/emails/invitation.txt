@@ -1,0 +1,9 @@
+{% autoescape off %}Dzień dobry{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{{ inviter_name }} zaprasza Cię do zespołu {{ tenant_name }} w aplikacji {{ app_name }}.
+Aby ustawić hasło i się zalogować, otwórz link (ważny przez 7 dni):
+
+{{ link }}
+
+Twój login to adres e-mail: {{ user.email }}
+{% endautoescape %}

@@ -1,0 +1,7 @@
+{% autoescape off %}Dzień dobry{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{{ inviter_name }} dodaje Cię do zespołu {{ tenant_name }} w aplikacji {{ app_name }}.
+Zaloguj się swoim adresem e-mail i hasłem:
+
+{{ link }}
+{% endautoescape %}

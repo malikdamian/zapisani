@@ -8,6 +8,8 @@ x-backend: &backend
     DJANGO_SECRET_KEY: dev-only-not-a-secret
     DATABASE_URL: postgres://zapisani:zapisani@db:5432/zapisani
     CELERY_BROKER_URL: redis://redis:6379/0
+    CACHE_URL: redis://redis:6379/1
+    FRONTEND_URL: http://localhost:5173
   volumes:
     - ./backend:/app
   depends_on:

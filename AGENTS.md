@@ -39,8 +39,12 @@ docker-compose.yml
   `core.api.TenantScopedModelSerializer`. `core/tests/test_tenant_isolation.py` then tests every
   such endpoint automatically and fails if one is not scoped. Code outside views uses
   `Model.objects.for_tenant(tenant)`.
+- Accounts: login is the e-mail; `Membership` links a user to a business with a role and is
+  deactivated, never deleted. Endpoints check roles through `request.membership`.
 - Money as `Decimal` (DecimalField, 2 places), currency PLN. Datetimes stored in UTC,
-  displayed in Europe/Warsaw. UI language: Polish (i18n-ready).
+  displayed in Europe/Warsaw. UI language: Polish (i18n-ready):
+  backend messages are English `gettext` strings with Polish in `backend/locale/` (commit both
+  `.po` and `.mo`); e-mail texts are Polish templates in `core/templates/emails/`.
 - No hard deletes of business data: archive / soft delete plus change history.
 - Permissions per role and per person (owner, manager, reception, staff), not only fixed roles.
 - Tests: pytest + pytest-django; every endpoint has permission and tenant-isolation tests.

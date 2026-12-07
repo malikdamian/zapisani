@@ -1,0 +1,2 @@
+{% autoescape off %}{{ app_name }}: zaproszenie do {{ tenant_name }}
+{% endautoescape %}

@@ -4,24 +4,37 @@ from collections.abc import Callable
 
 from django.http import HttpRequest, HttpResponse
 
-from .models import Tenant
+from .models import Membership
 
 
-def resolve_tenant(request: HttpRequest) -> Tenant | None:
-    """Return the tenant the request works on, or None.
+def get_active_membership(user) -> Membership | None:
+    """The membership the user works in: active, in an active business, oldest first."""
+    if user is None or not user.is_authenticated or not user.is_active:
+        return None
+    return (
+        Membership.objects.filter(user=user, is_active=True, tenant__is_active=True)
+        .select_related("tenant")
+        .order_by("created_at", "pk")
+        .first()
+    )
 
-    FND-4 (#5) reads it from the logged-in user's Membership. Until then no request has a tenant,
-    so every tenant-scoped endpoint answers 403. Tests replace this function.
-    """
-    return None
+
+def resolve_membership(request: HttpRequest) -> Membership | None:
+    return get_active_membership(getattr(request, "user", None))
 
 
 class TenantMiddleware:
-    """Sets ``request.tenant``. Must come after AuthenticationMiddleware."""
+    """Sets ``request.membership`` and ``request.tenant``. Must come after AuthenticationMiddleware.
+
+    Both are None for anonymous users and for users without an active membership, so a
+    deactivated person loses access on the next request.
+    """
 
     def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
         self.get_response = get_response
 
     def __call__(self, request: HttpRequest) -> HttpResponse:
-        request.tenant = resolve_tenant(request)
+        membership = resolve_membership(request)
+        request.membership = membership
+        request.tenant = membership.tenant if membership else None
         return self.get_response(request)

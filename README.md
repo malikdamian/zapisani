@@ -24,6 +24,9 @@ docker compose up --build
 
 Create an admin account: `docker compose exec backend python manage.py createsuperuser`.
 
+E-mails (password reset, invitations) are not sent in development: they appear in
+`docker compose logs worker`.
+
 Compose also starts PostgreSQL 18 (host port 5433), Redis, a Celery worker and Celery beat.
 Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT` or `FRONTEND_PORT`.
 
@@ -45,3 +48,15 @@ npm run lint && npm run typecheck && npm run format:check && npm run build
 - Backend: `cd backend && uv add <package>`, then `docker compose up -d --build`.
 - Frontend: `cd frontend && npm install <package>`, then `docker compose up -d --build -V frontend`
   (`-V` refreshes the `node_modules` volume).
+
+### Translations
+
+The UI language is Polish. Backend messages are written in English with `gettext` and
+translated in `backend/locale/pl/LC_MESSAGES/django.po`. After changing messages:
+
+```bash
+docker compose exec backend python manage.py makemessages -l pl --ignore=.venv
+# edit the new msgstr entries, then:
+docker compose exec backend python manage.py compilemessages -l pl --ignore=.venv
+```
+

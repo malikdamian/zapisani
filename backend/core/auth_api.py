@@ -1,0 +1,174 @@
+"""Session login for the SPA (same domain, Django session + CSRF cookie)."""
+
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.utils.decorators import method_decorator
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from rest_framework import serializers, status
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+
+from . import emails, login_throttle
+from .models import User
+from .tenancy import get_active_membership
+from .tokens import invitation_token_generator, password_reset_token_generator
+
+
+def client_ip(request) -> str:
+    # Behind Caddy (FND-8) the real address comes from a trusted proxy header.
+    return request.META.get("REMOTE_ADDR", "")
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(trim_whitespace=False)
+
+
+class PasswordResetSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+
+class SetPasswordSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    password = serializers.CharField(trim_whitespace=False)
+
+    default_error_messages = {"invalid_link": _("This link is invalid or has expired.")}
+
+    def validate(self, attrs):
+        try:
+            user = User.objects.get(pk=force_str(urlsafe_base64_decode(attrs["uid"])))
+        except TypeError, ValueError, OverflowError, User.DoesNotExist:
+            self.fail("invalid_link")
+        token = attrs["token"]
+        if not (
+            password_reset_token_generator.check_token(user, token)
+            or invitation_token_generator.check_token(user, token)
+        ):
+            self.fail("invalid_link")
+        try:
+            validate_password(attrs["password"], user)
+        except DjangoValidationError as error:
+            raise serializers.ValidationError({"password": list(error.messages)}) from error
+        attrs["user"] = user
+        return attrs
+
+
+class MeSerializer(serializers.Serializer):
+    id = serializers.IntegerField(source="user.id")
+    email = serializers.EmailField(source="user.email")
+    first_name = serializers.CharField(source="user.first_name")
+    last_name = serializers.CharField(source="user.last_name")
+    role = serializers.CharField(source="membership.role")
+    tenant = serializers.SerializerMethodField()
+
+    def get_tenant(self, obj) -> dict:
+        tenant = obj["membership"].tenant
+        return {"id": tenant.id, "name": tenant.name, "slug": tenant.slug}
+
+
+def me_data(user, membership) -> dict:
+    return MeSerializer({"user": user, "membership": membership}).data
+
+
+@method_decorator(ensure_csrf_cookie, name="dispatch")
+class CsrfView(APIView):
+    """Sets the ``csrftoken`` cookie. The SPA sends it back in the ``X-CSRFToken`` header."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class LoginView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = User.objects.normalize_email(serializer.validated_data["email"])
+        ip = client_ip(request)
+
+        if login_throttle.is_locked(email, ip):
+            return Response(
+                {"detail": _("Too many failed attempts. Try again in 15 minutes.")},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        user = authenticate(request, email=email, password=serializer.validated_data["password"])
+        if user is None:
+            login_throttle.record_failure(email, ip)
+            return Response(
+                {"detail": _("Invalid e-mail or password.")}, status=status.HTTP_400_BAD_REQUEST
+            )
+        membership = get_active_membership(user)
+        if membership is None:
+            raise PermissionDenied(_("Your account is not active in any business."))
+
+        login_throttle.clear(email, ip)
+        login(request, user)
+        return Response(me_data(user, membership))
+
+
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        logout(request)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class MeView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        if request.membership is None:
+            raise PermissionDenied(_("Your account is not active in any business."))
+        return Response(me_data(request.user, request.membership))
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class PasswordResetView(APIView):
+    """Always answers 202, so nobody can find out which e-mails have an account."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "password_reset"
+
+    def post(self, request):
+        serializer = PasswordResetSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = User.objects.normalize_email(serializer.validated_data["email"])
+        user = User.objects.filter(email=email, is_active=True).first()
+        if user is not None and get_active_membership(user) is not None:
+            emails.send_password_reset(user)
+        return Response(status=status.HTTP_202_ACCEPTED)
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class SetPasswordView(APIView):
+    """Sets a password from a reset or invitation link. Other sessions of the user end."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "set_password"
+
+    def post(self, request):
+        serializer = SetPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        user.set_password(serializer.validated_data["password"])
+        user.save(update_fields=["password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
