@@ -36,7 +36,8 @@ docs: add ADR for the SMS provider
 ```
 
 ## Pull requests
-1. Run lint and tests locally before you push (ruff + pytest, eslint + frontend tests).
+1. Run lint and tests locally before you push (see "Checks" in `README.md`).
+   CI runs the same checks on every PR; both jobs must pass before the merge.
 2. Check the whole branch, not only the last commit: `git diff main...HEAD`.
 3. Title: the same format as a commit subject, for example `feat(finance): add expense import`.
 4. Description: fill in the template (`.github/pull_request_template.md`). Short is fine.
