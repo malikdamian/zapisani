@@ -40,5 +40,5 @@ docker-compose.yml
 - Lint/format: ruff (backend), eslint + prettier (frontend).
 
 ## Order of work
-Stage 0 (in use by end of January 2027): foundation (auth, roles, tenant, Docker, CI) + Finance module.
+Stage 0 (soft target: end of January 2027): foundation (auth, roles, tenant, Docker, CI) + Finance module.
 Then the salon MVP in iterations – see `docs/DECISIONS.md`.
