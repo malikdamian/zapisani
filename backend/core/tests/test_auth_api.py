@@ -7,12 +7,12 @@ from rest_framework.test import APIClient
 from core.models import Membership, Role
 from core.tokens import password_reset_token_generator
 
-from .helpers import set_password_link
+from .helpers import DEFAULT_PASSWORD, random_password, set_password_link
 
 pytestmark = pytest.mark.django_db
 
-PASSWORD = "test-pass-123"
-NEW_PASSWORD = "Nowe-Haslo-2027!"
+PASSWORD = DEFAULT_PASSWORD
+NEW_PASSWORD = random_password()
 
 
 def login(client, email, password=PASSWORD):
@@ -188,7 +188,7 @@ def test_reset_link_sets_a_new_password_once(owner, mailoutbox):
 
     assert set_password(link["uid"], link["token"]).status_code == 204
     assert login(APIClient(), owner.email, NEW_PASSWORD).status_code == 200
-    assert set_password(link["uid"], link["token"], "Inne-Haslo-2027!").status_code == 400
+    assert set_password(link["uid"], link["token"], random_password()).status_code == 400
 
 
 def test_reset_link_expires_after_24_hours(owner, mailoutbox, monkeypatch):

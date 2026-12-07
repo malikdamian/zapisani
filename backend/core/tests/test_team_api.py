@@ -8,12 +8,12 @@ from rest_framework.test import APIClient
 from core.models import Membership, Role
 from core.tokens import invitation_token_generator
 
-from .helpers import set_password_link
+from .helpers import DEFAULT_PASSWORD, random_password, set_password_link
 
 pytestmark = pytest.mark.django_db
 
 User = get_user_model()
-NEW_PASSWORD = "Nowe-Haslo-2027!"
+NEW_PASSWORD = random_password()
 INVITE = {"email": "Ewa@Example.com", "first_name": "Ewa", "last_name": "Nowak", "role": "staff"}
 
 
@@ -90,7 +90,8 @@ def test_invitation_link_is_valid_for_seven_days(
 def test_inviting_a_person_with_an_account_sends_a_login_link(
     owner_client, make_member, tenant_a, tenant_b, mailoutbox
 ):
-    existing = make_member(tenant_b, email="ewa@example.com", password="old-pass-123")
+    old_password = random_password()
+    existing = make_member(tenant_b, email="ewa@example.com", password=old_password)
 
     response = invite(owner_client)
 
@@ -98,7 +99,7 @@ def test_inviting_a_person_with_an_account_sends_a_login_link(
     assert response.json()["status"] == "active"
     assert Membership.objects.filter(user=existing, tenant=tenant_a).exists()
     existing.refresh_from_db()
-    assert existing.check_password("old-pass-123")
+    assert existing.check_password(old_password)
     assert "http://app.test/login" in mailoutbox[0].body
 
 
@@ -144,7 +145,7 @@ def test_owner_deactivates_and_reactivates_a_person(owner_client, make_member, t
     assert response.status_code == 200
     assert response.json()["status"] == "inactive"
     assert device.get(reverse("auth-me")).status_code == 403
-    login = {"email": "ola@example.com", "password": "test-pass-123"}
+    login = {"email": "ola@example.com", "password": DEFAULT_PASSWORD}
     assert APIClient().post(reverse("auth-login"), login, format="json").status_code == 403
 
     owner_client.post(reverse("membership-activate", kwargs={"pk": membership.pk}))

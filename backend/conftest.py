@@ -7,6 +7,7 @@ from django.core.cache import cache
 from rest_framework.test import APIClient
 
 from core.models import Membership, Role, Tenant
+from core.tests.helpers import DEFAULT_PASSWORD
 
 _user_numbers = itertools.count(1)
 
@@ -33,7 +34,7 @@ def _clear_cache():
 def make_member(db, django_user_model):
     """Factory: ``make_member(tenant, role=..., password=...)`` creates a user with a membership."""
 
-    def make(tenant, role=Role.OWNER, password="test-pass-123", **user_fields):
+    def make(tenant, role=Role.OWNER, password=DEFAULT_PASSWORD, **user_fields):
         user = django_user_model.objects.create_user(
             email=user_fields.pop("email", f"user{next(_user_numbers)}@example.com"),
             password=password,
