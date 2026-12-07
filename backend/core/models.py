@@ -1,7 +1,70 @@
+import zoneinfo
+
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
+
+
+def validate_time_zone(value: str) -> None:
+    if value not in zoneinfo.available_timezones():
+        raise ValidationError(_("%(value)s is not a valid time zone."), params={"value": value})
+
+
+class TimeStampedModel(models.Model):
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+
+    class Meta:
+        abstract = True
+
+
+class Tenant(TimeStampedModel):
+    """A business (salon) using the app. Every business record belongs to exactly one tenant."""
+
+    name = models.CharField(_("name"), max_length=200)
+    # Max 63 characters, so the slug can become a subdomain in the SaaS phase.
+    slug = models.SlugField(_("slug"), max_length=63, unique=True)
+    time_zone = models.CharField(
+        _("time zone"), max_length=64, default="Europe/Warsaw", validators=[validate_time_zone]
+    )
+    currency = models.CharField(_("currency"), max_length=3, default="PLN")
+    settings = models.JSONField(_("settings"), default=dict, blank=True)
+    is_active = models.BooleanField(_("active"), default=True)
+
+    class Meta:
+        verbose_name = _("tenant")
+        verbose_name_plural = _("tenants")
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class TenantQuerySet(models.QuerySet):
+    def for_tenant(self, tenant: Tenant) -> TenantQuerySet:
+        if tenant is None:
+            raise ValueError("A tenant is required.")
+        return self.filter(tenant=tenant)
+
+
+class TenantScopedModel(TimeStampedModel):
+    """Base class for every business model (ADR 002).
+
+    The default manager is not filtered (Django needs that for admin and relations).
+    API code must filter by tenant: views through TenantScopedViewSetMixin,
+    other code through ``Model.objects.for_tenant(tenant)``.
+    """
+
+    tenant = models.ForeignKey(
+        Tenant, on_delete=models.PROTECT, related_name="+", verbose_name=_("tenant")
+    )
+
+    objects = TenantQuerySet.as_manager()
+
+    class Meta:
+        abstract = True
 
 
 class UserManager(BaseUserManager["User"]):
