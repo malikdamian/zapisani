@@ -21,13 +21,13 @@ export function canChangePermissions(
   return [...added, ...removed].every((permission) => actor.includes(permission))
 }
 
-export type MemberAction = 'edit' | 'resendInvitation' | 'deactivate' | 'activate'
+export type MemberAction = 'edit' | 'resendInvitation' | 'deactivate' | 'activate' | 'history'
 
-/** Nobody changes the owner's account or their own. */
+/** Nobody changes the owner's account or their own, but everyone's history can be seen. */
 export function memberActions(member: Membership, me: Me): MemberAction[] {
-  if (member.role === 'owner' || member.email === me.email) return []
+  if (member.role === 'owner' || member.email === me.email) return ['history']
   const actions: MemberAction[] = ['edit']
   if (member.status === 'invited') actions.push('resendInvitation')
-  actions.push(member.is_active ? 'deactivate' : 'activate')
+  actions.push(member.is_active ? 'deactivate' : 'activate', 'history')
   return actions
 }

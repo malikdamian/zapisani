@@ -96,7 +96,8 @@
       "edit": "Zmień rolę i uprawnienia",
       "resendInvitation": "Wyślij zaproszenie ponownie",
       "deactivate": "Dezaktywuj konto",
-      "activate": "Aktywuj konto"
+      "activate": "Aktywuj konto",
+      "history": "Historia zmian"
     },
     "notifications": {
       "invited": "Wysłaliśmy zaproszenie na adres {{email}}.",
@@ -169,6 +170,17 @@
       "label": "Eksport danych",
       "description": "Pobieranie danych do plików Excel i CSV."
     }
+  },
+  "history": {
+    "title": "Historia zmian",
+    "action": {
+      "created": "Utworzono",
+      "changed": "Zmieniono",
+      "deleted": "Usunięto"
+    },
+    "system": "System",
+    "empty": "Brak zmian.",
+    "loadFailed": "Nie udało się wczytać historii."
   },
   "errors": {
     "title": "Coś poszło nie tak",

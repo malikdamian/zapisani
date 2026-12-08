@@ -46,9 +46,9 @@ describe('memberActions', () => {
     ...changes,
   })
 
-  it('offers nothing for the owner or for yourself', () => {
-    expect(memberActions(member({ role: 'owner' }), me)).toEqual([])
-    expect(memberActions(member({ email: me.email }), me)).toEqual([])
+  it('offers only the history for the owner and for yourself', () => {
+    expect(memberActions(member({ role: 'owner' }), me)).toEqual(['history'])
+    expect(memberActions(member({ email: me.email }), me)).toEqual(['history'])
   })
 
   it('offers sending the invitation again only for pending invitations', () => {
@@ -56,14 +56,16 @@ describe('memberActions', () => {
       'edit',
       'resendInvitation',
       'deactivate',
+      'history',
     ])
-    expect(memberActions(member({}), me)).toEqual(['edit', 'deactivate'])
+    expect(memberActions(member({}), me)).toEqual(['edit', 'deactivate', 'history'])
   })
 
   it('offers activation for an inactive person', () => {
     expect(memberActions(member({ is_active: false, status: 'inactive' }), me)).toEqual([
       'edit',
       'activate',
+      'history',
     ])
   })
 })

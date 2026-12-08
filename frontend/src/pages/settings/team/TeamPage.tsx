@@ -15,7 +15,7 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { Membership, MembershipStatusEnum } from '../../../api/generated/model'
@@ -29,6 +29,7 @@ import { formatPersonName } from '../../../lib/format'
 import { DeactivateMemberModal } from './DeactivateMemberModal'
 import { EditMemberModal } from './EditMemberModal'
 import { InviteMemberModal } from './InviteMemberModal'
+import { MemberHistoryDrawer } from './MemberHistoryDrawer'
 import { type MemberAction, memberActions } from './permissions'
 import { useRefreshTeam } from './queries'
 
@@ -38,7 +39,7 @@ const STATUS_COLORS: Record<MembershipStatusEnum, string> = {
   inactive: 'gray',
 }
 
-type Dialog = { action: 'edit' | 'deactivate'; member: Membership }
+type Dialog = { action: 'edit' | 'deactivate' | 'history'; member: Membership }
 
 export function TeamPage() {
   const { t } = useTranslation()
@@ -135,6 +136,11 @@ export function TeamPage() {
         member={dialog?.member}
         onClose={dialogState.close}
       />
+      <MemberHistoryDrawer
+        opened={dialogOpened && dialog?.action === 'history'}
+        member={dialog?.member}
+        onClose={dialogState.close}
+      />
     </Stack>
   )
 }
@@ -187,14 +193,16 @@ function MemberRow({ member, actions, onAction }: RowProps) {
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              {actions.map((action) => (
-                <Menu.Item
-                  key={action}
-                  color={action === 'deactivate' ? 'red' : undefined}
-                  onClick={() => onAction(action)}
-                >
-                  {t(`team.actions.${action}`)}
-                </Menu.Item>
+              {actions.map((action, index) => (
+                <Fragment key={action}>
+                  {action === 'history' && index > 0 && <Menu.Divider />}
+                  <Menu.Item
+                    color={action === 'deactivate' ? 'red' : undefined}
+                    onClick={() => onAction(action)}
+                  >
+                    {t(`team.actions.${action}`)}
+                  </Menu.Item>
+                </Fragment>
               ))}
             </Menu.Dropdown>
           </Menu>
