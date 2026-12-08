@@ -68,6 +68,11 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.test
       - name: Tests (pytest)
         run: uv run pytest
+      - name: Audit production dependencies (pip-audit)
+        run: |
+          uv export --no-dev --no-emit-project --format requirements-txt --quiet \
+            > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.10.1 --disable-pip --requirement "$RUNNER_TEMP/requirements.txt"
 
   frontend:
     name: Frontend
@@ -85,6 +90,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Audit production dependencies (npm)
+        run: npm audit --omit=dev --audit-level=high
       - name: Lint (ESLint)
         run: npm run lint
       - name: Check formatting (Prettier)
