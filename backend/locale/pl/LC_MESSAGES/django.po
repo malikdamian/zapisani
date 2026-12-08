@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 17:02+0100\n"
+"POT-Creation-Date: 2026-12-08 17:14+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -411,23 +411,29 @@ msgstr "załącznik kosztu"
 msgid "expense attachments"
 msgstr "załączniki kosztów"
 
-#: staff/api.py:38
+#: staff/api.py:36
+msgid ""
+"Only active accounts of people who accepted the invitation can be linked."
+msgstr ""
+"Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
+
 #
+#: staff/api.py:43
 msgid "This account is already linked to another person."
 msgstr "To konto jest już połączone z inną osobą."
 
-#: staff/models.py:15
 #
+#: staff/models.py:15
 msgid "first name"
 msgstr "imię"
 
-#: staff/models.py:16
 #
+#: staff/models.py:16
 msgid "last name"
 msgstr "nazwisko"
 
-#: staff/models.py:17
 #
+#: staff/models.py:17
 msgctxt "staff member"
 msgid "active"
 msgstr "aktywna"
@@ -440,7 +446,7 @@ msgstr "konto w aplikacji"
 msgid "staff member"
 msgstr "osoba z zespołu"
 
-#: staff/models.py:29
 #
+#: staff/models.py:29
 msgid "staff members"
 msgstr "osoby z zespołu"

@@ -64,6 +64,40 @@ def test_an_account_belongs_to_one_person(owner, make_member, tenant_a):
     assert kept.status_code == 200
 
 
+@pytest.mark.parametrize("state", ["invited", "deactivated"])
+def test_only_active_accepted_accounts_can_be_linked(owner, make_member, tenant_a, state):
+    user = make_member(tenant_a, role=Role.STAFF)
+    account = Membership.objects.get(user=user)
+    if state == "invited":
+        user.set_unusable_password()
+        user.save()
+    else:
+        account.is_active = False
+        account.save()
+
+    response = owner.post(
+        reverse(MEMBERS), {"first_name": "X", "membership": account.pk}, format="json"
+    )
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "membership": ["Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."]
+    }
+
+
+def test_a_linked_account_is_kept_after_it_is_deactivated(owner, make_member, tenant_a):
+    account = Membership.objects.get(user=make_member(tenant_a, role=Role.STAFF))
+    person = StaffMember.objects.create(tenant=tenant_a, first_name="Ewa", membership=account)
+    account.is_active = False
+    account.save()
+
+    response = owner.patch(
+        detail(person), {"membership": account.pk, "last_name": "Nowak"}, format="json"
+    )
+
+    assert response.status_code == 200
+
+
 def test_an_account_of_another_business_cannot_be_linked(owner, make_member, tenant_b):
     account = Membership.objects.get(user=make_member(tenant_b, role=Role.STAFF))
 

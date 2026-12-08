@@ -165,7 +165,7 @@
         "lastName": "Nazwisko",
         "account": "Konto w aplikacji",
         "accountPlaceholder": "Bez konta",
-        "accountHint": "Wybierz, jeśli ta osoba loguje się do aplikacji."
+        "accountHint": "Wybierz, jeśli ta osoba loguje się do aplikacji. Widać tu konta osób, które przyjęły zaproszenie."
       },
       "notifications": {
         "saved": "Zapisano.",

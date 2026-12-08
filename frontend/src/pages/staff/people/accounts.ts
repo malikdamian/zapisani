@@ -6,7 +6,8 @@ export function accountLabel(account: Membership): string {
   return name ? `${name} · ${account.email}` : account.email
 }
 
-/** Active accounts not linked to anyone else; the person keeps their own account. */
+/** Active accounts of people who accepted the invitation and are not linked to anyone else.
+ * The person being edited keeps their own account. */
 export function accountOptions(
   accounts: readonly Membership[],
   people: readonly StaffMember[],
@@ -17,6 +18,6 @@ export function accountOptions(
   )
   return accounts
     .filter((account) => !linked.has(account.id))
-    .filter((account) => account.is_active || account.id === person?.membership)
+    .filter((account) => account.status === 'active' || account.id === person?.membership)
     .map((account) => ({ value: String(account.id), label: accountLabel(account) }))
 }

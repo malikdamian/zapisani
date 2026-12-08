@@ -33,10 +33,15 @@ describe('accountLabel', () => {
 })
 
 describe('accountOptions', () => {
-  const accounts = [account(1), account(2), account(3, { is_active: false })]
+  const accounts = [
+    account(1),
+    account(2),
+    account(3, { is_active: false, status: 'inactive' }),
+    account(4, { status: 'invited' }),
+  ]
   const people = [person(10, 1), person(11)]
 
-  it('offers active accounts nobody else has', () => {
+  it('offers accepted, active accounts nobody else has', () => {
     expect(accountOptions(accounts, people).map(({ value }) => value)).toEqual(['2'])
   })
 

@@ -30,6 +30,11 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
     def validate_membership(self, membership: Membership | None) -> Membership | None:
         if membership is None:
             return None
+        unchanged = self.instance is not None and self.instance.membership_id == membership.pk
+        if not unchanged and not (membership.is_active and membership.user.has_usable_password()):
+            raise serializers.ValidationError(
+                _("Only active accounts of people who accepted the invitation can be linked.")
+            )
         linked = StaffMember.objects.filter(membership=membership)
         if self.instance is not None:
             linked = linked.exclude(pk=self.instance.pk)
