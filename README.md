@@ -76,10 +76,12 @@ Do not edit `frontend/src/api/generated/` by hand. CI fails when either is out o
 
 The UI language is Polish. Frontend texts live in `frontend/src/i18n/locales/pl.json`
 (react-i18next; keys are type-checked). Backend messages are written in English with `gettext`
-and translated in `backend/locale/pl/LC_MESSAGES/django.po`. After changing messages:
+and translated in `backend/locale/pl/LC_MESSAGES/django.po`. After changing messages, run on the
+host (needs GNU gettext, `brew install gettext`; the Docker image does not include it):
 
 ```bash
-docker compose exec backend python manage.py makemessages -l pl --ignore=.venv
+cd backend
+uv run python manage.py makemessages -l pl --ignore=.venv --settings=config.settings.test
 # edit the new msgstr entries, then:
-docker compose exec backend python manage.py compilemessages -l pl --ignore=.venv
+uv run python manage.py compilemessages -l pl --ignore=.venv --settings=config.settings.test
 ```
