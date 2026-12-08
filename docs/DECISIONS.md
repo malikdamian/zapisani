@@ -102,6 +102,8 @@ PayRule, Voucher, MessageTemplate, MessageLog.
 - Service paid with a voucher: commission YES (on the service value). Free service: commission NO by default
   (salon setting).
 - The app may calculate ZUS and tax, with manual correction. The results feed staff costs in Finance.
+- Contracts: employment contract (umowa o pracę), contract of mandate (umowa zlecenie) and B2B are
+  all supported. ZUS and tax depend on the contract type; with B2B the person pays them.
 - Owner and manager see all earnings; staff see only their own.
 
 ## Vouchers
