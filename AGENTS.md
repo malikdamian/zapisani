@@ -57,6 +57,9 @@ docker-compose.yml
   by hand). After an API change: annotate views with `extend_schema` where needed, regenerate
   `backend/openapi.yaml` and the client (see README), and commit both.
 - No hard deletes of business data: archive / soft delete plus change history.
+- Uploaded files are private (ADR 006): no `MEDIA_URL`; an API action returns them with
+  `FileResponse` after the permission checks. Check the type from the content
+  (`finance/attachments.py`), never from the name.
 - Change history: `TenantScopedModel` tracks every business model (django-simple-history,
   author from the request). Change business data with `save()`: `queryset.update()` and
   `bulk_create()` skip the history. Viewsets add `core.api.HistoryViewSetMixin` for

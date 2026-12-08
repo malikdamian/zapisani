@@ -91,6 +91,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Uploaded files are private: without MEDIA_URL nothing serves them directly, the API sends
+# them after checking permissions (ADR 006).
+MEDIA_ROOT = env.path("MEDIA_ROOT", default=BASE_DIR / "media")
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
@@ -118,6 +122,9 @@ SPECTACULAR_SETTINGS = {
         "MembershipStatusEnum": "core.team_api.MembershipStatus",
         "HistoryActionEnum": "core.history.HistoryAction",
         "MoveDirectionEnum": [("up", "Up"), ("down", "Down")],
+        "PaymentMethodEnum": "finance.models.PaymentMethod",
+        "VatRateEnum": "finance.models.VatRate",
+        "ExpenseBulkActionEnum": "finance.expenses_api.ExpenseBulkAction",
     },
 }
 

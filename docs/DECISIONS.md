@@ -14,9 +14,16 @@
 ## Stage 0 – Finance module
 - Target: in use by end of January 2027 (soft target).
 - Access: owner and manager only.
-- Expense groups and categories (editable, archived instead of deleted). Every business starts with the
-  set from the salon's Excel sheet; the "Pracownicy" group is filled from staff costs. Expense entry: date, gross amount (optional net and VAT),
-  category, supplier, payment method, description, attachment (invoice photo/PDF), author.
+- Expense groups and categories (editable, archived instead of deleted). Every business starts with
+  the set from the salon's Excel sheet; the "Pracownicy" group is filled from staff costs.
+- Expense entry: date, gross amount, category, supplier, payment method (cash, card, transfer,
+  BLIK), description, attachments, author. Optional VAT: with 23% or 8% the net amount is
+  calculated from the gross amount (VAT is a percentage of the net: 100 zł at 23% = 81.30 net +
+  18.70 VAT) and can be corrected; with another rate it is typed in.
+- An archived expense counts as deleted: it is left out of lists and totals by default.
+- Supplier is free text; the form suggests earlier suppliers and fills in the category and
+  payment method of their last expense.
+- Attachments: PDF, JPEG, PNG or WebP up to 10 MB each, stored privately (ADR 006).
 - Recurring expenses (e.g. monthly rent) create an entry to confirm.
 - Staff costs per person: base pay, commission, ZUS, tax, other (see [Pay](#pay)).
 - Revenue entered manually at first; later calculated from appointments.

@@ -113,6 +113,129 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/finance/expense-attachments/:
+    post:
+      operationId: finance_expense_attachments_create
+      description: '``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes
+        or restores it.'
+      tags:
+      - finance
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseAttachmentUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseAttachment'
+          description: ''
+  /api/finance/expense-attachments/{id}/:
+    get:
+      operationId: finance_expense_attachments_retrieve
+      description: '``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes
+        or restores it.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense attachment.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseAttachment'
+          description: ''
+    patch:
+      operationId: finance_expense_attachments_partial_update
+      description: '``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes
+        or restores it.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense attachment.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseAttachmentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseAttachmentRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseAttachment'
+          description: ''
+  /api/finance/expense-attachments/{id}/file/:
+    get:
+      operationId: finance_expense_attachments_file_retrieve
+      description: The file itself, shown in the browser (inline).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense attachment.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/finance/expense-attachments/{id}/history/:
+    get:
+      operationId: finance_expense_attachments_history_list
+      description: '``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes
+        or restores it.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense attachment.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
   /api/finance/expense-categories/:
     get:
       operationId: finance_expense_categories_list
@@ -420,6 +543,280 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/finance/expenses/:
+    get:
+      operationId: finance_expenses_list
+      description: Expenses, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: group
+        schema:
+          type: integer
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+          enum:
+          - blik
+          - card
+          - cash
+          - transfer
+        description: |-
+          * `cash` - Cash
+          * `card` - Card
+          * `transfer` - Bank transfer
+          * `blik` - BLIK
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Supplier, description or category
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Expense'
+          description: ''
+    post:
+      operationId: finance_expenses_create
+      description: Expenses, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/finance/expenses/{id}/:
+    get:
+      operationId: finance_expenses_retrieve
+      description: Expenses, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+    patch:
+      operationId: finance_expenses_partial_update
+      description: Expenses, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Expense'
+          description: ''
+  /api/finance/expenses/{id}/history/:
+    get:
+      operationId: finance_expenses_history_list
+      description: Expenses, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/finance/expenses/bulk/:
+    post:
+      operationId: finance_expenses_bulk_create
+      description: 'Archives, restores or recategorises many expenses: all of them
+        or none.'
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseBulkRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseBulkRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseBulkRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/finance/expenses/summary/:
+    get:
+      operationId: finance_expenses_summary_retrieve
+      description: Totals of the expenses that the same filters return.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: group
+        schema:
+          type: integer
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+          enum:
+          - blik
+          - card
+          - cash
+          - transfer
+        description: |-
+          * `cash` - Cash
+          * `card` - Card
+          * `transfer` - Bank transfer
+          * `blik` - BLIK
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Supplier, description or category
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseSummary'
+          description: ''
+  /api/finance/expenses/suppliers/:
+    get:
+      operationId: finance_expenses_suppliers_list
+      description: |-
+        Suppliers of earlier expenses, most recent first, with the category and payment
+        method of their last expense, so the form can fill them in.
+      parameters:
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Part of the supplier's name.
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SupplierSuggestion'
+          description: ''
   /api/health/:
     get:
       operationId: health_retrieve
@@ -655,6 +1052,167 @@ paths:
           description: ''
 components:
   schemas:
+    BlankEnum:
+      enum:
+      - ''
+    Expense:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        net_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Calculated from the gross amount for the 23% and 8% rates when
+            it is not sent.
+        vat_rate:
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        vat_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        category:
+          type: integer
+        supplier:
+          type: string
+          maxLength: 200
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        description:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseAttachment'
+          readOnly: true
+        created_by:
+          allOf:
+          - $ref: '#/components/schemas/HistoryUser'
+          readOnly: true
+          nullable: true
+          description: Empty for expenses the app added itself.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - attachments
+      - category
+      - created_at
+      - created_by
+      - date
+      - gross_amount
+      - id
+      - payment_method
+      - vat_amount
+    ExpenseAttachment:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        expense:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          title: File name
+        content_type:
+          type: string
+          readOnly: true
+          title: File type
+        size:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Removed
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        file_url:
+          type: string
+          readOnly: true
+      required:
+      - content_type
+      - created_at
+      - expense
+      - file_url
+      - id
+      - name
+      - size
+    ExpenseAttachmentUploadRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        expense:
+          type: integer
+        file:
+          type: string
+          format: binary
+      required:
+      - expense
+      - file
+    ExpenseBulkActionEnum:
+      enum:
+      - archive
+      - restore
+      - set_category
+      type: string
+      description: |-
+        * `archive` - Archive
+        * `restore` - Restore
+        * `set_category` - Set Category
+    ExpenseBulkRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+          maxItems: 500
+          minItems: 1
+        action:
+          $ref: '#/components/schemas/ExpenseBulkActionEnum'
+        category:
+          type: integer
+          description: The new category, for set_category.
+      required:
+      - action
+      - ids
     ExpenseCategory:
       type: object
       description: |-
@@ -754,6 +1312,67 @@ components:
           title: Archived
       required:
       - name
+    ExpenseRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        net_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Calculated from the gross amount for the 23% and 8% rates when
+            it is not sent.
+        vat_rate:
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        category:
+          type: integer
+        supplier:
+          type: string
+          maxLength: 200
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        description:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - category
+      - date
+      - gross_amount
+      - payment_method
+    ExpenseSummary:
+      type: object
+      properties:
+        count:
+          type: integer
+        gross_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        vat_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: VAT of the expenses with a known net amount.
+      required:
+      - count
+      - gross_total
+      - vat_total
     Health:
       type: object
       properties:
@@ -827,6 +1446,23 @@ components:
         email:
           type: string
           format: email
+      required:
+      - email
+      - first_name
+      - last_name
+    HistoryUserRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+        last_name:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+          minLength: 1
       required:
       - email
       - first_name
@@ -981,6 +1617,17 @@ components:
           minLength: 1
       required:
       - email
+    PatchedExpenseAttachmentRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        is_archived:
+          type: boolean
+          title: Removed
     PatchedExpenseCategoryRequest:
       type: object
       description: |-
@@ -1013,6 +1660,44 @@ components:
         is_archived:
           type: boolean
           title: Archived
+    PatchedExpenseRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        net_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Calculated from the gross amount for the 23% and 8% rates when
+            it is not sent.
+        vat_rate:
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        category:
+          type: integer
+        supplier:
+          type: string
+          maxLength: 200
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        description:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
     PatchedMembershipUpdateRequest:
       type: object
       description: A new role resets the permissions to its defaults, unless ``permissions``
@@ -1024,6 +1709,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionEnum'
+    PaymentMethodEnum:
+      enum:
+      - cash
+      - card
+      - transfer
+      - blik
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `card` - Card
+        * `transfer` - Bank transfer
+        * `blik` - BLIK
     PermissionEnum:
       enum:
       - view_finance
@@ -1086,6 +1783,19 @@ components:
       - password
       - token
       - uid
+    SupplierSuggestion:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: integer
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+      required:
+      - category
+      - name
+      - payment_method
     TenantSummary:
       type: object
       properties:
@@ -1099,6 +1809,16 @@ components:
       - id
       - name
       - slug
+    VatRateEnum:
+      enum:
+      - '23'
+      - '8'
+      - other
+      type: string
+      description: |-
+        * `23` - 23%
+        * `8` - 8%
+        * `other` - Other
   securitySchemes:
     cookieAuth:
       type: apiKey
