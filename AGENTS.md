@@ -54,6 +54,9 @@ docker-compose.yml
 - Tests: pytest + pytest-django; every endpoint has permission and tenant-isolation tests.
   Frontend: Vitest.
 - Lint/format: ruff (backend), eslint + prettier (frontend).
+- Comments and docstrings only where the code cannot say it itself: why something is done,
+  a non-obvious constraint, a workaround or a link to an issue. Do not comment what the code
+  already says, and do not leave notes about the change (e.g. "new", "updated", "fixed").
 
 ## Order of work
 Stage 0 (soft target: end of January 2027): foundation (auth, roles, tenant, Docker, CI) + Finance module.
