@@ -22,6 +22,7 @@ docker compose up --build
 | API health check | http://localhost:5173/api/health/ |
 | Django admin | http://localhost:5173/admin/ |
 | API docs (development only) | http://localhost:5173/api/docs/ |
+| E-mails sent in development (Mailpit) | http://localhost:8025 |
 
 Create a business and its owner, then open the printed link to set the owner's password:
 
@@ -32,11 +33,12 @@ docker compose exec backend python manage.py create_tenant "Mój salon" you@exam
 For the Django admin, create an admin account:
 `docker compose exec backend python manage.py createsuperuser`.
 
-E-mails (password reset, invitations) are not sent in development: they appear in
-`docker compose logs worker`.
+E-mails (password reset, invitations) are not sent to real addresses in development: Mailpit
+catches them all, and you can read them and click their links at http://localhost:8025.
 
-Compose also starts PostgreSQL 18 (host port 5433), Redis, a Celery worker and Celery beat.
-Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT` or `FRONTEND_PORT`.
+Compose also starts PostgreSQL 18 (host port 5433), Redis, Mailpit, a Celery worker and Celery
+beat. Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT`, `FRONTEND_PORT` or
+`MAILPIT_PORT`.
 
 ### Checks
 

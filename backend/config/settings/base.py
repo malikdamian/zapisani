@@ -148,7 +148,7 @@ LOGIN_FAILURE_LIMIT = 5
 LOGIN_FAILURE_LIMIT_PER_IP = 20
 LOGIN_LOCKOUT_SECONDS = 15 * 60
 
-# E-mail (Django 6.1 MAILERS). Production uses Brevo SMTP; dev prints e-mails in the worker log.
+# E-mail (Django 6.1 MAILERS). Production uses Brevo SMTP; dev sends e-mails to Mailpit.
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="Zapisani <no-reply@localhost>")
 MAILERS = {
     "default": {
