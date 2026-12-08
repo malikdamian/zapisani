@@ -45,9 +45,14 @@ docker-compose.yml
   displayed in Europe/Warsaw. UI language: Polish (i18n-ready):
   backend messages are English `gettext` strings with Polish in `backend/locale/` (commit both
   `.po` and `.mo`); e-mail texts are Polish templates in `core/templates/emails/`.
+  Frontend texts go through react-i18next (`frontend/src/i18n/locales/pl.json`), never inline.
+- Frontend API calls use the hooks orval generates in `frontend/src/api/generated/` (never edited
+  by hand). After an API change: annotate views with `extend_schema` where needed, regenerate
+  `backend/openapi.yaml` and the client (see README), and commit both.
 - No hard deletes of business data: archive / soft delete plus change history.
 - Permissions per role and per person (owner, manager, reception, staff), not only fixed roles.
 - Tests: pytest + pytest-django; every endpoint has permission and tenant-isolation tests.
+  Frontend: Vitest.
 - Lint/format: ruff (backend), eslint + prettier (frontend).
 
 ## Order of work
