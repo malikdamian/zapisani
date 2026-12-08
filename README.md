@@ -21,8 +21,11 @@ docker compose up --build
 | App (Vite dev server) | http://localhost:5173 |
 | API health check | http://localhost:5173/api/health/ |
 | Django admin | http://localhost:5173/admin/ |
+| API docs (development only) | http://localhost:5173/api/docs/ |
 
 Create an admin account: `docker compose exec backend python manage.py createsuperuser`.
+To log in to the app, the account also needs a business: in the Django admin add a tenant
+and, in its memberships, add your user as owner.
 
 E-mails (password reset, invitations) are not sent in development: they appear in
 `docker compose logs worker`.
@@ -40,8 +43,20 @@ docker compose exec backend ruff format --check .
 
 # Frontend (on the host)
 cd frontend && npm ci
-npm run lint && npm run typecheck && npm run format:check && npm run build
+npm run lint && npm run typecheck && npm run format:check && npm test && npm run build
 ```
+
+### API client
+
+The frontend calls the API through TanStack Query hooks that orval generates from the OpenAPI
+schema in `backend/openapi.yaml`. After changing an endpoint, update both and commit them:
+
+```bash
+docker compose exec backend python manage.py spectacular --file openapi.yaml
+cd frontend && npm run api:generate
+```
+
+Do not edit `frontend/src/api/generated/` by hand. CI fails when either is out of date.
 
 ### Dependencies
 
@@ -51,8 +66,9 @@ npm run lint && npm run typecheck && npm run format:check && npm run build
 
 ### Translations
 
-The UI language is Polish. Backend messages are written in English with `gettext` and
-translated in `backend/locale/pl/LC_MESSAGES/django.po`. After changing messages:
+The UI language is Polish. Frontend texts live in `frontend/src/i18n/locales/pl.json`
+(react-i18next; keys are type-checked). Backend messages are written in English with `gettext`
+and translated in `backend/locale/pl/LC_MESSAGES/django.po`. After changing messages:
 
 ```bash
 docker compose exec backend python manage.py makemessages -l pl --ignore=.venv

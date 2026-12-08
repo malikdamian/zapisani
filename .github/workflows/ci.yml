@@ -83,5 +83,16 @@ jobs:
         run: npm run format:check
       - name: Type check
         run: npm run typecheck
+      - name: Tests (Vitest)
+        run: npm test
+      - name: Check the generated API client
+        # The client must match backend/openapi.yaml (the backend tests check that file).
+        run: |
+          npm run api:generate
+          if [ -n "$(git status --porcelain -- src/api/generated)" ]; then
+            echo "::error::src/api/generated is out of date. Run 'npm run api:generate' and commit."
+            git status --short -- src/api/generated
+            exit 1
+          fi
       - name: Build
         run: npm run build

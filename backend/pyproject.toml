@@ -9,6 +9,7 @@ dependencies = [
     "django-environ>=0.12",
     "psycopg[binary]>=3.2",
     "celery[redis]>=5.5",
+    "drf-spectacular>=0.30.0",
 ]
 
 [dependency-groups]

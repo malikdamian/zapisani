@@ -1,0 +1,47 @@
+{
+  "app": {
+    "name": "Zapisani"
+  },
+  "common": {
+    "email": "E-mail",
+    "password": "Hasło",
+    "backToLogin": "Wróć do logowania",
+    "retry": "Spróbuj ponownie"
+  },
+  "login": {
+    "title": "Zaloguj się",
+    "submit": "Zaloguj się",
+    "forgotPassword": "Nie pamiętasz hasła?",
+    "passwordSet": "Hasło zostało ustawione. Możesz się zalogować."
+  },
+  "forgotPassword": {
+    "title": "Nie pamiętasz hasła?",
+    "description": "Podaj adres e-mail swojego konta. Wyślemy na niego link do ustawienia nowego hasła.",
+    "submit": "Wyślij link",
+    "sent": "Jeśli konto z tym adresem istnieje, wysłaliśmy na nie link. Link jest ważny 24 godziny."
+  },
+  "setPassword": {
+    "title": "Ustaw hasło",
+    "description": "Hasło musi mieć co najmniej 8 znaków i nie może być zbyt proste.",
+    "password": "Nowe hasło",
+    "confirmPassword": "Powtórz hasło",
+    "submit": "Ustaw hasło",
+    "invalidLink": "Ten link jest nieprawidłowy lub wygasł.",
+    "requestNewLink": "Poproś o nowy link"
+  },
+  "home": {
+    "greeting": "Witaj, {{name}}!",
+    "business": "Firma: {{name}}",
+    "logout": "Wyloguj się"
+  },
+  "validation": {
+    "required": "To pole jest wymagane.",
+    "email": "Podaj poprawny adres e-mail.",
+    "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
+    "passwordsDiffer": "Hasła nie są takie same."
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+    "loadFailed": "Nie udało się połączyć z serwerem."
+  }
+}
