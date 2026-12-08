@@ -34,14 +34,20 @@ import type {
   FinanceExpensesListParams,
   FinanceExpensesSummaryRetrieveParams,
   FinanceExpensesSuppliersListParams,
+  FinanceRecurringExpenseEntriesListParams,
   FinanceStaffCostsMonthRetrieveParams,
   HistoryEntry,
   MoveRequest,
+  OccurrenceConfirmRequest,
   PatchedExpenseAttachmentRequest,
   PatchedExpenseCategoryRequest,
   PatchedExpenseGroupRequest,
   PatchedExpenseRequest,
+  PatchedRecurringExpenseRequest,
   PatchedStaffCostRequest,
+  RecurringExpense,
+  RecurringExpenseOccurrence,
+  RecurringExpenseRequest,
   StaffCost,
   StaffCostCopyRequest,
   StaffCostCopyResult,
@@ -3074,6 +3080,1265 @@ export function useFinanceExpensesSuppliersList<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getFinanceExpensesSuppliersListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRecurringExpenseEntriesListUrl = (
+  params?: FinanceRecurringExpenseEntriesListParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/recurring-expense-entries/?${stringifiedParams}`
+    : `/api/finance/recurring-expense-entries/`
+}
+
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ */
+export const financeRecurringExpenseEntriesList = async (
+  params?: FinanceRecurringExpenseEntriesListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpenseOccurrence[]> => {
+  return apiFetch<RecurringExpenseOccurrence[]>(getFinanceRecurringExpenseEntriesListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRecurringExpenseEntriesListQueryKey = (
+  params?: FinanceRecurringExpenseEntriesListParams,
+) => {
+  return [`/api/finance/recurring-expense-entries/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceRecurringExpenseEntriesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRecurringExpenseEntriesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRecurringExpenseEntriesListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>> = ({
+    signal,
+  }) => financeRecurringExpenseEntriesList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRecurringExpenseEntriesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>
+>
+export type FinanceRecurringExpenseEntriesListQueryError = ErrorType<unknown>
+
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | FinanceRecurringExpenseEntriesListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRecurringExpenseEntriesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRecurringExpenseEntriesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRecurringExpenseEntriesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRecurringExpenseEntriesListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRecurringExpenseEntriesRetrieveUrl = (id: number) => {
+  return `/api/finance/recurring-expense-entries/${id}/`
+}
+
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ */
+export const financeRecurringExpenseEntriesRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpenseOccurrence> => {
+  return apiFetch<RecurringExpenseOccurrence>(getFinanceRecurringExpenseEntriesRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRecurringExpenseEntriesRetrieveQueryKey = (id: number) => {
+  return [`/api/finance/recurring-expense-entries/${id}/`] as const
+}
+
+export const getFinanceRecurringExpenseEntriesRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRecurringExpenseEntriesRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>
+  > = ({ signal }) => financeRecurringExpenseEntriesRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRecurringExpenseEntriesRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>
+>
+export type FinanceRecurringExpenseEntriesRetrieveQueryError = ErrorType<unknown>
+
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRecurringExpenseEntriesRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRecurringExpenseEntriesConfirmCreateUrl = (id: number) => {
+  return `/api/finance/recurring-expense-entries/${id}/confirm/`
+}
+
+/**
+ * Add the expense, with a changed amount or date if they are sent.
+ */
+export const financeRecurringExpenseEntriesConfirmCreate = async (
+  id: number,
+  occurrenceConfirmRequest?: OccurrenceConfirmRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpenseOccurrence> => {
+  return apiFetch<RecurringExpenseOccurrence>(
+    getFinanceRecurringExpenseEntriesConfirmCreateUrl(id),
+    {
+      ...options,
+      method: 'POST',
+      headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+      body: JSON.stringify(occurrenceConfirmRequest),
+    },
+  )
+}
+
+export const getFinanceRecurringExpenseEntriesConfirmCreateMutationKey = () =>
+  ['financeRecurringExpenseEntriesConfirmCreate'] as const
+
+export const getFinanceRecurringExpenseEntriesConfirmCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmCreate>>,
+    TError,
+    FinanceRecurringExpenseEntriesConfirmCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmCreate>>,
+  TError,
+  FinanceRecurringExpenseEntriesConfirmCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRecurringExpenseEntriesConfirmCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmCreate>>,
+    FinanceRecurringExpenseEntriesConfirmCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeRecurringExpenseEntriesConfirmCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRecurringExpenseEntriesConfirmCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmCreate>>
+>
+export type FinanceRecurringExpenseEntriesConfirmCreateMutationBody =
+  OccurrenceConfirmRequest | undefined
+export type FinanceRecurringExpenseEntriesConfirmCreateMutationError = ErrorType<unknown>
+export type FinanceRecurringExpenseEntriesConfirmCreateMutationVariables = {
+  id: number
+  data?: OccurrenceConfirmRequest
+}
+
+/** Add the expense, with a changed amount or date if they are sent. */
+export const useFinanceRecurringExpenseEntriesConfirmCreate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmCreate>>,
+      TError,
+      FinanceRecurringExpenseEntriesConfirmCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmCreate>>,
+  TError,
+  FinanceRecurringExpenseEntriesConfirmCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFinanceRecurringExpenseEntriesConfirmCreateMutationOptions(options),
+    queryClient,
+  )
+}
+export const getFinanceRecurringExpenseEntriesHistoryListUrl = (id: number) => {
+  return `/api/finance/recurring-expense-entries/${id}/history/`
+}
+
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ */
+export const financeRecurringExpenseEntriesHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getFinanceRecurringExpenseEntriesHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRecurringExpenseEntriesHistoryListQueryKey = (id: number) => {
+  return [`/api/finance/recurring-expense-entries/${id}/history/`] as const
+}
+
+export const getFinanceRecurringExpenseEntriesHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getFinanceRecurringExpenseEntriesHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>
+  > = ({ signal }) => financeRecurringExpenseEntriesHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRecurringExpenseEntriesHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>
+>
+export type FinanceRecurringExpenseEntriesHistoryListQueryError = ErrorType<unknown>
+
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+export function useFinanceRecurringExpenseEntriesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRecurringExpenseEntriesHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRecurringExpenseEntriesSkipCreateUrl = (id: number) => {
+  return `/api/finance/recurring-expense-entries/${id}/skip/`
+}
+
+/**
+ * Mark the entry as skipped: it never becomes an expense.
+ */
+export const financeRecurringExpenseEntriesSkipCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpenseOccurrence> => {
+  return apiFetch<RecurringExpenseOccurrence>(getFinanceRecurringExpenseEntriesSkipCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getFinanceRecurringExpenseEntriesSkipCreateMutationKey = () =>
+  ['financeRecurringExpenseEntriesSkipCreate'] as const
+
+export const getFinanceRecurringExpenseEntriesSkipCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesSkipCreate>>,
+    TError,
+    FinanceRecurringExpenseEntriesSkipCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesSkipCreate>>,
+  TError,
+  FinanceRecurringExpenseEntriesSkipCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRecurringExpenseEntriesSkipCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesSkipCreate>>,
+    FinanceRecurringExpenseEntriesSkipCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return financeRecurringExpenseEntriesSkipCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRecurringExpenseEntriesSkipCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesSkipCreate>>
+>
+
+export type FinanceRecurringExpenseEntriesSkipCreateMutationError = ErrorType<unknown>
+export type FinanceRecurringExpenseEntriesSkipCreateMutationVariables = { id: number }
+
+/** Mark the entry as skipped: it never becomes an expense. */
+export const useFinanceRecurringExpenseEntriesSkipCreate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesSkipCreate>>,
+      TError,
+      FinanceRecurringExpenseEntriesSkipCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesSkipCreate>>,
+  TError,
+  FinanceRecurringExpenseEntriesSkipCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFinanceRecurringExpenseEntriesSkipCreateMutationOptions(options),
+    queryClient,
+  )
+}
+export const getFinanceRecurringExpensesListUrl = () => {
+  return `/api/finance/recurring-expenses/`
+}
+
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ */
+export const financeRecurringExpensesList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpense[]> => {
+  return apiFetch<RecurringExpense[]>(getFinanceRecurringExpensesListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRecurringExpensesListQueryKey = () => {
+  return [`/api/finance/recurring-expenses/`] as const
+}
+
+export const getFinanceRecurringExpensesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRecurringExpensesListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRecurringExpensesList>>> = ({
+    signal,
+  }) => financeRecurringExpensesList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRecurringExpensesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpensesList>>
+>
+export type FinanceRecurringExpensesListQueryError = ErrorType<unknown>
+
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpensesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpensesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRecurringExpensesListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRecurringExpensesCreateUrl = () => {
+  return `/api/finance/recurring-expenses/`
+}
+
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ */
+export const financeRecurringExpensesCreate = async (
+  recurringExpenseRequest: RecurringExpenseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpense> => {
+  return apiFetch<RecurringExpense>(getFinanceRecurringExpensesCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(recurringExpenseRequest),
+  })
+}
+
+export const getFinanceRecurringExpensesCreateMutationKey = () =>
+  ['financeRecurringExpensesCreate'] as const
+
+export const getFinanceRecurringExpensesCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRecurringExpensesCreate>>,
+    TError,
+    FinanceRecurringExpensesCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRecurringExpensesCreate>>,
+  TError,
+  FinanceRecurringExpensesCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRecurringExpensesCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRecurringExpensesCreate>>,
+    FinanceRecurringExpensesCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeRecurringExpensesCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRecurringExpensesCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpensesCreate>>
+>
+export type FinanceRecurringExpensesCreateMutationBody = RecurringExpenseRequest
+export type FinanceRecurringExpensesCreateMutationError = ErrorType<unknown>
+export type FinanceRecurringExpensesCreateMutationVariables = { data: RecurringExpenseRequest }
+
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export const useFinanceRecurringExpensesCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRecurringExpensesCreate>>,
+      TError,
+      FinanceRecurringExpensesCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRecurringExpensesCreate>>,
+  TError,
+  FinanceRecurringExpensesCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceRecurringExpensesCreateMutationOptions(options), queryClient)
+}
+export const getFinanceRecurringExpensesRetrieveUrl = (id: number) => {
+  return `/api/finance/recurring-expenses/${id}/`
+}
+
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ */
+export const financeRecurringExpensesRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpense> => {
+  return apiFetch<RecurringExpense>(getFinanceRecurringExpensesRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRecurringExpensesRetrieveQueryKey = (id: number) => {
+  return [`/api/finance/recurring-expenses/${id}/`] as const
+}
+
+export const getFinanceRecurringExpensesRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRecurringExpensesRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>> = ({
+    signal,
+  }) => financeRecurringExpensesRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRecurringExpensesRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>
+>
+export type FinanceRecurringExpensesRetrieveQueryError = ErrorType<unknown>
+
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRecurringExpensesRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRecurringExpensesPartialUpdateUrl = (id: number) => {
+  return `/api/finance/recurring-expenses/${id}/`
+}
+
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ */
+export const financeRecurringExpensesPartialUpdate = async (
+  id: number,
+  patchedRecurringExpenseRequest?: PatchedRecurringExpenseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpense> => {
+  return apiFetch<RecurringExpense>(getFinanceRecurringExpensesPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedRecurringExpenseRequest),
+  })
+}
+
+export const getFinanceRecurringExpensesPartialUpdateMutationKey = () =>
+  ['financeRecurringExpensesPartialUpdate'] as const
+
+export const getFinanceRecurringExpensesPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRecurringExpensesPartialUpdate>>,
+    TError,
+    FinanceRecurringExpensesPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRecurringExpensesPartialUpdate>>,
+  TError,
+  FinanceRecurringExpensesPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRecurringExpensesPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRecurringExpensesPartialUpdate>>,
+    FinanceRecurringExpensesPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeRecurringExpensesPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRecurringExpensesPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpensesPartialUpdate>>
+>
+export type FinanceRecurringExpensesPartialUpdateMutationBody =
+  PatchedRecurringExpenseRequest | undefined
+export type FinanceRecurringExpensesPartialUpdateMutationError = ErrorType<unknown>
+export type FinanceRecurringExpensesPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedRecurringExpenseRequest
+}
+
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export const useFinanceRecurringExpensesPartialUpdate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRecurringExpensesPartialUpdate>>,
+      TError,
+      FinanceRecurringExpensesPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRecurringExpensesPartialUpdate>>,
+  TError,
+  FinanceRecurringExpensesPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceRecurringExpensesPartialUpdateMutationOptions(options), queryClient)
+}
+export const getFinanceRecurringExpensesHistoryListUrl = (id: number) => {
+  return `/api/finance/recurring-expenses/${id}/history/`
+}
+
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ */
+export const financeRecurringExpensesHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getFinanceRecurringExpensesHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRecurringExpensesHistoryListQueryKey = (id: number) => {
+  return [`/api/finance/recurring-expenses/${id}/history/`] as const
+}
+
+export const getFinanceRecurringExpensesHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRecurringExpensesHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>> = ({
+    signal,
+  }) => financeRecurringExpensesHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRecurringExpensesHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>
+>
+export type FinanceRecurringExpensesHistoryListQueryError = ErrorType<unknown>
+
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+export function useFinanceRecurringExpensesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRecurringExpensesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

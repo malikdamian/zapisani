@@ -5,6 +5,7 @@ from typing import Any
 
 import django_stubs_ext
 import environ
+from celery.schedules import crontab
 
 # Lets classes such as ModelAdmin take type parameters at runtime (ModelAdmin[Tenant]).
 django_stubs_ext.monkeypatch()
@@ -167,4 +168,10 @@ MAILERS = {
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = False
-CELERY_BEAT_SCHEDULE: dict[str, Any] = {}
+CELERY_BEAT_SCHEDULE: dict[str, Any] = {
+    # Hourly, so entries appear soon after midnight in every business's time zone.
+    "create-due-recurring-expenses": {
+        "task": "finance.tasks.create_due_recurring_expenses",
+        "schedule": crontab(minute=5),
+    },
+}

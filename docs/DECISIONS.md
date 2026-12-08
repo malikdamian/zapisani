@@ -24,7 +24,15 @@
 - Supplier is free text; the form suggests earlier suppliers and fills in the category and
   payment method of their last expense.
 - Attachments: PDF, JPEG, PNG or WebP up to 10 MB each, stored privately (ADR 006).
-- Recurring expenses (e.g. monthly rent) create an entry to confirm.
+- Recurring expenses (e.g. rent): name, category, gross amount, VAT (none, 23% or 8%), supplier,
+  payment method, frequency (monthly, quarterly, yearly), first payment date and optional end
+  date. The payment day comes from the first payment date; days 29 to 31 fall on the last day of
+  shorter months. Archived instead of deleted.
+- Each due date brings an entry to confirm. It becomes an expense only when confirmed (as it is,
+  or with another amount or date), so it never counts in lists or totals before; it can also be
+  skipped. A Celery beat task checks every hour and catches up dates missed while the app was
+  down; a changed schedule never adds a second entry to a month that has one. Confirmed expenses
+  keep their values when the recurring expense changes.
 - Staff costs: one entry per person and month with five amounts: base pay, commission, ZUS, tax,
   other (see [Pay](#pay)). Each is money that leaves the salon: pay and commission as paid to the
   person, ZUS as paid to ZUS, tax as paid to the tax office; the total is their sum. The
@@ -39,8 +47,8 @@
 - Revenue entered manually at first; later calculated from appointments.
 - Dashboard: revenue, expenses, profit ("what's left"), monthly chart, breakdown by category, year-over-year.
 - Export to XLSX/CSV. No import from the salon's Excel file.
-- Models: ExpenseGroup, ExpenseCategory, Expense, StaffCost, RecurringExpense, Revenue (all
-  tenant-scoped); StaffMember in the `staff` app.
+- Models: ExpenseGroup, ExpenseCategory, Expense, StaffCost, RecurringExpense,
+  RecurringExpenseOccurrence, Revenue (all tenant-scoped); StaffMember in the `staff` app.
 
 ## Salon domain (MVP)
 
