@@ -29,18 +29,47 @@
     "invalidLink": "Ten link jest nieprawidłowy lub wygasł.",
     "requestNewLink": "Poproś o nowy link"
   },
-  "home": {
-    "greeting": "Witaj, {{name}}!",
-    "business": "Firma: {{name}}",
-    "logout": "Wyloguj się"
-  },
   "validation": {
     "required": "To pole jest wymagane.",
     "email": "Podaj poprawny adres e-mail.",
     "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
     "passwordsDiffer": "Hasła nie są takie same."
   },
+  "shell": {
+    "toggleMenu": "Pokaż lub ukryj menu",
+    "userMenu": "Menu użytkownika",
+    "logout": "Wyloguj się"
+  },
+  "modules": {
+    "calendar": "Kalendarz",
+    "clients": "Klienci",
+    "services": "Usługi",
+    "staff": "Pracownicy i grafik",
+    "stations": "Stanowiska",
+    "payroll": "Wynagrodzenia",
+    "finance": "Finanse",
+    "vouchers": "Vouchery",
+    "messages": "SMS i e-mail",
+    "reports": "Raporty",
+    "settings": "Ustawienia"
+  },
+  "roles": {
+    "owner": "Właściciel",
+    "manager": "Menedżer",
+    "reception": "Recepcja",
+    "staff": "Pracownik"
+  },
+  "comingSoon": {
+    "title": "Wkrótce",
+    "description": "Ten moduł jest w przygotowaniu."
+  },
+  "forbidden": {
+    "title": "Brak dostępu",
+    "description": "Nie masz uprawnień do tej części aplikacji. Jeśli ich potrzebujesz, poproś właściciela.",
+    "back": "Wróć do strony głównej"
+  },
   "errors": {
+    "title": "Coś poszło nie tak",
     "generic": "Coś poszło nie tak. Spróbuj ponownie.",
     "loadFailed": "Nie udało się połączyć z serwerem."
   }

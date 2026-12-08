@@ -32,7 +32,10 @@ export function LoginPage() {
 
   // <GuestOnly> sees the new user data and moves on to the next page.
   const login = useAuthLoginCreate({
-    mutation: { onSuccess: (me) => queryClient.setQueryData(getAuthMeRetrieveQueryKey(), me) },
+    mutation: {
+      meta: { errorHandledInline: true },
+      onSuccess: (me) => queryClient.setQueryData(getAuthMeRetrieveQueryKey(), me),
+    },
   })
   const passwordSet = (location.state as { passwordSet?: boolean } | null)?.passwordSet
 

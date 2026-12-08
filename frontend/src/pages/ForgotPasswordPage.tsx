@@ -15,7 +15,7 @@ export function ForgotPasswordPage() {
 
   const schema = useMemo(() => z.object({ email: z.email(t('validation.email')) }), [t])
   const form = useForm({ resolver: zodResolver(schema), defaultValues: { email: '' } })
-  const reset = useAuthPasswordResetCreate()
+  const reset = useAuthPasswordResetCreate({ mutation: { meta: { errorHandledInline: true } } })
 
   const backToLogin = (
     <Anchor component={Link} to="/login" size="sm">

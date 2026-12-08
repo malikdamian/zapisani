@@ -1,0 +1,42 @@
+import 'dayjs/locale/pl'
+
+import dayjs from 'dayjs'
+import timezone from 'dayjs/plugin/timezone'
+import utc from 'dayjs/plugin/utc'
+
+dayjs.extend(utc)
+dayjs.extend(timezone)
+dayjs.locale('pl')
+
+export const APP_TIME_ZONE = 'Europe/Warsaw'
+
+// Polish style groups only numbers of 5+ digits by default; the app shows "1 234,56 zł".
+const money = new Intl.NumberFormat('pl-PL', {
+  style: 'currency',
+  currency: 'PLN',
+  useGrouping: 'always',
+})
+
+/** The API sends amounts as decimal strings, e.g. "1234.56". */
+export function formatMoney(amount: string | number): string {
+  return money.format(Number(amount))
+}
+
+type DateInput = string | Date
+
+const inAppTimeZone = (value: DateInput) => dayjs(value).tz(APP_TIME_ZONE)
+
+/** 04.12.2026 */
+export function formatDate(value: DateInput): string {
+  return inAppTimeZone(value).format('DD.MM.YYYY')
+}
+
+/** 04.12.2026 14:30 */
+export function formatDateTime(value: DateInput): string {
+  return inAppTimeZone(value).format('DD.MM.YYYY HH:mm')
+}
+
+/** piątek, 4 grudnia 2026 */
+export function formatLongDate(value: DateInput): string {
+  return inAppTimeZone(value).format('dddd, D MMMM YYYY')
+}
