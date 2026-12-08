@@ -19,7 +19,7 @@ All code, docs, commit messages and PR descriptions are in English.
 - Frontend: React + TypeScript + Vite, Mantine (with @mantine/dates), TanStack Query, API client generated
   from OpenAPI (orval), React Hook Form + Zod, mantine-datatable, React Router, dayjs, react-big-calendar.
   TypeScript stays on 6.0 until typescript-eslint supports 7.
-- Infra: Docker Compose (local and server), Caddy (HTTPS), Hetzner CX23, GitHub Actions CI, Sentry.
+- Infra: Docker Compose (local and server; Mailpit catches e-mails locally), Caddy (HTTPS), Hetzner CX23, GitHub Actions CI, Sentry.
 
 ## Repository layout (monorepo)
 ```
