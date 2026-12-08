@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react'
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router'
 
 import { GuestOnly } from './auth/GuestOnly'
@@ -6,33 +7,51 @@ import { RequirePermission } from './auth/RequirePermission'
 import { FullPageLoader } from './components/FullPageLoader'
 import { AppLayout } from './layout/AppLayout'
 import { type ModuleKey, modules } from './layout/modules'
+import type { ModuleTab } from './layout/moduleTabs'
 import { ComingSoonPage } from './pages/ComingSoonPage'
+import { FinanceIndex, FinanceLayout } from './pages/finance/FinanceLayout'
+import { financeTabs } from './pages/finance/tabs'
 import { SettingsIndex, SettingsLayout } from './pages/settings/SettingsLayout'
 import { settingsTabs } from './pages/settings/tabs'
 
+/** A tab of a module: its permissions are checked like a module's, its page loads on first use. */
+function tabRoute(tab: ModuleTab, Component: () => Promise<ComponentType>): RouteObject {
+  return {
+    path: tab.path,
+    element: (
+      <RequirePermission anyOf={tab.anyOf}>
+        <Outlet />
+      </RequirePermission>
+    ),
+    children: [{ index: true, lazy: { Component } }],
+  }
+}
+
 // Modules that are built have their own routes; the others show "Wkrótce".
 const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
+  finance: [
+    {
+      element: <FinanceLayout />,
+      children: [
+        { index: true, element: <FinanceIndex /> },
+        tabRoute(
+          financeTabs.categories,
+          async () =>
+            (await import('./pages/finance/categories/ExpenseCategoriesPage'))
+              .ExpenseCategoriesPage,
+        ),
+      ],
+    },
+  ],
   settings: [
     {
       element: <SettingsLayout />,
       children: [
         { index: true, element: <SettingsIndex /> },
-        {
-          path: settingsTabs.team.path,
-          element: (
-            <RequirePermission anyOf={settingsTabs.team.anyOf}>
-              <Outlet />
-            </RequirePermission>
-          ),
-          children: [
-            {
-              index: true,
-              lazy: {
-                Component: async () => (await import('./pages/settings/team/TeamPage')).TeamPage,
-              },
-            },
-          ],
-        },
+        tabRoute(
+          settingsTabs.team,
+          async () => (await import('./pages/settings/team/TeamPage')).TeamPage,
+        ),
       ],
     },
   ],

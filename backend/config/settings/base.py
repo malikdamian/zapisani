@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "simple_history",
     "core",
+    "finance",
 ]
 
 MIDDLEWARE = [
@@ -116,6 +117,7 @@ SPECTACULAR_SETTINGS = {
         "InvitableRoleEnum": "core.team_api.INVITABLE_ROLES",
         "MembershipStatusEnum": "core.team_api.MembershipStatus",
         "HistoryActionEnum": "core.history.HistoryAction",
+        "MoveDirectionEnum": [("up", "Up"), ("down", "Down")],
     },
 }
 

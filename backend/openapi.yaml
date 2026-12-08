@@ -113,6 +113,313 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/finance/expense-categories/:
+    get:
+      operationId: finance_expense_categories_list
+      description: A category moved to another group goes to the end of that group.
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+    post:
+      operationId: finance_expense_categories_create
+      description: A category moved to another group goes to the end of that group.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseCategoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+  /api/finance/expense-categories/{id}/:
+    get:
+      operationId: finance_expense_categories_retrieve
+      description: A category moved to another group goes to the end of that group.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense category.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+    patch:
+      operationId: finance_expense_categories_partial_update
+      description: A category moved to another group goes to the end of that group.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense category.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseCategoryRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseCategory'
+          description: ''
+  /api/finance/expense-categories/{id}/history/:
+    get:
+      operationId: finance_expense_categories_history_list
+      description: A category moved to another group goes to the end of that group.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense category.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/finance/expense-categories/{id}/move/:
+    post:
+      operationId: finance_expense_categories_move_create
+      description: Moves the item up or down among the items shown with it (see ``ordering.move``).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense category.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/finance/expense-groups/:
+    get:
+      operationId: finance_expense_groups_list
+      description: Groups with their categories, in the order people set. Archived,
+        never deleted.
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ExpenseGroup'
+          description: ''
+    post:
+      operationId: finance_expense_groups_create
+      description: Groups with their categories, in the order people set. Archived,
+        never deleted.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExpenseGroupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ExpenseGroupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ExpenseGroupRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseGroup'
+          description: ''
+  /api/finance/expense-groups/{id}/:
+    get:
+      operationId: finance_expense_groups_retrieve
+      description: Groups with their categories, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense group.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseGroup'
+          description: ''
+    patch:
+      operationId: finance_expense_groups_partial_update
+      description: Groups with their categories, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense group.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseGroupRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseGroupRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExpenseGroupRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseGroup'
+          description: ''
+  /api/finance/expense-groups/{id}/history/:
+    get:
+      operationId: finance_expense_groups_history_list
+      description: Groups with their categories, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense group.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/finance/expense-groups/{id}/move/:
+    post:
+      operationId: finance_expense_groups_move_create
+      description: Moves the item up or down among the items shown with it (see ``ordering.move``).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense group.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/health/:
     get:
       operationId: health_retrieve
@@ -348,6 +655,105 @@ paths:
           description: ''
 components:
   schemas:
+    ExpenseCategory:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        group:
+          type: integer
+        name:
+          type: string
+          maxLength: 100
+        position:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - group
+      - id
+      - name
+      - position
+    ExpenseCategoryRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        group:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - group
+      - name
+    ExpenseGroup:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        position:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Archived
+        is_system:
+          type: boolean
+          readOnly: true
+          description: 'Filled in by the app: cannot be archived or get categories.'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExpenseCategory'
+          readOnly: true
+      required:
+      - categories
+      - id
+      - is_system
+      - name
+      - position
+    ExpenseGroupRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - name
     Health:
       type: object
       properties:
@@ -551,6 +957,21 @@ components:
         * `invited` - Invited
         * `active` - Active
         * `inactive` - Inactive
+    MoveDirectionEnum:
+      enum:
+      - up
+      - down
+      type: string
+      description: |-
+        * `up` - Up
+        * `down` - Down
+    MoveRequest:
+      type: object
+      properties:
+        direction:
+          $ref: '#/components/schemas/MoveDirectionEnum'
+      required:
+      - direction
     PasswordResetRequest:
       type: object
       properties:
@@ -560,6 +981,38 @@ components:
           minLength: 1
       required:
       - email
+    PatchedExpenseCategoryRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        group:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedExpenseGroupRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
     PatchedMembershipUpdateRequest:
       type: object
       description: A new role resets the permissions to its defaults, unless ``permissions``

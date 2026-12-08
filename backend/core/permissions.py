@@ -1,6 +1,6 @@
 from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
@@ -8,15 +8,22 @@ from .models import Membership, Perm
 from .tenancy import request_membership
 
 
-def HasPerm(perm: Perm) -> type[BasePermission]:
-    """``permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]``"""
+def HasPerm(perm: Perm, *, write: Perm | None = None) -> type[BasePermission]:
+    """``permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]``
+
+    With ``write``, changes (POST, PATCH, ...) need that permission as well, e.g.
+    ``HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)``.
+    """
 
     class HasPermission(BasePermission):
         def has_permission(self, request: Request, view: APIView) -> bool:
             membership = request_membership(request)
-            return membership is not None and membership.has_perm(perm)
+            if membership is None or not membership.has_perm(perm):
+                return False
+            return write is None or request.method in SAFE_METHODS or membership.has_perm(write)
 
-    HasPermission.__name__ = HasPermission.__qualname__ = f"HasPerm({perm.value})"
+    name = f"HasPerm({perm.value}, write={write.value})" if write else f"HasPerm({perm.value})"
+    HasPermission.__name__ = HasPermission.__qualname__ = name
     return HasPermission
 
 

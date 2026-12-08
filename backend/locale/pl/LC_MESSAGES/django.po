@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 14:52+0100\n"
+"POT-Creation-Date: 2026-12-08 15:15+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -16,15 +16,15 @@ msgstr ""
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
-#: core/admin.py:15
+#: core/admin.py:17
 msgid "Personal info"
 msgstr "Dane osobowe"
 
-#: core/admin.py:17
+#: core/admin.py:19
 msgid "Permissions"
 msgstr "Uprawnienia"
 
-#: core/admin.py:20
+#: core/admin.py:22
 msgid "Important dates"
 msgstr "Ważne daty"
 
@@ -44,7 +44,7 @@ msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 msgid "Invalid e-mail or password."
 msgstr "Nieprawidłowy e-mail lub hasło."
 
-#: core/auth_api.py:128 core/permissions.py:27
+#: core/auth_api.py:128 core/permissions.py:34
 msgid "Your account is not active in any business."
 msgstr "Twoje konto nie jest aktywne w żadnej firmie."
 
@@ -60,11 +60,11 @@ msgstr "Zmieniono"
 msgid "Deleted"
 msgstr "Usunięto"
 
-#: core/history.py:107
+#: core/history.py:111
 msgid "Yes"
 msgstr "Tak"
 
-#: core/history.py:107
+#: core/history.py:111
 msgid "No"
 msgstr "Nie"
 
@@ -81,7 +81,7 @@ msgstr "utworzono"
 msgid "updated at"
 msgstr "zaktualizowano"
 
-#: core/models.py:32
+#: core/models.py:32 finance/models.py:30 finance/models.py:67
 msgid "name"
 msgstr "nazwa"
 
@@ -101,7 +101,7 @@ msgstr "waluta"
 msgid "settings"
 msgstr "ustawienia"
 
-#: core/models.py:40 core/models.py:186
+#: core/models.py:40 core/models.py:188
 msgid "active"
 msgstr "aktywny"
 
@@ -113,91 +113,91 @@ msgstr "firma"
 msgid "tenants"
 msgstr "firmy"
 
-#: core/models.py:124
+#: core/models.py:126
 msgid "e-mail address"
 msgstr "adres e-mail"
 
-#: core/models.py:133 core/models.py:183
+#: core/models.py:135 core/models.py:185
 msgid "user"
 msgstr "użytkownik"
 
-#: core/models.py:134
+#: core/models.py:136
 msgid "users"
 msgstr "użytkownicy"
 
-#: core/models.py:148
+#: core/models.py:150
 msgid "Owner"
 msgstr "Właściciel"
 
-#: core/models.py:149
+#: core/models.py:151
 msgid "Manager"
 msgstr "Menedżer"
 
-#: core/models.py:150
+#: core/models.py:152
 msgid "Reception"
 msgstr "Recepcja"
 
-#: core/models.py:151
+#: core/models.py:153
 msgid "Staff"
 msgstr "Pracownik"
 
-#: core/models.py:155
+#: core/models.py:157
 msgid "View finance"
 msgstr "Podgląd finansów"
 
-#: core/models.py:156
+#: core/models.py:158
 msgid "Manage finance"
 msgstr "Zarządzanie finansami"
 
-#: core/models.py:157
+#: core/models.py:159
 msgid "View everyone's earnings"
 msgstr "Podgląd zarobków wszystkich osób"
 
-#: core/models.py:158
+#: core/models.py:160
 msgid "Edit own schedule"
 msgstr "Edycja własnego grafiku"
 
-#: core/models.py:159
+#: core/models.py:161
 msgid "Edit everyone's schedules"
 msgstr "Edycja grafików wszystkich osób"
 
-#: core/models.py:160
+#: core/models.py:162
 msgid "Manage staff and their permissions"
 msgstr "Zarządzanie zespołem i uprawnieniami"
 
-#: core/models.py:161
+#: core/models.py:163
 msgid "Manage services"
 msgstr "Zarządzanie usługami"
 
-#: core/models.py:162
+#: core/models.py:164
 msgid "Manage settings"
 msgstr "Zarządzanie ustawieniami"
 
-#: core/models.py:163
+#: core/models.py:165
 msgid "Export data"
 msgstr "Eksport danych"
 
-#: core/models.py:185
+#: core/models.py:187
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:188
+#: core/models.py:190
 msgid "permission overrides"
 msgstr "zmiany uprawnień"
 
-#: core/models.py:193
+#: core/models.py:195
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:194
+#: core/models.py:196
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/models.py:222
+#: core/models.py:224
 msgid "Permissions given"
 msgstr "Nadane uprawnienia"
 
-#: core/models.py:223
+#: core/models.py:225
 msgid "Permissions taken away"
 msgstr "Odebrane uprawnienia"
 
@@ -220,3 +220,55 @@ msgstr "Nie możesz zmieniać własnego konta."
 #: core/team_api.py:184
 msgid "Only pending invitations can be sent again."
 msgstr "Ponownie można wysłać tylko oczekujące zaproszenia."
+
+#: finance/api.py:44
+msgid "The categories of this group are filled in automatically."
+msgstr "Kategorie tej grupy są uzupełniane automatycznie."
+
+#: finance/api.py:53
+msgid "This group already has a category with this name."
+msgstr "Ta grupa ma już kategorię o tej nazwie."
+
+#: finance/api.py:75
+msgid "A group with this name already exists."
+msgstr "Grupa o tej nazwie już istnieje."
+
+#: finance/api.py:81
+msgid "This group is filled in automatically and cannot be archived."
+msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
+
+#: finance/models.py:12
+msgid "Staff costs"
+msgstr "Koszty pracowników"
+
+#: finance/models.py:18
+msgid "position"
+msgstr "pozycja"
+
+#: finance/models.py:19
+msgid "archived"
+msgstr "zarchiwizowana"
+
+#: finance/models.py:33
+msgid "system key"
+msgstr "klucz systemowy"
+
+#: finance/models.py:39
+msgid "expense group"
+msgstr "grupa kosztów"
+
+#: finance/models.py:40
+msgid "expense groups"
+msgstr "grupy kosztów"
+
+#: finance/models.py:65
+msgid "group"
+msgstr "grupa"
+
+#: finance/models.py:70
+msgid "expense category"
+msgstr "kategoria kosztów"
+
+#: finance/models.py:71
+msgid "expense categories"
+msgstr "kategorie kosztów"

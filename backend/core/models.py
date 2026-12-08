@@ -73,6 +73,8 @@ class TenantScopedModel(TimeStampedModel):
 
     # Fields that history_custom_changes() describes instead of the generic field diff.
     history_custom_fields: ClassVar[tuple[str, ...]] = ()
+    # Technical fields of the model that people do not need to see in the history.
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ()
 
     class Meta:
         abstract = True

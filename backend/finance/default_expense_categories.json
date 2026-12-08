@@ -1,0 +1,53 @@
+[
+  {
+    "name": "Utrzymanie lokalu",
+    "categories": [
+      "Czynsz za wynajem",
+      "Prąd",
+      "Woda",
+      "Ogrzewanie",
+      "Abonament za terminal płatniczy",
+      "Internet i telefon",
+      "Śmieci",
+      "Środki czystości"
+    ]
+  },
+  {
+    "name": "Akcesoria do pracy",
+    "categories": [
+      "Materiały do pracy",
+      "Akcesoria jednorazowe",
+      "Narzędzia i sprzęt",
+      "Środki dezynfekcji i sterylizacji",
+      "Inne"
+    ]
+  },
+  {
+    "name": "Marketing",
+    "categories": [
+      "Strona internetowa",
+      "Reklama w social mediach",
+      "System rezerwacji online",
+      "Wizytówki, ulotki i banery",
+      "Zdjęcia, sesje i grafiki",
+      "Prezenty dla klientów",
+      "Nagrywanie i montaż rolek",
+      "Szkolenia i e-booki"
+    ]
+  },
+  {
+    "name": "Administracja",
+    "categories": [
+      "Księgowość",
+      "Licencje i oprogramowanie",
+      "Ubezpieczenia salonu i OC zawodowe",
+      "Opłaty urzędowe",
+      "Podatki"
+    ]
+  },
+  {
+    "name": "Pracownicy",
+    "system_key": "staff",
+    "categories": []
+  }
+]

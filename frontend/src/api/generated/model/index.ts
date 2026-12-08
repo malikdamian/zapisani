@@ -5,6 +5,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './expenseCategory'
+export * from './expenseCategoryRequest'
+export * from './expenseGroup'
+export * from './expenseGroupRequest'
 export * from './health'
 export * from './historyActionEnum'
 export * from './historyChange'
@@ -16,7 +20,11 @@ export * from './loginRequest'
 export * from './me'
 export * from './membership'
 export * from './membershipStatusEnum'
+export * from './moveDirectionEnum'
+export * from './moveRequest'
 export * from './passwordResetRequest'
+export * from './patchedExpenseCategoryRequest'
+export * from './patchedExpenseGroupRequest'
 export * from './patchedMembershipUpdateRequest'
 export * from './permissionEnum'
 export * from './roleDefaults'
