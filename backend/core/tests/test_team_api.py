@@ -5,7 +5,7 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from core.models import Membership, Role
+from core.models import Membership, Perm, Role
 from core.tokens import invitation_token_generator
 
 from .helpers import DEFAULT_PASSWORD, random_password, set_password_link
@@ -47,6 +47,7 @@ def test_owner_invites_a_new_person(owner_client, tenant_a, mailoutbox):
         "first_name": "Ewa",
         "last_name": "Nowak",
         "role": "staff",
+        "permissions": ["edit_own_schedule"],
         "is_active": True,
         "status": "invited",
     }
@@ -152,14 +153,6 @@ def test_owner_deactivates_and_reactivates_a_person(owner_client, make_member, t
     assert device.get(reverse("auth-me")).status_code == 200
 
 
-def test_owner_cannot_be_deactivated(owner_client):
-    membership = Membership.objects.get(user=owner_client.user)
-
-    response = owner_client.post(reverse("membership-deactivate", kwargs={"pk": membership.pk}))
-
-    assert response.status_code == 400
-
-
 def test_memberships_cannot_be_deleted(owner_client):
     membership = Membership.objects.get(user=owner_client.user)
 
@@ -168,12 +161,154 @@ def test_memberships_cannot_be_deleted(owner_client):
     assert response.status_code == 405
 
 
-# --- Permissions ------------------------------------------------------------------------------
+# --- Who may manage the team --------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("role", [Role.MANAGER, Role.RECEPTION, Role.STAFF])
-def test_only_the_owner_manages_the_team(role, api_client_for, tenant_a):
+@pytest.mark.parametrize(
+    "role, status", [(Role.MANAGER, 200), (Role.RECEPTION, 403), (Role.STAFF, 403)]
+)
+def test_managing_the_team_needs_manage_staff(role, status, api_client_for, tenant_a):
     client = api_client_for(tenant_a, role=role)
+
+    assert client.get(reverse("membership-list")).status_code == status
+
+
+def test_manage_staff_can_be_given_to_anyone(api_client_for, tenant_a):
+    permissions = [Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_STAFF]
+    client = api_client_for(tenant_a, role=Role.RECEPTION, permissions=permissions)
+
+    assert client.get(reverse("membership-list")).status_code == 200
+    assert invite(client).status_code == 201
+
+
+def test_manage_staff_can_be_taken_from_a_manager(api_client_for, tenant_a):
+    client = api_client_for(tenant_a, role=Role.MANAGER, permissions=[Perm.VIEW_FINANCE])
 
     assert client.get(reverse("membership-list")).status_code == 403
     assert invite(client).status_code == 403
+
+
+def test_nobody_can_change_the_owner(api_client_for, make_member, tenant_a):
+    manager = api_client_for(tenant_a, role=Role.MANAGER)
+    owner = membership_of(make_member(tenant_a, role=Role.OWNER))
+
+    assert patch(manager, owner, role="staff").status_code == 403
+    assert (
+        manager.post(reverse("membership-deactivate", kwargs={"pk": owner.pk})).status_code == 403
+    )
+
+
+def test_nobody_can_change_their_own_account(owner_client, api_client_for, tenant_a):
+    manager = api_client_for(tenant_a, role=Role.MANAGER)
+    own = membership_of(manager.user)
+
+    assert patch(manager, own, role="staff").status_code == 403
+    assert manager.post(reverse("membership-deactivate", kwargs={"pk": own.pk})).status_code == 403
+    owner = membership_of(owner_client.user)
+    assert (
+        owner_client.post(reverse("membership-deactivate", kwargs={"pk": owner.pk})).status_code
+        == 403
+    )
+
+
+# --- Roles and permissions --------------------------------------------------------------------
+
+
+def patch(client, membership, **changes):
+    url = reverse("membership-detail", kwargs={"pk": membership.pk})
+    return client.patch(url, changes, format="json")
+
+
+def membership_of(user) -> Membership:
+    return Membership.objects.get(user=user)
+
+
+def test_owner_gives_a_person_an_extra_permission(owner_client, make_member, tenant_a):
+    person = membership_of(make_member(tenant_a, role=Role.STAFF))
+
+    response = patch(owner_client, person, permissions=["edit_own_schedule", "view_finance"])
+
+    assert response.status_code == 200
+    assert response.json()["permissions"] == ["view_finance", "edit_own_schedule"]
+    person.refresh_from_db()
+    assert person.permission_overrides == {"view_finance": True}
+
+
+def test_a_new_role_resets_permissions_to_its_defaults(owner_client, make_member, tenant_a):
+    person = membership_of(make_member(tenant_a, role=Role.STAFF, permissions=[Perm.VIEW_FINANCE]))
+
+    response = patch(owner_client, person, role="manager")
+
+    assert response.status_code == 200
+    assert response.json()["role"] == "manager"
+    assert response.json()["permissions"] == [perm.value for perm in Perm]
+
+
+def test_role_and_permissions_change_together(owner_client, make_member, tenant_a):
+    person = membership_of(make_member(tenant_a, role=Role.MANAGER))
+
+    response = patch(owner_client, person, role="reception", permissions=[])
+
+    assert response.json()["role"] == "reception"
+    assert response.json()["permissions"] == []
+
+
+def test_nobody_can_be_made_owner(owner_client, make_member, tenant_a):
+    person = membership_of(make_member(tenant_a, role=Role.MANAGER))
+
+    response = patch(owner_client, person, role="owner")
+
+    assert response.status_code == 400
+    assert "role" in response.json()
+
+
+def test_memberships_cannot_be_replaced_with_put(owner_client, make_member, tenant_a):
+    person = membership_of(make_member(tenant_a, role=Role.STAFF))
+    url = reverse("membership-detail", kwargs={"pk": person.pk})
+
+    assert owner_client.put(url, {"role": "staff"}, format="json").status_code == 405
+
+
+@pytest.fixture
+def manager_without_finance(api_client_for, tenant_a):
+    permissions = set(Perm) - {Perm.VIEW_FINANCE, Perm.MANAGE_FINANCE}
+    return api_client_for(tenant_a, role=Role.MANAGER, permissions=permissions)
+
+
+def test_manager_changes_permissions_they_have(manager_without_finance, make_member, tenant_a):
+    person = membership_of(make_member(tenant_a, role=Role.STAFF))
+
+    response = patch(manager_without_finance, person, permissions=["manage_services"])
+
+    assert response.status_code == 200
+    assert response.json()["permissions"] == ["manage_services"]
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        pytest.param({"permissions": ["edit_own_schedule", "view_finance"]}, id="flag"),
+        pytest.param({"role": "manager"}, id="role-with-the-flag"),
+    ],
+)
+def test_manager_cannot_give_permissions_they_do_not_have(
+    changes, manager_without_finance, make_member, tenant_a
+):
+    person = membership_of(make_member(tenant_a, role=Role.STAFF))
+
+    assert patch(manager_without_finance, person, **changes).status_code == 403
+    person.refresh_from_db()
+    assert (person.role, person.permission_overrides) == (Role.STAFF, {})
+
+
+def test_manager_cannot_take_away_permissions_they_do_not_have(
+    manager_without_finance, make_member, tenant_a
+):
+    person = membership_of(make_member(tenant_a, role=Role.MANAGER))
+
+    assert patch(manager_without_finance, person, role="staff").status_code == 403
+
+
+def test_manager_cannot_invite_a_role_with_permissions_they_do_not_have(manager_without_finance):
+    assert invite(manager_without_finance, role="manager").status_code == 403
+    assert invite(manager_without_finance, role="staff").status_code == 201

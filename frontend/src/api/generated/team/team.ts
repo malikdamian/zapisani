@@ -20,7 +20,7 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query'
 
-import type { InvitationRequest, Membership } from '../model'
+import type { InvitationRequest, Membership, PatchedMembershipUpdateRequest } from '../model'
 
 import { apiFetch } from '../../client'
 import type { ErrorType } from '../../client'
@@ -417,6 +417,95 @@ export function useTeamMembershipsRetrieve<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getTeamMembershipsPartialUpdateUrl = (id: number) => {
+  return `/api/team/memberships/${id}/`
+}
+
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ */
+export const teamMembershipsPartialUpdate = async (
+  id: number,
+  patchedMembershipUpdateRequest?: PatchedMembershipUpdateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Membership> => {
+  return apiFetch<Membership>(getTeamMembershipsPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedMembershipUpdateRequest),
+  })
+}
+
+export const getTeamMembershipsPartialUpdateMutationKey = () =>
+  ['teamMembershipsPartialUpdate'] as const
+
+export const getTeamMembershipsPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof teamMembershipsPartialUpdate>>,
+    TError,
+    TeamMembershipsPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof teamMembershipsPartialUpdate>>,
+  TError,
+  TeamMembershipsPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getTeamMembershipsPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof teamMembershipsPartialUpdate>>,
+    TeamMembershipsPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return teamMembershipsPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type TeamMembershipsPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof teamMembershipsPartialUpdate>>
+>
+export type TeamMembershipsPartialUpdateMutationBody = PatchedMembershipUpdateRequest | undefined
+export type TeamMembershipsPartialUpdateMutationError = ErrorType<unknown>
+export type TeamMembershipsPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedMembershipUpdateRequest
+}
+
+/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+export const useTeamMembershipsPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof teamMembershipsPartialUpdate>>,
+      TError,
+      TeamMembershipsPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof teamMembershipsPartialUpdate>>,
+  TError,
+  TeamMembershipsPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getTeamMembershipsPartialUpdateMutationOptions(options), queryClient)
+}
 export const getTeamMembershipsActivateCreateUrl = (id: number) => {
   return `/api/team/memberships/${id}/activate/`
 }

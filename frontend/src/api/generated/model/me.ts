@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { PermissionEnum } from './permissionEnum'
 import type { RoleEnum } from './roleEnum'
 import type { TenantSummary } from './tenantSummary'
 
@@ -13,5 +14,6 @@ export interface Me {
   first_name: string
   last_name: string
   role: RoleEnum
+  permissions: PermissionEnum[]
   tenant: TenantSummary
 }

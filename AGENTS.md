@@ -40,7 +40,9 @@ docker-compose.yml
   such endpoint automatically and fails if one is not scoped. Code outside views uses
   `Model.objects.for_tenant(tenant)`.
 - Accounts: login is the e-mail; `Membership` links a user to a business with a role and is
-  deactivated, never deleted. Endpoints check roles through `request.membership`.
+  deactivated, never deleted. Endpoints check permission flags, never role names:
+  `permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]` (`core.permissions`).
+  A new flag goes into `core.models.Perm` and `ROLE_PERMISSIONS`, with tests of its defaults.
 - Money as `Decimal` (DecimalField, 2 places), currency PLN. Datetimes stored in UTC,
   displayed in Europe/Warsaw. UI language: Polish (i18n-ready):
   backend messages are English `gettext` strings with Polish in `backend/locale/` (commit both

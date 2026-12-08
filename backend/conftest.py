@@ -32,16 +32,22 @@ def _clear_cache():
 
 @pytest.fixture
 def make_member(db, django_user_model):
-    """Factory: ``make_member(tenant, role=..., password=...)`` creates a user with a membership."""
+    """Factory: ``make_member(tenant, role=..., permissions=...)`` creates a user with a membership.
 
-    def make(tenant, role=Role.OWNER, password=DEFAULT_PASSWORD, **user_fields):
+    ``permissions`` replaces the role defaults.
+    """
+
+    def make(tenant, role=Role.OWNER, password=DEFAULT_PASSWORD, permissions=None, **user_fields):
         user = django_user_model.objects.create_user(
             email=user_fields.pop("email", f"user{next(_user_numbers)}@example.com"),
             password=password,
             **user_fields,
         )
         if tenant is not None:
-            Membership.objects.create(tenant=tenant, user=user, role=role)
+            membership = Membership(tenant=tenant, user=user, role=role)
+            if permissions is not None:
+                membership.set_permissions(permissions)
+            membership.save()
         return user
 
     return make
@@ -51,12 +57,13 @@ def make_member(db, django_user_model):
 def api_client_for(make_member):
     """Factory for logged-in API clients.
 
-    ``api_client_for(tenant)`` is an owner of that tenant (pass ``role=`` for another role);
+    ``api_client_for(tenant)`` is an owner of that tenant (pass ``role=`` and ``permissions=``
+    for someone else);
     ``api_client_for(None)`` is a user that belongs to no tenant. ``client.user`` is the user.
     """
 
-    def make(tenant, role=Role.OWNER):
-        user = make_member(tenant, role=role)
+    def make(tenant, role=Role.OWNER, permissions=None):
+        user = make_member(tenant, role=role, permissions=permissions)
         client = APIClient()
         client.force_login(user)
         client.user = user

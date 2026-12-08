@@ -33,13 +33,13 @@ def send_password_reset(user: User) -> None:
     )
 
 
-def send_invitation(membership: Membership, inviter: User) -> None:
+def send_invitation(membership: Membership, inviter: User | None = None) -> None:
     """New person: link to set a password. Person with a password already: link to log in."""
     user = membership.user
     context = {
         "user": user,
         "tenant_name": membership.tenant.name,
-        "inviter_name": inviter.get_full_name() or inviter.email,
+        "inviter_name": inviter and (inviter.get_full_name() or inviter.email),
     }
     if user.has_usable_password():
         _send(

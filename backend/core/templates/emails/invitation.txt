@@ -1,6 +1,6 @@
 {% autoescape off %}Dzień dobry{% if user.first_name %} {{ user.first_name }}{% endif %},
 
-{{ inviter_name }} zaprasza Cię do zespołu {{ tenant_name }} w aplikacji {{ app_name }}.
+{% if inviter_name %}{{ inviter_name }} zaprasza{% else %}Zapraszamy{% endif %} Cię do zespołu {{ tenant_name }} w aplikacji {{ app_name }}.
 Aby ustawić hasło i się zalogować, otwórz link (ważny przez 7 dni):
 
 {{ link }}

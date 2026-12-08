@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { MembershipStatusEnum } from './membershipStatusEnum'
+import type { PermissionEnum } from './permissionEnum'
 import type { RoleEnum } from './roleEnum'
 
 /**
@@ -19,6 +20,7 @@ export interface Membership {
   readonly first_name: string
   readonly last_name: string
   readonly role: RoleEnum
+  readonly permissions: readonly PermissionEnum[]
   readonly is_active: boolean
   readonly status: MembershipStatusEnum
 }

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 22:07+0100\n"
+"POT-Creation-Date: 2026-12-08 13:07+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -15,6 +15,7 @@ msgstr ""
 "Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+
 #: core/admin.py:15
 msgid "Personal info"
 msgstr "Dane osobowe"
@@ -31,19 +32,19 @@ msgstr "Ważne daty"
 msgid "Your account is not linked to any business."
 msgstr "Twoje konto nie jest przypisane do żadnej firmy."
 
-#: core/auth_api.py:43
+#: core/auth_api.py:44
 msgid "This link is invalid or has expired."
 msgstr "Ten link jest nieprawidłowy lub wygasł."
 
-#: core/auth_api.py:105
+#: core/auth_api.py:113
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 
-#: core/auth_api.py:112
+#: core/auth_api.py:120
 msgid "Invalid e-mail or password."
 msgstr "Nieprawidłowy e-mail lub hasło."
 
-#: core/auth_api.py:116 core/auth_api.py:136
+#: core/auth_api.py:124 core/auth_api.py:146
 msgid "Your account is not active in any business."
 msgstr "Twoje konto nie jest aktywne w żadnej firmie."
 
@@ -80,7 +81,7 @@ msgstr "waluta"
 msgid "settings"
 msgstr "ustawienia"
 
-#: core/models.py:34 core/models.py:148
+#: core/models.py:34 core/models.py:169
 msgid "active"
 msgstr "aktywny"
 
@@ -96,7 +97,7 @@ msgstr "firmy"
 msgid "e-mail address"
 msgstr "adres e-mail"
 
-#: core/models.py:116 core/models.py:145
+#: core/models.py:116 core/models.py:166
 msgid "user"
 msgstr "użytkownik"
 
@@ -120,30 +121,74 @@ msgstr "Recepcja"
 msgid "Staff"
 msgstr "Pracownik"
 
-#: core/models.py:147
+#: core/models.py:138
+msgid "View finance"
+msgstr "Podgląd finansów"
+
+#: core/models.py:139
+msgid "Manage finance"
+msgstr "Zarządzanie finansami"
+
+#: core/models.py:140
+msgid "View everyone's earnings"
+msgstr "Podgląd zarobków wszystkich osób"
+
+#: core/models.py:141
+msgid "Edit own schedule"
+msgstr "Edycja własnego grafiku"
+
+#: core/models.py:142
+msgid "Edit everyone's schedules"
+msgstr "Edycja grafików wszystkich osób"
+
+#: core/models.py:143
+msgid "Manage staff and their permissions"
+msgstr "Zarządzanie zespołem i uprawnieniami"
+
+#: core/models.py:144
+msgid "Manage services"
+msgstr "Zarządzanie usługami"
+
+#: core/models.py:145
+msgid "Manage settings"
+msgstr "Zarządzanie ustawieniami"
+
+#: core/models.py:146
+msgid "Export data"
+msgstr "Eksport danych"
+
+#: core/models.py:168
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:151
+#: core/models.py:171
+msgid "permission overrides"
+msgstr "zmiany uprawnień"
+
+#: core/models.py:174
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:152
+#: core/models.py:175
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/team_api.py:19
-msgid "Only the owner can manage the team."
-msgstr "Tylko właściciel może zarządzać zespołem."
-
-#: core/team_api.py:53
+#: core/team_api.py:69
 msgid "This person is already in the team."
 msgstr "Ta osoba jest już w zespole."
 
-#: core/team_api.py:93
+#: core/team_api.py:85
+msgid "You cannot change permissions that you do not have."
+msgstr "Nie możesz zmieniać uprawnień, których nie masz."
+
+#: core/team_api.py:104
+msgid "The owner's account cannot be changed."
+msgstr "Nie można zmieniać konta właściciela."
+
+#: core/team_api.py:106
+msgid "You cannot change your own account."
+msgstr "Nie możesz zmieniać własnego konta."
+
+#: core/team_api.py:153
 msgid "Only pending invitations can be sent again."
 msgstr "Ponownie można wysłać tylko oczekujące zaproszenia."
-
-#: core/team_api.py:102
-msgid "The owner cannot be deactivated."
-msgstr "Nie można dezaktywować właściciela."

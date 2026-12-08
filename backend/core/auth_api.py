@@ -17,7 +17,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import emails, login_throttle
-from .models import Role, User
+from .models import Perm, Role, User
 from .tenancy import get_active_membership
 from .tokens import invitation_token_generator, password_reset_token_generator
 
@@ -74,6 +74,9 @@ class MeSerializer(serializers.Serializer):
     first_name = serializers.CharField(source="user.first_name")
     last_name = serializers.CharField(source="user.last_name")
     role = serializers.ChoiceField(choices=Role.choices, source="membership.role")
+    permissions = serializers.ListField(
+        child=serializers.ChoiceField(choices=Perm.choices), source="membership.permissions"
+    )
     tenant = TenantSummarySerializer(source="membership.tenant")
 
 
