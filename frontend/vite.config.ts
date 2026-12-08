@@ -8,6 +8,29 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    build: {
+      rolldownOptions: {
+        output: {
+          // Libraries change less often than the app, so browsers keep them cached across
+          // deploys. Form libraries stay with the lazy pages that use them.
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 3,
+              },
+              { name: 'mantine', test: /node_modules[\\/]@mantine[\\/]/, priority: 2 },
+              {
+                name: 'libs',
+                test: /node_modules[\\/](react-router|@tanstack|i18next|react-i18next|dayjs)[\\/]/,
+                priority: 1,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       // The SPA and the API share one origin, as in production (session cookie + CSRF).
       // The proxy keeps the browser's Host header, like Caddy in production; otherwise
