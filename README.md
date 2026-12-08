@@ -23,9 +23,14 @@ docker compose up --build
 | Django admin | http://localhost:5173/admin/ |
 | API docs (development only) | http://localhost:5173/api/docs/ |
 
-Create an admin account: `docker compose exec backend python manage.py createsuperuser`.
-To log in to the app, the account also needs a business: in the Django admin add a tenant
-and, in its memberships, add your user as owner.
+Create a business and its owner, then open the printed link to set the owner's password:
+
+```bash
+docker compose exec backend python manage.py create_tenant "Mój salon" you@example.com
+```
+
+For the Django admin, create an admin account:
+`docker compose exec backend python manage.py createsuperuser`.
 
 E-mails (password reset, invitations) are not sent in development: they appear in
 `docker compose logs worker`.
