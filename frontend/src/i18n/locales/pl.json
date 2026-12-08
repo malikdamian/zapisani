@@ -6,7 +6,9 @@
     "email": "E-mail",
     "password": "Hasło",
     "backToLogin": "Wróć do logowania",
-    "retry": "Spróbuj ponownie"
+    "retry": "Spróbuj ponownie",
+    "cancel": "Anuluj",
+    "save": "Zapisz"
   },
   "login": {
     "title": "Zaloguj się",
@@ -33,7 +35,8 @@
     "required": "To pole jest wymagane.",
     "email": "Podaj poprawny adres e-mail.",
     "passwordTooShort": "Hasło musi mieć co najmniej 8 znaków.",
-    "passwordsDiffer": "Hasła nie są takie same."
+    "passwordsDiffer": "Hasła nie są takie same.",
+    "maxLength": "Maksymalnie {{max}} znaków."
   },
   "shell": {
     "toggleMenu": "Pokaż lub ukryj menu",
@@ -67,6 +70,105 @@
     "title": "Brak dostępu",
     "description": "Nie masz uprawnień do tej części aplikacji. Jeśli ich potrzebujesz, poproś właściciela.",
     "back": "Wróć do strony głównej"
+  },
+  "settings": {
+    "tabs": {
+      "team": "Zespół"
+    }
+  },
+  "team": {
+    "description": "Osoby z dostępem do aplikacji, ich role i uprawnienia.",
+    "invite": "Zaproś osobę",
+    "loadFailed": "Nie udało się wczytać zespołu.",
+    "columns": {
+      "person": "Osoba",
+      "role": "Rola",
+      "status": "Konto",
+      "actions": "Akcje"
+    },
+    "status": {
+      "invited": "Zaproszenie wysłane",
+      "active": "Aktywne",
+      "inactive": "Nieaktywne"
+    },
+    "actions": {
+      "menu": "Akcje: {{name}}",
+      "edit": "Zmień rolę i uprawnienia",
+      "resendInvitation": "Wyślij zaproszenie ponownie",
+      "deactivate": "Dezaktywuj konto",
+      "activate": "Aktywuj konto"
+    },
+    "notifications": {
+      "invited": "Wysłaliśmy zaproszenie na adres {{email}}.",
+      "invitationResent": "Wysłaliśmy zaproszenie ponownie.",
+      "updated": "Zapisano zmiany.",
+      "deactivated": "Konto zostało dezaktywowane.",
+      "activated": "Konto zostało aktywowane."
+    },
+    "roleHint": "Role z uprawnieniami, których nie masz, są niedostępne.",
+    "inviteForm": {
+      "title": "Zaproś osobę",
+      "description": "Wyślemy e-mail z linkiem do ustawienia hasła. Link jest ważny 7 dni.",
+      "firstName": "Imię",
+      "lastName": "Nazwisko",
+      "role": "Rola",
+      "submit": "Wyślij zaproszenie"
+    },
+    "editForm": {
+      "title": "Rola i uprawnienia",
+      "role": "Rola",
+      "roleChange": "Nowa rola ustawia jej domyślne uprawnienia. Możesz je potem zmienić.",
+      "permissions": "Uprawnienia",
+      "notYours": "Uprawnień, których nie masz, nie możesz nadać ani odebrać."
+    },
+    "deactivateForm": {
+      "title": "Dezaktywować konto?",
+      "description": "{{name}} straci dostęp do aplikacji. Konto można później aktywować ponownie.",
+      "submit": "Dezaktywuj"
+    }
+  },
+  "permissions": {
+    "groups": {
+      "finance": "Finanse",
+      "schedule": "Grafik",
+      "salon": "Salon"
+    },
+    "view_finance": {
+      "label": "Podgląd finansów",
+      "description": "Przychody, koszty i wynik salonu."
+    },
+    "manage_finance": {
+      "label": "Zarządzanie finansami",
+      "description": "Dodawanie i zmiana kosztów i przychodów."
+    },
+    "view_all_earnings": {
+      "label": "Zarobki wszystkich",
+      "description": "Wynagrodzenia całego zespołu, nie tylko własne."
+    },
+    "edit_own_schedule": {
+      "label": "Własny grafik",
+      "description": "Zmiana swoich godzin pracy."
+    },
+    "edit_all_schedules": {
+      "label": "Grafik wszystkich",
+      "description": "Zmiana godzin pracy całego zespołu."
+    },
+    "manage_staff": {
+      "label": "Zespół i uprawnienia",
+      "description": "Zapraszanie osób, zmiana ich ról i uprawnień."
+    },
+    "manage_services": {
+      "label": "Usługi",
+      "description": "Dodawanie i zmiana usług i cen."
+    },
+    "manage_settings": {
+      "label": "Ustawienia salonu",
+      "description": "Dane salonu i ustawienia aplikacji."
+    },
+    "export_data": {
+      "label": "Eksport danych",
+      "description": "Pobieranie danych do plików Excel i CSV."
+    }
   },
   "errors": {
     "title": "Coś poszło nie tak",

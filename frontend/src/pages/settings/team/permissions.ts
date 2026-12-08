@@ -1,0 +1,33 @@
+import type { Me, Membership, PermissionEnum } from '../../../api/generated/model'
+
+/** The flags in the edit form. A new flag goes into one group (a test checks it). */
+export const PERMISSION_GROUPS = [
+  { key: 'finance', permissions: ['view_finance', 'manage_finance', 'view_all_earnings'] },
+  { key: 'schedule', permissions: ['edit_own_schedule', 'edit_all_schedules'] },
+  {
+    key: 'salon',
+    permissions: ['manage_staff', 'manage_services', 'manage_settings', 'export_data'],
+  },
+] as const satisfies readonly { key: string; permissions: readonly PermissionEnum[] }[]
+
+/** The backend rule, so the form offers only changes it accepts. */
+export function canChangePermissions(
+  before: readonly PermissionEnum[],
+  after: readonly PermissionEnum[],
+  actor: readonly PermissionEnum[],
+): boolean {
+  const added = after.filter((permission) => !before.includes(permission))
+  const removed = before.filter((permission) => !after.includes(permission))
+  return [...added, ...removed].every((permission) => actor.includes(permission))
+}
+
+export type MemberAction = 'edit' | 'resendInvitation' | 'deactivate' | 'activate'
+
+/** Nobody changes the owner's account or their own. */
+export function memberActions(member: Membership, me: Me): MemberAction[] {
+  if (member.role === 'owner' || member.email === me.email) return []
+  const actions: MemberAction[] = ['edit']
+  if (member.status === 'invited') actions.push('resendInvitation')
+  actions.push(member.is_active ? 'deactivate' : 'activate')
+  return actions
+}
