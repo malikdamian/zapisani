@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:57+0100\n"
+"POT-Creation-Date: 2026-12-08 17:14+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -237,8 +237,8 @@ msgstr "Grupa o tej nazwie już istnieje."
 msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
 
-#: finance/expenses_api.py:50
 #
+#: finance/expenses_api.py:50
 msgid "This category is archived or filled in automatically."
 msgstr "Ta kategoria jest zarchiwizowana lub uzupełniana automatycznie."
 
@@ -258,17 +258,17 @@ msgstr "Wybierz stawkę VAT dla kwoty netto."
 msgid "Enter the net amount."
 msgstr "Podaj kwotę netto."
 
-#: finance/expenses_api.py:159
 #
+#: finance/expenses_api.py:159
 msgid "The net amount cannot be higher than the gross amount."
 msgstr "Kwota netto nie może być wyższa niż kwota brutto."
 
-#: finance/expenses_api.py:205
 #
+#: finance/expenses_api.py:205
 msgid "Choose the category."
 msgstr "Wybierz kategorię."
 
-#: finance/expenses_api.py:284
+#: finance/expenses_api.py:285
 msgid "Some of the expenses do not exist."
 msgstr "Niektóre koszty nie istnieją."
 
@@ -340,8 +340,8 @@ msgstr "kwota netto"
 msgid "VAT rate"
 msgstr "stawka VAT"
 
-#: finance/models.py:145
 #
+#: finance/models.py:145
 msgctxt "expense"
 msgid "category"
 msgstr "kategoria"
@@ -354,8 +354,8 @@ msgstr "dostawca"
 msgid "payment method"
 msgstr "forma płatności"
 
-#: finance/models.py:151
 #
+#: finance/models.py:151
 msgid "description"
 msgstr "opis"
 
@@ -363,19 +363,19 @@ msgstr "opis"
 msgid "added by"
 msgstr "dodał(a)"
 
-#: finance/models.py:161
 #
+#: finance/models.py:161
 msgctxt "expense"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: finance/models.py:167 finance/models.py:196
 #
+#: finance/models.py:167 finance/models.py:196
 msgid "expense"
 msgstr "koszt"
 
-#: finance/models.py:168
 #
+#: finance/models.py:168
 msgid "expenses"
 msgstr "koszty"
 
@@ -383,8 +383,8 @@ msgstr "koszty"
 msgid "file"
 msgstr "plik"
 
-#: finance/models.py:199
 #
+#: finance/models.py:199
 msgid "file name"
 msgstr "nazwa pliku"
 
@@ -401,12 +401,52 @@ msgctxt "attachment"
 msgid "removed"
 msgstr "usunięty"
 
-#: finance/models.py:216
 #
+#: finance/models.py:216
 msgid "expense attachment"
 msgstr "załącznik kosztu"
 
-#: finance/models.py:217
 #
+#: finance/models.py:217
 msgid "expense attachments"
 msgstr "załączniki kosztów"
+
+#: staff/api.py:36
+msgid ""
+"Only active accounts of people who accepted the invitation can be linked."
+msgstr ""
+"Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
+
+#
+#: staff/api.py:43
+msgid "This account is already linked to another person."
+msgstr "To konto jest już połączone z inną osobą."
+
+#
+#: staff/models.py:15
+msgid "first name"
+msgstr "imię"
+
+#
+#: staff/models.py:16
+msgid "last name"
+msgstr "nazwisko"
+
+#
+#: staff/models.py:17
+msgctxt "staff member"
+msgid "active"
+msgstr "aktywna"
+
+#: staff/models.py:24
+msgid "account in the app"
+msgstr "konto w aplikacji"
+
+#: staff/models.py:28
+msgid "staff member"
+msgstr "osoba z zespołu"
+
+#
+#: staff/models.py:29
+msgid "staff members"
+msgstr "osoby z zespołu"

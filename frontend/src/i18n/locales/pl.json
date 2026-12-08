@@ -130,6 +130,50 @@
       "submit": "Dezaktywuj"
     }
   },
+  "staff": {
+    "tabs": {
+      "people": "Osoby"
+    },
+    "people": {
+      "description": "Osoby, które pracują w salonie. Konto w aplikacji mają tylko te, które się logują.",
+      "add": "Dodaj osobę",
+      "showInactive": "Pokaż nieaktywne",
+      "loadFailed": "Nie udało się wczytać listy osób.",
+      "empty": "Nie dodano jeszcze nikogo.",
+      "noAccount": "Bez konta",
+      "menu": "Akcje: {{name}}",
+      "columns": {
+        "name": "Osoba",
+        "account": "Konto w aplikacji",
+        "status": "Status",
+        "actions": "Akcje"
+      },
+      "status": {
+        "active": "Aktywna",
+        "inactive": "Nieaktywna"
+      },
+      "actions": {
+        "edit": "Edytuj",
+        "deactivate": "Dezaktywuj",
+        "activate": "Aktywuj",
+        "history": "Historia zmian"
+      },
+      "form": {
+        "newTitle": "Nowa osoba",
+        "editTitle": "Edytuj osobę",
+        "firstName": "Imię",
+        "lastName": "Nazwisko",
+        "account": "Konto w aplikacji",
+        "accountPlaceholder": "Bez konta",
+        "accountHint": "Wybierz, jeśli ta osoba loguje się do aplikacji. Widać tu konta osób, które przyjęły zaproszenie."
+      },
+      "notifications": {
+        "saved": "Zapisano.",
+        "deactivated": "Dezaktywowano: {{name}}.",
+        "activated": "Aktywowano: {{name}}."
+      }
+    }
+  },
   "permissions": {
     "groups": {
       "finance": "Finanse",

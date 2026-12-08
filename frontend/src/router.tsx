@@ -12,6 +12,8 @@ import { ComingSoonPage } from './pages/ComingSoonPage'
 import { FinanceIndex, FinanceLayout } from './pages/finance/FinanceLayout'
 import { financeTabs } from './pages/finance/tabs'
 import { SettingsIndex, SettingsLayout } from './pages/settings/SettingsLayout'
+import { StaffIndex, StaffLayout } from './pages/staff/StaffLayout'
+import { staffTabs } from './pages/staff/tabs'
 import { settingsTabs } from './pages/settings/tabs'
 
 /** A tab of a module: its permissions are checked like a module's, its page loads on first use. */
@@ -43,6 +45,18 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
           async () =>
             (await import('./pages/finance/categories/ExpenseCategoriesPage'))
               .ExpenseCategoriesPage,
+        ),
+      ],
+    },
+  ],
+  staff: [
+    {
+      element: <StaffLayout />,
+      children: [
+        { index: true, element: <StaffIndex /> },
+        tabRoute(
+          staffTabs.people,
+          async () => (await import('./pages/staff/people/StaffPeoplePage')).StaffPeoplePage,
         ),
       ],
     },

@@ -839,6 +839,127 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/staff/members/:
+    get:
+      operationId: staff_members_list
+      description: '``PATCH`` with ``is_active`` deactivates or reactivates a person.'
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffMember'
+          description: ''
+    post:
+      operationId: staff_members_create
+      description: '``PATCH`` with ``is_active`` deactivates or reactivates a person.'
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffMemberRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffMemberRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffMemberRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+          description: ''
+  /api/staff/members/{id}/:
+    get:
+      operationId: staff_members_retrieve
+      description: '``PATCH`` with ``is_active`` deactivates or reactivates a person.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff member.
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+          description: ''
+    patch:
+      operationId: staff_members_partial_update
+      description: '``PATCH`` with ``is_active`` deactivates or reactivates a person.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff member.
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffMemberRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffMemberRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffMemberRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+          description: ''
+  /api/staff/members/{id}/history/:
+    get:
+      operationId: staff_members_history_list
+      description: '``PATCH`` with ``is_active`` deactivates or reactivates a person.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff member.
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
   /api/team/memberships/:
     get:
       operationId: team_memberships_list
@@ -1709,6 +1830,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionEnum'
+    PatchedStaffMemberRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        is_active:
+          type: boolean
+          title: Active
+        membership:
+          type: integer
+          nullable: true
+          title: Account in the app
+          description: The person's account in the app, if they have one.
     PaymentMethodEnum:
       enum:
       - cash
@@ -1783,6 +1927,59 @@ components:
       - password
       - token
       - uid
+    StaffMember:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        is_active:
+          type: boolean
+          title: Active
+        membership:
+          type: integer
+          nullable: true
+          title: Account in the app
+          description: The person's account in the app, if they have one.
+      required:
+      - first_name
+      - id
+    StaffMemberRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        is_active:
+          type: boolean
+          title: Active
+        membership:
+          type: integer
+          nullable: true
+          title: Account in the app
+          description: The person's account in the app, if they have one.
+      required:
+      - first_name
     SupplierSuggestion:
       type: object
       properties:

@@ -1,0 +1,218 @@
+import {
+  ActionIcon,
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Group,
+  Menu,
+  Stack,
+  Switch,
+  Text,
+  VisuallyHidden,
+} from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { notifications } from '@mantine/notifications'
+import { DataTable } from 'mantine-datatable'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import type { StaffMember } from '../../../api/generated/model'
+import {
+  useStaffMembersHistoryList,
+  useStaffMembersList,
+  useStaffMembersPartialUpdate,
+} from '../../../api/generated/staff/staff'
+import { useTeamMembershipsList } from '../../../api/generated/team/team'
+import { HistoryDrawer } from '../../../components/HistoryDrawer'
+import { accountLabel } from './accounts'
+import { useRefreshStaff } from './queries'
+import { StaffMemberModal } from './StaffMemberModal'
+
+type Dialog = { kind: 'person'; person?: StaffMember } | { kind: 'history'; person: StaffMember }
+
+const fullName = (person: StaffMember) => `${person.first_name} ${person.last_name}`.trim()
+
+export function StaffPeoplePage() {
+  const { t } = useTranslation()
+  const people = useStaffMembersList()
+  const accounts = useTeamMembershipsList()
+  const refresh = useRefreshStaff()
+  const [showInactive, setShowInactive] = useState(false)
+  // The dialog stays set while it closes, so its content does not vanish mid-animation.
+  const [dialog, setDialog] = useState<Dialog>()
+  const [dialogOpened, dialogState] = useDisclosure()
+  const accountsById = useMemo(
+    () => new Map((accounts.data ?? []).map((account) => [account.id, account])),
+    [accounts.data],
+  )
+  const shown = (people.data ?? []).filter((person) => showInactive || person.is_active)
+
+  const open = (next: Dialog) => {
+    setDialog(next)
+    dialogState.open()
+  }
+  const setActive = useStaffMembersPartialUpdate({
+    mutation: {
+      onSuccess: (person) => {
+        const key = person.is_active ? 'activated' : 'deactivated'
+        notifications.show({
+          color: 'green',
+          message: t(`staff.people.notifications.${key}`, { name: fullName(person) }),
+        })
+        void refresh()
+      },
+    },
+  })
+
+  return (
+    <Stack>
+      <Group justify="space-between">
+        <Text c="dimmed">{t('staff.people.description')}</Text>
+        <Group>
+          <Switch
+            label={t('staff.people.showInactive')}
+            checked={showInactive}
+            onChange={(event) => setShowInactive(event.currentTarget.checked)}
+          />
+          <Button onClick={() => open({ kind: 'person' })}>{t('staff.people.add')}</Button>
+        </Group>
+      </Group>
+
+      {people.isError ? (
+        <Alert color="red">
+          <Group justify="space-between">
+            {t('staff.people.loadFailed')}
+            <Button variant="white" color="red" size="xs" onClick={() => void people.refetch()}>
+              {t('common.retry')}
+            </Button>
+          </Group>
+        </Alert>
+      ) : (
+        <DataTable<StaffMember>
+          records={shown}
+          fetching={people.isPending}
+          minHeight={shown.length ? undefined : 160}
+          noRecordsText={t('staff.people.empty')}
+          withTableBorder
+          borderRadius="md"
+          highlightOnHover
+          verticalSpacing="sm"
+          onRowClick={({ record }) => open({ kind: 'person', person: record })}
+          rowStyle={(person) => (person.is_active ? undefined : { opacity: 0.6 })}
+          columns={[
+            {
+              accessor: 'name',
+              title: t('staff.people.columns.name'),
+              render: (person) => <Text size="sm">{fullName(person)}</Text>,
+            },
+            {
+              accessor: 'membership',
+              title: t('staff.people.columns.account'),
+              visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.sm})`,
+              render: (person) => {
+                const account = person.membership ? accountsById.get(person.membership) : undefined
+                return account ? (
+                  <Text size="sm">{accountLabel(account)}</Text>
+                ) : (
+                  <Text size="sm" c="dimmed">
+                    {t('staff.people.noAccount')}
+                  </Text>
+                )
+              },
+            },
+            {
+              accessor: 'is_active',
+              title: t('staff.people.columns.status'),
+              render: (person) =>
+                person.is_active ? (
+                  <Badge variant="light">{t('staff.people.status.active')}</Badge>
+                ) : (
+                  <Badge variant="light" color="gray">
+                    {t('staff.people.status.inactive')}
+                  </Badge>
+                ),
+            },
+            {
+              accessor: 'actions',
+              title: <VisuallyHidden>{t('staff.people.columns.actions')}</VisuallyHidden>,
+              textAlign: 'right',
+              render: (person) => (
+                // The row opens the person on click; the menu must not.
+                <Box onClick={(event) => event.stopPropagation()}>
+                  <Menu position="bottom-end" withinPortal>
+                    <Menu.Target>
+                      <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        aria-label={t('staff.people.menu', { name: fullName(person) })}
+                      >
+                        ⋯
+                      </ActionIcon>
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                      <Menu.Item onClick={() => open({ kind: 'person', person })}>
+                        {t('staff.people.actions.edit')}
+                      </Menu.Item>
+                      <Menu.Item
+                        color={person.is_active ? 'red' : undefined}
+                        onClick={() =>
+                          setActive.mutate({
+                            id: person.id,
+                            data: { is_active: !person.is_active },
+                          })
+                        }
+                      >
+                        {person.is_active
+                          ? t('staff.people.actions.deactivate')
+                          : t('staff.people.actions.activate')}
+                      </Menu.Item>
+                      <Menu.Item onClick={() => open({ kind: 'history', person })}>
+                        {t('staff.people.actions.history')}
+                      </Menu.Item>
+                    </Menu.Dropdown>
+                  </Menu>
+                </Box>
+              ),
+            },
+          ]}
+        />
+      )}
+
+      <StaffMemberModal
+        opened={dialogOpened && dialog?.kind === 'person'}
+        person={dialog?.kind === 'person' ? dialog.person : undefined}
+        people={people.data ?? []}
+        accounts={accounts.data ?? []}
+        onClose={dialogState.close}
+      />
+      <StaffMemberHistoryDrawer
+        opened={dialogOpened && dialog?.kind === 'history'}
+        person={dialog?.kind === 'history' ? dialog.person : undefined}
+        onClose={dialogState.close}
+      />
+    </Stack>
+  )
+}
+
+function StaffMemberHistoryDrawer({
+  opened,
+  person,
+  onClose,
+}: {
+  opened: boolean
+  person: StaffMember | undefined
+  onClose: () => void
+}) {
+  const history = useStaffMembersHistoryList(person?.id ?? 0, {
+    query: { enabled: opened && person !== undefined },
+  })
+  return (
+    <HistoryDrawer
+      opened={opened}
+      onClose={onClose}
+      subject={person && fullName(person)}
+      history={history}
+    />
+  )
+}
