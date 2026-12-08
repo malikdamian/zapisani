@@ -131,6 +131,7 @@ def test_discovery_finds_custom_detail_actions():
     assert set(membership.extra_detail_routes) == {
         ("membership-activate", "post"),
         ("membership-deactivate", "post"),
+        ("membership-history", "get"),
         ("membership-resend-invitation", "post"),
     }
 

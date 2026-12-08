@@ -10,15 +10,19 @@ from typing import Any
 
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
+from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.fields import Field
 from rest_framework.generics import GenericAPIView
 from rest_framework.relations import ManyRelatedField, RelatedField
 from rest_framework.request import Request
+from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 
-from .models import TenantScopedModel
+from .history import Change, HistoryAction, HistoryEntry, history_entries
+from .models import TenantScopedModel, User
 from .tenancy import request_tenant
 
 
@@ -60,3 +64,38 @@ class TenantScopedModelSerializer[M: TenantScopedModel](serializers.ModelSeriali
                     else relation.queryset.none()
                 )
         return fields
+
+
+class HistoryUserSerializer(serializers.Serializer[User]):
+    first_name = serializers.CharField()
+    last_name = serializers.CharField()
+    email = serializers.EmailField()
+
+
+class HistoryChangeSerializer(serializers.Serializer[Change]):
+    field = serializers.CharField()
+    # DRF moves declared fields off the class, so this does not replace Field.label.
+    label = serializers.CharField()  # type: ignore[assignment]
+    old = serializers.CharField(allow_null=True)
+    new = serializers.CharField(allow_null=True)
+
+
+class HistoryEntrySerializer(serializers.Serializer[HistoryEntry]):
+    id = serializers.IntegerField()
+    date = serializers.DateTimeField()
+    action = serializers.ChoiceField(choices=HistoryAction.choices)
+    user = HistoryUserSerializer(allow_null=True, help_text="Empty for changes made by the system.")
+    changes = HistoryChangeSerializer(many=True)
+
+
+class HistoryViewSetMixin[M: TenantScopedModel](GenericAPIView[M]):
+    """Adds ``GET <detail>/history/``: the change history of a record.
+
+    The record is found with ``get_object()``, so the view's permissions and tenant filter apply.
+    """
+
+    @extend_schema(request=None, responses=HistoryEntrySerializer(many=True))
+    @action(detail=True, methods=["get"])
+    def history(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        entries = history_entries(self.get_object())
+        return Response([HistoryEntrySerializer(entry).data for entry in entries])

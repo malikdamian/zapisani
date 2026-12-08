@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
+from simple_history.admin import SimpleHistoryAdmin
 
 from .models import Membership, Tenant, User
 
@@ -36,6 +38,20 @@ class MembershipInline(admin.TabularInline[Membership, Tenant]):
     autocomplete_fields = ("user",)
     extra = 0
     can_delete = False  # Memberships are deactivated, never deleted.
+
+
+@admin.register(Membership)
+class MembershipAdmin(SimpleHistoryAdmin):  # type: ignore[misc]  # simple-history is untyped.
+    """Mainly for support: the "History" button shows who changed a membership and when."""
+
+    list_display = ("user", "tenant", "role", "is_active")
+    list_filter = ("role", "is_active", "tenant")
+    search_fields = ("user__email", "user__first_name", "user__last_name", "tenant__name")
+    autocomplete_fields = ("user", "tenant")
+    list_select_related = ("user", "tenant")
+
+    def has_delete_permission(self, request: HttpRequest, obj: Membership | None = None) -> bool:
+        return False  # Memberships are deactivated, never deleted.
 
 
 @admin.register(Tenant)

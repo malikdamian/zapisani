@@ -1,4 +1,4 @@
-"""Settings for pytest and mypy: fast and isolated."""
+"""Settings for pytest, mypy and other tools run on the host: fast and isolated."""
 
 import os
 

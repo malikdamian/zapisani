@@ -282,6 +282,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/Membership'
           description: ''
+  /api/team/memberships/{id}/history/:
+    get:
+      operationId: team_memberships_history_list
+      description: '``POST`` invites a person. Memberships are never deleted, only
+        deactivated.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership.
+        required: true
+      tags:
+      - team
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
   /api/team/memberships/{id}/resend-invitation/:
     post:
       operationId: team_memberships_resend_invitation_create
@@ -333,6 +358,73 @@ components:
       required:
       - database
       - status
+    HistoryActionEnum:
+      enum:
+      - created
+      - changed
+      - deleted
+      type: string
+      description: |-
+        * `created` - Created
+        * `changed` - Changed
+        * `deleted` - Deleted
+    HistoryChange:
+      type: object
+      properties:
+        field:
+          type: string
+        label:
+          type: string
+        old:
+          type: string
+          nullable: true
+        new:
+          type: string
+          nullable: true
+      required:
+      - field
+      - label
+      - new
+      - old
+    HistoryEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date-time
+        action:
+          $ref: '#/components/schemas/HistoryActionEnum'
+        user:
+          allOf:
+          - $ref: '#/components/schemas/HistoryUser'
+          nullable: true
+          description: Empty for changes made by the system.
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryChange'
+      required:
+      - action
+      - changes
+      - date
+      - id
+      - user
+    HistoryUser:
+      type: object
+      properties:
+        first_name:
+          type: string
+        last_name:
+          type: string
+        email:
+          type: string
+          format: email
+      required:
+      - email
+      - first_name
+      - last_name
     InvitableRoleEnum:
       enum:
       - manager

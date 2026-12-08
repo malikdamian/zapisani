@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 13:07+0100\n"
+"POT-Creation-Date: 2026-12-08 14:52+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -28,167 +28,195 @@ msgstr "Uprawnienia"
 msgid "Important dates"
 msgstr "Ważne daty"
 
-#: core/api.py:24
+#: core/api.py:36
 msgid "Your account is not linked to any business."
 msgstr "Twoje konto nie jest przypisane do żadnej firmy."
 
-#: core/auth_api.py:44
+#: core/auth_api.py:48
 msgid "This link is invalid or has expired."
 msgstr "Ten link jest nieprawidłowy lub wygasł."
 
-#: core/auth_api.py:113
+#: core/auth_api.py:117
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 
-#: core/auth_api.py:120
+#: core/auth_api.py:124
 msgid "Invalid e-mail or password."
 msgstr "Nieprawidłowy e-mail lub hasło."
 
-#: core/auth_api.py:124 core/auth_api.py:146
+#: core/auth_api.py:128 core/permissions.py:27
 msgid "Your account is not active in any business."
 msgstr "Twoje konto nie jest aktywne w żadnej firmie."
 
-#: core/models.py:12
+#: core/history.py:24
+msgid "Created"
+msgstr "Utworzono"
+
+#: core/history.py:25
+msgid "Changed"
+msgstr "Zmieniono"
+
+#: core/history.py:26
+msgid "Deleted"
+msgstr "Usunięto"
+
+#: core/history.py:107
+msgid "Yes"
+msgstr "Tak"
+
+#: core/history.py:107
+msgid "No"
+msgstr "Nie"
+
+#: core/models.py:18
 #, python-format
 msgid "%(value)s is not a valid time zone."
 msgstr "%(value)s nie jest prawidłową strefą czasową."
 
-#: core/models.py:16
+#: core/models.py:22
 msgid "created at"
 msgstr "utworzono"
 
-#: core/models.py:17
+#: core/models.py:23
 msgid "updated at"
 msgstr "zaktualizowano"
 
-#: core/models.py:26
+#: core/models.py:32
 msgid "name"
 msgstr "nazwa"
 
-#: core/models.py:28
+#: core/models.py:34
 msgid "slug"
 msgstr "identyfikator"
 
-#: core/models.py:30
+#: core/models.py:36
 msgid "time zone"
 msgstr "strefa czasowa"
 
-#: core/models.py:32
+#: core/models.py:38
 msgid "currency"
 msgstr "waluta"
 
-#: core/models.py:33
+#: core/models.py:39
 msgid "settings"
 msgstr "ustawienia"
 
-#: core/models.py:34 core/models.py:169
+#: core/models.py:40 core/models.py:186
 msgid "active"
 msgstr "aktywny"
 
-#: core/models.py:37 core/models.py:61
+#: core/models.py:43 core/models.py:67
 msgid "tenant"
 msgstr "firma"
 
-#: core/models.py:38
+#: core/models.py:44
 msgid "tenants"
 msgstr "firmy"
 
-#: core/models.py:107
+#: core/models.py:124
 msgid "e-mail address"
 msgstr "adres e-mail"
 
-#: core/models.py:116 core/models.py:166
+#: core/models.py:133 core/models.py:183
 msgid "user"
 msgstr "użytkownik"
 
-#: core/models.py:117
+#: core/models.py:134
 msgid "users"
 msgstr "użytkownicy"
 
-#: core/models.py:131
+#: core/models.py:148
 msgid "Owner"
 msgstr "Właściciel"
 
-#: core/models.py:132
+#: core/models.py:149
 msgid "Manager"
 msgstr "Menedżer"
 
-#: core/models.py:133
+#: core/models.py:150
 msgid "Reception"
 msgstr "Recepcja"
 
-#: core/models.py:134
+#: core/models.py:151
 msgid "Staff"
 msgstr "Pracownik"
 
-#: core/models.py:138
+#: core/models.py:155
 msgid "View finance"
 msgstr "Podgląd finansów"
 
-#: core/models.py:139
+#: core/models.py:156
 msgid "Manage finance"
 msgstr "Zarządzanie finansami"
 
-#: core/models.py:140
+#: core/models.py:157
 msgid "View everyone's earnings"
 msgstr "Podgląd zarobków wszystkich osób"
 
-#: core/models.py:141
+#: core/models.py:158
 msgid "Edit own schedule"
 msgstr "Edycja własnego grafiku"
 
-#: core/models.py:142
+#: core/models.py:159
 msgid "Edit everyone's schedules"
 msgstr "Edycja grafików wszystkich osób"
 
-#: core/models.py:143
+#: core/models.py:160
 msgid "Manage staff and their permissions"
 msgstr "Zarządzanie zespołem i uprawnieniami"
 
-#: core/models.py:144
+#: core/models.py:161
 msgid "Manage services"
 msgstr "Zarządzanie usługami"
 
-#: core/models.py:145
+#: core/models.py:162
 msgid "Manage settings"
 msgstr "Zarządzanie ustawieniami"
 
-#: core/models.py:146
+#: core/models.py:163
 msgid "Export data"
 msgstr "Eksport danych"
 
-#: core/models.py:168
+#: core/models.py:185
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:171
+#: core/models.py:188
 msgid "permission overrides"
 msgstr "zmiany uprawnień"
 
-#: core/models.py:174
+#: core/models.py:193
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:175
+#: core/models.py:194
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/team_api.py:69
+#: core/models.py:222
+msgid "Permissions given"
+msgstr "Nadane uprawnienia"
+
+#: core/models.py:223
+msgid "Permissions taken away"
+msgstr "Odebrane uprawnienia"
+
+#: core/team_api.py:74
 msgid "This person is already in the team."
 msgstr "Ta osoba jest już w zespole."
 
-#: core/team_api.py:85
+#: core/team_api.py:112
 msgid "You cannot change permissions that you do not have."
 msgstr "Nie możesz zmieniać uprawnień, których nie masz."
 
-#: core/team_api.py:104
+#: core/team_api.py:132
 msgid "The owner's account cannot be changed."
 msgstr "Nie można zmieniać konta właściciela."
 
-#: core/team_api.py:106
+#: core/team_api.py:134
 msgid "You cannot change your own account."
 msgstr "Nie możesz zmieniać własnego konta."
 
-#: core/team_api.py:153
+#: core/team_api.py:184
 msgid "Only pending invitations can be sent again."
 msgstr "Ponownie można wysłać tylko oczekujące zaproszenia."

@@ -6,7 +6,11 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models.functions import Lower
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from simple_history.models import HistoricalRecords
+
+from .history import Change
 
 
 def validate_time_zone(value: str) -> None:
@@ -64,9 +68,18 @@ class TenantScopedModel(TimeStampedModel):
     )
 
     objects = TenantQuerySet.as_manager()
+    # Every subclass gets its own history table; core.history reads it.
+    history = HistoricalRecords(inherit=True)
+
+    # Fields that history_custom_changes() describes instead of the generic field diff.
+    history_custom_fields: ClassVar[tuple[str, ...]] = ()
 
     class Meta:
         abstract = True
+
+    @classmethod
+    def history_custom_changes(cls, old: Self | None, new: Self) -> list[Change]:
+        return []
 
 
 class UserManager(BaseUserManager["User"]):
@@ -174,6 +187,8 @@ class Membership(TenantScopedModel):
     # Only the flags that differ from the role defaults, so new flags follow the defaults.
     permission_overrides = models.JSONField(_("permission overrides"), default=dict, blank=True)
 
+    history_custom_fields = ("permission_overrides",)
+
     class Meta:
         verbose_name = _("membership")
         verbose_name_plural = _("memberships")
@@ -196,6 +211,21 @@ class Membership(TenantScopedModel):
         return [
             perm for perm in Perm if self.permission_overrides.get(perm.value, perm in defaults)
         ]
+
+    @classmethod
+    def history_custom_changes(cls, old: Membership | None, new: Membership) -> list[Change]:
+        """Permission changes as the flags given and taken away, not the stored overrides."""
+        before = set(old.permissions) if old else set()
+        after = set(new.permissions)
+        changes = []
+        for name, label, flags in [
+            ("permissions_given", gettext("Permissions given"), after - before),
+            ("permissions_taken_away", gettext("Permissions taken away"), before - after),
+        ]:
+            if flags:
+                text = ", ".join(str(perm.label) for perm in Perm if perm in flags)
+                changes.append(Change(name, label, None, text))
+        return changes
 
     def has_perm(self, perm: Perm | str) -> bool:
         return perm in self.permissions
