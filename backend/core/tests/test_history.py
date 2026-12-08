@@ -54,7 +54,6 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
     assert changes(entries[1]) == {
         "Użytkownik": (None, "ewa@example.com"),
         "Rola": (None, "Pracownik"),
-        "Aktywny": (None, "Tak"),
         "Nadane uprawnienia": (None, "Edycja własnego grafiku"),
     }
 

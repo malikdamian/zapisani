@@ -14,14 +14,15 @@
 ## Stage 0 – Finance module
 - Target: in use by end of January 2027 (soft target).
 - Access: owner and manager only.
-- Expense categories and subcategories (editable). Expense entry: date, gross amount (optional net and VAT),
+- Expense groups and categories (editable, archived instead of deleted). Every business starts with the
+  set from the salon's Excel sheet; the "Pracownicy" group is filled from staff costs. Expense entry: date, gross amount (optional net and VAT),
   category, supplier, payment method, description, attachment (invoice photo/PDF), author.
 - Recurring expenses (e.g. monthly rent) create an entry to confirm.
 - Staff costs per person: base pay, commission, ZUS, tax, other (see [Pay](#pay)).
 - Revenue entered manually at first; later calculated from appointments.
 - Dashboard: revenue, expenses, profit ("what's left"), monthly chart, breakdown by category, year-over-year.
 - Export to XLSX/CSV. No import from the salon's Excel file.
-- Models: ExpenseCategory, Expense, RecurringExpense, Revenue (all tenant-scoped).
+- Models: ExpenseGroup, ExpenseCategory, Expense, RecurringExpense, Revenue (all tenant-scoped).
 
 ## Salon domain (MVP)
 

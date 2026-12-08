@@ -74,14 +74,24 @@ def history_entries(record: TenantScopedModel) -> list[HistoryEntry]:
 def describe_changes(
     model: type[TenantScopedModel], old: TenantScopedModel | None, new: TenantScopedModel
 ) -> list[Change]:
-    """Fields that differ between two versions; with no old version, every field with a value."""
+    """Fields that differ between two versions.
+
+    With no old version (a new record), every field with a value, except yes/no fields that only
+    have their default (e.g. "archived: no"), which say nothing about the new record.
+    """
     changes = []
     for model_field in model._meta.concrete_fields:
-        if model_field.name in HIDDEN_FIELDS or model_field.name in model.history_custom_fields:
+        if (
+            model_field.name in HIDDEN_FIELDS
+            or model_field.name in model.history_hidden_fields
+            or model_field.name in model.history_custom_fields
+        ):
             continue
         after = display_value(model_field, new)
         if old is None:
-            if after is not None:
+            value = getattr(new, model_field.attname)
+            unchanged_flag = isinstance(value, bool) and value == model_field.get_default()
+            if after is not None and not unchanged_flag:
                 changes.append(Change(model_field.name, _label(model_field), None, after))
         elif getattr(old, model_field.attname) != getattr(new, model_field.attname):
             changes.append(

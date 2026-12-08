@@ -41,7 +41,8 @@ docker-compose.yml
   `Model.objects.for_tenant(tenant)`.
 - Accounts: login is the e-mail; `Membership` links a user to a business with a role and is
   deactivated, never deleted. Endpoints check permission flags, never role names:
-  `permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]` (`core.permissions`).
+  `permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]` (`core.permissions`);
+  `HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)` also needs the second flag for changes.
   A new flag goes into `core.models.Perm` and `ROLE_PERMISSIONS`, with tests of its defaults.
 - Money as `Decimal` (DecimalField, 2 places), currency PLN. Datetimes stored in UTC,
   displayed in Europe/Warsaw. UI language: Polish (i18n-ready):
@@ -59,8 +60,9 @@ docker-compose.yml
 - Change history: `TenantScopedModel` tracks every business model (django-simple-history,
   author from the request). Change business data with `save()`: `queryset.update()` and
   `bulk_create()` skip the history. Viewsets add `core.api.HistoryViewSetMixin` for
-  `GET <detail>/history/`; a model describes special fields with `history_custom_fields` and
-  `history_custom_changes()` (see `Membership`).
+  `GET <detail>/history/`; a model hides technical fields with `history_hidden_fields` and
+  describes special ones with `history_custom_fields` and `history_custom_changes()`
+  (see `Membership`). Records are changed with `PATCH` only (`core.api.PartialUpdateMixin`).
 - Permissions per role and per person (owner, manager, reception, staff), not only fixed roles.
 - Types: mypy in strict mode (tests are checked with lighter rules). Views read the membership
   with `core.permissions.current_membership(request)`; typed generic bases such as

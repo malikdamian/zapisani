@@ -61,3 +61,21 @@ def test_has_perm_checks_the_membership_of_the_request():
     assert not allowed(membership=Membership(role=Role.STAFF))
     assert not allowed(membership=None)
     assert not allowed()
+
+
+@pytest.mark.parametrize(
+    "method, permissions, allowed",
+    [
+        ("GET", [Perm.VIEW_FINANCE], True),
+        ("POST", [Perm.VIEW_FINANCE], False),
+        ("POST", [Perm.VIEW_FINANCE, Perm.MANAGE_FINANCE], True),
+        ("PATCH", [Perm.MANAGE_FINANCE], False),
+    ],
+)
+def test_has_perm_with_write_needs_both_permissions_for_changes(method, permissions, allowed):
+    membership = Membership(role=Role.STAFF)
+    membership.set_permissions(permissions)
+    fake_request = cast(Any, SimpleNamespace(method=method, membership=membership))
+    permission = HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)()
+
+    assert permission.has_permission(fake_request, view=cast(Any, None)) is allowed

@@ -66,6 +66,19 @@ class TenantScopedModelSerializer[M: TenantScopedModel](serializers.ModelSeriali
         return fields
 
 
+class PartialUpdateMixin[M: TenantScopedModel](GenericAPIView[M]):
+    """``PATCH`` without ``PUT``: a client changes only the fields it sends."""
+
+    def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        serializer = self.get_serializer(self.get_object(), data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        self.perform_update(serializer)
+        return Response(serializer.data)
+
+    def perform_update(self, serializer: BaseSerializer[M]) -> None:
+        serializer.save()
+
+
 class HistoryUserSerializer(serializers.Serializer[User]):
     first_name = serializers.CharField()
     last_name = serializers.CharField()
