@@ -25,7 +25,14 @@
   payment method of their last expense.
 - Attachments: PDF, JPEG, PNG or WebP up to 10 MB each, stored privately (ADR 006).
 - Recurring expenses (e.g. monthly rent) create an entry to confirm.
-- Staff costs per person: base pay, commission, ZUS, tax, other (see [Pay](#pay)).
+- Staff costs: one entry per person and month with five amounts: base pay, commission, ZUS, tax,
+  other (see [Pay](#pay)). Each is money that leaves the salon: pay and commission as paid to the
+  person, ZUS as paid to ZUS, tax as paid to the tax office; the total is their sum. The
+  "Pracownicy" group of the dashboard and the export is always counted from these entries, never
+  from expenses, so nobody is missed. Reading needs `view_finance` and `view_all_earnings`
+  (amounts show pay); changes also `manage_finance`. "Skopiuj poprzedni miesiąc" fills in only
+  active people without an entry and never overwrites one. Payroll will fill in the amounts
+  later; typing them in stays possible.
 - People who work in the salon (`StaffMember`, `staff` app) are not accounts (`Membership`): a person
   may work without an account; an account can be linked to one person. Managed with `manage_staff`
   in Pracownicy i grafik > Osoby; deactivated, never deleted.
@@ -95,6 +102,8 @@ PayRule, Voucher, MessageTemplate, MessageLog.
 - Service paid with a voucher: commission YES (on the service value). Free service: commission NO by default
   (salon setting).
 - The app may calculate ZUS and tax, with manual correction. The results feed staff costs in Finance.
+- Contracts: employment contract (umowa o pracę), contract of mandate (umowa zlecenie) and B2B are
+  all supported. ZUS and tax depend on the contract type; with B2B the person pays them.
 - Owner and manager see all earnings; staff see only their own.
 
 ## Vouchers

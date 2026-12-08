@@ -1,7 +1,8 @@
 import type { PermissionEnum } from '../api/generated/model'
-import { hasAnyPermission } from './modules'
+import { hasAllPermissions, hasAnyPermission } from './modules'
 
-export type ModuleTab = { path: string; anyOf?: PermissionEnum[] }
+/** ``anyOf``: one of the flags is enough; ``allOf``: every flag is needed. */
+export type ModuleTab = { path: string; anyOf?: PermissionEnum[]; allOf?: PermissionEnum[] }
 
 /** The tabs of a module the person may open, in the order they are defined. */
 export function visibleTabs<K extends string>(
@@ -10,5 +11,8 @@ export function visibleTabs<K extends string>(
 ): (ModuleTab & { key: K })[] {
   return (Object.keys(tabs) as K[])
     .map((key) => ({ key, ...tabs[key] }))
-    .filter((tab) => hasAnyPermission(permissions, tab.anyOf))
+    .filter(
+      (tab) =>
+        hasAnyPermission(permissions, tab.anyOf) && hasAllPermissions(permissions, tab.allOf),
+    )
 }

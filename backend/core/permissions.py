@@ -8,21 +8,24 @@ from .models import Membership, Perm
 from .tenancy import request_membership
 
 
-def HasPerm(perm: Perm, *, write: Perm | None = None) -> type[BasePermission]:
+def HasPerm(*perms: Perm, write: Perm | None = None) -> type[BasePermission]:
     """``permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]``
 
-    With ``write``, changes (POST, PATCH, ...) need that permission as well, e.g.
-    ``HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)``.
+    Several flags are all needed. With ``write``, changes (POST, PATCH, ...) need that permission
+    as well, e.g. ``HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)``.
     """
+    if not perms:
+        raise ValueError("HasPerm needs at least one permission.")
 
     class HasPermission(BasePermission):
         def has_permission(self, request: Request, view: APIView) -> bool:
             membership = request_membership(request)
-            if membership is None or not membership.has_perm(perm):
+            if membership is None or not all(membership.has_perm(perm) for perm in perms):
                 return False
             return write is None or request.method in SAFE_METHODS or membership.has_perm(write)
 
-    name = f"HasPerm({perm.value}, write={write.value})" if write else f"HasPerm({perm.value})"
+    flags = [perm.value for perm in perms] + ([f"write={write.value}"] if write else [])
+    name = f"HasPerm({', '.join(flags)})"
     HasPermission.__name__ = HasPermission.__qualname__ = name
     return HasPermission
 

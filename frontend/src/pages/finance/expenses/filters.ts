@@ -2,7 +2,7 @@ import dayjs from 'dayjs'
 
 import type { FinanceExpensesListParams, PaymentMethodEnum } from '../../../api/generated/model'
 import { PaymentMethodEnum as PaymentMethods } from '../../../api/generated/model'
-import { APP_TIME_ZONE } from '../../../lib/format'
+import { monthFromParams } from '../month'
 
 export type ExpenseFilters = {
   /** YYYY-MM */
@@ -14,24 +14,14 @@ export type ExpenseFilters = {
   showArchived: boolean
 }
 
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 const CATEGORY = /^[gc]:\d+$/
-
-export function currentMonth(now: Date = new Date()): string {
-  return dayjs(now).tz(APP_TIME_ZONE).format('YYYY-MM')
-}
-
-export function shiftMonth(month: string, by: number): string {
-  return dayjs(`${month}-01`).add(by, 'month').format('YYYY-MM')
-}
 
 /** The filters kept in the page address, so a reload or the back button keeps them. */
 export function parseFilters(params: URLSearchParams, now?: Date): ExpenseFilters {
-  const month = params.get('month') ?? ''
   const category = params.get('category') ?? ''
   const paymentMethod = params.get('payment') ?? ''
   return {
-    month: MONTH.test(month) ? month : currentMonth(now),
+    month: monthFromParams(params, now),
     category: CATEGORY.test(category) ? category : null,
     paymentMethod: Object.values(PaymentMethods).includes(paymentMethod as PaymentMethodEnum)
       ? (paymentMethod as PaymentMethodEnum)

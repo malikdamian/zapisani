@@ -66,6 +66,28 @@ def test_has_perm_checks_the_membership_of_the_request():
 @pytest.mark.parametrize(
     "method, permissions, allowed",
     [
+        ("GET", [Perm.VIEW_FINANCE, Perm.VIEW_ALL_EARNINGS], True),
+        ("GET", [Perm.VIEW_FINANCE], False),
+        ("GET", [Perm.VIEW_ALL_EARNINGS, Perm.MANAGE_FINANCE], False),
+        ("PATCH", [Perm.VIEW_FINANCE, Perm.VIEW_ALL_EARNINGS], False),
+        ("PATCH", [Perm.VIEW_FINANCE, Perm.VIEW_ALL_EARNINGS, Perm.MANAGE_FINANCE], True),
+    ],
+)
+def test_has_perm_with_several_flags_needs_all_of_them(method, permissions, allowed):
+    membership = Membership(role=Role.STAFF)
+    membership.set_permissions(permissions)
+    fake_request = cast(Any, SimpleNamespace(method=method, membership=membership))
+    permission_class = HasPerm(Perm.VIEW_FINANCE, Perm.VIEW_ALL_EARNINGS, write=Perm.MANAGE_FINANCE)
+
+    assert permission_class().has_permission(fake_request, view=cast(Any, None)) is allowed
+    assert permission_class.__name__ == (
+        "HasPerm(view_finance, view_all_earnings, write=manage_finance)"
+    )
+
+
+@pytest.mark.parametrize(
+    "method, permissions, allowed",
+    [
         ("GET", [Perm.VIEW_FINANCE], True),
         ("POST", [Perm.VIEW_FINANCE], False),
         ("POST", [Perm.VIEW_FINANCE, Perm.MANAGE_FINANCE], True),

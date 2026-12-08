@@ -42,7 +42,9 @@ docker-compose.yml
 - Accounts: login is the e-mail; `Membership` links a user to a business with a role and is
   deactivated, never deleted. Endpoints check permission flags, never role names:
   `permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]` (`core.permissions`);
-  `HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)` also needs the second flag for changes.
+  `HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)` also needs the second flag for changes;
+  several flags are all needed (`HasPerm(Perm.VIEW_FINANCE, Perm.VIEW_ALL_EARNINGS)`). Frontend
+  module tabs take `anyOf` (one flag is enough) and `allOf` (every flag is needed).
   A new flag goes into `core.models.Perm` and `ROLE_PERMISSIONS`, with tests of its defaults.
 - Money as `Decimal` (DecimalField, 2 places), currency PLN. Datetimes stored in UTC,
   displayed in Europe/Warsaw. UI language: Polish (i18n-ready):

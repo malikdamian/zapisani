@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 17:14+0100\n"
+"POT-Creation-Date: 2026-12-08 21:40+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -44,7 +44,7 @@ msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 msgid "Invalid e-mail or password."
 msgstr "Nieprawidłowy e-mail lub hasło."
 
-#: core/auth_api.py:128 core/permissions.py:34
+#: core/auth_api.py:128 core/permissions.py:37
 msgid "Your account is not active in any business."
 msgstr "Twoje konto nie jest aktywne w żadnej firmie."
 
@@ -411,11 +411,57 @@ msgstr "załącznik kosztu"
 msgid "expense attachments"
 msgstr "załączniki kosztów"
 
+#: finance/models.py:237
+msgctxt "staff cost"
+msgid "person"
+msgstr "osoba"
+
+#: finance/models.py:240
+msgid "month"
+msgstr "miesiąc"
+
+#: finance/models.py:242
+msgid "base salary"
+msgstr "podstawa"
+
+#: finance/models.py:249
+#
+msgid "commission"
+msgstr "prowizja"
+
+#: finance/models.py:263
+msgid "tax"
+msgstr "podatek"
+
+#: finance/models.py:270
+#
+msgctxt "staff cost"
+msgid "other"
+msgstr "inne"
+
+#: finance/models.py:278
+#
+msgid "staff cost"
+msgstr "koszt pracownika"
+
+#: finance/models.py:279
+#
+msgid "staff costs"
+msgstr "koszty pracowników"
+
+#: finance/staff_costs_api.py:38
+msgid "Enter a month as YYYY-MM."
+msgstr "Podaj miesiąc w formacie RRRR-MM."
+
+#: finance/staff_costs_api.py:73
+#
+msgid "This person already has costs for this month."
+msgstr "Ta osoba ma już koszty w tym miesiącu."
+
 #: staff/api.py:36
 msgid ""
 "Only active accounts of people who accepted the invitation can be linked."
-msgstr ""
-"Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
+msgstr "Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
 
 #
 #: staff/api.py:43

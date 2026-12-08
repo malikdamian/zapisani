@@ -34,12 +34,19 @@ import type {
   FinanceExpensesListParams,
   FinanceExpensesSummaryRetrieveParams,
   FinanceExpensesSuppliersListParams,
+  FinanceStaffCostsMonthRetrieveParams,
   HistoryEntry,
   MoveRequest,
   PatchedExpenseAttachmentRequest,
   PatchedExpenseCategoryRequest,
   PatchedExpenseGroupRequest,
   PatchedExpenseRequest,
+  PatchedStaffCostRequest,
+  StaffCost,
+  StaffCostCopyRequest,
+  StaffCostCopyResult,
+  StaffCostCreateRequest,
+  StaffCostMonth,
   SupplierSuggestion,
 } from '../model'
 
@@ -3067,6 +3074,696 @@ export function useFinanceExpensesSuppliersList<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getFinanceExpensesSuppliersListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceStaffCostsCreateUrl = () => {
+  return `/api/finance/staff-costs/`
+}
+
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ */
+export const financeStaffCostsCreate = async (
+  staffCostCreateRequest: StaffCostCreateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffCost> => {
+  return apiFetch<StaffCost>(getFinanceStaffCostsCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(staffCostCreateRequest),
+  })
+}
+
+export const getFinanceStaffCostsCreateMutationKey = () => ['financeStaffCostsCreate'] as const
+
+export const getFinanceStaffCostsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeStaffCostsCreate>>,
+    TError,
+    FinanceStaffCostsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeStaffCostsCreate>>,
+  TError,
+  FinanceStaffCostsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceStaffCostsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeStaffCostsCreate>>,
+    FinanceStaffCostsCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeStaffCostsCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceStaffCostsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeStaffCostsCreate>>
+>
+export type FinanceStaffCostsCreateMutationBody = StaffCostCreateRequest
+export type FinanceStaffCostsCreateMutationError = ErrorType<unknown>
+export type FinanceStaffCostsCreateMutationVariables = { data: StaffCostCreateRequest }
+
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export const useFinanceStaffCostsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeStaffCostsCreate>>,
+      TError,
+      FinanceStaffCostsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeStaffCostsCreate>>,
+  TError,
+  FinanceStaffCostsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceStaffCostsCreateMutationOptions(options), queryClient)
+}
+export const getFinanceStaffCostsRetrieveUrl = (id: number) => {
+  return `/api/finance/staff-costs/${id}/`
+}
+
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ */
+export const financeStaffCostsRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffCost> => {
+  return apiFetch<StaffCost>(getFinanceStaffCostsRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceStaffCostsRetrieveQueryKey = (id: number) => {
+  return [`/api/finance/staff-costs/${id}/`] as const
+}
+
+export const getFinanceStaffCostsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceStaffCostsRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeStaffCostsRetrieve>>> = ({
+    signal,
+  }) => financeStaffCostsRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type FinanceStaffCostsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeStaffCostsRetrieve>>
+>
+export type FinanceStaffCostsRetrieveQueryError = ErrorType<unknown>
+
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export function useFinanceStaffCostsRetrieve<
+  TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeStaffCostsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export function useFinanceStaffCostsRetrieve<
+  TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeStaffCostsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export function useFinanceStaffCostsRetrieve<
+  TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export function useFinanceStaffCostsRetrieve<
+  TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceStaffCostsRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceStaffCostsPartialUpdateUrl = (id: number) => {
+  return `/api/finance/staff-costs/${id}/`
+}
+
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ */
+export const financeStaffCostsPartialUpdate = async (
+  id: number,
+  patchedStaffCostRequest?: PatchedStaffCostRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffCost> => {
+  return apiFetch<StaffCost>(getFinanceStaffCostsPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedStaffCostRequest),
+  })
+}
+
+export const getFinanceStaffCostsPartialUpdateMutationKey = () =>
+  ['financeStaffCostsPartialUpdate'] as const
+
+export const getFinanceStaffCostsPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeStaffCostsPartialUpdate>>,
+    TError,
+    FinanceStaffCostsPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeStaffCostsPartialUpdate>>,
+  TError,
+  FinanceStaffCostsPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceStaffCostsPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeStaffCostsPartialUpdate>>,
+    FinanceStaffCostsPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeStaffCostsPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceStaffCostsPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeStaffCostsPartialUpdate>>
+>
+export type FinanceStaffCostsPartialUpdateMutationBody = PatchedStaffCostRequest | undefined
+export type FinanceStaffCostsPartialUpdateMutationError = ErrorType<unknown>
+export type FinanceStaffCostsPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedStaffCostRequest
+}
+
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export const useFinanceStaffCostsPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeStaffCostsPartialUpdate>>,
+      TError,
+      FinanceStaffCostsPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeStaffCostsPartialUpdate>>,
+  TError,
+  FinanceStaffCostsPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceStaffCostsPartialUpdateMutationOptions(options), queryClient)
+}
+export const getFinanceStaffCostsHistoryListUrl = (id: number) => {
+  return `/api/finance/staff-costs/${id}/history/`
+}
+
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ */
+export const financeStaffCostsHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getFinanceStaffCostsHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceStaffCostsHistoryListQueryKey = (id: number) => {
+  return [`/api/finance/staff-costs/${id}/history/`] as const
+}
+
+export const getFinanceStaffCostsHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceStaffCostsHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeStaffCostsHistoryList>>> = ({
+    signal,
+  }) => financeStaffCostsHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type FinanceStaffCostsHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeStaffCostsHistoryList>>
+>
+export type FinanceStaffCostsHistoryListQueryError = ErrorType<unknown>
+
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export function useFinanceStaffCostsHistoryList<
+  TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeStaffCostsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export function useFinanceStaffCostsHistoryList<
+  TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeStaffCostsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export function useFinanceStaffCostsHistoryList<
+  TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+export function useFinanceStaffCostsHistoryList<
+  TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceStaffCostsHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceStaffCostsCopyPreviousMonthCreateUrl = () => {
+  return `/api/finance/staff-costs/copy-previous-month/`
+}
+
+/**
+ * Give every active person without costs in the month the amounts of the month before.
+ */
+export const financeStaffCostsCopyPreviousMonthCreate = async (
+  staffCostCopyRequest: StaffCostCopyRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffCostCopyResult> => {
+  return apiFetch<StaffCostCopyResult>(getFinanceStaffCostsCopyPreviousMonthCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(staffCostCopyRequest),
+  })
+}
+
+export const getFinanceStaffCostsCopyPreviousMonthCreateMutationKey = () =>
+  ['financeStaffCostsCopyPreviousMonthCreate'] as const
+
+export const getFinanceStaffCostsCopyPreviousMonthCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeStaffCostsCopyPreviousMonthCreate>>,
+    TError,
+    FinanceStaffCostsCopyPreviousMonthCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeStaffCostsCopyPreviousMonthCreate>>,
+  TError,
+  FinanceStaffCostsCopyPreviousMonthCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceStaffCostsCopyPreviousMonthCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeStaffCostsCopyPreviousMonthCreate>>,
+    FinanceStaffCostsCopyPreviousMonthCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeStaffCostsCopyPreviousMonthCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceStaffCostsCopyPreviousMonthCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeStaffCostsCopyPreviousMonthCreate>>
+>
+export type FinanceStaffCostsCopyPreviousMonthCreateMutationBody = StaffCostCopyRequest
+export type FinanceStaffCostsCopyPreviousMonthCreateMutationError = ErrorType<unknown>
+export type FinanceStaffCostsCopyPreviousMonthCreateMutationVariables = {
+  data: StaffCostCopyRequest
+}
+
+/** Give every active person without costs in the month the amounts of the month before. */
+export const useFinanceStaffCostsCopyPreviousMonthCreate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeStaffCostsCopyPreviousMonthCreate>>,
+      TError,
+      FinanceStaffCostsCopyPreviousMonthCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeStaffCostsCopyPreviousMonthCreate>>,
+  TError,
+  FinanceStaffCostsCopyPreviousMonthCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFinanceStaffCostsCopyPreviousMonthCreateMutationOptions(options),
+    queryClient,
+  )
+}
+export const getFinanceStaffCostsMonthRetrieveUrl = (
+  params: FinanceStaffCostsMonthRetrieveParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/staff-costs/month/?${stringifiedParams}`
+    : `/api/finance/staff-costs/month/`
+}
+
+/**
+ * One row per active person, and per inactive person with costs in the month.
+ */
+export const financeStaffCostsMonthRetrieve = async (
+  params: FinanceStaffCostsMonthRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffCostMonth> => {
+  return apiFetch<StaffCostMonth>(getFinanceStaffCostsMonthRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceStaffCostsMonthRetrieveQueryKey = (
+  params?: FinanceStaffCostsMonthRetrieveParams,
+) => {
+  return [`/api/finance/staff-costs/month/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceStaffCostsMonthRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceStaffCostsMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceStaffCostsMonthRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>> = ({
+    signal,
+  }) => financeStaffCostsMonthRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceStaffCostsMonthRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>
+>
+export type FinanceStaffCostsMonthRetrieveQueryError = ErrorType<unknown>
+
+/** One row per active person, and per inactive person with costs in the month. */
+export function useFinanceStaffCostsMonthRetrieve<
+  TData = Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceStaffCostsMonthRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One row per active person, and per inactive person with costs in the month. */
+export function useFinanceStaffCostsMonthRetrieve<
+  TData = Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceStaffCostsMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One row per active person, and per inactive person with costs in the month. */
+export function useFinanceStaffCostsMonthRetrieve<
+  TData = Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceStaffCostsMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One row per active person, and per inactive person with costs in the month. */
+export function useFinanceStaffCostsMonthRetrieve<
+  TData = Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceStaffCostsMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceStaffCostsMonthRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>
