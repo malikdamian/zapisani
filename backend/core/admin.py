@@ -6,7 +6,7 @@ from .models import Membership, Tenant, User
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(BaseUserAdmin[User]):
     ordering = ("email",)
     list_display = ("email", "first_name", "last_name", "is_active", "is_staff")
     search_fields = ("email", "first_name", "last_name")
@@ -30,7 +30,7 @@ class UserAdmin(BaseUserAdmin):
     )
 
 
-class MembershipInline(admin.TabularInline):
+class MembershipInline(admin.TabularInline[Membership, Tenant]):
     model = Membership
     fields = ("user", "role", "is_active")
     autocomplete_fields = ("user",)
@@ -39,7 +39,7 @@ class MembershipInline(admin.TabularInline):
 
 
 @admin.register(Tenant)
-class TenantAdmin(admin.ModelAdmin):
+class TenantAdmin(admin.ModelAdmin[Tenant]):
     inlines = [MembershipInline]
     list_display = ("name", "slug", "time_zone", "currency", "is_active")
     list_filter = ("is_active",)

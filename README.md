@@ -45,11 +45,14 @@ Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT` or `FRONTEN
 docker compose exec backend pytest
 docker compose exec backend ruff check .
 docker compose exec backend ruff format --check .
+docker compose exec backend mypy
 
 # Frontend (on the host)
 cd frontend && npm ci
 npm run lint && npm run typecheck && npm run format:check && npm test && npm run build
 ```
+
+Git hooks run most of these before each commit (see `CONTRIBUTING.md`).
 
 ### API client
 
@@ -80,4 +83,3 @@ docker compose exec backend python manage.py makemessages -l pl --ignore=.venv
 # edit the new msgstr entries, then:
 docker compose exec backend python manage.py compilemessages -l pl --ignore=.venv
 ```
-

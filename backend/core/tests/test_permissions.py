@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
@@ -53,7 +54,8 @@ def test_has_perm_checks_the_membership_of_the_request():
     permission = HasPerm(Perm.VIEW_FINANCE)()
 
     def allowed(**request) -> bool:
-        return permission.has_permission(SimpleNamespace(**request), view=None)
+        fake_request = cast(Any, SimpleNamespace(**request))
+        return permission.has_permission(fake_request, view=cast(Any, None))
 
     assert allowed(membership=Membership(role=Role.MANAGER))
     assert not allowed(membership=Membership(role=Role.STAFF))

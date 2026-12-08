@@ -1,4 +1,6 @@
 import zoneinfo
+from collections.abc import Iterable
+from typing import Any, ClassVar, Self
 
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.exceptions import ValidationError
@@ -42,8 +44,8 @@ class Tenant(TimeStampedModel):
         return self.name
 
 
-class TenantQuerySet(models.QuerySet):
-    def for_tenant(self, tenant: Tenant) -> TenantQuerySet:
+class TenantQuerySet[M: TenantScopedModel](models.QuerySet[M]):
+    def for_tenant(self, tenant: Tenant) -> Self:
         if tenant is None:
             raise ValueError("A tenant is required.")
         return self.filter(tenant=tenant)
@@ -72,7 +74,7 @@ class UserManager(BaseUserManager["User"]):
 
     use_in_migrations = True
 
-    def _create_user(self, email: str, password: str | None, **extra_fields) -> User:
+    def _create_user(self, email: str, password: str | None, **extra_fields: Any) -> User:
         if not email:
             raise ValueError("The e-mail address is required.")
         user = self.model(email=self.normalize_email(email), **extra_fields)
@@ -80,12 +82,14 @@ class UserManager(BaseUserManager["User"]):
         user.save(using=self._db)
         return user
 
-    def create_user(self, email: str, password: str | None = None, **extra_fields) -> User:
+    def create_user(self, email: str, password: str | None = None, **extra_fields: Any) -> User:
         extra_fields.setdefault("is_staff", False)
         extra_fields.setdefault("is_superuser", False)
         return self._create_user(email, password, **extra_fields)
 
-    def create_superuser(self, email: str, password: str | None = None, **extra_fields) -> User:
+    def create_superuser(
+        self, email: str, password: str | None = None, **extra_fields: Any
+    ) -> User:
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
         if extra_fields["is_staff"] is not True or extra_fields["is_superuser"] is not True:
@@ -103,14 +107,14 @@ class UserManager(BaseUserManager["User"]):
 class User(AbstractUser):
     """A person who can log in. Login is the e-mail address (case-insensitive)."""
 
-    username = None
+    username = None  # type: ignore[assignment]  # The e-mail is the login.
     email = models.EmailField(_("e-mail address"), unique=True)
 
     USERNAME_FIELD = "email"
     EMAIL_FIELD = "email"
-    REQUIRED_FIELDS: list[str] = []
+    REQUIRED_FIELDS: ClassVar[list[str]] = []
 
-    objects = UserManager()
+    objects: ClassVar[UserManager] = UserManager()
 
     class Meta:
         verbose_name = _("user")
@@ -122,7 +126,7 @@ class User(AbstractUser):
     def __str__(self) -> str:
         return self.email
 
-    def save(self, *args, **kwargs) -> None:
+    def save(self, *args: Any, **kwargs: Any) -> None:
         self.email = UserManager.normalize_email(self.email)
         super().save(*args, **kwargs)
 
@@ -196,7 +200,7 @@ class Membership(TenantScopedModel):
     def has_perm(self, perm: Perm | str) -> bool:
         return perm in self.permissions
 
-    def set_permissions(self, permissions) -> None:
+    def set_permissions(self, permissions: Iterable[str]) -> None:
         wanted = {Perm(perm) for perm in permissions}
         defaults = ROLE_PERMISSIONS[self.role]
         self.permission_overrides = {

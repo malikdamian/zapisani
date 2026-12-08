@@ -40,7 +40,7 @@ def test_for_tenant_returns_only_that_tenants_rows(tenant_a, tenant_b):
 
 def test_for_tenant_requires_a_tenant():
     with pytest.raises(ValueError):
-        NoteCategory.objects.for_tenant(None)
+        NoteCategory.objects.for_tenant(None)  # type: ignore[arg-type]
 
 
 def test_tenant_with_data_cannot_be_deleted(tenant_a):

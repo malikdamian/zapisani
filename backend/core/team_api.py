@@ -1,5 +1,8 @@
 """Team management: invite people, change roles and permissions, deactivate and reactivate."""
 
+from collections.abc import Iterable
+from typing import Any
+
 from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema, extend_schema_field
@@ -7,12 +10,13 @@ from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
 from rest_framework.response import Response
 
 from . import emails
 from .api import TenantScopedModelSerializer, TenantScopedViewSetMixin
 from .models import ROLE_PERMISSIONS, Membership, Perm, Role, User
-from .permissions import HasPerm
+from .permissions import HasPerm, current_membership
 
 # The owner is set up with the business and is never invited.
 INVITABLE_ROLES = [choice for choice in Role.choices if choice[0] != Role.OWNER]
@@ -24,7 +28,7 @@ class MembershipStatus(models.TextChoices):
     INACTIVE = "inactive"
 
 
-class MembershipSerializer(TenantScopedModelSerializer):
+class MembershipSerializer(TenantScopedModelSerializer[Membership]):
     email = serializers.EmailField(source="user.email", read_only=True)
     first_name = serializers.CharField(source="user.first_name", read_only=True)
     last_name = serializers.CharField(source="user.last_name", read_only=True)
@@ -56,7 +60,7 @@ class MembershipSerializer(TenantScopedModelSerializer):
         return MembershipStatus.INVITED
 
 
-class InvitationSerializer(serializers.Serializer):
+class InvitationSerializer(serializers.Serializer[None]):
     email = serializers.EmailField()
     first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
     last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
@@ -64,13 +68,13 @@ class InvitationSerializer(serializers.Serializer):
 
     def validate_email(self, value: str) -> str:
         email = User.objects.normalize_email(value)
-        tenant = self.context["request"].tenant
+        tenant = current_membership(self.context["request"]).tenant
         if Membership.objects.for_tenant(tenant).filter(user__email=email).exists():
             raise serializers.ValidationError(_("This person is already in the team."))
         return email
 
 
-class MembershipUpdateSerializer(serializers.Serializer):
+class MembershipUpdateSerializer(serializers.Serializer[None]):
     """A new role resets the permissions to its defaults, unless ``permissions`` is also sent."""
 
     role = serializers.ChoiceField(choices=INVITABLE_ROLES, required=False)
@@ -79,18 +83,18 @@ class MembershipUpdateSerializer(serializers.Serializer):
     )
 
 
-def ensure_can_change_permissions(actor: Membership, permissions) -> None:
+def ensure_can_change_permissions(actor: Membership, permissions: Iterable[str]) -> None:
     """A person may give or take away only the permissions they have themselves."""
     if not set(permissions) <= set(actor.permissions):
         raise PermissionDenied(_("You cannot change permissions that you do not have."))
 
 
 class MembershipViewSet(
-    TenantScopedViewSetMixin,
+    TenantScopedViewSetMixin[Membership],
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,
-    viewsets.GenericViewSet,
+    viewsets.GenericViewSet[Membership],
 ):
     """``POST`` invites a person. Memberships are never deleted, only deactivated."""
 
@@ -102,16 +106,17 @@ class MembershipViewSet(
         membership = self.get_object()
         if membership.role == Role.OWNER:
             raise PermissionDenied(_("The owner's account cannot be changed."))
-        if membership.pk == self.request.membership.pk:
+        if membership.pk == current_membership(self.request).pk:
             raise PermissionDenied(_("You cannot change your own account."))
         return membership
 
     @extend_schema(request=InvitationSerializer, responses={201: MembershipSerializer})
-    def create(self, request, *args, **kwargs):
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         invitation = InvitationSerializer(data=request.data, context={"request": request})
         invitation.is_valid(raise_exception=True)
         data = invitation.validated_data
-        ensure_can_change_permissions(request.membership, ROLE_PERMISSIONS[data["role"]])
+        actor = current_membership(request)
+        ensure_can_change_permissions(actor, ROLE_PERMISSIONS[data["role"]])
         with transaction.atomic():
             user = User.objects.filter(email=data["email"]).first()
             if user is None:
@@ -121,13 +126,13 @@ class MembershipViewSet(
                     last_name=data.get("last_name", ""),
                 )
             membership = Membership.objects.create(
-                tenant=request.tenant, user=user, role=data["role"]
+                tenant=actor.tenant, user=user, role=data["role"]
             )
-        emails.send_invitation(membership, inviter=request.user)
+        emails.send_invitation(membership, inviter=actor.user)
         return Response(self.get_serializer(membership).data, status=status.HTTP_201_CREATED)
 
     @extend_schema(request=MembershipUpdateSerializer, responses={200: MembershipSerializer})
-    def partial_update(self, request, *args, **kwargs):
+    def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         membership = self.get_object_to_change()
         changes = MembershipUpdateSerializer(data=request.data)
         changes.is_valid(raise_exception=True)
@@ -139,25 +144,27 @@ class MembershipViewSet(
             membership.permission_overrides = {}
         if "permissions" in data:
             membership.set_permissions(data["permissions"])
-        ensure_can_change_permissions(request.membership, before ^ set(membership.permissions))
+        ensure_can_change_permissions(
+            current_membership(request), before ^ set(membership.permissions)
+        )
 
         membership.save(update_fields=["role", "permission_overrides", "updated_at"])
         return Response(self.get_serializer(membership).data)
 
     @extend_schema(request=None, responses={202: None})
     @action(detail=True, methods=["post"], url_path="resend-invitation")
-    def resend_invitation(self, request, pk=None):
+    def resend_invitation(self, request: Request, pk: str | None = None) -> Response:
         membership = self.get_object()
         if not membership.is_active or membership.user.has_usable_password():
             raise serializers.ValidationError(
                 {"detail": _("Only pending invitations can be sent again.")}
             )
-        emails.send_invitation(membership, inviter=request.user)
+        emails.send_invitation(membership, inviter=current_membership(request).user)
         return Response(status=status.HTTP_202_ACCEPTED)
 
     @extend_schema(request=None, responses={200: MembershipSerializer})
     @action(detail=True, methods=["post"])
-    def deactivate(self, request, pk=None):
+    def deactivate(self, request: Request, pk: str | None = None) -> Response:
         membership = self.get_object_to_change()
         membership.is_active = False
         membership.save(update_fields=["is_active", "updated_at"])
@@ -165,7 +172,7 @@ class MembershipViewSet(
 
     @extend_schema(request=None, responses={200: MembershipSerializer})
     @action(detail=True, methods=["post"])
-    def activate(self, request, pk=None):
+    def activate(self, request: Request, pk: str | None = None) -> Response:
         membership = self.get_object_to_change()
         membership.is_active = True
         membership.save(update_fields=["is_active", "updated_at"])
