@@ -1,6 +1,5 @@
 import { defineConfig } from 'orval'
 
-// Generates the typed API client and TanStack Query hooks from the backend OpenAPI schema.
 // Run `npm run api:generate` after `backend/openapi.yaml` changes.
 export default defineConfig({
   zapisani: {

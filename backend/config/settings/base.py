@@ -96,7 +96,6 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
-# OpenAPI schema; the frontend API client is generated from it (see README).
 SPECTACULAR_SETTINGS = {
     "TITLE": "Zapisani API",
     "VERSION": "0.1.0",

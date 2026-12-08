@@ -6,7 +6,6 @@ import { ApiError } from '../api/client'
 import { FullPageLoader } from '../components/FullPageLoader'
 import { useMe } from './useMe'
 
-/** Shows the nested routes to logged-in people and sends everyone else to the login page. */
 export function RequireAuth() {
   const { t } = useTranslation()
   const location = useLocation()

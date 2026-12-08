@@ -8,7 +8,6 @@ type Props = {
   children: ReactNode
 }
 
-/** A centered card for the pages shown before login. */
 export function AuthLayout({ title, description, children }: Props) {
   const { t } = useTranslation()
 

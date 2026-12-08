@@ -9,7 +9,6 @@ import i18n from '../i18n'
 const CSRF_COOKIE = 'csrftoken'
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 
-/** A response with an error status. `data` holds the parsed body, e.g. `{ detail: '...' }`. */
 export class ApiError extends Error {
   readonly status: number
   readonly data: unknown
@@ -69,9 +68,7 @@ export async function apiFetch<T>(url: string, options: RequestInit = {}): Promi
 }
 
 export type ApiErrorMessages = {
-  /** `detail` or `non_field_errors`: a message about the whole request. */
   message?: string
-  /** Messages per field, e.g. `{ password: 'This password is too common.' }`. */
   fields: Record<string, string>
 }
 
