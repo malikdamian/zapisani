@@ -104,6 +104,7 @@ SPECTACULAR_SETTINGS = {
     "SCHEMA_PATH_PREFIX": "/api",
     "ENUM_NAME_OVERRIDES": {
         "RoleEnum": "core.models.Role",
+        "PermissionEnum": "core.models.Perm",
         "InvitableRoleEnum": "core.team_api.INVITABLE_ROLES",
         "MembershipStatusEnum": "core.team_api.MembershipStatus",
     },

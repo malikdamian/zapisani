@@ -6,9 +6,9 @@
  */
 
 /**
- * * `manager` - Menedżer
- * * `reception` - Recepcja
- * * `staff` - Pracownik
+ * * `manager` - Manager
+ * * `reception` - Reception
+ * * `staff` - Staff
  */
 export type InvitableRoleEnum = (typeof InvitableRoleEnum)[keyof typeof InvitableRoleEnum]
 

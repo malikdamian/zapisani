@@ -4,7 +4,7 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from core.models import Membership, Role
+from core.models import Membership, Perm, Role
 from core.tokens import password_reset_token_generator
 
 from .helpers import DEFAULT_PASSWORD, random_password, set_password_link
@@ -59,6 +59,7 @@ def test_login_returns_user_business_and_role(owner, tenant_a):
         "first_name": "Anna",
         "last_name": "",
         "role": "owner",
+        "permissions": [perm.value for perm in Perm],
         "tenant": {"id": tenant_a.id, "name": "Salon A", "slug": "salon-a"},
     }
     assert client.get(reverse("auth-me")).status_code == 200

@@ -6,10 +6,10 @@
  */
 
 /**
- * * `owner` - Właściciel
- * * `manager` - Menedżer
- * * `reception` - Recepcja
- * * `staff` - Pracownik
+ * * `owner` - Owner
+ * * `manager` - Manager
+ * * `reception` - Reception
+ * * `staff` - Staff
  */
 export type RoleEnum = (typeof RoleEnum)[keyof typeof RoleEnum]
 

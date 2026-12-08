@@ -90,6 +90,19 @@ PayRule, Voucher, MessageTemplate, MessageLog.
 - Revenue is recognised on the day of sale; redemption reduces the balance and does not double-count revenue.
   Partial payment with a voucher is allowed.
 
+## Roles and permissions
+- Roles: owner, manager, reception, staff. The role gives default permission flags; the owner (or anyone
+  with `manage_staff`) changes them for each person.
+- Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`, `edit_all_schedules`,
+  `manage_staff`, `manage_services`, `manage_settings`, `export_data`. Modules add their own flags
+  (e.g. bookings, clients) when they are built.
+- Defaults: owner and manager have all flags; reception and staff only `edit_own_schedule` (no finance
+  access, only their own earnings).
+- Rules: the owner always has every flag and nobody can change the owner's account; nobody changes their
+  own role, flags or status; a person can give or take away only the flags they have.
+- A new role resets the person's flags to the role defaults.
+- The first business and its owner are created with `manage.py create_tenant`.
+
 ## Work schedule and permissions
 - Staff edit their own schedule; owner and manager edit everyone's.
 - The owner decides who may edit on their own, can require approval of changes, and can lock a month's

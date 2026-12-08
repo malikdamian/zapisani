@@ -134,6 +134,27 @@ class Role(models.TextChoices):
     STAFF = "staff", _("Staff")
 
 
+class Perm(models.TextChoices):
+    VIEW_FINANCE = "view_finance", _("View finance")
+    MANAGE_FINANCE = "manage_finance", _("Manage finance")
+    VIEW_ALL_EARNINGS = "view_all_earnings", _("View everyone's earnings")
+    EDIT_OWN_SCHEDULE = "edit_own_schedule", _("Edit own schedule")
+    EDIT_ALL_SCHEDULES = "edit_all_schedules", _("Edit everyone's schedules")
+    MANAGE_STAFF = "manage_staff", _("Manage staff and their permissions")
+    MANAGE_SERVICES = "manage_services", _("Manage services")
+    MANAGE_SETTINGS = "manage_settings", _("Manage settings")
+    EXPORT_DATA = "export_data", _("Export data")
+
+
+# Defaults per role. A person's flags can differ through Membership.permission_overrides.
+ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
+    Role.OWNER: frozenset(Perm),
+    Role.MANAGER: frozenset(Perm),
+    Role.RECEPTION: frozenset({Perm.EDIT_OWN_SCHEDULE}),
+    Role.STAFF: frozenset({Perm.EDIT_OWN_SCHEDULE}),
+}
+
+
 class Membership(TenantScopedModel):
     """Links a user to a business with a role. Deactivated, never deleted.
 
@@ -146,6 +167,8 @@ class Membership(TenantScopedModel):
     )
     role = models.CharField(_("role"), max_length=20, choices=Role.choices, default=Role.STAFF)
     is_active = models.BooleanField(_("active"), default=True)
+    # Only the flags that differ from the role defaults, so new flags follow the defaults.
+    permission_overrides = models.JSONField(_("permission overrides"), default=dict, blank=True)
 
     class Meta:
         verbose_name = _("membership")
@@ -159,3 +182,23 @@ class Membership(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.user} - {self.tenant} ({self.role})"
+
+    @property
+    def permissions(self) -> list[Perm]:
+        """Effective flags, in the order of ``Perm``. The owner always has all of them."""
+        if self.role == Role.OWNER:
+            return list(Perm)
+        defaults = ROLE_PERMISSIONS[self.role]
+        return [
+            perm for perm in Perm if self.permission_overrides.get(perm.value, perm in defaults)
+        ]
+
+    def has_perm(self, perm: Perm | str) -> bool:
+        return perm in self.permissions
+
+    def set_permissions(self, permissions) -> None:
+        wanted = {Perm(perm) for perm in permissions}
+        defaults = ROLE_PERMISSIONS[self.role]
+        self.permission_overrides = {
+            perm.value: perm in wanted for perm in Perm if (perm in wanted) != (perm in defaults)
+        }

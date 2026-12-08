@@ -13,11 +13,13 @@ def test_openapi_schema_file_is_up_to_date(tmp_path):
     call_command(
         "spectacular",
         "--urlconf=config.urls",
+        "--lang=en",
         "--validate",
         "--fail-on-warn",
         f"--file={generated}",
     )
 
     assert generated.read_text() == SCHEMA_FILE.read_text(), (
-        "openapi.yaml is out of date. Run: python manage.py spectacular --file openapi.yaml"
+        "openapi.yaml is out of date. "
+        "Run: python manage.py spectacular --lang en --file openapi.yaml"
     )

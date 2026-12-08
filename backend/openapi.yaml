@@ -190,10 +190,43 @@ paths:
         name: id
         schema:
           type: integer
-        description: A unique integer value identifying this członkostwo.
+        description: A unique integer value identifying this membership.
         required: true
       tags:
       - team
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Membership'
+          description: ''
+    patch:
+      operationId: team_memberships_partial_update
+      description: '``POST`` invites a person. Memberships are never deleted, only
+        deactivated.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this membership.
+        required: true
+      tags:
+      - team
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMembershipUpdateRequest'
       security:
       - cookieAuth: []
       responses:
@@ -213,7 +246,7 @@ paths:
         name: id
         schema:
           type: integer
-        description: A unique integer value identifying this członkostwo.
+        description: A unique integer value identifying this membership.
         required: true
       tags:
       - team
@@ -236,7 +269,7 @@ paths:
         name: id
         schema:
           type: integer
-        description: A unique integer value identifying this członkostwo.
+        description: A unique integer value identifying this membership.
         required: true
       tags:
       - team
@@ -259,7 +292,7 @@ paths:
         name: id
         schema:
           type: integer
-        description: A unique integer value identifying this członkostwo.
+        description: A unique integer value identifying this membership.
         required: true
       tags:
       - team
@@ -287,9 +320,9 @@ components:
       - staff
       type: string
       description: |-
-        * `manager` - Menedżer
-        * `reception` - Recepcja
-        * `staff` - Pracownik
+        * `manager` - Manager
+        * `reception` - Reception
+        * `staff` - Staff
     InvitationRequest:
       type: object
       properties:
@@ -335,6 +368,10 @@ components:
           type: string
         role:
           $ref: '#/components/schemas/RoleEnum'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionEnum'
         tenant:
           $ref: '#/components/schemas/TenantSummary'
       required:
@@ -342,6 +379,7 @@ components:
       - first_name
       - id
       - last_name
+      - permissions
       - role
       - tenant
     Membership:
@@ -369,11 +407,15 @@ components:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
           readOnly: true
-          title: Rola
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionEnum'
+          readOnly: true
         is_active:
           type: boolean
           readOnly: true
-          title: Aktywny
+          title: Active
         status:
           allOf:
           - $ref: '#/components/schemas/MembershipStatusEnum'
@@ -384,6 +426,7 @@ components:
       - id
       - is_active
       - last_name
+      - permissions
       - role
       - status
     MembershipStatusEnum:
@@ -405,6 +448,39 @@ components:
           minLength: 1
       required:
       - email
+    PatchedMembershipUpdateRequest:
+      type: object
+      description: A new role resets the permissions to its defaults, unless ``permissions``
+        is also sent.
+      properties:
+        role:
+          $ref: '#/components/schemas/InvitableRoleEnum'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionEnum'
+    PermissionEnum:
+      enum:
+      - view_finance
+      - manage_finance
+      - view_all_earnings
+      - edit_own_schedule
+      - edit_all_schedules
+      - manage_staff
+      - manage_services
+      - manage_settings
+      - export_data
+      type: string
+      description: |-
+        * `view_finance` - View finance
+        * `manage_finance` - Manage finance
+        * `view_all_earnings` - View everyone's earnings
+        * `edit_own_schedule` - Edit own schedule
+        * `edit_all_schedules` - Edit everyone's schedules
+        * `manage_staff` - Manage staff and their permissions
+        * `manage_services` - Manage services
+        * `manage_settings` - Manage settings
+        * `export_data` - Export data
     RoleEnum:
       enum:
       - owner
@@ -413,10 +489,10 @@ components:
       - staff
       type: string
       description: |-
-        * `owner` - Właściciel
-        * `manager` - Menedżer
-        * `reception` - Recepcja
-        * `staff` - Pracownik
+        * `owner` - Owner
+        * `manager` - Manager
+        * `reception` - Reception
+        * `staff` - Staff
     SetPasswordRequest:
       type: object
       properties:

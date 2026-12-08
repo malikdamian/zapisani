@@ -52,7 +52,7 @@ The frontend calls the API through TanStack Query hooks that orval generates fro
 schema in `backend/openapi.yaml`. After changing an endpoint, update both and commit them:
 
 ```bash
-docker compose exec backend python manage.py spectacular --file openapi.yaml
+docker compose exec backend python manage.py spectacular --lang en --file openapi.yaml
 cd frontend && npm run api:generate
 ```
 
