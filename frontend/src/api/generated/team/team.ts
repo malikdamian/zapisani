@@ -20,7 +20,12 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query'
 
-import type { InvitationRequest, Membership, PatchedMembershipUpdateRequest } from '../model'
+import type {
+  InvitationRequest,
+  Membership,
+  PatchedMembershipUpdateRequest,
+  RoleDefaults,
+} from '../model'
 
 import { apiFetch } from '../../client'
 import type { ErrorType } from '../../client'
@@ -757,4 +762,134 @@ export const useTeamMembershipsResendInvitationCreate = <
   TContext
 > => {
   return useMutation(getTeamMembershipsResendInvitationCreateMutationOptions(options), queryClient)
+}
+export const getTeamRolesListUrl = () => {
+  return `/api/team/roles/`
+}
+
+/**
+ * The roles a person can be given, with the permissions each role gives by default.
+ *
+ * The team form shows these when the role changes, so the defaults live only in the backend.
+ */
+export const teamRolesList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RoleDefaults[]> => {
+  return apiFetch<RoleDefaults[]>(getTeamRolesListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getTeamRolesListQueryKey = () => {
+  return [`/api/team/roles/`] as const
+}
+
+export const getTeamRolesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof teamRolesList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof teamRolesList>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getTeamRolesListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof teamRolesList>>> = ({ signal }) =>
+    teamRolesList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof teamRolesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TeamRolesListQueryResult = NonNullable<Awaited<ReturnType<typeof teamRolesList>>>
+export type TeamRolesListQueryError = ErrorType<unknown>
+
+/**
+ * The roles a person can be given, with the permissions each role gives by default.
+ *
+ * The team form shows these when the role changes, so the defaults live only in the backend.
+ */
+export function useTeamRolesList<
+  TData = Awaited<ReturnType<typeof teamRolesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof teamRolesList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof teamRolesList>>,
+          TError,
+          Awaited<ReturnType<typeof teamRolesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The roles a person can be given, with the permissions each role gives by default.
+ *
+ * The team form shows these when the role changes, so the defaults live only in the backend.
+ */
+export function useTeamRolesList<
+  TData = Awaited<ReturnType<typeof teamRolesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof teamRolesList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof teamRolesList>>,
+          TError,
+          Awaited<ReturnType<typeof teamRolesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The roles a person can be given, with the permissions each role gives by default.
+ *
+ * The team form shows these when the role changes, so the defaults live only in the backend.
+ */
+export function useTeamRolesList<
+  TData = Awaited<ReturnType<typeof teamRolesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof teamRolesList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The roles a person can be given, with the permissions each role gives by default.
+ *
+ * The team form shows these when the role changes, so the defaults live only in the backend.
+ */
+export function useTeamRolesList<
+  TData = Awaited<ReturnType<typeof teamRolesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof teamRolesList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getTeamRolesListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }

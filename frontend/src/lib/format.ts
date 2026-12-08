@@ -40,3 +40,10 @@ export function formatDateTime(value: DateInput): string {
 export function formatLongDate(value: DateInput): string {
   return inAppTimeZone(value).format('dddd, D MMMM YYYY')
 }
+
+type Person = { first_name: string; last_name: string; email: string }
+
+/** "Anna Kowalska", or the e-mail when the name is empty. */
+export function formatPersonName(person: Person): string {
+  return [person.first_name, person.last_name].filter(Boolean).join(' ') || person.email
+}

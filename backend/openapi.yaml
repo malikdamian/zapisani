@@ -301,6 +301,26 @@ paths:
       responses:
         '202':
           description: No response body
+  /api/team/roles/:
+    get:
+      operationId: team_roles_list
+      description: |-
+        The roles a person can be given, with the permissions each role gives by default.
+
+        The team form shows these when the role changes, so the defaults live only in the backend.
+      tags:
+      - team
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RoleDefaults'
+          description: ''
 components:
   schemas:
     Health:
@@ -481,6 +501,18 @@ components:
         * `manage_services` - Manage services
         * `manage_settings` - Manage settings
         * `export_data` - Export data
+    RoleDefaults:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/InvitableRoleEnum'
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PermissionEnum'
+      required:
+      - permissions
+      - role
     RoleEnum:
       enum:
       - owner

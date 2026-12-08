@@ -12,6 +12,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from . import emails
 from .api import TenantScopedModelSerializer, TenantScopedViewSetMixin
@@ -81,6 +82,28 @@ class MembershipUpdateSerializer(serializers.Serializer[None]):
     permissions = serializers.ListField(
         child=serializers.ChoiceField(choices=Perm.choices), required=False
     )
+
+
+class RoleDefaultsSerializer(serializers.Serializer[dict[str, Any]]):
+    role = serializers.ChoiceField(choices=INVITABLE_ROLES)
+    permissions = serializers.ListField(child=serializers.ChoiceField(choices=Perm.choices))
+
+
+class RoleDefaultsView(APIView):
+    """The roles a person can be given, with the permissions each role gives by default.
+
+    The team form shows these when the role changes, so the defaults live only in the backend.
+    """
+
+    permission_classes = [IsAuthenticated, HasPerm(Perm.MANAGE_STAFF)]
+
+    @extend_schema(responses=RoleDefaultsSerializer(many=True))
+    def get(self, request: Request) -> Response:
+        roles = [
+            {"role": role, "permissions": [perm for perm in Perm if perm in ROLE_PERMISSIONS[role]]}
+            for role, _label in INVITABLE_ROLES
+        ]
+        return Response([RoleDefaultsSerializer(role).data for role in roles])
 
 
 def ensure_can_change_permissions(actor: Membership, permissions: Iterable[str]) -> None:

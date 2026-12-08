@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatDate, formatDateTime, formatLongDate, formatMoney } from './format'
+import { formatDate, formatDateTime, formatLongDate, formatMoney, formatPersonName } from './format'
 
 const nbsp = ' '
 
@@ -30,5 +30,15 @@ describe('dates', () => {
 
   it('follows summer time', () => {
     expect(formatDateTime('2026-07-01T12:00:00Z')).toBe('01.07.2026 14:00')
+  })
+})
+
+describe('formatPersonName', () => {
+  it.each([
+    [{ first_name: 'Anna', last_name: 'Kowalska', email: 'anna@example.com' }, 'Anna Kowalska'],
+    [{ first_name: 'Anna', last_name: '', email: 'anna@example.com' }, 'Anna'],
+    [{ first_name: '', last_name: '', email: 'anna@example.com' }, 'anna@example.com'],
+  ])('writes %j as %s', (person, expected) => {
+    expect(formatPersonName(person)).toBe(expected)
   })
 })

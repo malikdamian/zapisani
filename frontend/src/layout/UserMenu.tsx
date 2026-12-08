@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 
 import { useAuthLogoutCreate } from '../api/generated/auth/auth'
 import { useCurrentUser } from '../auth/useMe'
+import { formatPersonName } from '../lib/format'
 
 export function UserMenu() {
   const { t } = useTranslation()
@@ -20,7 +21,7 @@ export function UserMenu() {
       },
     },
   })
-  const name = [me.first_name, me.last_name].filter(Boolean).join(' ') || me.email
+  const name = formatPersonName(me)
 
   return (
     <Menu position="bottom-end" width={240}>
