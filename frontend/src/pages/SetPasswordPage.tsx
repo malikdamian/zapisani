@@ -43,6 +43,7 @@ export function SetPasswordPage() {
 
   const setPassword = useAuthSetPasswordCreate({
     mutation: {
+      meta: { errorHandledInline: true },
       onSuccess: () => {
         // A new password ends the other sessions, so the cached user may be out of date.
         queryClient.removeQueries({ queryKey: getAuthMeRetrieveQueryKey() })

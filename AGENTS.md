@@ -48,6 +48,10 @@ docker-compose.yml
   backend messages are English `gettext` strings with Polish in `backend/locale/` (commit both
   `.po` and `.mo`); e-mail texts are Polish templates in `core/templates/emails/`.
   Frontend texts go through react-i18next (`frontend/src/i18n/locales/pl.json`), never inline.
+  Frontend dates and money are shown with `frontend/src/lib/format.ts`.
+- Frontend modules: the menu and routes come from `frontend/src/layout/modules.ts`, with the
+  permissions needed to open each module. Failed requests show a notification unless the
+  request sets `meta: { errorHandledInline: true }` (e.g. forms that show the error themselves).
 - Frontend API calls use the hooks orval generates in `frontend/src/api/generated/` (never edited
   by hand). After an API change: annotate views with `extend_schema` where needed, regenerate
   `backend/openapi.yaml` and the client (see README), and commit both.

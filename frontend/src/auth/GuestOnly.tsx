@@ -9,6 +9,7 @@ export function GuestOnly() {
   const me = useMe()
 
   if (me.isPending) return <FullPageLoader />
-  if (me.data) return <Navigate to={safeNextPath(searchParams.get('next'))} replace />
+  // isSuccess, not data: after a failed refetch the old data is still there.
+  if (me.isSuccess) return <Navigate to={safeNextPath(searchParams.get('next'))} replace />
   return <Outlet />
 }

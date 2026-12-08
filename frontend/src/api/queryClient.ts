@@ -1,8 +1,40 @@
-import { QueryClient } from '@tanstack/react-query'
+import { notifications } from '@mantine/notifications'
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 
-import { ApiError } from './client'
+import i18n from '../i18n'
+import { ApiError, apiErrorMessages } from './client'
+import { getAuthMeRetrieveQueryKey } from './generated/auth/auth'
+
+type RequestMeta = {
+  /** The component shows the error itself (e.g. a form), so no notification. */
+  errorHandledInline?: boolean
+}
+
+declare module '@tanstack/react-query' {
+  interface Register {
+    queryMeta: RequestMeta
+    mutationMeta: RequestMeta
+  }
+}
+
+function onRequestError(error: unknown, meta: RequestMeta | undefined) {
+  if (meta?.errorHandledInline) return
+  if (error instanceof ApiError && error.status === 403) {
+    // Maybe the session ended: <RequireAuth> sends the person to the login page if /me fails.
+    void queryClient.invalidateQueries({ queryKey: getAuthMeRetrieveQueryKey() })
+  }
+  notifications.show({
+    color: 'red',
+    title: i18n.t('errors.title'),
+    message: apiErrorMessages(error).message ?? i18n.t('errors.generic'),
+  })
+}
 
 export const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: (error, query) => onRequestError(error, query.meta) }),
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _context, mutation) => onRequestError(error, mutation.meta),
+  }),
   defaultOptions: {
     queries: {
       // Client errors (4xx) do not go away on retry; network and server errors may.

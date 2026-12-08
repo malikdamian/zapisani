@@ -29,5 +29,5 @@ export function RequireAuth() {
     )
   }
 
-  return <Outlet context={me.data} />
+  return <Outlet />
 }
