@@ -6,6 +6,10 @@
  */
 
 export * from './health'
+export * from './historyActionEnum'
+export * from './historyChange'
+export * from './historyEntry'
+export * from './historyUser'
 export * from './invitableRoleEnum'
 export * from './invitationRequest'
 export * from './loginRequest'

@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "drf_spectacular",
+    "simple_history",
     "core",
 ]
 
@@ -40,6 +41,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "core.tenancy.TenantMiddleware",
+    # Records the logged-in user as the author of history entries.
+    "simple_history.middleware.HistoryRequestMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -112,6 +115,7 @@ SPECTACULAR_SETTINGS = {
         "PermissionEnum": "core.models.Perm",
         "InvitableRoleEnum": "core.team_api.INVITABLE_ROLES",
         "MembershipStatusEnum": "core.team_api.MembershipStatus",
+        "HistoryActionEnum": "core.history.HistoryAction",
     },
 }
 

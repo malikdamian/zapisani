@@ -15,7 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import emails
-from .api import TenantScopedModelSerializer, TenantScopedViewSetMixin
+from .api import HistoryViewSetMixin, TenantScopedModelSerializer, TenantScopedViewSetMixin
 from .models import ROLE_PERMISSIONS, Membership, Perm, Role, User
 from .permissions import HasPerm, current_membership
 
@@ -114,6 +114,7 @@ def ensure_can_change_permissions(actor: Membership, permissions: Iterable[str])
 
 class MembershipViewSet(
     TenantScopedViewSetMixin[Membership],
+    HistoryViewSetMixin[Membership],
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
     mixins.CreateModelMixin,

@@ -56,6 +56,11 @@ docker-compose.yml
   by hand). After an API change: annotate views with `extend_schema` where needed, regenerate
   `backend/openapi.yaml` and the client (see README), and commit both.
 - No hard deletes of business data: archive / soft delete plus change history.
+- Change history: `TenantScopedModel` tracks every business model (django-simple-history,
+  author from the request). Change business data with `save()`: `queryset.update()` and
+  `bulk_create()` skip the history. Viewsets add `core.api.HistoryViewSetMixin` for
+  `GET <detail>/history/`; a model describes special fields with `history_custom_fields` and
+  `history_custom_changes()` (see `Membership`).
 - Permissions per role and per person (owner, manager, reception, staff), not only fixed roles.
 - Types: mypy in strict mode (tests are checked with lighter rules). Views read the membership
   with `core.permissions.current_membership(request)`; typed generic bases such as

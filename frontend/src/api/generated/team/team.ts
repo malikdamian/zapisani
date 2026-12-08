@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  HistoryEntry,
   InvitationRequest,
   Membership,
   PatchedMembershipUpdateRequest,
@@ -677,6 +678,143 @@ export const useTeamMembershipsDeactivateCreate = <TError = ErrorType<unknown>, 
 > => {
   return useMutation(getTeamMembershipsDeactivateCreateMutationOptions(options), queryClient)
 }
+export const getTeamMembershipsHistoryListUrl = (id: number) => {
+  return `/api/team/memberships/${id}/history/`
+}
+
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ */
+export const teamMembershipsHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getTeamMembershipsHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getTeamMembershipsHistoryListQueryKey = (id: number) => {
+  return [`/api/team/memberships/${id}/history/`] as const
+}
+
+export const getTeamMembershipsHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getTeamMembershipsHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof teamMembershipsHistoryList>>> = ({
+    signal,
+  }) => teamMembershipsHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type TeamMembershipsHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof teamMembershipsHistoryList>>
+>
+export type TeamMembershipsHistoryListQueryError = ErrorType<unknown>
+
+/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+export function useTeamMembershipsHistoryList<
+  TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof teamMembershipsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+export function useTeamMembershipsHistoryList<
+  TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof teamMembershipsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+export function useTeamMembershipsHistoryList<
+  TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+export function useTeamMembershipsHistoryList<
+  TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getTeamMembershipsHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getTeamMembershipsResendInvitationCreateUrl = (id: number) => {
   return `/api/team/memberships/${id}/resend-invitation/`
 }
