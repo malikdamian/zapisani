@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { apiParams, filtersToSearchParams, parseFilters, shiftMonth } from './filters'
+import { apiParams, filtersToSearchParams, parseFilters } from './filters'
 
 const NOW = new Date('2026-12-31T23:30:00Z') // already January 1st in Warsaw
 
@@ -35,13 +35,6 @@ describe('parseFilters', () => {
       category: null,
       paymentMethod: null,
     })
-  })
-})
-
-describe('shiftMonth', () => {
-  it('moves across years', () => {
-    expect(shiftMonth('2026-12', 1)).toBe('2027-01')
-    expect(shiftMonth('2026-01', -1)).toBe('2025-12')
   })
 })
 

@@ -1,12 +1,12 @@
-import { ActionIcon, Group, Select, Switch, TextInput } from '@mantine/core'
-import { MonthPickerInput } from '@mantine/dates'
+import { Group, Select, Switch, TextInput } from '@mantine/core'
 import { useDebouncedCallback } from '@mantine/hooks'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { type ExpenseGroup, PaymentMethodEnum } from '../../../api/generated/model'
+import { MonthSwitcher } from '../MonthSwitcher'
 import { categoryFilterOptions } from './categories'
-import { type ExpenseFilters, shiftMonth } from './filters'
+import type { ExpenseFilters } from './filters'
 
 type Props = {
   filters: ExpenseFilters
@@ -28,31 +28,7 @@ export function ExpenseFiltersBar({ filters, groups, onChange }: Props) {
 
   return (
     <Group align="flex-end" gap="sm">
-      <Group gap={4} wrap="nowrap">
-        <ActionIcon
-          variant="default"
-          size="input-sm"
-          onClick={() => onChange({ ...filters, month: shiftMonth(filters.month, -1) })}
-          aria-label={t('finance.expenses.filters.previousMonth')}
-        >
-          ←
-        </ActionIcon>
-        <MonthPickerInput
-          aria-label={t('finance.expenses.filters.month')}
-          valueFormat="MMMM YYYY"
-          value={`${filters.month}-01`}
-          onChange={(value) => value && onChange({ ...filters, month: value.slice(0, 7) })}
-          w={170}
-        />
-        <ActionIcon
-          variant="default"
-          size="input-sm"
-          onClick={() => onChange({ ...filters, month: shiftMonth(filters.month, 1) })}
-          aria-label={t('finance.expenses.filters.nextMonth')}
-        >
-          →
-        </ActionIcon>
-      </Group>
+      <MonthSwitcher month={filters.month} onChange={(month) => onChange({ ...filters, month })} />
       <Select
         aria-label={t('finance.expenses.filters.category')}
         placeholder={t('finance.expenses.filters.allCategories')}

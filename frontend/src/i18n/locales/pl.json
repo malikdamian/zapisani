@@ -231,6 +231,7 @@
   "finance": {
     "tabs": {
       "expenses": "Koszty",
+      "staffCosts": "Koszty pracowników",
       "categories": "Kategorie kosztów"
     },
     "expenses": {
@@ -243,9 +244,6 @@
       "attachmentCount": "Załączniki: {{count}}",
       "menu": "Akcje: {{name}}",
       "filters": {
-        "previousMonth": "Poprzedni miesiąc",
-        "nextMonth": "Następny miesiąc",
-        "month": "Miesiąc",
         "category": "Kategoria",
         "allCategories": "Wszystkie kategorie",
         "wholeGroup": "{{group}} – wszystkie",
@@ -373,6 +371,37 @@
         "saved": "Zapisano.",
         "archived": "Zarchiwizowano: {{name}}.",
         "restored": "Przywrócono: {{name}}."
+      }
+    },
+    "month": {
+      "previous": "Poprzedni miesiąc",
+      "next": "Następny miesiąc",
+      "label": "Miesiąc"
+    },
+    "staffCosts": {
+      "description": "Ile salon wydał w miesiącu na każdą osobę. Suma trafia do grupy „Pracownicy” w podsumowaniach.",
+      "meaning": "Podstawa i prowizja to kwoty wypłacone osobie, ZUS to przelew do ZUS, a podatek – przelew do urzędu skarbowego.",
+      "showInactive": "Pokaż nieaktywne",
+      "copy": "Skopiuj poprzedni miesiąc",
+      "copied": "Skopiowano wpisy z poprzedniego miesiąca: {{count}}.",
+      "nothingToCopy": "Nie ma czego kopiować: każda aktywna osoba ma już wpis w tym miesiącu albo nie miała go w poprzednim.",
+      "loadFailed": "Nie udało się wczytać kosztów pracowników.",
+      "empty": "Nie ma jeszcze osób. Dodaj je w zakładce Pracownicy i grafik → Osoby.",
+      "inactive": "Nieaktywna",
+      "monthTotal": "Razem w miesiącu",
+      "menu": "Akcje: {{name}}",
+      "history": "Historia zmian",
+      "invalidAmount": "Wpisz kwotę, np. 1234,56.",
+      "amountLabel": "{{field}} – {{name}}",
+      "columns": {
+        "person": "Osoba",
+        "base_salary": "Podstawa",
+        "commission": "Prowizja",
+        "zus": "ZUS",
+        "tax": "Podatek",
+        "other": "Inne",
+        "total": "Razem",
+        "actions": "Akcje"
       }
     }
   },

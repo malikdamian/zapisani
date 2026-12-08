@@ -817,6 +817,173 @@ paths:
                 items:
                   $ref: '#/components/schemas/SupplierSuggestion'
           description: ''
+  /api/finance/staff-costs/:
+    post:
+      operationId: finance_staff_costs_create
+      description: Costs of one person in one month. ``POST`` adds the first amounts,
+        ``PATCH`` changes them.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCostCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffCostCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffCostCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCost'
+          description: ''
+  /api/finance/staff-costs/{id}/:
+    get:
+      operationId: finance_staff_costs_retrieve
+      description: Costs of one person in one month. ``POST`` adds the first amounts,
+        ``PATCH`` changes them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff cost.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCost'
+          description: ''
+    patch:
+      operationId: finance_staff_costs_partial_update
+      description: Costs of one person in one month. ``POST`` adds the first amounts,
+        ``PATCH`` changes them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff cost.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffCostRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffCostRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffCostRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCost'
+          description: ''
+  /api/finance/staff-costs/{id}/history/:
+    get:
+      operationId: finance_staff_costs_history_list
+      description: Costs of one person in one month. ``POST`` adds the first amounts,
+        ``PATCH`` changes them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff cost.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/finance/staff-costs/copy-previous-month/:
+    post:
+      operationId: finance_staff_costs_copy_previous_month_create
+      description: Give every active person without costs in the month the amounts
+        of the month before.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCostCopyRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffCostCopyRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffCostCopyRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCostCopyResult'
+          description: ''
+  /api/finance/staff-costs/month/:
+    get:
+      operationId: finance_staff_costs_month_retrieve
+      description: One row per active person, and per inactive person with costs in
+        the month.
+      parameters:
+      - in: query
+        name: include_inactive
+        schema:
+          type: boolean
+          default: false
+        description: Also list inactive people without costs in the month.
+      - in: query
+        name: month
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffCostMonth'
+          description: ''
   /api/health/:
     get:
       operationId: health_retrieve
@@ -1830,6 +1997,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionEnum'
+    PatchedStaffCostRequest:
+      type: object
+      description: The person and the month of an entry do not change; a new entry
+        is created instead.
+      properties:
+        base_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        zus:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
     PatchedStaffMemberRequest:
       type: object
       description: |-
@@ -1927,6 +2119,194 @@ components:
       - password
       - token
       - uid
+    StaffCost:
+      type: object
+      description: The person and the month of an entry do not change; a new entry
+        is created instead.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        staff_member:
+          type: integer
+          readOnly: true
+          title: Person
+        month:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+          readOnly: true
+        base_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        zus:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - id
+      - month
+      - staff_member
+      - total
+    StaffCostCopyRequest:
+      type: object
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+          description: The month to fill in from the month before.
+      required:
+      - month
+    StaffCostCopyResult:
+      type: object
+      properties:
+        copied:
+          type: integer
+          description: How many entries were created.
+      required:
+      - copied
+    StaffCostCreateRequest:
+      type: object
+      description: The person and the month of an entry do not change; a new entry
+        is created instead.
+      properties:
+        staff_member:
+          type: integer
+          title: Person
+        month:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        base_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        zus:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - month
+      - staff_member
+    StaffCostMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffCostRow'
+        totals:
+          $ref: '#/components/schemas/StaffCostTotals'
+      required:
+      - month
+      - rows
+      - totals
+    StaffCostPerson:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        is_active:
+          type: boolean
+          title: Active
+      required:
+      - first_name
+      - id
+    StaffCostRow:
+      type: object
+      properties:
+        staff_member:
+          $ref: '#/components/schemas/StaffCostPerson'
+        cost:
+          allOf:
+          - $ref: '#/components/schemas/StaffCost'
+          nullable: true
+          description: Empty when nothing was entered yet.
+      required:
+      - cost
+      - staff_member
+    StaffCostTotals:
+      type: object
+      properties:
+        base_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        zus:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - base_salary
+      - commission
+      - other
+      - tax
+      - total
+      - zus
     StaffMember:
       type: object
       description: |-

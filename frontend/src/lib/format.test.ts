@@ -7,6 +7,7 @@ import {
   formatFileSize,
   formatLongDate,
   formatMoney,
+  formatMonth,
   formatPersonName,
 } from './format'
 
@@ -56,6 +57,13 @@ describe('formatFileSize', () => {
     expect(formatFileSize(300)).toBe('1 KB')
     expect(formatFileSize(250 * 1024)).toBe('250 KB')
     expect(formatFileSize(1.25 * 1024 * 1024)).toBe('1,3 MB')
+  })
+})
+
+describe('formatMonth', () => {
+  it('names the month in Polish', () => {
+    expect(formatMonth('2026-12')).toBe('grudzień 2026')
+    expect(formatMonth('2027-01')).toBe('styczeń 2027')
   })
 })
 

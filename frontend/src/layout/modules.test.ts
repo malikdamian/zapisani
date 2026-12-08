@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { PermissionEnum } from '../api/generated/model'
-import { visibleModules } from './modules'
+import { hasAllPermissions, visibleModules } from './modules'
 
 const keys = (permissions: PermissionEnum[]) => visibleModules(permissions).map(({ key }) => key)
 
@@ -27,5 +27,13 @@ describe('visibleModules', () => {
 
   it('shows finance with view_finance', () => {
     expect(keys(['view_finance'])).toContain('finance')
+  })
+})
+
+describe('hasAllPermissions', () => {
+  it('needs every flag, and nothing when there are none', () => {
+    expect(hasAllPermissions(['view_finance', 'view_all_earnings'], ['view_finance'])).toBe(true)
+    expect(hasAllPermissions(['view_finance'], ['view_finance', 'view_all_earnings'])).toBe(false)
+    expect(hasAllPermissions([], undefined)).toBe(true)
   })
 })

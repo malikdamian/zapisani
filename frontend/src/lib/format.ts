@@ -55,6 +55,11 @@ export function formatLongDate(value: DateInput): string {
   return inAppTimeZone(value).format('dddd, D MMMM YYYY')
 }
 
+/** "2026-12" → "grudzień 2026". */
+export function formatMonth(month: string): string {
+  return dayjs(`${month}-01`).format('MMMM YYYY')
+}
+
 type Person = { first_name: string; last_name: string; email: string }
 
 /** "Anna Kowalska", or the e-mail when the name is empty. */

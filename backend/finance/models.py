@@ -1,6 +1,6 @@
 import uuid
 from decimal import ROUND_HALF_UP, Decimal
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from django.conf import settings
 from django.core.validators import MinValueValidator
@@ -219,3 +219,88 @@ class ExpenseAttachment(TenantScopedModel):
 
     def __str__(self) -> str:
         return self.name
+
+
+class StaffCost(TenantScopedModel):
+    """What the salon paid out for one person in one month; the total is the sum of the amounts.
+
+    Salary and commission count as paid to the person, ZUS as paid to ZUS and tax as paid to the
+    tax office, so the total is the money that left the salon (docs/DECISIONS.md, Finance).
+    """
+
+    AMOUNT_FIELDS = ("base_salary", "commission", "zus", "tax", "other")
+    # They never change, and the history drawer already names the person and the month.
+    history_hidden_fields = ("staff_member", "month")
+
+    staff_member = models.ForeignKey(
+        "staff.StaffMember",
+        on_delete=models.PROTECT,
+        related_name="costs",
+        verbose_name=pgettext_lazy("staff cost", "person"),
+    )
+    # The first day of the month.
+    month = models.DateField(_("month"))
+    base_salary = models.DecimalField(
+        _("base salary"),
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal(0),
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    commission = models.DecimalField(
+        _("commission"),
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal(0),
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    zus = models.DecimalField(
+        "ZUS",
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal(0),
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    tax = models.DecimalField(
+        _("tax"),
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal(0),
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    other = models.DecimalField(
+        pgettext_lazy("staff cost", "other"),
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal(0),
+        validators=[MinValueValidator(Decimal(0))],
+    )
+
+    class Meta:
+        verbose_name = _("staff cost")
+        verbose_name_plural = _("staff costs")
+        ordering = ["-month", "staff_member"]
+        indexes = [models.Index(fields=["tenant", "month"], name="finance_staffcost_tenant_month")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["staff_member", "month"], name="finance_staffcost_one_per_month"
+            ),
+            models.CheckConstraint(condition=Q(month__day=1), name="finance_staffcost_month_start"),
+            models.CheckConstraint(
+                condition=Q(
+                    base_salary__gte=0, commission__gte=0, zus__gte=0, tax__gte=0, other__gte=0
+                ),
+                name="finance_staffcost_amounts_not_negative",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.staff_member} {self.month:%Y-%m}"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.month = self.month.replace(day=1)
+        super().save(*args, **kwargs)
+
+    @property
+    def total(self) -> Decimal:
+        return sum((getattr(self, field) for field in self.AMOUNT_FIELDS), Decimal(0))

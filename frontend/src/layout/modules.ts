@@ -35,6 +35,13 @@ export const modules: AppModule[] = [
   { key: 'settings', path: '/settings', anyOf: ['manage_settings', 'manage_staff'] },
 ]
 
+export function hasAllPermissions(
+  permissions: readonly PermissionEnum[],
+  allOf: readonly PermissionEnum[] | undefined,
+): boolean {
+  return (allOf ?? []).every((permission) => permissions.includes(permission))
+}
+
 export function hasAnyPermission(
   permissions: readonly PermissionEnum[],
   anyOf: readonly PermissionEnum[] | undefined,
