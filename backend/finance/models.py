@@ -304,3 +304,105 @@ class StaffCost(TenantScopedModel):
     @property
     def total(self) -> Decimal:
         return sum((getattr(self, field) for field in self.AMOUNT_FIELDS), Decimal(0))
+
+
+class Frequency(models.TextChoices):
+    MONTHLY = "monthly", _("Monthly")
+    QUARTERLY = "quarterly", _("Quarterly")
+    YEARLY = "yearly", _("Yearly")
+
+
+class RecurringExpense(TenantScopedModel):
+    """A fixed cost (e.g. rent) that becomes an expense to confirm on each due date.
+
+    The day of the month comes from the first due date; days 29 to 31 fall on the last day of
+    shorter months. Archived instead of deleted; an archived one stops making new entries.
+    """
+
+    name = models.CharField(_("name"), max_length=200)
+    category = models.ForeignKey(
+        ExpenseCategory,
+        on_delete=models.PROTECT,
+        related_name="recurring_expenses",
+        verbose_name=pgettext_lazy("expense", "category"),
+    )
+    gross_amount = models.DecimalField(
+        _("gross amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(CENT)]
+    )
+    vat_rate = models.CharField(
+        _("VAT rate"), max_length=5, choices=VatRate.choices, blank=True, default=""
+    )
+    supplier = models.CharField(_("supplier"), max_length=200, blank=True, default="")
+    payment_method = models.CharField(
+        _("payment method"), max_length=20, choices=PaymentMethod.choices
+    )
+    frequency = models.CharField(_("frequency"), max_length=20, choices=Frequency.choices)
+    first_due_date = models.DateField(_("first payment date"))
+    end_date = models.DateField(_("end date"), null=True, blank=True)
+    is_archived = models.BooleanField(pgettext_lazy("recurring expense", "archived"), default=False)
+
+    class Meta:
+        verbose_name = _("recurring expense")
+        verbose_name_plural = _("recurring expenses")
+        ordering = ["name", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(end_date__isnull=True) | Q(end_date__gte=F("first_due_date")),
+                name="finance_recurringexpense_end_after_start",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class OccurrenceStatus(models.TextChoices):
+    PENDING = "pending", _("To confirm")
+    CONFIRMED = "confirmed", _("Confirmed")
+    SKIPPED = "skipped", _("Skipped")
+
+
+class RecurringExpenseOccurrence(TenantScopedModel):
+    """One due date of a recurring expense. It becomes an ``Expense`` only when confirmed, so
+    entries to confirm never count in lists or totals."""
+
+    recurring_expense = models.ForeignKey(
+        RecurringExpense,
+        on_delete=models.PROTECT,
+        related_name="occurrences",
+        verbose_name=_("recurring expense"),
+    )
+    due_date = models.DateField(_("due date"))
+    status = models.CharField(
+        _("status"),
+        max_length=20,
+        choices=OccurrenceStatus.choices,
+        default=OccurrenceStatus.PENDING,
+    )
+    expense = models.OneToOneField(
+        Expense,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="recurring_occurrence",
+        verbose_name=_("expense"),
+    )
+
+    class Meta:
+        verbose_name = _("recurring expense entry")
+        verbose_name_plural = _("recurring expense entries")
+        ordering = ["due_date", "pk"]
+        indexes = [models.Index(fields=["tenant", "status"], name="finance_occur_tenant_status")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["recurring_expense", "due_date"], name="finance_occurrence_one_per_date"
+            ),
+            models.CheckConstraint(
+                condition=Q(status=OccurrenceStatus.CONFIRMED, expense__isnull=False)
+                | (~Q(status=OccurrenceStatus.CONFIRMED) & Q(expense__isnull=True)),
+                name="finance_occurrence_expense_when_confirmed",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.recurring_expense} {self.due_date}"

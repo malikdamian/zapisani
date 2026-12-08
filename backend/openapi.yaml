@@ -817,6 +817,270 @@ paths:
                 items:
                   $ref: '#/components/schemas/SupplierSuggestion'
           description: ''
+  /api/finance/recurring-expense-entries/:
+    get:
+      operationId: finance_recurring_expense_entries_list
+      description: Due dates of recurring expenses. Filter with ``status=pending``
+        for the ones to confirm.
+      parameters:
+      - in: query
+        name: recurring_expense
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - confirmed
+          - pending
+          - skipped
+        description: |-
+          * `pending` - To confirm
+          * `confirmed` - Confirmed
+          * `skipped` - Skipped
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecurringExpenseOccurrence'
+          description: ''
+  /api/finance/recurring-expense-entries/{id}/:
+    get:
+      operationId: finance_recurring_expense_entries_retrieve
+      description: Due dates of recurring expenses. Filter with ``status=pending``
+        for the ones to confirm.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this recurring expense entry.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringExpenseOccurrence'
+          description: ''
+  /api/finance/recurring-expense-entries/{id}/confirm/:
+    post:
+      operationId: finance_recurring_expense_entries_confirm_create
+      description: Add the expense, with a changed amount or date if they are sent.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this recurring expense entry.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceConfirmRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringExpenseOccurrence'
+          description: ''
+  /api/finance/recurring-expense-entries/{id}/history/:
+    get:
+      operationId: finance_recurring_expense_entries_history_list
+      description: Due dates of recurring expenses. Filter with ``status=pending``
+        for the ones to confirm.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this recurring expense entry.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/finance/recurring-expense-entries/{id}/skip/:
+    post:
+      operationId: finance_recurring_expense_entries_skip_create
+      description: 'Mark the entry as skipped: it never becomes an expense.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this recurring expense entry.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringExpenseOccurrence'
+          description: ''
+  /api/finance/recurring-expenses/:
+    get:
+      operationId: finance_recurring_expenses_list
+      description: Fixed costs, archived instead of deleted. Saving one creates its
+        entries already due.
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecurringExpense'
+          description: ''
+    post:
+      operationId: finance_recurring_expenses_create
+      description: Fixed costs, archived instead of deleted. Saving one creates its
+        entries already due.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecurringExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecurringExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecurringExpenseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringExpense'
+          description: ''
+  /api/finance/recurring-expenses/{id}/:
+    get:
+      operationId: finance_recurring_expenses_retrieve
+      description: Fixed costs, archived instead of deleted. Saving one creates its
+        entries already due.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this recurring expense.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringExpense'
+          description: ''
+    patch:
+      operationId: finance_recurring_expenses_partial_update
+      description: Fixed costs, archived instead of deleted. Saving one creates its
+        entries already due.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this recurring expense.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRecurringExpenseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRecurringExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRecurringExpenseRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecurringExpense'
+          description: ''
+  /api/finance/recurring-expenses/{id}/history/:
+    get:
+      operationId: finance_recurring_expenses_history_list
+      description: Fixed costs, archived instead of deleted. Saving one creates its
+        entries already due.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this recurring expense.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
   /api/finance/staff-costs/:
     post:
       operationId: finance_staff_costs_create
@@ -1661,6 +1925,16 @@ components:
       - count
       - gross_total
       - vat_total
+    FrequencyEnum:
+      enum:
+      - monthly
+      - quarterly
+      - yearly
+      type: string
+      description: |-
+        * `monthly` - Monthly
+        * `quarterly` - Quarterly
+        * `yearly` - Yearly
     Health:
       type: object
       properties:
@@ -1896,6 +2170,18 @@ components:
           $ref: '#/components/schemas/MoveDirectionEnum'
       required:
       - direction
+    OccurrenceConfirmRequest:
+      type: object
+      properties:
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: The amount of the recurring expense when not sent.
+        date:
+          type: string
+          format: date
+          description: The due date when not sent.
     PasswordResetRequest:
       type: object
       properties:
@@ -1997,6 +2283,53 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionEnum'
+    PatchedRecurringExpenseRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        category:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        vat_rate:
+          description: |-
+            Empty, 23 or 8; expenses get the net amount calculated from it.
+
+            * `23` - 23%
+            * `8` - 8%
+            * `other` - Other
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        supplier:
+          type: string
+          maxLength: 200
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        frequency:
+          $ref: '#/components/schemas/FrequencyEnum'
+        first_due_date:
+          type: string
+          format: date
+          title: First payment date
+          description: Also sets the payment day of every later month.
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        is_archived:
+          type: boolean
+          title: Archived
     PatchedStaffCostRequest:
       type: object
       description: The person and the month of an entry do not change; a new entry
@@ -2079,6 +2412,201 @@ components:
         * `manage_services` - Manage services
         * `manage_settings` - Manage settings
         * `export_data` - Export data
+    RecurringExpense:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        category:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        vat_rate:
+          description: |-
+            Empty, 23 or 8; expenses get the net amount calculated from it.
+
+            * `23` - 23%
+            * `8` - 8%
+            * `other` - Other
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        supplier:
+          type: string
+          maxLength: 200
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        frequency:
+          $ref: '#/components/schemas/FrequencyEnum'
+        first_due_date:
+          type: string
+          format: date
+          title: First payment date
+          description: Also sets the payment day of every later month.
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        is_archived:
+          type: boolean
+          title: Archived
+        next_due_date:
+          type: string
+          format: date
+          nullable: true
+          description: Empty when it ended or is archived.
+          readOnly: true
+      required:
+      - category
+      - first_due_date
+      - frequency
+      - gross_amount
+      - id
+      - name
+      - next_due_date
+      - payment_method
+    RecurringExpenseBrief:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        category:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        vat_rate:
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        supplier:
+          type: string
+          maxLength: 200
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - category
+      - gross_amount
+      - id
+      - name
+      - payment_method
+    RecurringExpenseOccurrence:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        recurring_expense:
+          allOf:
+          - $ref: '#/components/schemas/RecurringExpenseBrief'
+          readOnly: true
+          description: Its current values; they become the expense when confirmed.
+        due_date:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/RecurringExpenseOccurrenceStatusEnum'
+          readOnly: true
+        expense:
+          type: integer
+          readOnly: true
+          nullable: true
+      required:
+      - due_date
+      - expense
+      - id
+      - recurring_expense
+      - status
+    RecurringExpenseOccurrenceStatusEnum:
+      enum:
+      - pending
+      - confirmed
+      - skipped
+      type: string
+      description: |-
+        * `pending` - To confirm
+        * `confirmed` - Confirmed
+        * `skipped` - Skipped
+    RecurringExpenseRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        category:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        vat_rate:
+          description: |-
+            Empty, 23 or 8; expenses get the net amount calculated from it.
+
+            * `23` - 23%
+            * `8` - 8%
+            * `other` - Other
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        supplier:
+          type: string
+          maxLength: 200
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        frequency:
+          $ref: '#/components/schemas/FrequencyEnum'
+        first_due_date:
+          type: string
+          format: date
+          title: First payment date
+          description: Also sets the payment day of every later month.
+        end_date:
+          type: string
+          format: date
+          nullable: true
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - category
+      - first_due_date
+      - frequency
+      - gross_amount
+      - name
+      - payment_method
     RoleDefaults:
       type: object
       properties:
