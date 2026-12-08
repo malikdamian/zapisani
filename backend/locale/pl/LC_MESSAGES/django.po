@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:15+0100\n"
+"POT-Creation-Date: 2026-12-08 15:57+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -60,11 +60,11 @@ msgstr "Zmieniono"
 msgid "Deleted"
 msgstr "Usunięto"
 
-#: core/history.py:111
+#: core/history.py:117
 msgid "Yes"
 msgstr "Tak"
 
-#: core/history.py:111
+#: core/history.py:117
 msgid "No"
 msgstr "Nie"
 
@@ -81,7 +81,7 @@ msgstr "utworzono"
 msgid "updated at"
 msgstr "zaktualizowano"
 
-#: core/models.py:32 finance/models.py:30 finance/models.py:67
+#: core/models.py:32 finance/models.py:39 finance/models.py:76
 msgid "name"
 msgstr "nazwa"
 
@@ -237,38 +237,176 @@ msgstr "Grupa o tej nazwie już istnieje."
 msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
 
-#: finance/models.py:12
+#: finance/expenses_api.py:50
+#
+msgid "This category is archived or filled in automatically."
+msgstr "Ta kategoria jest zarchiwizowana lub uzupełniana automatycznie."
+
+#: finance/expenses_api.py:74
+msgid "The file is larger than 10 MB."
+msgstr "Plik jest większy niż 10 MB."
+
+#: finance/expenses_api.py:81
+msgid "Add a PDF, JPEG, PNG or WebP file."
+msgstr "Dodaj plik PDF, JPEG, PNG lub WebP."
+
+#: finance/expenses_api.py:151
+msgid "Choose the VAT rate for the net amount."
+msgstr "Wybierz stawkę VAT dla kwoty netto."
+
+#: finance/expenses_api.py:156
+msgid "Enter the net amount."
+msgstr "Podaj kwotę netto."
+
+#: finance/expenses_api.py:159
+#
+msgid "The net amount cannot be higher than the gross amount."
+msgstr "Kwota netto nie może być wyższa niż kwota brutto."
+
+#: finance/expenses_api.py:205
+#
+msgid "Choose the category."
+msgstr "Wybierz kategorię."
+
+#: finance/expenses_api.py:284
+msgid "Some of the expenses do not exist."
+msgstr "Niektóre koszty nie istnieją."
+
+#: finance/models.py:21
 msgid "Staff costs"
 msgstr "Koszty pracowników"
 
-#: finance/models.py:18
+#: finance/models.py:27
 msgid "position"
 msgstr "pozycja"
 
-#: finance/models.py:19
+#: finance/models.py:28
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: finance/models.py:33
+#: finance/models.py:42
 msgid "system key"
 msgstr "klucz systemowy"
 
-#: finance/models.py:39
+#: finance/models.py:48
 msgid "expense group"
 msgstr "grupa kosztów"
 
-#: finance/models.py:40
+#: finance/models.py:49
 msgid "expense groups"
 msgstr "grupy kosztów"
 
-#: finance/models.py:65
+#: finance/models.py:74
 msgid "group"
 msgstr "grupa"
 
-#: finance/models.py:70
+#: finance/models.py:79
 msgid "expense category"
 msgstr "kategoria kosztów"
 
-#: finance/models.py:71
+#: finance/models.py:80
 msgid "expense categories"
 msgstr "kategorie kosztów"
+
+#: finance/models.py:98
+msgid "Cash"
+msgstr "Gotówka"
+
+#: finance/models.py:99
+msgid "Card"
+msgstr "Karta"
+
+#: finance/models.py:100
+msgid "Bank transfer"
+msgstr "Przelew"
+
+#: finance/models.py:107
+msgid "Other"
+msgstr "Inna"
+
+#: finance/models.py:126
+msgid "date"
+msgstr "data"
+
+#: finance/models.py:128
+msgid "gross amount"
+msgstr "kwota brutto"
+
+#: finance/models.py:131
+msgid "net amount"
+msgstr "kwota netto"
+
+#: finance/models.py:139
+msgid "VAT rate"
+msgstr "stawka VAT"
+
+#: finance/models.py:145
+#
+msgctxt "expense"
+msgid "category"
+msgstr "kategoria"
+
+#: finance/models.py:147
+msgid "supplier"
+msgstr "dostawca"
+
+#: finance/models.py:149
+msgid "payment method"
+msgstr "forma płatności"
+
+#: finance/models.py:151
+#
+msgid "description"
+msgstr "opis"
+
+#: finance/models.py:159 finance/models.py:208
+msgid "added by"
+msgstr "dodał(a)"
+
+#: finance/models.py:161
+#
+msgctxt "expense"
+msgid "archived"
+msgstr "zarchiwizowany"
+
+#: finance/models.py:167 finance/models.py:196
+#
+msgid "expense"
+msgstr "koszt"
+
+#: finance/models.py:168
+#
+msgid "expenses"
+msgstr "koszty"
+
+#: finance/models.py:198
+msgid "file"
+msgstr "plik"
+
+#: finance/models.py:199
+#
+msgid "file name"
+msgstr "nazwa pliku"
+
+#: finance/models.py:200
+msgid "file type"
+msgstr "typ pliku"
+
+#: finance/models.py:201
+msgid "size"
+msgstr "rozmiar"
+
+#: finance/models.py:211
+msgctxt "attachment"
+msgid "removed"
+msgstr "usunięty"
+
+#: finance/models.py:216
+#
+msgid "expense attachment"
+msgstr "załącznik kosztu"
+
+#: finance/models.py:217
+#
+msgid "expense attachments"
+msgstr "załączniki kosztów"

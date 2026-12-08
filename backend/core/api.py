@@ -107,7 +107,7 @@ class HistoryViewSetMixin[M: TenantScopedModel](GenericAPIView[M]):
     The record is found with ``get_object()``, so the view's permissions and tenant filter apply.
     """
 
-    @extend_schema(request=None, responses=HistoryEntrySerializer(many=True))
+    @extend_schema(request=None, responses=HistoryEntrySerializer(many=True), filters=False)
     @action(detail=True, methods=["get"])
     def history(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         entries = history_entries(self.get_object())
