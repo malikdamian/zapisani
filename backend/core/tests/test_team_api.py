@@ -173,6 +173,22 @@ def test_managing_the_team_needs_manage_staff(role, status, api_client_for, tena
     assert client.get(reverse("membership-list")).status_code == status
 
 
+@pytest.mark.parametrize(
+    "role, status", [(Role.MANAGER, 200), (Role.RECEPTION, 403), (Role.STAFF, 403)]
+)
+def test_role_defaults_need_manage_staff(role, status, api_client_for, tenant_a):
+    client = api_client_for(tenant_a, role=role)
+
+    assert client.get(reverse("team-roles")).status_code == status
+
+
+@pytest.mark.parametrize("client", [APIClient(), None], ids=["anonymous", "no-membership"])
+def test_role_defaults_need_a_membership(client, api_client_for):
+    client = client or api_client_for(None)
+
+    assert client.get(reverse("team-roles")).status_code == 403
+
+
 def test_manage_staff_can_be_given_to_anyone(api_client_for, tenant_a):
     permissions = [Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_STAFF]
     client = api_client_for(tenant_a, role=Role.RECEPTION, permissions=permissions)
@@ -221,6 +237,16 @@ def patch(client, membership, **changes):
 
 def membership_of(user) -> Membership:
     return Membership.objects.get(user=user)
+
+
+def test_role_defaults_list_the_roles_a_person_can_be_given(owner_client):
+    response = owner_client.get(reverse("team-roles"))
+
+    assert response.json() == [
+        {"role": "manager", "permissions": [perm.value for perm in Perm]},
+        {"role": "reception", "permissions": ["edit_own_schedule"]},
+        {"role": "staff", "permissions": ["edit_own_schedule"]},
+    ]
 
 
 def test_owner_gives_a_person_an_extra_permission(owner_client, make_member, tenant_a):
