@@ -8,7 +8,8 @@
     "backToLogin": "Wróć do logowania",
     "retry": "Spróbuj ponownie",
     "cancel": "Anuluj",
-    "save": "Zapisz"
+    "save": "Zapisz",
+    "add": "Dodaj"
   },
   "login": {
     "title": "Zaloguj się",
@@ -181,6 +182,45 @@
     "system": "System",
     "empty": "Brak zmian.",
     "loadFailed": "Nie udało się wczytać historii."
+  },
+  "finance": {
+    "tabs": {
+      "categories": "Kategorie kosztów"
+    },
+    "categories": {
+      "description": "Grupy i kategorie, w których zapisujesz koszty.",
+      "showArchived": "Pokaż zarchiwizowane",
+      "addGroup": "Dodaj grupę",
+      "addCategory": "Dodaj kategorię",
+      "archived": "Zarchiwizowana",
+      "system": "Automatyczna",
+      "systemHint": "Koszty pracowników trafią tu automatycznie.",
+      "empty": "Brak kategorii.",
+      "loadFailed": "Nie udało się wczytać kategorii.",
+      "moveUp": "Przesuń wyżej: {{name}}",
+      "moveDown": "Przesuń niżej: {{name}}",
+      "menu": "Akcje: {{name}}",
+      "rename": "Zmień nazwę",
+      "archive": "Archiwizuj",
+      "restore": "Przywróć",
+      "history": "Historia zmian",
+      "groupForm": {
+        "newTitle": "Nowa grupa",
+        "renameTitle": "Zmień nazwę grupy",
+        "name": "Nazwa grupy"
+      },
+      "categoryForm": {
+        "newTitle": "Nowa kategoria",
+        "renameTitle": "Zmień nazwę kategorii",
+        "name": "Nazwa kategorii",
+        "group": "Grupa: {{group}}"
+      },
+      "notifications": {
+        "saved": "Zapisano.",
+        "archived": "Zarchiwizowano: {{name}}.",
+        "restored": "Przywrócono: {{name}}."
+      }
+    }
   },
   "errors": {
     "title": "Coś poszło nie tak",
