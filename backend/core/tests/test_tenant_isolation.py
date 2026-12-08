@@ -6,6 +6,7 @@ or serializer.
 """
 
 from dataclasses import dataclass, field
+from typing import Any
 
 import pytest
 from django.urls import URLPattern, URLResolver, get_resolver, reverse
@@ -25,7 +26,7 @@ DETAIL_ACTIONS = {"retrieve", "update", "partial_update", "destroy"}
 
 @dataclass
 class Endpoint:
-    view: type
+    view: type[Any]
     list_name: str | None = None
     detail_name: str | None = None
     detail_actions: set[str] = field(default_factory=set)
@@ -112,7 +113,7 @@ def scoping_problems(view: type) -> list[str]:
 ENDPOINTS = tenant_scoped_endpoints()
 
 
-def _ids(response) -> list:
+def _ids(response) -> list[int]:
     data = response.json()
     rows = data["results"] if isinstance(data, dict) and "results" in data else data
     return [row["id"] for row in rows]
@@ -141,12 +142,12 @@ def test_every_endpoint_for_tenant_models_is_scoped():
 
 
 def test_scoping_check_reports_an_unscoped_view():
-    class PlainSerializer(serializers.ModelSerializer):
+    class PlainSerializer(serializers.ModelSerializer[Note]):
         class Meta:
             model = Note
             fields = ["id"]
 
-    class UnscopedViewSet(viewsets.ModelViewSet):
+    class UnscopedViewSet(viewsets.ModelViewSet[Note]):
         queryset = Note.objects.all()
         serializer_class = PlainSerializer
 

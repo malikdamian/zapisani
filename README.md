@@ -45,6 +45,7 @@ Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT` or `FRONTEN
 docker compose exec backend pytest
 docker compose exec backend ruff check .
 docker compose exec backend ruff format --check .
+docker compose exec backend mypy
 
 # Frontend (on the host)
 cd frontend && npm ci

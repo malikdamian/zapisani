@@ -57,6 +57,9 @@ docker-compose.yml
   `backend/openapi.yaml` and the client (see README), and commit both.
 - No hard deletes of business data: archive / soft delete plus change history.
 - Permissions per role and per person (owner, manager, reception, staff), not only fixed roles.
+- Types: mypy in strict mode (tests are checked with lighter rules). Views read the membership
+  with `core.permissions.current_membership(request)`; typed generic bases such as
+  `TenantScopedViewSetMixin[Expense]` and `ModelAdmin[Expense]`.
 - Tests: pytest + pytest-django; every endpoint has permission and tenant-isolation tests.
   Frontend: Vitest.
 - Lint/format: ruff (backend), eslint + prettier (frontend).

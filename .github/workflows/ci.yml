@@ -53,6 +53,8 @@ jobs:
         run: uv run ruff check --output-format=github .
       - name: Check formatting (ruff)
         run: uv run ruff format --check .
+      - name: Type check (mypy)
+        run: uv run mypy
       - name: Check for missing migrations
         # Test settings include the test-only app, so its migrations are checked too.
         run: uv run python manage.py makemigrations --check --dry-run
