@@ -8,6 +8,7 @@ from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
+from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -16,7 +17,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import emails, login_throttle
-from .models import User
+from .models import Role, User
 from .tenancy import get_active_membership
 from .tokens import invitation_token_generator, password_reset_token_generator
 
@@ -61,17 +62,19 @@ class SetPasswordSerializer(serializers.Serializer):
         return attrs
 
 
+class TenantSummarySerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    slug = serializers.CharField()
+
+
 class MeSerializer(serializers.Serializer):
     id = serializers.IntegerField(source="user.id")
     email = serializers.EmailField(source="user.email")
     first_name = serializers.CharField(source="user.first_name")
     last_name = serializers.CharField(source="user.last_name")
-    role = serializers.CharField(source="membership.role")
-    tenant = serializers.SerializerMethodField()
-
-    def get_tenant(self, obj) -> dict:
-        tenant = obj["membership"].tenant
-        return {"id": tenant.id, "name": tenant.name, "slug": tenant.slug}
+    role = serializers.ChoiceField(choices=Role.choices, source="membership.role")
+    tenant = TenantSummarySerializer(source="membership.tenant")
 
 
 def me_data(user, membership) -> dict:
@@ -85,6 +88,7 @@ class CsrfView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(responses={204: None})
     def get(self, request):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -94,6 +98,7 @@ class LoginView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @extend_schema(request=LoginSerializer, responses={200: MeSerializer})
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -123,6 +128,7 @@ class LoginView(APIView):
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(request=None, responses={204: None})
     def post(self, request):
         logout(request)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -131,6 +137,7 @@ class LogoutView(APIView):
 class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @extend_schema(responses={200: MeSerializer})
     def get(self, request):
         if request.membership is None:
             raise PermissionDenied(_("Your account is not active in any business."))
@@ -146,6 +153,7 @@ class PasswordResetView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "password_reset"
 
+    @extend_schema(request=PasswordResetSerializer, responses={202: None})
     def post(self, request):
         serializer = PasswordResetSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -165,6 +173,7 @@ class SetPasswordView(APIView):
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "set_password"
 
+    @extend_schema(request=SetPasswordSerializer, responses={204: None})
     def post(self, request):
         serializer = SetPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
