@@ -49,6 +49,12 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - name: Install dependencies
         run: uv sync --locked
+      - name: File checks (prek)
+        # The language hooks run as separate steps below and in the frontend job.
+        working-directory: .
+        run: uvx prek@0.6.1 run --all-files --show-diff-on-failure
+        env:
+          SKIP: ruff-check,ruff-format,mypy,eslint,prettier
       - name: Lint (ruff)
         run: uv run ruff check --output-format=github .
       - name: Check formatting (ruff)

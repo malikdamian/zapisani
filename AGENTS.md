@@ -62,7 +62,8 @@ docker-compose.yml
   `TenantScopedViewSetMixin[Expense]` and `ModelAdmin[Expense]`.
 - Tests: pytest + pytest-django; every endpoint has permission and tenant-isolation tests.
   Frontend: Vitest.
-- Lint/format: ruff (backend), eslint + prettier (frontend).
+- Lint/format: ruff (backend), eslint + prettier (frontend). Git hooks (prek, see
+  `.pre-commit-config.yaml`) run them before each commit.
 - Comments and docstrings only where the code cannot say it itself: why something is done,
   a non-obvious constraint, a workaround or a link to an issue. Do not comment what the code
   already says, and do not leave notes about the change (e.g. "new", "updated", "fixed").

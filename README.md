@@ -52,6 +52,8 @@ cd frontend && npm ci
 npm run lint && npm run typecheck && npm run format:check && npm test && npm run build
 ```
 
+Git hooks run most of these before each commit (see `CONTRIBUTING.md`).
+
 ### API client
 
 The frontend calls the API through TanStack Query hooks that orval generates from the OpenAPI
@@ -81,4 +83,3 @@ docker compose exec backend python manage.py makemessages -l pl --ignore=.venv
 # edit the new msgstr entries, then:
 docker compose exec backend python manage.py compilemessages -l pl --ignore=.venv
 ```
-
