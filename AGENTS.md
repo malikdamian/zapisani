@@ -57,9 +57,13 @@ docker-compose.yml
   `backend/openapi.yaml` and the client (see README), and commit both.
 - No hard deletes of business data: archive / soft delete plus change history.
 - Permissions per role and per person (owner, manager, reception, staff), not only fixed roles.
+- Types: mypy in strict mode (tests are checked with lighter rules). Views read the membership
+  with `core.permissions.current_membership(request)`; typed generic bases such as
+  `TenantScopedViewSetMixin[Expense]` and `ModelAdmin[Expense]`.
 - Tests: pytest + pytest-django; every endpoint has permission and tenant-isolation tests.
   Frontend: Vitest.
-- Lint/format: ruff (backend), eslint + prettier (frontend).
+- Lint/format: ruff (backend), eslint + prettier (frontend). Git hooks (prek, see
+  `.pre-commit-config.yaml`) run them before each commit.
 - Comments and docstrings only where the code cannot say it itself: why something is done,
   a non-obvious constraint, a workaround or a link to an issue. Do not comment what the code
   already says, and do not leave notes about the change (e.g. "new", "updated", "fixed").

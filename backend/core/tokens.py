@@ -5,6 +5,8 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator, default_toke
 from django.utils.crypto import constant_time_compare
 from django.utils.http import base36_to_int
 
+from .models import User
+
 
 class InvitationTokenGenerator(PasswordResetTokenGenerator):
     """Like the password reset token, but valid for ``INVITATION_TIMEOUT`` seconds.
@@ -14,7 +16,7 @@ class InvitationTokenGenerator(PasswordResetTokenGenerator):
 
     key_salt = "core.tokens.InvitationTokenGenerator"
 
-    def check_token(self, user, token) -> bool:
+    def check_token(self, user: User | None, token: str | None) -> bool:
         if not (user and token):
             return False
         try:

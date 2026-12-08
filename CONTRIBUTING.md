@@ -1,5 +1,18 @@
 # Contributing
 
+## Setup
+
+Install [prek](https://github.com/j178/prek) once and turn on the Git hooks in your clone:
+
+```bash
+brew install prek   # or: uv tool install prek
+prek install
+```
+
+Before each commit the hooks fix whitespace and formatting and run ruff, mypy, ESLint and
+Prettier on the changed files. `prek run --all-files` checks the whole repository. CI runs the
+same checks, so `git commit --no-verify` only moves a failure to the pull request.
+
 ## Branches
 - `main` is always deployable. Never commit to `main` directly; every change goes through a PR.
 - Create branches from `main` and name them `<type>/<short-description>`, for example

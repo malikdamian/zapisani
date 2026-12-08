@@ -18,7 +18,7 @@ def set_password_link(user: User, generator: PasswordResetTokenGenerator) -> str
     return f"{settings.FRONTEND_URL}/set-password?{query}"
 
 
-def _send(template: str, to: str, context: dict) -> None:
+def _send(template: str, to: str, context: dict[str, object]) -> None:
     context = {"app_name": settings.APP_NAME, **context}
     subject = render_to_string(f"emails/{template}_subject.txt", context).strip()
     body = render_to_string(f"emails/{template}.txt", context)

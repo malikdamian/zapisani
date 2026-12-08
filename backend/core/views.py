@@ -14,7 +14,7 @@ HEALTH = inline_serializer(
 class HealthView(APIView):
     """Liveness check for Docker, Caddy and uptime monitoring. Also checks the database."""
 
-    authentication_classes: list = []
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     @extend_schema(responses={200: HEALTH, 503: HEALTH})

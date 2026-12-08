@@ -49,10 +49,18 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - name: Install dependencies
         run: uv sync --locked
+      - name: File checks (prek)
+        # The language hooks run as separate steps below and in the frontend job.
+        working-directory: .
+        run: uvx prek@0.6.1 run --all-files --show-diff-on-failure
+        env:
+          SKIP: ruff-check,ruff-format,mypy,eslint,prettier
       - name: Lint (ruff)
         run: uv run ruff check --output-format=github .
       - name: Check formatting (ruff)
         run: uv run ruff format --check .
+      - name: Type check (mypy)
+        run: uv run mypy
       - name: Check for missing migrations
         # Test settings include the test-only app, so its migrations are checked too.
         run: uv run python manage.py makemigrations --check --dry-run
@@ -60,6 +68,11 @@ jobs:
           DJANGO_SETTINGS_MODULE: config.settings.test
       - name: Tests (pytest)
         run: uv run pytest
+      - name: Audit production dependencies (pip-audit)
+        run: |
+          uv export --no-dev --no-emit-project --format requirements-txt --quiet \
+            > "$RUNNER_TEMP/requirements.txt"
+          uvx pip-audit@2.10.1 --disable-pip --requirement "$RUNNER_TEMP/requirements.txt"
 
   frontend:
     name: Frontend
@@ -77,6 +90,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Audit production dependencies (npm)
+        run: npm audit --omit=dev --audit-level=high
       - name: Lint (ESLint)
         run: npm run lint
       - name: Check formatting (Prettier)

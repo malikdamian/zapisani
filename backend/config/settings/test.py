@@ -1,4 +1,10 @@
-"""Settings for pytest: fast and isolated."""
+"""Settings for pytest and mypy: fast and isolated."""
+
+import os
+
+# Docker and CI set these; the defaults let pytest and mypy run on the host as well.
+os.environ.setdefault("DJANGO_SECRET_KEY", "test-only-not-a-secret")
+os.environ.setdefault("DATABASE_URL", "postgres://zapisani:zapisani@localhost:5433/zapisani")
 
 from .base import *  # noqa: F403
 from .base import INSTALLED_APPS

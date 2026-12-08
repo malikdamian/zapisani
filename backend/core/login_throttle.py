@@ -15,8 +15,8 @@ def _keys(email: str, ip: str) -> tuple[str, str]:
 def is_locked(email: str, ip: str) -> bool:
     pair_key, ip_key = _keys(email, ip)
     return (
-        cache.get(pair_key, 0) >= settings.LOGIN_FAILURE_LIMIT
-        or cache.get(ip_key, 0) >= settings.LOGIN_FAILURE_LIMIT_PER_IP
+        int(cache.get(pair_key, 0)) >= settings.LOGIN_FAILURE_LIMIT
+        or int(cache.get(ip_key, 0)) >= settings.LOGIN_FAILURE_LIMIT_PER_IP
     )
 
 

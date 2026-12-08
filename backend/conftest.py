@@ -6,7 +6,7 @@ import pytest
 from django.core.cache import cache
 from rest_framework.test import APIClient
 
-from core.models import Membership, Role, Tenant
+from core.models import Membership, Role, Tenant, User
 from core.tests.helpers import DEFAULT_PASSWORD
 
 _user_numbers = itertools.count(1)
@@ -53,6 +53,10 @@ def make_member(db, django_user_model):
     return make
 
 
+class MemberClient(APIClient):
+    user: User
+
+
 @pytest.fixture
 def api_client_for(make_member):
     """Factory for logged-in API clients.
@@ -64,7 +68,7 @@ def api_client_for(make_member):
 
     def make(tenant, role=Role.OWNER, permissions=None):
         user = make_member(tenant, role=role, permissions=permissions)
-        client = APIClient()
+        client = MemberClient()
         client.force_login(user)
         client.user = user
         return client

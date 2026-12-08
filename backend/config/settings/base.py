@@ -1,8 +1,13 @@
 """Settings shared by every environment. Values that differ come from environment variables."""
 
 from pathlib import Path
+from typing import Any
 
+import django_stubs_ext
 import environ
+
+# Lets classes such as ModelAdmin take type parameters at runtime (ModelAdmin[Tenant]).
+django_stubs_ext.monkeypatch()
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -148,4 +153,4 @@ MAILERS = {
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = False
-CELERY_BEAT_SCHEDULE: dict = {}
+CELERY_BEAT_SCHEDULE: dict[str, Any] = {}

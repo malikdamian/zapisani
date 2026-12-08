@@ -1,5 +1,7 @@
+from typing import Any
+
 from django.core.exceptions import ValidationError
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.core.validators import validate_email
 from django.db import transaction
 from django.utils.text import slugify
@@ -15,16 +17,17 @@ class Command(BaseCommand):
         "to set a password; the link is also printed here."
     )
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("name", help='Business name, e.g. "Salon Ola".')
         parser.add_argument("owner_email")
         parser.add_argument("--slug", help="Defaults to the name in slug form.")
         parser.add_argument("--first-name", default="", help="Owner's first name.")
         parser.add_argument("--last-name", default="", help="Owner's last name.")
 
-    def handle(self, *args, name, owner_email, slug, first_name, last_name, **options):
-        email = User.objects.normalize_email(owner_email)
-        tenant = Tenant(name=name, slug=slug or slugify(name))
+    def handle(self, *args: Any, **options: Any) -> None:
+        name: str = options["name"]
+        email = User.objects.normalize_email(options["owner_email"])
+        tenant = Tenant(name=name, slug=options["slug"] or slugify(name))
         try:
             validate_email(email)
             tenant.full_clean()
@@ -36,7 +39,7 @@ class Command(BaseCommand):
             user = User.objects.filter(email=email).first()
             if user is None:
                 user = User.objects.create_user(
-                    email=email, first_name=first_name, last_name=last_name
+                    email=email, first_name=options["first_name"], last_name=options["last_name"]
                 )
             membership = Membership.objects.create(tenant=tenant, user=user, role=Role.OWNER)
 
