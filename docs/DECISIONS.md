@@ -26,10 +26,14 @@
 - Attachments: PDF, JPEG, PNG or WebP up to 10 MB each, stored privately (ADR 006).
 - Recurring expenses (e.g. monthly rent) create an entry to confirm.
 - Staff costs per person: base pay, commission, ZUS, tax, other (see [Pay](#pay)).
+- People who work in the salon (`StaffMember`, `staff` app) are not accounts (`Membership`): a person
+  may work without an account; an account can be linked to one person. Managed with `manage_staff`
+  in Pracownicy i grafik > Osoby; deactivated, never deleted.
 - Revenue entered manually at first; later calculated from appointments.
 - Dashboard: revenue, expenses, profit ("what's left"), monthly chart, breakdown by category, year-over-year.
 - Export to XLSX/CSV. No import from the salon's Excel file.
-- Models: ExpenseGroup, ExpenseCategory, Expense, RecurringExpense, Revenue (all tenant-scoped).
+- Models: ExpenseGroup, ExpenseCategory, Expense, StaffCost, RecurringExpense, Revenue (all
+  tenant-scoped); StaffMember in the `staff` app.
 
 ## Salon domain (MVP)
 
