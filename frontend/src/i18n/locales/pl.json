@@ -9,7 +9,8 @@
     "retry": "Spróbuj ponownie",
     "cancel": "Anuluj",
     "save": "Zapisz",
-    "add": "Dodaj"
+    "add": "Dodaj",
+    "close": "Zamknij"
   },
   "login": {
     "title": "Zaloguj się",
@@ -185,7 +186,116 @@
   },
   "finance": {
     "tabs": {
+      "expenses": "Koszty",
       "categories": "Kategorie kosztów"
+    },
+    "expenses": {
+      "description": "Koszty salonu w wybranym miesiącu.",
+      "add": "Dodaj koszt",
+      "loadFailed": "Nie udało się wczytać kosztów.",
+      "empty": "Brak kosztów w tym miesiącu.",
+      "archived": "Zarchiwizowany",
+      "noSupplier": "Bez dostawcy",
+      "attachmentCount": "Załączniki: {{count}}",
+      "menu": "Akcje: {{name}}",
+      "filters": {
+        "previousMonth": "Poprzedni miesiąc",
+        "nextMonth": "Następny miesiąc",
+        "month": "Miesiąc",
+        "category": "Kategoria",
+        "allCategories": "Wszystkie kategorie",
+        "wholeGroup": "{{group}} – wszystkie",
+        "archivedCategory": "{{name}} (zarchiwizowana)",
+        "paymentMethod": "Forma płatności",
+        "allPaymentMethods": "Wszystkie formy",
+        "search": "Szukaj",
+        "searchPlaceholder": "Dostawca, opis lub kategoria",
+        "showArchived": "Pokaż zarchiwizowane"
+      },
+      "summary": {
+        "total": "Razem: {{amount}}",
+        "vat": "w tym VAT: {{amount}}",
+        "count_one": "{{count}} koszt",
+        "count_few": "{{count}} koszty",
+        "count_many": "{{count}} kosztów",
+        "count_other": "{{count}} kosztu"
+      },
+      "columns": {
+        "date": "Data",
+        "supplier": "Dostawca i opis",
+        "category": "Kategoria",
+        "paymentMethod": "Płatność",
+        "gross": "Brutto",
+        "vat": "VAT",
+        "attachments": "Załączniki",
+        "actions": "Akcje"
+      },
+      "paymentMethods": {
+        "cash": "Gotówka",
+        "card": "Karta",
+        "transfer": "Przelew",
+        "blik": "BLIK"
+      },
+      "vatRates": {
+        "none": "Bez VAT",
+        "23": "23%",
+        "8": "8%",
+        "other": "Inna"
+      },
+      "actions": {
+        "edit": "Edytuj",
+        "details": "Szczegóły",
+        "archive": "Archiwizuj",
+        "restore": "Przywróć",
+        "history": "Historia zmian"
+      },
+      "form": {
+        "newTitle": "Nowy koszt",
+        "editTitle": "Koszt",
+        "date": "Data",
+        "gross": "Kwota brutto",
+        "vatRate": "Stawka VAT",
+        "net": "Kwota netto",
+        "netHint": "Obliczona z kwoty brutto. Możesz ją poprawić.",
+        "vat": "VAT: {{amount}}",
+        "category": "Kategoria",
+        "categoryPlaceholder": "Wybierz kategorię",
+        "supplier": "Dostawca",
+        "supplierPlaceholder": "np. Hurtownia Kosmetyczna",
+        "paymentMethod": "Forma płatności",
+        "description": "Opis",
+        "invalidAmount": "Podaj kwotę, np. 120,50.",
+        "netAboveGross": "Kwota netto nie może być wyższa niż brutto.",
+        "addedBy": "Dodano {{date}} · {{person}}"
+      },
+      "attachments": {
+        "title": "Załączniki",
+        "takePhoto": "Zrób zdjęcie",
+        "chooseFile": "Wybierz plik",
+        "hint": "PDF, JPEG, PNG lub WebP, do 10 MB.",
+        "tooBig": "{{name}}: plik jest większy niż 10 MB.",
+        "wrongType": "{{name}}: dodaj plik PDF, JPEG, PNG lub WebP.",
+        "pending": "Zostanie dodany po zapisaniu",
+        "remove": "Usuń: {{name}}",
+        "removed": "Usunięto załącznik: {{name}}.",
+        "uploadFailed": "Koszt jest zapisany, ale nie udało się dodać części załączników. Zapisz ponownie, aby spróbować jeszcze raz."
+      },
+      "bulk": {
+        "selected": "Zaznaczone: {{count}}",
+        "setCategory": "Zmień kategorię",
+        "archive": "Archiwizuj",
+        "restore": "Przywróć",
+        "clear": "Odznacz",
+        "categoryTitle": "Zmień kategorię",
+        "categoryHint": "Nowa kategoria dla zaznaczonych kosztów ({{count}}).",
+        "apply": "Zmień",
+        "done": "Zmieniono koszty: {{count}}."
+      },
+      "notifications": {
+        "saved": "Zapisano koszt.",
+        "archived": "Zarchiwizowano koszt.",
+        "restored": "Przywrócono koszt."
+      }
     },
     "categories": {
       "description": "Grupy i kategorie, w których zapisujesz koszty.",

@@ -35,6 +35,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       children: [
         { index: true, element: <FinanceIndex /> },
         tabRoute(
+          financeTabs.expenses,
+          async () => (await import('./pages/finance/expenses/ExpensesPage')).ExpensesPage,
+        ),
+        tabRoute(
           financeTabs.categories,
           async () =>
             (await import('./pages/finance/categories/ExpenseCategoriesPage'))

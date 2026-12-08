@@ -22,6 +22,15 @@ export function formatMoney(amount: string | number): string {
   return money.format(Number(amount))
 }
 
+const fileSize = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
+
+/** 245 KB, 1,2 MB */
+export function formatFileSize(bytes: number): string {
+  const kilobytes = bytes / 1024
+  if (kilobytes < 1024) return `${fileSize.format(Math.max(1, Math.round(kilobytes)))} KB`
+  return `${fileSize.format(kilobytes / 1024)} MB`
+}
+
 type DateInput = string | Date
 
 const inAppTimeZone = (value: DateInput) => dayjs(value).tz(APP_TIME_ZONE)
@@ -29,6 +38,11 @@ const inAppTimeZone = (value: DateInput) => dayjs(value).tz(APP_TIME_ZONE)
 /** 04.12.2026 */
 export function formatDate(value: DateInput): string {
   return inAppTimeZone(value).format('DD.MM.YYYY')
+}
+
+/** 04.12.2026, for values without a time ("2026-12-04"), which need no time zone. */
+export function formatDay(value: string): string {
+  return dayjs(value).format('DD.MM.YYYY')
 }
 
 /** 04.12.2026 14:30 */

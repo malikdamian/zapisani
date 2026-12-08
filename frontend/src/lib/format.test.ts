@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatDate, formatDateTime, formatLongDate, formatMoney, formatPersonName } from './format'
+import {
+  formatDate,
+  formatDateTime,
+  formatDay,
+  formatFileSize,
+  formatLongDate,
+  formatMoney,
+  formatPersonName,
+} from './format'
 
 const nbsp = ' '
 
@@ -40,5 +48,19 @@ describe('formatPersonName', () => {
     [{ first_name: '', last_name: '', email: 'anna@example.com' }, 'anna@example.com'],
   ])('writes %j as %s', (person, expected) => {
     expect(formatPersonName(person)).toBe(expected)
+  })
+})
+
+describe('formatFileSize', () => {
+  it('uses KB below a megabyte and MB above', () => {
+    expect(formatFileSize(300)).toBe('1 KB')
+    expect(formatFileSize(250 * 1024)).toBe('250 KB')
+    expect(formatFileSize(1.25 * 1024 * 1024)).toBe('1,3 MB')
+  })
+})
+
+describe('formatDay', () => {
+  it('shows a date without moving it to another time zone', () => {
+    expect(formatDay('2026-11-30')).toBe('30.11.2026')
   })
 })
