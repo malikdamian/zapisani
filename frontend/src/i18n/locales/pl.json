@@ -601,7 +601,13 @@
       "revenue": {
         "title": "Przychody według źródeł",
         "empty": "Brak przychodów w tym okresie."
-      }
+      },
+      "exportYear": "Eksportuj rok {{year}}"
+    },
+    "export": {
+      "button": "Eksportuj",
+      "xlsx": "Excel (XLSX)",
+      "csv": "CSV"
     }
   },
   "errors": {

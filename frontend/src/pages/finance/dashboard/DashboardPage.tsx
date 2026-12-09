@@ -15,15 +15,18 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
+import { useDownload } from '../../../api/download'
 import {
+  getFinanceDashboardYearSummaryRetrieveUrl,
   useFinanceDashboardMonthlyRetrieve,
   useFinanceDashboardSummaryRetrieve,
 } from '../../../api/generated/finance/finance'
+import { useCurrentUser } from '../../../auth/useMe'
 import { formatMonthRange } from '../../../lib/format'
 import { DashboardChart } from './DashboardChart'
 import { ExpenseBreakdown, RevenueBreakdown } from './DashboardBreakdowns'
 import { DashboardTiles } from './DashboardTiles'
-import { chartPeriod, parsePeriod, periodToSearchParams } from './period'
+import { chartPeriod, exportYear, parsePeriod, periodToSearchParams } from './period'
 import { PeriodPicker } from './PeriodPicker'
 
 export function DashboardPage() {
@@ -34,13 +37,27 @@ export function DashboardPage() {
   const summary = useFinanceDashboardSummaryRetrieve({ start: period.start, end: period.end })
   const monthly = useFinanceDashboardMonthlyRetrieve({ start: chart.start, end: chart.end })
   const [compare, setCompare] = useState(false)
+  const canExport = useCurrentUser().permissions.includes('export_data')
+  const download = useDownload()
+  const year = exportYear(period)
 
   return (
     <Stack gap="lg">
-      <PeriodPicker
-        period={period}
-        onChange={(next) => setParams(periodToSearchParams(next), { replace: true })}
-      />
+      <Group justify="space-between" align="flex-start">
+        <PeriodPicker
+          period={period}
+          onChange={(next) => setParams(periodToSearchParams(next), { replace: true })}
+        />
+        {canExport && (
+          <Button
+            variant="default"
+            loading={download.isPending}
+            onClick={() => download.mutate(getFinanceDashboardYearSummaryRetrieveUrl({ year }))}
+          >
+            {t('finance.dashboard.exportYear', { year })}
+          </Button>
+        )}
+      </Group>
 
       {summary.isError || monthly.isError ? (
         <Alert color="red">

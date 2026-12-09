@@ -5,6 +5,7 @@ import {
   changePercent,
   chartPeriod,
   expensesLink,
+  exportYear,
   monthCount,
   monthPeriod,
   parsePeriod,
@@ -70,6 +71,17 @@ describe('chartPeriod', () => {
   it('shows the months of a range', () => {
     const range: Period = { kind: 'range', start: '2025-11', end: '2026-02' }
     expect(chartPeriod(range)).toBe(range)
+  })
+})
+
+describe('exportYear', () => {
+  it('takes the year of a month or a year', () => {
+    expect(exportYear(monthPeriod('2026-11'))).toBe(2026)
+    expect(exportYear(yearPeriod('2025'))).toBe(2025)
+  })
+
+  it('takes the year of the last month of a range', () => {
+    expect(exportYear({ kind: 'range', start: '2025-11', end: '2026-02' })).toBe(2026)
   })
 })
 
