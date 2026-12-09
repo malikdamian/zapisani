@@ -406,3 +406,82 @@ class RecurringExpenseOccurrence(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.recurring_expense} {self.due_date}"
+
+
+class RevenueSource(OrderedModel):
+    """Where revenue comes from, e.g. "Zabiegi" or "Sprzedaż kosmetyków"."""
+
+    name = models.CharField(_("name"), max_length=100)
+    tracks_purchase_cost = models.BooleanField(_("records the purchase cost"), default=False)
+
+    class Meta:
+        verbose_name = _("revenue source")
+        verbose_name_plural = _("revenue sources")
+        ordering = ["position", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                "tenant", Lower("name"), name="finance_revenuesource_unique_name"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class Revenue(TenantScopedModel):
+    """Revenue of one day, or of a whole month (then dated on the month's first day)."""
+
+    date = models.DateField(_("date"))
+    is_whole_month = models.BooleanField(_("whole month"), default=False)
+    source = models.ForeignKey(
+        RevenueSource,
+        on_delete=models.PROTECT,
+        related_name="revenues",
+        verbose_name=pgettext_lazy("revenue", "source"),
+    )
+    gross_amount = models.DecimalField(
+        _("gross amount"), max_digits=10, decimal_places=2, validators=[MinValueValidator(CENT)]
+    )
+    # What the sold products cost the salon; information only, never counted as an expense.
+    purchase_cost = models.DecimalField(
+        _("purchase cost"),
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    payment_method = models.CharField(
+        _("payment method"), max_length=20, choices=PaymentMethod.choices, blank=True, default=""
+    )
+    note = models.TextField(_("note"), blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("added by"),
+    )
+    is_archived = models.BooleanField(pgettext_lazy("revenue", "archived"), default=False)
+
+    history_hidden_fields = ("created_by",)
+
+    class Meta:
+        verbose_name = _("revenue")
+        verbose_name_plural = _("revenue entries")
+        ordering = ["-date", "-pk"]
+        indexes = [models.Index(fields=["tenant", "date"], name="finance_revenue_tenant_date")]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(is_whole_month=False) | Q(date__day=1),
+                name="finance_revenue_whole_month_on_first_day",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.source}"
+
+    @property
+    def margin(self) -> Decimal | None:
+        return None if self.purchase_cost is None else self.gross_amount - self.purchase_cost

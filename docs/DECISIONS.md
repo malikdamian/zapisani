@@ -44,11 +44,20 @@
 - People who work in the salon (`StaffMember`, `staff` app) are not accounts (`Membership`): a person
   may work without an account; an account can be linked to one person. Managed with `manage_staff`
   in Pracownicy i grafik > Osoby; deactivated, never deleted.
-- Revenue entered manually at first; later calculated from appointments.
+- Revenue entered manually at first; later calculated from appointments (manual entries stay for
+  the months before). An entry: source, gross amount (no VAT; VAT comes with checkout, where each
+  service has its rate), one day or a whole month (saved on its first day), optional payment
+  method and note, author. Archived instead of deleted. The opening months from the Excel sheet
+  are entered as whole-month entries; there is no import.
+- Revenue sources are a simple list (no groups), ordered, renamed and archived like expense
+  categories. Every business starts with Zabiegi, Szkolenia and Sprzedaż kosmetyków. A source
+  can record the purchase cost (on for product sales), so the margin is shown. The purchase cost
+  is information only and never counts as an expense: the purchase itself is entered as an
+  expense when the salon pays for it.
 - Dashboard: revenue, expenses, profit ("what's left"), monthly chart, breakdown by category, year-over-year.
 - Export to XLSX/CSV. No import from the salon's Excel file.
 - Models: ExpenseGroup, ExpenseCategory, Expense, StaffCost, RecurringExpense,
-  RecurringExpenseOccurrence, Revenue (all tenant-scoped); StaffMember in the `staff` app.
+  RecurringExpenseOccurrence, RevenueSource, Revenue (all tenant-scoped); StaffMember in the `staff` app.
 
 ## Salon domain (MVP)
 

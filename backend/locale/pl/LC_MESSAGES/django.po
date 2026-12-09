@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 22:10+0100\n"
+"POT-Creation-Date: 2026-12-09 15:55+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -82,7 +82,7 @@ msgid "updated at"
 msgstr "zaktualizowano"
 
 #: core/models.py:32 finance/models.py:39 finance/models.py:76
-#: finance/models.py:322
+#: finance/models.py:322 finance/models.py:414
 msgid "name"
 msgstr "nazwa"
 
@@ -325,11 +325,11 @@ msgstr "Przelew"
 msgid "Other"
 msgstr "Inna"
 
-#: finance/models.py:126
+#: finance/models.py:126 finance/models.py:434
 msgid "date"
 msgstr "data"
 
-#: finance/models.py:128 finance/models.py:330
+#: finance/models.py:128 finance/models.py:330 finance/models.py:443
 msgid "gross amount"
 msgstr "kwota brutto"
 
@@ -351,7 +351,7 @@ msgstr "kategoria"
 msgid "supplier"
 msgstr "dostawca"
 
-#: finance/models.py:149 finance/models.py:337
+#: finance/models.py:149 finance/models.py:337 finance/models.py:455
 msgid "payment method"
 msgstr "forma płatności"
 
@@ -360,7 +360,7 @@ msgstr "forma płatności"
 msgid "description"
 msgstr "opis"
 
-#: finance/models.py:159 finance/models.py:208
+#: finance/models.py:159 finance/models.py:208 finance/models.py:464
 msgid "added by"
 msgstr "dodał(a)"
 
@@ -450,8 +450,8 @@ msgstr "koszt pracownika"
 msgid "staff costs"
 msgstr "koszty pracowników"
 
-#: finance/models.py:310
 #
+#: finance/models.py:310
 msgid "Monthly"
 msgstr "Co miesiąc"
 
@@ -467,18 +467,18 @@ msgstr "Co rok"
 msgid "frequency"
 msgstr "częstotliwość"
 
-#: finance/models.py:340
 #
+#: finance/models.py:340
 msgid "first payment date"
 msgstr "data pierwszej płatności"
 
-#: finance/models.py:341
 #
+#: finance/models.py:341
 msgid "end date"
 msgstr "data końca"
 
-#: finance/models.py:342
 #
+#: finance/models.py:342
 msgctxt "recurring expense"
 msgid "archived"
 msgstr "zarchiwizowany"
@@ -487,8 +487,8 @@ msgstr "zarchiwizowany"
 msgid "recurring expense"
 msgstr "koszt stały"
 
-#: finance/models.py:346
 #
+#: finance/models.py:346
 msgid "recurring expenses"
 msgstr "koszty stałe"
 
@@ -504,8 +504,8 @@ msgstr "Zatwierdzony"
 msgid "Skipped"
 msgstr "Pominięty"
 
-#: finance/models.py:375
 #
+#: finance/models.py:375
 msgid "due date"
 msgstr "termin płatności"
 
@@ -517,23 +517,68 @@ msgstr "status"
 msgid "recurring expense entry"
 msgstr "wpis kosztu stałego"
 
-#: finance/models.py:393
 #
+#: finance/models.py:393
 msgid "recurring expense entries"
 msgstr "wpisy kosztów stałych"
+
+#: finance/models.py:415
+msgid "records the purchase cost"
+msgstr "zapisuje koszt zakupu"
+
+#: finance/models.py:418
+msgid "revenue source"
+msgstr "źródło przychodu"
+
+#: finance/models.py:419
+msgid "revenue sources"
+msgstr "źródła przychodów"
+
+#: finance/models.py:435
+#
+msgid "whole month"
+msgstr "cały miesiąc"
+
+#: finance/models.py:440
+msgctxt "revenue"
+msgid "source"
+msgstr "źródło"
+
+#: finance/models.py:447
+msgid "purchase cost"
+msgstr "koszt zakupu"
+
+#: finance/models.py:457
+msgid "note"
+msgstr "notatka"
+
+#: finance/models.py:466
+#
+msgctxt "revenue"
+msgid "archived"
+msgstr "zarchiwizowany"
+
+#: finance/models.py:471
+msgid "revenue"
+msgstr "przychód"
+
+#: finance/models.py:472
+#
+msgid "revenue entries"
+msgstr "przychody"
 
 #: finance/recurring_api.py:83
 msgid ""
 "Choose 23%, 8% or no VAT. Another rate can be set on the expense itself."
 msgstr "Wybierz 23%, 8% albo brak VAT. Inną stawkę ustawisz w samym koszcie."
 
-#: finance/recurring_api.py:97
 #
+#: finance/recurring_api.py:97
 msgid "The end date cannot be before the first payment date."
 msgstr "Data końca nie może być wcześniejsza niż data pierwszej płatności."
 
-#: finance/recurring_api.py:155
 #
+#: finance/recurring_api.py:155
 msgid "This entry is already confirmed or skipped."
 msgstr "Ten wpis jest już zatwierdzony albo pominięty."
 
@@ -541,7 +586,22 @@ msgstr "Ten wpis jest już zatwierdzony albo pominięty."
 msgid ""
 "The category of this recurring expense is archived. Choose another one in "
 "the recurring expense."
-msgstr "Kategoria tego kosztu stałego jest zarchiwizowana. Wybierz inną w koszcie stałym."
+msgstr ""
+"Kategoria tego kosztu stałego jest zarchiwizowana. Wybierz inną w koszcie "
+"stałym."
+
+#: finance/revenue_api.py:51
+#
+msgid "A source with this name already exists."
+msgstr "Źródło o tej nazwie już istnieje."
+
+#: finance/revenue_api.py:114
+msgid "This source is archived."
+msgstr "To źródło jest zarchiwizowane."
+
+#: finance/revenue_api.py:139
+msgid "This source does not record the purchase cost."
+msgstr "To źródło nie zapisuje kosztu zakupu."
 
 #: finance/staff_costs_api.py:38
 msgid "Enter a month as YYYY-MM."

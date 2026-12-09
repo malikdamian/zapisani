@@ -1,0 +1,214 @@
+"""Revenue sources and revenue (FIN-5). Reading needs view_finance, changes manage_finance."""
+
+from decimal import Decimal
+from typing import Any
+
+from django.db import models
+from django.db.models import Count, F, QuerySet, Sum, Value
+from django.db.models.functions import Coalesce
+from django.utils.translation import gettext_lazy as _
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema
+from rest_framework import mixins, serializers, viewsets
+from rest_framework.decorators import action
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
+
+from core.api import (
+    HistoryUserSerializer,
+    HistoryViewSetMixin,
+    PartialUpdateMixin,
+    TenantScopedModelSerializer,
+    TenantScopedViewSetMixin,
+)
+from core.permissions import current_membership
+
+from .api import FINANCE_PERMISSIONS, OrderedViewSetMixin
+from .filters import RevenueFilter
+from .models import Revenue, RevenueSource
+from .ordering import next_position
+
+
+class RevenueSourceSerializer(TenantScopedModelSerializer[RevenueSource]):
+    class Meta:
+        model = RevenueSource
+        fields = ["id", "name", "tracks_purchase_cost", "position", "is_archived"]
+        read_only_fields = ["position"]
+        extra_kwargs = {
+            "tracks_purchase_cost": {
+                "help_text": "Revenue from this source can store the purchase cost of the sold "
+                "products, to show the margin."
+            },
+        }
+
+    def validate_name(self, name: str) -> str:
+        tenant = current_membership(self.context["request"]).tenant
+        same_name = RevenueSource.objects.for_tenant(tenant).filter(name__iexact=name)
+        if self.instance is not None:
+            same_name = same_name.exclude(pk=self.instance.pk)
+        if same_name.exists():
+            raise serializers.ValidationError(_("A source with this name already exists."))
+        return name
+
+
+class RevenueSourceViewSet(
+    TenantScopedViewSetMixin[RevenueSource],
+    HistoryViewSetMixin[RevenueSource],
+    PartialUpdateMixin[RevenueSource],
+    OrderedViewSetMixin[RevenueSource],
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    viewsets.GenericViewSet[RevenueSource],
+):
+    """Revenue sources in the order people set. Archived, never deleted."""
+
+    queryset = RevenueSource.objects.all()
+    serializer_class = RevenueSourceSerializer
+    permission_classes = FINANCE_PERMISSIONS
+
+    def perform_create(self, serializer: BaseSerializer[RevenueSource]) -> None:
+        tenant = current_membership(self.request).tenant
+        siblings = RevenueSource.objects.for_tenant(tenant)
+        serializer.save(tenant=tenant, position=next_position(siblings))
+
+    def siblings(self, item: RevenueSource) -> QuerySet[RevenueSource]:
+        return RevenueSource.objects.for_tenant(item.tenant)
+
+
+class RevenueSerializer(TenantScopedModelSerializer[Revenue]):
+    margin = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        read_only=True,
+        allow_null=True,
+        help_text="The gross amount minus the purchase cost, when the cost is known.",
+    )
+    created_by = HistoryUserSerializer(read_only=True, allow_null=True)
+
+    class Meta:
+        model = Revenue
+        fields = [
+            "id",
+            "date",
+            "is_whole_month",
+            "source",
+            "gross_amount",
+            "purchase_cost",
+            "margin",
+            "payment_method",
+            "note",
+            "is_archived",
+            "created_by",
+            "created_at",
+        ]
+        read_only_fields = ["created_at"]
+        extra_kwargs = {
+            "date": {"help_text": "For a whole month, any day of it; saved as the first day."},
+            "purchase_cost": {"help_text": "Only for sources that record the purchase cost."},
+        }
+
+    def validate_source(self, source: RevenueSource) -> RevenueSource:
+        if source.is_archived and (self.instance is None or self.instance.source_id != source.pk):
+            raise serializers.ValidationError(_("This source is archived."))
+        return source
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        instance = self.instance
+        current: dict[str, Any] = (
+            {
+                "date": instance.date,
+                "is_whole_month": instance.is_whole_month,
+                "source": instance.source,
+                "purchase_cost": instance.purchase_cost,
+            }
+            if instance is not None
+            else {"is_whole_month": False, "purchase_cost": None}
+        )
+        values = current | attrs
+        if values["is_whole_month"] and {"date", "is_whole_month"} & attrs.keys():
+            attrs["date"] = values["date"].replace(day=1)
+        source: RevenueSource = values["source"]
+        if (
+            values["purchase_cost"] is not None
+            and not source.tracks_purchase_cost
+            and {"purchase_cost", "source"} & attrs.keys()
+        ):
+            raise serializers.ValidationError(
+                {"purchase_cost": _("This source does not record the purchase cost.")}
+            )
+        return attrs
+
+
+class RevenueSourceTotalsSerializer(serializers.Serializer[dict[str, Any]]):
+    source_id = serializers.IntegerField(source="source")
+    count = serializers.IntegerField()
+    gross_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+    purchase_cost_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+    margin_total = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        help_text="The margin of the revenue with a known purchase cost.",
+    )
+
+
+class RevenueSummarySerializer(serializers.Serializer[dict[str, Any]]):
+    count = serializers.IntegerField()
+    gross_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+    purchase_cost_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+    margin_total = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        help_text="The margin of the revenue with a known purchase cost.",
+    )
+    sources = RevenueSourceTotalsSerializer(many=True, help_text="In the order of the sources.")
+
+
+def revenue_totals() -> dict[str, Any]:
+    zero = Value(Decimal(0))
+    money = models.DecimalField(max_digits=12, decimal_places=2)
+    return {
+        "count": Count("pk"),
+        "gross_total": Coalesce(Sum("gross_amount"), zero),
+        "purchase_cost_total": Coalesce(Sum("purchase_cost"), zero),
+        "margin_total": Coalesce(
+            Sum(F("gross_amount") - F("purchase_cost")), zero, output_field=money
+        ),
+    }
+
+
+class RevenueViewSet(
+    TenantScopedViewSetMixin[Revenue],
+    HistoryViewSetMixin[Revenue],
+    PartialUpdateMixin[Revenue],
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    viewsets.GenericViewSet[Revenue],
+):
+    """Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``."""
+
+    queryset = Revenue.objects.select_related("created_by")
+    serializer_class = RevenueSerializer
+    permission_classes = FINANCE_PERMISSIONS
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = RevenueFilter
+
+    def perform_create(self, serializer: BaseSerializer[Revenue]) -> None:
+        membership = current_membership(self.request)
+        serializer.save(tenant=membership.tenant, created_by=membership.user)
+
+    @extend_schema(responses=RevenueSummarySerializer, filters=True)
+    @action(detail=False, methods=["get"])
+    def summary(self, request: Request) -> Response:
+        """Totals of the revenue that the same filters return, also for each source."""
+        revenue = self.filter_queryset(self.get_queryset()).select_related(None)
+        totals = revenue.aggregate(**revenue_totals())
+        totals["sources"] = list(
+            revenue.order_by()
+            .values("source")
+            .annotate(**revenue_totals())
+            .order_by("source__position", "source")
+        )
+        return Response(RevenueSummarySerializer(totals).data)

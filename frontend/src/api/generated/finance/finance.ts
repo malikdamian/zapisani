@@ -35,6 +35,8 @@ import type {
   FinanceExpensesSummaryRetrieveParams,
   FinanceExpensesSuppliersListParams,
   FinanceRecurringExpenseEntriesListParams,
+  FinanceRevenueListParams,
+  FinanceRevenueSummaryRetrieveParams,
   FinanceStaffCostsMonthRetrieveParams,
   HistoryEntry,
   MoveRequest,
@@ -44,10 +46,17 @@ import type {
   PatchedExpenseGroupRequest,
   PatchedExpenseRequest,
   PatchedRecurringExpenseRequest,
+  PatchedRevenueRequest,
+  PatchedRevenueSourceRequest,
   PatchedStaffCostRequest,
   RecurringExpense,
   RecurringExpenseOccurrence,
   RecurringExpenseRequest,
+  Revenue,
+  RevenueRequest,
+  RevenueSource,
+  RevenueSourceRequest,
+  RevenueSummary,
   StaffCost,
   StaffCostCopyRequest,
   StaffCostCopyResult,
@@ -4339,6 +4348,1404 @@ export function useFinanceRecurringExpensesHistoryList<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getFinanceRecurringExpensesHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRevenueListUrl = (params?: FinanceRevenueListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/revenue/?${stringifiedParams}`
+    : `/api/finance/revenue/`
+}
+
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ */
+export const financeRevenueList = async (
+  params?: FinanceRevenueListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Revenue[]> => {
+  return apiFetch<Revenue[]>(getFinanceRevenueListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRevenueListQueryKey = (params?: FinanceRevenueListParams) => {
+  return [`/api/finance/revenue/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceRevenueListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRevenueList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof financeRevenueList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRevenueListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRevenueList>>> = ({ signal }) =>
+    financeRevenueList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRevenueList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRevenueListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueList>>
+>
+export type FinanceRevenueListQueryError = ErrorType<unknown>
+
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueList<
+  TData = Awaited<ReturnType<typeof financeRevenueList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | FinanceRevenueListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof financeRevenueList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueList<
+  TData = Awaited<ReturnType<typeof financeRevenueList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueList<
+  TData = Awaited<ReturnType<typeof financeRevenueList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof financeRevenueList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueList<
+  TData = Awaited<ReturnType<typeof financeRevenueList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof financeRevenueList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRevenueListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRevenueCreateUrl = () => {
+  return `/api/finance/revenue/`
+}
+
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ */
+export const financeRevenueCreate = async (
+  revenueRequest: RevenueRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Revenue> => {
+  return apiFetch<Revenue>(getFinanceRevenueCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(revenueRequest),
+  })
+}
+
+export const getFinanceRevenueCreateMutationKey = () => ['financeRevenueCreate'] as const
+
+export const getFinanceRevenueCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRevenueCreate>>,
+    TError,
+    FinanceRevenueCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRevenueCreate>>,
+  TError,
+  FinanceRevenueCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRevenueCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRevenueCreate>>,
+    FinanceRevenueCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeRevenueCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRevenueCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueCreate>>
+>
+export type FinanceRevenueCreateMutationBody = RevenueRequest
+export type FinanceRevenueCreateMutationError = ErrorType<unknown>
+export type FinanceRevenueCreateMutationVariables = { data: RevenueRequest }
+
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export const useFinanceRevenueCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRevenueCreate>>,
+      TError,
+      FinanceRevenueCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRevenueCreate>>,
+  TError,
+  FinanceRevenueCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceRevenueCreateMutationOptions(options), queryClient)
+}
+export const getFinanceRevenueSourcesListUrl = () => {
+  return `/api/finance/revenue-sources/`
+}
+
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ */
+export const financeRevenueSourcesList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RevenueSource[]> => {
+  return apiFetch<RevenueSource[]>(getFinanceRevenueSourcesListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRevenueSourcesListQueryKey = () => {
+  return [`/api/finance/revenue-sources/`] as const
+}
+
+export const getFinanceRevenueSourcesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRevenueSourcesListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRevenueSourcesList>>> = ({
+    signal,
+  }) => financeRevenueSourcesList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRevenueSourcesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueSourcesList>>
+>
+export type FinanceRevenueSourcesListQueryError = ErrorType<unknown>
+
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesList<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueSourcesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesList<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueSourcesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesList<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesList<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRevenueSourcesListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRevenueSourcesCreateUrl = () => {
+  return `/api/finance/revenue-sources/`
+}
+
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ */
+export const financeRevenueSourcesCreate = async (
+  revenueSourceRequest: RevenueSourceRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RevenueSource> => {
+  return apiFetch<RevenueSource>(getFinanceRevenueSourcesCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(revenueSourceRequest),
+  })
+}
+
+export const getFinanceRevenueSourcesCreateMutationKey = () =>
+  ['financeRevenueSourcesCreate'] as const
+
+export const getFinanceRevenueSourcesCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRevenueSourcesCreate>>,
+    TError,
+    FinanceRevenueSourcesCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRevenueSourcesCreate>>,
+  TError,
+  FinanceRevenueSourcesCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRevenueSourcesCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRevenueSourcesCreate>>,
+    FinanceRevenueSourcesCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeRevenueSourcesCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRevenueSourcesCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueSourcesCreate>>
+>
+export type FinanceRevenueSourcesCreateMutationBody = RevenueSourceRequest
+export type FinanceRevenueSourcesCreateMutationError = ErrorType<unknown>
+export type FinanceRevenueSourcesCreateMutationVariables = { data: RevenueSourceRequest }
+
+/** Revenue sources in the order people set. Archived, never deleted. */
+export const useFinanceRevenueSourcesCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRevenueSourcesCreate>>,
+      TError,
+      FinanceRevenueSourcesCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRevenueSourcesCreate>>,
+  TError,
+  FinanceRevenueSourcesCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceRevenueSourcesCreateMutationOptions(options), queryClient)
+}
+export const getFinanceRevenueSourcesRetrieveUrl = (id: number) => {
+  return `/api/finance/revenue-sources/${id}/`
+}
+
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ */
+export const financeRevenueSourcesRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RevenueSource> => {
+  return apiFetch<RevenueSource>(getFinanceRevenueSourcesRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRevenueSourcesRetrieveQueryKey = (id: number) => {
+  return [`/api/finance/revenue-sources/${id}/`] as const
+}
+
+export const getFinanceRevenueSourcesRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRevenueSourcesRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>> = ({
+    signal,
+  }) => financeRevenueSourcesRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type FinanceRevenueSourcesRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>
+>
+export type FinanceRevenueSourcesRetrieveQueryError = ErrorType<unknown>
+
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRevenueSourcesRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRevenueSourcesPartialUpdateUrl = (id: number) => {
+  return `/api/finance/revenue-sources/${id}/`
+}
+
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ */
+export const financeRevenueSourcesPartialUpdate = async (
+  id: number,
+  patchedRevenueSourceRequest?: PatchedRevenueSourceRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RevenueSource> => {
+  return apiFetch<RevenueSource>(getFinanceRevenueSourcesPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedRevenueSourceRequest),
+  })
+}
+
+export const getFinanceRevenueSourcesPartialUpdateMutationKey = () =>
+  ['financeRevenueSourcesPartialUpdate'] as const
+
+export const getFinanceRevenueSourcesPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRevenueSourcesPartialUpdate>>,
+    TError,
+    FinanceRevenueSourcesPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRevenueSourcesPartialUpdate>>,
+  TError,
+  FinanceRevenueSourcesPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRevenueSourcesPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRevenueSourcesPartialUpdate>>,
+    FinanceRevenueSourcesPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeRevenueSourcesPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRevenueSourcesPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueSourcesPartialUpdate>>
+>
+export type FinanceRevenueSourcesPartialUpdateMutationBody = PatchedRevenueSourceRequest | undefined
+export type FinanceRevenueSourcesPartialUpdateMutationError = ErrorType<unknown>
+export type FinanceRevenueSourcesPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedRevenueSourceRequest
+}
+
+/** Revenue sources in the order people set. Archived, never deleted. */
+export const useFinanceRevenueSourcesPartialUpdate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRevenueSourcesPartialUpdate>>,
+      TError,
+      FinanceRevenueSourcesPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRevenueSourcesPartialUpdate>>,
+  TError,
+  FinanceRevenueSourcesPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceRevenueSourcesPartialUpdateMutationOptions(options), queryClient)
+}
+export const getFinanceRevenueSourcesHistoryListUrl = (id: number) => {
+  return `/api/finance/revenue-sources/${id}/history/`
+}
+
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ */
+export const financeRevenueSourcesHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getFinanceRevenueSourcesHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRevenueSourcesHistoryListQueryKey = (id: number) => {
+  return [`/api/finance/revenue-sources/${id}/history/`] as const
+}
+
+export const getFinanceRevenueSourcesHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRevenueSourcesHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>> = ({
+    signal,
+  }) => financeRevenueSourcesHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRevenueSourcesHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>
+>
+export type FinanceRevenueSourcesHistoryListQueryError = ErrorType<unknown>
+
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue sources in the order people set. Archived, never deleted. */
+export function useFinanceRevenueSourcesHistoryList<
+  TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRevenueSourcesHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRevenueSourcesMoveCreateUrl = (id: number) => {
+  return `/api/finance/revenue-sources/${id}/move/`
+}
+
+/**
+ * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ */
+export const financeRevenueSourcesMoveCreate = async (
+  id: number,
+  moveRequest: MoveRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getFinanceRevenueSourcesMoveCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(moveRequest),
+  })
+}
+
+export const getFinanceRevenueSourcesMoveCreateMutationKey = () =>
+  ['financeRevenueSourcesMoveCreate'] as const
+
+export const getFinanceRevenueSourcesMoveCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRevenueSourcesMoveCreate>>,
+    TError,
+    FinanceRevenueSourcesMoveCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRevenueSourcesMoveCreate>>,
+  TError,
+  FinanceRevenueSourcesMoveCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRevenueSourcesMoveCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRevenueSourcesMoveCreate>>,
+    FinanceRevenueSourcesMoveCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeRevenueSourcesMoveCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRevenueSourcesMoveCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueSourcesMoveCreate>>
+>
+export type FinanceRevenueSourcesMoveCreateMutationBody = MoveRequest
+export type FinanceRevenueSourcesMoveCreateMutationError = ErrorType<unknown>
+export type FinanceRevenueSourcesMoveCreateMutationVariables = { id: number; data: MoveRequest }
+
+/** Moves the item up or down among the items shown with it (see ``ordering.move``). */
+export const useFinanceRevenueSourcesMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRevenueSourcesMoveCreate>>,
+      TError,
+      FinanceRevenueSourcesMoveCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRevenueSourcesMoveCreate>>,
+  TError,
+  FinanceRevenueSourcesMoveCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceRevenueSourcesMoveCreateMutationOptions(options), queryClient)
+}
+export const getFinanceRevenueRetrieveUrl = (id: number) => {
+  return `/api/finance/revenue/${id}/`
+}
+
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ */
+export const financeRevenueRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Revenue> => {
+  return apiFetch<Revenue>(getFinanceRevenueRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRevenueRetrieveQueryKey = (id: number) => {
+  return [`/api/finance/revenue/${id}/`] as const
+}
+
+export const getFinanceRevenueRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRevenueRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRevenueRetrieve>>> = ({ signal }) =>
+    financeRevenueRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type FinanceRevenueRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueRetrieve>>
+>
+export type FinanceRevenueRetrieveQueryError = ErrorType<unknown>
+
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRevenueRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRevenuePartialUpdateUrl = (id: number) => {
+  return `/api/finance/revenue/${id}/`
+}
+
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ */
+export const financeRevenuePartialUpdate = async (
+  id: number,
+  patchedRevenueRequest?: PatchedRevenueRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Revenue> => {
+  return apiFetch<Revenue>(getFinanceRevenuePartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedRevenueRequest),
+  })
+}
+
+export const getFinanceRevenuePartialUpdateMutationKey = () =>
+  ['financeRevenuePartialUpdate'] as const
+
+export const getFinanceRevenuePartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRevenuePartialUpdate>>,
+    TError,
+    FinanceRevenuePartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRevenuePartialUpdate>>,
+  TError,
+  FinanceRevenuePartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRevenuePartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRevenuePartialUpdate>>,
+    FinanceRevenuePartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeRevenuePartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRevenuePartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenuePartialUpdate>>
+>
+export type FinanceRevenuePartialUpdateMutationBody = PatchedRevenueRequest | undefined
+export type FinanceRevenuePartialUpdateMutationError = ErrorType<unknown>
+export type FinanceRevenuePartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedRevenueRequest
+}
+
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export const useFinanceRevenuePartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRevenuePartialUpdate>>,
+      TError,
+      FinanceRevenuePartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRevenuePartialUpdate>>,
+  TError,
+  FinanceRevenuePartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceRevenuePartialUpdateMutationOptions(options), queryClient)
+}
+export const getFinanceRevenueHistoryListUrl = (id: number) => {
+  return `/api/finance/revenue/${id}/history/`
+}
+
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ */
+export const financeRevenueHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getFinanceRevenueHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRevenueHistoryListQueryKey = (id: number) => {
+  return [`/api/finance/revenue/${id}/history/`] as const
+}
+
+export const getFinanceRevenueHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRevenueHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRevenueHistoryList>>> = ({
+    signal,
+  }) => financeRevenueHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type FinanceRevenueHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueHistoryList>>
+>
+export type FinanceRevenueHistoryListQueryError = ErrorType<unknown>
+
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueHistoryList<
+  TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueHistoryList<
+  TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueHistoryList<
+  TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+export function useFinanceRevenueHistoryList<
+  TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRevenueHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRevenueSummaryRetrieveUrl = (
+  params?: FinanceRevenueSummaryRetrieveParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/revenue/summary/?${stringifiedParams}`
+    : `/api/finance/revenue/summary/`
+}
+
+/**
+ * Totals of the revenue that the same filters return, also for each source.
+ */
+export const financeRevenueSummaryRetrieve = async (
+  params?: FinanceRevenueSummaryRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RevenueSummary> => {
+  return apiFetch<RevenueSummary>(getFinanceRevenueSummaryRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRevenueSummaryRetrieveQueryKey = (
+  params?: FinanceRevenueSummaryRetrieveParams,
+) => {
+  return [`/api/finance/revenue/summary/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceRevenueSummaryRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRevenueSummaryRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>> = ({
+    signal,
+  }) => financeRevenueSummaryRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRevenueSummaryRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>
+>
+export type FinanceRevenueSummaryRetrieveQueryError = ErrorType<unknown>
+
+/** Totals of the revenue that the same filters return, also for each source. */
+export function useFinanceRevenueSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | FinanceRevenueSummaryRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Totals of the revenue that the same filters return, also for each source. */
+export function useFinanceRevenueSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Totals of the revenue that the same filters return, also for each source. */
+export function useFinanceRevenueSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Totals of the revenue that the same filters return, also for each source. */
+export function useFinanceRevenueSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRevenueSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

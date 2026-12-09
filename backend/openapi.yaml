@@ -1081,6 +1081,365 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/finance/revenue/:
+    get:
+      operationId: finance_revenue_list
+      description: Revenue, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      parameters:
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+          enum:
+          - blik
+          - card
+          - cash
+          - transfer
+        description: |-
+          * `cash` - Cash
+          * `card` - Card
+          * `transfer` - Bank transfer
+          * `blik` - BLIK
+      - in: query
+        name: source
+        schema:
+          type: integer
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Revenue'
+          description: ''
+    post:
+      operationId: finance_revenue_create
+      description: Revenue, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevenueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RevenueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RevenueRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revenue'
+          description: ''
+  /api/finance/revenue-sources/:
+    get:
+      operationId: finance_revenue_sources_list
+      description: Revenue sources in the order people set. Archived, never deleted.
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RevenueSource'
+          description: ''
+    post:
+      operationId: finance_revenue_sources_create
+      description: Revenue sources in the order people set. Archived, never deleted.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RevenueSourceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RevenueSourceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RevenueSourceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueSource'
+          description: ''
+  /api/finance/revenue-sources/{id}/:
+    get:
+      operationId: finance_revenue_sources_retrieve
+      description: Revenue sources in the order people set. Archived, never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this revenue source.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueSource'
+          description: ''
+    patch:
+      operationId: finance_revenue_sources_partial_update
+      description: Revenue sources in the order people set. Archived, never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this revenue source.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRevenueSourceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRevenueSourceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRevenueSourceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueSource'
+          description: ''
+  /api/finance/revenue-sources/{id}/history/:
+    get:
+      operationId: finance_revenue_sources_history_list
+      description: Revenue sources in the order people set. Archived, never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this revenue source.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/finance/revenue-sources/{id}/move/:
+    post:
+      operationId: finance_revenue_sources_move_create
+      description: Moves the item up or down among the items shown with it (see ``ordering.move``).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this revenue source.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/finance/revenue/{id}/:
+    get:
+      operationId: finance_revenue_retrieve
+      description: Revenue, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this revenue.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revenue'
+          description: ''
+    patch:
+      operationId: finance_revenue_partial_update
+      description: Revenue, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this revenue.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRevenueRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRevenueRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRevenueRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Revenue'
+          description: ''
+  /api/finance/revenue/{id}/history/:
+    get:
+      operationId: finance_revenue_history_list
+      description: Revenue, newest first. Archived instead of deleted; filter with
+        ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this revenue.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/finance/revenue/summary/:
+    get:
+      operationId: finance_revenue_summary_retrieve
+      description: Totals of the revenue that the same filters return, also for each
+        source.
+      parameters:
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+          enum:
+          - blik
+          - card
+          - cash
+          - transfer
+        description: |-
+          * `cash` - Cash
+          * `card` - Card
+          * `transfer` - Bank transfer
+          * `blik` - BLIK
+      - in: query
+        name: source
+        schema:
+          type: integer
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RevenueSummary'
+          description: ''
   /api/finance/staff-costs/:
     post:
       operationId: finance_staff_costs_create
@@ -2330,6 +2689,62 @@ components:
         is_archived:
           type: boolean
           title: Archived
+    PatchedRevenueRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+          description: For a whole month, any day of it; saved as the first day.
+        is_whole_month:
+          type: boolean
+          title: Whole month
+        source:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        purchase_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Only for sources that record the purchase cost.
+        payment_method:
+          oneOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedRevenueSourceRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        tracks_purchase_cost:
+          type: boolean
+          title: Records the purchase cost
+          description: Revenue from this source can store the purchase cost of the
+            sold products, to show the margin.
+        is_archived:
+          type: boolean
+          title: Archived
     PatchedStaffCostRequest:
       type: object
       description: The person and the month of an entry do not change; a new entry
@@ -2607,6 +3022,216 @@ components:
       - gross_amount
       - name
       - payment_method
+    Revenue:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+          description: For a whole month, any day of it; saved as the first day.
+        is_whole_month:
+          type: boolean
+          title: Whole month
+        source:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        purchase_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Only for sources that record the purchase cost.
+        margin:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          description: The gross amount minus the purchase cost, when the cost is
+            known.
+        payment_method:
+          oneOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+        created_by:
+          allOf:
+          - $ref: '#/components/schemas/HistoryUser'
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by
+      - date
+      - gross_amount
+      - id
+      - margin
+      - source
+    RevenueRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+          description: For a whole month, any day of it; saved as the first day.
+        is_whole_month:
+          type: boolean
+          title: Whole month
+        source:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        purchase_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Only for sources that record the purchase cost.
+        payment_method:
+          oneOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - date
+      - gross_amount
+      - source
+    RevenueSource:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        tracks_purchase_cost:
+          type: boolean
+          title: Records the purchase cost
+          description: Revenue from this source can store the purchase cost of the
+            sold products, to show the margin.
+        position:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - id
+      - name
+      - position
+    RevenueSourceRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        tracks_purchase_cost:
+          type: boolean
+          title: Records the purchase cost
+          description: Revenue from this source can store the purchase cost of the
+            sold products, to show the margin.
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - name
+    RevenueSourceTotals:
+      type: object
+      properties:
+        source_id:
+          type: integer
+        count:
+          type: integer
+        gross_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        purchase_cost_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        margin_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: The margin of the revenue with a known purchase cost.
+      required:
+      - count
+      - gross_total
+      - margin_total
+      - purchase_cost_total
+      - source_id
+    RevenueSummary:
+      type: object
+      properties:
+        count:
+          type: integer
+        gross_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        purchase_cost_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        margin_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: The margin of the revenue with a known purchase cost.
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevenueSourceTotals'
+          description: In the order of the sources.
+      required:
+      - count
+      - gross_total
+      - margin_total
+      - purchase_cost_total
+      - sources
     RoleDefaults:
       type: object
       properties:
