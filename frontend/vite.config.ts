@@ -9,10 +9,13 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     build: {
+      // The Podsumowanie page carries the chart library (about 520 kB, 145 kB gzipped); it
+      // loads only on that page.
+      chunkSizeWarningLimit: 600,
       rolldownOptions: {
         output: {
           // Libraries change less often than the app, so browsers keep them cached across
-          // deploys. Form libraries stay with the lazy pages that use them.
+          // deploys. Form and chart libraries stay with the lazy pages that use them.
           codeSplitting: {
             groups: [
               {
@@ -20,7 +23,11 @@ export default defineConfig(({ mode }) => {
                 test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
                 priority: 3,
               },
-              { name: 'mantine', test: /node_modules[\\/]@mantine[\\/]/, priority: 2 },
+              {
+                name: 'mantine',
+                test: /node_modules[\\/]@mantine[\\/](?!charts[\\/])/,
+                priority: 2,
+              },
               {
                 name: 'libs',
                 test: /node_modules[\\/](react-router|@tanstack|i18next|react-i18next|dayjs)[\\/]/,

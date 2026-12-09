@@ -1,9 +1,10 @@
-import { Group, Select, Switch, TextInput } from '@mantine/core'
+import { Button, Group, Select, Switch, TextInput } from '@mantine/core'
 import { useDebouncedCallback } from '@mantine/hooks'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { type ExpenseGroup, PaymentMethodEnum } from '../../../api/generated/model'
+import { formatMonthRange } from '../../../lib/format'
 import { MonthSwitcher } from '../MonthSwitcher'
 import { categoryFilterOptions } from './categories'
 import type { ExpenseFilters } from './filters'
@@ -28,7 +29,22 @@ export function ExpenseFiltersBar({ filters, groups, onChange }: Props) {
 
   return (
     <Group align="flex-end" gap="sm">
-      <MonthSwitcher month={filters.month} onChange={(month) => onChange({ ...filters, month })} />
+      {filters.until ? (
+        // A range comes from a dashboard link; × goes back to its last month.
+        <Button
+          variant="light"
+          rightSection="×"
+          onClick={() => onChange({ ...filters, month: filters.until!, until: null })}
+          title={t('finance.expenses.filters.oneMonth')}
+        >
+          {formatMonthRange(filters.month, filters.until)}
+        </Button>
+      ) : (
+        <MonthSwitcher
+          month={filters.month}
+          onChange={(month) => onChange({ ...filters, month })}
+        />
+      )}
       <Select
         aria-label={t('finance.expenses.filters.category')}
         placeholder={t('finance.expenses.filters.allCategories')}

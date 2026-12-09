@@ -8,6 +8,8 @@ import {
   formatLongDate,
   formatMoney,
   formatMonth,
+  formatMonthRange,
+  formatPercent,
   formatPersonName,
 } from './format'
 
@@ -70,5 +72,32 @@ describe('formatMonth', () => {
 describe('formatDay', () => {
   it('shows a date without moving it to another time zone', () => {
     expect(formatDay('2026-11-30')).toBe('30.11.2026')
+  })
+})
+
+describe('formatMonthRange', () => {
+  it('names the year once within a year', () => {
+    expect(formatMonthRange('2026-01', '2026-12')).toBe('styczeń – grudzień 2026')
+  })
+
+  it('names both years across years', () => {
+    expect(formatMonthRange('2025-11', '2026-02')).toBe('listopad 2025 – luty 2026')
+  })
+
+  it('is one month when both are the same', () => {
+    expect(formatMonthRange('2026-11', '2026-11')).toBe('listopad 2026')
+  })
+})
+
+describe('formatPercent', () => {
+  it('shows one decimal place at most', () => {
+    expect(formatPercent('53.3')).toBe('53,3%')
+    expect(formatPercent(12)).toBe('12%')
+  })
+
+  it('shows the sign of a change', () => {
+    expect(formatPercent(12.46, { signed: true })).toBe('+12,5%')
+    expect(formatPercent(-4, { signed: true })).toBe('-4%')
+    expect(formatPercent(0, { signed: true })).toBe('0%')
   })
 })
