@@ -16,8 +16,9 @@ All code, docs, commit messages and PR descriptions are in English.
 - Backend: Python 3.14 (dependencies with uv), Django 6.1 + Django REST Framework, drf-spectacular (OpenAPI),
   django-import-export, django-simple-history, Celery + Redis (celery-beat for reminders),
   PostgreSQL 18 (psycopg 3).
-- Frontend: React + TypeScript + Vite, Mantine (with @mantine/dates), TanStack Query, API client generated
-  from OpenAPI (orval), React Hook Form + Zod, mantine-datatable, React Router, dayjs, react-big-calendar.
+- Frontend: React + TypeScript + Vite, Mantine (with @mantine/dates and @mantine/charts), TanStack Query,
+  API client generated from OpenAPI (orval), React Hook Form + Zod, mantine-datatable, React Router, dayjs,
+  react-big-calendar.
   TypeScript stays on 6.0 until typescript-eslint supports 7.
 - Infra: Docker Compose (local and server; Mailpit catches e-mails locally), Caddy (HTTPS), Hetzner CX23, GitHub Actions CI, Sentry.
 

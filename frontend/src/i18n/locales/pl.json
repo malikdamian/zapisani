@@ -230,6 +230,7 @@
   },
   "finance": {
     "tabs": {
+      "dashboard": "Podsumowanie",
       "revenue": "Przychody",
       "expenses": "Koszty",
       "recurring": "Koszty stałe",
@@ -254,7 +255,8 @@
         "allPaymentMethods": "Wszystkie formy",
         "search": "Szukaj",
         "searchPlaceholder": "Dostawca, opis lub kategoria",
-        "showArchived": "Pokaż zarchiwizowane"
+        "showArchived": "Pokaż zarchiwizowane",
+        "oneMonth": "Pokaż jeden miesiąc"
       },
       "summary": {
         "total": "Razem: {{amount}}",
@@ -555,6 +557,50 @@
         "saved": "Zapisano.",
         "archived": "Zarchiwizowano: {{name}}.",
         "restored": "Przywrócono: {{name}}."
+      }
+    },
+    "dashboard": {
+      "period": {
+        "kind": "Okres",
+        "month": "Miesiąc",
+        "year": "Rok",
+        "range": "Zakres",
+        "yearLabel": "Rok",
+        "previousYear": "Poprzedni rok",
+        "nextYear": "Następny rok",
+        "rangeLabel": "Zakres miesięcy",
+        "tooLong": "Wybierz najwyżej {{count}} miesięcy."
+      },
+      "noStaffCosts": "Kwoty nie obejmują kosztów pracowników, bo nie masz dostępu do wynagrodzeń.",
+      "loadFailed": "Nie udało się wczytać podsumowania.",
+      "tiles": {
+        "revenue": "Przychody",
+        "expenses": "Koszty",
+        "profit": "Zostaje",
+        "margin": "Marża",
+        "marginHint": "Ile z przychodów zostaje po kosztach."
+      },
+      "change": "{{change}}% r/r",
+      "changePoints": "{{change}} p.p. r/r",
+      "noComparison": "Brak danych sprzed roku",
+      "chart": {
+        "title": "Przychody i koszty w miesiącach",
+        "compare": "Porównaj z poprzednim rokiem",
+        "revenue": "Przychody",
+        "expenses": "Koszty",
+        "profit": "Zostaje",
+        "previousRevenue": "Przychody rok wcześniej",
+        "previousExpenses": "Koszty rok wcześniej"
+      },
+      "expenses": {
+        "title": "Koszty według grup",
+        "empty": "Brak kosztów w tym okresie.",
+        "showCategories": "Pokaż kategorie: {{name}}",
+        "hideCategories": "Ukryj kategorie: {{name}}"
+      },
+      "revenue": {
+        "title": "Przychody według źródeł",
+        "empty": "Brak przychodów w tym okresie."
       }
     }
   },

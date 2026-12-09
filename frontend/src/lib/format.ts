@@ -60,6 +60,31 @@ export function formatMonth(month: string): string {
   return dayjs(`${month}-01`).format('MMMM YYYY')
 }
 
+/** "styczeń – grudzień 2026", or "listopad 2025 – luty 2026" across years. */
+export function formatMonthRange(start: string, end: string): string {
+  if (start === end) return formatMonth(start)
+  const first = dayjs(`${start}-01`)
+  return start.slice(0, 4) === end.slice(0, 4)
+    ? `${first.format('MMMM')} – ${formatMonth(end)}`
+    : `${formatMonth(start)} – ${formatMonth(end)}`
+}
+
+const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
+const signedDecimal = new Intl.NumberFormat('pl-PL', {
+  maximumFractionDigits: 1,
+  signDisplay: 'exceptZero',
+})
+
+/** "53,3"; with ``signed``, "+12,5" or "-4". */
+export function formatNumber(value: string | number, { signed = false } = {}): string {
+  return (signed ? signedDecimal : decimal).format(Number(value))
+}
+
+/** "53,3%"; with ``signed``, "+12,5%" or "-4%". */
+export function formatPercent(value: string | number, { signed = false } = {}): string {
+  return `${formatNumber(value, { signed })}%`
+}
+
 type Person = { first_name: string; last_name: string; email: string }
 
 /** "Anna Kowalska", or the e-mail when the name is empty. */
