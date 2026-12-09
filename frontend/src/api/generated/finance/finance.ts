@@ -21,6 +21,8 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  DashboardMonthly,
+  DashboardSummary,
   Expense,
   ExpenseAttachment,
   ExpenseAttachmentUploadRequest,
@@ -31,6 +33,8 @@ import type {
   ExpenseGroupRequest,
   ExpenseRequest,
   ExpenseSummary,
+  FinanceDashboardMonthlyRetrieveParams,
+  FinanceDashboardSummaryRetrieveParams,
   FinanceExpensesListParams,
   FinanceExpensesSummaryRetrieveParams,
   FinanceExpensesSuppliersListParams,
@@ -118,6 +122,306 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
     })
   }
   return result
+}
+
+export const getFinanceDashboardMonthlyRetrieveUrl = (
+  params: FinanceDashboardMonthlyRetrieveParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/dashboard/monthly/?${stringifiedParams}`
+    : `/api/finance/dashboard/monthly/`
+}
+
+/**
+ * Each month of the period, with the same month a year earlier, for the chart.
+ */
+export const financeDashboardMonthlyRetrieve = async (
+  params: FinanceDashboardMonthlyRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<DashboardMonthly> => {
+  return apiFetch<DashboardMonthly>(getFinanceDashboardMonthlyRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceDashboardMonthlyRetrieveQueryKey = (
+  params?: FinanceDashboardMonthlyRetrieveParams,
+) => {
+  return [`/api/finance/dashboard/monthly/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceDashboardMonthlyRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardMonthlyRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceDashboardMonthlyRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>> = ({
+    signal,
+  }) => financeDashboardMonthlyRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceDashboardMonthlyRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>
+>
+export type FinanceDashboardMonthlyRetrieveQueryError = ErrorType<unknown>
+
+/** Each month of the period, with the same month a year earlier, for the chart. */
+export function useFinanceDashboardMonthlyRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardMonthlyRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Each month of the period, with the same month a year earlier, for the chart. */
+export function useFinanceDashboardMonthlyRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardMonthlyRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Each month of the period, with the same month a year earlier, for the chart. */
+export function useFinanceDashboardMonthlyRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardMonthlyRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Each month of the period, with the same month a year earlier, for the chart. */
+export function useFinanceDashboardMonthlyRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardMonthlyRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceDashboardMonthlyRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceDashboardSummaryRetrieveUrl = (
+  params: FinanceDashboardSummaryRetrieveParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/dashboard/summary/?${stringifiedParams}`
+    : `/api/finance/dashboard/summary/`
+}
+
+/**
+ * Totals, the same months a year earlier, expenses by group and revenue by source.
+ */
+export const financeDashboardSummaryRetrieve = async (
+  params: FinanceDashboardSummaryRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<DashboardSummary> => {
+  return apiFetch<DashboardSummary>(getFinanceDashboardSummaryRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceDashboardSummaryRetrieveQueryKey = (
+  params?: FinanceDashboardSummaryRetrieveParams,
+) => {
+  return [`/api/finance/dashboard/summary/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceDashboardSummaryRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceDashboardSummaryRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>> = ({
+    signal,
+  }) => financeDashboardSummaryRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceDashboardSummaryRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>
+>
+export type FinanceDashboardSummaryRetrieveQueryError = ErrorType<unknown>
+
+/** Totals, the same months a year earlier, expenses by group and revenue by source. */
+export function useFinanceDashboardSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardSummaryRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Totals, the same months a year earlier, expenses by group and revenue by source. */
+export function useFinanceDashboardSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Totals, the same months a year earlier, expenses by group and revenue by source. */
+export function useFinanceDashboardSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Totals, the same months a year earlier, expenses by group and revenue by source. */
+export function useFinanceDashboardSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceDashboardSummaryRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
 export const getFinanceExpenseAttachmentsCreateUrl = () => {

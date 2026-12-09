@@ -54,7 +54,13 @@
   can record the purchase cost (on for product sales), so the margin is shown. The purchase cost
   is information only and never counts as an expense: the purchase itself is entered as an
   expense when the salon pays for it.
-- Dashboard: revenue, expenses, profit ("what's left"), monthly chart, breakdown by category, year-over-year.
+- Dashboard (Finanse > Podsumowanie, the first tab): revenue, expenses, profit ("what's left") and
+  margin (profit as a percentage of revenue), each compared with the same months a year earlier;
+  a monthly chart; expenses by group and category and revenue by source, the largest first.
+  Periods are whole months (a month, a year or a range of up to 36 months), because whole-month
+  revenue and staff costs cannot be split into days. Only what the lists show counts: archived
+  entries do not, and recurring expenses only once confirmed. Without `view_all_earnings` staff
+  costs are left out of every amount (their totals show pay), and the screen says so.
 - Export to XLSX/CSV. No import from the salon's Excel file.
 - Models: ExpenseGroup, ExpenseCategory, Expense, StaffCost, RecurringExpense,
   RecurringExpenseOccurrence, RevenueSource, Revenue (all tenant-scoped); StaffMember in the `staff` app.
