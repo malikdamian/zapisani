@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router'
 
 import {
   useFinanceRevenueHistoryList,
+  getFinanceRevenueExportRetrieveUrl,
   useFinanceRevenueList,
   useFinanceRevenuePartialUpdate,
   useFinanceRevenueSourcesList,
@@ -16,6 +17,7 @@ import type { Revenue } from '../../../api/generated/model'
 import { useCurrentUser } from '../../../auth/useMe'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
 import { monthFromParams } from '../month'
+import { ExportMenu } from '../ExportMenu'
 import { MonthSwitcher } from '../MonthSwitcher'
 import { today } from '../recurring/schedule'
 import { useRefreshRevenue } from './queries'
@@ -30,6 +32,7 @@ export function RevenuePage() {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const canManage = me.permissions.includes('manage_finance')
+  const canExport = me.permissions.includes('export_data')
   const [params, setParams] = useSearchParams()
   const month = monthFromParams(params)
   const [showArchived, setShowArchived] = useState(false)
@@ -65,11 +68,21 @@ export function RevenuePage() {
         <Text c="dimmed" maw={720}>
           {t('finance.revenue.description')}
         </Text>
-        {canManage && (
-          <Button onClick={() => open({ kind: 'revenue' })} disabled={!sources.isSuccess}>
-            {t('finance.revenue.add')}
-          </Button>
-        )}
+        <Group gap="xs">
+          {canExport && (
+            <ExportMenu
+              url={(file_type) =>
+                getFinanceRevenueExportRetrieveUrl({ ...monthParams(month), file_type })
+              }
+              disabled={summary.data?.count === 0}
+            />
+          )}
+          {canManage && (
+            <Button onClick={() => open({ kind: 'revenue' })} disabled={!sources.isSuccess}>
+              {t('finance.revenue.add')}
+            </Button>
+          )}
+        </Group>
       </Group>
 
       <Group justify="space-between">

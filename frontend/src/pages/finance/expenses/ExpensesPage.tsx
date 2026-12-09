@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
 import {
+  getFinanceExpensesExportRetrieveUrl,
   useFinanceExpenseGroupsList,
   useFinanceExpensesBulkCreate,
   useFinanceExpensesList,
@@ -16,6 +17,7 @@ import {
 import type { Expense, ExpenseBulkActionEnum } from '../../../api/generated/model'
 import { useCurrentUser } from '../../../auth/useMe'
 import { formatMoney } from '../../../lib/format'
+import { ExportMenu } from '../ExportMenu'
 import { BulkActions } from './BulkActions'
 import { categoryNames } from './categories'
 import { PendingRecurringBanner } from '../recurring/PendingRecurringBanner'
@@ -33,6 +35,7 @@ export function ExpensesPage() {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const canManage = me.permissions.includes('manage_finance')
+  const canExport = me.permissions.includes('export_data')
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = parseFilters(searchParams)
   const params = apiParams(filters)
@@ -91,9 +94,20 @@ export function ExpensesPage() {
     <Stack>
       <Group justify="space-between">
         <Text c="dimmed">{t('finance.expenses.description')}</Text>
-        {canManage && (
-          <Button onClick={() => open({ kind: 'expense' })}>{t('finance.expenses.add')}</Button>
-        )}
+        <Group gap="xs">
+          {canExport && (
+            <ExportMenu
+              // The file has no "archived" column, so it leaves archived expenses out.
+              url={(file_type) =>
+                getFinanceExpensesExportRetrieveUrl({ ...params, is_archived: false, file_type })
+              }
+              disabled={summary.data?.count === 0}
+            />
+          )}
+          {canManage && (
+            <Button onClick={() => open({ kind: 'expense' })}>{t('finance.expenses.add')}</Button>
+          )}
+        </Group>
       </Group>
 
       <PendingRecurringBanner />

@@ -42,7 +42,7 @@ async function csrfToken(): Promise<string | undefined> {
   return readCookie(CSRF_COOKIE)
 }
 
-async function parseBody(response: Response): Promise<unknown> {
+export async function parseBody(response: Response): Promise<unknown> {
   const text = await response.text()
   if (!text) return undefined
   if (response.headers.get('Content-Type')?.includes('application/json')) {

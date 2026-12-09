@@ -65,6 +65,11 @@ export function chartPeriod(period: Period): Period {
   return period.kind === 'range' ? period : yearPeriod(period.end.slice(0, 4))
 }
 
+/** The year of the yearly summary: the period's, or the last month's for a range. */
+export function exportYear(period: Period): number {
+  return Number(period.end.slice(0, 4))
+}
+
 /** The Koszty page with the period and a group ("g:<id>") or a category ("c:<id>"). */
 export function expensesLink(period: Period, category: string): string {
   const params = filtersToSearchParams({
