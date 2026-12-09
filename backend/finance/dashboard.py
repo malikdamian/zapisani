@@ -66,7 +66,7 @@ def staff_costs_in(tenant: Tenant, period: Period) -> QuerySet[StaffCost]:
     return StaffCost.objects.for_tenant(tenant).filter(month__range=(period.start, period.end))
 
 
-def _staff_cost_total() -> Any:
+def staff_cost_total() -> Any:
     first, *rest = StaffCost.AMOUNT_FIELDS
     total: Any = F(first)
     for field in rest:
@@ -81,7 +81,7 @@ def _sum(queryset: QuerySet[Any], expression: Any) -> Decimal:
     return result
 
 
-def _by_month(queryset: QuerySet[Any], field: str, expression: Any) -> dict[date, Decimal]:
+def by_month(queryset: QuerySet[Any], field: str, expression: Any) -> dict[date, Decimal]:
     rows = (
         queryset.order_by()
         .annotate(period_month=TruncMonth(field))
@@ -103,7 +103,7 @@ def totals(tenant: Tenant, period: Period, *, with_staff_costs: bool) -> Totals:
     revenue = _sum(revenue_in(tenant, period), "gross_amount")
     expenses = _sum(expenses_in(tenant, period), "gross_amount")
     if with_staff_costs:
-        expenses += _sum(staff_costs_in(tenant, period), _staff_cost_total())
+        expenses += _sum(staff_costs_in(tenant, period), staff_cost_total())
     profit = revenue - expenses
     return {
         "revenue": revenue,
@@ -117,10 +117,10 @@ def monthly(tenant: Tenant, period: Period, *, with_staff_costs: bool) -> list[d
     """Revenue, expenses and profit of each month, and of the same month a year earlier."""
     before = period.year_before()
     full = Period(before.start, period.end)
-    revenue = _by_month(revenue_in(tenant, full), "date", "gross_amount")
-    expenses = _by_month(expenses_in(tenant, full), "date", "gross_amount")
+    revenue = by_month(revenue_in(tenant, full), "date", "gross_amount")
+    expenses = by_month(expenses_in(tenant, full), "date", "gross_amount")
     if with_staff_costs:
-        staff = _by_month(staff_costs_in(tenant, full), "month", _staff_cost_total())
+        staff = by_month(staff_costs_in(tenant, full), "month", staff_cost_total())
         expenses = {
             month: expenses.get(month, ZERO) + staff.get(month, ZERO)
             for month in expenses.keys() | staff.keys()
@@ -159,7 +159,7 @@ def expense_groups(
             if not with_staff_costs:
                 continue
             categories: list[dict[str, Any]] = []
-            total = _sum(staff_costs_in(tenant, period), _staff_cost_total())
+            total = _sum(staff_costs_in(tenant, period), staff_cost_total())
         else:
             categories = [
                 {"id": category.pk, "name": category.name, "total": by_category[category.pk]}

@@ -179,6 +179,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/DashboardSummary'
           description: ''
+  /api/finance/dashboard/year-summary/:
+    get:
+      operationId: finance_dashboard_year_summary_retrieve
+      description: 'The year as an XLSX sheet: months in columns, sources, groups
+        and categories in rows.'
+      parameters:
+      - in: query
+        name: year
+        schema:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/finance/expense-attachments/:
     post:
       operationId: finance_expense_attachments_create
@@ -801,6 +826,80 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/finance/expenses/export/:
+    get:
+      operationId: finance_expenses_export_retrieve
+      description: The expenses that the same filters return, as an XLSX or CSV file.
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: integer
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: file_type
+        schema:
+          enum:
+          - xlsx
+          - csv
+          type: string
+          default: xlsx
+          minLength: 1
+        description: |-
+          * `xlsx` - XLSX
+          * `csv` - CSV
+      - in: query
+        name: group
+        schema:
+          type: integer
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+          enum:
+          - blik
+          - card
+          - cash
+          - transfer
+        description: |-
+          * `cash` - Cash
+          * `card` - Card
+          * `transfer` - Bank transfer
+          * `blik` - BLIK
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Supplier, description or category
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/finance/expenses/summary/:
     get:
       operationId: finance_expenses_summary_retrieve
@@ -1456,6 +1555,71 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/finance/revenue/export/:
+    get:
+      operationId: finance_revenue_export_retrieve
+      description: The revenue that the same filters return, as an XLSX or CSV file.
+      parameters:
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: file_type
+        schema:
+          enum:
+          - xlsx
+          - csv
+          type: string
+          default: xlsx
+          minLength: 1
+        description: |-
+          * `xlsx` - XLSX
+          * `csv` - CSV
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+          enum:
+          - blik
+          - card
+          - cash
+          - transfer
+        description: |-
+          * `cash` - Cash
+          * `card` - Card
+          * `transfer` - Bank transfer
+          * `blik` - BLIK
+      - in: query
+        name: source
+        schema:
+          type: integer
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+            text/csv:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/finance/revenue/summary/:
     get:

@@ -8,7 +8,7 @@ from django.core.files import File
 from django.db import models, transaction
 from django.db.models import Count, F, Sum, Value
 from django.db.models.functions import Coalesce, Lower
-from django.http import FileResponse
+from django.http import FileResponse, HttpResponse
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
@@ -35,6 +35,8 @@ from core.tenancy import request_tenant
 
 from .api import FINANCE_PERMISSIONS
 from .attachments import MAX_ATTACHMENT_SIZE, detect_file_type
+from .exports import expense_table
+from .exports_api import EXPORT_PERMISSIONS, FILE_RESPONSES, ExportQuerySerializer, list_export
 from .filters import ExpenseFilter
 from .models import (
     Expense,
@@ -246,6 +248,12 @@ class ExpenseViewSet(
             )
         )
         return Response(ExpenseSummarySerializer(totals).data)
+
+    @extend_schema(parameters=[ExportQuerySerializer], responses=FILE_RESPONSES, filters=True)
+    @action(detail=False, methods=["get"], permission_classes=EXPORT_PERMISSIONS)
+    def export(self, request: Request) -> HttpResponse:
+        """The expenses that the same filters return, as an XLSX or CSV file."""
+        return list_export(request, expense_table(self.filter_queryset(self.get_queryset())))
 
     @extend_schema(
         parameters=[OpenApiParameter("search", str, description="Part of the supplier's name.")],

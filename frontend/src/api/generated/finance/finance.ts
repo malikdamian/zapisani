@@ -35,10 +35,13 @@ import type {
   ExpenseSummary,
   FinanceDashboardMonthlyRetrieveParams,
   FinanceDashboardSummaryRetrieveParams,
+  FinanceDashboardYearSummaryRetrieveParams,
+  FinanceExpensesExportRetrieveParams,
   FinanceExpensesListParams,
   FinanceExpensesSummaryRetrieveParams,
   FinanceExpensesSuppliersListParams,
   FinanceRecurringExpenseEntriesListParams,
+  FinanceRevenueExportRetrieveParams,
   FinanceRevenueListParams,
   FinanceRevenueSummaryRetrieveParams,
   FinanceStaffCostsMonthRetrieveParams,
@@ -416,6 +419,176 @@ export function useFinanceDashboardSummaryRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getFinanceDashboardSummaryRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceDashboardYearSummaryRetrieveUrl = (
+  params: FinanceDashboardYearSummaryRetrieveParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/dashboard/year-summary/?${stringifiedParams}`
+    : `/api/finance/dashboard/year-summary/`
+}
+
+/**
+ * The year as an XLSX sheet: months in columns, sources, groups and categories in rows.
+ */
+export const financeDashboardYearSummaryRetrieve = async (
+  params: FinanceDashboardYearSummaryRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getFinanceDashboardYearSummaryRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceDashboardYearSummaryRetrieveQueryKey = (
+  params?: FinanceDashboardYearSummaryRetrieveParams,
+) => {
+  return [`/api/finance/dashboard/year-summary/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceDashboardYearSummaryRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardYearSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceDashboardYearSummaryRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>> = ({
+    signal,
+  }) => financeDashboardYearSummaryRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceDashboardYearSummaryRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>
+>
+export type FinanceDashboardYearSummaryRetrieveQueryError = ErrorType<unknown>
+
+/** The year as an XLSX sheet: months in columns, sources, groups and categories in rows. */
+export function useFinanceDashboardYearSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardYearSummaryRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The year as an XLSX sheet: months in columns, sources, groups and categories in rows. */
+export function useFinanceDashboardYearSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardYearSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The year as an XLSX sheet: months in columns, sources, groups and categories in rows. */
+export function useFinanceDashboardYearSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardYearSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The year as an XLSX sheet: months in columns, sources, groups and categories in rows. */
+export function useFinanceDashboardYearSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: FinanceDashboardYearSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceDashboardYearSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>
@@ -3090,6 +3263,156 @@ export const useFinanceExpensesBulkCreate = <TError = ErrorType<unknown>, TConte
 > => {
   return useMutation(getFinanceExpensesBulkCreateMutationOptions(options), queryClient)
 }
+export const getFinanceExpensesExportRetrieveUrl = (
+  params?: FinanceExpensesExportRetrieveParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/expenses/export/?${stringifiedParams}`
+    : `/api/finance/expenses/export/`
+}
+
+/**
+ * The expenses that the same filters return, as an XLSX or CSV file.
+ */
+export const financeExpensesExportRetrieve = async (
+  params?: FinanceExpensesExportRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getFinanceExpensesExportRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceExpensesExportRetrieveQueryKey = (
+  params?: FinanceExpensesExportRetrieveParams,
+) => {
+  return [`/api/finance/expenses/export/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceExpensesExportRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceExpensesExportRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceExpensesExportRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeExpensesExportRetrieve>>> = ({
+    signal,
+  }) => financeExpensesExportRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceExpensesExportRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeExpensesExportRetrieve>>
+>
+export type FinanceExpensesExportRetrieveQueryError = ErrorType<unknown>
+
+/** The expenses that the same filters return, as an XLSX or CSV file. */
+export function useFinanceExpensesExportRetrieve<
+  TData = Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | FinanceExpensesExportRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeExpensesExportRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The expenses that the same filters return, as an XLSX or CSV file. */
+export function useFinanceExpensesExportRetrieve<
+  TData = Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceExpensesExportRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeExpensesExportRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The expenses that the same filters return, as an XLSX or CSV file. */
+export function useFinanceExpensesExportRetrieve<
+  TData = Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceExpensesExportRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The expenses that the same filters return, as an XLSX or CSV file. */
+export function useFinanceExpensesExportRetrieve<
+  TData = Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceExpensesExportRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceExpensesExportRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getFinanceExpensesSummaryRetrieveUrl = (
   params?: FinanceExpensesSummaryRetrieveParams,
 ) => {
@@ -5900,6 +6223,154 @@ export function useFinanceRevenueHistoryList<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getFinanceRevenueHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceRevenueExportRetrieveUrl = (params?: FinanceRevenueExportRetrieveParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/revenue/export/?${stringifiedParams}`
+    : `/api/finance/revenue/export/`
+}
+
+/**
+ * The revenue that the same filters return, as an XLSX or CSV file.
+ */
+export const financeRevenueExportRetrieve = async (
+  params?: FinanceRevenueExportRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getFinanceRevenueExportRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceRevenueExportRetrieveQueryKey = (
+  params?: FinanceRevenueExportRetrieveParams,
+) => {
+  return [`/api/finance/revenue/export/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceRevenueExportRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueExportRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceRevenueExportRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeRevenueExportRetrieve>>> = ({
+    signal,
+  }) => financeRevenueExportRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceRevenueExportRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeRevenueExportRetrieve>>
+>
+export type FinanceRevenueExportRetrieveQueryError = ErrorType<unknown>
+
+/** The revenue that the same filters return, as an XLSX or CSV file. */
+export function useFinanceRevenueExportRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | FinanceRevenueExportRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueExportRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The revenue that the same filters return, as an XLSX or CSV file. */
+export function useFinanceRevenueExportRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueExportRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeRevenueExportRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The revenue that the same filters return, as an XLSX or CSV file. */
+export function useFinanceRevenueExportRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueExportRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The revenue that the same filters return, as an XLSX or CSV file. */
+export function useFinanceRevenueExportRetrieve<
+  TData = Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceRevenueExportRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceRevenueExportRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

@@ -3,7 +3,9 @@ view_all_earnings, because their totals show pay."""
 
 from typing import Any
 
+from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action
@@ -16,7 +18,10 @@ from core.permissions import HasPerm, current_membership
 
 from . import dashboard
 from .dashboard import Period
+from .exports import FileType, file_response
+from .exports_api import EXPORT_PERMISSIONS, XLSX_RESPONSE, YearQuerySerializer
 from .staff_costs_api import MonthField, money
+from .year_summary import year_summary, year_summary_xlsx
 
 MAX_MONTHS = 36
 
@@ -138,3 +143,27 @@ class DashboardViewSet(viewsets.ViewSet):
         tenant, period, with_staff_costs = self._query(request)
         months = dashboard.monthly(tenant, period, with_staff_costs=with_staff_costs)
         return Response(DashboardMonthlySerializer({"months": months}).data)
+
+    @extend_schema(parameters=[YearQuerySerializer], responses=XLSX_RESPONSE)
+    @action(
+        detail=False,
+        methods=["get"],
+        url_path="year-summary",
+        permission_classes=EXPORT_PERMISSIONS,
+    )
+    def year_summary(self, request: Request) -> HttpResponse:
+        """The year as an XLSX sheet: months in columns, sources, groups and categories in rows."""
+        query = YearQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        year = query.validated_data["year"]
+        membership = current_membership(request)
+        rows = year_summary(
+            membership.tenant,
+            year,
+            with_staff_costs=Perm.VIEW_ALL_EARNINGS in membership.permissions,
+        )
+        return file_response(
+            year_summary_xlsx(rows, year),
+            name=f"{pgettext('file name', 'summary')}-{year}",
+            file_type=FileType.XLSX,
+        )

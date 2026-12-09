@@ -61,7 +61,17 @@
   revenue and staff costs cannot be split into days. Only what the lists show counts: archived
   entries do not, and recurring expenses only once confirmed. Without `view_all_earnings` staff
   costs are left out of every amount (their totals show pay), and the screen says so.
-- Export to XLSX/CSV. No import from the salon's Excel file.
+- Export for the accountant, with `view_finance` and `export_data`. No import from the salon's
+  Excel file.
+  - Koszty and Przychody: the list with the filters on screen, as XLSX or CSV, with Polish column
+    names. XLSX keeps amounts as numbers and dates as dates and adds a total row. CSV is for
+    Polish Excel (";" between values, a decimal comma, UTF-8 with a byte order mark) and has no
+    total row, so it can be imported. Text that would start a formula is kept as text.
+  - Yearly summary (XLSX), laid out like the salon's Excel sheet: months in columns, then revenue
+    by source, expenses by group and category, the "Pracownicy" group, totals, what is left and
+    the margin. Every active source and category has a row even without amounts, so the layout
+    is the same each year; archived ones only appear with amounts. It counts like the dashboard,
+    so without `view_all_earnings` it has no staff costs and says so.
 - Models: ExpenseGroup, ExpenseCategory, Expense, StaffCost, RecurringExpense,
   RecurringExpenseOccurrence, RevenueSource, Revenue (all tenant-scoped); StaffMember in the `staff` app.
 

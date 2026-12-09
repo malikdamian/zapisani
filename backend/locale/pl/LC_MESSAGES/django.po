@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 16:48+0100\n"
+"POT-Creation-Date: 2026-12-09 17:24+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -60,7 +60,7 @@ msgstr "Zmieniono"
 msgid "Deleted"
 msgstr "Usunięto"
 
-#: core/history.py:117
+#: core/history.py:117 finance/exports.py:208
 msgid "Yes"
 msgstr "Tak"
 
@@ -238,50 +238,85 @@ msgstr "Grupa o tej nazwie już istnieje."
 msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
 
-#: finance/dashboard_api.py:32
 #
+#: finance/dashboard_api.py:37
 msgid "The last month cannot be before the first one."
 msgstr "Ostatni miesiąc nie może być wcześniejszy niż pierwszy."
 
-#: finance/dashboard_api.py:36
+#: finance/dashboard_api.py:41
 #, python-format
 msgid "Choose at most %(count)d months."
 msgstr "Wybierz najwyżej %(count)d miesięcy."
 
+#: finance/dashboard_api.py:167
+msgctxt "file name"
+msgid "summary"
+msgstr "podsumowanie"
+
 #
-#: finance/expenses_api.py:50
+#: finance/expenses_api.py:52
 msgid "This category is archived or filled in automatically."
 msgstr "Ta kategoria jest zarchiwizowana lub uzupełniana automatycznie."
 
-#: finance/expenses_api.py:74
+#: finance/expenses_api.py:76
 msgid "The file is larger than 10 MB."
 msgstr "Plik jest większy niż 10 MB."
 
-#: finance/expenses_api.py:81
+#: finance/expenses_api.py:83
 msgid "Add a PDF, JPEG, PNG or WebP file."
 msgstr "Dodaj plik PDF, JPEG, PNG lub WebP."
 
-#: finance/expenses_api.py:151
+#: finance/expenses_api.py:153
 msgid "Choose the VAT rate for the net amount."
 msgstr "Wybierz stawkę VAT dla kwoty netto."
 
-#: finance/expenses_api.py:156
+#: finance/expenses_api.py:158
 msgid "Enter the net amount."
 msgstr "Podaj kwotę netto."
 
 #
-#: finance/expenses_api.py:159
+#: finance/expenses_api.py:161
 msgid "The net amount cannot be higher than the gross amount."
 msgstr "Kwota netto nie może być wyższa niż kwota brutto."
 
 #
-#: finance/expenses_api.py:205
+#: finance/expenses_api.py:207
 msgid "Choose the category."
 msgstr "Wybierz kategorię."
 
-#: finance/expenses_api.py:285
+#: finance/expenses_api.py:293
 msgid "Some of the expenses do not exist."
 msgstr "Niektóre koszty nie istnieją."
+
+#: finance/exports.py:188 finance/exports.py:219 finance/year_summary.py:145
+msgid "Total"
+msgstr "Razem"
+
+#: finance/exports.py:190 finance/year_summary.py:100
+#
+msgid "Expenses"
+msgstr "Koszty"
+
+#: finance/exports.py:190
+#
+msgctxt "file name"
+msgid "expenses"
+msgstr "koszty"
+
+#: finance/exports.py:200 finance/year_summary.py:129
+msgid "Margin"
+msgstr "Marża"
+
+#: finance/exports.py:221 finance/year_summary.py:89
+#
+msgid "Revenue"
+msgstr "Przychody"
+
+#: finance/exports.py:221
+#
+msgctxt "file name"
+msgid "revenue"
+msgstr "przychody"
 
 #: finance/models.py:21
 msgid "Staff costs"
@@ -601,15 +636,15 @@ msgstr ""
 "stałym."
 
 #
-#: finance/revenue_api.py:51
+#: finance/revenue_api.py:54
 msgid "A source with this name already exists."
 msgstr "Źródło o tej nazwie już istnieje."
 
-#: finance/revenue_api.py:114
+#: finance/revenue_api.py:117
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
-#: finance/revenue_api.py:139
+#: finance/revenue_api.py:142
 msgid "This source does not record the purchase cost."
 msgstr "To źródło nie zapisuje kosztu zakupu."
 
@@ -621,6 +656,24 @@ msgstr "Podaj miesiąc w formacie RRRR-MM."
 #: finance/staff_costs_api.py:73
 msgid "This person already has costs for this month."
 msgstr "Ta osoba ma już koszty w tym miesiącu."
+
+#: finance/year_summary.py:87
+msgid "Without staff costs: you cannot see pay."
+msgstr "Bez kosztów pracowników: nie masz dostępu do wynagrodzeń."
+
+#: finance/year_summary.py:97
+#
+msgid "Revenue total"
+msgstr "Przychody razem"
+
+#: finance/year_summary.py:121
+#
+msgid "Expenses total"
+msgstr "Koszty razem"
+
+#: finance/year_summary.py:125
+msgid "What is left"
+msgstr "Zostaje"
 
 #: staff/api.py:36
 msgid ""
