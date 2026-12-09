@@ -41,6 +41,11 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
           async () => (await import('./pages/finance/expenses/ExpensesPage')).ExpensesPage,
         ),
         tabRoute(
+          financeTabs.recurring,
+          async () =>
+            (await import('./pages/finance/recurring/RecurringExpensesPage')).RecurringExpensesPage,
+        ),
+        tabRoute(
           financeTabs.staffCosts,
           async () => (await import('./pages/finance/staffCosts/StaffCostsPage')).StaffCostsPage,
         ),

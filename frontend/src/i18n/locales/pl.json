@@ -231,6 +231,7 @@
   "finance": {
     "tabs": {
       "expenses": "Koszty",
+      "recurring": "Koszty stałe",
       "staffCosts": "Koszty pracowników",
       "categories": "Kategorie kosztów"
     },
@@ -402,6 +403,87 @@
         "other": "Inne",
         "total": "Razem",
         "actions": "Akcje"
+      }
+    },
+    "recurring": {
+      "description": "Czynsz, prąd i inne koszty, które wracają co miesiąc, kwartał lub rok. W dniu płatności czekają na zatwierdzenie i dopiero wtedy liczą się jako koszty.",
+      "add": "Dodaj koszt stały",
+      "title": "Koszty stałe",
+      "showArchived": "Pokaż zarchiwizowane",
+      "loadFailed": "Nie udało się wczytać kosztów stałych.",
+      "empty": "Nie dodano jeszcze kosztów stałych.",
+      "archived": "Zarchiwizowany",
+      "ended": "Zakończony",
+      "menu": "Akcje: {{name}}",
+      "nextPayment": "Następna płatność: {{date}}",
+      "columns": {
+        "name": "Nazwa",
+        "category": "Kategoria",
+        "amount": "Kwota",
+        "schedule": "Harmonogram",
+        "next": "Następna płatność",
+        "actions": "Akcje"
+      },
+      "schedule": {
+        "monthly": "Co miesiąc, {{day}}. dnia",
+        "quarterly": "Co 3 miesiące, {{day}}. dnia",
+        "yearly": "Co rok, {{date}}",
+        "until": "{{schedule}}, do {{date}}"
+      },
+      "frequencies": {
+        "monthly": "Co miesiąc",
+        "quarterly": "Co kwartał",
+        "yearly": "Co rok"
+      },
+      "actions": {
+        "edit": "Edytuj",
+        "details": "Szczegóły",
+        "archive": "Archiwizuj",
+        "restore": "Przywróć",
+        "history": "Historia zmian"
+      },
+      "form": {
+        "newTitle": "Nowy koszt stały",
+        "editTitle": "Edytuj koszt stały",
+        "detailsTitle": "Koszt stały",
+        "name": "Nazwa",
+        "namePlaceholder": "np. Czynsz za lokal",
+        "gross": "Kwota brutto",
+        "vatRate": "Stawka VAT",
+        "category": "Kategoria",
+        "categoryPlaceholder": "Wybierz kategorię",
+        "supplier": "Dostawca",
+        "paymentMethod": "Forma płatności",
+        "frequency": "Jak często",
+        "firstDueDate": "Data pierwszej płatności",
+        "firstDueDateHint": "Od niej zależy dzień płatności w kolejnych miesiącach.",
+        "pastHint": "Ta data już minęła: za miesiące od niej do dziś pojawią się wpisy do zatwierdzenia. Niepotrzebne możesz pominąć.",
+        "endDate": "Data końca",
+        "endDateHint": "Opcjonalnie, np. koniec umowy najmu.",
+        "endBeforeStart": "Data końca nie może być wcześniejsza niż data pierwszej płatności."
+      },
+      "notifications": {
+        "saved": "Zapisano.",
+        "archived": "Zarchiwizowano: {{name}}.",
+        "restored": "Przywrócono: {{name}}."
+      },
+      "pending": {
+        "title": "Do zatwierdzenia",
+        "none": "Nie ma nic do zatwierdzenia.",
+        "due": "Termin: {{date}}",
+        "confirm": "Zatwierdź",
+        "change": "Zmień kwotę lub datę",
+        "skip": "Pomiń",
+        "more": "Więcej: {{name}}",
+        "confirmed": "Dodano koszt: {{name}}, {{amount}}.",
+        "skipped": "Pominięto: {{name}} z {{date}}.",
+        "skipTitle": "Pominąć ten wpis?",
+        "skipText": "„{{name}}” z {{date}} nie stanie się kosztem. Tego nie da się cofnąć.",
+        "changeTitle": "Zatwierdź z inną kwotą lub datą",
+        "amount": "Kwota brutto",
+        "date": "Data kosztu",
+        "banner": "Koszty stałe do zatwierdzenia: {{count}}.",
+        "bannerLink": "Przejdź do kosztów stałych"
       }
     }
   },

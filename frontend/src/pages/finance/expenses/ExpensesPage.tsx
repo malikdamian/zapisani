@@ -18,6 +18,7 @@ import { useCurrentUser } from '../../../auth/useMe'
 import { formatMoney } from '../../../lib/format'
 import { BulkActions } from './BulkActions'
 import { categoryNames } from './categories'
+import { PendingRecurringBanner } from '../recurring/PendingRecurringBanner'
 import { ExpenseFiltersBar } from './ExpenseFiltersBar'
 import { ExpenseHistoryDrawer } from './ExpenseHistoryDrawer'
 import { ExpenseList } from './ExpenseList'
@@ -94,6 +95,8 @@ export function ExpensesPage() {
           <Button onClick={() => open({ kind: 'expense' })}>{t('finance.expenses.add')}</Button>
         )}
       </Group>
+
+      <PendingRecurringBanner />
 
       <ExpenseFiltersBar filters={filters} groups={groups.data ?? []} onChange={changeFilters} />
 
