@@ -1,0 +1,5 @@
+[
+  { "name": "Zabiegi" },
+  { "name": "Szkolenia" },
+  { "name": "Sprzedaż kosmetyków", "tracks_purchase_cost": true }
+]

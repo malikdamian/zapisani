@@ -1,4 +1,5 @@
-"""The expense groups and categories every business starts with, from the salon's Excel sheet.
+"""The expense categories and revenue sources every business starts with, from the salon's Excel
+sheet.
 
 The Polish names are data: people rename, reorder and archive them like their own.
 """
@@ -9,15 +10,21 @@ from typing import TypedDict
 
 from core.models import Tenant
 
-from .models import ExpenseCategory, ExpenseGroup
+from .models import ExpenseCategory, ExpenseGroup, RevenueSource
 
 DEFAULTS_FILE = Path(__file__).with_name("default_expense_categories.json")
+REVENUE_SOURCES_FILE = Path(__file__).with_name("default_revenue_sources.json")
 
 
 class DefaultGroup(TypedDict, total=False):
     name: str
     system_key: str
     categories: list[str]
+
+
+class DefaultRevenueSource(TypedDict, total=False):
+    name: str
+    tracks_purchase_cost: bool
 
 
 def default_expense_groups() -> list[DefaultGroup]:
@@ -37,3 +44,20 @@ def create_default_expense_categories(tenant: Tenant) -> None:
             ExpenseCategory.objects.create(
                 tenant=tenant, group=group, name=name, position=category_position
             )
+
+
+def default_revenue_sources() -> list[DefaultRevenueSource]:
+    sources: list[DefaultRevenueSource] = json.loads(
+        REVENUE_SOURCES_FILE.read_text(encoding="utf-8")
+    )
+    return sources
+
+
+def create_default_revenue_sources(tenant: Tenant) -> None:
+    for position, default in enumerate(default_revenue_sources()):
+        RevenueSource.objects.create(
+            tenant=tenant,
+            name=default["name"],
+            position=position,
+            tracks_purchase_cost=default.get("tracks_purchase_cost", False),
+        )
