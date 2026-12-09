@@ -230,10 +230,11 @@
   },
   "finance": {
     "tabs": {
+      "revenue": "Przychody",
       "expenses": "Koszty",
       "recurring": "Koszty stałe",
       "staffCosts": "Koszty pracowników",
-      "categories": "Kategorie kosztów"
+      "categories": "Kategorie"
     },
     "expenses": {
       "description": "Koszty salonu w wybranym miesiącu.",
@@ -341,7 +342,8 @@
       }
     },
     "categories": {
-      "description": "Grupy i kategorie, w których zapisujesz koszty.",
+      "description": "Kategorie kosztów i źródła przychodów, których używasz w finansach.",
+      "expensesTitle": "Kategorie kosztów",
       "showArchived": "Pokaż zarchiwizowane",
       "addGroup": "Dodaj grupę",
       "addCategory": "Dodaj kategorię",
@@ -484,6 +486,75 @@
         "date": "Data kosztu",
         "banner": "Koszty stałe do zatwierdzenia: {{count}}.",
         "bannerLink": "Przejdź do kosztów stałych"
+      }
+    },
+    "revenue": {
+      "description": "Utarg z zabiegów, szkoleń i sprzedaży produktów. Możesz wpisać kwotę z jednego dnia albo sumę z całego miesiąca.",
+      "add": "Dodaj przychód",
+      "showArchived": "Pokaż zarchiwizowane",
+      "loadFailed": "Nie udało się wczytać przychodów.",
+      "empty": "Brak przychodów w tym miesiącu.",
+      "monthTotal": "Razem w miesiącu",
+      "margin": "Marża: {{amount}}",
+      "wholeMonth": "Cały miesiąc",
+      "archived": "Zarchiwizowany",
+      "menu": "Akcje: {{name}}",
+      "columns": {
+        "date": "Data",
+        "source": "Źródło",
+        "paymentMethod": "Forma płatności",
+        "amount": "Kwota"
+      },
+      "actions": {
+        "edit": "Edytuj",
+        "details": "Szczegóły",
+        "archive": "Archiwizuj",
+        "restore": "Przywróć",
+        "history": "Historia zmian"
+      },
+      "form": {
+        "newTitle": "Nowy przychód",
+        "editTitle": "Edytuj przychód",
+        "detailsTitle": "Przychód",
+        "source": "Źródło",
+        "sourcePlaceholder": "Wybierz źródło",
+        "gross": "Kwota brutto",
+        "purchaseCost": "Koszt zakupu",
+        "purchaseCostHint": "Ile salon zapłacił za sprzedane produkty. Służy tylko do policzenia marży i nie liczy się jako koszt.",
+        "period": "Okres",
+        "day": "Jeden dzień",
+        "month": "Cały miesiąc",
+        "date": "Data",
+        "monthLabel": "Miesiąc",
+        "paymentMethod": "Forma płatności",
+        "noPaymentMethod": "Nie podano",
+        "note": "Notatka"
+      },
+      "notifications": {
+        "saved": "Zapisano.",
+        "archived": "Zarchiwizowano przychód.",
+        "restored": "Przywrócono przychód."
+      }
+    },
+    "revenueSources": {
+      "title": "Źródła przychodów",
+      "add": "Dodaj źródło",
+      "edit": "Edytuj",
+      "archived": "Zarchiwizowane",
+      "purchaseCost": "Koszt zakupu",
+      "empty": "Brak źródeł.",
+      "loadFailed": "Nie udało się wczytać źródeł przychodów.",
+      "form": {
+        "newTitle": "Nowe źródło przychodów",
+        "editTitle": "Edytuj źródło przychodów",
+        "name": "Nazwa źródła",
+        "tracksPurchaseCost": "Zapisuj koszt zakupu",
+        "tracksPurchaseCostHint": "Dla sprzedaży produktów: przy przychodzie wpiszesz, ile salon zapłacił za towar, i zobaczysz marżę."
+      },
+      "notifications": {
+        "saved": "Zapisano.",
+        "archived": "Zarchiwizowano: {{name}}.",
+        "restored": "Przywrócono: {{name}}."
       }
     }
   },

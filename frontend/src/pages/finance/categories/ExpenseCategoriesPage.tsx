@@ -1,16 +1,15 @@
 import {
-  ActionIcon,
   Alert,
   Badge,
   Button,
   Center,
   Group,
   Loader,
-  Menu,
   Paper,
   Stack,
   Switch,
   Text,
+  Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
@@ -29,7 +28,10 @@ import { useCurrentUser } from '../../../auth/useMe'
 import { CategoryNameModal } from './CategoryNameModal'
 import { GroupNameModal } from './GroupNameModal'
 import { CategoryHistoryDrawer, GroupHistoryDrawer } from './HistoryDrawers'
+import { ItemControls } from './ItemControls'
+import { archiveAction, type MenuAction } from './menu'
 import { canMove, visibleItems } from './ordering'
+import { RevenueSourcesSection } from './RevenueSourcesSection'
 import { useRefreshExpenseGroups } from './queries'
 
 type Dialog =
@@ -87,49 +89,57 @@ export function ExpenseCategoriesPage() {
   }
 
   return (
-    <Stack>
+    <Stack gap="xl">
       <Group justify="space-between">
         <Text c="dimmed">{t('finance.categories.description')}</Text>
-        <Group>
-          <Switch
-            label={t('finance.categories.showArchived')}
-            checked={showArchived}
-            onChange={(event) => setShowArchived(event.currentTarget.checked)}
-          />
+        <Switch
+          label={t('finance.categories.showArchived')}
+          checked={showArchived}
+          onChange={(event) => setShowArchived(event.currentTarget.checked)}
+        />
+      </Group>
+
+      <RevenueSourcesSection showArchived={showArchived} canManage={canManage} />
+
+      <Stack gap="sm">
+        <Group justify="space-between">
+          <Title order={2} size="h4">
+            {t('finance.categories.expensesTitle')}
+          </Title>
           {canManage && (
-            <Button onClick={() => actions.open({ kind: 'group' })}>
+            <Button variant="default" onClick={() => actions.open({ kind: 'group' })}>
               {t('finance.categories.addGroup')}
             </Button>
           )}
         </Group>
-      </Group>
 
-      {groups.isPending && (
-        <Center p="xl">
-          <Loader />
-        </Center>
-      )}
-      {groups.isError && (
-        <Alert color="red">
-          <Group justify="space-between">
-            {t('finance.categories.loadFailed')}
-            <Button variant="white" color="red" size="xs" onClick={() => void groups.refetch()}>
-              {t('common.retry')}
-            </Button>
-          </Group>
-        </Alert>
-      )}
-      {groups.data &&
-        visibleItems(groups.data, showArchived).map((group) => (
-          <GroupCard
-            key={group.id}
-            group={group}
-            groups={groups.data}
-            showArchived={showArchived}
-            canManage={canManage}
-            actions={actions}
-          />
-        ))}
+        {groups.isPending && (
+          <Center p="xl">
+            <Loader />
+          </Center>
+        )}
+        {groups.isError && (
+          <Alert color="red">
+            <Group justify="space-between">
+              {t('finance.categories.loadFailed')}
+              <Button variant="white" color="red" size="xs" onClick={() => void groups.refetch()}>
+                {t('common.retry')}
+              </Button>
+            </Group>
+          </Alert>
+        )}
+        {groups.data &&
+          visibleItems(groups.data, showArchived).map((group) => (
+            <GroupCard
+              key={group.id}
+              group={group}
+              groups={groups.data}
+              showArchived={showArchived}
+              canManage={canManage}
+              actions={actions}
+            />
+          ))}
+      </Stack>
 
       <GroupNameModal
         opened={dialogOpened && dialog?.kind === 'group'}
@@ -313,69 +323,6 @@ function CategoryRow({ category, categories, group, editable, actions }: Categor
         }
         menu={menu}
       />
-    </Group>
-  )
-}
-
-type MenuAction = { label: string; onClick: () => void; color?: string }
-
-function archiveAction(
-  t: ReturnType<typeof useTranslation>['t'],
-  item: { is_archived?: boolean },
-  setArchived: (archived: boolean) => void,
-): MenuAction {
-  return item.is_archived
-    ? { label: t('finance.categories.restore'), onClick: () => setArchived(false) }
-    : { label: t('finance.categories.archive'), onClick: () => setArchived(true), color: 'red' }
-}
-
-type Moves = { up: boolean; down: boolean; onMove: (direction: MoveDirectionEnum) => void }
-
-function ItemControls({ name, moves, menu }: { name: string; moves?: Moves; menu: MenuAction[] }) {
-  const { t } = useTranslation()
-
-  return (
-    <Group gap={4} wrap="nowrap">
-      {moves && (
-        <>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            disabled={!moves.up}
-            onClick={() => moves.onMove('up')}
-            aria-label={t('finance.categories.moveUp', { name })}
-          >
-            ↑
-          </ActionIcon>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            disabled={!moves.down}
-            onClick={() => moves.onMove('down')}
-            aria-label={t('finance.categories.moveDown', { name })}
-          >
-            ↓
-          </ActionIcon>
-        </>
-      )}
-      <Menu position="bottom-end" withinPortal>
-        <Menu.Target>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label={t('finance.categories.menu', { name })}
-          >
-            ⋯
-          </ActionIcon>
-        </Menu.Target>
-        <Menu.Dropdown>
-          {menu.map((action) => (
-            <Menu.Item key={action.label} color={action.color} onClick={action.onClick}>
-              {action.label}
-            </Menu.Item>
-          ))}
-        </Menu.Dropdown>
-      </Menu>
     </Group>
   )
 }
