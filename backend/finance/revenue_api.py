@@ -6,6 +6,7 @@ from typing import Any
 from django.db import models
 from django.db.models import Count, F, QuerySet, Sum, Value
 from django.db.models.functions import Coalesce
+from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
@@ -25,6 +26,8 @@ from core.api import (
 from core.permissions import current_membership
 
 from .api import FINANCE_PERMISSIONS, OrderedViewSetMixin
+from .exports import revenue_table
+from .exports_api import EXPORT_PERMISSIONS, FILE_RESPONSES, ExportQuerySerializer, list_export
 from .filters import RevenueFilter
 from .models import Revenue, RevenueSource
 from .ordering import next_position
@@ -212,3 +215,9 @@ class RevenueViewSet(
             .order_by("source__position", "source")
         )
         return Response(RevenueSummarySerializer(totals).data)
+
+    @extend_schema(parameters=[ExportQuerySerializer], responses=FILE_RESPONSES, filters=True)
+    @action(detail=False, methods=["get"], permission_classes=EXPORT_PERMISSIONS)
+    def export(self, request: Request) -> HttpResponse:
+        """The revenue that the same filters return, as an XLSX or CSV file."""
+        return list_export(request, revenue_table(self.filter_queryset(self.get_queryset())))
