@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:55+0100\n"
+"POT-Creation-Date: 2026-12-09 16:48+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -237,6 +237,16 @@ msgstr "Grupa o tej nazwie już istnieje."
 #: finance/api.py:81
 msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
+
+#: finance/dashboard_api.py:32
+#
+msgid "The last month cannot be before the first one."
+msgstr "Ostatni miesiąc nie może być wcześniejszy niż pierwszy."
+
+#: finance/dashboard_api.py:36
+#, python-format
+msgid "Choose at most %(count)d months."
+msgstr "Wybierz najwyżej %(count)d miesięcy."
 
 #
 #: finance/expenses_api.py:50
@@ -534,8 +544,8 @@ msgstr "źródło przychodu"
 msgid "revenue sources"
 msgstr "źródła przychodów"
 
-#: finance/models.py:435
 #
+#: finance/models.py:435
 msgid "whole month"
 msgstr "cały miesiąc"
 
@@ -552,8 +562,8 @@ msgstr "koszt zakupu"
 msgid "note"
 msgstr "notatka"
 
-#: finance/models.py:466
 #
+#: finance/models.py:466
 msgctxt "revenue"
 msgid "archived"
 msgstr "zarchiwizowany"
@@ -562,8 +572,8 @@ msgstr "zarchiwizowany"
 msgid "revenue"
 msgstr "przychód"
 
-#: finance/models.py:472
 #
+#: finance/models.py:472
 msgid "revenue entries"
 msgstr "przychody"
 
@@ -590,8 +600,8 @@ msgstr ""
 "Kategoria tego kosztu stałego jest zarchiwizowana. Wybierz inną w koszcie "
 "stałym."
 
-#: finance/revenue_api.py:51
 #
+#: finance/revenue_api.py:51
 msgid "A source with this name already exists."
 msgstr "Źródło o tej nazwie już istnieje."
 

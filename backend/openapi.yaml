@@ -113,6 +113,72 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/finance/dashboard/monthly/:
+    get:
+      operationId: finance_dashboard_monthly_retrieve
+      description: Each month of the period, with the same month a year earlier, for
+        the chart.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        description: The last month (the same as the first one for one month).
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        description: The first month.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardMonthly'
+          description: ''
+  /api/finance/dashboard/summary/:
+    get:
+      operationId: finance_dashboard_summary_retrieve
+      description: Totals, the same months a year earlier, expenses by group and revenue
+        by source.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        description: The last month (the same as the first one for one month).
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        description: The first month.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardSummary'
+          description: ''
   /api/finance/expense-attachments/:
     post:
       operationId: finance_expense_attachments_create
@@ -1966,6 +2032,160 @@ components:
     BlankEnum:
       enum:
       - ''
+    DashboardCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - id
+      - name
+      - total
+    DashboardGroup:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        is_system:
+          type: boolean
+          description: The staff costs group, without categories.
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardCategory'
+          description: The largest first.
+      required:
+      - categories
+      - id
+      - is_system
+      - name
+      - total
+    DashboardMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        expenses:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        profit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        previous_revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The same month a year earlier.
+        previous_expenses:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The same month a year earlier.
+        previous_profit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The same month a year earlier.
+      required:
+      - expenses
+      - month
+      - previous_expenses
+      - previous_profit
+      - previous_revenue
+      - profit
+      - revenue
+    DashboardMonthly:
+      type: object
+      properties:
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardMonth'
+      required:
+      - months
+    DashboardSource:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - id
+      - name
+      - total
+    DashboardSummary:
+      type: object
+      properties:
+        start:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        end:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        includes_staff_costs:
+          type: boolean
+          description: 'False without view_all_earnings: staff costs are left out
+            of every amount.'
+        totals:
+          $ref: '#/components/schemas/Totals'
+        previous:
+          allOf:
+          - $ref: '#/components/schemas/Totals'
+          description: The same months a year earlier.
+        expense_groups:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardGroup'
+          description: Groups with expenses in the period, the largest first.
+        revenue_sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/DashboardSource'
+          description: Sources with revenue in the period, the largest first.
+      required:
+      - end
+      - expense_groups
+      - includes_staff_costs
+      - previous
+      - revenue_sources
+      - start
+      - totals
     Expense:
       type: object
       description: |-
@@ -3539,6 +3759,37 @@ components:
       - id
       - name
       - slug
+    Totals:
+      type: object
+      properties:
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        expenses:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        profit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: 'Revenue minus expenses: what is left.'
+        margin:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,11}(?:\.\d{0,1})?$
+          readOnly: true
+          nullable: true
+          description: The profit as a percentage of revenue; empty without revenue.
+      required:
+      - expenses
+      - margin
+      - profit
+      - revenue
     VatRateEnum:
       enum:
       - '23'
