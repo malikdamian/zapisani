@@ -1,4 +1,4 @@
-import { ActionIcon, Button, Card, Group, Menu, Stack, Text, Title } from '@mantine/core'
+import { Button, Card, Group, Menu, Stack, Text, Title } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useTranslation } from 'react-i18next'
 
@@ -7,6 +7,7 @@ import type { RecurringExpenseOccurrence } from '../../../api/generated/model'
 import { formatDay, formatMoney } from '../../../lib/format'
 import type { CategoryName } from '../expenses/categories'
 import { useRefreshRecurring } from './queries'
+import { MoreButton } from '../../../components/MoreButton'
 
 type Props = {
   entries: readonly RecurringExpenseOccurrence[]
@@ -76,15 +77,9 @@ export function PendingEntries({ entries, categories, canManage, onChange, onSki
                     </Button>
                     <Menu position="bottom-end" withinPortal>
                       <Menu.Target>
-                        <ActionIcon
-                          variant="subtle"
-                          color="gray"
-                          aria-label={t('finance.recurring.pending.more', {
-                            name: recurring.name,
-                          })}
-                        >
-                          ⋯
-                        </ActionIcon>
+                        <MoreButton
+                          label={t('finance.recurring.pending.more', { name: recurring.name })}
+                        />
                       </Menu.Target>
                       <Menu.Dropdown>
                         <Menu.Item onClick={() => onChange(entry)}>

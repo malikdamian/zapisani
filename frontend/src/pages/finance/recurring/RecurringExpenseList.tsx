@@ -1,4 +1,4 @@
-import { ActionIcon, Badge, Box, Card, Group, Menu, Stack, Text } from '@mantine/core'
+import { Badge, Box, Card, Group, Menu, Stack, Text } from '@mantine/core'
 import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
@@ -6,6 +6,7 @@ import type { RecurringExpense } from '../../../api/generated/model'
 import { formatDay, formatMoney } from '../../../lib/format'
 import type { CategoryName } from '../expenses/categories'
 import { schedule } from './schedule'
+import { MoreButton } from '../../../components/MoreButton'
 
 export type RecurringActions = {
   open: (recurring: RecurringExpense) => void
@@ -170,13 +171,7 @@ function RowMenu({
     <Box onClick={(event) => event.stopPropagation()}>
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label={t('finance.recurring.menu', { name: recurring.name })}
-          >
-            ⋯
-          </ActionIcon>
+          <MoreButton label={t('finance.recurring.menu', { name: recurring.name })} />
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item onClick={() => actions.open(recurring)}>

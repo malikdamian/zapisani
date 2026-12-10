@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { ExpenseAttachment } from '../../../api/generated/model'
 import { formatFileSize } from '../../../lib/format'
 import { ACCEPTED_FILE_TYPES, fileKind } from './attachments'
+import { IconX } from '@tabler/icons-react'
 
 export type PendingFile = { key: string; file: File; error?: string }
 
@@ -123,7 +124,7 @@ function FileRow({ kind, name, detail, removeLabel, onRemove }: FileRowProps) {
       </Group>
       {removeLabel && (
         <ActionIcon variant="subtle" color="gray" onClick={onRemove} aria-label={removeLabel}>
-          ✕
+          <IconX size={16} />
         </ActionIcon>
       )}
     </Group>

@@ -1,4 +1,13 @@
-import { Badge, Group, Paper, Stack, Text, UnstyledButton, VisuallyHidden } from '@mantine/core'
+import {
+  Badge,
+  Group,
+  Loader,
+  Paper,
+  Stack,
+  Text,
+  UnstyledButton,
+  VisuallyHidden,
+} from '@mantine/core'
 import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
@@ -6,6 +15,7 @@ import type { Expense } from '../../../api/generated/model'
 import { formatDay, formatMoney } from '../../../lib/format'
 import type { CategoryName } from './categories'
 import { type ExpenseActions, ExpenseRowMenu } from './ExpenseRowMenu'
+import { IconPaperclip } from '@tabler/icons-react'
 
 type Props = {
   expenses: Expense[]
@@ -144,8 +154,9 @@ function ExpenseTable({
                 variant="light"
                 color="gray"
                 title={t('finance.expenses.attachmentCount', { count: expense.attachments.length })}
+                leftSection={<IconPaperclip size={12} />}
               >
-                📎 {expense.attachments.length}
+                {expense.attachments.length}
               </Badge>
             ),
         },
@@ -174,7 +185,7 @@ function ExpenseCards({ expenses, names, fetching, actions }: Props) {
   if (expenses.length === 0) {
     return (
       <Text c="dimmed" ta="center" py="xl">
-        {fetching ? '…' : t('finance.expenses.empty')}
+        {fetching ? <Loader size="sm" /> : t('finance.expenses.empty')}
       </Text>
     )
   }
@@ -192,9 +203,10 @@ function ExpenseCards({ expenses, names, fetching, actions }: Props) {
             <Group gap={6}>
               {expense.is_archived && <ArchivedBadge />}
               {expense.attachments.length > 0 && (
-                <Text size="xs" c="dimmed">
-                  📎 {expense.attachments.length}
-                </Text>
+                <Group gap={2} c="dimmed">
+                  <IconPaperclip size={12} />
+                  <Text size="xs">{expense.attachments.length}</Text>
+                </Group>
               )}
             </Group>
           </Stack>

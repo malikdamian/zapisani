@@ -1,5 +1,4 @@
 import {
-  ActionIcon,
   Alert,
   Badge,
   Button,
@@ -32,6 +31,7 @@ import { InviteMemberModal } from './InviteMemberModal'
 import { MemberHistoryDrawer } from './MemberHistoryDrawer'
 import { type MemberAction, memberActions } from './permissions'
 import { useRefreshTeam } from './queries'
+import { MoreButton } from '../../../components/MoreButton'
 
 const STATUS_COLORS: Record<MembershipStatusEnum, string> = {
   invited: 'blue',
@@ -184,13 +184,7 @@ function MemberRow({ member, actions, onAction }: RowProps) {
         {actions.length > 0 && (
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                aria-label={t('team.actions.menu', { name })}
-              >
-                ⋯
-              </ActionIcon>
+              <MoreButton label={t('team.actions.menu', { name })} />
             </Menu.Target>
             <Menu.Dropdown>
               {actions.map((action, index) => (
