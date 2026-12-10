@@ -18,4 +18,6 @@ export interface ExpenseCategory {
   name: string
   readonly position: number
   is_archived?: boolean
+  /** The front desk may record expenses of this category at the cash desk. */
+  at_cash_desk?: boolean
 }

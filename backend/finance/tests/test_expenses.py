@@ -58,6 +58,7 @@ def test_an_expense_needs_only_the_gross_amount(owner, tenant_a):
         "category": category(tenant_a).pk,
         "supplier": "Wspólnota",
         "payment_method": "card",
+        "from_cash_box": False,
         "description": "Listopad",
         "is_archived": False,
         "attachments": [],

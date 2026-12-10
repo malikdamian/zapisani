@@ -48,7 +48,7 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
             None,
             "Podgląd finansów, Zarządzanie finansami, Podgląd zarobków wszystkich osób, "
             "Edycja grafików wszystkich osób, Zarządzanie zespołem i uprawnieniami, "
-            "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych",
+            "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych, Obsługa kasy",
         ),
     }
     assert changes(entries[1]) == {

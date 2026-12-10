@@ -50,6 +50,11 @@ export function formatDateTime(value: DateInput): string {
   return inAppTimeZone(value).format('DD.MM.YYYY HH:mm')
 }
 
+/** 14:30 */
+export function formatTime(value: DateInput): string {
+  return inAppTimeZone(value).format('HH:mm')
+}
+
 /** piątek, 4 grudnia 2026 */
 export function formatLongDate(value: DateInput): string {
   return inAppTimeZone(value).format('dddd, D MMMM YYYY')

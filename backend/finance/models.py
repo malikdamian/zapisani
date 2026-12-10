@@ -74,6 +74,7 @@ class ExpenseCategory(OrderedModel):
         ExpenseGroup, on_delete=models.PROTECT, related_name="categories", verbose_name=_("group")
     )
     name = models.CharField(_("name"), max_length=100)
+    at_cash_desk = models.BooleanField(_("available at the cash desk"), default=False)
 
     class Meta:
         verbose_name = _("expense category")
@@ -148,6 +149,16 @@ class Expense(TenantScopedModel):
     payment_method = models.CharField(
         _("payment method"), max_length=20, choices=PaymentMethod.choices
     )
+    # Cash taken from the salon's cash box, so the cash desk counts it; only with cash.
+    from_cash_box = models.BooleanField(_("paid from the cash box"), default=False)
+    staff_member = models.ForeignKey(
+        "staff.StaffMember",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("paid by"),
+    )
     description = models.TextField(_("description"), blank=True, default="")
     # Empty for expenses the app adds itself (e.g. recurring ones).
     created_by = models.ForeignKey(
@@ -172,6 +183,10 @@ class Expense(TenantScopedModel):
             models.CheckConstraint(
                 condition=Q(net_amount__isnull=True) | Q(net_amount__lte=F("gross_amount")),
                 name="finance_expense_net_not_above_gross",
+            ),
+            models.CheckConstraint(
+                condition=Q(from_cash_box=False) | Q(payment_method=PaymentMethod.CASH),
+                name="finance_expense_cash_box_only_cash",
             ),
         ]
 
@@ -453,6 +468,14 @@ class Revenue(TenantScopedModel):
     )
     payment_method = models.CharField(
         _("payment method"), max_length=20, choices=PaymentMethod.choices, blank=True, default=""
+    )
+    staff_member = models.ForeignKey(
+        "staff.StaffMember",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("received by"),
     )
     note = models.TextField(_("note"), blank=True, default="")
     created_by = models.ForeignKey(

@@ -190,6 +190,10 @@
       "schedule": "Grafik",
       "salon": "Salon"
     },
+    "cash_desk": {
+      "label": "Kasa",
+      "description": "Wpłaty i koszty z kasy z bieżącego dnia, bez reszty finansów."
+    },
     "view_finance": {
       "label": "Podgląd finansów",
       "description": "Przychody, koszty i wynik salonu."
@@ -241,11 +245,73 @@
   "finance": {
     "tabs": {
       "dashboard": "Podsumowanie",
+      "cashDesk": "Kasa",
       "revenue": "Przychody",
       "expenses": "Koszty",
       "recurring": "Koszty stałe",
       "staffCosts": "Koszty pracowników",
       "categories": "Kategorie"
+    },
+    "cashDesk": {
+      "description": "Wpłaty za usługi i koszty zapłacone z kasy, wpisywane na bieżąco w ciągu dnia.",
+      "today": "Dziś",
+      "day": "Dzień",
+      "addPayment": "Dodaj wpłatę",
+      "addExpense": "Dodaj koszt",
+      "loadFailed": "Nie udało się wczytać kasy.",
+      "readOnly": "To nie jest dzisiejszy dzień, więc wpisów nie można zmieniać.",
+      "totals": {
+        "payments": "Wpłaty",
+        "expenses": "Koszty z kasy",
+        "cashChange": "Gotówka w kasie",
+        "cashChangeHint": "Wpłaty gotówką minus koszty z kasy",
+        "count_one": "{{count}} wpis",
+        "count_few": "{{count}} wpisy",
+        "count_many": "{{count}} wpisów",
+        "count_other": "{{count}} wpisu",
+        "byMethod": "Formy płatności:"
+      },
+      "payments": {
+        "title": "Wpłaty",
+        "empty": "Brak wpłat w tym dniu.",
+        "noMethod": "Nie podano"
+      },
+      "expenses": {
+        "title": "Koszty z kasy",
+        "empty": "Brak kosztów z kasy w tym dniu.",
+        "receipt": "Paragon dodany"
+      },
+      "menu": "Akcje: {{name}}",
+      "edit": "Edytuj",
+      "remove": "Usuń",
+      "removed": "Usunięto wpis.",
+      "saved": "Zapisano.",
+      "noCategories": "Żadna kategoria nie jest dostępna w kasie. Właściciel może to zmienić w zakładce Kategorie.",
+      "form": {
+        "newPayment": "Nowa wpłata",
+        "editPayment": "Edytuj wpłatę",
+        "newExpense": "Nowy koszt z kasy",
+        "editExpense": "Edytuj koszt z kasy",
+        "amount": "Kwota",
+        "paymentMethod": "Forma płatności",
+        "source": "Za co",
+        "receivedBy": "Kto przyjął",
+        "paidBy": "Kto zapłacił",
+        "personPlaceholder": "Wybierz osobę",
+        "note": "Notatka",
+        "notePlaceholder": "Np. manicure hybrydowy, pani Kowalska",
+        "category": "Kategoria",
+        "supplier": "Komu zapłacono",
+        "supplierPlaceholder": "Np. kurier DPD",
+        "description": "Opis",
+        "descriptionHint": "Jeśli zapłacono z własnych pieniędzy, napisz to tutaj, żeby zwrócić je z kasy.",
+        "receipt": "Zdjęcie paragonu",
+        "takePhoto": "Zrób zdjęcie",
+        "chooseFile": "Wybierz plik",
+        "receiptAdded": "Paragon jest już dodany.",
+        "receiptFailed": "Koszt zapisano, ale nie udało się dodać paragonu: {{message}}",
+        "addNext": "Dodaj i następny"
+      }
     },
     "expenses": {
       "description": "Koszty salonu w wybranym miesiącu.",
@@ -373,6 +439,10 @@
       "archive": "Archiwizuj",
       "restore": "Przywróć",
       "history": "Historia zmian",
+      "atCashDesk": "Kasa",
+      "atCashDeskHint": "Recepcja może wybrać tę kategorię w zakładce Kasa.",
+      "openAtCashDesk": "Udostępnij w kasie",
+      "closeAtCashDesk": "Ukryj w kasie",
       "groupForm": {
         "newTitle": "Nowa grupa",
         "renameTitle": "Zmień nazwę grupy",
@@ -387,7 +457,9 @@
       "notifications": {
         "saved": "Zapisano.",
         "archived": "Zarchiwizowano: {{name}}.",
-        "restored": "Przywrócono: {{name}}."
+        "restored": "Przywrócono: {{name}}.",
+        "openedAtCashDesk": "Kategoria „{{name}}” jest teraz dostępna w kasie.",
+        "closedAtCashDesk": "Kategoria „{{name}}” nie jest już dostępna w kasie."
       }
     },
     "month": {

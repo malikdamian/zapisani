@@ -1,6 +1,7 @@
 from rest_framework.routers import SimpleRouter
 
 from .api import ExpenseCategoryViewSet, ExpenseGroupViewSet
+from .cash_desk_api import CashDeskExpenseViewSet, CashDeskPaymentViewSet, CashDeskViewSet
 from .dashboard_api import DashboardViewSet
 from .expenses_api import ExpenseAttachmentViewSet, ExpenseViewSet
 from .recurring_api import RecurringExpenseOccurrenceViewSet, RecurringExpenseViewSet
@@ -18,5 +19,8 @@ router.register("finance/recurring-expense-entries", RecurringExpenseOccurrenceV
 router.register("finance/revenue-sources", RevenueSourceViewSet)
 router.register("finance/revenue", RevenueViewSet)
 router.register("finance/dashboard", DashboardViewSet, basename="finance-dashboard")
+router.register("finance/cash-desk/payments", CashDeskPaymentViewSet, basename="cash-desk-payment")
+router.register("finance/cash-desk/expenses", CashDeskExpenseViewSet, basename="cash-desk-expense")
+router.register("finance/cash-desk", CashDeskViewSet, basename="cash-desk")
 
 urlpatterns = router.urls

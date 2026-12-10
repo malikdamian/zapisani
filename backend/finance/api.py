@@ -34,8 +34,13 @@ FINANCE_PERMISSIONS: list[type[BasePermission]] = [
 class ExpenseCategorySerializer(TenantScopedModelSerializer[ExpenseCategory]):
     class Meta:
         model = ExpenseCategory
-        fields = ["id", "group", "name", "position", "is_archived"]
+        fields = ["id", "group", "name", "position", "is_archived", "at_cash_desk"]
         read_only_fields = ["position"]
+        extra_kwargs = {
+            "at_cash_desk": {
+                "help_text": "The front desk may record expenses of this category at the cash desk."
+            },
+        }
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         group: ExpenseGroup = attrs.get("group") or self.instance.group  # type: ignore[union-attr]

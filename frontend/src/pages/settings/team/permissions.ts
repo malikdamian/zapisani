@@ -2,7 +2,10 @@ import type { Me, Membership, PermissionEnum } from '../../../api/generated/mode
 
 /** The flags in the edit form. A new flag goes into one group (a test checks it). */
 export const PERMISSION_GROUPS = [
-  { key: 'finance', permissions: ['view_finance', 'manage_finance', 'view_all_earnings'] },
+  {
+    key: 'finance',
+    permissions: ['cash_desk', 'view_finance', 'manage_finance', 'view_all_earnings'],
+  },
   { key: 'schedule', permissions: ['edit_own_schedule', 'edit_all_schedules'] },
   {
     key: 'salon',

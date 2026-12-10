@@ -20,6 +20,8 @@ class DefaultGroup(TypedDict, total=False):
     name: str
     system_key: str
     categories: list[str]
+    # The everyday ones the front desk pays from the cash box.
+    cash_desk: list[str]
 
 
 class DefaultRevenueSource(TypedDict, total=False):
@@ -40,9 +42,14 @@ def create_default_expense_categories(tenant: Tenant) -> None:
             position=position,
             system_key=default.get("system_key", ""),
         )
+        at_cash_desk = set(default.get("cash_desk", []))
         for category_position, name in enumerate(default.get("categories", [])):
             ExpenseCategory.objects.create(
-                tenant=tenant, group=group, name=name, position=category_position
+                tenant=tenant,
+                group=group,
+                name=name,
+                position=category_position,
+                at_cash_desk=name in at_cash_desk,
             )
 
 

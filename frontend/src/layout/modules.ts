@@ -30,7 +30,7 @@ export const modules: AppModule[] = [
   { key: 'staff', path: '/staff', ready: true },
   { key: 'stations', path: '/stations' },
   { key: 'payroll', path: '/payroll' },
-  { key: 'finance', path: '/finance', anyOf: ['view_finance'], ready: true },
+  { key: 'finance', path: '/finance', anyOf: ['view_finance', 'cash_desk'], ready: true },
   { key: 'vouchers', path: '/vouchers' },
   { key: 'messages', path: '/messages' },
   { key: 'reports', path: '/reports' },
