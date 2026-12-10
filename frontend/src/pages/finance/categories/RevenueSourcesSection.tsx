@@ -14,6 +14,7 @@ import type { RevenueSource } from '../../../api/generated/model'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
 import { useRefreshRevenue } from '../revenue/queries'
 import { ItemControls } from './ItemControls'
+import controls from './ItemControls.module.css'
 import { archiveAction, type MenuAction } from './menu'
 import { canMove, visibleItems } from './ordering'
 import { RevenueSourceModal } from './RevenueSourceModal'
@@ -104,6 +105,7 @@ export function RevenueSourcesSection({ showArchived, canManage }: Props) {
               justify="space-between"
               wrap="nowrap"
               py={6}
+              className={controls.row}
               style={
                 index ? { borderTop: '1px solid var(--mantine-color-default-border)' } : undefined
               }

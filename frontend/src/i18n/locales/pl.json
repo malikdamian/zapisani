@@ -44,7 +44,16 @@
     "toggleMenu": "Pokaż lub ukryj menu",
     "userMenu": "Menu użytkownika",
     "logout": "Wyloguj się",
-    "tab": "Zakładka"
+    "tab": "Zakładka",
+    "soon": "wkrótce"
+  },
+  "profile": {
+    "menu": "Twoje dane",
+    "title": "Twoje dane",
+    "description": "Imię i nazwisko widać w nagłówku i w historii zmian.",
+    "firstName": "Imię",
+    "lastName": "Nazwisko",
+    "saved": "Zapisano."
   },
   "modules": {
     "calendar": "Kalendarz",
@@ -401,6 +410,7 @@
       "menu": "Akcje: {{name}}",
       "history": "Historia zmian",
       "invalidAmount": "Wpisz kwotę, np. 1234,56.",
+      "saved": "Zapisano",
       "amountLabel": "{{field}} – {{name}}",
       "columns": {
         "person": "Osoba",
@@ -506,7 +516,7 @@
         "changeTitle": "Zatwierdź z inną kwotą lub datą",
         "amount": "Kwota brutto",
         "date": "Data kosztu",
-        "banner": "Koszty stałe do zatwierdzenia: {{count}}.",
+        "banner": "Koszty stałe do zatwierdzenia: {{costs}}, {{amount}}.",
         "bannerLink": "Przejdź do kosztów stałych"
       }
     },
@@ -517,6 +527,8 @@
       "loadFailed": "Nie udało się wczytać przychodów.",
       "empty": "Brak przychodów w tym miesiącu. Możesz wpisać kwotę z jednego dnia albo sumę z całego miesiąca.",
       "monthTotal": "Razem w miesiącu",
+      "paymentTotals": "Formy płatności:",
+      "noPaymentMethod": "Nie podano",
       "margin": "Marża: {{amount}}",
       "wholeMonth": "Cały miesiąc",
       "archived": "Zarchiwizowany",

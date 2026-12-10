@@ -5,7 +5,7 @@ import { GuestOnly } from './auth/GuestOnly'
 import { RequireAuth } from './auth/RequireAuth'
 import { RequirePermission } from './auth/RequirePermission'
 import { FullPageLoader } from './components/FullPageLoader'
-import { AppLayout } from './layout/AppLayout'
+import { AppLayout, StartPage } from './layout/AppLayout'
 import { type ModuleKey, modules } from './layout/modules'
 import type { ModuleTab } from './layout/moduleTabs'
 import { ComingSoonPage } from './pages/ComingSoonPage'
@@ -123,7 +123,7 @@ export const router = createBrowserRouter([
           {
             element: <AppLayout />,
             children: [
-              { index: true, element: <Navigate to="/calendar" replace /> },
+              { index: true, element: <StartPage /> },
               ...modules.map((module) => ({
                 path: module.path,
                 element: (

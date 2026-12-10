@@ -141,13 +141,32 @@ class LogoutView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+class MeUpdateSerializer(serializers.Serializer[None]):
+    # The length of first_name and last_name on Django's user model.
+    first_name = serializers.CharField(max_length=150, allow_blank=True, required=False)
+    last_name = serializers.CharField(max_length=150, allow_blank=True, required=False)
+
+
 class MeView(APIView):
+    """The person logged in; ``PATCH`` changes their own name."""
+
     permission_classes = [IsAuthenticated]
 
     @extend_schema(responses={200: MeSerializer})
     def get(self, request: Request) -> Response:
         membership = current_membership(request)
         return Response(me_data(membership.user, membership))
+
+    @extend_schema(request=MeUpdateSerializer, responses={200: MeSerializer})
+    def patch(self, request: Request) -> Response:
+        membership = current_membership(request)
+        data = MeUpdateSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        user = membership.user
+        for field, value in data.validated_data.items():
+            setattr(user, field, value)
+        user.save(update_fields=list(data.validated_data))
+        return Response(me_data(user, membership))
 
 
 @method_decorator(csrf_protect, name="dispatch")

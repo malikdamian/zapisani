@@ -20,7 +20,13 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query'
 
-import type { LoginRequest, Me, PasswordResetRequest, SetPasswordRequest } from '../model'
+import type {
+  LoginRequest,
+  Me,
+  PasswordResetRequest,
+  PatchedMeUpdateRequest,
+  SetPasswordRequest,
+} from '../model'
 
 import { apiFetch } from '../../client'
 import type { ErrorType } from '../../client'
@@ -329,6 +335,9 @@ export const getAuthMeRetrieveUrl = () => {
   return `/api/auth/me/`
 }
 
+/**
+ * The person logged in; ``PATCH`` changes their own name.
+ */
 export const authMeRetrieve = async (options?: Parameters<typeof apiFetch>[1]): Promise<Me> => {
   return apiFetch<Me>(getAuthMeRetrieveUrl(), {
     ...options,
@@ -364,6 +373,7 @@ export const getAuthMeRetrieveQueryOptions = <
 export type AuthMeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authMeRetrieve>>>
 export type AuthMeRetrieveQueryError = ErrorType<unknown>
 
+/** The person logged in; ``PATCH`` changes their own name. */
 export function useAuthMeRetrieve<
   TData = Awaited<ReturnType<typeof authMeRetrieve>>,
   TError = ErrorType<unknown>,
@@ -382,6 +392,7 @@ export function useAuthMeRetrieve<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The person logged in; ``PATCH`` changes their own name. */
 export function useAuthMeRetrieve<
   TData = Awaited<ReturnType<typeof authMeRetrieve>>,
   TError = ErrorType<unknown>,
@@ -400,6 +411,7 @@ export function useAuthMeRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The person logged in; ``PATCH`` changes their own name. */
 export function useAuthMeRetrieve<
   TData = Awaited<ReturnType<typeof authMeRetrieve>>,
   TError = ErrorType<unknown>,
@@ -410,6 +422,7 @@ export function useAuthMeRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The person logged in; ``PATCH`` changes their own name. */
 export function useAuthMeRetrieve<
   TData = Awaited<ReturnType<typeof authMeRetrieve>>,
   TError = ErrorType<unknown>,
@@ -429,6 +442,90 @@ export function useAuthMeRetrieve<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getAuthMePartialUpdateUrl = () => {
+  return `/api/auth/me/`
+}
+
+/**
+ * The person logged in; ``PATCH`` changes their own name.
+ */
+export const authMePartialUpdate = async (
+  patchedMeUpdateRequest?: PatchedMeUpdateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Me> => {
+  return apiFetch<Me>(getAuthMePartialUpdateUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedMeUpdateRequest),
+  })
+}
+
+export const getAuthMePartialUpdateMutationKey = () => ['authMePartialUpdate'] as const
+
+export const getAuthMePartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof authMePartialUpdate>>,
+    TError,
+    AuthMePartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof authMePartialUpdate>>,
+  TError,
+  AuthMePartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAuthMePartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof authMePartialUpdate>>,
+    AuthMePartialUpdateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return authMePartialUpdate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type AuthMePartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof authMePartialUpdate>>
+>
+export type AuthMePartialUpdateMutationBody = PatchedMeUpdateRequest | undefined
+export type AuthMePartialUpdateMutationError = ErrorType<unknown>
+export type AuthMePartialUpdateMutationVariables = { data?: PatchedMeUpdateRequest }
+
+/** The person logged in; ``PATCH`` changes their own name. */
+export const useAuthMePartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof authMePartialUpdate>>,
+      TError,
+      AuthMePartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof authMePartialUpdate>>,
+  TError,
+  AuthMePartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getAuthMePartialUpdateMutationOptions(options), queryClient)
+}
 export const getAuthPasswordResetCreateUrl = () => {
   return `/api/auth/password-reset/`
 }

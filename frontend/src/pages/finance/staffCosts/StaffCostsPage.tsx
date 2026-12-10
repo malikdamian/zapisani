@@ -34,7 +34,7 @@ import { useCurrentUser } from '../../../auth/useMe'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
 import { formatMoney, formatMonth } from '../../../lib/format'
 import { useFinancePeriod } from '../usePeriod'
-import { AMOUNT_FIELDS, type AmountField, amountOf } from './amounts'
+import { AMOUNT_FIELDS, type AmountField, amountOf, hasNoAmounts } from './amounts'
 import { AmountInput } from './AmountInput'
 import { useSaveStaffCost } from './useSaveStaffCost'
 import { MoreButton } from '../../../components/MoreButton'
@@ -164,7 +164,7 @@ export function StaffCostsPage() {
                 {
                   accessor: 'person',
                   title: t('finance.staffCosts.columns.person'),
-                  render: (row) => <PersonName person={row.staff_member} />,
+                  render: (row) => <PersonName row={row} />,
                   footer: t('finance.staffCosts.monthTotal'),
                 },
                 ...AMOUNT_FIELDS.map((field) => ({
@@ -213,7 +213,7 @@ export function StaffCostsPage() {
             {rows.map((row) => (
               <Card key={row.staff_member.id} withBorder padding="sm" radius="md">
                 <Group justify="space-between" wrap="nowrap" mb="xs">
-                  <PersonName person={row.staff_member} />
+                  <PersonName row={row} />
                   <Group gap="xs" wrap="nowrap">
                     <Text fw={600} style={{ whiteSpace: 'nowrap' }}>
                       {formatMoney(amountOf(row.cost, 'total'))}
@@ -259,11 +259,14 @@ export function StaffCostsPage() {
   )
 }
 
-function PersonName({ person }: { person: StaffCostPerson }) {
+/** Greyed out when inactive or without amounts in the month, so the filled rows stand out. */
+function PersonName({ row }: { row: StaffCostRow }) {
   const { t } = useTranslation()
+  const person = row.staff_member
+  const dimmed = !person.is_active || hasNoAmounts(row.cost)
   return (
     <Group gap={6}>
-      <Text size="sm" fw={500} c={person.is_active ? undefined : 'dimmed'}>
+      <Text size="sm" fw={500} c={dimmed ? 'dimmed' : undefined}>
         {fullName(person)}
       </Text>
       {!person.is_active && (

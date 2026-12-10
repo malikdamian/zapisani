@@ -5,10 +5,11 @@ import type { MoveDirectionEnum } from '../../../api/generated/model'
 import type { MenuAction } from './menu'
 import { MoreButton } from '../../../components/MoreButton'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
+import classes from './ItemControls.module.css'
 
 export type Moves = { up: boolean; down: boolean; onMove: (direction: MoveDirectionEnum) => void }
 
-/** Buttons that move an item up or down, and its menu. */
+/** Buttons that move an item up or down, and its menu. Its row needs `classes.row`. */
 export function ItemControls({
   name,
   moves,
@@ -23,7 +24,7 @@ export function ItemControls({
   return (
     <Group gap={4} wrap="nowrap">
       {moves && (
-        <>
+        <Group gap={4} wrap="nowrap" className={classes.moves}>
           <ActionIcon
             variant="subtle"
             color="gray"
@@ -42,7 +43,7 @@ export function ItemControls({
           >
             <IconArrowDown size={16} />
           </ActionIcon>
-        </>
+        </Group>
       )}
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>

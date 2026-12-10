@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { PermissionEnum } from '../api/generated/model'
-import { hasAllPermissions, visibleModules } from './modules'
+import { hasAllPermissions, startPath, visibleModules } from './modules'
 
 const keys = (permissions: PermissionEnum[]) => visibleModules(permissions).map(({ key }) => key)
 
@@ -27,6 +27,13 @@ describe('visibleModules', () => {
 
   it('shows finance with view_finance', () => {
     expect(keys(['view_finance'])).toContain('finance')
+  })
+})
+
+describe('startPath', () => {
+  it('opens the first ready module the person may use', () => {
+    expect(startPath(Object.values(PermissionEnum))).toBe('/finance')
+    expect(startPath(['edit_own_schedule'])).toBe('/staff')
   })
 })
 

@@ -29,7 +29,7 @@ from .api import FINANCE_PERMISSIONS, OrderedViewSetMixin
 from .exports import revenue_table
 from .exports_api import EXPORT_PERMISSIONS, FILE_RESPONSES, ExportQuerySerializer, list_export
 from .filters import RevenueFilter
-from .models import Revenue, RevenueSource
+from .models import PaymentMethod, Revenue, RevenueSource
 from .ordering import next_position
 
 
@@ -156,6 +156,14 @@ class RevenueSourceTotalsSerializer(serializers.Serializer[dict[str, Any]]):
     )
 
 
+class RevenuePaymentTotalsSerializer(serializers.Serializer[dict[str, Any]]):
+    payment_method = serializers.ChoiceField(
+        choices=PaymentMethod.choices, allow_blank=True, help_text="Empty when not given."
+    )
+    count = serializers.IntegerField()
+    gross_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
 class RevenueSummarySerializer(serializers.Serializer[dict[str, Any]]):
     count = serializers.IntegerField()
     gross_total = serializers.DecimalField(max_digits=12, decimal_places=2)
@@ -166,6 +174,10 @@ class RevenueSummarySerializer(serializers.Serializer[dict[str, Any]]):
         help_text="The margin of the revenue with a known purchase cost.",
     )
     sources = RevenueSourceTotalsSerializer(many=True, help_text="In the order of the sources.")
+    payment_methods = RevenuePaymentTotalsSerializer(
+        many=True,
+        help_text="Only the methods with revenue: cash, card, transfer, BLIK, then not given.",
+    )
 
 
 def revenue_totals() -> dict[str, Any]:
@@ -213,6 +225,13 @@ class RevenueViewSet(
             .values("source")
             .annotate(**revenue_totals())
             .order_by("source__position", "source")
+        )
+        methods = [*PaymentMethod.values, ""]
+        totals["payment_methods"] = sorted(
+            revenue.order_by()
+            .values("payment_method")
+            .annotate(count=Count("pk"), gross_total=Sum("gross_amount")),
+            key=lambda row: methods.index(row["payment_method"]),
         )
         return Response(RevenueSummarySerializer(totals).data)
 
