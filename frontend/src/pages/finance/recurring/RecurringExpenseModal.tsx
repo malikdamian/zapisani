@@ -29,6 +29,7 @@ import {
 import {
   type ExpenseGroup,
   FrequencyEnum,
+  PastMonthsEnum,
   PaymentMethodEnum,
   type RecurringExpense,
   type RecurringExpenseRequest,
@@ -36,12 +37,13 @@ import {
 import { amountInputValue, parseAmount, toCents } from '../../../lib/money'
 import { categoryFormOptions } from '../expenses/categories'
 import { useRefreshRecurring } from './queries'
-import { today } from './schedule'
+import { pastPayments, today } from './schedule'
 
 // Another rate is set on the expense itself (the API refuses it here).
 const VAT_RATES = ['', '23', '8'] as const
 const PAYMENT_METHODS = Object.values(PaymentMethodEnum)
 const FREQUENCIES = Object.values(FrequencyEnum)
+const PAST_MONTHS = [PastMonthsEnum.skipped, PastMonthsEnum.pending] as const
 const TEXT_MAX_LENGTH = 200
 
 type Props = {
@@ -95,6 +97,7 @@ function useSchema() {
         frequency: z.enum(FREQUENCIES),
         first_due_date: z.string().min(1, t('validation.required')),
         end_date: z.string(),
+        past_months: z.enum(PAST_MONTHS),
       })
       .refine((values) => !values.end_date || values.end_date >= values.first_due_date, {
         path: ['end_date'],
@@ -117,6 +120,8 @@ function defaultValues(recurring: RecurringExpense | undefined): FormValues {
     frequency: recurring?.frequency ?? 'monthly',
     first_due_date: recurring?.first_due_date ?? '',
     end_date: recurring?.end_date ?? '',
+    // Payments of past months were usually paid and entered already.
+    past_months: 'skipped',
   }
 }
 
@@ -164,10 +169,13 @@ function RecurringExpenseForm({ recurring, groups, readOnly, onDone }: FormProps
     () => categoryFormOptions(groups, recurring?.category),
     [groups, recurring?.category],
   )
-  const [supplier, firstDueDate] = useWatch({
+  const [supplier, firstDueDate, frequency, endDate] = useWatch({
     control: form.control,
-    name: ['supplier', 'first_due_date'],
+    name: ['supplier', 'first_due_date', 'frequency', 'end_date'],
   })
+  const pastCount = recurring
+    ? 0
+    : pastPayments({ frequency, first_due_date: firstDueDate, end_date: endDate })
   const [supplierSearch] = useDebouncedValue(supplier.trim(), 250)
   const suppliers = useFinanceExpensesSuppliersList(
     { search: supplierSearch || undefined },
@@ -176,13 +184,13 @@ function RecurringExpenseForm({ recurring, groups, readOnly, onDone }: FormProps
 
   const submit = (values: FormValues) => {
     setFormError(undefined)
-    const data = requestData(values)
+    const { past_months, ...data } = requestData(values)
     if (recurring) update.mutate({ id: recurring.id, data })
-    else create.mutate({ data })
+    else create.mutate({ data: { ...data, past_months } })
   }
   const { errors } = form.formState
   const segmented = (
-    name: 'vat_rate' | 'payment_method' | 'frequency',
+    name: 'vat_rate' | 'payment_method' | 'frequency' | 'past_months',
     label: string,
     data: { value: string; label: string }[],
   ) => (
@@ -309,10 +317,28 @@ function RecurringExpenseForm({ recurring, groups, readOnly, onDone }: FormProps
                 )}
               />
             </Group>
-            {!recurring && firstDueDate && firstDueDate < today() && (
-              <Alert color="blue" variant="light">
-                {t('finance.recurring.form.pastHint')}
-              </Alert>
+            {pastCount > 0 ? (
+              <Stack gap={4}>
+                {segmented(
+                  'past_months',
+                  t('finance.recurring.form.pastMonths', { count: pastCount }),
+                  PAST_MONTHS.map((choice) => ({
+                    value: choice,
+                    label: t(`finance.recurring.form.pastMonthsChoice.${choice}`),
+                  })),
+                )}
+                <Text size="xs" c="dimmed">
+                  {t('finance.recurring.form.pastMonthsHint')}
+                </Text>
+              </Stack>
+            ) : (
+              !recurring &&
+              firstDueDate &&
+              firstDueDate < today() && (
+                <Alert color="blue" variant="light">
+                  {t('finance.recurring.form.dueHint')}
+                </Alert>
+              )
             )}
           </Stack>
         </Fieldset>

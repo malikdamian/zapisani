@@ -22,6 +22,27 @@ export function categoryFormOptions(
     .filter((group) => group.items.length > 0)
 }
 
+/**
+ * Moves the recently used categories to a first group, newest first. A select cannot show
+ * one value twice, so they leave their own groups.
+ */
+export function withRecent(
+  options: GroupedOptions,
+  recent: readonly number[],
+  label: string,
+): GroupedOptions {
+  const items = new Map(options.flatMap((group) => group.items).map((item) => [item.value, item]))
+  const first = recent.flatMap((id) => items.get(String(id)) ?? [])
+  if (first.length === 0) return options
+  const moved = new Set(first.map((item) => item.value))
+  return [
+    { group: label, items: first },
+    ...options
+      .map((group) => ({ ...group, items: group.items.filter((item) => !moved.has(item.value)) }))
+      .filter((group) => group.items.length > 0),
+  ]
+}
+
 /** Each group can be chosen as a whole ("g:<id>") or one of its categories ("c:<id>"). */
 export function categoryFilterOptions(
   groups: readonly ExpenseGroup[],

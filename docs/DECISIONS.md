@@ -25,8 +25,13 @@
   calculated from the gross amount (VAT is a percentage of the net: 100 zł at 23% = 81.30 net +
   18.70 VAT) and can be corrected; with another rate it is typed in.
 - An archived expense counts as deleted: it is left out of lists and totals by default.
-- Supplier is free text; the form suggests earlier suppliers and fills in the category and
-  payment method of their last expense.
+- Supplier is free text; the form suggests earlier suppliers and fills in the category, payment
+  method and VAT rate of their last expense. The supplier comes right after the amount, so this
+  happens before the rest is chosen.
+- A new expense starts with the VAT rate of the last expense added by hand, and the five
+  categories used most recently are listed first. Expenses from recurring entries do not count
+  here. "Dodaj i następny" saves and keeps the form open with the same date, supplier, category,
+  VAT rate and payment method, for several receipts in a row.
 - Attachments: PDF, JPEG, PNG or WebP up to 10 MB each, stored privately (ADR 006).
 - Recurring expenses (e.g. rent): name, category, gross amount, VAT (none, 23% or 8%), supplier,
   payment method, frequency (monthly, quarterly, yearly), first payment date and optional end
@@ -37,6 +42,12 @@
   skipped. A Celery beat task checks every hour and catches up dates missed while the app was
   down; a changed schedule never adds a second entry to a month that has one. Confirmed expenses
   keep their values when the recurring expense changes.
+- A new recurring expense whose first payment date is in an earlier month asks what to do with
+  the payments before the current month: skip them (the default, as they were usually paid and
+  entered already) or add them to confirm. Skipped ones are saved as skipped entries, so no later
+  check adds them again. The current month always waits for confirmation.
+- Entries to confirm are grouped by month, with the days each is late. "Zatwierdź wszystkie"
+  confirms every entry shown at once: all of them or none.
 - Staff costs: one entry per person and month with five amounts: base pay, commission, ZUS, tax,
   other (see [Pay](#pay)). Each is money that leaves the salon: pay and commission as paid to the
   person, ZUS as paid to ZUS, tax as paid to the tax office; the total is their sum. The

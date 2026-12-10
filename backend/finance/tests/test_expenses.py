@@ -5,7 +5,7 @@ import pytest
 from django.urls import reverse
 
 from core.models import Perm, Role
-from finance.models import Expense
+from finance.models import Expense, RecurringExpense, RecurringExpenseOccurrence
 
 from .helpers import category, make_expense
 
@@ -192,6 +192,7 @@ def test_reading_needs_view_finance_and_changes_manage_finance(
         client.get(reverse(EXPENSES)),
         client.get(reverse("expense-summary")),
         client.get(reverse("expense-suppliers")),
+        client.get(reverse("expense-form-defaults")),
         client.get(reverse("expense-history", kwargs={"pk": expense.pk})),
     ]
     changes = [
@@ -294,13 +295,15 @@ def test_other_businesses_expenses_are_not_counted(owner, tenant_b, november):
 # --- Supplier suggestions ----------------------------------------------------------------------
 
 
-def test_suppliers_come_with_their_last_category_and_payment_method(owner, tenant_a, tenant_b):
+def test_suppliers_come_with_their_last_category_payment_method_and_vat(owner, tenant_a, tenant_b):
     make_expense(tenant_a, supplier="orlen", date=date(2026, 10, 1), payment_method="cash")
     make_expense(
         tenant_a,
         supplier="Orlen",
         date=date(2026, 11, 1),
         payment_method="blik",
+        vat_rate="23",
+        net_amount=Decimal("81.30"),
         category=category(tenant_a, "Narzędzia i sprzęt"),
     )
     make_expense(tenant_a, supplier="Wspólnota", date=date(2026, 9, 1))
@@ -315,12 +318,63 @@ def test_suppliers_come_with_their_last_category_and_payment_method(owner, tenan
             "name": "Orlen",
             "category": category(tenant_a, "Narzędzia i sprzęt").pk,
             "payment_method": "blik",
+            "vat_rate": "23",
         },
-        {"name": "Wspólnota", "category": category(tenant_a).pk, "payment_method": "card"},
+        {
+            "name": "Wspólnota",
+            "category": category(tenant_a).pk,
+            "payment_method": "card",
+            "vat_rate": "",
+        },
     ]
     assert [
         row["name"] for row in owner.get(reverse("expense-suppliers"), {"search": "wsp"}).json()
     ] == ["Wspólnota"]
+
+
+def test_a_new_expense_starts_with_the_last_vat_rate_and_recent_categories(
+    owner, tenant_a, tenant_b
+):
+    url = reverse("expense-form-defaults")
+    assert owner.get(url).json() == {"vat_rate": "", "recent_categories": []}
+
+    names = [
+        "Czynsz za wynajem",
+        "Środki czystości",
+        "Narzędzia i sprzęt",
+        "Strona internetowa",
+        "Księgowość",
+        "Woda",
+    ]
+    used = [category(tenant_a, name) for name in names]
+    for item in used:
+        make_expense(tenant_a, category=item, vat_rate="8", net_amount=Decimal("92.59"))
+    make_expense(tenant_a, category=used[1], vat_rate="23", net_amount=Decimal("81.30"))
+    make_expense(tenant_a, category=used[2], is_archived=True)
+    rent = RecurringExpense.objects.create(
+        tenant=tenant_a,
+        name="Czynsz",
+        category=used[3],
+        gross_amount=Decimal("3000.00"),
+        payment_method="transfer",
+        frequency="monthly",
+        first_due_date=date(2026, 11, 10),
+    )
+    RecurringExpenseOccurrence.objects.create(
+        tenant=tenant_a,
+        recurring_expense=rent,
+        due_date=date(2026, 11, 10),
+        status="confirmed",
+        expense=make_expense(tenant_a, category=used[3]),
+    )
+    make_expense(tenant_b, vat_rate="other", net_amount=Decimal("50.00"))
+    used[5].is_archived = True
+    used[5].save()
+
+    assert owner.get(url).json() == {
+        "vat_rate": "23",
+        "recent_categories": [item.pk for item in (used[1], used[4], used[3], used[2], used[0])],
+    }
 
 
 # --- Bulk actions ------------------------------------------------------------------------------

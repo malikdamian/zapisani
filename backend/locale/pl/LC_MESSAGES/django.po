@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 17:24+0100\n"
+"POT-Creation-Date: 2026-12-10 20:41+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -239,52 +239,52 @@ msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
 
 #
-#: finance/dashboard_api.py:37
+#: finance/dashboard_api.py:38
 msgid "The last month cannot be before the first one."
 msgstr "Ostatni miesiąc nie może być wcześniejszy niż pierwszy."
 
-#: finance/dashboard_api.py:41
+#: finance/dashboard_api.py:42
 #, python-format
 msgid "Choose at most %(count)d months."
 msgstr "Wybierz najwyżej %(count)d miesięcy."
 
-#: finance/dashboard_api.py:167
+#: finance/dashboard_api.py:188
 msgctxt "file name"
 msgid "summary"
 msgstr "podsumowanie"
 
 #
-#: finance/expenses_api.py:52
+#: finance/expenses_api.py:55
 msgid "This category is archived or filled in automatically."
 msgstr "Ta kategoria jest zarchiwizowana lub uzupełniana automatycznie."
 
-#: finance/expenses_api.py:76
+#: finance/expenses_api.py:79
 msgid "The file is larger than 10 MB."
 msgstr "Plik jest większy niż 10 MB."
 
-#: finance/expenses_api.py:83
+#: finance/expenses_api.py:86
 msgid "Add a PDF, JPEG, PNG or WebP file."
 msgstr "Dodaj plik PDF, JPEG, PNG lub WebP."
 
-#: finance/expenses_api.py:153
+#: finance/expenses_api.py:156
 msgid "Choose the VAT rate for the net amount."
 msgstr "Wybierz stawkę VAT dla kwoty netto."
 
-#: finance/expenses_api.py:158
+#: finance/expenses_api.py:161
 msgid "Enter the net amount."
 msgstr "Podaj kwotę netto."
 
 #
-#: finance/expenses_api.py:161
+#: finance/expenses_api.py:164
 msgid "The net amount cannot be higher than the gross amount."
 msgstr "Kwota netto nie może być wyższa niż kwota brutto."
 
 #
-#: finance/expenses_api.py:207
+#: finance/expenses_api.py:224
 msgid "Choose the category."
 msgstr "Wybierz kategorię."
 
-#: finance/expenses_api.py:293
+#: finance/expenses_api.py:335
 msgid "Some of the expenses do not exist."
 msgstr "Niektóre koszty nie istnieją."
 
@@ -292,13 +292,13 @@ msgstr "Niektóre koszty nie istnieją."
 msgid "Total"
 msgstr "Razem"
 
-#: finance/exports.py:190 finance/year_summary.py:100
 #
+#: finance/exports.py:190 finance/year_summary.py:100
 msgid "Expenses"
 msgstr "Koszty"
 
-#: finance/exports.py:190
 #
+#: finance/exports.py:190
 msgctxt "file name"
 msgid "expenses"
 msgstr "koszty"
@@ -307,13 +307,13 @@ msgstr "koszty"
 msgid "Margin"
 msgstr "Marża"
 
-#: finance/exports.py:221 finance/year_summary.py:89
 #
+#: finance/exports.py:221 finance/year_summary.py:89
 msgid "Revenue"
 msgstr "Przychody"
 
-#: finance/exports.py:221
 #
+#: finance/exports.py:221
 msgctxt "file name"
 msgid "revenue"
 msgstr "przychody"
@@ -612,28 +612,45 @@ msgstr "przychód"
 msgid "revenue entries"
 msgstr "przychody"
 
-#: finance/recurring_api.py:83
+#: finance/recurring_api.py:97
 msgid ""
 "Choose 23%, 8% or no VAT. Another rate can be set on the expense itself."
 msgstr "Wybierz 23%, 8% albo brak VAT. Inną stawkę ustawisz w samym koszcie."
 
 #
-#: finance/recurring_api.py:97
+#: finance/recurring_api.py:111
 msgid "The end date cannot be before the first payment date."
 msgstr "Data końca nie może być wcześniejsza niż data pierwszej płatności."
 
 #
-#: finance/recurring_api.py:155
+#: finance/recurring_api.py:173
 msgid "This entry is already confirmed or skipped."
 msgstr "Ten wpis jest już zatwierdzony albo pominięty."
 
-#: finance/recurring_api.py:217
+#: finance/recurring_api.py:239
 msgid ""
 "The category of this recurring expense is archived. Choose another one in "
 "the recurring expense."
 msgstr ""
 "Kategoria tego kosztu stałego jest zarchiwizowana. Wybierz inną w koszcie "
 "stałym."
+
+#: finance/recurring_api.py:274
+msgid "Some of the entries do not exist."
+msgstr "Niektóre wpisy nie istnieją."
+
+#: finance/recurring_api.py:281
+#, python-format
+msgid ""
+"The category of the recurring expense “%(name)s” is archived. Choose another "
+"one in it."
+msgstr ""
+"Kategoria kosztu stałego „%(name)s” jest zarchiwizowana. Wybierz w nim inną."
+
+#
+#: finance/recurring_api.py:291
+msgid "Some of the entries are already confirmed or skipped."
+msgstr "Niektóre wpisy są już zatwierdzone albo pominięte."
 
 #
 #: finance/revenue_api.py:54
@@ -661,13 +678,13 @@ msgstr "Ta osoba ma już koszty w tym miesiącu."
 msgid "Without staff costs: you cannot see pay."
 msgstr "Bez kosztów pracowników: nie masz dostępu do wynagrodzeń."
 
-#: finance/year_summary.py:97
 #
+#: finance/year_summary.py:97
 msgid "Revenue total"
 msgstr "Przychody razem"
 
-#: finance/year_summary.py:121
 #
+#: finance/year_summary.py:121
 msgid "Expenses total"
 msgstr "Koszty razem"
 

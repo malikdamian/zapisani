@@ -16,6 +16,7 @@ pytestmark = pytest.mark.django_db
 TODAY = date(2026, 12, 8)
 TEMPLATES = reverse("recurringexpense-list")
 ENTRIES = reverse("recurringexpenseoccurrence-list")
+CONFIRM_ALL = reverse("recurringexpenseoccurrence-confirm-all")
 
 
 @pytest.fixture(autouse=True)
@@ -123,6 +124,34 @@ def test_a_new_recurring_expense_brings_the_entries_already_due(owner, tenant_a)
     assert set(recurring.occurrences.values_list("status", flat=True)) == {"pending"}
 
 
+def test_the_past_months_of_a_new_recurring_expense_can_be_skipped(owner, tenant_a, today):
+    response = owner.post(
+        TEMPLATES,
+        {
+            "name": "Czynsz",
+            "category": category(tenant_a).pk,
+            "gross_amount": "3000",
+            "payment_method": "transfer",
+            "frequency": "monthly",
+            "first_due_date": "2026-10-05",
+            "past_months": "skipped",
+        },
+        format="json",
+    )
+    recurring = RecurringExpense.objects.get()
+    today(date(2027, 1, 5))
+    create_due_recurring_expenses()
+
+    assert response.status_code == 201
+    assert "past_months" not in response.json()
+    assert list(recurring.occurrences.order_by("due_date").values_list("due_date", "status")) == [
+        (date(2026, 10, 5), "skipped"),
+        (date(2026, 11, 5), "skipped"),
+        (date(2026, 12, 5), "pending"),
+        (date(2027, 1, 5), "pending"),
+    ]
+
+
 def test_the_task_catches_up_and_never_repeats_a_date(tenant_a, tenant_b, today):
     recurring = rent(tenant_a, first_due_date=date(2026, 9, 10))
     ended = rent(tenant_a, name="Leasing", end_date=date(2026, 10, 31))
@@ -221,6 +250,63 @@ def test_an_entry_is_confirmed_or_skipped_once(owner, tenant_a):
         "expense": None,
     }
     assert Expense.objects.count() == 1
+
+
+def test_many_entries_are_confirmed_at_once(owner, tenant_a):
+    recurring = rent(tenant_a)
+    water = rent(tenant_a, name="Woda", gross_amount=Decimal("120.00"), vat_rate="")
+    entries = [
+        entry(recurring, date(2026, 12, 10)),
+        entry(water, date(2026, 11, 15)),
+        entry(recurring),
+    ]
+
+    response = owner.post(CONFIRM_ALL, {"ids": [item.pk for item in entries]}, format="json")
+
+    assert response.status_code == 200
+    assert [
+        (row["recurring_expense"]["name"], row["due_date"], row["status"])
+        for row in response.json()
+    ] == [
+        ("Czynsz", "2026-11-10", "confirmed"),
+        ("Woda", "2026-11-15", "confirmed"),
+        ("Czynsz", "2026-12-10", "confirmed"),
+    ]
+    assert sorted(Expense.objects.values_list("date", "gross_amount", "created_by")) == [
+        (date(2026, 11, 10), Decimal("3000.00"), owner.user.pk),
+        (date(2026, 11, 15), Decimal("120.00"), owner.user.pk),
+        (date(2026, 12, 10), Decimal("3000.00"), owner.user.pk),
+    ]
+
+
+def test_confirming_many_entries_is_all_or_nothing(owner, tenant_a, tenant_b):
+    recurring = rent(tenant_a)
+    first, skipped = entry(recurring), entry(recurring, date(2026, 12, 10))
+    owner.post(url(skipped, "skip"))
+    foreign = entry(rent(tenant_b, category=category(tenant_b)))
+
+    with_skipped = owner.post(CONFIRM_ALL, {"ids": [first.pk, skipped.pk]}, format="json")
+    with_foreign = owner.post(CONFIRM_ALL, {"ids": [first.pk, foreign.pk]}, format="json")
+    archived = category(tenant_a)
+    archived.is_archived = True
+    archived.save()
+    with_archived_category = owner.post(CONFIRM_ALL, {"ids": [first.pk]}, format="json")
+
+    assert (with_skipped.status_code, with_skipped.json()) == (
+        400,
+        {"detail": "Niektóre wpisy są już zatwierdzone albo pominięte."},
+    )
+    assert (with_foreign.status_code, with_foreign.json()) == (
+        400,
+        {"ids": ["Niektóre wpisy nie istnieją."]},
+    )
+    assert (with_archived_category.status_code, with_archived_category.json()) == (
+        400,
+        {"detail": "Kategoria kosztu stałego „Czynsz” jest zarchiwizowana. Wybierz w nim inną."},
+    )
+    first.refresh_from_db()
+    assert first.status == "pending"
+    assert not Expense.objects.exists()
 
 
 def test_a_changed_recurring_expense_keeps_confirmed_expenses(owner, tenant_a):
@@ -347,6 +433,7 @@ def test_reading_needs_view_finance_and_changes_manage_finance(
     client = api_client_for(tenant_a, role=role, permissions=permissions)
     recurring = rent(tenant_a)
     first, second = entry(recurring), entry(recurring, date(2026, 12, 10))
+    third = entry(recurring, date(2027, 1, 10))
 
     reads = [
         client.get(TEMPLATES),
@@ -358,6 +445,7 @@ def test_reading_needs_view_finance_and_changes_manage_finance(
         client.patch(url(recurring), {"name": "Czynsz za lokal"}, format="json"),
         client.post(url(first, "confirm"), {}, format="json"),
         client.post(url(second, "skip")),
+        client.post(CONFIRM_ALL, {"ids": [third.pk]}, format="json"),
     ]
 
     assert {response.status_code for response in reads} == ({200} if can_read else {403})

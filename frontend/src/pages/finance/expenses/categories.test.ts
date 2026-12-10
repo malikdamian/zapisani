@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ExpenseGroup } from '../../../api/generated/model'
-import { categoryFilterOptions, categoryFormOptions, categoryNames } from './categories'
+import { categoryFilterOptions, categoryFormOptions, categoryNames, withRecent } from './categories'
 
 const group = (id: number, name: string, extra: Partial<ExpenseGroup> = {}): ExpenseGroup => ({
   id,
@@ -39,6 +39,36 @@ describe('categoryFormOptions', () => {
       'Utrzymanie lokalu',
       'Marketing',
     ])
+  })
+})
+
+describe('withRecent', () => {
+  const options = [
+    {
+      group: 'Utrzymanie lokalu',
+      items: [
+        { value: '10', label: 'Czynsz' },
+        { value: '12', label: 'Prąd' },
+      ],
+    },
+    { group: 'Marketing', items: [{ value: '20', label: 'Ulotki' }] },
+  ]
+
+  it('moves recent categories to the top, newest first', () => {
+    expect(withRecent(options, [20, 99, 10], 'Ostatnio używane')).toEqual([
+      {
+        group: 'Ostatnio używane',
+        items: [
+          { value: '20', label: 'Ulotki' },
+          { value: '10', label: 'Czynsz' },
+        ],
+      },
+      { group: 'Utrzymanie lokalu', items: [{ value: '12', label: 'Prąd' }] },
+    ])
+  })
+
+  it('leaves the options alone without recent ones', () => {
+    expect(withRecent(options, [99], 'Ostatnio używane')).toBe(options)
   })
 })
 
