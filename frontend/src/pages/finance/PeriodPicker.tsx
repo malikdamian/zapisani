@@ -3,7 +3,7 @@ import { type DatesRangeValue, MonthPickerInput, YearPickerInput } from '@mantin
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { MonthSwitcher } from '../MonthSwitcher'
+import { MonthSwitcher } from './MonthSwitcher'
 import {
   changeKind,
   MAX_MONTHS,

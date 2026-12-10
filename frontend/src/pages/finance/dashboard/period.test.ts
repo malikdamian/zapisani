@@ -1,69 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
+import { monthPeriod, type Period, yearPeriod } from '../period'
 import {
-  changeKind,
   changePercent,
   chartPeriod,
   comparisonLabel,
   expensesLink,
   exportYear,
   isMonthInProgress,
-  monthCount,
-  monthPeriod,
-  parsePeriod,
-  type Period,
-  periodToSearchParams,
-  yearPeriod,
 } from './period'
-
-const NOW = new Date('2026-12-31T23:30:00Z') // already January 1st in Warsaw
-const parse = (params: Record<string, string>) => parsePeriod(new URLSearchParams(params), NOW)
-
-describe('parsePeriod', () => {
-  it('starts with the current month in Warsaw', () => {
-    expect(parse({})).toEqual(monthPeriod('2027-01'))
-  })
-
-  it.each<Period>([
-    monthPeriod('2026-11'),
-    yearPeriod('2025'),
-    { kind: 'range', start: '2025-11', end: '2026-02' },
-  ])('reads %o back from the address', (period) => {
-    expect(parsePeriod(periodToSearchParams(period), NOW)).toEqual(period)
-  })
-
-  it('falls back to the current month or year for wrong values', () => {
-    expect(parse({ month: '2026-13' })).toEqual(monthPeriod('2027-01'))
-    expect(parse({ period: 'year', year: '26' })).toEqual(yearPeriod('2027'))
-    expect(parse({ period: 'range', start: '2026-12', end: '2026-11' })).toEqual(
-      monthPeriod('2027-01'),
-    )
-    expect(parse({ period: 'range', start: '2024-01', end: '2027-01' })).toEqual(
-      monthPeriod('2027-01'),
-    )
-  })
-})
-
-describe('monthCount', () => {
-  it('counts both ends', () => {
-    expect(monthCount('2026-11', '2026-11')).toBe(1)
-    expect(monthCount('2025-11', '2026-02')).toBe(4)
-  })
-})
-
-describe('changeKind', () => {
-  const range: Period = { kind: 'range', start: '2025-11', end: '2026-03' }
-
-  it('keeps the last month in view', () => {
-    expect(changeKind(range, 'month')).toEqual(monthPeriod('2026-03'))
-    expect(changeKind(range, 'year')).toEqual(yearPeriod('2026'))
-    expect(changeKind(monthPeriod('2026-11'), 'range')).toEqual({
-      kind: 'range',
-      start: '2026-01',
-      end: '2026-11',
-    })
-  })
-})
 
 describe('chartPeriod', () => {
   it('shows the whole year of a month', () => {
@@ -94,9 +39,9 @@ describe('expensesLink', () => {
     )
   })
 
-  it('opens Koszty for a range', () => {
+  it('opens Koszty for a year', () => {
     expect(expensesLink(yearPeriod('2026'), 'c:12')).toBe(
-      '/finance/expenses?month=2026-01&until=2026-12&category=c%3A12',
+      '/finance/expenses?period=year&year=2026&category=c%3A12',
     )
   })
 })

@@ -1,4 +1,5 @@
 import {
+  ActionIcon,
   Alert,
   Badge,
   Box,
@@ -8,6 +9,7 @@ import {
   Group,
   Loader,
   Menu,
+  Popover,
   SimpleGrid,
   Stack,
   Switch,
@@ -20,7 +22,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
 
 import {
   getFinanceStaffCostsMonthRetrieveQueryKey,
@@ -32,12 +33,12 @@ import type { StaffCostPerson, StaffCostRow } from '../../../api/generated/model
 import { useCurrentUser } from '../../../auth/useMe'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
 import { formatMoney, formatMonth } from '../../../lib/format'
-import { monthFromParams } from '../month'
-import { MonthSwitcher } from '../MonthSwitcher'
+import { useFinancePeriod } from '../usePeriod'
 import { AMOUNT_FIELDS, type AmountField, amountOf } from './amounts'
 import { AmountInput } from './AmountInput'
 import { useSaveStaffCost } from './useSaveStaffCost'
 import { MoreButton } from '../../../components/MoreButton'
+import { IconInfoCircle } from '@tabler/icons-react'
 
 const fullName = (person: StaffCostPerson) => `${person.first_name} ${person.last_name}`.trim()
 
@@ -45,8 +46,7 @@ export function StaffCostsPage() {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const canEdit = me.permissions.includes('manage_finance')
-  const [params, setParams] = useSearchParams()
-  const month = monthFromParams(params)
+  const month = useFinancePeriod('month')[0].start
   const [showInactive, setShowInactive] = useState(false)
   const costs = useFinanceStaffCostsMonthRetrieve({
     month,
@@ -102,14 +102,24 @@ export function StaffCostsPage() {
 
   return (
     <Stack>
-      <Stack gap={4}>
-        <Text c="dimmed">{t('finance.staffCosts.description')}</Text>
-        <Text c="dimmed" size="sm">
-          {t('finance.staffCosts.meaning')}
-        </Text>
-      </Stack>
       <Group justify="space-between">
-        <MonthSwitcher month={month} onChange={(next) => setParams({ month: next })} />
+        <Group gap={4} wrap="nowrap">
+          <Text c="dimmed">{t('finance.staffCosts.description')}</Text>
+          <Popover width={320} withArrow shadow="md">
+            <Popover.Target>
+              <ActionIcon
+                variant="subtle"
+                color="gray"
+                aria-label={t('finance.staffCosts.meaningLabel')}
+              >
+                <IconInfoCircle size={16} />
+              </ActionIcon>
+            </Popover.Target>
+            <Popover.Dropdown>
+              <Text size="sm">{t('finance.staffCosts.meaning')}</Text>
+            </Popover.Dropdown>
+          </Popover>
+        </Group>
         <Group>
           <Switch
             label={t('finance.staffCosts.showInactive')}

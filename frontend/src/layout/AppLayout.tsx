@@ -50,7 +50,8 @@ export function AppLayout() {
         ))}
       </AppShell.Navbar>
 
-      <AppShell.Main bg="var(--app-background)">
+      {/* On a phone the page's main button covers the bottom corner; the page can scroll past it. */}
+      <AppShell.Main bg="var(--app-background)" pb={{ base: 80, sm: 'lg' }}>
         <Outlet />
       </AppShell.Main>
     </AppShell>

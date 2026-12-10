@@ -16,3 +16,8 @@ export function visibleTabs<K extends string>(
         hasAnyPermission(permissions, tab.anyOf) && hasAllPermissions(permissions, tab.allOf),
     )
 }
+
+/** The tab the page address is on. */
+export function activeTab<T extends { path: string }>(tabs: T[], pathname: string): T | undefined {
+  return tabs.find((tab) => pathname.startsWith(tab.path))
+}

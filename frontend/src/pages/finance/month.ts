@@ -16,9 +16,3 @@ export function currentMonth(now: Date = new Date()): string {
 export function shiftMonth(month: string, by: number): string {
   return dayjs(`${month}-01`).add(by, 'month').format('YYYY-MM')
 }
-
-/** The month from the page address, or the current one. */
-export function monthFromParams(params: URLSearchParams, now?: Date): string {
-  const month = params.get('month') ?? ''
-  return isMonth(month) ? month : currentMonth(now)
-}
