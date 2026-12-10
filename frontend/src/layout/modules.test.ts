@@ -25,8 +25,8 @@ describe('visibleModules', () => {
     },
   )
 
-  it('shows finance with view_finance', () => {
-    expect(keys(['view_finance'])).toContain('finance')
+  it.each<PermissionEnum>(['view_finance', 'cash_desk'])('shows finance with %s', (permission) => {
+    expect(keys([permission])).toContain('finance')
   })
 })
 
@@ -34,6 +34,8 @@ describe('startPath', () => {
   it('opens the first ready module the person may use', () => {
     expect(startPath(Object.values(PermissionEnum))).toBe('/finance')
     expect(startPath(['edit_own_schedule'])).toBe('/staff')
+    // The front desk starts at the cash desk, the only Finance tab it has.
+    expect(startPath(['edit_own_schedule', 'cash_desk'])).toBe('/finance')
   })
 })
 

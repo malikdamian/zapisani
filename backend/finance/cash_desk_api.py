@@ -1,0 +1,330 @@
+"""The cash desk (FIN-8): the front desk records payments and expenses paid from the cash box.
+
+It needs only ``cash_desk``, so it has its own endpoints: they never open the Finance lists,
+totals or staff costs. Without ``view_finance`` a person sees only today, and without
+``manage_finance`` changes only today's entries.
+"""
+
+from datetime import date
+from decimal import Decimal
+from typing import Any
+
+from django.db.models import QuerySet
+from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema
+from rest_framework import mixins, serializers, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
+from rest_framework.parsers import JSONParser, MultiPartParser
+from rest_framework.permissions import BasePermission, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
+
+from core.api import PartialUpdateMixin, TenantScopedModelSerializer, TenantScopedViewSetMixin
+from core.models import Membership, Perm
+from core.permissions import HasPerm, current_membership
+from staff.models import StaffMember
+
+from .expenses_api import ExpenseAttachmentSerializer, ExpenseAttachmentUploadSerializer
+from .models import Expense, ExpenseCategory, PaymentMethod, Revenue, RevenueSource
+from .recurring import tenant_today
+
+CASH_DESK_PERMISSIONS: list[type[BasePermission]] = [IsAuthenticated, HasPerm(Perm.CASH_DESK)]
+ZERO = Decimal(0)
+
+
+def may_see_day(membership: Membership, day: date) -> bool:
+    return day == tenant_today(membership.tenant) or membership.has_perm(Perm.VIEW_FINANCE)
+
+
+def may_change_day(membership: Membership, day: date) -> bool:
+    return day == tenant_today(membership.tenant) or membership.has_perm(Perm.MANAGE_FINANCE)
+
+
+class CashDeskEntrySerializer[M: Revenue | Expense](TenantScopedModelSerializer[M]):
+    staff_member_name = serializers.SerializerMethodField()
+
+    def get_staff_member_name(self, entry: M) -> str | None:
+        return str(entry.staff_member) if entry.staff_member else None
+
+    def membership(self) -> Membership:
+        return current_membership(self.context["request"])
+
+    def validate_date(self, day: date) -> date:
+        if not may_change_day(self.membership(), day):
+            raise serializers.ValidationError(_("At the cash desk you can only record today."))
+        return day
+
+    def validate_staff_member(self, person: StaffMember | None) -> StaffMember | None:
+        changed = self.instance is None or self.instance.staff_member_id != getattr(
+            person, "pk", None
+        )
+        if person is not None and not person.is_active and changed:
+            raise serializers.ValidationError(_("This person is no longer active."))
+        return person
+
+
+class CashDeskPaymentSerializer(CashDeskEntrySerializer[Revenue]):
+    source_name = serializers.CharField(source="source.name", read_only=True)
+
+    class Meta:
+        model = Revenue
+        fields = [
+            "id",
+            "date",
+            "source",
+            "source_name",
+            "gross_amount",
+            "payment_method",
+            "staff_member",
+            "staff_member_name",
+            "note",
+            "is_archived",
+            "created_at",
+        ]
+        read_only_fields = ["created_at"]
+        extra_kwargs = {
+            "date": {"required": False, "help_text": "Today when not sent."},
+            "payment_method": {"required": True, "allow_blank": False},
+            "staff_member": {"help_text": "Who received the money."},
+        }
+
+    def validate_source(self, source: RevenueSource) -> RevenueSource:
+        if source.is_archived and (self.instance is None or self.instance.source_id != source.pk):
+            raise serializers.ValidationError(_("This source is archived."))
+        return source
+
+
+class CashDeskExpenseSerializer(CashDeskEntrySerializer[Expense]):
+    category_name = serializers.CharField(source="category.name", read_only=True)
+    attachment_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Expense
+        fields = [
+            "id",
+            "date",
+            "category",
+            "category_name",
+            "gross_amount",
+            "supplier",
+            "staff_member",
+            "staff_member_name",
+            "description",
+            "is_archived",
+            "attachment_count",
+            "created_at",
+        ]
+        read_only_fields = ["created_at"]
+        extra_kwargs = {
+            "date": {"required": False, "help_text": "Today when not sent."},
+            "category": {"help_text": "A category available at the cash desk."},
+            "staff_member": {"help_text": "Who paid the money out of the cash box."},
+        }
+
+    def get_attachment_count(self, expense: Expense) -> int:
+        return sum(1 for item in expense.attachments.all() if not item.is_archived)
+
+    def validate_category(self, category: ExpenseCategory) -> ExpenseCategory:
+        changed = self.instance is None or self.instance.category_id != category.pk
+        if changed and not (category.at_cash_desk and category.is_selectable):
+            raise serializers.ValidationError(_("This category is not available at the cash desk."))
+        return category
+
+
+class ReceiptUploadSerializer(serializers.Serializer[None]):
+    file = serializers.FileField(help_text="PDF, JPEG, PNG or WebP, up to 10 MB.")
+
+
+class CashDeskEntryViewSetMixin[M: Revenue | Expense](
+    TenantScopedViewSetMixin[M],
+    PartialUpdateMixin[M],
+    mixins.CreateModelMixin,
+):
+    """``POST`` adds an entry, ``PATCH`` changes or archives it (``is_archived``)."""
+
+    permission_classes = CASH_DESK_PERMISSIONS
+
+    def get_queryset(self) -> QuerySet[M]:
+        entries = super().get_queryset()
+        membership = current_membership(self.request)
+        if membership.has_perm(Perm.MANAGE_FINANCE):
+            return entries
+        return entries.filter(date=tenant_today(membership.tenant))
+
+    def entry_defaults(self) -> dict[str, Any]:
+        membership = current_membership(self.request)
+        return {
+            "tenant": membership.tenant,
+            "created_by": membership.user,
+        }
+
+    def perform_create(self, serializer: BaseSerializer[M]) -> None:
+        defaults = self.entry_defaults()
+        if "date" not in serializer.validated_data:
+            defaults["date"] = tenant_today(defaults["tenant"])
+        serializer.save(**defaults)
+
+
+class CashDeskPaymentViewSet(CashDeskEntryViewSetMixin[Revenue], viewsets.GenericViewSet[Revenue]):
+    """Payments for services and sales of the day: revenue entries of one day."""
+
+    queryset = Revenue.objects.filter(is_whole_month=False).select_related("source", "staff_member")
+    serializer_class = CashDeskPaymentSerializer
+
+
+class CashDeskExpenseViewSet(CashDeskEntryViewSetMixin[Expense], viewsets.GenericViewSet[Expense]):
+    """Expenses paid in cash from the cash box."""
+
+    queryset = (
+        Expense.objects.filter(from_cash_box=True)
+        .select_related("category", "staff_member")
+        .prefetch_related("attachments")
+    )
+    serializer_class = CashDeskExpenseSerializer
+    parser_classes = [JSONParser, MultiPartParser]
+
+    def entry_defaults(self) -> dict[str, Any]:
+        return super().entry_defaults() | {
+            "payment_method": PaymentMethod.CASH,
+            "from_cash_box": True,
+        }
+
+    @extend_schema(
+        request={"multipart/form-data": ReceiptUploadSerializer},
+        responses={201: ExpenseAttachmentSerializer},
+    )
+    @action(detail=True, methods=["post"])
+    def attachments(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Adds a photo or scan of the receipt."""
+        expense = self.get_object()
+        upload = ExpenseAttachmentUploadSerializer(
+            data={"expense": expense.pk, "file": request.FILES.get("file")},
+            context={"request": request},
+        )
+        upload.is_valid(raise_exception=True)
+        membership = current_membership(request)
+        attachment = upload.save(tenant=membership.tenant, created_by=membership.user)
+        data = ExpenseAttachmentSerializer(attachment, context={"request": request}).data
+        return Response(data, status=status.HTTP_201_CREATED)
+
+
+class CashDeskDayQuerySerializer(serializers.Serializer[None]):
+    date = serializers.DateField(required=False, help_text="Today when not sent.")
+
+
+class CashDeskMethodTotalsSerializer(serializers.Serializer[dict[str, Any]]):
+    payment_method = serializers.ChoiceField(choices=PaymentMethod.choices)
+    count = serializers.IntegerField()
+    gross_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+
+
+class CashDeskDaySerializer(serializers.Serializer[dict[str, Any]]):
+    date = serializers.DateField()
+    editable = serializers.BooleanField(help_text="The person may change the day's entries.")
+    payments = CashDeskPaymentSerializer(many=True)
+    expenses = CashDeskExpenseSerializer(many=True)
+    payments_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+    payment_methods = CashDeskMethodTotalsSerializer(
+        many=True, help_text="Payments per payment method, in the order of the methods."
+    )
+    expenses_total = serializers.DecimalField(max_digits=12, decimal_places=2)
+    cash_change = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        help_text="Cash payments minus expenses paid from the cash box.",
+    )
+
+
+class CashDeskOptionSerializer(serializers.Serializer[Any]):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+
+
+class CashDeskCategoryOptionSerializer(CashDeskOptionSerializer):
+    group_name = serializers.CharField(source="group.name")
+
+
+class CashDeskOptionsSerializer(serializers.Serializer[dict[str, Any]]):
+    sources = CashDeskOptionSerializer(many=True, help_text="Active revenue sources.")
+    categories = CashDeskCategoryOptionSerializer(
+        many=True, help_text="Categories available at the cash desk."
+    )
+    people = CashDeskOptionSerializer(many=True, help_text="Active staff members.")
+
+
+class CashDeskViewSet(viewsets.ViewSet):
+    permission_classes = CASH_DESK_PERMISSIONS
+
+    @extend_schema(parameters=[CashDeskDayQuerySerializer], responses=CashDeskDaySerializer)
+    @action(detail=False, methods=["get"])
+    def day(self, request: Request) -> Response:
+        """The payments and cash box expenses of one day, with their totals."""
+        query = CashDeskDayQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        membership = current_membership(request)
+        tenant = membership.tenant
+        day: date = query.validated_data.get("date") or tenant_today(tenant)
+        if not may_see_day(membership, day):
+            raise PermissionDenied(_("At the cash desk you can only see today."))
+
+        payments = list(
+            Revenue.objects.for_tenant(tenant)
+            .filter(date=day, is_whole_month=False, is_archived=False)
+            .select_related("source", "staff_member")
+            .order_by("created_at", "pk")
+        )
+        expenses = list(
+            Expense.objects.for_tenant(tenant)
+            .filter(date=day, from_cash_box=True, is_archived=False)
+            .select_related("category", "staff_member")
+            .prefetch_related("attachments")
+            .order_by("created_at", "pk")
+        )
+        by_method: dict[str, dict[str, Any]] = {}
+        for payment in payments:
+            if payment.payment_method:
+                row = by_method.setdefault(
+                    payment.payment_method,
+                    {"payment_method": payment.payment_method, "count": 0, "gross_total": ZERO},
+                )
+                row["count"] += 1
+                row["gross_total"] += payment.gross_amount
+        cash = by_method.get(PaymentMethod.CASH, {}).get("gross_total", ZERO)
+        expenses_total = sum((expense.gross_amount for expense in expenses), ZERO)
+        context = {"request": request}
+        data = {
+            "date": day,
+            "editable": may_change_day(membership, day),
+            "payments": payments,
+            "expenses": expenses,
+            "payments_total": sum((payment.gross_amount for payment in payments), ZERO),
+            "payment_methods": [by_method[m] for m in PaymentMethod if m in by_method],
+            "expenses_total": expenses_total,
+            "cash_change": cash - expenses_total,
+        }
+        return Response(CashDeskDaySerializer(data, context=context).data)
+
+    @extend_schema(responses=CashDeskOptionsSerializer)
+    @action(detail=False, methods=["get"], url_path="form-options")
+    def form_options(self, request: Request) -> Response:
+        """What the cash desk forms offer to choose from."""
+        tenant = current_membership(request).tenant
+        categories = [
+            category
+            for category in ExpenseCategory.objects.for_tenant(tenant)
+            .filter(at_cash_desk=True)
+            .select_related("group")
+            .order_by("group__position", "group__pk", "position", "pk")
+            if category.is_selectable
+        ]
+        data = {
+            "sources": RevenueSource.objects.for_tenant(tenant).filter(is_archived=False),
+            "categories": categories,
+            "people": [
+                {"id": person.pk, "name": str(person)}
+                for person in StaffMember.objects.for_tenant(tenant).filter(is_active=True)
+            ],
+        }
+        return Response(CashDeskOptionsSerializer(data).data)

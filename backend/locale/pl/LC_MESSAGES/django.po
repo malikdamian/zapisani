@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 20:41+0100\n"
+"POT-Creation-Date: 2026-12-10 21:49+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -82,7 +82,7 @@ msgid "updated at"
 msgstr "zaktualizowano"
 
 #: core/models.py:32 finance/models.py:39 finance/models.py:76
-#: finance/models.py:322 finance/models.py:414
+#: finance/models.py:337 finance/models.py:429
 msgid "name"
 msgstr "nazwa"
 
@@ -102,7 +102,7 @@ msgstr "waluta"
 msgid "settings"
 msgstr "ustawienia"
 
-#: core/models.py:40 core/models.py:188
+#: core/models.py:40 core/models.py:189
 msgid "active"
 msgstr "aktywny"
 
@@ -118,7 +118,7 @@ msgstr "firmy"
 msgid "e-mail address"
 msgstr "adres e-mail"
 
-#: core/models.py:135 core/models.py:185
+#: core/models.py:135 core/models.py:186
 msgid "user"
 msgstr "użytkownik"
 
@@ -178,27 +178,31 @@ msgstr "Zarządzanie ustawieniami"
 msgid "Export data"
 msgstr "Eksport danych"
 
-#: core/models.py:187
+#: core/models.py:166
+msgid "Use the cash desk"
+msgstr "Obsługa kasy"
+
+#: core/models.py:188
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:190
+#: core/models.py:191
 msgid "permission overrides"
 msgstr "zmiany uprawnień"
 
-#: core/models.py:195
+#: core/models.py:196
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:196
+#: core/models.py:197
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/models.py:224
+#: core/models.py:225
 msgid "Permissions given"
 msgstr "Nadane uprawnienia"
 
-#: core/models.py:225
+#: core/models.py:226
 msgid "Permissions taken away"
 msgstr "Odebrane uprawnienia"
 
@@ -222,21 +226,41 @@ msgstr "Nie możesz zmieniać własnego konta."
 msgid "Only pending invitations can be sent again."
 msgstr "Ponownie można wysłać tylko oczekujące zaproszenia."
 
-#: finance/api.py:44
+#: finance/api.py:49
 msgid "The categories of this group are filled in automatically."
 msgstr "Kategorie tej grupy są uzupełniane automatycznie."
 
-#: finance/api.py:53
+#: finance/api.py:58
 msgid "This group already has a category with this name."
 msgstr "Ta grupa ma już kategorię o tej nazwie."
 
-#: finance/api.py:75
+#: finance/api.py:80
 msgid "A group with this name already exists."
 msgstr "Grupa o tej nazwie już istnieje."
 
-#: finance/api.py:81
+#: finance/api.py:86
 msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
+
+#: finance/cash_desk_api.py:56
+msgid "At the cash desk you can only record today."
+msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
+
+#: finance/cash_desk_api.py:64
+msgid "This person is no longer active."
+msgstr "Ta osoba jest już nieaktywna."
+
+#: finance/cash_desk_api.py:95 finance/revenue_api.py:117
+msgid "This source is archived."
+msgstr "To źródło jest zarchiwizowane."
+
+#: finance/cash_desk_api.py:132
+msgid "This category is not available at the cash desk."
+msgstr "Ta kategoria nie jest dostępna w kasie."
+
+#: finance/cash_desk_api.py:270
+msgid "At the cash desk you can only see today."
+msgstr "W kasie widać tylko dzisiejszy dzień."
 
 #
 #: finance/dashboard_api.py:38
@@ -258,33 +282,37 @@ msgstr "podsumowanie"
 msgid "This category is archived or filled in automatically."
 msgstr "Ta kategoria jest zarchiwizowana lub uzupełniana automatycznie."
 
-#: finance/expenses_api.py:79
+#: finance/expenses_api.py:66
+msgid "Only cash can be paid from the cash box."
+msgstr "Z kasy można płacić tylko gotówką."
+
+#: finance/expenses_api.py:93
 msgid "The file is larger than 10 MB."
 msgstr "Plik jest większy niż 10 MB."
 
-#: finance/expenses_api.py:86
+#: finance/expenses_api.py:100
 msgid "Add a PDF, JPEG, PNG or WebP file."
 msgstr "Dodaj plik PDF, JPEG, PNG lub WebP."
 
-#: finance/expenses_api.py:156
+#: finance/expenses_api.py:175
 msgid "Choose the VAT rate for the net amount."
 msgstr "Wybierz stawkę VAT dla kwoty netto."
 
-#: finance/expenses_api.py:161
+#: finance/expenses_api.py:180
 msgid "Enter the net amount."
 msgstr "Podaj kwotę netto."
 
 #
-#: finance/expenses_api.py:164
+#: finance/expenses_api.py:183
 msgid "The net amount cannot be higher than the gross amount."
 msgstr "Kwota netto nie może być wyższa niż kwota brutto."
 
 #
-#: finance/expenses_api.py:224
+#: finance/expenses_api.py:243
 msgid "Choose the category."
 msgstr "Wybierz kategorię."
 
-#: finance/expenses_api.py:335
+#: finance/expenses_api.py:354
 msgid "Some of the expenses do not exist."
 msgstr "Niektóre koszty nie istnieją."
 
@@ -346,269 +374,285 @@ msgstr "grupy kosztów"
 msgid "group"
 msgstr "grupa"
 
-#: finance/models.py:79
+#: finance/models.py:77
+msgid "available at the cash desk"
+msgstr "dostępna w kasie"
+
+#: finance/models.py:80
 msgid "expense category"
 msgstr "kategoria kosztów"
 
-#: finance/models.py:80
+#: finance/models.py:81
 msgid "expense categories"
 msgstr "kategorie kosztów"
 
-#: finance/models.py:98
+#: finance/models.py:99
 msgid "Cash"
 msgstr "Gotówka"
 
-#: finance/models.py:99
+#: finance/models.py:100
 msgid "Card"
 msgstr "Karta"
 
-#: finance/models.py:100
+#: finance/models.py:101
 msgid "Bank transfer"
 msgstr "Przelew"
 
-#: finance/models.py:107
+#: finance/models.py:108
 msgid "Other"
 msgstr "Inna"
 
-#: finance/models.py:126 finance/models.py:434
+#: finance/models.py:127 finance/models.py:449
 msgid "date"
 msgstr "data"
 
-#: finance/models.py:128 finance/models.py:330 finance/models.py:443
+#: finance/models.py:129 finance/models.py:345 finance/models.py:458
 msgid "gross amount"
 msgstr "kwota brutto"
 
-#: finance/models.py:131
+#: finance/models.py:132
 msgid "net amount"
 msgstr "kwota netto"
 
-#: finance/models.py:139 finance/models.py:333
+#: finance/models.py:140 finance/models.py:348
 msgid "VAT rate"
 msgstr "stawka VAT"
 
 #
-#: finance/models.py:145 finance/models.py:327
+#: finance/models.py:146 finance/models.py:342
 msgctxt "expense"
 msgid "category"
 msgstr "kategoria"
 
-#: finance/models.py:147 finance/models.py:335
+#: finance/models.py:148 finance/models.py:350
 msgid "supplier"
 msgstr "dostawca"
 
-#: finance/models.py:149 finance/models.py:337 finance/models.py:455
+#: finance/models.py:150 finance/models.py:352 finance/models.py:470
 msgid "payment method"
 msgstr "forma płatności"
 
+#: finance/models.py:153
+msgid "paid from the cash box"
+msgstr "zapłacone z kasy"
+
+#: finance/models.py:160
+msgid "paid by"
+msgstr "kto zapłacił"
+
 #
-#: finance/models.py:151
+#: finance/models.py:162
 msgid "description"
 msgstr "opis"
 
-#: finance/models.py:159 finance/models.py:208 finance/models.py:464
+#: finance/models.py:170 finance/models.py:223 finance/models.py:487
 msgid "added by"
 msgstr "dodał(a)"
 
 #
-#: finance/models.py:161
+#: finance/models.py:172
 msgctxt "expense"
 msgid "archived"
 msgstr "zarchiwizowany"
 
 #
-#: finance/models.py:167 finance/models.py:196 finance/models.py:388
+#: finance/models.py:178 finance/models.py:211 finance/models.py:403
 msgid "expense"
 msgstr "koszt"
 
 #
-#: finance/models.py:168
+#: finance/models.py:179
 msgid "expenses"
 msgstr "koszty"
 
-#: finance/models.py:198
+#: finance/models.py:213
 msgid "file"
 msgstr "plik"
 
 #
-#: finance/models.py:199
+#: finance/models.py:214
 msgid "file name"
 msgstr "nazwa pliku"
 
-#: finance/models.py:200
+#: finance/models.py:215
 msgid "file type"
 msgstr "typ pliku"
 
-#: finance/models.py:201
+#: finance/models.py:216
 msgid "size"
 msgstr "rozmiar"
 
-#: finance/models.py:211
+#: finance/models.py:226
 msgctxt "attachment"
 msgid "removed"
 msgstr "usunięty"
 
 #
-#: finance/models.py:216
+#: finance/models.py:231
 msgid "expense attachment"
 msgstr "załącznik kosztu"
 
 #
-#: finance/models.py:217
+#: finance/models.py:232
 msgid "expense attachments"
 msgstr "załączniki kosztów"
 
-#: finance/models.py:239
+#: finance/models.py:254
 msgctxt "staff cost"
 msgid "person"
 msgstr "osoba"
 
-#: finance/models.py:242
+#: finance/models.py:257
 msgid "month"
 msgstr "miesiąc"
 
-#: finance/models.py:244
+#: finance/models.py:259
 msgid "base salary"
 msgstr "podstawa"
 
 #
-#: finance/models.py:251
+#: finance/models.py:266
 msgid "commission"
 msgstr "prowizja"
 
-#: finance/models.py:265
+#: finance/models.py:280
 msgid "tax"
 msgstr "podatek"
 
 #
-#: finance/models.py:272
+#: finance/models.py:287
 msgctxt "staff cost"
 msgid "other"
 msgstr "inne"
 
 #
-#: finance/models.py:280
+#: finance/models.py:295
 msgid "staff cost"
 msgstr "koszt pracownika"
 
 #
-#: finance/models.py:281
+#: finance/models.py:296
 msgid "staff costs"
 msgstr "koszty pracowników"
 
 #
-#: finance/models.py:310
+#: finance/models.py:325
 msgid "Monthly"
 msgstr "Co miesiąc"
 
-#: finance/models.py:311
+#: finance/models.py:326
 msgid "Quarterly"
 msgstr "Co kwartał"
 
-#: finance/models.py:312
+#: finance/models.py:327
 msgid "Yearly"
 msgstr "Co rok"
 
-#: finance/models.py:339
+#: finance/models.py:354
 msgid "frequency"
 msgstr "częstotliwość"
 
 #
-#: finance/models.py:340
+#: finance/models.py:355
 msgid "first payment date"
 msgstr "data pierwszej płatności"
 
 #
-#: finance/models.py:341
+#: finance/models.py:356
 msgid "end date"
 msgstr "data końca"
 
 #
-#: finance/models.py:342
+#: finance/models.py:357
 msgctxt "recurring expense"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: finance/models.py:345 finance/models.py:373
+#: finance/models.py:360 finance/models.py:388
 msgid "recurring expense"
 msgstr "koszt stały"
 
 #
-#: finance/models.py:346
+#: finance/models.py:361
 msgid "recurring expenses"
 msgstr "koszty stałe"
 
-#: finance/models.py:360
+#: finance/models.py:375
 msgid "To confirm"
 msgstr "Do zatwierdzenia"
 
-#: finance/models.py:361
+#: finance/models.py:376
 msgid "Confirmed"
 msgstr "Zatwierdzony"
 
-#: finance/models.py:362
+#: finance/models.py:377
 msgid "Skipped"
 msgstr "Pominięty"
 
 #
-#: finance/models.py:375
+#: finance/models.py:390
 msgid "due date"
 msgstr "termin płatności"
 
-#: finance/models.py:377
+#: finance/models.py:392
 msgid "status"
 msgstr "status"
 
-#: finance/models.py:392
+#: finance/models.py:407
 msgid "recurring expense entry"
 msgstr "wpis kosztu stałego"
 
 #
-#: finance/models.py:393
+#: finance/models.py:408
 msgid "recurring expense entries"
 msgstr "wpisy kosztów stałych"
 
-#: finance/models.py:415
+#: finance/models.py:430
 msgid "records the purchase cost"
 msgstr "zapisuje koszt zakupu"
 
-#: finance/models.py:418
+#: finance/models.py:433
 msgid "revenue source"
 msgstr "źródło przychodu"
 
-#: finance/models.py:419
+#: finance/models.py:434
 msgid "revenue sources"
 msgstr "źródła przychodów"
 
 #
-#: finance/models.py:435
+#: finance/models.py:450
 msgid "whole month"
 msgstr "cały miesiąc"
 
-#: finance/models.py:440
+#: finance/models.py:455
 msgctxt "revenue"
 msgid "source"
 msgstr "źródło"
 
-#: finance/models.py:447
+#: finance/models.py:462
 msgid "purchase cost"
 msgstr "koszt zakupu"
 
-#: finance/models.py:457
+#: finance/models.py:478
+msgid "received by"
+msgstr "kto przyjął"
+
+#: finance/models.py:480
 msgid "note"
 msgstr "notatka"
 
 #
-#: finance/models.py:466
+#: finance/models.py:489
 msgctxt "revenue"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: finance/models.py:471
+#: finance/models.py:494
 msgid "revenue"
 msgstr "przychód"
 
 #
-#: finance/models.py:472
+#: finance/models.py:495
 msgid "revenue entries"
 msgstr "przychody"
 
@@ -656,10 +700,6 @@ msgstr "Niektóre wpisy są już zatwierdzone albo pominięte."
 #: finance/revenue_api.py:54
 msgid "A source with this name already exists."
 msgstr "Źródło o tej nazwie już istnieje."
-
-#: finance/revenue_api.py:117
-msgid "This source is archived."
-msgstr "To źródło jest zarchiwizowane."
 
 #: finance/revenue_api.py:142
 msgid "This source does not record the purchase cost."

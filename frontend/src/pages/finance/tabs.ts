@@ -6,6 +6,8 @@ type FinanceTab = ModuleTab & { period: PeriodMode | null }
 
 export const financeTabs = {
   dashboard: { path: '/finance/dashboard', anyOf: ['view_finance'], period: 'any' },
+  // The only tab of the front desk: it needs no other Finance permission.
+  cashDesk: { path: '/finance/cash-desk', anyOf: ['cash_desk'], period: null },
   revenue: { path: '/finance/revenue', anyOf: ['view_finance'], period: 'month' },
   // One month, or a year or a range from the dashboard's links.
   expenses: { path: '/finance/expenses', anyOf: ['view_finance'], period: 'any' },

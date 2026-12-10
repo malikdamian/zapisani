@@ -15,6 +15,7 @@
  * * `manage_services` - Manage services
  * * `manage_settings` - Manage settings
  * * `export_data` - Export data
+ * * `cash_desk` - Use the cash desk
  */
 export type PermissionEnum = (typeof PermissionEnum)[keyof typeof PermissionEnum]
 
@@ -28,4 +29,5 @@ export const PermissionEnum = {
   manage_services: 'manage_services',
   manage_settings: 'manage_settings',
   export_data: 'export_data',
+  cash_desk: 'cash_desk',
 } as const

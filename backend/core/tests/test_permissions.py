@@ -10,8 +10,8 @@ EVERYTHING = set(Perm)
 DEFAULTS = {
     Role.OWNER: EVERYTHING,
     Role.MANAGER: EVERYTHING,
-    # No finance access and only their own earnings (W03).
-    Role.RECEPTION: {Perm.EDIT_OWN_SCHEDULE},
+    # No finance access and only their own earnings (W03); the front desk runs the cash desk.
+    Role.RECEPTION: {Perm.EDIT_OWN_SCHEDULE, Perm.CASH_DESK},
     Role.STAFF: {Perm.EDIT_OWN_SCHEDULE},
 }
 

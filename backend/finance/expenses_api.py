@@ -56,6 +56,20 @@ def ensure_selectable(category: ExpenseCategory, field: str | None = None) -> No
         raise serializers.ValidationError({field: message} if field else message)
 
 
+def cash_box_in_line(instance: Expense | None, attrs: dict[str, Any]) -> dict[str, Any]:
+    """Only cash comes from the cash box: another payment method takes the expense out of it."""
+    method = attrs.get("payment_method", instance.payment_method if instance else None)
+    if method == PaymentMethod.CASH:
+        return attrs
+    if attrs.get("from_cash_box"):
+        raise serializers.ValidationError(
+            {"from_cash_box": _("Only cash can be paid from the cash box.")}
+        )
+    if instance is not None and instance.from_cash_box:
+        return attrs | {"from_cash_box": False}
+    return attrs
+
+
 class ExpenseAttachmentSerializer(TenantScopedModelSerializer[ExpenseAttachment]):
     file_url = serializers.SerializerMethodField()
 
@@ -109,6 +123,7 @@ class ExpenseSerializer(TenantScopedModelSerializer[Expense]):
             "category",
             "supplier",
             "payment_method",
+            "from_cash_box",
             "description",
             "is_archived",
             "attachments",
@@ -120,6 +135,9 @@ class ExpenseSerializer(TenantScopedModelSerializer[Expense]):
             "net_amount": {
                 "help_text": "Calculated from the gross amount for the 23% and 8% rates when "
                 "it is not sent."
+            },
+            "from_cash_box": {
+                "help_text": "Only with cash; turned off when another payment method is chosen."
             },
         }
 
@@ -136,6 +154,7 @@ class ExpenseSerializer(TenantScopedModelSerializer[Expense]):
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         """Keeps the net amount in line with the gross amount and the VAT rate."""
         instance = self.instance
+        attrs = cash_box_in_line(instance, attrs)
         if "net_amount" in attrs:
             net: Decimal | None = attrs["net_amount"]
         elif instance is not None and not {"gross_amount", "vat_rate"} & attrs.keys():

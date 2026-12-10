@@ -13,6 +13,7 @@ import {
   formatMonthRange,
   formatPercent,
   formatPersonName,
+  formatTime,
 } from './format'
 
 const nbsp = ' '
@@ -35,6 +36,7 @@ describe('dates', () => {
   it('shows dates in the Warsaw time zone', () => {
     expect(formatDate(lateEvening)).toBe('05.12.2026')
     expect(formatDateTime(lateEvening)).toBe('05.12.2026 00:30')
+    expect(formatTime(lateEvening)).toBe('00:30')
   })
 
   it('writes long dates in Polish', () => {

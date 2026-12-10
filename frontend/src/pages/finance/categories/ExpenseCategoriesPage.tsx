@@ -48,6 +48,7 @@ type Actions = {
   moveCategory: (category: ExpenseCategory, direction: MoveDirectionEnum) => void
   archiveGroup: (group: ExpenseGroup, archived: boolean) => void
   archiveCategory: (category: ExpenseCategory, archived: boolean) => void
+  setAtCashDesk: (category: ExpenseCategory, value: boolean) => void
 }
 
 export function ExpenseCategoriesPage() {
@@ -75,6 +76,18 @@ export function ExpenseCategoriesPage() {
   const updateCategory = useFinanceExpenseCategoriesPartialUpdate({
     mutation: { onSuccess: archived },
   })
+  const cashDeskCategory = useFinanceExpenseCategoriesPartialUpdate({
+    mutation: {
+      onSuccess: (category) => {
+        const key = category.at_cash_desk ? 'openedAtCashDesk' : 'closedAtCashDesk'
+        notifications.show({
+          color: 'green',
+          message: t(`finance.categories.notifications.${key}`, { name: category.name }),
+        })
+        void refresh()
+      },
+    },
+  })
 
   const actions: Actions = {
     open: (next) => {
@@ -88,6 +101,8 @@ export function ExpenseCategoriesPage() {
       updateGroup.mutate({ id: group.id, data: { is_archived: value } }),
     archiveCategory: (category, value) =>
       updateCategory.mutate({ id: category.id, data: { is_archived: value } }),
+    setAtCashDesk: (category, value) =>
+      cashDeskCategory.mutate({ id: category.id, data: { at_cash_desk: value } }),
   }
 
   return (
@@ -289,6 +304,12 @@ function CategoryRow({ category, categories, group, editable, actions }: Categor
             label: t('finance.categories.rename'),
             onClick: () => actions.open({ kind: 'category', group, category }),
           },
+          {
+            label: category.at_cash_desk
+              ? t('finance.categories.closeAtCashDesk')
+              : t('finance.categories.openAtCashDesk'),
+            onClick: () => actions.setAtCashDesk(category, !category.at_cash_desk),
+          },
           archiveAction(t, category, (value) => actions.archiveCategory(category, value)),
         ]
       : []),
@@ -308,6 +329,11 @@ function CategoryRow({ category, categories, group, editable, actions }: Categor
     >
       <Group gap="xs">
         <Text c={category.is_archived ? 'dimmed' : undefined}>{category.name}</Text>
+        {category.at_cash_desk && !category.is_archived && (
+          <Badge variant="light" size="sm" title={t('finance.categories.atCashDeskHint')}>
+            {t('finance.categories.atCashDesk')}
+          </Badge>
+        )}
         {category.is_archived && (
           <Badge color="gray" variant="light" size="sm">
             {t('finance.categories.archived')}

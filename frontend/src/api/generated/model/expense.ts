@@ -36,6 +36,8 @@ export interface Expense {
   /** @maxLength 200 */
   supplier?: string
   payment_method: PaymentMethodEnum
+  /** Only with cash; turned off when another payment method is chosen. */
+  from_cash_box?: boolean
   description?: string
   is_archived?: boolean
   readonly attachments: readonly ExpenseAttachment[]

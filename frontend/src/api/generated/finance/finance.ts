@@ -21,6 +21,12 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  CashDeskDay,
+  CashDeskExpense,
+  CashDeskExpenseRequest,
+  CashDeskOptions,
+  CashDeskPayment,
+  CashDeskPaymentRequest,
   DashboardMonthly,
   DashboardSummary,
   Expense,
@@ -34,6 +40,7 @@ import type {
   ExpenseGroupRequest,
   ExpenseRequest,
   ExpenseSummary,
+  FinanceCashDeskDayRetrieveParams,
   FinanceDashboardMonthlyRetrieveParams,
   FinanceDashboardSummaryRetrieveParams,
   FinanceDashboardYearSummaryRetrieveParams,
@@ -50,6 +57,8 @@ import type {
   MoveRequest,
   OccurrenceConfirmAllRequest,
   OccurrenceConfirmRequest,
+  PatchedCashDeskExpenseRequest,
+  PatchedCashDeskPaymentRequest,
   PatchedExpenseAttachmentRequest,
   PatchedExpenseCategoryRequest,
   PatchedExpenseGroupRequest,
@@ -58,6 +67,7 @@ import type {
   PatchedRevenueRequest,
   PatchedRevenueSourceRequest,
   PatchedStaffCostRequest,
+  ReceiptUploadRequest,
   RecurringExpense,
   RecurringExpenseOccurrence,
   RecurringExpenseRequest,
@@ -129,6 +139,733 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
+export const getFinanceCashDeskDayRetrieveUrl = (params?: FinanceCashDeskDayRetrieveParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/cash-desk/day/?${stringifiedParams}`
+    : `/api/finance/cash-desk/day/`
+}
+
+/**
+ * The payments and cash box expenses of one day, with their totals.
+ */
+export const financeCashDeskDayRetrieve = async (
+  params?: FinanceCashDeskDayRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CashDeskDay> => {
+  return apiFetch<CashDeskDay>(getFinanceCashDeskDayRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceCashDeskDayRetrieveQueryKey = (
+  params?: FinanceCashDeskDayRetrieveParams,
+) => {
+  return [`/api/finance/cash-desk/day/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceCashDeskDayRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceCashDeskDayRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceCashDeskDayRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>> = ({
+    signal,
+  }) => financeCashDeskDayRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceCashDeskDayRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>
+>
+export type FinanceCashDeskDayRetrieveQueryError = ErrorType<unknown>
+
+/** The payments and cash box expenses of one day, with their totals. */
+export function useFinanceCashDeskDayRetrieve<
+  TData = Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | FinanceCashDeskDayRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The payments and cash box expenses of one day, with their totals. */
+export function useFinanceCashDeskDayRetrieve<
+  TData = Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceCashDeskDayRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The payments and cash box expenses of one day, with their totals. */
+export function useFinanceCashDeskDayRetrieve<
+  TData = Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceCashDeskDayRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The payments and cash box expenses of one day, with their totals. */
+export function useFinanceCashDeskDayRetrieve<
+  TData = Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceCashDeskDayRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceCashDeskDayRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceCashDeskExpensesCreateUrl = () => {
+  return `/api/finance/cash-desk/expenses/`
+}
+
+/**
+ * Expenses paid in cash from the cash box.
+ */
+export const financeCashDeskExpensesCreate = async (
+  cashDeskExpenseRequest: CashDeskExpenseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CashDeskExpense> => {
+  return apiFetch<CashDeskExpense>(getFinanceCashDeskExpensesCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(cashDeskExpenseRequest),
+  })
+}
+
+export const getFinanceCashDeskExpensesCreateMutationKey = () =>
+  ['financeCashDeskExpensesCreate'] as const
+
+export const getFinanceCashDeskExpensesCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeCashDeskExpensesCreate>>,
+    TError,
+    FinanceCashDeskExpensesCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeCashDeskExpensesCreate>>,
+  TError,
+  FinanceCashDeskExpensesCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceCashDeskExpensesCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeCashDeskExpensesCreate>>,
+    FinanceCashDeskExpensesCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeCashDeskExpensesCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceCashDeskExpensesCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskExpensesCreate>>
+>
+export type FinanceCashDeskExpensesCreateMutationBody = CashDeskExpenseRequest
+export type FinanceCashDeskExpensesCreateMutationError = ErrorType<unknown>
+export type FinanceCashDeskExpensesCreateMutationVariables = { data: CashDeskExpenseRequest }
+
+/** Expenses paid in cash from the cash box. */
+export const useFinanceCashDeskExpensesCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeCashDeskExpensesCreate>>,
+      TError,
+      FinanceCashDeskExpensesCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeCashDeskExpensesCreate>>,
+  TError,
+  FinanceCashDeskExpensesCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceCashDeskExpensesCreateMutationOptions(options), queryClient)
+}
+export const getFinanceCashDeskExpensesPartialUpdateUrl = (id: number) => {
+  return `/api/finance/cash-desk/expenses/${id}/`
+}
+
+/**
+ * Expenses paid in cash from the cash box.
+ */
+export const financeCashDeskExpensesPartialUpdate = async (
+  id: number,
+  patchedCashDeskExpenseRequest?: PatchedCashDeskExpenseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CashDeskExpense> => {
+  return apiFetch<CashDeskExpense>(getFinanceCashDeskExpensesPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedCashDeskExpenseRequest),
+  })
+}
+
+export const getFinanceCashDeskExpensesPartialUpdateMutationKey = () =>
+  ['financeCashDeskExpensesPartialUpdate'] as const
+
+export const getFinanceCashDeskExpensesPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeCashDeskExpensesPartialUpdate>>,
+    TError,
+    FinanceCashDeskExpensesPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeCashDeskExpensesPartialUpdate>>,
+  TError,
+  FinanceCashDeskExpensesPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceCashDeskExpensesPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeCashDeskExpensesPartialUpdate>>,
+    FinanceCashDeskExpensesPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeCashDeskExpensesPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceCashDeskExpensesPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskExpensesPartialUpdate>>
+>
+export type FinanceCashDeskExpensesPartialUpdateMutationBody =
+  PatchedCashDeskExpenseRequest | undefined
+export type FinanceCashDeskExpensesPartialUpdateMutationError = ErrorType<unknown>
+export type FinanceCashDeskExpensesPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedCashDeskExpenseRequest
+}
+
+/** Expenses paid in cash from the cash box. */
+export const useFinanceCashDeskExpensesPartialUpdate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeCashDeskExpensesPartialUpdate>>,
+      TError,
+      FinanceCashDeskExpensesPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeCashDeskExpensesPartialUpdate>>,
+  TError,
+  FinanceCashDeskExpensesPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceCashDeskExpensesPartialUpdateMutationOptions(options), queryClient)
+}
+export const getFinanceCashDeskExpensesAttachmentsCreateUrl = (id: number) => {
+  return `/api/finance/cash-desk/expenses/${id}/attachments/`
+}
+
+/**
+ * Adds a photo or scan of the receipt.
+ */
+export const financeCashDeskExpensesAttachmentsCreate = async (
+  id: number,
+  receiptUploadRequest: ReceiptUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ExpenseAttachment> => {
+  const formData = new FormData()
+  formData.append(`file`, receiptUploadRequest.file)
+
+  return apiFetch<ExpenseAttachment>(getFinanceCashDeskExpensesAttachmentsCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getFinanceCashDeskExpensesAttachmentsCreateMutationKey = () =>
+  ['financeCashDeskExpensesAttachmentsCreate'] as const
+
+export const getFinanceCashDeskExpensesAttachmentsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeCashDeskExpensesAttachmentsCreate>>,
+    TError,
+    FinanceCashDeskExpensesAttachmentsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeCashDeskExpensesAttachmentsCreate>>,
+  TError,
+  FinanceCashDeskExpensesAttachmentsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceCashDeskExpensesAttachmentsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeCashDeskExpensesAttachmentsCreate>>,
+    FinanceCashDeskExpensesAttachmentsCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeCashDeskExpensesAttachmentsCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceCashDeskExpensesAttachmentsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskExpensesAttachmentsCreate>>
+>
+export type FinanceCashDeskExpensesAttachmentsCreateMutationBody = ReceiptUploadRequest
+export type FinanceCashDeskExpensesAttachmentsCreateMutationError = ErrorType<unknown>
+export type FinanceCashDeskExpensesAttachmentsCreateMutationVariables = {
+  id: number
+  data: ReceiptUploadRequest
+}
+
+/** Adds a photo or scan of the receipt. */
+export const useFinanceCashDeskExpensesAttachmentsCreate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeCashDeskExpensesAttachmentsCreate>>,
+      TError,
+      FinanceCashDeskExpensesAttachmentsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeCashDeskExpensesAttachmentsCreate>>,
+  TError,
+  FinanceCashDeskExpensesAttachmentsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFinanceCashDeskExpensesAttachmentsCreateMutationOptions(options),
+    queryClient,
+  )
+}
+export const getFinanceCashDeskFormOptionsRetrieveUrl = () => {
+  return `/api/finance/cash-desk/form-options/`
+}
+
+/**
+ * What the cash desk forms offer to choose from.
+ */
+export const financeCashDeskFormOptionsRetrieve = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CashDeskOptions> => {
+  return apiFetch<CashDeskOptions>(getFinanceCashDeskFormOptionsRetrieveUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceCashDeskFormOptionsRetrieveQueryKey = () => {
+  return [`/api/finance/cash-desk/form-options/`] as const
+}
+
+export const getFinanceCashDeskFormOptionsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceCashDeskFormOptionsRetrieveQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>> = ({
+    signal,
+  }) => financeCashDeskFormOptionsRetrieve({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceCashDeskFormOptionsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>
+>
+export type FinanceCashDeskFormOptionsRetrieveQueryError = ErrorType<unknown>
+
+/** What the cash desk forms offer to choose from. */
+export function useFinanceCashDeskFormOptionsRetrieve<
+  TData = Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What the cash desk forms offer to choose from. */
+export function useFinanceCashDeskFormOptionsRetrieve<
+  TData = Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What the cash desk forms offer to choose from. */
+export function useFinanceCashDeskFormOptionsRetrieve<
+  TData = Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What the cash desk forms offer to choose from. */
+export function useFinanceCashDeskFormOptionsRetrieve<
+  TData = Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceCashDeskFormOptionsRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceCashDeskPaymentsCreateUrl = () => {
+  return `/api/finance/cash-desk/payments/`
+}
+
+/**
+ * Payments for services and sales of the day: revenue entries of one day.
+ */
+export const financeCashDeskPaymentsCreate = async (
+  cashDeskPaymentRequest: CashDeskPaymentRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CashDeskPayment> => {
+  return apiFetch<CashDeskPayment>(getFinanceCashDeskPaymentsCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(cashDeskPaymentRequest),
+  })
+}
+
+export const getFinanceCashDeskPaymentsCreateMutationKey = () =>
+  ['financeCashDeskPaymentsCreate'] as const
+
+export const getFinanceCashDeskPaymentsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeCashDeskPaymentsCreate>>,
+    TError,
+    FinanceCashDeskPaymentsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeCashDeskPaymentsCreate>>,
+  TError,
+  FinanceCashDeskPaymentsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceCashDeskPaymentsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeCashDeskPaymentsCreate>>,
+    FinanceCashDeskPaymentsCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeCashDeskPaymentsCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceCashDeskPaymentsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskPaymentsCreate>>
+>
+export type FinanceCashDeskPaymentsCreateMutationBody = CashDeskPaymentRequest
+export type FinanceCashDeskPaymentsCreateMutationError = ErrorType<unknown>
+export type FinanceCashDeskPaymentsCreateMutationVariables = { data: CashDeskPaymentRequest }
+
+/** Payments for services and sales of the day: revenue entries of one day. */
+export const useFinanceCashDeskPaymentsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeCashDeskPaymentsCreate>>,
+      TError,
+      FinanceCashDeskPaymentsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeCashDeskPaymentsCreate>>,
+  TError,
+  FinanceCashDeskPaymentsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceCashDeskPaymentsCreateMutationOptions(options), queryClient)
+}
+export const getFinanceCashDeskPaymentsPartialUpdateUrl = (id: number) => {
+  return `/api/finance/cash-desk/payments/${id}/`
+}
+
+/**
+ * Payments for services and sales of the day: revenue entries of one day.
+ */
+export const financeCashDeskPaymentsPartialUpdate = async (
+  id: number,
+  patchedCashDeskPaymentRequest?: PatchedCashDeskPaymentRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CashDeskPayment> => {
+  return apiFetch<CashDeskPayment>(getFinanceCashDeskPaymentsPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedCashDeskPaymentRequest),
+  })
+}
+
+export const getFinanceCashDeskPaymentsPartialUpdateMutationKey = () =>
+  ['financeCashDeskPaymentsPartialUpdate'] as const
+
+export const getFinanceCashDeskPaymentsPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeCashDeskPaymentsPartialUpdate>>,
+    TError,
+    FinanceCashDeskPaymentsPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeCashDeskPaymentsPartialUpdate>>,
+  TError,
+  FinanceCashDeskPaymentsPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceCashDeskPaymentsPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeCashDeskPaymentsPartialUpdate>>,
+    FinanceCashDeskPaymentsPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return financeCashDeskPaymentsPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceCashDeskPaymentsPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskPaymentsPartialUpdate>>
+>
+export type FinanceCashDeskPaymentsPartialUpdateMutationBody =
+  PatchedCashDeskPaymentRequest | undefined
+export type FinanceCashDeskPaymentsPartialUpdateMutationError = ErrorType<unknown>
+export type FinanceCashDeskPaymentsPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedCashDeskPaymentRequest
+}
+
+/** Payments for services and sales of the day: revenue entries of one day. */
+export const useFinanceCashDeskPaymentsPartialUpdate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeCashDeskPaymentsPartialUpdate>>,
+      TError,
+      FinanceCashDeskPaymentsPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeCashDeskPaymentsPartialUpdate>>,
+  TError,
+  FinanceCashDeskPaymentsPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceCashDeskPaymentsPartialUpdateMutationOptions(options), queryClient)
+}
 export const getFinanceDashboardMonthlyRetrieveUrl = (
   params: FinanceDashboardMonthlyRetrieveParams,
 ) => {

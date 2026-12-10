@@ -139,6 +139,187 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/finance/cash-desk/day/:
+    get:
+      operationId: finance_cash_desk_day_retrieve
+      description: The payments and cash box expenses of one day, with their totals.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Today when not sent.
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashDeskDay'
+          description: ''
+  /api/finance/cash-desk/expenses/:
+    post:
+      operationId: finance_cash_desk_expenses_create
+      description: Expenses paid in cash from the cash box.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashDeskExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashDeskExpenseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashDeskExpense'
+          description: ''
+  /api/finance/cash-desk/expenses/{id}/:
+    patch:
+      operationId: finance_cash_desk_expenses_partial_update
+      description: Expenses paid in cash from the cash box.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCashDeskExpenseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCashDeskExpenseRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashDeskExpense'
+          description: ''
+  /api/finance/cash-desk/expenses/{id}/attachments/:
+    post:
+      operationId: finance_cash_desk_expenses_attachments_create
+      description: Adds a photo or scan of the receipt.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this expense.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReceiptUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseAttachment'
+          description: ''
+  /api/finance/cash-desk/form-options/:
+    get:
+      operationId: finance_cash_desk_form_options_retrieve
+      description: What the cash desk forms offer to choose from.
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashDeskOptions'
+          description: ''
+  /api/finance/cash-desk/payments/:
+    post:
+      operationId: finance_cash_desk_payments_create
+      description: 'Payments for services and sales of the day: revenue entries of
+        one day.'
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashDeskPaymentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashDeskPaymentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashDeskPaymentRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashDeskPayment'
+          description: ''
+  /api/finance/cash-desk/payments/{id}/:
+    patch:
+      operationId: finance_cash_desk_payments_partial_update
+      description: 'Payments for services and sales of the day: revenue entries of
+        one day.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this revenue.
+        required: true
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCashDeskPaymentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCashDeskPaymentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCashDeskPaymentRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashDeskPayment'
+          description: ''
   /api/finance/dashboard/monthly/:
     get:
       operationId: finance_dashboard_monthly_retrieve
@@ -2268,6 +2449,288 @@ components:
     BlankEnum:
       enum:
       - ''
+    CashDeskCategoryOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        group_name:
+          type: string
+      required:
+      - group_name
+      - id
+      - name
+    CashDeskDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        editable:
+          type: boolean
+          description: The person may change the day's entries.
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashDeskPayment'
+        expenses:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashDeskExpense'
+        payments_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        payment_methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashDeskMethodTotals'
+          description: Payments per payment method, in the order of the methods.
+        expenses_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        cash_change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Cash payments minus expenses paid from the cash box.
+      required:
+      - cash_change
+      - date
+      - editable
+      - expenses
+      - expenses_total
+      - payment_methods
+      - payments
+      - payments_total
+    CashDeskExpense:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+          description: Today when not sent.
+        category:
+          type: integer
+          description: A category available at the cash desk.
+        category_name:
+          type: string
+          readOnly: true
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        supplier:
+          type: string
+          maxLength: 200
+        staff_member:
+          type: integer
+          nullable: true
+          title: Paid by
+          description: Who paid the money out of the cash box.
+        staff_member_name:
+          type: string
+          nullable: true
+          readOnly: true
+        description:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+        attachment_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - attachment_count
+      - category
+      - category_name
+      - created_at
+      - gross_amount
+      - id
+      - staff_member_name
+    CashDeskExpenseRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today when not sent.
+        category:
+          type: integer
+          description: A category available at the cash desk.
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        supplier:
+          type: string
+          maxLength: 200
+        staff_member:
+          type: integer
+          nullable: true
+          title: Paid by
+          description: Who paid the money out of the cash box.
+        description:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - category
+      - gross_amount
+    CashDeskMethodTotals:
+      type: object
+      properties:
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        count:
+          type: integer
+        gross_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - count
+      - gross_total
+      - payment_method
+    CashDeskOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
+    CashDeskOptions:
+      type: object
+      properties:
+        sources:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashDeskOption'
+          description: Active revenue sources.
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashDeskCategoryOption'
+          description: Categories available at the cash desk.
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/CashDeskOption'
+          description: Active staff members.
+      required:
+      - categories
+      - people
+      - sources
+    CashDeskPayment:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+          description: Today when not sent.
+        source:
+          type: integer
+        source_name:
+          type: string
+          readOnly: true
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        staff_member:
+          type: integer
+          nullable: true
+          title: Received by
+          description: Who received the money.
+        staff_member_name:
+          type: string
+          nullable: true
+          readOnly: true
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - gross_amount
+      - id
+      - payment_method
+      - source
+      - source_name
+      - staff_member_name
+    CashDeskPaymentRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today when not sent.
+        source:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        staff_member:
+          type: integer
+          nullable: true
+          title: Received by
+          description: Who received the money.
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - gross_amount
+      - payment_method
+      - source
     Comparison:
       type: object
       properties:
@@ -2498,6 +2961,10 @@ components:
           maxLength: 200
         payment_method:
           $ref: '#/components/schemas/PaymentMethodEnum'
+        from_cash_box:
+          type: boolean
+          title: Paid from the cash box
+          description: Only with cash; turned off when another payment method is chosen.
         description:
           type: string
         is_archived:
@@ -2636,6 +3103,11 @@ components:
         is_archived:
           type: boolean
           title: Archived
+        at_cash_desk:
+          type: boolean
+          title: Available at the cash desk
+          description: The front desk may record expenses of this category at the
+            cash desk.
       required:
       - group
       - id
@@ -2658,6 +3130,11 @@ components:
         is_archived:
           type: boolean
           title: Archived
+        at_cash_desk:
+          type: boolean
+          title: Available at the cash desk
+          description: The front desk may record expenses of this category at the
+            cash desk.
       required:
       - group
       - name
@@ -2768,6 +3245,10 @@ components:
           maxLength: 200
         payment_method:
           $ref: '#/components/schemas/PaymentMethodEnum'
+        from_cash_box:
+          type: boolean
+          title: Paid from the cash box
+          description: Only with cash; turned off when another payment method is chosen.
         description:
           type: string
         is_archived:
@@ -3081,6 +3562,68 @@ components:
       description: |-
         * `pending` - Pending
         * `skipped` - Skipped
+    PatchedCashDeskExpenseRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today when not sent.
+        category:
+          type: integer
+          description: A category available at the cash desk.
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        supplier:
+          type: string
+          maxLength: 200
+        staff_member:
+          type: integer
+          nullable: true
+          title: Paid by
+          description: Who paid the money out of the cash box.
+        description:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedCashDeskPaymentRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today when not sent.
+        source:
+          type: integer
+        gross_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        staff_member:
+          type: integer
+          nullable: true
+          title: Received by
+          description: Who received the money.
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          title: Archived
     PatchedExpenseAttachmentRequest:
       type: object
       description: |-
@@ -3109,6 +3652,11 @@ components:
         is_archived:
           type: boolean
           title: Archived
+        at_cash_desk:
+          type: boolean
+          title: Available at the cash desk
+          description: The front desk may record expenses of this category at the
+            cash desk.
     PatchedExpenseGroupRequest:
       type: object
       description: |-
@@ -3157,6 +3705,10 @@ components:
           maxLength: 200
         payment_method:
           $ref: '#/components/schemas/PaymentMethodEnum'
+        from_cash_box:
+          type: boolean
+          title: Paid from the cash box
+          description: Only with cash; turned off when another payment method is chosen.
         description:
           type: string
         is_archived:
@@ -3366,6 +3918,7 @@ components:
       - manage_services
       - manage_settings
       - export_data
+      - cash_desk
       type: string
       description: |-
         * `view_finance` - View finance
@@ -3377,6 +3930,16 @@ components:
         * `manage_services` - Manage services
         * `manage_settings` - Manage settings
         * `export_data` - Export data
+        * `cash_desk` - Use the cash desk
+    ReceiptUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: PDF, JPEG, PNG or WebP, up to 10 MB.
+      required:
+      - file
     RecurringExpense:
       type: object
       description: |-

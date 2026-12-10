@@ -10,7 +10,8 @@
       "Internet i telefon",
       "Śmieci",
       "Środki czystości"
-    ]
+    ],
+    "cash_desk": ["Środki czystości"]
   },
   {
     "name": "Akcesoria do pracy",
@@ -18,6 +19,12 @@
       "Materiały do pracy",
       "Akcesoria jednorazowe",
       "Narzędzia i sprzęt",
+      "Środki dezynfekcji i sterylizacji",
+      "Inne"
+    ],
+    "cash_desk": [
+      "Materiały do pracy",
+      "Akcesoria jednorazowe",
       "Środki dezynfekcji i sterylizacji",
       "Inne"
     ]

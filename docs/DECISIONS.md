@@ -16,7 +16,7 @@
 
 ## Stage 0 – Finance module
 - Target: in use by end of January 2027 (soft target).
-- Access: owner and manager only.
+- Access: owner and manager; the front desk only to Kasa (see below).
 - One period for the whole module, chosen next to the "Finanse" title and kept in the page
   address when another tab opens. Podsumowanie shows a month, a year or a range, and Koszty a
   year or a range opened from the dashboard. Przychody and Koszty pracowników show one month of
@@ -73,6 +73,20 @@
   can record the purchase cost (on for product sales), so the margin is shown. The purchase cost
   is information only and never counts as an expense: the purchase itself is entered as an
   expense when the salon pays for it.
+- Kasa (Finanse > Kasa) replaces the salon's paper notebook. Usually one account ("Recepcja") is
+  logged in on the salon laptop, so each entry says which person received or paid the money
+  ("Kto przyjął", "Kto zapłacił") instead of relying on who is logged in. It needs `cash_desk`
+  (on by default for owner, manager and reception, off for staff: employees on their own phones
+  see no Finance at all). A person with only `cash_desk` sees just this tab and just today.
+- Kasa lists the day's payments (revenue entries of that day, any payment method) and the
+  expenses paid from the cash box, with totals per payment method and the change of cash in the
+  box (cash payments minus cash box expenses). A payment is a normal revenue entry and a cash box
+  expense a normal cash expense, so both count in Przychody, Koszty and the dashboard. Expenses
+  there use only categories marked "dostępna w kasie" (the everyday ones by default); money paid
+  from one's own pocket is noted in the description and paid back from the box. The front desk
+  changes and removes (archives) only today's entries; people with `manage_finance` any day's.
+  Kasa has its own API, so `cash_desk` never opens the Finance lists, totals or staff costs.
+  After the salon MVP, payments for visits will come from checkout.
 - Dashboard (Finanse > Podsumowanie, the first tab): revenue, expenses, profit ("what's left") and
   margin (profit as a percentage of revenue); a monthly chart from the first to the last month
   with entries; expenses by group and category (the "Pracownicy" group by person) and revenue by
@@ -175,10 +189,10 @@ PayRule, Voucher, MessageTemplate, MessageLog.
 - Roles: owner, manager, reception, staff. The role gives default permission flags; the owner (or anyone
   with `manage_staff`) changes them for each person.
 - Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`, `edit_all_schedules`,
-  `manage_staff`, `manage_services`, `manage_settings`, `export_data`. Modules add their own flags
-  (e.g. bookings, clients) when they are built.
-- Defaults: owner and manager have all flags; reception and staff only `edit_own_schedule` (no finance
-  access, only their own earnings).
+  `manage_staff`, `manage_services`, `manage_settings`, `export_data`, `cash_desk`. Modules add
+  their own flags (e.g. bookings, clients) when they are built.
+- Defaults: owner and manager have all flags; reception `edit_own_schedule` and `cash_desk`; staff
+  only `edit_own_schedule` (no finance access, only their own earnings).
 - Rules: the owner always has every flag and nobody can change the owner's account; nobody changes their
   own role, flags or status; a person can give or take away only the flags they have.
 - A new role resets the person's flags to the role defaults.
