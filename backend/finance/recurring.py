@@ -71,18 +71,33 @@ def next_due_date(recurring: RecurringExpense) -> date | None:
     return next(due_dates(recurring, after=last_due_date(recurring), until=date.max), None)
 
 
-def create_due_entries(recurring: RecurringExpense, today: date | None = None) -> int:
-    """Create the entries to confirm that are due by ``today``. Returns how many were made."""
+def create_due_entries(
+    recurring: RecurringExpense, today: date | None = None, *, skip_past_months: bool = False
+) -> int:
+    """Create the entries to confirm that are due by ``today``. Returns how many were made.
+
+    With ``skip_past_months`` the ones of months before the current one are made as skipped:
+    they still exist, so no later run adds them again.
+    """
     if recurring.is_archived:
         return 0
     today = today or tenant_today(recurring.tenant)
+    month_start = today.replace(day=1)
     latest = recurring.occurrences.aggregate(latest=Max("due_date"))["latest"]
     created = 0
     for due in due_dates(recurring, after=latest, until=today):
+        status = (
+            OccurrenceStatus.SKIPPED
+            if skip_past_months and due < month_start
+            else OccurrenceStatus.PENDING
+        )
         try:
             with transaction.atomic():
                 RecurringExpenseOccurrence.objects.create(
-                    tenant=recurring.tenant, recurring_expense=recurring, due_date=due
+                    tenant=recurring.tenant,
+                    recurring_expense=recurring,
+                    due_date=due,
+                    status=status,
                 )
         except IntegrityError:
             # The hourly task and a save of the recurring expense made it at the same time.

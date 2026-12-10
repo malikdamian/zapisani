@@ -6,7 +6,7 @@ from typing import Any, cast
 
 from django.core.files import File
 from django.db import models, transaction
-from django.db.models import Count, F, Sum, Value
+from django.db.models import Count, F, Max, Sum, Value
 from django.db.models.functions import Coalesce, Lower
 from django.http import FileResponse, HttpResponse
 from django.urls import reverse
@@ -43,8 +43,11 @@ from .models import (
     ExpenseAttachment,
     ExpenseCategory,
     PaymentMethod,
+    VatRate,
     net_from_gross,
 )
+
+RECENT_CATEGORIES = 5
 
 
 def ensure_selectable(category: ExpenseCategory, field: str | None = None) -> None:
@@ -175,6 +178,20 @@ class SupplierSuggestionSerializer(serializers.Serializer[Expense]):
     name = serializers.CharField(source="supplier")
     category = serializers.IntegerField(source="category_id")
     payment_method = serializers.ChoiceField(choices=PaymentMethod.choices)
+    vat_rate = serializers.ChoiceField(choices=VatRate.choices, allow_blank=True)
+
+
+class ExpenseFormDefaultsSerializer(serializers.Serializer[dict[str, Any]]):
+    vat_rate = serializers.ChoiceField(
+        choices=VatRate.choices,
+        allow_blank=True,
+        help_text="The rate of the last expense added by hand; empty without one.",
+    )
+    recent_categories = serializers.ListField(
+        child=serializers.IntegerField(),
+        help_text=f"Categories of the expenses added by hand most recently, newest first, at "
+        f"most {RECENT_CATEGORIES}. Only ones a new expense can use.",
+    )
 
 
 class ExpenseBulkAction(models.TextChoices):
@@ -274,6 +291,31 @@ class ExpenseViewSet(
         )
         latest.sort(key=lambda expense: (expense.date, expense.pk), reverse=True)
         return Response([SupplierSuggestionSerializer(item).data for item in latest[:10]])
+
+    @extend_schema(responses=ExpenseFormDefaultsSerializer, filters=False)
+    @action(detail=False, methods=["get"], url_path="form-defaults")
+    def form_defaults(self, request: Request) -> Response:
+        """What the form for a new expense starts with. Expenses from recurring entries are
+        left out, so the rent does not decide the VAT rate of the next receipt."""
+        expenses = (
+            self.get_queryset()
+            .prefetch_related(None)
+            .filter(is_archived=False, recurring_occurrence__isnull=True)
+        )
+        last = expenses.order_by("-created_at", "-pk").first()
+        recent = (
+            expenses.filter(
+                category__is_archived=False,
+                category__group__is_archived=False,
+                category__group__system_key="",
+            )
+            .values("category_id")
+            .annotate(latest=Max("created_at"))
+            .order_by("-latest")
+            .values_list("category_id", flat=True)[:RECENT_CATEGORIES]
+        )
+        data = {"vat_rate": last.vat_rate if last else "", "recent_categories": list(recent)}
+        return Response(ExpenseFormDefaultsSerializer(data).data)
 
     @extend_schema(request=ExpenseBulkSerializer, responses={204: None})
     @action(detail=False, methods=["post"])

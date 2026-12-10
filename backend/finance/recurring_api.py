@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from datetime import date
 from typing import Any
 
+from django.db import models, transaction
 from django.db.models import Max
 from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as filters
@@ -40,8 +41,20 @@ from .models import (
 from .recurring import NotPending, confirm, create_due_entries, next_due_date, skip
 
 
+class PastMonths(models.TextChoices):
+    PENDING = "pending"
+    SKIPPED = "skipped"
+
+
 class RecurringExpenseSerializer(TenantScopedModelSerializer[RecurringExpense]):
     next_due_date = serializers.SerializerMethodField()
+    past_months = serializers.ChoiceField(
+        choices=PastMonths.choices,
+        default=PastMonths.PENDING,
+        write_only=True,
+        help_text="Only when adding one with a first payment date in an earlier month: its "
+        "entries before the current month wait for confirmation or are skipped.",
+    )
 
     class Meta:
         model = RecurringExpense
@@ -58,6 +71,7 @@ class RecurringExpenseSerializer(TenantScopedModelSerializer[RecurringExpense]):
             "end_date",
             "is_archived",
             "next_due_date",
+            "past_months",
         ]
         extra_kwargs = {
             "vat_rate": {
@@ -136,6 +150,10 @@ class OccurrenceConfirmSerializer(serializers.Serializer[dict[str, Any]]):
     date = serializers.DateField(required=False, help_text="The due date when not sent.")
 
 
+class OccurrenceConfirmAllSerializer(serializers.Serializer[dict[str, Any]]):
+    ids = serializers.ListField(child=serializers.IntegerField(), min_length=1, max_length=500)
+
+
 # django-filter has no type hints.
 class OccurrenceFilter(filters.FilterSet):  # type: ignore[misc]
     status = filters.ChoiceFilter(choices=OccurrenceStatus.choices)
@@ -172,17 +190,21 @@ class RecurringExpenseViewSet(
     permission_classes = FINANCE_PERMISSIONS
 
     def perform_create(self, serializer: BaseSerializer[RecurringExpense]) -> None:
+        past_months = serializer.validated_data.pop("past_months")
         super().perform_create(serializer)
-        self._create_due_entries(serializer)
+        self._create_due_entries(serializer, skip_past_months=past_months == PastMonths.SKIPPED)
 
     def perform_update(self, serializer: BaseSerializer[RecurringExpense]) -> None:
+        serializer.validated_data.pop("past_months", None)
         super().perform_update(serializer)
         self._create_due_entries(serializer)
 
-    def _create_due_entries(self, serializer: BaseSerializer[RecurringExpense]) -> None:
+    def _create_due_entries(
+        self, serializer: BaseSerializer[RecurringExpense], *, skip_past_months: bool = False
+    ) -> None:
         recurring = serializer.instance
         assert isinstance(recurring, RecurringExpense)
-        create_due_entries(recurring)
+        create_due_entries(recurring, skip_past_months=skip_past_months)
         # Loaded again, so the answer shows the next due date after the entries just made.
         serializer.instance = self.get_queryset().get(pk=recurring.pk)
 
@@ -228,6 +250,48 @@ class RecurringExpenseOccurrenceViewSet(
                 on=values.get("date"),
             )
         return Response(self.get_serializer(self.get_object()).data)
+
+    @extend_schema(
+        request=OccurrenceConfirmAllSerializer,
+        responses=RecurringExpenseOccurrenceSerializer(many=True),
+        filters=False,
+    )
+    @action(detail=False, methods=["post"], url_path="confirm-all")
+    def confirm_all(self, request: Request) -> Response:
+        """Add the expenses of many entries as they are: all of them or none."""
+        data = OccurrenceConfirmAllSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        ids = set(data.validated_data["ids"])
+        user = current_membership(request).user
+        with transaction.atomic():
+            entries = list(
+                self.get_queryset()
+                .filter(pk__in=ids)
+                .select_related("recurring_expense__category__group")
+                .order_by("due_date", "pk")
+            )
+            if len(entries) != len(ids):
+                raise serializers.ValidationError({"ids": [_("Some of the entries do not exist.")]})
+            for occurrence in entries:
+                recurring = occurrence.recurring_expense
+                if not recurring.category.is_selectable:
+                    raise serializers.ValidationError(
+                        {
+                            "detail": _(
+                                "The category of the recurring expense “%(name)s” is archived. "
+                                "Choose another one in it."
+                            )
+                            % {"name": recurring.name}
+                        }
+                    )
+                try:
+                    confirm(occurrence, user=user)
+                except NotPending:
+                    raise serializers.ValidationError(
+                        {"detail": _("Some of the entries are already confirmed or skipped.")}
+                    ) from None
+        confirmed = self.get_queryset().filter(pk__in=ids).order_by("due_date", "pk")
+        return Response(self.get_serializer(confirmed, many=True).data)
 
     @extend_schema(request=None, filters=False)
     @action(detail=True, methods=["post"])

@@ -29,6 +29,7 @@ import type {
   ExpenseBulkRequest,
   ExpenseCategory,
   ExpenseCategoryRequest,
+  ExpenseFormDefaults,
   ExpenseGroup,
   ExpenseGroupRequest,
   ExpenseRequest,
@@ -47,6 +48,7 @@ import type {
   FinanceStaffCostsMonthRetrieveParams,
   HistoryEntry,
   MoveRequest,
+  OccurrenceConfirmAllRequest,
   OccurrenceConfirmRequest,
   PatchedExpenseAttachmentRequest,
   PatchedExpenseCategoryRequest,
@@ -3413,6 +3415,161 @@ export function useFinanceExpensesExportRetrieve<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getFinanceExpensesFormDefaultsRetrieveUrl = () => {
+  return `/api/finance/expenses/form-defaults/`
+}
+
+/**
+ * What the form for a new expense starts with. Expenses from recurring entries are
+ * left out, so the rent does not decide the VAT rate of the next receipt.
+ */
+export const financeExpensesFormDefaultsRetrieve = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ExpenseFormDefaults> => {
+  return apiFetch<ExpenseFormDefaults>(getFinanceExpensesFormDefaultsRetrieveUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceExpensesFormDefaultsRetrieveQueryKey = () => {
+  return [`/api/finance/expenses/form-defaults/`] as const
+}
+
+export const getFinanceExpensesFormDefaultsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceExpensesFormDefaultsRetrieveQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>> = ({
+    signal,
+  }) => financeExpensesFormDefaultsRetrieve({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceExpensesFormDefaultsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>
+>
+export type FinanceExpensesFormDefaultsRetrieveQueryError = ErrorType<unknown>
+
+/**
+ * What the form for a new expense starts with. Expenses from recurring entries are
+ * left out, so the rent does not decide the VAT rate of the next receipt.
+ */
+export function useFinanceExpensesFormDefaultsRetrieve<
+  TData = Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * What the form for a new expense starts with. Expenses from recurring entries are
+ * left out, so the rent does not decide the VAT rate of the next receipt.
+ */
+export function useFinanceExpensesFormDefaultsRetrieve<
+  TData = Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * What the form for a new expense starts with. Expenses from recurring entries are
+ * left out, so the rent does not decide the VAT rate of the next receipt.
+ */
+export function useFinanceExpensesFormDefaultsRetrieve<
+  TData = Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * What the form for a new expense starts with. Expenses from recurring entries are
+ * left out, so the rent does not decide the VAT rate of the next receipt.
+ */
+export function useFinanceExpensesFormDefaultsRetrieve<
+  TData = Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+        TError,
+        TData
+      >
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceExpensesFormDefaultsRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getFinanceExpensesSummaryRetrieveUrl = (
   params?: FinanceExpensesSummaryRetrieveParams,
 ) => {
@@ -4378,6 +4535,102 @@ export const useFinanceRecurringExpenseEntriesSkipCreate = <
 > => {
   return useMutation(
     getFinanceRecurringExpenseEntriesSkipCreateMutationOptions(options),
+    queryClient,
+  )
+}
+export const getFinanceRecurringExpenseEntriesConfirmAllCreateUrl = () => {
+  return `/api/finance/recurring-expense-entries/confirm-all/`
+}
+
+/**
+ * Add the expenses of many entries as they are: all of them or none.
+ */
+export const financeRecurringExpenseEntriesConfirmAllCreate = async (
+  occurrenceConfirmAllRequest: OccurrenceConfirmAllRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RecurringExpenseOccurrence[]> => {
+  return apiFetch<RecurringExpenseOccurrence[]>(
+    getFinanceRecurringExpenseEntriesConfirmAllCreateUrl(),
+    {
+      ...options,
+      method: 'POST',
+      headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+      body: JSON.stringify(occurrenceConfirmAllRequest),
+    },
+  )
+}
+
+export const getFinanceRecurringExpenseEntriesConfirmAllCreateMutationKey = () =>
+  ['financeRecurringExpenseEntriesConfirmAllCreate'] as const
+
+export const getFinanceRecurringExpenseEntriesConfirmAllCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmAllCreate>>,
+    TError,
+    FinanceRecurringExpenseEntriesConfirmAllCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmAllCreate>>,
+  TError,
+  FinanceRecurringExpenseEntriesConfirmAllCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceRecurringExpenseEntriesConfirmAllCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmAllCreate>>,
+    FinanceRecurringExpenseEntriesConfirmAllCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeRecurringExpenseEntriesConfirmAllCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceRecurringExpenseEntriesConfirmAllCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmAllCreate>>
+>
+export type FinanceRecurringExpenseEntriesConfirmAllCreateMutationBody = OccurrenceConfirmAllRequest
+export type FinanceRecurringExpenseEntriesConfirmAllCreateMutationError = ErrorType<unknown>
+export type FinanceRecurringExpenseEntriesConfirmAllCreateMutationVariables = {
+  data: OccurrenceConfirmAllRequest
+}
+
+/** Add the expenses of many entries as they are: all of them or none. */
+export const useFinanceRecurringExpenseEntriesConfirmAllCreate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmAllCreate>>,
+      TError,
+      FinanceRecurringExpenseEntriesConfirmAllCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeRecurringExpenseEntriesConfirmAllCreate>>,
+  TError,
+  FinanceRecurringExpenseEntriesConfirmAllCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getFinanceRecurringExpenseEntriesConfirmAllCreateMutationOptions(options),
     queryClient,
   )
 }

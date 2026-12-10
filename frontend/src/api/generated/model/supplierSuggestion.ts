@@ -5,9 +5,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PaymentMethodEnum } from './paymentMethodEnum'
+import type { SupplierSuggestionVatRate } from './supplierSuggestionVatRate'
 
 export interface SupplierSuggestion {
   name: string
   category: number
   payment_method: PaymentMethodEnum
+  vat_rate: (typeof SupplierSuggestionVatRate)[keyof typeof SupplierSuggestionVatRate]
 }

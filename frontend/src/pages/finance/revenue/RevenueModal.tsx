@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Alert,
   Button,
+  Chip,
   Fieldset,
   Group,
   Modal,
@@ -277,17 +278,21 @@ function RevenueForm({ revenue, sources, initialDate, readOnly, onDone }: FormPr
                   <Text size="sm" fw={500}>
                     {t('finance.revenue.form.paymentMethod')}
                   </Text>
-                  <SegmentedControl
-                    fullWidth
-                    value={field.value}
-                    onChange={field.onChange}
-                    data={PAYMENT_METHODS.map((method) => ({
-                      value: method,
-                      label: method
-                        ? t(`finance.expenses.paymentMethods.${method}`)
-                        : t('finance.revenue.form.noPaymentMethod'),
-                    }))}
-                  />
+                  <Text size="xs" c="dimmed">
+                    {t('finance.revenue.form.paymentMethodHint')}
+                  </Text>
+                  {/* Chips wrap on a phone; no chosen chip means the method was not given. */}
+                  <Group gap="xs" role="group" aria-label={t('finance.revenue.form.paymentMethod')}>
+                    {Object.values(PaymentMethodEnum).map((method) => (
+                      <Chip
+                        key={method}
+                        checked={field.value === method}
+                        onChange={(checked) => field.onChange(checked ? method : '')}
+                      >
+                        {t(`finance.expenses.paymentMethods.${method}`)}
+                      </Chip>
+                    ))}
+                  </Group>
                 </Stack>
               )}
             />

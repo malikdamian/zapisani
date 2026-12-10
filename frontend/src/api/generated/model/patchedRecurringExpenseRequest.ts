@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { FrequencyEnum } from './frequencyEnum'
+import type { PastMonthsEnum } from './pastMonthsEnum'
 import type { PatchedRecurringExpenseRequestVatRate } from './patchedRecurringExpenseRequestVatRate'
 import type { PaymentMethodEnum } from './paymentMethodEnum'
 
@@ -40,4 +41,11 @@ export interface PatchedRecurringExpenseRequest {
   /** @nullable */
   end_date?: string | null
   is_archived?: boolean
+  /**
+   * Only when adding one with a first payment date in an earlier month: its entries before the current month wait for confirmation or are skipped.
+   *
+   * * `pending` - Pending
+   * * `skipped` - Skipped
+   */
+  past_months?: PastMonthsEnum
 }

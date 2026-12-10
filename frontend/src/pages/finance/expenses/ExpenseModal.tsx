@@ -27,12 +27,14 @@ import {
   useFinanceExpenseAttachmentsCreate,
   useFinanceExpenseAttachmentsPartialUpdate,
   useFinanceExpensesCreate,
+  useFinanceExpensesFormDefaultsRetrieve,
   useFinanceExpensesPartialUpdate,
   useFinanceExpensesSuppliersList,
 } from '../../../api/generated/finance/finance'
 import {
   type Expense,
   type ExpenseAttachment,
+  type ExpenseFormDefaults,
   type ExpenseGroup,
   type ExpenseRequest,
   PaymentMethodEnum,
@@ -41,7 +43,7 @@ import { APP_TIME_ZONE, formatDateTime, formatMoney, formatPersonName } from '..
 import { amountInputValue, parseAmount, toCents } from '../../../lib/money'
 import { fileProblem } from './attachments'
 import { AttachmentsField, type PendingFile } from './AttachmentsField'
-import { categoryFormOptions } from './categories'
+import { categoryFormOptions, withRecent } from './categories'
 import { useRefreshExpenses } from './queries'
 import { isCalculatedRate, netFromGross, type VatRate, vatAmount } from './vat'
 
@@ -62,10 +64,20 @@ export function ExpenseModal({ opened, expense, groups, readOnly, onClose }: Pro
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)')
   const title = expense ? t('finance.expenses.form.editTitle') : t('finance.expenses.form.newTitle')
+  // Loaded with the page, so the form usually has it when it opens.
+  const defaults = useFinanceExpensesFormDefaultsRetrieve({
+    query: { enabled: !readOnly, staleTime: 60_000 },
+  })
 
   return (
     <Modal opened={opened} onClose={onClose} title={title} size="lg" fullScreen={isPhone}>
-      <ExpenseForm expense={expense} groups={groups} readOnly={readOnly} onDone={onClose} />
+      <ExpenseForm
+        expense={expense}
+        groups={groups}
+        defaults={defaults.data}
+        readOnly={readOnly}
+        onDone={onClose}
+      />
     </Modal>
   )
 }
@@ -116,11 +128,11 @@ function useSchema() {
 
 type FormValues = z.infer<ReturnType<typeof useSchema>>
 
-function defaultValues(expense: Expense | undefined): FormValues {
+function defaultValues(expense: Expense | undefined, vatRate: VatRate = ''): FormValues {
   return {
     date: expense?.date ?? dayjs().tz(APP_TIME_ZONE).format('YYYY-MM-DD'),
     gross_amount: amountInputValue(expense?.gross_amount),
-    vat_rate: expense?.vat_rate ?? '',
+    vat_rate: expense?.vat_rate ?? vatRate,
     net_amount: amountInputValue(expense?.net_amount),
     category: expense ? String(expense.category) : '',
     supplier: expense?.supplier ?? '',
@@ -145,24 +157,28 @@ function requestData(values: FormValues): ExpenseRequest {
 type FormProps = {
   expense: Expense | undefined
   groups: readonly ExpenseGroup[]
+  defaults: ExpenseFormDefaults | undefined
   readOnly: boolean
   onDone: () => void
 }
 
-function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
+/** "Dodaj" closes the form; "Dodaj i następny" keeps it open for the next receipt. */
+type Then = 'close' | 'next'
+
+function ExpenseForm({ expense, groups, defaults, readOnly, onDone }: FormProps) {
   const { t } = useTranslation()
   const refresh = useRefreshExpenses()
   const schema = useSchema()
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: defaultValues(expense),
+    defaultValues: defaultValues(expense, defaults?.vat_rate),
   })
   // Set once the expense is saved, so a failed upload can be retried without a second expense.
   const [saved, setSaved] = useState(expense)
   const [pending, setPending] = useState<PendingFile[]>([])
   const [rejected, setRejected] = useState<string[]>([])
   const [formError, setFormError] = useState<string>()
-  const [saving, setSaving] = useState(false)
+  const [saving, setSaving] = useState<Then>()
 
   const inline = { meta: { errorHandledInline: true } }
   const create = useFinanceExpensesCreate({ mutation: inline })
@@ -187,9 +203,15 @@ function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
     },
   })
 
+  const recentLabel = t('finance.expenses.form.recentCategories')
   const categoryOptions = useMemo(
-    () => categoryFormOptions(groups, expense?.category),
-    [groups, expense?.category],
+    () =>
+      withRecent(
+        categoryFormOptions(groups, expense?.category),
+        defaults?.recent_categories ?? [],
+        recentLabel,
+      ),
+    [groups, expense?.category, defaults?.recent_categories, recentLabel],
   )
   const [vatRate, grossText, netText, supplier] = useWatch({
     control: form.control,
@@ -219,6 +241,22 @@ function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
       form.setValue('category', category, { shouldValidate: form.formState.isSubmitted })
     }
     form.setValue('payment_method', suggestion.payment_method)
+    form.setValue('vat_rate', suggestion.vat_rate)
+    recalculateNet()
+  }
+
+  const startNext = (values: FormValues) => {
+    form.reset({
+      ...defaultValues(undefined, values.vat_rate),
+      date: values.date,
+      supplier: values.supplier,
+      category: values.category,
+      payment_method: values.payment_method,
+    })
+    setSaved(undefined)
+    setPending([])
+    setRejected([])
+    form.setFocus('gross_amount')
   }
 
   const addFiles = (files: File[]) => {
@@ -233,9 +271,9 @@ function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
     setPending((current) => [...current, ...accepted])
   }
 
-  const submit = async (values: FormValues) => {
+  const submit = async (values: FormValues, then: Then) => {
     setFormError(undefined)
-    setSaving(true)
+    setSaving(then)
     try {
       const data = requestData(values)
       let current: Expense
@@ -276,9 +314,10 @@ function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
         return
       }
       notifications.show({ color: 'green', message: t('finance.expenses.notifications.saved') })
-      onDone()
+      if (then === 'next') startNext(values)
+      else onDone()
     } finally {
-      setSaving(false)
+      setSaving(undefined)
     }
   }
 
@@ -287,7 +326,7 @@ function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
   const { errors } = form.formState
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(submit)}>
+    <form noValidate onSubmit={form.handleSubmit((values) => submit(values, 'close'))}>
       <Stack>
         {formError && <Alert color="red">{formError}</Alert>}
         <Fieldset disabled={readOnly} variant="unstyled">
@@ -319,6 +358,38 @@ function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
               />
             </Group>
 
+            {/* Right under the amount: a known supplier fills in the fields below it. */}
+            <Controller
+              control={form.control}
+              name="supplier"
+              render={({ field }) => (
+                <Autocomplete
+                  label={t('finance.expenses.form.supplier')}
+                  placeholder={t('finance.expenses.form.supplierPlaceholder')}
+                  data={suppliers.data?.map((item) => item.name) ?? []}
+                  value={field.value}
+                  onChange={field.onChange}
+                  onOptionSubmit={applySupplier}
+                  error={errors.supplier?.message}
+                />
+              )}
+            />
+            <Controller
+              control={form.control}
+              name="category"
+              render={({ field }) => (
+                <Select
+                  label={t('finance.expenses.form.category')}
+                  placeholder={t('finance.expenses.form.categoryPlaceholder')}
+                  data={categoryOptions}
+                  searchable
+                  required
+                  value={field.value || null}
+                  onChange={(value) => field.onChange(value ?? '')}
+                  error={errors.category?.message}
+                />
+              )}
+            />
             <Controller
               control={form.control}
               name="vat_rate"
@@ -364,38 +435,6 @@ function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
                 {t('finance.expenses.form.vat', { amount: formatMoney(vatAmount(gross, net)) })}
               </Text>
             )}
-
-            <Controller
-              control={form.control}
-              name="category"
-              render={({ field }) => (
-                <Select
-                  label={t('finance.expenses.form.category')}
-                  placeholder={t('finance.expenses.form.categoryPlaceholder')}
-                  data={categoryOptions}
-                  searchable
-                  required
-                  value={field.value || null}
-                  onChange={(value) => field.onChange(value ?? '')}
-                  error={errors.category?.message}
-                />
-              )}
-            />
-            <Controller
-              control={form.control}
-              name="supplier"
-              render={({ field }) => (
-                <Autocomplete
-                  label={t('finance.expenses.form.supplier')}
-                  placeholder={t('finance.expenses.form.supplierPlaceholder')}
-                  data={suppliers.data?.map((item) => item.name) ?? []}
-                  value={field.value}
-                  onChange={field.onChange}
-                  onOptionSubmit={applySupplier}
-                  error={errors.supplier?.message}
-                />
-              )}
-            />
             <Controller
               control={form.control}
               name="payment_method"
@@ -463,8 +502,18 @@ function ExpenseForm({ expense, groups, readOnly, onDone }: FormProps) {
               <Button variant="default" onClick={onDone}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" loading={saving}>
-                {t('common.save')}
+              {!expense && (
+                <Button
+                  variant="light"
+                  loading={saving === 'next'}
+                  disabled={saving === 'close'}
+                  onClick={form.handleSubmit((values) => submit(values, 'next'))}
+                >
+                  {t('finance.expenses.form.addNext')}
+                </Button>
+              )}
+              <Button type="submit" loading={saving === 'close'} disabled={saving === 'next'}>
+                {expense ? t('common.save') : t('common.add')}
               </Button>
             </>
           )}

@@ -313,7 +313,9 @@
         "description": "Opis",
         "invalidAmount": "Podaj kwotę, np. 120,50.",
         "netAboveGross": "Kwota netto nie może być wyższa niż brutto.",
-        "addedBy": "Dodano {{date}} · {{person}}"
+        "addedBy": "Dodano {{date}} · {{person}}",
+        "recentCategories": "Ostatnio używane",
+        "addNext": "Dodaj i następny"
       },
       "attachments": {
         "title": "Załączniki",
@@ -463,7 +465,13 @@
         "frequency": "Jak często",
         "firstDueDate": "Data pierwszej płatności",
         "firstDueDateHint": "Od niej zależy dzień płatności w kolejnych miesiącach.",
-        "pastHint": "Ta data już minęła: za miesiące od niej do dziś pojawią się wpisy do zatwierdzenia. Niepotrzebne możesz pominąć.",
+        "dueHint": "Ta data już minęła, więc płatność od razu pojawi się do zatwierdzenia.",
+        "pastMonths": "Płatności z minionych miesięcy: {{count}}",
+        "pastMonthsHint": "Pominięte nie staną się kosztami. Bieżący miesiąc zawsze czeka na zatwierdzenie.",
+        "pastMonthsChoice": {
+          "skipped": "Pomiń",
+          "pending": "Dodaj do zatwierdzenia"
+        },
         "endDate": "Data końca",
         "endDateHint": "Opcjonalnie, np. koniec umowy najmu.",
         "endBeforeStart": "Data końca nie może być wcześniejsza niż data pierwszej płatności."
@@ -477,7 +485,17 @@
         "title": "Do zatwierdzenia",
         "none": "Nie ma nic do zatwierdzenia.",
         "due": "Termin: {{date}}",
+        "dueToday": "Termin dziś",
+        "overdue_one": "{{count}} dzień po terminie",
+        "overdue_few": "{{count}} dni po terminie",
+        "overdue_many": "{{count}} dni po terminie",
+        "overdue_other": "{{count}} dnia po terminie",
         "confirm": "Zatwierdź",
+        "confirmAll": "Zatwierdź wszystkie ({{count}})",
+        "confirmedAll_one": "Dodano {{count}} koszt, {{amount}}.",
+        "confirmedAll_few": "Dodano {{count}} koszty, {{amount}}.",
+        "confirmedAll_many": "Dodano {{count}} kosztów, {{amount}}.",
+        "confirmedAll_other": "Dodano {{count}} kosztu, {{amount}}.",
         "change": "Zmień kwotę lub datę",
         "skip": "Pomiń",
         "more": "Więcej: {{name}}",
@@ -531,7 +549,7 @@
         "date": "Data",
         "monthLabel": "Miesiąc",
         "paymentMethod": "Forma płatności",
-        "noPaymentMethod": "Nie podano",
+        "paymentMethodHint": "Opcjonalnie. Kliknij wybraną jeszcze raz, aby ją odznaczyć.",
         "note": "Notatka"
       },
       "notifications": {

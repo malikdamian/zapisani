@@ -900,6 +900,23 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/finance/expenses/form-defaults/:
+    get:
+      operationId: finance_expenses_form_defaults_retrieve
+      description: |-
+        What the form for a new expense starts with. Expenses from recurring entries are
+        left out, so the rent does not decide the VAT rate of the next receipt.
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpenseFormDefaults'
+          description: ''
   /api/finance/expenses/summary/:
     get:
       operationId: finance_expenses_summary_retrieve
@@ -1119,6 +1136,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RecurringExpenseOccurrence'
+          description: ''
+  /api/finance/recurring-expense-entries/confirm-all/:
+    post:
+      operationId: finance_recurring_expense_entries_confirm_all_create
+      description: 'Add the expenses of many entries as they are: all of them or none.'
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OccurrenceConfirmAllRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OccurrenceConfirmAllRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OccurrenceConfirmAllRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecurringExpenseOccurrence'
           description: ''
   /api/finance/recurring-expenses/:
     get:
@@ -2589,6 +2635,28 @@ components:
       required:
       - group
       - name
+    ExpenseFormDefaults:
+      type: object
+      properties:
+        vat_rate:
+          description: |-
+            The rate of the last expense added by hand; empty without one.
+
+            * `23` - 23%
+            * `8` - 8%
+            * `other` - Other
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        recent_categories:
+          type: array
+          items:
+            type: integer
+          description: Categories of the expenses added by hand most recently, newest
+            first, at most 5. Only ones a new expense can use.
+      required:
+      - recent_categories
+      - vat_rate
     ExpenseGroup:
       type: object
       description: |-
@@ -2947,6 +3015,17 @@ components:
           $ref: '#/components/schemas/MoveDirectionEnum'
       required:
       - direction
+    OccurrenceConfirmAllRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+          maxItems: 500
+          minItems: 1
+      required:
+      - ids
     OccurrenceConfirmRequest:
       type: object
       properties:
@@ -2968,6 +3047,14 @@ components:
           minLength: 1
       required:
       - email
+    PastMonthsEnum:
+      enum:
+      - pending
+      - skipped
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `skipped` - Skipped
     PatchedExpenseAttachmentRequest:
       type: object
       description: |-
@@ -3107,6 +3194,16 @@ components:
         is_archived:
           type: boolean
           title: Archived
+        past_months:
+          allOf:
+          - $ref: '#/components/schemas/PastMonthsEnum'
+          writeOnly: true
+          default: pending
+          description: |-
+            Only when adding one with a first payment date in an earlier month: its entries before the current month wait for confirmation or are skipped.
+
+            * `pending` - Pending
+            * `skipped` - Skipped
     PatchedRevenueRequest:
       type: object
       description: |-
@@ -3433,6 +3530,16 @@ components:
         is_archived:
           type: boolean
           title: Archived
+        past_months:
+          allOf:
+          - $ref: '#/components/schemas/PastMonthsEnum'
+          writeOnly: true
+          default: pending
+          description: |-
+            Only when adding one with a first payment date in an earlier month: its entries before the current month wait for confirmation or are skipped.
+
+            * `pending` - Pending
+            * `skipped` - Skipped
       required:
       - category
       - first_due_date
@@ -3940,10 +4047,15 @@ components:
           type: integer
         payment_method:
           $ref: '#/components/schemas/PaymentMethodEnum'
+        vat_rate:
+          oneOf:
+          - $ref: '#/components/schemas/VatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
       required:
       - category
       - name
       - payment_method
+      - vat_rate
     TenantSummary:
       type: object
       properties:
