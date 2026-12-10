@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { HistoryChange, HistoryEntry } from '../api/generated/model'
 import { formatDateTime, formatPersonName } from '../lib/format'
+import { IconArrowRight } from '@tabler/icons-react'
 
 type Props = {
   opened: boolean
@@ -80,7 +81,7 @@ function ChangeLine({ change }: { change: HistoryChange }) {
           <Text span c="dimmed" td="line-through">
             {change.old}
           </Text>
-          {' → '}
+          <IconArrowRight size={14} style={{ margin: '0 4px', verticalAlign: 'middle' }} />
         </>
       )}
       {change.new ?? '—'}

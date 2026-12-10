@@ -1,5 +1,4 @@
 import {
-  ActionIcon,
   Alert,
   Badge,
   Box,
@@ -38,6 +37,7 @@ import { MonthSwitcher } from '../MonthSwitcher'
 import { AMOUNT_FIELDS, type AmountField, amountOf } from './amounts'
 import { AmountInput } from './AmountInput'
 import { useSaveStaffCost } from './useSaveStaffCost'
+import { MoreButton } from '../../../components/MoreButton'
 
 const fullName = (person: StaffCostPerson) => `${person.first_name} ${person.last_name}`.trim()
 
@@ -276,13 +276,7 @@ function RowMenu({
   return (
     <Menu position="bottom-end" withinPortal>
       <Menu.Target>
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          aria-label={t('finance.staffCosts.menu', { name: fullName(row.staff_member) })}
-        >
-          ⋯
-        </ActionIcon>
+        <MoreButton label={t('finance.staffCosts.menu', { name: fullName(row.staff_member) })} />
       </Menu.Target>
       <Menu.Dropdown>
         <Menu.Item disabled={!row.cost} onClick={() => onHistory(row)}>

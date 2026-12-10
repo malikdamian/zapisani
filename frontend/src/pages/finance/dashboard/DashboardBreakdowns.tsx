@@ -7,6 +7,7 @@ import type { DashboardGroup, DashboardSummary } from '../../../api/generated/mo
 import { formatMoney, formatPercent } from '../../../lib/format'
 import { financeTabs } from '../tabs'
 import { expensesLink, type Period } from './period'
+import { IconChevronRight } from '@tabler/icons-react'
 
 type Props = { summary: DashboardSummary; period: Period }
 
@@ -68,7 +69,13 @@ function GroupRow({
               aria-label={toggleLabel}
               aria-expanded={open}
             >
-              {open ? '▾' : '▸'}
+              <IconChevronRight
+                size={14}
+                style={{
+                  transform: open ? 'rotate(90deg)' : undefined,
+                  transition: 'transform 150ms',
+                }}
+              />
             </ActionIcon>
           ) : (
             <Box w={22} />

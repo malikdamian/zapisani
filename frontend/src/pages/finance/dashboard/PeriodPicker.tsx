@@ -13,6 +13,7 @@ import {
   type PeriodKind,
   yearPeriod,
 } from './period'
+import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
 
 const KINDS: PeriodKind[] = ['month', 'year', 'range']
 
@@ -58,7 +59,7 @@ function YearSwitcher({ year, onChange }: { year: string; onChange: (year: strin
         onClick={() => shift(-1)}
         aria-label={t('finance.dashboard.period.previousYear')}
       >
-        ←
+        <IconChevronLeft size={16} />
       </ActionIcon>
       <YearPickerInput
         aria-label={t('finance.dashboard.period.yearLabel')}
@@ -72,7 +73,7 @@ function YearSwitcher({ year, onChange }: { year: string; onChange: (year: strin
         onClick={() => shift(1)}
         aria-label={t('finance.dashboard.period.nextYear')}
       >
-        →
+        <IconChevronRight size={16} />
       </ActionIcon>
     </Group>
   )

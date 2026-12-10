@@ -1,10 +1,11 @@
-import { ActionIcon, Badge, Box, Card, Group, Menu, Stack, Text } from '@mantine/core'
+import { Badge, Box, Card, Group, Menu, Stack, Text } from '@mantine/core'
 import { DataTable } from 'mantine-datatable'
 import { useTranslation } from 'react-i18next'
 
 import type { Revenue } from '../../../api/generated/model'
 import { formatMoney } from '../../../lib/format'
 import { revenueDate } from './revenue'
+import { MoreButton } from '../../../components/MoreButton'
 
 export type RevenueActions = {
   open: (revenue: Revenue) => void
@@ -169,13 +170,7 @@ function RowMenu({
     <Box onClick={(event) => event.stopPropagation()}>
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label={t('finance.revenue.menu', { name })}
-          >
-            ⋯
-          </ActionIcon>
+          <MoreButton label={t('finance.revenue.menu', { name })} />
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item onClick={() => actions.open(revenue)}>

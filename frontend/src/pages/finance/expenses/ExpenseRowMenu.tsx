@@ -1,7 +1,8 @@
-import { ActionIcon, Box, Menu } from '@mantine/core'
+import { Box, Menu } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import type { Expense } from '../../../api/generated/model'
+import { MoreButton } from '../../../components/MoreButton'
 
 export type ExpenseActions = {
   open: (expense: Expense) => void
@@ -19,13 +20,7 @@ export function ExpenseRowMenu({ expense, label, canManage, actions }: Props) {
     <Box onClick={(event) => event.stopPropagation()}>
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label={t('finance.expenses.menu', { name: label })}
-          >
-            ⋯
-          </ActionIcon>
+          <MoreButton label={t('finance.expenses.menu', { name: label })} />
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item onClick={() => actions.open(expense)}>

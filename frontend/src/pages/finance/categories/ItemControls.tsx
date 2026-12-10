@@ -3,10 +3,12 @@ import { useTranslation } from 'react-i18next'
 
 import type { MoveDirectionEnum } from '../../../api/generated/model'
 import type { MenuAction } from './menu'
+import { MoreButton } from '../../../components/MoreButton'
+import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 
 export type Moves = { up: boolean; down: boolean; onMove: (direction: MoveDirectionEnum) => void }
 
-/** ↑ and ↓ to reorder an item, and its ⋯ menu. */
+/** Buttons that move an item up or down, and its menu. */
 export function ItemControls({
   name,
   moves,
@@ -29,7 +31,7 @@ export function ItemControls({
             onClick={() => moves.onMove('up')}
             aria-label={t('finance.categories.moveUp', { name })}
           >
-            ↑
+            <IconArrowUp size={16} />
           </ActionIcon>
           <ActionIcon
             variant="subtle"
@@ -38,19 +40,13 @@ export function ItemControls({
             onClick={() => moves.onMove('down')}
             aria-label={t('finance.categories.moveDown', { name })}
           >
-            ↓
+            <IconArrowDown size={16} />
           </ActionIcon>
         </>
       )}
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            aria-label={t('finance.categories.menu', { name })}
-          >
-            ⋯
-          </ActionIcon>
+          <MoreButton label={t('finance.categories.menu', { name })} />
         </Menu.Target>
         <Menu.Dropdown>
           {menu.map((action) => (

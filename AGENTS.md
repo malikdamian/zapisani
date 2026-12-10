@@ -16,9 +16,9 @@ All code, docs, commit messages and PR descriptions are in English.
 - Backend: Python 3.14 (dependencies with uv), Django 6.1 + Django REST Framework, drf-spectacular (OpenAPI),
   django-import-export, openpyxl (XLSX exports), django-simple-history, Celery + Redis
   (celery-beat for reminders), PostgreSQL 18 (psycopg 3).
-- Frontend: React + TypeScript + Vite, Mantine (with @mantine/dates and @mantine/charts), TanStack Query,
-  API client generated from OpenAPI (orval), React Hook Form + Zod, mantine-datatable, React Router, dayjs,
-  react-big-calendar.
+- Frontend: React + TypeScript + Vite, Mantine (with @mantine/dates and @mantine/charts), Tabler icons
+  (@tabler/icons-react), TanStack Query, API client generated from OpenAPI (orval), React Hook Form + Zod,
+  mantine-datatable, React Router, dayjs, react-big-calendar.
   TypeScript stays on 6.0 until typescript-eslint supports 7.
 - Infra: Docker Compose (local and server; Mailpit catches e-mails locally), Caddy (HTTPS), Hetzner CX23, GitHub Actions CI, Sentry.
 
@@ -53,6 +53,9 @@ docker-compose.yml
   `.po` and `.mo`); e-mail texts are Polish templates in `core/templates/emails/`.
   Frontend texts go through react-i18next (`frontend/src/i18n/locales/pl.json`), never inline.
   Frontend dates and money are shown with `frontend/src/lib/format.ts`.
+- Icons come from `@tabler/icons-react` (16 px in buttons and menus, 14 px in text), never emoji or
+  text symbols. Icon-only buttons have an `aria-label`; a row's menu opens with
+  `frontend/src/components/MoreButton.tsx`.
 - Frontend modules: the menu and routes come from `frontend/src/layout/modules.ts`, with the
   permissions needed to open each module. Failed requests show a notification unless the
   request sets `meta: { errorHandledInline: true }` (e.g. forms that show the error themselves).

@@ -1,5 +1,4 @@
 import {
-  ActionIcon,
   Alert,
   Badge,
   Box,
@@ -28,6 +27,7 @@ import { HistoryDrawer } from '../../../components/HistoryDrawer'
 import { accountLabel } from './accounts'
 import { useRefreshStaff } from './queries'
 import { StaffMemberModal } from './StaffMemberModal'
+import { MoreButton } from '../../../components/MoreButton'
 
 type Dialog = { kind: 'person'; person?: StaffMember } | { kind: 'history'; person: StaffMember }
 
@@ -142,13 +142,7 @@ export function StaffPeoplePage() {
                 <Box onClick={(event) => event.stopPropagation()}>
                   <Menu position="bottom-end" withinPortal>
                     <Menu.Target>
-                      <ActionIcon
-                        variant="subtle"
-                        color="gray"
-                        aria-label={t('staff.people.menu', { name: fullName(person) })}
-                      >
-                        ⋯
-                      </ActionIcon>
+                      <MoreButton label={t('staff.people.menu', { name: fullName(person) })} />
                     </Menu.Target>
                     <Menu.Dropdown>
                       <Menu.Item onClick={() => open({ kind: 'person', person })}>
