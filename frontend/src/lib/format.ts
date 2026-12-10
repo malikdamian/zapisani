@@ -69,6 +69,22 @@ export function formatMonthRange(start: string, end: string): string {
     : `${formatMonth(start)} – ${formatMonth(end)}`
 }
 
+/** "2026-12-10" → "10 grudnia". */
+export function formatDayOfMonth(value: string): string {
+  return dayjs(value).format('D MMMM')
+}
+
+/** "1–10 listopada 2026", "1 stycznia – 15 listopada 2025", or both dates in full across years. */
+export function formatDayRange(start: string, end: string): string {
+  const first = dayjs(start)
+  const last = dayjs(end)
+  const full = last.format('D MMMM YYYY')
+  if (first.isSame(last, 'day')) return full
+  if (first.isSame(last, 'month')) return `${first.format('D')}–${full}`
+  if (first.isSame(last, 'year')) return `${first.format('D MMMM')} – ${full}`
+  return `${first.format('D MMMM YYYY')} – ${full}`
+}
+
 const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 const signedDecimal = new Intl.NumberFormat('pl-PL', {
   maximumFractionDigits: 1,

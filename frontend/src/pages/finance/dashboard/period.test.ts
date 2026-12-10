@@ -4,8 +4,10 @@ import {
   changeKind,
   changePercent,
   chartPeriod,
+  comparisonLabel,
   expensesLink,
   exportYear,
+  isMonthInProgress,
   monthCount,
   monthPeriod,
   parsePeriod,
@@ -107,5 +109,30 @@ describe('changePercent', () => {
 
   it('has nothing to compare with zero', () => {
     expect(changePercent('120.00', '0.00')).toBeNull()
+  })
+})
+
+describe('comparisonLabel', () => {
+  it('names whole months, or the days of a period in progress', () => {
+    expect(comparisonLabel({ start: '2026-10', end: '2026-10', until: null })).toBe(
+      'październik 2026',
+    )
+    expect(comparisonLabel({ start: '2026-11', end: '2026-11', until: '2026-11-10' })).toBe(
+      '1–10 listopada 2026',
+    )
+  })
+})
+
+describe('isMonthInProgress', () => {
+  const summary = (start: string, until: string | null) =>
+    ({ start, end: '2026-12', until }) as Parameters<typeof isMonthInProgress>[0]
+
+  it('is true when every counted day is in the current month', () => {
+    expect(isMonthInProgress(summary('2026-12', '2026-12-10'))).toBe(true)
+  })
+
+  it('is false for a finished period and for a year in progress', () => {
+    expect(isMonthInProgress(summary('2026-12', null))).toBe(false)
+    expect(isMonthInProgress(summary('2026-01', '2026-12-10'))).toBe(false)
   })
 })

@@ -296,7 +296,7 @@ export const getFinanceDashboardSummaryRetrieveUrl = (
 }
 
 /**
- * Totals, the same months a year earlier, expenses by group and revenue by source.
+ * Totals, the comparison period, expenses by group and revenue by source.
  */
 export const financeDashboardSummaryRetrieve = async (
   params: FinanceDashboardSummaryRetrieveParams,
@@ -346,7 +346,7 @@ export type FinanceDashboardSummaryRetrieveQueryResult = NonNullable<
 >
 export type FinanceDashboardSummaryRetrieveQueryError = ErrorType<unknown>
 
-/** Totals, the same months a year earlier, expenses by group and revenue by source. */
+/** Totals, the comparison period, expenses by group and revenue by source. */
 export function useFinanceDashboardSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
   TError = ErrorType<unknown>,
@@ -368,7 +368,7 @@ export function useFinanceDashboardSummaryRetrieve<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Totals, the same months a year earlier, expenses by group and revenue by source. */
+/** Totals, the comparison period, expenses by group and revenue by source. */
 export function useFinanceDashboardSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
   TError = ErrorType<unknown>,
@@ -390,7 +390,7 @@ export function useFinanceDashboardSummaryRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Totals, the same months a year earlier, expenses by group and revenue by source. */
+/** Totals, the comparison period, expenses by group and revenue by source. */
 export function useFinanceDashboardSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
   TError = ErrorType<unknown>,
@@ -404,7 +404,7 @@ export function useFinanceDashboardSummaryRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Totals, the same months a year earlier, expenses by group and revenue by source. */
+/** Totals, the comparison period, expenses by group and revenue by source. */
 export function useFinanceDashboardSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
   TError = ErrorType<unknown>,

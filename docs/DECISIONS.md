@@ -55,12 +55,20 @@
   is information only and never counts as an expense: the purchase itself is entered as an
   expense when the salon pays for it.
 - Dashboard (Finanse > Podsumowanie, the first tab): revenue, expenses, profit ("what's left") and
-  margin (profit as a percentage of revenue), each compared with the same months a year earlier;
-  a monthly chart; expenses by group and category and revenue by source, the largest first.
-  Periods are whole months (a month, a year or a range of up to 36 months), because whole-month
-  revenue and staff costs cannot be split into days. Only what the lists show counts: archived
-  entries do not, and recurring expenses only once confirmed. Without `view_all_earnings` staff
-  costs are left out of every amount (their totals show pay), and the screen says so.
+  margin (profit as a percentage of revenue); a monthly chart from the first to the last month
+  with entries; expenses by group and category (the "Pracownicy" group by person) and revenue by
+  source, the largest first. Periods are whole months (a month, a year or a range of up to 36
+  months), because whole-month revenue and staff costs cannot be split into days. Only what the
+  lists show counts: archived entries do not, and recurring expenses only once confirmed. Without
+  `view_all_earnings` staff costs are left out of every amount (their totals show pay), and the
+  screen says so.
+  - Comparison: one month with the month before (a new salon has no data from a year earlier),
+    a year or a range with the same months a year earlier. Without data to compare with, the
+    tiles show no change and one line says so.
+  - A period in progress counts up to today and is compared up to the same day ("1–10
+    listopada"). Early in a month its pay and other whole-month costs are already in while most
+    revenue is not, so while only the current month counts, the margin is hidden until the month
+    ends and a negative "what's left" is not shown in red.
 - Export for the accountant, with `view_finance` and `export_data`. No import from the salon's
   Excel file.
   - Koszty and Przychody: the list with the filters on screen, as XLSX or CSV, with Polish column

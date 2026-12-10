@@ -6,7 +6,7 @@ confirmed (an entry waiting for confirmation is not an expense yet).
 """
 
 import calendar
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any, TypedDict
@@ -15,6 +15,7 @@ from django.db.models import DecimalField, F, QuerySet, Sum, Value
 from django.db.models.functions import Coalesce, TruncMonth
 
 from core.models import Tenant
+from staff.models import StaffMember
 
 from .models import Expense, ExpenseGroup, Revenue, RevenueSource, StaffCost
 from .recurring import add_months
@@ -25,13 +26,17 @@ ZERO = Decimal(0)
 
 @dataclass(frozen=True)
 class Period:
-    """From the first day of ``start`` to the last day of the month of ``end``."""
+    """From the first day of ``start`` to the last day of the month of ``end``, or to ``until``
+    while the period is in progress."""
 
     start: date
     end: date
+    until: date | None = None
 
     @property
     def last_day(self) -> date:
+        if self.until:
+            return self.until
         return self.end.replace(day=calendar.monthrange(self.end.year, self.end.month)[1])
 
     @property
@@ -41,6 +46,23 @@ class Period:
 
     def year_before(self) -> Period:
         return Period(add_months(self.start, -12), add_months(self.end, -12))
+
+    def up_to(self, today: date) -> Period:
+        """The period up to today if it is in progress: later days have nothing to count yet."""
+        if self.start <= today <= self.last_day:
+            return replace(self, until=today)
+        return self
+
+    def compared(self) -> Period:
+        """What the period is compared with: one month with the month before (a new salon has no
+        year-earlier data), longer periods with the same months a year earlier. A period in
+        progress is compared up to the same day."""
+        months = -1 if self.start == self.end else -12
+        return Period(
+            add_months(self.start, months),
+            add_months(self.end, months),
+            self.until and add_months(self.until, months),
+        )
 
 
 class Totals(TypedDict):
@@ -63,7 +85,7 @@ def expenses_in(tenant: Tenant, period: Period) -> QuerySet[Expense]:
 
 
 def staff_costs_in(tenant: Tenant, period: Period) -> QuerySet[StaffCost]:
-    return StaffCost.objects.for_tenant(tenant).filter(month__range=(period.start, period.end))
+    return StaffCost.objects.for_tenant(tenant).filter(month__range=(period.start, period.last_day))
 
 
 def staff_cost_total() -> Any:
@@ -158,8 +180,8 @@ def expense_groups(
         if group.is_system:
             if not with_staff_costs:
                 continue
-            categories: list[dict[str, Any]] = []
-            total = _sum(staff_costs_in(tenant, period), staff_cost_total())
+            categories = staff_members(tenant, period)
+            total = sum((row["total"] for row in categories), ZERO)
         else:
             categories = [
                 {"id": category.pk, "name": category.name, "total": by_category[category.pk]}
@@ -180,6 +202,24 @@ def expense_groups(
             )
     groups.sort(key=lambda row: row["total"], reverse=True)
     return groups
+
+
+def staff_members(tenant: Tenant, period: Period) -> list[dict[str, Any]]:
+    """The "Pracownicy" group by person, the largest first."""
+    by_person: dict[int, Decimal] = dict(
+        staff_costs_in(tenant, period)
+        .order_by()
+        .values("staff_member")
+        .annotate(amount=Sum(staff_cost_total()))
+        .values_list("staff_member", "amount")
+    )
+    people: list[dict[str, Any]] = [
+        {"id": person.pk, "name": str(person), "total": by_person[person.pk]}
+        for person in StaffMember.objects.for_tenant(tenant).filter(pk__in=by_person)
+        if by_person[person.pk]
+    ]
+    people.sort(key=lambda row: (-row["total"], row["name"]))
+    return people
 
 
 def revenue_sources(tenant: Tenant, period: Period) -> list[dict[str, Any]]:

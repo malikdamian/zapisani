@@ -20,6 +20,7 @@ from . import dashboard
 from .dashboard import Period
 from .exports import FileType, file_response
 from .exports_api import EXPORT_PERMISSIONS, XLSX_RESPONSE, YearQuerySerializer
+from .recurring import tenant_today
 from .staff_costs_api import MonthField, money
 from .year_summary import year_summary, year_summary_xlsx
 
@@ -56,6 +57,14 @@ class TotalsSerializer(serializers.Serializer[dict[str, Any]]):
     )
 
 
+class ComparisonSerializer(serializers.Serializer[dict[str, Any]]):
+    start = MonthField()
+    end = MonthField()
+    until = serializers.DateField(
+        allow_null=True, help_text="The last day counted when the period is in progress."
+    )
+
+
 class DashboardCategorySerializer(serializers.Serializer[dict[str, Any]]):
     id = serializers.IntegerField()
     name = serializers.CharField()
@@ -65,7 +74,9 @@ class DashboardCategorySerializer(serializers.Serializer[dict[str, Any]]):
 class DashboardGroupSerializer(serializers.Serializer[dict[str, Any]]):
     id = serializers.IntegerField()
     name = serializers.CharField()
-    is_system = serializers.BooleanField(help_text="The staff costs group, without categories.")
+    is_system = serializers.BooleanField(
+        help_text="The staff costs group: its rows are people, not categories."
+    )
     total = money()
     categories = DashboardCategorySerializer(many=True, help_text="The largest first.")
 
@@ -79,11 +90,19 @@ class DashboardSourceSerializer(serializers.Serializer[dict[str, Any]]):
 class DashboardSummarySerializer(serializers.Serializer[dict[str, Any]]):
     start = MonthField()
     end = MonthField()
+    until = serializers.DateField(
+        allow_null=True,
+        help_text="Today, when the period is in progress: the totals count up to this day.",
+    )
     includes_staff_costs = serializers.BooleanField(
         help_text="False without view_all_earnings: staff costs are left out of every amount."
     )
     totals = TotalsSerializer()
-    previous = TotalsSerializer(help_text="The same months a year earlier.")
+    previous = TotalsSerializer(help_text="The totals of the comparison period.")
+    comparison = ComparisonSerializer(
+        help_text="One month is compared with the month before, longer periods with the same "
+        "months a year earlier; a period in progress up to the same day."
+    )
     expense_groups = DashboardGroupSerializer(
         many=True, help_text="Groups with expenses in the period, the largest first."
     )
@@ -119,16 +138,18 @@ class DashboardViewSet(viewsets.ViewSet):
     @extend_schema(parameters=[PeriodQuerySerializer], responses=DashboardSummarySerializer)
     @action(detail=False, methods=["get"])
     def summary(self, request: Request) -> Response:
-        """Totals, the same months a year earlier, expenses by group and revenue by source."""
+        """Totals, the comparison period, expenses by group and revenue by source."""
         tenant, period, with_staff_costs = self._query(request)
+        period = period.up_to(tenant_today(tenant))
+        compared = period.compared()
         data = {
             "start": period.start,
             "end": period.end,
+            "until": period.until,
             "includes_staff_costs": with_staff_costs,
             "totals": dashboard.totals(tenant, period, with_staff_costs=with_staff_costs),
-            "previous": dashboard.totals(
-                tenant, period.year_before(), with_staff_costs=with_staff_costs
-            ),
+            "previous": dashboard.totals(tenant, compared, with_staff_costs=with_staff_costs),
+            "comparison": {"start": compared.start, "end": compared.end, "until": compared.until},
             "expense_groups": dashboard.expense_groups(
                 tenant, period, with_staff_costs=with_staff_costs
             ),

@@ -11,7 +11,7 @@ import { IconChevronRight } from '@tabler/icons-react'
 
 type Props = { summary: DashboardSummary; period: Period }
 
-/** Expenses by group, each opening the Koszty list; its categories show on request. */
+/** Expenses by group, each opening the Koszty list; its categories (or people) show on request. */
 export function ExpenseBreakdown({ summary, period }: Props) {
   const { t } = useTranslation()
   const total = Number(summary.totals.expenses)
@@ -47,9 +47,11 @@ function GroupRow({
       ? `${financeTabs.staffCosts.path}?month=${period.start}`
       : null
     : expensesLink(period, `g:${group.id}`)
-  const toggleLabel = open
-    ? t('finance.dashboard.expenses.hideCategories', { name: group.name })
-    : t('finance.dashboard.expenses.showCategories', { name: group.name })
+  // The staff costs group lists people instead of categories.
+  const rows = group.is_system ? 'People' : 'Categories'
+  const toggleLabel = t(`finance.dashboard.expenses.${open ? 'hide' : 'show'}${rows}`, {
+    name: group.name,
+  })
 
   return (
     <Stack gap={4}>
@@ -88,7 +90,7 @@ function GroupRow({
             <AmountRow
               key={category.id}
               name={category.name}
-              link={expensesLink(period, `c:${category.id}`)}
+              link={group.is_system ? null : expensesLink(period, `c:${category.id}`)}
               amount={category.total}
               total={total}
               color="red.3"
