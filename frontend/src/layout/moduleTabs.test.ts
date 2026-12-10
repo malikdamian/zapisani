@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { visibleTabs } from './moduleTabs'
+import { activeTab, visibleTabs } from './moduleTabs'
 
 const tabs = {
   first: { path: '/module/first', anyOf: ['manage_staff' as const] },
@@ -19,5 +19,14 @@ describe('visibleTabs', () => {
       visibleTabs(tabs, permissions).map(({ key }) => key)
     expect(keys(['view_finance'])).toEqual(['second'])
     expect(keys(['view_finance', 'view_all_earnings'])).toEqual(['second', 'third'])
+  })
+})
+
+describe('activeTab', () => {
+  it('finds the tab of the page and of its subpages', () => {
+    const list = Object.values(tabs)
+    expect(activeTab(list, '/module/second')).toBe(tabs.second)
+    expect(activeTab(list, '/module/third/12')).toBe(tabs.third)
+    expect(activeTab(list, '/other')).toBeUndefined()
   })
 })

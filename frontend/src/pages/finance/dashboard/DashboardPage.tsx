@@ -13,7 +13,6 @@ import {
 } from '@mantine/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
 
 import { useDownload } from '../../../api/download'
 import {
@@ -27,13 +26,12 @@ import { DashboardChart } from './DashboardChart'
 import { ExpenseBreakdown, RevenueBreakdown } from './DashboardBreakdowns'
 import { DashboardTiles } from './DashboardTiles'
 import { visibleMonths } from './chart'
-import { chartPeriod, exportYear, parsePeriod, periodToSearchParams } from './period'
-import { PeriodPicker } from './PeriodPicker'
+import { useFinancePeriod } from '../usePeriod'
+import { chartPeriod, exportYear } from './period'
 
 export function DashboardPage() {
   const { t } = useTranslation()
-  const [params, setParams] = useSearchParams()
-  const period = parsePeriod(params)
+  const [period] = useFinancePeriod()
   const chart = chartPeriod(period)
   const summary = useFinanceDashboardSummaryRetrieve({ start: period.start, end: period.end })
   const monthly = useFinanceDashboardMonthlyRetrieve({ start: chart.start, end: chart.end })
@@ -53,12 +51,8 @@ export function DashboardPage() {
 
   return (
     <Stack gap="lg">
-      <Group justify="space-between" align="flex-start">
-        <PeriodPicker
-          period={period}
-          onChange={(next) => setParams(periodToSearchParams(next), { replace: true })}
-        />
-        {canExport && (
+      {canExport && (
+        <Group justify="flex-end">
           <Button
             variant="default"
             loading={download.isPending}
@@ -66,8 +60,8 @@ export function DashboardPage() {
           >
             {t('finance.dashboard.exportYear', { year })}
           </Button>
-        )}
-      </Group>
+        </Group>
+      )}
 
       {summary.isError || monthly.isError ? (
         <Alert color="red">

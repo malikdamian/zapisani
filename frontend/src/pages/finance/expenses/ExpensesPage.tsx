@@ -21,6 +21,7 @@ import { ExportMenu } from '../ExportMenu'
 import { BulkActions } from './BulkActions'
 import { categoryNames } from './categories'
 import { PendingRecurringBanner } from '../recurring/PendingRecurringBanner'
+import { MainAction } from '../../../components/MainAction'
 import { ExpenseFiltersBar } from './ExpenseFiltersBar'
 import { ExpenseHistoryDrawer } from './ExpenseHistoryDrawer'
 import { ExpenseList } from './ExpenseList'
@@ -46,6 +47,13 @@ export function ExpensesPage() {
   const names = useMemo(() => categoryNames(groups.data ?? []), [groups.data])
   const refresh = useRefreshExpenses()
   const [selected, setSelected] = useState<Expense[]>([])
+  // The period changes in the module header; rows picked in another period are dropped.
+  const periodKey = `${filters.period.start}:${filters.period.end}`
+  const [selectedIn, setSelectedIn] = useState(periodKey)
+  if (selectedIn !== periodKey) {
+    setSelectedIn(periodKey)
+    setSelected([])
+  }
   // The dialog stays set while it closes, so its content does not vanish mid-animation.
   const [dialog, setDialog] = useState<Dialog>()
   const [dialogOpened, dialogState] = useDisclosure()
@@ -105,7 +113,9 @@ export function ExpensesPage() {
             />
           )}
           {canManage && (
-            <Button onClick={() => open({ kind: 'expense' })}>{t('finance.expenses.add')}</Button>
+            <MainAction onClick={() => open({ kind: 'expense' })}>
+              {t('finance.expenses.add')}
+            </MainAction>
           )}
         </Group>
       </Group>

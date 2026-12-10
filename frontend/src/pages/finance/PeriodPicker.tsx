@@ -3,7 +3,7 @@ import { type DatesRangeValue, MonthPickerInput, YearPickerInput } from '@mantin
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { MonthSwitcher } from '../MonthSwitcher'
+import { MonthSwitcher } from './MonthSwitcher'
 import {
   changeKind,
   MAX_MONTHS,
@@ -66,6 +66,7 @@ function YearSwitcher({ year, onChange }: { year: string; onChange: (year: strin
         value={`${year}-01-01`}
         onChange={(value) => value && onChange(value.slice(0, 4))}
         w={100}
+        styles={{ input: { textAlign: 'center' } }}
       />
       <ActionIcon
         variant="default"

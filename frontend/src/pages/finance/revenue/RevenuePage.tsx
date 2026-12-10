@@ -3,7 +3,6 @@ import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
 
 import {
   useFinanceRevenueHistoryList,
@@ -16,9 +15,9 @@ import {
 import type { Revenue } from '../../../api/generated/model'
 import { useCurrentUser } from '../../../auth/useMe'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
-import { monthFromParams } from '../month'
 import { ExportMenu } from '../ExportMenu'
-import { MonthSwitcher } from '../MonthSwitcher'
+import { MainAction } from '../../../components/MainAction'
+import { useFinancePeriod } from '../usePeriod'
 import { today } from '../recurring/schedule'
 import { useRefreshRevenue } from './queries'
 import { defaultDate, monthParams, revenueDate } from './revenue'
@@ -33,8 +32,7 @@ export function RevenuePage() {
   const me = useCurrentUser()
   const canManage = me.permissions.includes('manage_finance')
   const canExport = me.permissions.includes('export_data')
-  const [params, setParams] = useSearchParams()
-  const month = monthFromParams(params)
+  const month = useFinancePeriod('month')[0].start
   const [showArchived, setShowArchived] = useState(false)
   const revenue = useFinanceRevenueList(monthParams(month, showArchived))
   const summary = useFinanceRevenueSummaryRetrieve(monthParams(month))
@@ -78,15 +76,14 @@ export function RevenuePage() {
             />
           )}
           {canManage && (
-            <Button onClick={() => open({ kind: 'revenue' })} disabled={!sources.isSuccess}>
+            <MainAction onClick={() => open({ kind: 'revenue' })} disabled={!sources.isSuccess}>
               {t('finance.revenue.add')}
-            </Button>
+            </MainAction>
           )}
         </Group>
       </Group>
 
-      <Group justify="space-between">
-        <MonthSwitcher month={month} onChange={(next) => setParams({ month: next })} />
+      <Group justify="flex-end">
         <Switch
           label={t('finance.revenue.showArchived')}
           checked={showArchived}

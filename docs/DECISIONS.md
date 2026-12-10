@@ -14,6 +14,10 @@
 ## Stage 0 – Finance module
 - Target: in use by end of January 2027 (soft target).
 - Access: owner and manager only.
+- One period for the whole module, chosen next to the "Finanse" title and kept in the page
+  address when another tab opens. Podsumowanie shows a month, a year or a range, and Koszty a
+  year or a range opened from the dashboard. Przychody and Koszty pracowników show one month of
+  it: the current one while the period lasts, otherwise its last.
 - Expense groups and categories (editable, archived instead of deleted). Every business starts with
   the set from the salon's Excel sheet; the "Pracownicy" group is filled from staff costs.
 - Expense entry: date, gross amount, category, supplier, payment method (cash, card, transfer,

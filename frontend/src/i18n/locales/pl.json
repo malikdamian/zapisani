@@ -43,7 +43,8 @@
   "shell": {
     "toggleMenu": "Pokaż lub ukryj menu",
     "userMenu": "Menu użytkownika",
-    "logout": "Wyloguj się"
+    "logout": "Wyloguj się",
+    "tab": "Zakładka"
   },
   "modules": {
     "calendar": "Kalendarz",
@@ -384,8 +385,9 @@
       "label": "Miesiąc"
     },
     "staffCosts": {
-      "description": "Ile salon wydał w miesiącu na każdą osobę. Suma trafia do grupy „Pracownicy” w podsumowaniach.",
-      "meaning": "Podstawa i prowizja to kwoty wypłacone osobie, ZUS to przelew do ZUS, a podatek – przelew do urzędu skarbowego.",
+      "description": "Ile salon wydał w miesiącu na każdą osobę.",
+      "meaning": "Podstawa i prowizja to kwoty wypłacone osobie, ZUS to przelew do ZUS, a podatek – przelew do urzędu skarbowego. Suma trafia do grupy „Pracownicy” w podsumowaniach.",
+      "meaningLabel": "Co oznaczają kwoty?",
       "showInactive": "Pokaż nieaktywne",
       "copy": "Skopiuj poprzedni miesiąc",
       "copied": "Skopiowano wpisy z poprzedniego miesiąca: {{count}}.",
@@ -410,12 +412,12 @@
       }
     },
     "recurring": {
-      "description": "Czynsz, prąd i inne koszty, które wracają co miesiąc, kwartał lub rok. W dniu płatności czekają na zatwierdzenie i dopiero wtedy liczą się jako koszty.",
+      "description": "Czynsz, prąd i inne koszty, które wracają co miesiąc, kwartał lub rok.",
       "add": "Dodaj koszt stały",
       "title": "Koszty stałe",
       "showArchived": "Pokaż zarchiwizowane",
       "loadFailed": "Nie udało się wczytać kosztów stałych.",
-      "empty": "Nie dodano jeszcze kosztów stałych.",
+      "empty": "Nie dodano jeszcze kosztów stałych. W dniu płatności czekają na zatwierdzenie i dopiero wtedy liczą się jako koszty.",
       "archived": "Zarchiwizowany",
       "ended": "Zakończony",
       "menu": "Akcje: {{name}}",
@@ -491,11 +493,11 @@
       }
     },
     "revenue": {
-      "description": "Utarg z zabiegów, szkoleń i sprzedaży produktów. Możesz wpisać kwotę z jednego dnia albo sumę z całego miesiąca.",
+      "description": "Utarg z zabiegów, szkoleń i sprzedaży produktów.",
       "add": "Dodaj przychód",
       "showArchived": "Pokaż zarchiwizowane",
       "loadFailed": "Nie udało się wczytać przychodów.",
-      "empty": "Brak przychodów w tym miesiącu.",
+      "empty": "Brak przychodów w tym miesiącu. Możesz wpisać kwotę z jednego dnia albo sumę z całego miesiąca.",
       "monthTotal": "Razem w miesiącu",
       "margin": "Marża: {{amount}}",
       "wholeMonth": "Cały miesiąc",

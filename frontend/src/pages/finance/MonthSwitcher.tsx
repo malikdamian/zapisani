@@ -26,6 +26,7 @@ export function MonthSwitcher({ month, onChange }: Props) {
         value={`${month}-01`}
         onChange={(value) => value && onChange(value.slice(0, 7))}
         w={170}
+        styles={{ input: { textAlign: 'center' } }}
       />
       <ActionIcon
         variant="default"

@@ -16,6 +16,7 @@ import { useCurrentUser } from '../../../auth/useMe'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
 import { categoryNames } from '../expenses/categories'
 import { ChangeAndConfirmModal, SkipEntryModal } from './EntryDialogs'
+import { MainAction } from '../../../components/MainAction'
 import { PendingEntries } from './PendingEntries'
 import { useRefreshRecurring } from './queries'
 import { RecurringExpenseList } from './RecurringExpenseList'
@@ -65,7 +66,9 @@ export function RecurringExpensesPage() {
           {t('finance.recurring.description')}
         </Text>
         {canManage && (
-          <Button onClick={() => open({ kind: 'recurring' })}>{t('finance.recurring.add')}</Button>
+          <MainAction onClick={() => open({ kind: 'recurring' })}>
+            {t('finance.recurring.add')}
+          </MainAction>
         )}
       </Group>
 

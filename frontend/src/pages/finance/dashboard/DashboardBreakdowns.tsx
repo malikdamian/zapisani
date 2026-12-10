@@ -6,7 +6,8 @@ import { Link } from 'react-router'
 import type { DashboardGroup, DashboardSummary } from '../../../api/generated/model'
 import { formatMoney, formatPercent } from '../../../lib/format'
 import { financeTabs } from '../tabs'
-import { expensesLink, type Period } from './period'
+import type { Period } from '../period'
+import { expensesLink } from './period'
 import { IconChevronRight } from '@tabler/icons-react'
 
 type Props = { summary: DashboardSummary; period: Period }
