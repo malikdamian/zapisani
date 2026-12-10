@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { StaffCost } from '../../../api/generated/model'
-import { amountOf, cellText, parseCell } from './amounts'
+import { amountOf, cellText, hasNoAmounts, parseCell } from './amounts'
 
 const cost: StaffCost = {
   id: 1,
@@ -20,6 +20,14 @@ describe('amountOf', () => {
     expect(amountOf(cost, 'zus')).toBe('1500.50')
     expect(amountOf(cost, 'total')).toBe('5500.50')
     expect(amountOf(null, 'base_salary')).toBe('0.00')
+  })
+})
+
+describe('hasNoAmounts', () => {
+  it('is true without an entry or with only zeros', () => {
+    expect(hasNoAmounts(null)).toBe(true)
+    expect(hasNoAmounts({ ...cost, base_salary: '0.00', zus: '0.00', total: '0.00' })).toBe(true)
+    expect(hasNoAmounts(cost)).toBe(false)
   })
 })
 

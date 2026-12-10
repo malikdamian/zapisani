@@ -10,6 +10,9 @@
      on a tablet, SMS campaigns, full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
+- The side menu shows every module in the prototype's order; the ones not built yet are greyed out
+  with "wkrótce" and cannot be opened. The start page is the calendar once it is built; until
+  then the first built module the person may open (Finanse for the owner).
 
 ## Stage 0 – Finance module
 - Target: in use by end of January 2027 (soft target).
@@ -63,7 +66,8 @@
   the months before). An entry: source, gross amount (no VAT; VAT comes with checkout, where each
   service has its rate), one day or a whole month (saved on its first day), optional payment
   method and note, author. Archived instead of deleted. The opening months from the Excel sheet
-  are entered as whole-month entries; there is no import.
+  are entered as whole-month entries; there is no import. Przychody shows the month's totals per
+  source and per payment method (cash, card, transfer, BLIK, not given).
 - Revenue sources are a simple list (no groups), ordered, renamed and archived like expense
   categories. Every business starts with Zabiegi, Szkolenia and Sprzedaż kosmetyków. A source
   can record the purchase cost (on for product sales), so the margin is shown. The purchase cost
@@ -179,6 +183,8 @@ PayRule, Voucher, MessageTemplate, MessageLog.
   own role, flags or status; a person can give or take away only the flags they have.
 - A new role resets the person's flags to the role defaults.
 - The first business and its owner are created with `manage.py create_tenant`.
+- Everyone can change their own first and last name ("Twoje dane" in the user menu); the header
+  and the history of changes show it. Without a name the e-mail is shown.
 
 ## Work schedule and permissions
 - Staff edit their own schedule; owner and manager edit everyone's.

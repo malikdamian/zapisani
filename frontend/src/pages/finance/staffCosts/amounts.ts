@@ -11,6 +11,11 @@ export function amountOf(cost: StaffCost | null, field: AmountField | 'total'): 
   return cost?.[field] ?? ZERO
 }
 
+/** Nothing entered for the person this month, or only zeros. */
+export function hasNoAmounts(cost: StaffCost | null): boolean {
+  return amountOf(cost, 'total') === ZERO
+}
+
 /** What an amount input shows: empty for zero, so the filled cells stand out. */
 export function cellText(amount: string): string {
   return amount === ZERO ? '' : amountInputValue(amount)

@@ -1,0 +1,17 @@
+/* The move arrows show on the hovered or focused row, so the list stays calm. Touch screens
+   have no hover, so there they always show. */
+.moves {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.row:hover .moves,
+.row:focus-within .moves {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .moves {
+    opacity: 1;
+  }
+}

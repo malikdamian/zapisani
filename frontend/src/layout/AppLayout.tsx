@@ -1,11 +1,17 @@
-import { AppShell, Burger, Group, NavLink, Text } from '@mantine/core'
+import { AppShell, Badge, Burger, Group, NavLink, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
-import { Link, Outlet, useLocation } from 'react-router'
+import { Link, Navigate, Outlet, useLocation } from 'react-router'
 
 import { useCurrentUser } from '../auth/useMe'
-import { visibleModules } from './modules'
+import { startPath, visibleModules } from './modules'
 import { UserMenu } from './UserMenu'
+
+/** "/" opens the first module the person can use. */
+export function StartPage() {
+  const me = useCurrentUser()
+  return <Navigate to={startPath(me.permissions)} replace />
+}
 
 export function AppLayout() {
   const { t } = useTranslation()
@@ -38,16 +44,29 @@ export function AppLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="sm">
-        {visibleModules(me.permissions).map((module) => (
-          <NavLink
-            key={module.key}
-            component={Link}
-            to={module.path}
-            label={t(`modules.${module.key}`)}
-            active={pathname.startsWith(module.path)}
-            onClick={menu.close}
-          />
-        ))}
+        {visibleModules(me.permissions).map((module) =>
+          module.ready ? (
+            <NavLink
+              key={module.key}
+              component={Link}
+              to={module.path}
+              label={t(`modules.${module.key}`)}
+              active={pathname.startsWith(module.path)}
+              onClick={menu.close}
+            />
+          ) : (
+            <NavLink
+              key={module.key}
+              label={t(`modules.${module.key}`)}
+              disabled
+              rightSection={
+                <Badge size="xs" variant="light" color="gray">
+                  {t('shell.soon')}
+                </Badge>
+              }
+            />
+          ),
+        )}
       </AppShell.Navbar>
 
       {/* On a phone the page's main button covers the bottom corner; the page can scroll past it. */}

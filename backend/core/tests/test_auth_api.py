@@ -65,6 +65,28 @@ def test_login_returns_user_business_and_role(owner, tenant_a):
     assert client.get(reverse("auth-me")).status_code == 200
 
 
+def test_a_person_changes_only_their_own_name(owner):
+    client = APIClient()
+    login(client, owner.email)
+
+    response = client.patch(
+        reverse("auth-me"),
+        {"first_name": " Anna Maria ", "last_name": "Nowak", "email": "x@example.com"},
+        format="json",
+    )
+    only_last = client.patch(reverse("auth-me"), {"last_name": ""}, format="json")
+    too_long = client.patch(reverse("auth-me"), {"first_name": "A" * 151}, format="json")
+
+    assert response.status_code == 200
+    assert (response.json()["first_name"], response.json()["last_name"]) == ("Anna Maria", "Nowak")
+    assert (only_last.json()["first_name"], only_last.json()["last_name"]) == ("Anna Maria", "")
+    assert too_long.status_code == 400
+    owner.refresh_from_db()
+    assert owner.email == "anna@example.com"
+    assert (owner.first_name, owner.last_name) == ("Anna Maria", "")
+    assert APIClient().patch(reverse("auth-me"), {"first_name": "X"}).status_code == 403
+
+
 def test_wrong_password_and_unknown_email_give_the_same_answer(owner):
     wrong_password = login(APIClient(), owner.email, "wrong")
     unknown_email = login(APIClient(), "nobody@example.com", "wrong")

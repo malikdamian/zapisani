@@ -55,6 +55,7 @@ describe('sourceTotals', () => {
         margin_total: '0.00',
       },
     ],
+    payment_methods: [{ payment_method: 'card', count: 1, gross_total: '300.00' }],
   }
 
   it('lists active sources and archived ones with revenue', () => {

@@ -13,6 +13,7 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
+import { IconPlus } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -29,6 +30,7 @@ import { CategoryNameModal } from './CategoryNameModal'
 import { GroupNameModal } from './GroupNameModal'
 import { CategoryHistoryDrawer, GroupHistoryDrawer } from './HistoryDrawers'
 import { ItemControls } from './ItemControls'
+import controls from './ItemControls.module.css'
 import { archiveAction, type MenuAction } from './menu'
 import { canMove, visibleItems } from './ordering'
 import { RevenueSourcesSection } from './RevenueSourcesSection'
@@ -205,7 +207,7 @@ function GroupCard({ group, groups, showArchived, canManage, actions }: GroupCar
 
   return (
     <Paper withBorder p="md">
-      <Group justify="space-between" wrap="nowrap">
+      <Group justify="space-between" wrap="nowrap" className={controls.row}>
         <Group gap="xs">
           <Text fw={600} size="lg" c={group.is_archived ? 'dimmed' : undefined}>
             {group.name}
@@ -260,9 +262,10 @@ function GroupCard({ group, groups, showArchived, canManage, actions }: GroupCar
           variant="subtle"
           size="compact-sm"
           mt="xs"
+          leftSection={<IconPlus size={16} />}
           onClick={() => actions.open({ kind: 'category', group })}
         >
-          + {t('finance.categories.addCategory')}
+          {t('finance.categories.addCategory')}
         </Button>
       )}
     </Paper>
@@ -300,6 +303,7 @@ function CategoryRow({ category, categories, group, editable, actions }: Categor
       justify="space-between"
       wrap="nowrap"
       py={6}
+      className={controls.row}
       style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
     >
       <Group gap="xs">

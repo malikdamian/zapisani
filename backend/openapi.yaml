@@ -54,8 +54,34 @@ paths:
   /api/auth/me/:
     get:
       operationId: auth_me_retrieve
+      description: The person logged in; ``PATCH`` changes their own name.
       tags:
       - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Me'
+          description: ''
+    patch:
+      operationId: auth_me_partial_update
+      description: The person logged in; ``PATCH`` changes their own name.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMeUpdateRequest'
       security:
       - cookieAuth: []
       responses:
@@ -3136,6 +3162,15 @@ components:
         is_archived:
           type: boolean
           title: Archived
+    PatchedMeUpdateRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
     PatchedMembershipUpdateRequest:
       type: object
       description: A new role resets the permissions to its defaults, unless ``permissions``
@@ -3611,6 +3646,30 @@ components:
       - id
       - margin
       - source
+    RevenuePaymentTotals:
+      type: object
+      properties:
+        payment_method:
+          description: |-
+            Empty when not given.
+
+            * `cash` - Cash
+            * `card` - Card
+            * `transfer` - Bank transfer
+            * `blik` - BLIK
+          oneOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        count:
+          type: integer
+        gross_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - count
+      - gross_total
+      - payment_method
     RevenueRequest:
       type: object
       description: |-
@@ -3751,10 +3810,17 @@ components:
           items:
             $ref: '#/components/schemas/RevenueSourceTotals'
           description: In the order of the sources.
+        payment_methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevenuePaymentTotals'
+          description: 'Only the methods with revenue: cash, card, transfer, BLIK,
+            then not given.'
       required:
       - count
       - gross_total
       - margin_total
+      - payment_methods
       - purchase_cost_total
       - sources
     RoleDefaults:

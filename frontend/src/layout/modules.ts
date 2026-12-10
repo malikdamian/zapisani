@@ -18,22 +18,39 @@ export type AppModule = {
   path: string
   /** A person needs at least one of these permissions; without the list everyone may open it. */
   anyOf?: PermissionEnum[]
+  /** Built and usable; the others show in the menu as "wkrótce" and cannot be opened from it. */
+  ready?: boolean
 }
 
-// Menu order as in the prototype. Modules add their permissions here when they are built.
+// Menu order as in the prototype. Modules add their permissions and `ready` when they are built.
 export const modules: AppModule[] = [
   { key: 'calendar', path: '/calendar' },
   { key: 'clients', path: '/clients' },
   { key: 'services', path: '/services' },
-  { key: 'staff', path: '/staff' },
+  { key: 'staff', path: '/staff', ready: true },
   { key: 'stations', path: '/stations' },
   { key: 'payroll', path: '/payroll' },
-  { key: 'finance', path: '/finance', anyOf: ['view_finance'] },
+  { key: 'finance', path: '/finance', anyOf: ['view_finance'], ready: true },
   { key: 'vouchers', path: '/vouchers' },
   { key: 'messages', path: '/messages' },
   { key: 'reports', path: '/reports' },
-  { key: 'settings', path: '/settings', anyOf: ['manage_settings', 'manage_staff'] },
+  {
+    key: 'settings',
+    path: '/settings',
+    anyOf: ['manage_settings', 'manage_staff'],
+    ready: true,
+  },
 ]
+
+// The calendar becomes the start page once it is built; until then the next ready module.
+const START_ORDER: ModuleKey[] = ['calendar', 'finance', 'staff', 'settings']
+
+/** Where "/" leads: the first ready module of START_ORDER that the person may open. */
+export function startPath(permissions: readonly PermissionEnum[]): string {
+  const usable = visibleModules(permissions).filter((module) => module.ready)
+  const start = START_ORDER.flatMap((key) => usable.filter((module) => module.key === key))[0]
+  return start?.path ?? modules[0].path
+}
 
 export function hasAllPermissions(
   permissions: readonly PermissionEnum[],

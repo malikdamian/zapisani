@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { RevenuePaymentTotals } from './revenuePaymentTotals'
 import type { RevenueSourceTotals } from './revenueSourceTotals'
 
 export interface RevenueSummary {
@@ -19,4 +20,6 @@ export interface RevenueSummary {
   margin_total: string
   /** In the order of the sources. */
   sources: RevenueSourceTotals[]
+  /** Only the methods with revenue: cash, card, transfer, BLIK, then not given. */
+  payment_methods: RevenuePaymentTotals[]
 }

@@ -363,6 +363,12 @@ def test_the_summary_has_totals_for_each_source(owner, tenant_a, november):
         (revenue_source(tenant_a, "Szkolenia").pk, 1, "1500.00", "0.00"),
         (revenue_source(tenant_a, PRODUCTS).pk, 2, "390.00", "120.00"),
     ]
+    assert body["payment_methods"] == [
+        {"payment_method": "cash", "count": 1, "gross_total": "90.00"},
+        {"payment_method": "card", "count": 1, "gross_total": "300.00"},
+        {"payment_method": "transfer", "count": 1, "gross_total": "1500.00"},
+        {"payment_method": "", "count": 1, "gross_total": "18000.00"},
+    ]
 
 
 def test_the_summary_follows_the_order_of_the_sources(owner, tenant_a, november):
