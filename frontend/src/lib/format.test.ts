@@ -4,6 +4,8 @@ import {
   formatDate,
   formatDateTime,
   formatDay,
+  formatDayOfMonth,
+  formatDayRange,
   formatFileSize,
   formatLongDate,
   formatMoney,
@@ -99,5 +101,23 @@ describe('formatPercent', () => {
     expect(formatPercent(12.46, { signed: true })).toBe('+12,5%')
     expect(formatPercent(-4, { signed: true })).toBe('-4%')
     expect(formatPercent(0, { signed: true })).toBe('0%')
+  })
+})
+
+describe('formatDayOfMonth', () => {
+  it('names the month in the genitive', () => {
+    expect(formatDayOfMonth('2026-12-10')).toBe('10 grudnia')
+  })
+})
+
+describe('formatDayRange', () => {
+  it('writes days of one month once', () => {
+    expect(formatDayRange('2026-11-01', '2026-11-10')).toBe('1–10 listopada 2026')
+    expect(formatDayRange('2026-11-01', '2026-11-01')).toBe('1 listopada 2026')
+  })
+
+  it('writes the year once within a year, and twice across years', () => {
+    expect(formatDayRange('2025-01-01', '2025-11-15')).toBe('1 stycznia – 15 listopada 2025')
+    expect(formatDayRange('2025-12-01', '2026-01-10')).toBe('1 grudnia 2025 – 10 stycznia 2026')
   })
 })

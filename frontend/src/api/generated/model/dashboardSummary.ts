@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { Comparison } from './comparison'
 import type { DashboardGroup } from './dashboardGroup'
 import type { DashboardSource } from './dashboardSource'
 import type { Totals } from './totals'
@@ -13,11 +14,18 @@ export interface DashboardSummary {
   start: string
   /** @pattern ^\d{4}-\d{2}$ */
   end: string
+  /**
+   * Today, when the period is in progress: the totals count up to this day.
+   * @nullable
+   */
+  until: string | null
   /** False without view_all_earnings: staff costs are left out of every amount. */
   includes_staff_costs: boolean
   totals: Totals
-  /** The same months a year earlier. */
+  /** The totals of the comparison period. */
   previous: Totals
+  /** One month is compared with the month before, longer periods with the same months a year earlier; a period in progress up to the same day. */
+  comparison: Comparison
   /** Groups with expenses in the period, the largest first. */
   expense_groups: DashboardGroup[]
   /** Sources with revenue in the period, the largest first. */

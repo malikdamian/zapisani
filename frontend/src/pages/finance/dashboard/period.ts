@@ -1,3 +1,5 @@
+import type { Comparison, DashboardSummary } from '../../../api/generated/model'
+import { formatDayRange, formatMonthRange } from '../../../lib/format'
 import { filtersToSearchParams } from '../expenses/filters'
 import { currentMonth, isMonth } from '../month'
 
@@ -88,4 +90,18 @@ export function changePercent(current: string, previous: string): number | null 
   const before = Number(previous)
   if (!before) return null
   return ((Number(current) - before) / Math.abs(before)) * 100
+}
+
+/** Every counted day is in the month in progress, so whole-month costs outweigh the revenue. */
+export function isMonthInProgress(summary: DashboardSummary): boolean {
+  return summary.until !== null && summary.start === summary.until.slice(0, 7)
+}
+
+/** "październik 2026", or "1–10 listopada 2026" for a period in progress. */
+export function comparisonLabel({ start, end, until }: Comparison): string {
+  return until ? formatDayRange(`${start}-01`, until) : formatMonthRange(start, end)
+}
+
+export function hasComparison(previous: DashboardSummary['previous']): boolean {
+  return Number(previous.revenue) !== 0 || Number(previous.expenses) !== 0
 }

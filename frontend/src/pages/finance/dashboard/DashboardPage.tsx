@@ -26,6 +26,7 @@ import { formatMonthRange } from '../../../lib/format'
 import { DashboardChart } from './DashboardChart'
 import { ExpenseBreakdown, RevenueBreakdown } from './DashboardBreakdowns'
 import { DashboardTiles } from './DashboardTiles'
+import { visibleMonths } from './chart'
 import { chartPeriod, exportYear, parsePeriod, periodToSearchParams } from './period'
 import { PeriodPicker } from './PeriodPicker'
 
@@ -40,6 +41,15 @@ export function DashboardPage() {
   const canExport = useCurrentUser().permissions.includes('export_data')
   const download = useDownload()
   const year = exportYear(period)
+  // A chosen range is shown as it is; a month or a year skip the empty months around the entries.
+  const months =
+    monthly.data &&
+    (period.kind === 'range'
+      ? monthly.data.months
+      : visibleMonths(monthly.data.months, {
+          compare,
+          keep: period.kind === 'month' ? period.start : undefined,
+        }))
 
   return (
     <Stack gap="lg">
@@ -92,7 +102,9 @@ export function DashboardPage() {
                   {t('finance.dashboard.chart.title')}
                 </Title>
                 <Text size="sm" c="dimmed">
-                  {formatMonthRange(chart.start, chart.end)}
+                  {months?.length
+                    ? formatMonthRange(months[0].month, months[months.length - 1].month)
+                    : formatMonthRange(chart.start, chart.end)}
                 </Text>
               </Stack>
               <Switch
@@ -101,9 +113,9 @@ export function DashboardPage() {
                 onChange={(event) => setCompare(event.currentTarget.checked)}
               />
             </Group>
-            {monthly.data ? (
+            {months ? (
               <DashboardChart
-                months={monthly.data.months}
+                months={months}
                 compare={compare}
                 highlight={period.kind === 'month' ? period.start : undefined}
               />

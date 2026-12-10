@@ -578,11 +578,17 @@
         "expenses": "Koszty",
         "profit": "Zostaje",
         "margin": "Marża",
-        "marginHint": "Ile z przychodów zostaje po kosztach."
+        "marginHint": "Ile z przychodów zostaje po kosztach.",
+        "marginLater": "po końcu miesiąca"
       },
-      "change": "{{change}}% r/r",
-      "changePoints": "{{change}} p.p. r/r",
-      "noComparison": "Brak danych sprzed roku",
+      "change": "{{change}}%",
+      "changePoints": "{{change}} p.p.",
+      "comparison": {
+        "with": "Porównanie z: {{period}}.",
+        "none": "Brak danych do porównania ({{period}}).",
+        "until": "Stan na {{day}}. {{comparison}}",
+        "inProgress": "Miesiąc trwa: pensje i część kosztów są już wliczone za cały miesiąc, a przychody dopiero spływają, więc marżę pokażemy po jego końcu."
+      },
       "chart": {
         "title": "Przychody i koszty w miesiącach",
         "compare": "Porównaj z poprzednim rokiem",
@@ -596,7 +602,9 @@
         "title": "Koszty według grup",
         "empty": "Brak kosztów w tym okresie.",
         "showCategories": "Pokaż kategorie: {{name}}",
-        "hideCategories": "Ukryj kategorie: {{name}}"
+        "hideCategories": "Ukryj kategorie: {{name}}",
+        "showPeople": "Pokaż osoby: {{name}}",
+        "hidePeople": "Ukryj osoby: {{name}}"
       },
       "revenue": {
         "title": "Przychody według źródeł",

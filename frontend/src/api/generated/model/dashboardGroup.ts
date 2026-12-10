@@ -9,7 +9,7 @@ import type { DashboardCategory } from './dashboardCategory'
 export interface DashboardGroup {
   id: number
   name: string
-  /** The staff costs group, without categories. */
+  /** The staff costs group: its rows are people, not categories. */
   is_system: boolean
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   readonly total: string

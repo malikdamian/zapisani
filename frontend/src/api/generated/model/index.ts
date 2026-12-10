@@ -6,6 +6,7 @@
  */
 
 export * from './blankEnum'
+export * from './comparison'
 export * from './dashboardCategory'
 export * from './dashboardGroup'
 export * from './dashboardMonth'

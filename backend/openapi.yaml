@@ -149,8 +149,8 @@ paths:
   /api/finance/dashboard/summary/:
     get:
       operationId: finance_dashboard_summary_retrieve
-      description: Totals, the same months a year earlier, expenses by group and revenue
-        by source.
+      description: Totals, the comparison period, expenses by group and revenue by
+        source.
       parameters:
       - in: query
         name: end
@@ -2196,6 +2196,26 @@ components:
     BlankEnum:
       enum:
       - ''
+    Comparison:
+      type: object
+      properties:
+        start:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        end:
+          type: string
+          pattern: ^\d{4}-\d{2}$
+          example: 2026-12
+        until:
+          type: string
+          format: date
+          nullable: true
+          description: The last day counted when the period is in progress.
+      required:
+      - end
+      - start
+      - until
     DashboardCategory:
       type: object
       properties:
@@ -2221,7 +2241,7 @@ components:
           type: string
         is_system:
           type: boolean
-          description: The staff costs group, without categories.
+          description: 'The staff costs group: its rows are people, not categories.'
         total:
           type: string
           format: decimal
@@ -2322,6 +2342,12 @@ components:
           type: string
           pattern: ^\d{4}-\d{2}$
           example: 2026-12
+        until:
+          type: string
+          format: date
+          nullable: true
+          description: 'Today, when the period is in progress: the totals count up
+            to this day.'
         includes_staff_costs:
           type: boolean
           description: 'False without view_all_earnings: staff costs are left out
@@ -2331,7 +2357,13 @@ components:
         previous:
           allOf:
           - $ref: '#/components/schemas/Totals'
-          description: The same months a year earlier.
+          description: The totals of the comparison period.
+        comparison:
+          allOf:
+          - $ref: '#/components/schemas/Comparison'
+          description: One month is compared with the month before, longer periods
+            with the same months a year earlier; a period in progress up to the same
+            day.
         expense_groups:
           type: array
           items:
@@ -2343,6 +2375,7 @@ components:
             $ref: '#/components/schemas/DashboardSource'
           description: Sources with revenue in the period, the largest first.
       required:
+      - comparison
       - end
       - expense_groups
       - includes_staff_costs
@@ -2350,6 +2383,7 @@ components:
       - revenue_sources
       - start
       - totals
+      - until
     Expense:
       type: object
       description: |-

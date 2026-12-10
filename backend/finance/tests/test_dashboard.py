@@ -5,6 +5,7 @@ import pytest
 from django.urls import reverse
 
 from core.models import Perm, Role
+from finance.dashboard import Period
 from finance.models import RecurringExpense, RecurringExpenseOccurrence, StaffCost
 from staff.models import StaffMember
 
@@ -21,6 +22,17 @@ NOVEMBER = {"start": "2026-11", "end": "2026-11"}
 @pytest.fixture
 def owner(api_client_for, tenant_a):
     return api_client_for(tenant_a, role=Role.OWNER)
+
+
+@pytest.fixture(autouse=True)
+def today(monkeypatch):
+    """Every period of 2026 has ended, unless a test sets another day."""
+
+    def set_today(day):
+        monkeypatch.setattr("finance.dashboard_api.tenant_today", lambda tenant: day)
+
+    set_today(date(2027, 1, 15))
+    return set_today
 
 
 def staff_cost(tenant, month, **amounts) -> StaffCost:
@@ -112,13 +124,71 @@ def test_the_totals_of_a_month(owner, entries):
     }
 
 
-def test_the_same_months_a_year_earlier(owner, entries):
-    assert summary(owner)["previous"] == {
+def test_a_month_is_compared_with_the_month_before(owner, tenant_a, entries):
+    make_revenue(tenant_a, date=date(2026, 10, 1), is_whole_month=True, gross_amount=Decimal(12000))
+    make_expense(tenant_a, date=date(2026, 10, 10), gross_amount=Decimal(2000))
+    staff_cost(tenant_a, date(2026, 10, 1), base_salary="4000")
+
+    body = summary(owner)
+
+    assert body["until"] is None
+    assert body["comparison"] == {"start": "2026-10", "end": "2026-10", "until": None}
+    assert body["previous"] == {
+        "revenue": "12000.00",
+        "expenses": "6000.00",
+        "profit": "6000.00",
+        "margin": "50.0",
+    }
+
+
+def test_a_range_is_compared_with_the_same_months_a_year_earlier(owner, entries):
+    body = summary(owner, start="2026-11", end="2026-12")
+
+    assert body["comparison"] == {"start": "2025-11", "end": "2025-12", "until": None}
+    assert body["previous"] == {
         "revenue": "15000.00",
         "expenses": "7300.00",
         "profit": "7700.00",
         "margin": "51.3",
     }
+
+
+def test_a_month_in_progress_counts_up_to_today(owner, tenant_a, entries, today):
+    today(date(2026, 12, 10))
+    make_expense(tenant_a, date=date(2026, 12, 20), gross_amount=Decimal(500))
+
+    body = summary(owner, start="2026-12", end="2026-12")
+
+    assert body["until"] == "2026-12-10"
+    assert body["totals"]["revenue"] == "860.00"
+    assert body["totals"]["expenses"] == "7000.00"
+    # The same days of November: the whole-month revenue is dated on the first.
+    assert body["comparison"] == {"start": "2026-11", "end": "2026-11", "until": "2026-11-10"}
+    assert body["previous"] == {
+        "revenue": "18000.00",
+        "expenses": "8000.00",
+        "profit": "10000.00",
+        "margin": "55.6",
+    }
+
+
+def test_a_year_in_progress_is_compared_up_to_the_same_day(owner, entries, today):
+    today(date(2026, 11, 15))
+
+    body = summary(owner, start="2026-01", end="2026-12")
+
+    assert body["until"] == "2026-11-15"
+    # December's staff costs and the expenses after the 15th are not counted yet.
+    assert body["totals"]["revenue"] == "18000.00"
+    assert body["totals"]["expenses"] == "8400.00"
+    assert body["comparison"] == {"start": "2025-01", "end": "2025-12", "until": "2025-11-15"}
+    assert body["previous"]["expenses"] == "7300.00"
+
+
+def test_a_month_in_progress_is_compared_with_as_many_days_as_the_month_before_has():
+    march = Period(date(2027, 3, 1), date(2027, 3, 1), until=date(2027, 3, 31))
+
+    assert march.compared() == Period(date(2027, 2, 1), date(2027, 2, 1), until=date(2027, 2, 28))
 
 
 def test_a_range_of_months(owner, entries):
@@ -162,7 +232,8 @@ def test_expenses_by_group_and_category_largest_first(owner, tenant_a, entries):
         ("Utrzymanie lokalu", "3400.00", False),
         ("Marketing", "150.00", False),
     ]
-    assert groups[0]["categories"] == []
+    anna = StaffMember.objects.get(tenant=tenant_a, first_name="Anna")
+    assert groups[0]["categories"] == [{"id": anna.pk, "name": "Anna", "total": "5000.00"}]
     assert groups[1]["categories"] == [
         {"id": category(tenant_a).pk, "name": "Czynsz za wynajem", "total": "3000.00"},
         {"id": category(tenant_a, "Prąd").pk, "name": "Prąd", "total": "400.00"},
@@ -222,7 +293,7 @@ def test_staff_costs_are_left_out_without_view_all_earnings(api_client_for, tena
 
     assert body["includes_staff_costs"] is False
     assert body["totals"]["expenses"] == "3550.00"
-    assert body["previous"]["expenses"] == "2800.00"
+    assert summary(client, start="2026-11", end="2026-12")["previous"]["expenses"] == "2800.00"
     assert "Pracownicy" not in [row["name"] for row in body["expense_groups"]]
     assert (months[0]["expenses"], months[0]["previous_expenses"]) == ("3550.00", "2800.00")
 
