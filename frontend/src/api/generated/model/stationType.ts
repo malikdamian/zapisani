@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Station } from './station'
+import type { StationTypeService } from './stationTypeService'
 
 /**
  * Hides the ``tenant`` field and limits related fields to the request's tenant.
@@ -26,4 +27,6 @@ export interface StationType {
   count?: number
   /** Active stations. */
   readonly units: readonly Station[]
+  /** Active services that need this station type. */
+  readonly services: readonly StationTypeService[]
 }

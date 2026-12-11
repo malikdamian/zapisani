@@ -20,7 +20,7 @@ from core.models import Perm
 from core.ordering import next_position
 from core.permissions import HasPerm, current_membership
 
-from .models import Resource, ResourceType
+from .models import Resource, ResourceType, Service
 from .stations import MAX_UNITS, rename_units, set_unit_count
 
 STATION_PERMISSIONS: list[type[BasePermission]] = [
@@ -47,6 +47,12 @@ class StationSerializer(TenantScopedModelSerializer[Resource]):
         return name
 
 
+class StationTypeServiceSerializer(TenantScopedModelSerializer[Service]):
+    class Meta:
+        model = Service
+        fields = ["id", "name"]
+
+
 class StationTypeSerializer(TenantScopedModelSerializer[ResourceType]):
     count = serializers.IntegerField(
         source="unit_count",
@@ -59,11 +65,30 @@ class StationTypeSerializer(TenantScopedModelSerializer[ResourceType]):
     units = StationSerializer(
         many=True, read_only=True, source="active_units", help_text="Active stations."
     )
+    services = StationTypeServiceSerializer(
+        many=True,
+        read_only=True,
+        source="active_services",
+        help_text="Active services that need this station type.",
+    )
 
     class Meta:
         model = ResourceType
-        fields = ["id", "name", "position", "is_archived", "count", "units"]
+        fields = ["id", "name", "position", "is_archived", "count", "units", "services"]
         read_only_fields = ["position"]
+
+    def validate_is_archived(self, is_archived: bool) -> bool:
+        station_type = self.instance
+        if (
+            is_archived
+            and station_type is not None
+            and not station_type.is_archived
+            and station_type.services.filter(is_archived=False).exists()
+        ):
+            raise serializers.ValidationError(
+                _("Active services need this station type. Change their station first.")
+            )
+        return is_archived
 
     def validate_name(self, name: str) -> str:
         tenant = current_membership(self.context["request"]).tenant
@@ -91,7 +116,7 @@ class StationTypeSerializer(TenantScopedModelSerializer[ResourceType]):
             if count is not None:
                 set_unit_count(station_type, count)
         # The instance holds the units prefetched before the change.
-        return ResourceType.objects.prefetch_related("units").get(pk=station_type.pk)
+        return ResourceType.objects.prefetch_related("units", "services").get(pk=station_type.pk)
 
 
 class StationTypeViewSet(
@@ -107,7 +132,7 @@ class StationTypeViewSet(
     """Station types with their active stations, in the order people set. Archived, never
     deleted."""
 
-    queryset = ResourceType.objects.prefetch_related("units")
+    queryset = ResourceType.objects.prefetch_related("units", "services")
     serializer_class = StationTypeSerializer
     permission_classes = STATION_PERMISSIONS
 

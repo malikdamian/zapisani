@@ -128,6 +128,8 @@ SPECTACULAR_SETTINGS = {
         "PaymentMethodEnum": "finance.models.PaymentMethod",
         "VatRateEnum": "finance.models.VatRate",
         "ExpenseBulkActionEnum": "finance.expenses_api.ExpenseBulkAction",
+        "ServiceVatRateEnum": "services.models.ServiceVatRate",
+        "ArchivedCategoryServicesEnum": "services.services_api.ArchivedCategoryServices",
     },
 }
 
