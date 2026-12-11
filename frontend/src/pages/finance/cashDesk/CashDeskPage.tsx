@@ -14,7 +14,7 @@ import {
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import { notifications } from '@mantine/notifications'
-import { IconPaperclip, IconPlus, IconReceipt } from '@tabler/icons-react'
+import { IconLock, IconPaperclip, IconPlus, IconReceipt } from '@tabler/icons-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -31,6 +31,8 @@ import { MoreButton } from '../../../components/MoreButton'
 import { formatLongDate, formatMoney, formatTime } from '../../../lib/format'
 import { today } from '../recurring/schedule'
 import { CashExpenseModal } from './CashExpenseModal'
+import { CloseDayModal } from './CloseDayModal'
+import { ClosedDay, ClosesHistory } from './DayClose'
 import { PaymentModal } from './PaymentModal'
 import { useRefreshCashDesk } from './queries'
 
@@ -43,11 +45,13 @@ export function CashDeskPage() {
   const me = useCurrentUser()
   // Without view_finance the cash desk shows only today.
   const canPickDay = me.permissions.includes('view_finance')
+  const canReopen = me.permissions.includes('manage_finance')
   const [params, setParams] = useSearchParams()
   const chosenDay = (canPickDay && params.get('day')) || undefined
   const day = useFinanceCashDeskDayRetrieve(chosenDay ? { date: chosenDay } : undefined)
   const options = useFinanceCashDeskFormOptionsRetrieve()
   const [editing, setEditing] = useState<Editing>()
+  const [closing, setClosing] = useState(false)
   const refresh = useRefreshCashDesk()
   const removed = {
     onSuccess: () => {
@@ -101,26 +105,40 @@ export function CashDeskPage() {
         )}
       </Group>
 
-      {data && !data.editable && <Alert color="gray">{t('finance.cashDesk.readOnly')}</Alert>}
+      {data?.close ? (
+        <ClosedDay close={data.close} canReopen={canReopen} />
+      ) : (
+        data && !data.editable && <Alert color="gray">{t('finance.cashDesk.readOnly')}</Alert>
+      )}
 
       {editable && (
-        <SimpleGrid cols={2} spacing="xs" w={{ sm: 'fit-content' }}>
+        <Group justify="space-between" gap="xs">
+          <SimpleGrid cols={2} spacing="xs" w={{ base: '100%', sm: 'fit-content' }}>
+            <Button
+              size="md"
+              leftSection={<IconPlus size={16} />}
+              onClick={() => setEditing({ kind: 'payment' })}
+            >
+              {t('finance.cashDesk.addPayment')}
+            </Button>
+            <Button
+              size="md"
+              variant="light"
+              leftSection={<IconReceipt size={16} />}
+              onClick={() => setEditing({ kind: 'expense' })}
+            >
+              {t('finance.cashDesk.addExpense')}
+            </Button>
+          </SimpleGrid>
           <Button
             size="md"
-            leftSection={<IconPlus size={16} />}
-            onClick={() => setEditing({ kind: 'payment' })}
+            variant="default"
+            leftSection={<IconLock size={16} />}
+            onClick={() => setClosing(true)}
           >
-            {t('finance.cashDesk.addPayment')}
+            {t('finance.cashDesk.closeDay')}
           </Button>
-          <Button
-            size="md"
-            variant="light"
-            leftSection={<IconReceipt size={16} />}
-            onClick={() => setEditing({ kind: 'expense' })}
-          >
-            {t('finance.cashDesk.addExpense')}
-          </Button>
-        </SimpleGrid>
+        </Group>
       )}
 
       {day.isError ? (
@@ -211,11 +229,22 @@ export function CashDeskPage() {
               ))
             )}
           </Section>
+          {canPickDay && <ClosesHistory day={data.date} onPick={setDay} />}
         </>
       )}
 
       {options.data && (
         <>
+          {data && (
+            <CloseDayModal
+              key={`close-${closing}`}
+              opened={closing}
+              day={data}
+              options={options.data}
+              date={entryDate}
+              onClose={() => setClosing(false)}
+            />
+          )}
           <PaymentModal
             // A new key gives every opening a fresh form.
             key={`payment-${editing?.kind === 'payment' ? (editing.entry?.id ?? 'new') : ''}`}
@@ -254,12 +283,24 @@ function DayTotals({ data }: { data: CashDeskDay }) {
           amount={data.expenses_total}
           hint={t('finance.cashDesk.totals.count', { count: data.expenses.length })}
         />
-        <Tile
-          label={t('finance.cashDesk.totals.cashChange')}
-          amount={data.cash_change}
-          hint={t('finance.cashDesk.totals.cashChangeHint')}
-          highlighted
-        />
+        {data.expected_cash === null ? (
+          <Tile
+            label={t('finance.cashDesk.totals.cashChange')}
+            amount={data.cash_change}
+            hint={t('finance.cashDesk.totals.cashChangeHint')}
+            highlighted
+          />
+        ) : (
+          <Tile
+            label={t('finance.cashDesk.totals.expectedCash')}
+            amount={data.expected_cash}
+            hint={t('finance.cashDesk.totals.expectedCashHint', {
+              opening: formatMoney(data.opening_cash ?? '0'),
+              change: formatMoney(data.cash_change, { signed: true }),
+            })}
+            highlighted
+          />
+        )}
       </SimpleGrid>
       {data.payment_methods.length > 0 && (
         <Group gap="md">

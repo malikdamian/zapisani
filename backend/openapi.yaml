@@ -139,6 +139,87 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/finance/cash-desk/closes/:
+    get:
+      operationId: finance_cash_desk_closes_list
+      description: |-
+        Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+        list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+      parameters:
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CashDayClose'
+          description: ''
+    post:
+      operationId: finance_cash_desk_closes_create
+      description: |-
+        Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+        list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+      tags:
+      - finance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CashDayCloseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CashDayCloseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CashDayCloseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CashDayClose'
+          description: ''
+  /api/finance/cash-desk/closes/{id}/reopen/:
+    post:
+      operationId: finance_cash_desk_closes_reopen_create
+      description: 'Reopens the day: the close is archived and the day''s entries
+        can change again.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this cash day close.
+        required: true
+      tags:
+      - finance
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/finance/cash-desk/day/:
     get:
       operationId: finance_cash_desk_day_retrieve
@@ -2449,6 +2530,124 @@ components:
     BlankEnum:
       enum:
       - ''
+    CashDayClose:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+          description: Today when not sent.
+        opening_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: Only at the very first close; later it comes from the last
+            close.
+        expected_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Cash at the start of the day plus the day's cash payments minus
+            the expenses paid from the cash box, at the time of closing.
+        counted_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        left_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Cash left for the next day
+          description: At most the counted cash.
+        difference:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Counted minus expected cash; below zero cash is missing.
+        taken_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Counted cash minus the cash left for the next day.
+        staff_member:
+          type: integer
+          nullable: true
+          title: Closed by
+          description: Who counted the cash box.
+        staff_member_name:
+          type: string
+          nullable: true
+          readOnly: true
+        note:
+          type: string
+        is_archived:
+          type: boolean
+          readOnly: true
+          title: Reopened
+          description: The day was reopened.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - counted_cash
+      - created_at
+      - difference
+      - expected_cash
+      - id
+      - is_archived
+      - left_cash
+      - staff_member_name
+      - taken_out
+    CashDayCloseRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+          description: Today when not sent.
+        opening_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: Only at the very first close; later it comes from the last
+            close.
+        counted_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        left_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Cash left for the next day
+          description: At most the counted cash.
+        staff_member:
+          type: integer
+          nullable: true
+          title: Closed by
+          description: Who counted the cash box.
+        note:
+          type: string
+      required:
+      - counted_cash
+      - left_cash
     CashDeskCategoryOption:
       type: object
       properties:
@@ -2470,7 +2669,26 @@ components:
           format: date
         editable:
           type: boolean
-          description: The person may change the day's entries.
+          description: The person may change the day's entries and close the day.
+        close:
+          allOf:
+          - $ref: '#/components/schemas/CashDayClose'
+          nullable: true
+          description: Set when the day is closed.
+        opening_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Cash in the box when the day started; null before the first
+            close.
+        expected_cash:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Opening cash plus the cash change; null when the opening cash
+            is unknown.
         payments:
           type: array
           items:
@@ -2499,10 +2717,13 @@ components:
           description: Cash payments minus expenses paid from the cash box.
       required:
       - cash_change
+      - close
       - date
       - editable
+      - expected_cash
       - expenses
       - expenses_total
+      - opening_cash
       - payment_methods
       - payments
       - payments_total

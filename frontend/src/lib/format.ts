@@ -17,9 +17,16 @@ const money = new Intl.NumberFormat('pl-PL', {
   useGrouping: 'always',
 })
 
-/** The API sends amounts as decimal strings, e.g. "1234.56". */
-export function formatMoney(amount: string | number): string {
-  return money.format(Number(amount))
+const signedMoney = new Intl.NumberFormat('pl-PL', {
+  style: 'currency',
+  currency: 'PLN',
+  useGrouping: 'always',
+  signDisplay: 'exceptZero',
+})
+
+/** The API sends amounts as decimal strings, e.g. "1234.56"; ``signed`` adds "+" above zero. */
+export function formatMoney(amount: string | number, { signed = false } = {}): string {
+  return (signed ? signedMoney : money).format(Number(amount))
 }
 
 const fileSize = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })

@@ -4,14 +4,29 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { CashDayClose } from './cashDayClose'
 import type { CashDeskExpense } from './cashDeskExpense'
 import type { CashDeskMethodTotals } from './cashDeskMethodTotals'
 import type { CashDeskPayment } from './cashDeskPayment'
 
 export interface CashDeskDay {
   date: string
-  /** The person may change the day's entries. */
+  /** The person may change the day's entries and close the day. */
   editable: boolean
+  /** Set when the day is closed. */
+  close: CashDayClose | null
+  /**
+   * Cash in the box when the day started; null before the first close.
+   * @nullable
+   * @pattern ^-?\d{0,10}(?:\.\d{0,2})?$
+   */
+  opening_cash: string | null
+  /**
+   * Opening cash plus the cash change; null when the opening cash is unknown.
+   * @nullable
+   * @pattern ^-?\d{0,10}(?:\.\d{0,2})?$
+   */
+  expected_cash: string | null
   payments: CashDeskPayment[]
   expenses: CashDeskExpense[]
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */

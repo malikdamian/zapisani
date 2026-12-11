@@ -6,6 +6,8 @@
  */
 
 export * from './blankEnum'
+export * from './cashDayClose'
+export * from './cashDayCloseRequest'
 export * from './cashDeskCategoryOption'
 export * from './cashDeskDay'
 export * from './cashDeskExpense'
@@ -37,6 +39,7 @@ export * from './expenseRequest'
 export * from './expenseRequestVatRate'
 export * from './expenseSummary'
 export * from './expenseVatRate'
+export * from './financeCashDeskClosesListParams'
 export * from './financeCashDeskDayRetrieveParams'
 export * from './financeDashboardMonthlyRetrieveParams'
 export * from './financeDashboardSummaryRetrieveParams'

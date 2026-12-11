@@ -21,6 +21,8 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  CashDayClose,
+  CashDayCloseRequest,
   CashDeskDay,
   CashDeskExpense,
   CashDeskExpenseRequest,
@@ -40,6 +42,7 @@ import type {
   ExpenseGroupRequest,
   ExpenseRequest,
   ExpenseSummary,
+  FinanceCashDeskClosesListParams,
   FinanceCashDeskDayRetrieveParams,
   FinanceDashboardMonthlyRetrieveParams,
   FinanceDashboardSummaryRetrieveParams,
@@ -139,6 +142,340 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
+export const getFinanceCashDeskClosesListUrl = (params?: FinanceCashDeskClosesListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/finance/cash-desk/closes/?${stringifiedParams}`
+    : `/api/finance/cash-desk/closes/`
+}
+
+/**
+ * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+ * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+ */
+export const financeCashDeskClosesList = async (
+  params?: FinanceCashDeskClosesListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CashDayClose[]> => {
+  return apiFetch<CashDayClose[]>(getFinanceCashDeskClosesListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getFinanceCashDeskClosesListQueryKey = (params?: FinanceCashDeskClosesListParams) => {
+  return [`/api/finance/cash-desk/closes/`, ...(params ? [params] : [])] as const
+}
+
+export const getFinanceCashDeskClosesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceCashDeskClosesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getFinanceCashDeskClosesListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof financeCashDeskClosesList>>> = ({
+    signal,
+  }) => financeCashDeskClosesList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FinanceCashDeskClosesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskClosesList>>
+>
+export type FinanceCashDeskClosesListQueryError = ErrorType<unknown>
+
+/**
+ * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+ * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+ */
+export function useFinanceCashDeskClosesList<
+  TData = Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | FinanceCashDeskClosesListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+          TError,
+          Awaited<ReturnType<typeof financeCashDeskClosesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+ * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+ */
+export function useFinanceCashDeskClosesList<
+  TData = Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceCashDeskClosesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+          TError,
+          Awaited<ReturnType<typeof financeCashDeskClosesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+ * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+ */
+export function useFinanceCashDeskClosesList<
+  TData = Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceCashDeskClosesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+ * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+ */
+export function useFinanceCashDeskClosesList<
+  TData = Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: FinanceCashDeskClosesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getFinanceCashDeskClosesListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getFinanceCashDeskClosesCreateUrl = () => {
+  return `/api/finance/cash-desk/closes/`
+}
+
+/**
+ * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+ * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+ */
+export const financeCashDeskClosesCreate = async (
+  cashDayCloseRequest: CashDayCloseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CashDayClose> => {
+  return apiFetch<CashDayClose>(getFinanceCashDeskClosesCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(cashDayCloseRequest),
+  })
+}
+
+export const getFinanceCashDeskClosesCreateMutationKey = () =>
+  ['financeCashDeskClosesCreate'] as const
+
+export const getFinanceCashDeskClosesCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeCashDeskClosesCreate>>,
+    TError,
+    FinanceCashDeskClosesCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeCashDeskClosesCreate>>,
+  TError,
+  FinanceCashDeskClosesCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceCashDeskClosesCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeCashDeskClosesCreate>>,
+    FinanceCashDeskClosesCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return financeCashDeskClosesCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceCashDeskClosesCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskClosesCreate>>
+>
+export type FinanceCashDeskClosesCreateMutationBody = CashDayCloseRequest
+export type FinanceCashDeskClosesCreateMutationError = ErrorType<unknown>
+export type FinanceCashDeskClosesCreateMutationVariables = { data: CashDayCloseRequest }
+
+/**
+ * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+ * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
+ */
+export const useFinanceCashDeskClosesCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeCashDeskClosesCreate>>,
+      TError,
+      FinanceCashDeskClosesCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeCashDeskClosesCreate>>,
+  TError,
+  FinanceCashDeskClosesCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceCashDeskClosesCreateMutationOptions(options), queryClient)
+}
+export const getFinanceCashDeskClosesReopenCreateUrl = (id: number) => {
+  return `/api/finance/cash-desk/closes/${id}/reopen/`
+}
+
+/**
+ * Reopens the day: the close is archived and the day's entries can change again.
+ */
+export const financeCashDeskClosesReopenCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getFinanceCashDeskClosesReopenCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getFinanceCashDeskClosesReopenCreateMutationKey = () =>
+  ['financeCashDeskClosesReopenCreate'] as const
+
+export const getFinanceCashDeskClosesReopenCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof financeCashDeskClosesReopenCreate>>,
+    TError,
+    FinanceCashDeskClosesReopenCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof financeCashDeskClosesReopenCreate>>,
+  TError,
+  FinanceCashDeskClosesReopenCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFinanceCashDeskClosesReopenCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof financeCashDeskClosesReopenCreate>>,
+    FinanceCashDeskClosesReopenCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return financeCashDeskClosesReopenCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type FinanceCashDeskClosesReopenCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof financeCashDeskClosesReopenCreate>>
+>
+
+export type FinanceCashDeskClosesReopenCreateMutationError = ErrorType<unknown>
+export type FinanceCashDeskClosesReopenCreateMutationVariables = { id: number }
+
+/** Reopens the day: the close is archived and the day's entries can change again. */
+export const useFinanceCashDeskClosesReopenCreate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof financeCashDeskClosesReopenCreate>>,
+      TError,
+      FinanceCashDeskClosesReopenCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof financeCashDeskClosesReopenCreate>>,
+  TError,
+  FinanceCashDeskClosesReopenCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getFinanceCashDeskClosesReopenCreateMutationOptions(options), queryClient)
+}
 export const getFinanceCashDeskDayRetrieveUrl = (params?: FinanceCashDeskDayRetrieveParams) => {
   const normalizedParams = new URLSearchParams()
 

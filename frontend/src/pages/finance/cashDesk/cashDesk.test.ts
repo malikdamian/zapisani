@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { categoryGroups, optionItems } from './cashDesk'
+import {
+  apiCents,
+  categoryGroups,
+  closePreview,
+  monthOf,
+  optionItems,
+  typedCents,
+} from './cashDesk'
 
 describe('categoryGroups', () => {
   it('keeps the order and puts each category under its group', () => {
@@ -36,5 +43,34 @@ describe('optionItems', () => {
       { value: '2', label: 'Ewa' },
     ])
     expect(optionItems(people, { id: null, name: null })).toHaveLength(1)
+  })
+})
+
+describe('amounts', () => {
+  it('reads typed and API amounts in grosze', () => {
+    expect(typedCents('1 234,5')).toBe(123450)
+    expect(typedCents('0')).toBe(0)
+    expect(typedCents('abc')).toBeNull()
+    expect(apiCents('-30.50')).toBe(-3050)
+  })
+})
+
+describe('closePreview', () => {
+  it('shows the expected cash, the difference and the cash taken out', () => {
+    expect(
+      closePreview({ opening: 50000, cashChange: '70.00', counted: '565', left: '400' }),
+    ).toEqual({ expected: 57000, difference: -500, takenOut: 16500 })
+  })
+
+  it('waits for the amounts it needs', () => {
+    expect(closePreview({ opening: null, cashChange: '-30.00', counted: '100', left: '' })).toEqual(
+      { expected: null, difference: null, takenOut: null },
+    )
+  })
+})
+
+describe('monthOf', () => {
+  it('gives the first and the last day of the month', () => {
+    expect(monthOf('2026-02-10')).toEqual({ date_after: '2026-02-01', date_before: '2026-02-28' })
   })
 })

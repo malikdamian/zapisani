@@ -1,16 +1,20 @@
-"""The cash desk (FIN-8): the front desk records payments and expenses paid from the cash box.
+"""The cash desk (FIN-8, FIN-9): the front desk records payments and expenses paid from the
+cash box, and closes the day by counting the box.
 
 It needs only ``cash_desk``, so it has its own endpoints: they never open the Finance lists,
 totals or staff costs. Without ``view_finance`` a person sees only today, and without
-``manage_finance`` changes only today's entries.
+``manage_finance`` changes only today's entries. A closed day cannot be changed here until
+someone with ``manage_finance`` reopens it.
 """
 
 from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import QuerySet, Sum
 from django.utils.translation import gettext_lazy as _
+from django_filters import rest_framework as filters
+from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
@@ -22,12 +26,19 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 
 from core.api import PartialUpdateMixin, TenantScopedModelSerializer, TenantScopedViewSetMixin
-from core.models import Membership, Perm
+from core.models import Membership, Perm, Tenant
 from core.permissions import HasPerm, current_membership
 from staff.models import StaffMember
 
 from .expenses_api import ExpenseAttachmentSerializer, ExpenseAttachmentUploadSerializer
-from .models import Expense, ExpenseCategory, PaymentMethod, Revenue, RevenueSource
+from .models import (
+    CashDayClose,
+    Expense,
+    ExpenseCategory,
+    PaymentMethod,
+    Revenue,
+    RevenueSource,
+)
 from .recurring import tenant_today
 
 CASH_DESK_PERMISSIONS: list[type[BasePermission]] = [IsAuthenticated, HasPerm(Perm.CASH_DESK)]
@@ -42,11 +53,43 @@ def may_change_day(membership: Membership, day: date) -> bool:
     return day == tenant_today(membership.tenant) or membership.has_perm(Perm.MANAGE_FINANCE)
 
 
-class CashDeskEntrySerializer[M: Revenue | Expense](TenantScopedModelSerializer[M]):
+def active_closes(tenant: Tenant) -> QuerySet[CashDayClose]:
+    return CashDayClose.objects.for_tenant(tenant).filter(is_archived=False)
+
+
+def cash_change(tenant: Tenant, **dates: Any) -> Decimal:
+    """Cash payments minus cash box expenses of the days that ``dates`` filters."""
+    cash_in = (
+        Revenue.objects.for_tenant(tenant)
+        .filter(is_whole_month=False, is_archived=False, payment_method=PaymentMethod.CASH)
+        .filter(**dates)
+        .aggregate(total=Sum("gross_amount"))["total"]
+    )
+    cash_out = (
+        Expense.objects.for_tenant(tenant)
+        .filter(from_cash_box=True, is_archived=False)
+        .filter(**dates)
+        .aggregate(total=Sum("gross_amount"))["total"]
+    )
+    return (cash_in or ZERO) - (cash_out or ZERO)
+
+
+def opening_cash(tenant: Tenant, day: date) -> Decimal | None:
+    """The cash in the box when ``day`` starts; unknown before the first close.
+
+    It is what the last close left, changed by the days after it that nobody closed.
+    """
+    last = active_closes(tenant).filter(date__lt=day).order_by("-date").first()
+    if last is None:
+        return None
+    return last.left_cash + cash_change(tenant, date__gt=last.date, date__lt=day)
+
+
+class CashDeskModelSerializer[M: Revenue | Expense | CashDayClose](TenantScopedModelSerializer[M]):
     staff_member_name = serializers.SerializerMethodField()
 
-    def get_staff_member_name(self, entry: M) -> str | None:
-        return str(entry.staff_member) if entry.staff_member else None
+    def get_staff_member_name(self, item: M) -> str | None:
+        return str(item.staff_member) if item.staff_member else None
 
     def membership(self) -> Membership:
         return current_membership(self.context["request"])
@@ -63,6 +106,19 @@ class CashDeskEntrySerializer[M: Revenue | Expense](TenantScopedModelSerializer[
         if person is not None and not person.is_active and changed:
             raise serializers.ValidationError(_("This person is no longer active."))
         return person
+
+
+class CashDeskEntrySerializer[M: Revenue | Expense](CashDeskModelSerializer[M]):
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        attrs = super().validate(attrs)
+        tenant = self.membership().tenant
+        if self.instance is None:
+            days = {attrs.get("date") or tenant_today(tenant)}
+        else:
+            days = {self.instance.date, attrs.get("date", self.instance.date)}
+        if active_closes(tenant).filter(date__in=days).exists():
+            raise serializers.ValidationError(_("This day is closed."))
+        return attrs
 
 
 class CashDeskPaymentSerializer(CashDeskEntrySerializer[Revenue]):
@@ -210,6 +266,127 @@ class CashDeskExpenseViewSet(CashDeskEntryViewSetMixin[Expense], viewsets.Generi
         return Response(data, status=status.HTTP_201_CREATED)
 
 
+class CashDayCloseSerializer(CashDeskModelSerializer[CashDayClose]):
+    opening_cash = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=ZERO,
+        required=False,
+        help_text="Only at the very first close; later it comes from the last close.",
+    )
+    difference = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        read_only=True,
+        help_text="Counted minus expected cash; below zero cash is missing.",
+    )
+    taken_out = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        read_only=True,
+        help_text="Counted cash minus the cash left for the next day.",
+    )
+
+    class Meta:
+        model = CashDayClose
+        fields = [
+            "id",
+            "date",
+            "opening_cash",
+            "expected_cash",
+            "counted_cash",
+            "left_cash",
+            "difference",
+            "taken_out",
+            "staff_member",
+            "staff_member_name",
+            "note",
+            "is_archived",
+            "created_at",
+        ]
+        read_only_fields = ["expected_cash", "is_archived", "created_at"]
+        extra_kwargs = {
+            "date": {"required": False, "help_text": "Today when not sent."},
+            "expected_cash": {
+                "help_text": "Cash at the start of the day plus the day's cash payments minus "
+                "the expenses paid from the cash box, at the time of closing."
+            },
+            "left_cash": {"required": True, "help_text": "At most the counted cash."},
+            "staff_member": {"help_text": "Who counted the cash box."},
+            "is_archived": {"help_text": "The day was reopened."},
+        }
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        attrs = super().validate(attrs)
+        tenant = self.membership().tenant
+        day = attrs.setdefault("date", tenant_today(tenant))
+        if active_closes(tenant).filter(date=day).exists():
+            raise serializers.ValidationError({"date": _("This day is already closed.")})
+        if attrs["left_cash"] > attrs["counted_cash"]:
+            raise serializers.ValidationError(
+                {"left_cash": _("You cannot leave more cash than you counted.")}
+            )
+        opening = opening_cash(tenant, day)
+        if opening is None and "opening_cash" not in attrs:
+            raise serializers.ValidationError(
+                {"opening_cash": _("Enter the cash that was in the box when the day started.")}
+            )
+        if opening is not None:
+            if "opening_cash" in attrs:
+                raise serializers.ValidationError(
+                    {
+                        "opening_cash": _(
+                            "The cash at the start of the day comes from the last close."
+                        )
+                    }
+                )
+            attrs["opening_cash"] = opening
+        attrs["expected_cash"] = attrs["opening_cash"] + cash_change(tenant, date=day)
+        return attrs
+
+
+class CashDayCloseFilter(filters.FilterSet):  # type: ignore[misc]
+    date = filters.DateFromToRangeFilter()
+    is_archived = filters.BooleanFilter()
+
+    class Meta:
+        model = CashDayClose
+        fields: list[str] = []
+
+
+class CashDayCloseViewSet(
+    TenantScopedViewSetMixin[CashDayClose],
+    mixins.ListModelMixin,
+    mixins.CreateModelMixin,
+    viewsets.GenericViewSet[CashDayClose],
+):
+    """Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
+    list needs ``view_finance``; ``reopen`` needs ``manage_finance``."""
+
+    queryset = CashDayClose.objects.select_related("staff_member")
+    serializer_class = CashDayCloseSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = CashDayCloseFilter
+
+    def get_permissions(self) -> list[BasePermission]:
+        needed = {"create": Perm.CASH_DESK, "reopen": Perm.MANAGE_FINANCE}
+        return [IsAuthenticated(), HasPerm(needed.get(self.action or "", Perm.VIEW_FINANCE))()]
+
+    def perform_create(self, serializer: BaseSerializer[CashDayClose]) -> None:
+        membership = current_membership(self.request)
+        serializer.save(tenant=membership.tenant, created_by=membership.user)
+
+    @extend_schema(request=None, responses={204: None})
+    @action(detail=True, methods=["post"])
+    def reopen(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Reopens the day: the close is archived and the day's entries can change again."""
+        close = self.get_object()
+        if not close.is_archived:
+            close.is_archived = True
+            close.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
 class CashDeskDayQuerySerializer(serializers.Serializer[None]):
     date = serializers.DateField(required=False, help_text="Today when not sent.")
 
@@ -222,7 +399,22 @@ class CashDeskMethodTotalsSerializer(serializers.Serializer[dict[str, Any]]):
 
 class CashDeskDaySerializer(serializers.Serializer[dict[str, Any]]):
     date = serializers.DateField()
-    editable = serializers.BooleanField(help_text="The person may change the day's entries.")
+    editable = serializers.BooleanField(
+        help_text="The person may change the day's entries and close the day."
+    )
+    close = CashDayCloseSerializer(allow_null=True, help_text="Set when the day is closed.")
+    opening_cash = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Cash in the box when the day started; null before the first close.",
+    )
+    expected_cash = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Opening cash plus the cash change; null when the opening cash is unknown.",
+    )
     payments = CashDeskPaymentSerializer(many=True)
     expenses = CashDeskExpenseSerializer(many=True)
     payments_total = serializers.DecimalField(max_digits=12, decimal_places=2)
@@ -293,10 +485,15 @@ class CashDeskViewSet(viewsets.ViewSet):
                 row["gross_total"] += payment.gross_amount
         cash = by_method.get(PaymentMethod.CASH, {}).get("gross_total", ZERO)
         expenses_total = sum((expense.gross_amount for expense in expenses), ZERO)
+        close = active_closes(tenant).filter(date=day).select_related("staff_member").first()
+        opening = close.opening_cash if close else opening_cash(tenant, day)
         context = {"request": request}
         data = {
             "date": day,
-            "editable": may_change_day(membership, day),
+            "editable": close is None and may_change_day(membership, day),
+            "close": close,
+            "opening_cash": opening,
+            "expected_cash": None if opening is None else opening + cash - expenses_total,
             "payments": payments,
             "expenses": expenses,
             "payments_total": sum((payment.gross_amount for payment in payments), ZERO),
