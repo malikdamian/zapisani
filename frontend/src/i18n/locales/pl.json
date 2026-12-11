@@ -229,7 +229,68 @@
   },
   "services": {
     "tabs": {
-      "priceList": "Cennik"
+      "priceList": "Cennik",
+      "import": "Import"
+    },
+    "import": {
+      "intro": "Wgraj eksport cennika z Beautymanago (XLSX, CSV lub TSV). Najpierw zobaczysz podgląd: nic się nie zapisze, dopóki nie klikniesz „Importuj”. Ponowny import tego samego pliku aktualizuje usługi po kodzie, bez duplikatów.",
+      "file": "Plik z cennikiem",
+      "filePlaceholder": "Wybierz plik",
+      "showPreview": "Pokaż podgląd",
+      "filters": {
+        "all": "Wszystkie",
+        "new": "Nowe",
+        "update": "Aktualizacje",
+        "attention": "Do sprawdzenia",
+        "duplicate": "Duplikaty",
+        "skipped": "Pominięte"
+      },
+      "status": {
+        "new": "nowa",
+        "update": "aktualizacja",
+        "duplicate": "duplikat",
+        "skipped": "pominięta"
+      },
+      "duplicateOf": "duplikat wiersza {{number}}",
+      "issues": {
+        "not_a_service": "to nie usługa",
+        "no_name": "brak nazwy",
+        "no_station": "brak stanowiska",
+        "unknown_station": "nieznane stanowisko",
+        "zero_price": "cena 0",
+        "invalid_price": "błędna cena",
+        "invalid_duration": "błędny czas",
+        "duration_rounded": "czas zaokrąglony do 5 min",
+        "price_max_ignored": "pominięta cena maksymalna"
+      },
+      "droppedNote": "Nieaktualna promocja z notatki, nie trafi do opisu",
+      "columns": {
+        "row": "Wiersz",
+        "status": "Stan",
+        "category": "Kategoria",
+        "name": "Usługa",
+        "duration": "Czas",
+        "price": "Cena",
+        "station": "Stanowisko"
+      },
+      "selectShown": "Zaznacz widoczne wiersze",
+      "select": "Zaznacz wiersz {{number}}",
+      "station": "Stanowisko: {{name}}",
+      "noStation": "Bez stanowiska",
+      "bulkStation_one": "Stanowisko dla {{count}} zaznaczonego wiersza",
+      "bulkStation_few": "Stanowisko dla {{count}} zaznaczonych wierszy",
+      "bulkStation_many": "Stanowisko dla {{count}} zaznaczonych wierszy",
+      "bulkStation_other": "Stanowisko dla {{count}} zaznaczonego wiersza",
+      "applyStation": "Ustaw",
+      "noRows": "Brak wierszy w tym filtrze.",
+      "submit_one": "Importuj {{count}} usługę",
+      "submit_few": "Importuj {{count}} usługi",
+      "submit_many": "Importuj {{count}} usług",
+      "submit_other": "Importuj {{count}} usługi",
+      "another": "Wybierz inny plik",
+      "done": "Cennik zaimportowany",
+      "report": "Dodane: {{created}}, zaktualizowane: {{updated}}, bez zmian: {{unchanged}}, pominięte wiersze: {{skipped}}. Nowe kategorie: {{categories_created}}.",
+      "openPriceList": "Przejdź do cennika"
     },
     "search": "Szukaj usługi lub kategorii",
     "showArchived": "Pokaż zarchiwizowane",
