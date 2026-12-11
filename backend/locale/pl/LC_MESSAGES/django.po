@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 14:10+0100\n"
+"POT-Creation-Date: 2026-12-11 14:20+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -256,7 +256,7 @@ msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować
 msgid "At the cash desk you can only record today."
 msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
 
-#: finance/cash_desk_api.py:107
+#: finance/cash_desk_api.py:107 scheduling/shifts.py:66
 msgid "This person is no longer active."
 msgstr "Ta osoba jest już nieaktywna."
 
@@ -426,7 +426,7 @@ msgid "Other"
 msgstr "Inna"
 
 #: finance/models.py:115 finance/models.py:437 finance/models.py:508
-#: scheduling/models.py:47
+#: scheduling/models.py:47 scheduling/models.py:93
 msgid "date"
 msgstr "data"
 
@@ -763,7 +763,7 @@ msgstr "Źródło o tej nazwie już istnieje."
 msgid "This source does not record the purchase cost."
 msgstr "To źródło nie zapisuje kosztu zakupu."
 
-#: finance/staff_costs_api.py:38
+#: finance/staff_costs_api.py:38 scheduling/shifts_api.py:39
 msgid "Enter a month as YYYY-MM."
 msgstr "Podaj miesiąc w formacie RRRR-MM."
 
@@ -871,6 +871,76 @@ msgstr "urlop wymaga akceptacji"
 #: scheduling/models.py:73 scheduling/models.py:74
 msgid "schedule settings"
 msgstr "ustawienia grafiku"
+
+#: scheduling/models.py:91
+msgid "person"
+msgstr "osoba"
+
+#: scheduling/models.py:94
+msgid "start"
+msgstr "początek"
+
+#: scheduling/models.py:95
+msgid "end"
+msgstr "koniec"
+
+#: scheduling/models.py:98
+msgid "shift"
+msgstr "zmiana"
+
+#: scheduling/models.py:99
+msgid "shifts"
+msgstr "zmiany"
+
+#: scheduling/shifts.py:71
+msgid "A shift must end after it starts."
+msgstr "Zmiana musi kończyć się później, niż się zaczyna."
+
+#: scheduling/shifts.py:73
+msgid "The salon is closed on this day."
+msgstr "W tym dniu salon jest zamknięty."
+
+#: scheduling/shifts.py:76
+#, python-format
+msgid "On this day the salon is open from %(opens)s to %(closes)s."
+msgstr "W tym dniu salon jest otwarty od %(opens)s do %(closes)s."
+
+#: scheduling/shifts.py:80
+msgid "Shifts of one person cannot overlap."
+msgstr "Zmiany jednej osoby nie mogą na siebie nachodzić."
+
+#: scheduling/shifts_api.py:80
+#, python-format
+msgid "A person can have at most %(count)s shifts a day."
+msgstr "Jedna osoba może mieć najwyżej %(count)s zmiany dziennie."
+
+#: scheduling/shifts_api.py:104
+msgid "The day is not in this month."
+msgstr "Ten dzień nie należy do tego miesiąca."
+
+#: scheduling/shifts_api.py:106
+msgid "This day of this person is sent twice."
+msgstr "Ten dzień tej osoby został wysłany dwa razy."
+
+#: scheduling/shifts_api.py:133
+msgid "Choose a Monday."
+msgstr "Wybierz poniedziałek."
+
+#: scheduling/shifts_api.py:135
+msgid "The week is not in this month."
+msgstr "Ten tydzień nie należy do tego miesiąca."
+
+#: scheduling/shifts_api.py:152 scheduling/shifts_api.py:215
+msgid "You can change only your own schedule."
+msgstr "Możesz zmieniać tylko swój grafik."
+
+#: scheduling/shifts_api.py:186
+msgid "Enter a number."
+msgstr "Podaj liczbę."
+
+#: scheduling/shifts_api.py:208
+msgid "You cannot change the schedule."
+msgstr "Nie możesz zmieniać grafiku."
 
 #: services/import_api.py:104 services/services_api.py:75
 msgid "Enter the length in steps of 5 minutes."
@@ -1104,25 +1174,25 @@ msgstr ""
 msgid "A station type with this name already exists."
 msgstr "Typ stanowiska o tej nazwie już istnieje."
 
-#: staff/api.py:76
+#: staff/api.py:77
 msgid ""
 "Only active accounts of people who accepted the invitation can be linked."
 msgstr "Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
 
 #
-#: staff/api.py:83
+#: staff/api.py:84
 msgid "This account is already linked to another person."
 msgstr "To konto jest już połączone z inną osobą."
 
-#: staff/api.py:93
+#: staff/api.py:94
 msgid "Archived services cannot be assigned."
 msgstr "Zarchiwizowanych usług nie można przypisać."
 
-#: staff/api.py:98
+#: staff/api.py:99
 msgid "Archived stations cannot be assigned."
 msgstr "Zarchiwizowanych stanowisk nie można przypisać."
 
-#: staff/api.py:101
+#: staff/api.py:102
 msgid "Choose at most one own station of each type."
 msgstr "Wybierz najwyżej jedno własne stanowisko każdego typu."
 

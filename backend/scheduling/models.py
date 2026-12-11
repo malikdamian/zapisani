@@ -76,3 +76,34 @@ class ScheduleSettings(TenantScopedModel):
 
     def __str__(self) -> str:
         return str(self._meta.verbose_name)
+
+
+class WorkShift(TenantScopedModel):
+    """One shift of a person on a date, in the salon's local time (ADR 007).
+
+    A split day has two shifts. Rules (opening hours, no overlaps) are in ``shifts.py``.
+    """
+
+    staff_member = models.ForeignKey(
+        "staff.StaffMember",
+        on_delete=models.PROTECT,
+        related_name="shifts",
+        verbose_name=_("person"),
+    )
+    date = models.DateField(_("date"))
+    start_time = models.TimeField(_("start"))
+    end_time = models.TimeField(_("end"))
+
+    class Meta:
+        verbose_name = _("shift")
+        verbose_name_plural = _("shifts")
+        ordering = ["date", "start_time", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(start_time__lt=F("end_time")), name="shift_starts_before_end"
+            )
+        ]
+        indexes = [models.Index(fields=["tenant", "date"])]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.start_time:%H:%M}-{self.end_time:%H:%M}"

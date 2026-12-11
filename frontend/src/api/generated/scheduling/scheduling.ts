@@ -23,6 +23,9 @@ import type {
 import type {
   ClosedDay,
   ClosedDayRequest,
+  CopyMonthRequest,
+  CopyReport,
+  CopyWeekRequest,
   HistoryEntry,
   HolidaysRequest,
   OpeningHours,
@@ -30,6 +33,9 @@ import type {
   PatchedOpeningHoursRequest,
   PatchedScheduleSettingsRequest,
   ScheduleSettings,
+  SchedulingShiftsListParams,
+  ShiftChangesRequest,
+  WorkShift,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -1192,4 +1198,410 @@ export const useSchedulingSettingsPartialUpdate = <TError = ErrorType<unknown>, 
   TContext
 > => {
   return useMutation(getSchedulingSettingsPartialUpdateMutationOptions(options), queryClient)
+}
+export const getSchedulingShiftsListUrl = (params?: SchedulingShiftsListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/scheduling/shifts/?${stringifiedParams}`
+    : `/api/scheduling/shifts/`
+}
+
+/**
+ * Shifts by date. Changed in bulk: ``changes/`` sets whole days of people.
+ */
+export const schedulingShiftsList = async (
+  params?: SchedulingShiftsListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<WorkShift[]> => {
+  return apiFetch<WorkShift[]>(getSchedulingShiftsListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSchedulingShiftsListQueryKey = (params?: SchedulingShiftsListParams) => {
+  return [`/api/scheduling/shifts/`, ...(params ? [params] : [])] as const
+}
+
+export const getSchedulingShiftsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof schedulingShiftsList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SchedulingShiftsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingShiftsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSchedulingShiftsListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulingShiftsList>>> = ({ signal }) =>
+    schedulingShiftsList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof schedulingShiftsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SchedulingShiftsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingShiftsList>>
+>
+export type SchedulingShiftsListQueryError = ErrorType<unknown>
+
+/** Shifts by date. Changed in bulk: ``changes/`` sets whole days of people. */
+export function useSchedulingShiftsList<
+  TData = Awaited<ReturnType<typeof schedulingShiftsList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | SchedulingShiftsListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingShiftsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingShiftsList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingShiftsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Shifts by date. Changed in bulk: ``changes/`` sets whole days of people. */
+export function useSchedulingShiftsList<
+  TData = Awaited<ReturnType<typeof schedulingShiftsList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SchedulingShiftsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingShiftsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingShiftsList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingShiftsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Shifts by date. Changed in bulk: ``changes/`` sets whole days of people. */
+export function useSchedulingShiftsList<
+  TData = Awaited<ReturnType<typeof schedulingShiftsList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SchedulingShiftsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingShiftsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Shifts by date. Changed in bulk: ``changes/`` sets whole days of people. */
+export function useSchedulingShiftsList<
+  TData = Awaited<ReturnType<typeof schedulingShiftsList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SchedulingShiftsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingShiftsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSchedulingShiftsListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getSchedulingShiftsChangesCreateUrl = () => {
+  return `/api/scheduling/shifts/changes/`
+}
+
+/**
+ * Sets the shifts of whole days, validated and saved together.
+ *
+ * Returns the month's shifts after the change.
+ */
+export const schedulingShiftsChangesCreate = async (
+  shiftChangesRequest: ShiftChangesRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<WorkShift[]> => {
+  return apiFetch<WorkShift[]>(getSchedulingShiftsChangesCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(shiftChangesRequest),
+  })
+}
+
+export const getSchedulingShiftsChangesCreateMutationKey = () =>
+  ['schedulingShiftsChangesCreate'] as const
+
+export const getSchedulingShiftsChangesCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingShiftsChangesCreate>>,
+    TError,
+    SchedulingShiftsChangesCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingShiftsChangesCreate>>,
+  TError,
+  SchedulingShiftsChangesCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingShiftsChangesCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingShiftsChangesCreate>>,
+    SchedulingShiftsChangesCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return schedulingShiftsChangesCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingShiftsChangesCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingShiftsChangesCreate>>
+>
+export type SchedulingShiftsChangesCreateMutationBody = ShiftChangesRequest
+export type SchedulingShiftsChangesCreateMutationError = ErrorType<unknown>
+export type SchedulingShiftsChangesCreateMutationVariables = { data: ShiftChangesRequest }
+
+/**
+ * Sets the shifts of whole days, validated and saved together.
+ *
+ * Returns the month's shifts after the change.
+ */
+export const useSchedulingShiftsChangesCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingShiftsChangesCreate>>,
+      TError,
+      SchedulingShiftsChangesCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingShiftsChangesCreate>>,
+  TError,
+  SchedulingShiftsChangesCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingShiftsChangesCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingShiftsCopyMonthCreateUrl = () => {
+  return `/api/scheduling/shifts/copy-month/`
+}
+
+/**
+ * Copies the previous month, weekday by weekday; days already planned stay as they are.
+ */
+export const schedulingShiftsCopyMonthCreate = async (
+  copyMonthRequest: CopyMonthRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CopyReport> => {
+  return apiFetch<CopyReport>(getSchedulingShiftsCopyMonthCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(copyMonthRequest),
+  })
+}
+
+export const getSchedulingShiftsCopyMonthCreateMutationKey = () =>
+  ['schedulingShiftsCopyMonthCreate'] as const
+
+export const getSchedulingShiftsCopyMonthCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingShiftsCopyMonthCreate>>,
+    TError,
+    SchedulingShiftsCopyMonthCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingShiftsCopyMonthCreate>>,
+  TError,
+  SchedulingShiftsCopyMonthCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingShiftsCopyMonthCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingShiftsCopyMonthCreate>>,
+    SchedulingShiftsCopyMonthCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return schedulingShiftsCopyMonthCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingShiftsCopyMonthCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingShiftsCopyMonthCreate>>
+>
+export type SchedulingShiftsCopyMonthCreateMutationBody = CopyMonthRequest
+export type SchedulingShiftsCopyMonthCreateMutationError = ErrorType<unknown>
+export type SchedulingShiftsCopyMonthCreateMutationVariables = { data: CopyMonthRequest }
+
+/** Copies the previous month, weekday by weekday; days already planned stay as they are. */
+export const useSchedulingShiftsCopyMonthCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingShiftsCopyMonthCreate>>,
+      TError,
+      SchedulingShiftsCopyMonthCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingShiftsCopyMonthCreate>>,
+  TError,
+  SchedulingShiftsCopyMonthCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingShiftsCopyMonthCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingShiftsCopyWeekCreateUrl = () => {
+  return `/api/scheduling/shifts/copy-week/`
+}
+
+/**
+ * Copies a week to the rest of the month; days already planned stay as they are.
+ */
+export const schedulingShiftsCopyWeekCreate = async (
+  copyWeekRequest: CopyWeekRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CopyReport> => {
+  return apiFetch<CopyReport>(getSchedulingShiftsCopyWeekCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(copyWeekRequest),
+  })
+}
+
+export const getSchedulingShiftsCopyWeekCreateMutationKey = () =>
+  ['schedulingShiftsCopyWeekCreate'] as const
+
+export const getSchedulingShiftsCopyWeekCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingShiftsCopyWeekCreate>>,
+    TError,
+    SchedulingShiftsCopyWeekCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingShiftsCopyWeekCreate>>,
+  TError,
+  SchedulingShiftsCopyWeekCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingShiftsCopyWeekCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingShiftsCopyWeekCreate>>,
+    SchedulingShiftsCopyWeekCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return schedulingShiftsCopyWeekCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingShiftsCopyWeekCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingShiftsCopyWeekCreate>>
+>
+export type SchedulingShiftsCopyWeekCreateMutationBody = CopyWeekRequest
+export type SchedulingShiftsCopyWeekCreateMutationError = ErrorType<unknown>
+export type SchedulingShiftsCopyWeekCreateMutationVariables = { data: CopyWeekRequest }
+
+/** Copies a week to the rest of the month; days already planned stay as they are. */
+export const useSchedulingShiftsCopyWeekCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingShiftsCopyWeekCreate>>,
+      TError,
+      SchedulingShiftsCopyWeekCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingShiftsCopyWeekCreate>>,
+  TError,
+  SchedulingShiftsCopyWeekCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingShiftsCopyWeekCreateMutationOptions(options), queryClient)
 }

@@ -24,6 +24,7 @@ from core.api import (
 )
 from core.models import Membership, Perm
 from core.permissions import HasPerm
+from scheduling.shifts import remove_future_shifts
 from services.models import Resource, Service
 
 from . import profile
@@ -115,9 +116,12 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
     def update(self, instance: StaffMember, validated_data: dict[str, Any]) -> StaffMember:
         services = validated_data.pop("services", None)
         stations = validated_data.pop("stations", None)
+        deactivated = instance.is_active and validated_data.get("is_active") is False
         with transaction.atomic():
             member = super().update(instance, validated_data)
             self._save_links(member, services, stations)
+            if deactivated:
+                remove_future_shifts(member)
         return member
 
     def _save_links(

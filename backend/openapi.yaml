@@ -2442,6 +2442,123 @@ paths:
               schema:
                 $ref: '#/components/schemas/ScheduleSettings'
           description: ''
+  /api/scheduling/shifts/:
+    get:
+      operationId: scheduling_shifts_list
+      description: 'Shifts by date. Changed in bulk: ``changes/`` sets whole days
+        of people.'
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: YYYY-MM; every shift when empty.
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+        description: Only this person's shifts.
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkShift'
+          description: ''
+  /api/scheduling/shifts/changes/:
+    post:
+      operationId: scheduling_shifts_changes_create
+      description: |-
+        Sets the shifts of whole days, validated and saved together.
+
+        Returns the month's shifts after the change.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShiftChangesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ShiftChangesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ShiftChangesRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WorkShift'
+          description: ''
+  /api/scheduling/shifts/copy-month/:
+    post:
+      operationId: scheduling_shifts_copy_month_create
+      description: Copies the previous month, weekday by weekday; days already planned
+        stay as they are.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CopyMonthRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CopyMonthRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CopyMonthRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopyReport'
+          description: ''
+  /api/scheduling/shifts/copy-week/:
+    post:
+      operationId: scheduling_shifts_copy_week_create
+      description: Copies a week to the rest of the month; days already planned stay
+        as they are.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CopyWeekRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CopyWeekRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CopyWeekRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopyReport'
+          description: ''
   /api/services/:
     get:
       operationId: services_list
@@ -3973,6 +4090,54 @@ components:
       - end
       - start
       - until
+    CopyMonthRequest:
+      type: object
+      description: Limits the ``staff_member`` field of a plain serializer to the
+        request's business.
+      properties:
+        month:
+          type: string
+          minLength: 1
+          description: The month to fill.
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        staff_member:
+          type: integer
+          description: Only this person; everyone the user may plan when empty.
+      required:
+      - month
+    CopyReport:
+      type: object
+      properties:
+        copied:
+          type: integer
+          description: Days copied.
+        skipped:
+          type: integer
+          description: 'Days left as they were: already planned, or the salon is closed
+            then.'
+      required:
+      - copied
+      - skipped
+    CopyWeekRequest:
+      type: object
+      description: Limits the ``staff_member`` field of a plain serializer to the
+        request's business.
+      properties:
+        month:
+          type: string
+          minLength: 1
+          description: The month to fill.
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        staff_member:
+          type: integer
+          description: Only this person; everyone the user may plan when empty.
+        week_start:
+          type: string
+          format: date
+          description: The Monday of the week to copy.
+      required:
+      - month
+      - week_start
     DashboardCategory:
       type: object
       properties:
@@ -6237,6 +6402,51 @@ components:
       - password
       - token
       - uid
+    ShiftCellRequest:
+      type: object
+      description: Limits the ``staff_member`` field of a plain serializer to the
+        request's business.
+      properties:
+        staff_member:
+          type: integer
+        date:
+          type: string
+          format: date
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftTimesRequest'
+          description: Empty to clear the day.
+      required:
+      - date
+      - shifts
+      - staff_member
+    ShiftChangesRequest:
+      type: object
+      properties:
+        month:
+          type: string
+          minLength: 1
+          pattern: ^\d{4}-(0[1-9]|1[0-2])$
+        cells:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShiftCellRequest'
+      required:
+      - cells
+      - month
+    ShiftTimesRequest:
+      type: object
+      properties:
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - end_time
+      - start_time
     StaffCost:
       type: object
       description: The person and the month of an entry do not change; a new entry
@@ -6748,6 +6958,41 @@ components:
         * `4` - Friday
         * `5` - Saturday
         * `6` - Sunday
+    WorkShift:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        staff_member:
+          type: integer
+          readOnly: true
+          title: Person
+        date:
+          type: string
+          format: date
+          readOnly: true
+        start_time:
+          type: string
+          format: time
+          readOnly: true
+          title: Start
+        end_time:
+          type: string
+          format: time
+          readOnly: true
+          title: End
+      required:
+      - date
+      - end_time
+      - id
+      - staff_member
+      - start_time
   securitySchemes:
     cookieAuth:
       type: apiKey
