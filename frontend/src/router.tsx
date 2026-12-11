@@ -11,6 +11,8 @@ import type { ModuleTab } from './layout/moduleTabs'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { FinanceIndex, FinanceLayout } from './pages/finance/FinanceLayout'
 import { financeTabs } from './pages/finance/tabs'
+import { ServicesIndex, ServicesLayout } from './pages/services/ServicesLayout'
+import { servicesTabs } from './pages/services/tabs'
 import { SettingsIndex, SettingsLayout } from './pages/settings/SettingsLayout'
 import { StaffIndex, StaffLayout } from './pages/staff/StaffLayout'
 import { staffTabs } from './pages/staff/tabs'
@@ -78,6 +80,18 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
         tabRoute(
           staffTabs.people,
           async () => (await import('./pages/staff/people/StaffPeoplePage')).StaffPeoplePage,
+        ),
+      ],
+    },
+  ],
+  services: [
+    {
+      element: <ServicesLayout />,
+      children: [
+        { index: true, element: <ServicesIndex /> },
+        tabRoute(
+          servicesTabs.priceList,
+          async () => (await import('./pages/services/priceList/PriceListPage')).PriceListPage,
         ),
       ],
     },

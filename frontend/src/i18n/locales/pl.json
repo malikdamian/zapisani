@@ -204,6 +204,8 @@
     "edit": "Zmień nazwę lub liczbę",
     "rename": "Zmień nazwę",
     "history": "Historia zmian",
+    "services": "Usługi: {{names}}",
+    "noServices": "Żadna usługa jeszcze nie używa tego typu.",
     "typeForm": {
       "newTitle": "Nowy typ stanowiska",
       "editTitle": "Edytuj typ stanowiska",
@@ -218,6 +220,82 @@
     "stationForm": {
       "title": "Zmień nazwę stanowiska",
       "name": "Nazwa stanowiska"
+    },
+    "notifications": {
+      "saved": "Zapisano.",
+      "archived": "Zarchiwizowano: {{name}}.",
+      "restored": "Przywrócono: {{name}}."
+    }
+  },
+  "services": {
+    "tabs": {
+      "priceList": "Cennik"
+    },
+    "search": "Szukaj usługi lub kategorii",
+    "showArchived": "Pokaż zarchiwizowane",
+    "addCategory": "Dodaj kategorię",
+    "addService": "Dodaj usługę",
+    "loadFailed": "Nie udało się wczytać cennika.",
+    "empty": "Cennik jest pusty. Dodaj pierwszą kategorię, np. „Paznokcie”, a potem jej usługi.",
+    "emptyReadOnly": "Cennik jest pusty.",
+    "noMatches": "Nic nie pasuje do „{{search}}”.",
+    "emptyCategory": "Brak usług w tej kategorii.",
+    "count_one": "{{count}} usługa",
+    "count_few": "{{count}} usługi",
+    "count_many": "{{count}} usług",
+    "count_other": "{{count}} usługi",
+    "archived": "zarchiwizowana",
+    "archivedCategory": "zarchiwizowana",
+    "expand": "Rozwiń: {{name}}",
+    "collapse": "Zwiń: {{name}}",
+    "rename": "Zmień nazwę",
+    "edit": "Edytuj",
+    "history": "Historia zmian",
+    "noDuration": "bez czasu",
+    "columns": {
+      "name": "Usługa",
+      "duration": "Czas",
+      "price": "Cena",
+      "station": "Stanowisko",
+      "online": "Online"
+    },
+    "categoryForm": {
+      "newTitle": "Nowa kategoria",
+      "renameTitle": "Zmień nazwę kategorii",
+      "name": "Nazwa kategorii"
+    },
+    "archiveForm": {
+      "title": "Archiwizuj kategorię",
+      "intro_one": "Kategoria „{{name}}” ma {{count}} aktywną usługę. Co z nią zrobić?",
+      "intro_few": "Kategoria „{{name}}” ma {{count}} aktywne usługi. Co z nimi zrobić?",
+      "intro_many": "Kategoria „{{name}}” ma {{count}} aktywnych usług. Co z nimi zrobić?",
+      "intro_other": "Kategoria „{{name}}” ma {{count}} aktywnej usługi. Co z nimi zrobić?",
+      "archive": "Zarchiwizuj usługi razem z kategorią",
+      "move": "Przenieś usługi do innej kategorii",
+      "target": "Kategoria docelowa",
+      "submit": "Archiwizuj"
+    },
+    "form": {
+      "newTitle": "Nowa usługa",
+      "editTitle": "Edytuj usługę",
+      "category": "Kategoria",
+      "name": "Nazwa usługi",
+      "price": "Cena",
+      "priceMax": "Cena maksymalna",
+      "priceMaxHint": "Dla zakresu, np. 150–250 zł",
+      "priceInvalid": "Podaj kwotę, np. 120 lub 99,50.",
+      "priceMaxTooLow": "Cena maksymalna musi być wyższa niż cena.",
+      "duration": "Czas",
+      "durationHint": "Co 5 minut, może być pusty",
+      "durationInvalid": "Podaj czas od 5 do {{max}} minut, co 5 minut.",
+      "vatRate": "Stawka VAT",
+      "station": "Typ stanowiska",
+      "stationHint": "Wizyta zajmie wolne stanowisko tego typu.",
+      "noStation": "Bez stanowiska",
+      "description": "Opis",
+      "online": "Dostępna w rezerwacji online",
+      "consent": "Wymaga zgody klienta",
+      "laterPhase": "Zadziała od fazy 2."
     },
     "notifications": {
       "saved": "Zapisano.",

@@ -26,7 +26,7 @@ export type AppModule = {
 export const modules: AppModule[] = [
   { key: 'calendar', path: '/calendar' },
   { key: 'clients', path: '/clients' },
-  { key: 'services', path: '/services' },
+  { key: 'services', path: '/services', ready: true },
   { key: 'staff', path: '/staff', ready: true },
   { key: 'stations', path: '/stations', ready: true },
   { key: 'payroll', path: '/payroll' },

@@ -2247,8 +2247,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
-          pattern: ^\d+$
+          type: integer
+        description: A unique integer value identifying this service.
         required: true
       tags:
       - services
@@ -2269,8 +2269,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
-          pattern: ^\d+$
+          type: integer
+        description: A unique integer value identifying this service.
         required: true
       tags:
       - services
@@ -2303,8 +2303,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
-          pattern: ^\d+$
+          type: integer
+        description: A unique integer value identifying this service.
         required: true
       tags:
       - services
@@ -2327,8 +2327,8 @@ paths:
       - in: path
         name: id
         schema:
-          type: string
-          pattern: ^\d+$
+          type: integer
+        description: A unique integer value identifying this service.
         required: true
       tags:
       - services

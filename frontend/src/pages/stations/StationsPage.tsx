@@ -225,6 +225,13 @@ function StationTypeCard({ stationType, types, canManage, actions }: CardProps) 
           <StationRow key={station.id} station={station} canManage={canManage} actions={actions} />
         ))}
       </Stack>
+      <Text size="sm" c="dimmed" mt="xs">
+        {stationType.services.length > 0
+          ? t('stations.services', {
+              names: stationType.services.map((service) => service.name).join(', '),
+            })
+          : t('stations.noServices')}
+      </Text>
     </Paper>
   )
 }

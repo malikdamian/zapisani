@@ -282,7 +282,7 @@ export const useServicesCreate = <TError = ErrorType<unknown>, TContext = unknow
 > => {
   return useMutation(getServicesCreateMutationOptions(options), queryClient)
 }
-export const getServicesRetrieveUrl = (id: string) => {
+export const getServicesRetrieveUrl = (id: number) => {
   return `/api/services/${id}/`
 }
 
@@ -290,7 +290,7 @@ export const getServicesRetrieveUrl = (id: string) => {
  * Services of every category. A service moved to another category goes to its end.
  */
 export const servicesRetrieve = async (
-  id: string,
+  id: number,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<Service> => {
   return apiFetch<Service>(getServicesRetrieveUrl(id), {
@@ -299,7 +299,7 @@ export const servicesRetrieve = async (
   })
 }
 
-export const getServicesRetrieveQueryKey = (id: string) => {
+export const getServicesRetrieveQueryKey = (id: number) => {
   return [`/api/services/${id}/`] as const
 }
 
@@ -307,7 +307,7 @@ export const getServicesRetrieveQueryOptions = <
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesRetrieve>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
@@ -338,7 +338,7 @@ export function useServicesRetrieve<
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesRetrieve>>, TError, TData>> &
       Pick<
@@ -358,7 +358,7 @@ export function useServicesRetrieve<
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesRetrieve>>, TError, TData>> &
       Pick<
@@ -378,7 +378,7 @@ export function useServicesRetrieve<
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesRetrieve>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
@@ -390,7 +390,7 @@ export function useServicesRetrieve<
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesRetrieve>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
@@ -406,7 +406,7 @@ export function useServicesRetrieve<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
-export const getServicesPartialUpdateUrl = (id: string) => {
+export const getServicesPartialUpdateUrl = (id: number) => {
   return `/api/services/${id}/`
 }
 
@@ -414,7 +414,7 @@ export const getServicesPartialUpdateUrl = (id: string) => {
  * Services of every category. A service moved to another category goes to its end.
  */
 export const servicesPartialUpdate = async (
-  id: string,
+  id: number,
   patchedServiceRequest?: PatchedServiceRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<Service> => {
@@ -469,7 +469,7 @@ export type ServicesPartialUpdateMutationResult = NonNullable<
 >
 export type ServicesPartialUpdateMutationBody = PatchedServiceRequest | undefined
 export type ServicesPartialUpdateMutationError = ErrorType<unknown>
-export type ServicesPartialUpdateMutationVariables = { id: string; data?: PatchedServiceRequest }
+export type ServicesPartialUpdateMutationVariables = { id: number; data?: PatchedServiceRequest }
 
 /** Services of every category. A service moved to another category goes to its end. */
 export const useServicesPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -491,7 +491,7 @@ export const useServicesPartialUpdate = <TError = ErrorType<unknown>, TContext =
 > => {
   return useMutation(getServicesPartialUpdateMutationOptions(options), queryClient)
 }
-export const getServicesHistoryListUrl = (id: string) => {
+export const getServicesHistoryListUrl = (id: number) => {
   return `/api/services/${id}/history/`
 }
 
@@ -499,7 +499,7 @@ export const getServicesHistoryListUrl = (id: string) => {
  * Services of every category. A service moved to another category goes to its end.
  */
 export const servicesHistoryList = async (
-  id: string,
+  id: number,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<HistoryEntry[]> => {
   return apiFetch<HistoryEntry[]>(getServicesHistoryListUrl(id), {
@@ -508,7 +508,7 @@ export const servicesHistoryList = async (
   })
 }
 
-export const getServicesHistoryListQueryKey = (id: string) => {
+export const getServicesHistoryListQueryKey = (id: number) => {
   return [`/api/services/${id}/history/`] as const
 }
 
@@ -516,7 +516,7 @@ export const getServicesHistoryListQueryOptions = <
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesHistoryList>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
@@ -549,7 +549,7 @@ export function useServicesHistoryList<
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof servicesHistoryList>>, TError, TData>
@@ -571,7 +571,7 @@ export function useServicesHistoryList<
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof servicesHistoryList>>, TError, TData>
@@ -593,7 +593,7 @@ export function useServicesHistoryList<
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesHistoryList>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
@@ -605,7 +605,7 @@ export function useServicesHistoryList<
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
 >(
-  id: string,
+  id: number,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesHistoryList>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
@@ -621,7 +621,7 @@ export function useServicesHistoryList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
-export const getServicesMoveCreateUrl = (id: string) => {
+export const getServicesMoveCreateUrl = (id: number) => {
   return `/api/services/${id}/move/`
 }
 
@@ -629,7 +629,7 @@ export const getServicesMoveCreateUrl = (id: string) => {
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
  */
 export const servicesMoveCreate = async (
-  id: string,
+  id: number,
   moveRequest: MoveRequest,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<void> => {
@@ -684,7 +684,7 @@ export type ServicesMoveCreateMutationResult = NonNullable<
 >
 export type ServicesMoveCreateMutationBody = MoveRequest
 export type ServicesMoveCreateMutationError = ErrorType<unknown>
-export type ServicesMoveCreateMutationVariables = { id: string; data: MoveRequest }
+export type ServicesMoveCreateMutationVariables = { id: number; data: MoveRequest }
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useServicesMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
