@@ -1,4 +1,4 @@
-import type { MoveDirectionEnum } from '../../../api/generated/model'
+import type { MoveDirectionEnum } from '../../api/generated/model'
 
 type Item = { id: number; is_archived?: boolean }
 

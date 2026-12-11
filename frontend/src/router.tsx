@@ -82,6 +82,14 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       ],
     },
   ],
+  stations: [
+    {
+      index: true,
+      lazy: {
+        Component: async () => (await import('./pages/stations/StationsPage')).StationsPage,
+      },
+    },
+  ],
   settings: [
     {
       element: <SettingsLayout />,

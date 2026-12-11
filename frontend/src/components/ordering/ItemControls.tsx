@@ -1,9 +1,9 @@
 import { ActionIcon, Group, Menu } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { MoveDirectionEnum } from '../../../api/generated/model'
+import type { MoveDirectionEnum } from '../../api/generated/model'
 import type { MenuAction } from './menu'
-import { MoreButton } from '../../../components/MoreButton'
+import { MoreButton } from '../MoreButton'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import classes from './ItemControls.module.css'
 
@@ -30,7 +30,7 @@ export function ItemControls({
             color="gray"
             disabled={!moves.up}
             onClick={() => moves.onMove('up')}
-            aria-label={t('finance.categories.moveUp', { name })}
+            aria-label={t('common.moveUp', { name })}
           >
             <IconArrowUp size={16} />
           </ActionIcon>
@@ -39,7 +39,7 @@ export function ItemControls({
             color="gray"
             disabled={!moves.down}
             onClick={() => moves.onMove('down')}
-            aria-label={t('finance.categories.moveDown', { name })}
+            aria-label={t('common.moveDown', { name })}
           >
             <IconArrowDown size={16} />
           </ActionIcon>
@@ -47,7 +47,7 @@ export function ItemControls({
       )}
       <Menu position="bottom-end" withinPortal>
         <Menu.Target>
-          <MoreButton label={t('finance.categories.menu', { name })} />
+          <MoreButton label={t('common.menu', { name })} />
         </Menu.Target>
         <Menu.Dropdown>
           {menu.map((action) => (

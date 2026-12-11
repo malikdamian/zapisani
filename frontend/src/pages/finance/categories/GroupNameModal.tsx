@@ -7,7 +7,7 @@ import {
   useFinanceExpenseGroupsPartialUpdate,
 } from '../../../api/generated/finance/finance'
 import type { ExpenseGroup } from '../../../api/generated/model'
-import { NameForm } from './NameForm'
+import { NameForm } from '../../../components/NameForm'
 import { useRefreshExpenseGroups } from './queries'
 
 type Props = { opened: boolean; group?: ExpenseGroup; onClose: () => void }

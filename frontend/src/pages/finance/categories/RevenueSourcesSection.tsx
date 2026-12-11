@@ -13,10 +13,10 @@ import {
 import type { RevenueSource } from '../../../api/generated/model'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
 import { useRefreshRevenue } from '../revenue/queries'
-import { ItemControls } from './ItemControls'
-import controls from './ItemControls.module.css'
-import { archiveAction, type MenuAction } from './menu'
-import { canMove, visibleItems } from './ordering'
+import { ItemControls } from '../../../components/ordering/ItemControls'
+import controls from '../../../components/ordering/ItemControls.module.css'
+import { archiveAction, type MenuAction } from '../../../components/ordering/menu'
+import { canMove, visibleItems } from '../../../components/ordering/ordering'
 import { RevenueSourceModal } from './RevenueSourceModal'
 
 type Dialog =
