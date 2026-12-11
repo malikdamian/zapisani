@@ -27,8 +27,10 @@ import {
   useStaffMembersPartialUpdate,
 } from '../../../api/generated/staff/staff'
 import { useStationsTypesList } from '../../../api/generated/stations/stations'
+import { useCurrentUser } from '../../../auth/useMe'
 import { accountOptions } from './accounts'
 import { HEX_COLOR, PALETTE, readableWithDarkText } from './colors'
+import { CommissionRates } from './CommissionRates'
 import { ServicePicker, StationPicker } from './ProfilePickers'
 import { useRefreshStaff } from './queries'
 import { serviceTree, tickedCount } from './serviceTree'
@@ -79,6 +81,12 @@ type FormProps = Omit<Props, 'opened' | 'onClose'> & { onDone: () => void }
 function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
   const { t } = useTranslation()
   const refresh = useRefreshStaff()
+  const me = useCurrentUser()
+  // Rates need both flags (the backend checks them too); a new person gets them once saved.
+  const seesRates =
+    person !== undefined &&
+    me.permissions.includes('manage_staff') &&
+    me.permissions.includes('view_all_earnings')
   const categories = useServicesCategoriesList()
   const stationTypes = useStationsTypesList()
   const tree = useMemo(() => serviceTree(categories.data ?? []), [categories.data])
@@ -174,6 +182,9 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
               {t('staff.people.profile.services', { count: serviceCount })}
             </Tabs.Tab>
             <Tabs.Tab value="stations">{t('staff.people.profile.stations')}</Tabs.Tab>
+            {seesRates && (
+              <Tabs.Tab value="commission">{t('staff.people.profile.commission')}</Tabs.Tab>
+            )}
           </Tabs.List>
 
           <Tabs.Panel value="details" pt="md">
@@ -254,6 +265,12 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
           <Tabs.Panel value="stations" pt="md">
             <StationPicker types={types} chosen={chosenStations} onChange={setStations} />
           </Tabs.Panel>
+
+          {seesRates && (
+            <Tabs.Panel value="commission" pt="md">
+              <CommissionRates person={person} categories={categories.data ?? []} tree={tree} />
+            </Tabs.Panel>
+          )}
         </Tabs>
 
         <Group justify="flex-end">
