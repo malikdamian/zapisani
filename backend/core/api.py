@@ -11,7 +11,7 @@ from typing import Any
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
-from rest_framework import serializers
+from rest_framework import serializers, status
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.fields import Field
@@ -22,7 +22,8 @@ from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 
 from .history import Change, HistoryAction, HistoryEntry, history_entries
-from .models import TenantScopedModel, User
+from .models import OrderedModel, TenantScopedModel, User
+from .ordering import move
 from .tenancy import request_tenant
 
 
@@ -112,3 +113,23 @@ class HistoryViewSetMixin[M: TenantScopedModel](GenericAPIView[M]):
     def history(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         entries = history_entries(self.get_object())
         return Response([HistoryEntrySerializer(entry).data for entry in entries])
+
+
+class MoveSerializer(serializers.Serializer[None]):
+    direction = serializers.ChoiceField(choices=[("up", "Up"), ("down", "Down")])
+
+
+class OrderedViewSetMixin[M: OrderedModel](GenericAPIView[M]):
+    @extend_schema(request=MoveSerializer, responses={204: None})
+    @action(detail=True, methods=["post"])
+    def move(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Moves the item up or down among the items shown with it (see ``ordering.move``)."""
+        item = self.get_object()
+        data = MoveSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        move(item, self.siblings(item), data.validated_data["direction"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def siblings(self, item: M) -> QuerySet[M]:
+        """The items the order is kept among."""
+        raise NotImplementedError

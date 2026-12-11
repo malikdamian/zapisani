@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 22:04+0100\n"
+"POT-Creation-Date: 2026-12-11 13:22+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -28,7 +28,7 @@ msgstr "Uprawnienia"
 msgid "Important dates"
 msgstr "Ważne daty"
 
-#: core/api.py:36
+#: core/api.py:37
 msgid "Your account is not linked to any business."
 msgstr "Twoje konto nie jest przypisane do żadnej firmy."
 
@@ -44,7 +44,7 @@ msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 msgid "Invalid e-mail or password."
 msgstr "Nieprawidłowy e-mail lub hasło."
 
-#: core/auth_api.py:128 core/permissions.py:37
+#: core/auth_api.py:128 core/permissions.py:38
 msgid "Your account is not active in any business."
 msgstr "Twoje konto nie jest aktywne w żadnej firmie."
 
@@ -81,8 +81,9 @@ msgstr "utworzono"
 msgid "updated at"
 msgstr "zaktualizowano"
 
-#: core/models.py:32 finance/models.py:39 finance/models.py:76
-#: finance/models.py:337 finance/models.py:429
+#: core/models.py:32 finance/models.py:27 finance/models.py:64
+#: finance/models.py:325 finance/models.py:417 services/models.py:13
+#: services/models.py:48
 msgid "name"
 msgstr "nazwa"
 
@@ -102,7 +103,7 @@ msgstr "waluta"
 msgid "settings"
 msgstr "ustawienia"
 
-#: core/models.py:40 core/models.py:189
+#: core/models.py:40 core/models.py:201
 msgid "active"
 msgstr "aktywny"
 
@@ -114,95 +115,103 @@ msgstr "firma"
 msgid "tenants"
 msgstr "firmy"
 
-#: core/models.py:126
+#: core/models.py:90
+msgid "position"
+msgstr "pozycja"
+
+#: core/models.py:91
+msgid "archived"
+msgstr "zarchiwizowana"
+
+#: core/models.py:138
 msgid "e-mail address"
 msgstr "adres e-mail"
 
-#: core/models.py:135 core/models.py:186
+#: core/models.py:147 core/models.py:198
 msgid "user"
 msgstr "użytkownik"
 
-#: core/models.py:136
+#: core/models.py:148
 msgid "users"
 msgstr "użytkownicy"
 
-#: core/models.py:150
+#: core/models.py:162
 msgid "Owner"
 msgstr "Właściciel"
 
-#: core/models.py:151
+#: core/models.py:163
 msgid "Manager"
 msgstr "Menedżer"
 
-#: core/models.py:152
+#: core/models.py:164
 msgid "Reception"
 msgstr "Recepcja"
 
-#: core/models.py:153
+#: core/models.py:165
 msgid "Staff"
 msgstr "Pracownik"
 
-#: core/models.py:157
+#: core/models.py:169
 msgid "View finance"
 msgstr "Podgląd finansów"
 
-#: core/models.py:158
+#: core/models.py:170
 msgid "Manage finance"
 msgstr "Zarządzanie finansami"
 
-#: core/models.py:159
+#: core/models.py:171
 msgid "View everyone's earnings"
 msgstr "Podgląd zarobków wszystkich osób"
 
-#: core/models.py:160
+#: core/models.py:172
 msgid "Edit own schedule"
 msgstr "Edycja własnego grafiku"
 
-#: core/models.py:161
+#: core/models.py:173
 msgid "Edit everyone's schedules"
 msgstr "Edycja grafików wszystkich osób"
 
-#: core/models.py:162
+#: core/models.py:174
 msgid "Manage staff and their permissions"
 msgstr "Zarządzanie zespołem i uprawnieniami"
 
-#: core/models.py:163
+#: core/models.py:175
 msgid "Manage services"
 msgstr "Zarządzanie usługami"
 
-#: core/models.py:164
+#: core/models.py:176
 msgid "Manage settings"
 msgstr "Zarządzanie ustawieniami"
 
-#: core/models.py:165
+#: core/models.py:177
 msgid "Export data"
 msgstr "Eksport danych"
 
-#: core/models.py:166
+#: core/models.py:178
 msgid "Use the cash desk"
 msgstr "Obsługa kasy"
 
-#: core/models.py:188
+#: core/models.py:200
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:191
+#: core/models.py:203
 msgid "permission overrides"
 msgstr "zmiany uprawnień"
 
-#: core/models.py:196
+#: core/models.py:208
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:197
+#: core/models.py:209
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/models.py:225
+#: core/models.py:237
 msgid "Permissions given"
 msgstr "Nadane uprawnienia"
 
-#: core/models.py:226
+#: core/models.py:238
 msgid "Permissions taken away"
 msgstr "Odebrane uprawnienia"
 
@@ -226,19 +235,19 @@ msgstr "Nie możesz zmieniać własnego konta."
 msgid "Only pending invitations can be sent again."
 msgstr "Ponownie można wysłać tylko oczekujące zaproszenia."
 
-#: finance/api.py:49
+#: finance/api.py:45
 msgid "The categories of this group are filled in automatically."
 msgstr "Kategorie tej grupy są uzupełniane automatycznie."
 
-#: finance/api.py:58
+#: finance/api.py:54
 msgid "This group already has a category with this name."
 msgstr "Ta grupa ma już kategorię o tej nazwie."
 
-#: finance/api.py:80
+#: finance/api.py:76
 msgid "A group with this name already exists."
 msgstr "Grupa o tej nazwie już istnieje."
 
-#: finance/api.py:86
+#: finance/api.py:82
 msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
 
@@ -254,7 +263,7 @@ msgstr "Ta osoba jest już nieaktywna."
 msgid "This day is closed."
 msgstr "Ten dzień jest zamknięty."
 
-#: finance/cash_desk_api.py:151 finance/revenue_api.py:117
+#: finance/cash_desk_api.py:151 finance/revenue_api.py:118
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
@@ -371,343 +380,335 @@ msgstr "przychody"
 msgid "Staff costs"
 msgstr "Koszty pracowników"
 
-#: finance/models.py:27
-msgid "position"
-msgstr "pozycja"
-
-#: finance/models.py:28
-msgid "archived"
-msgstr "zarchiwizowana"
-
-#: finance/models.py:42
+#: finance/models.py:30
 msgid "system key"
 msgstr "klucz systemowy"
 
-#: finance/models.py:48
+#: finance/models.py:36
 msgid "expense group"
 msgstr "grupa kosztów"
 
-#: finance/models.py:49
+#: finance/models.py:37
 msgid "expense groups"
 msgstr "grupy kosztów"
 
-#: finance/models.py:74
+#: finance/models.py:62
 msgid "group"
 msgstr "grupa"
 
-#: finance/models.py:77
+#: finance/models.py:65
 msgid "available at the cash desk"
 msgstr "dostępna w kasie"
 
-#: finance/models.py:80
+#: finance/models.py:68
 msgid "expense category"
 msgstr "kategoria kosztów"
 
-#: finance/models.py:81
+#: finance/models.py:69
 msgid "expense categories"
 msgstr "kategorie kosztów"
 
-#: finance/models.py:99
+#: finance/models.py:87
 msgid "Cash"
 msgstr "Gotówka"
 
-#: finance/models.py:100
+#: finance/models.py:88
 msgid "Card"
 msgstr "Karta"
 
-#: finance/models.py:101
+#: finance/models.py:89
 msgid "Bank transfer"
 msgstr "Przelew"
 
-#: finance/models.py:108
+#: finance/models.py:96
 msgid "Other"
 msgstr "Inna"
 
-#: finance/models.py:127 finance/models.py:449 finance/models.py:520
+#: finance/models.py:115 finance/models.py:437 finance/models.py:508
 msgid "date"
 msgstr "data"
 
-#: finance/models.py:129 finance/models.py:345 finance/models.py:458
+#: finance/models.py:117 finance/models.py:333 finance/models.py:446
 msgid "gross amount"
 msgstr "kwota brutto"
 
-#: finance/models.py:132
+#: finance/models.py:120
 msgid "net amount"
 msgstr "kwota netto"
 
-#: finance/models.py:140 finance/models.py:348
+#: finance/models.py:128 finance/models.py:336
 msgid "VAT rate"
 msgstr "stawka VAT"
 
 #
-#: finance/models.py:146 finance/models.py:342
+#: finance/models.py:134 finance/models.py:330
 msgctxt "expense"
 msgid "category"
 msgstr "kategoria"
 
-#: finance/models.py:148 finance/models.py:350
+#: finance/models.py:136 finance/models.py:338
 msgid "supplier"
 msgstr "dostawca"
 
-#: finance/models.py:150 finance/models.py:352 finance/models.py:470
+#: finance/models.py:138 finance/models.py:340 finance/models.py:458
 msgid "payment method"
 msgstr "forma płatności"
 
-#: finance/models.py:153
+#: finance/models.py:141
 msgid "paid from the cash box"
 msgstr "zapłacone z kasy"
 
-#: finance/models.py:160
+#: finance/models.py:148
 msgid "paid by"
 msgstr "kto zapłacił"
 
 #
-#: finance/models.py:162
+#: finance/models.py:150
 msgid "description"
 msgstr "opis"
 
-#: finance/models.py:170 finance/models.py:223 finance/models.py:487
-#: finance/models.py:556
+#: finance/models.py:158 finance/models.py:211 finance/models.py:475
+#: finance/models.py:544
 msgid "added by"
 msgstr "dodał(a)"
 
 #
-#: finance/models.py:172
+#: finance/models.py:160
 msgctxt "expense"
 msgid "archived"
 msgstr "zarchiwizowany"
 
 #
-#: finance/models.py:178 finance/models.py:211 finance/models.py:403
+#: finance/models.py:166 finance/models.py:199 finance/models.py:391
 msgid "expense"
 msgstr "koszt"
 
 #
-#: finance/models.py:179
+#: finance/models.py:167
 msgid "expenses"
 msgstr "koszty"
 
-#: finance/models.py:213
+#: finance/models.py:201
 msgid "file"
 msgstr "plik"
 
 #
-#: finance/models.py:214
+#: finance/models.py:202
 msgid "file name"
 msgstr "nazwa pliku"
 
-#: finance/models.py:215
+#: finance/models.py:203
 msgid "file type"
 msgstr "typ pliku"
 
-#: finance/models.py:216
+#: finance/models.py:204
 msgid "size"
 msgstr "rozmiar"
 
-#: finance/models.py:226
+#: finance/models.py:214
 msgctxt "attachment"
 msgid "removed"
 msgstr "usunięty"
 
 #
-#: finance/models.py:231
+#: finance/models.py:219
 msgid "expense attachment"
 msgstr "załącznik kosztu"
 
 #
-#: finance/models.py:232
+#: finance/models.py:220
 msgid "expense attachments"
 msgstr "załączniki kosztów"
 
-#: finance/models.py:254
+#: finance/models.py:242
 msgctxt "staff cost"
 msgid "person"
 msgstr "osoba"
 
-#: finance/models.py:257
+#: finance/models.py:245
 msgid "month"
 msgstr "miesiąc"
 
-#: finance/models.py:259
+#: finance/models.py:247
 msgid "base salary"
 msgstr "podstawa"
 
 #
-#: finance/models.py:266
+#: finance/models.py:254
 msgid "commission"
 msgstr "prowizja"
 
-#: finance/models.py:280
+#: finance/models.py:268
 msgid "tax"
 msgstr "podatek"
 
 #
-#: finance/models.py:287
+#: finance/models.py:275
 msgctxt "staff cost"
 msgid "other"
 msgstr "inne"
 
 #
-#: finance/models.py:295
+#: finance/models.py:283
 msgid "staff cost"
 msgstr "koszt pracownika"
 
 #
-#: finance/models.py:296
+#: finance/models.py:284
 msgid "staff costs"
 msgstr "koszty pracowników"
 
 #
-#: finance/models.py:325
+#: finance/models.py:313
 msgid "Monthly"
 msgstr "Co miesiąc"
 
-#: finance/models.py:326
+#: finance/models.py:314
 msgid "Quarterly"
 msgstr "Co kwartał"
 
-#: finance/models.py:327
+#: finance/models.py:315
 msgid "Yearly"
 msgstr "Co rok"
 
-#: finance/models.py:354
+#: finance/models.py:342
 msgid "frequency"
 msgstr "częstotliwość"
 
 #
-#: finance/models.py:355
+#: finance/models.py:343
 msgid "first payment date"
 msgstr "data pierwszej płatności"
 
 #
-#: finance/models.py:356
+#: finance/models.py:344
 msgid "end date"
 msgstr "data końca"
 
 #
-#: finance/models.py:357
+#: finance/models.py:345
 msgctxt "recurring expense"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: finance/models.py:360 finance/models.py:388
+#: finance/models.py:348 finance/models.py:376
 msgid "recurring expense"
 msgstr "koszt stały"
 
 #
-#: finance/models.py:361
+#: finance/models.py:349
 msgid "recurring expenses"
 msgstr "koszty stałe"
 
-#: finance/models.py:375
+#: finance/models.py:363
 msgid "To confirm"
 msgstr "Do zatwierdzenia"
 
-#: finance/models.py:376
+#: finance/models.py:364
 msgid "Confirmed"
 msgstr "Zatwierdzony"
 
-#: finance/models.py:377
+#: finance/models.py:365
 msgid "Skipped"
 msgstr "Pominięty"
 
 #
-#: finance/models.py:390
+#: finance/models.py:378
 msgid "due date"
 msgstr "termin płatności"
 
-#: finance/models.py:392
+#: finance/models.py:380
 msgid "status"
 msgstr "status"
 
-#: finance/models.py:407
+#: finance/models.py:395
 msgid "recurring expense entry"
 msgstr "wpis kosztu stałego"
 
 #
-#: finance/models.py:408
+#: finance/models.py:396
 msgid "recurring expense entries"
 msgstr "wpisy kosztów stałych"
 
-#: finance/models.py:430
+#: finance/models.py:418
 msgid "records the purchase cost"
 msgstr "zapisuje koszt zakupu"
 
-#: finance/models.py:433
+#: finance/models.py:421
 msgid "revenue source"
 msgstr "źródło przychodu"
 
-#: finance/models.py:434
+#: finance/models.py:422
 msgid "revenue sources"
 msgstr "źródła przychodów"
 
 #
-#: finance/models.py:450
+#: finance/models.py:438
 msgid "whole month"
 msgstr "cały miesiąc"
 
-#: finance/models.py:455
+#: finance/models.py:443
 msgctxt "revenue"
 msgid "source"
 msgstr "źródło"
 
-#: finance/models.py:462
+#: finance/models.py:450
 msgid "purchase cost"
 msgstr "koszt zakupu"
 
-#: finance/models.py:478
+#: finance/models.py:466
 msgid "received by"
 msgstr "kto przyjął"
 
-#: finance/models.py:480 finance/models.py:549
+#: finance/models.py:468 finance/models.py:537
 msgid "note"
 msgstr "notatka"
 
 #
-#: finance/models.py:489
+#: finance/models.py:477
 msgctxt "revenue"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: finance/models.py:494
+#: finance/models.py:482
 msgid "revenue"
 msgstr "przychód"
 
 #
-#: finance/models.py:495
+#: finance/models.py:483
 msgid "revenue entries"
 msgstr "przychody"
 
-#: finance/models.py:522
+#: finance/models.py:510
 msgid "cash at the start of the day"
 msgstr "gotówka na początek dnia"
 
-#: finance/models.py:527
+#: finance/models.py:515
 msgid "expected cash"
 msgstr "gotówka, która powinna być w kasie"
 
-#: finance/models.py:529
+#: finance/models.py:517
 msgid "counted cash"
 msgstr "policzona gotówka"
 
-#: finance/models.py:535
+#: finance/models.py:523
 msgid "cash left for the next day"
 msgstr "gotówka zostawiona na następny dzień"
 
-#: finance/models.py:547
+#: finance/models.py:535
 msgid "closed by"
 msgstr "kto zamknął"
 
-#: finance/models.py:558
+#: finance/models.py:546
 msgctxt "cash day close"
 msgid "reopened"
 msgstr "otwarty ponownie"
 
-#: finance/models.py:563
+#: finance/models.py:551
 msgid "cash day close"
 msgstr "zamknięcie dnia"
 
-#: finance/models.py:564
+#: finance/models.py:552
 msgid "cash day closes"
 msgstr "zamknięcia dnia"
 
@@ -752,11 +753,11 @@ msgid "Some of the entries are already confirmed or skipped."
 msgstr "Niektóre wpisy są już zatwierdzone albo pominięte."
 
 #
-#: finance/revenue_api.py:54
+#: finance/revenue_api.py:55
 msgid "A source with this name already exists."
 msgstr "Źródło o tej nazwie już istnieje."
 
-#: finance/revenue_api.py:142
+#: finance/revenue_api.py:143
 msgid "This source does not record the purchase cost."
 msgstr "To źródło nie zapisuje kosztu zakupu."
 
@@ -786,6 +787,40 @@ msgstr "Koszty razem"
 #: finance/year_summary.py:125
 msgid "What is left"
 msgstr "Zostaje"
+
+#: services/models.py:14
+msgctxt "station type"
+msgid "archived"
+msgstr "zarchiwizowany"
+
+#: services/models.py:17 services/models.py:46
+msgid "station type"
+msgstr "typ stanowiska"
+
+#: services/models.py:18
+msgid "station types"
+msgstr "typy stanowisk"
+
+#: services/models.py:49
+msgctxt "station"
+msgid "archived"
+msgstr "zarchiwizowane"
+
+#: services/models.py:52
+msgid "station"
+msgstr "stanowisko"
+
+#: services/models.py:53
+msgid "stations"
+msgstr "stanowiska"
+
+#: services/stations_api.py:45
+msgid "This station type already has a station with this name."
+msgstr "Ten typ stanowiska ma już stanowisko o tej nazwie."
+
+#: services/stations_api.py:74
+msgid "A station type with this name already exists."
+msgstr "Typ stanowiska o tej nazwie już istnieje."
 
 #: staff/api.py:36
 msgid ""

@@ -1,6 +1,6 @@
 import uuid
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any, ClassVar
+from typing import Any
 
 from django.conf import settings
 from django.core.validators import MinValueValidator
@@ -10,7 +10,7 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
-from core.models import TenantScopedModel
+from core.models import OrderedModel, TenantScopedModel
 
 from .attachments import FILE_TYPES
 
@@ -19,18 +19,6 @@ CENT = Decimal("0.01")
 
 class SystemGroup(models.TextChoices):
     STAFF = "staff", _("Staff costs")
-
-
-class OrderedModel(TenantScopedModel):
-    """Items people put in order by hand and archive instead of deleting (see ``ordering.py``)."""
-
-    position = models.PositiveIntegerField(_("position"), default=0)
-    is_archived = models.BooleanField(_("archived"), default=False)
-
-    history_hidden_fields: ClassVar[tuple[str, ...]] = ("position",)
-
-    class Meta:
-        abstract = True
 
 
 class ExpenseGroup(OrderedModel):

@@ -2314,6 +2314,266 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/stations/types/:
+    get:
+      operationId: stations_types_list
+      description: |-
+        Station types with their active stations, in the order people set. Archived, never
+        deleted.
+      tags:
+      - stations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StationType'
+          description: ''
+    post:
+      operationId: stations_types_create
+      description: |-
+        Station types with their active stations, in the order people set. Archived, never
+        deleted.
+      tags:
+      - stations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StationTypeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StationTypeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StationTypeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationType'
+          description: ''
+  /api/stations/types/{id}/:
+    get:
+      operationId: stations_types_retrieve
+      description: |-
+        Station types with their active stations, in the order people set. Archived, never
+        deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this station type.
+        required: true
+      tags:
+      - stations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationType'
+          description: ''
+    patch:
+      operationId: stations_types_partial_update
+      description: |-
+        Station types with their active stations, in the order people set. Archived, never
+        deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this station type.
+        required: true
+      tags:
+      - stations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStationTypeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStationTypeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStationTypeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StationType'
+          description: ''
+  /api/stations/types/{id}/history/:
+    get:
+      operationId: stations_types_history_list
+      description: |-
+        Station types with their active stations, in the order people set. Archived, never
+        deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this station type.
+        required: true
+      tags:
+      - stations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/stations/types/{id}/move/:
+    post:
+      operationId: stations_types_move_create
+      description: Moves the item up or down among the items shown with it (see ``ordering.move``).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this station type.
+        required: true
+      tags:
+      - stations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/stations/units/:
+    get:
+      operationId: stations_units_list
+      description: Stations of every type. Their type's count adds and archives them;
+        here they are renamed.
+      tags:
+      - stations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Station'
+          description: ''
+  /api/stations/units/{id}/:
+    get:
+      operationId: stations_units_retrieve
+      description: Stations of every type. Their type's count adds and archives them;
+        here they are renamed.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this station.
+        required: true
+      tags:
+      - stations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+          description: ''
+    patch:
+      operationId: stations_units_partial_update
+      description: Stations of every type. Their type's count adds and archives them;
+        here they are renamed.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this station.
+        required: true
+      tags:
+      - stations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStationRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Station'
+          description: ''
+  /api/stations/units/{id}/history/:
+    get:
+      operationId: stations_units_history_list
+      description: Stations of every type. Their type's count adds and archives them;
+        here they are renamed.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this station.
+        required: true
+      tags:
+      - stations
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
   /api/team/memberships/:
     get:
       operationId: team_memberships_list
@@ -4116,6 +4376,39 @@ components:
           nullable: true
           title: Account in the app
           description: The person's account in the app, if they have one.
+    PatchedStationRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+    PatchedStationTypeRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+        count:
+          type: integer
+          maximum: 50
+          minimum: 1
+          description: Number of active stations (1 when a type is added). A higher
+            number adds stations, a lower one archives the last ones.
     PaymentMethodEnum:
       enum:
       - cash
@@ -4888,6 +5181,107 @@ components:
           description: The person's account in the app, if they have one.
       required:
       - first_name
+    Station:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        resource_type:
+          type: integer
+          readOnly: true
+          title: Station type
+        name:
+          type: string
+          maxLength: 100
+        is_archived:
+          type: boolean
+          readOnly: true
+          title: Archived
+      required:
+      - id
+      - is_archived
+      - name
+      - resource_type
+    StationRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - name
+    StationType:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        position:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Archived
+        count:
+          type: integer
+          maximum: 50
+          minimum: 1
+          description: Number of active stations (1 when a type is added). A higher
+            number adds stations, a lower one archives the last ones.
+        units:
+          type: array
+          items:
+            $ref: '#/components/schemas/Station'
+          readOnly: true
+          description: Active stations.
+      required:
+      - id
+      - name
+      - position
+      - units
+    StationTypeRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+        count:
+          type: integer
+          maximum: 50
+          minimum: 1
+          description: Number of active stations (1 when a type is added). A higher
+            number adds stations, a lower one archives the last ones.
+      required:
+      - name
     SupplierSuggestion:
       type: object
       properties:
