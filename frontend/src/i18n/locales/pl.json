@@ -198,7 +198,42 @@
   },
   "staff": {
     "tabs": {
-      "people": "Osoby"
+      "people": "Osoby",
+      "schedule": "Grafik"
+    },
+    "schedule": {
+      "loadFailed": "Nie udało się wczytać grafiku.",
+      "previousMonth": "Poprzedni miesiąc",
+      "nextMonth": "Następny miesiąc",
+      "copyWeek": "Kopiuj tydzień",
+      "copyWeekHint": "Skopiuj tydzień na resztę miesiąca",
+      "copyMonth": "Kopiuj poprzedni miesiąc",
+      "copied": "Skopiowano dni: {{copied}}. Pominięto: {{skipped}} (już zaplanowane albo salon zamknięty).",
+      "hint": "Kliknij dni, aby je zaznaczyć (imię zaznacza cały miesiąc osoby), potem ustaw godziny albo wyczyść.",
+      "person": "Osoba",
+      "mySchedule": "Mój grafik",
+      "hours": "Godziny",
+      "peopleAtWork": "Osób w pracy",
+      "selectRow": "Zaznacz cały miesiąc: {{name}}",
+      "cell": "{{name}}, {{date}}",
+      "selected_one": "Zaznaczono {{count}} dzień",
+      "selected_few": "Zaznaczono {{count}} dni",
+      "selected_many": "Zaznaczono {{count}} dni",
+      "selected_other": "Zaznaczono {{count}} dnia",
+      "openingHours": "Godziny otwarcia",
+      "start": "Początek",
+      "end": "Koniec",
+      "set": "Ustaw",
+      "clear": "Wyczyść",
+      "unselect": "Odznacz",
+      "dayOff": "Wolne",
+      "saved": "Zapisano grafik.",
+      "notSaved": "Nie zapisano grafiku",
+      "errorAt": "{{name}}, {{date}}",
+      "monthTotal": "W tym miesiącu: {{hours}}",
+      "closed": "salon zamknięty",
+      "free": "wolne",
+      "noPeople": "Nie dodano jeszcze nikogo."
     },
     "people": {
       "description": "Osoby, które pracują w salonie. Konto w aplikacji mają tylko te, które się logują.",

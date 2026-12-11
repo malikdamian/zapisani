@@ -81,6 +81,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
           staffTabs.people,
           async () => (await import('./pages/staff/people/StaffPeoplePage')).StaffPeoplePage,
         ),
+        tabRoute(
+          staffTabs.schedule,
+          async () => (await import('./pages/staff/schedule/SchedulePage')).SchedulePage,
+        ),
       ],
     },
   ],

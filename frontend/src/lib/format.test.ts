@@ -17,7 +17,9 @@ import {
   formatPersonName,
   formatPrice,
   formatTime,
+  formatShortDay,
   formatWeekday,
+  formatWeekdayShort,
 } from './format'
 
 const nbsp = ' '
@@ -98,6 +100,13 @@ describe('formatLongDay', () => {
 describe('formatWeekday', () => {
   it('counts the weekdays from Monday', () => {
     expect([0, 4, 6].map(formatWeekday)).toEqual(['poniedziałek', 'piątek', 'niedziela'])
+  })
+})
+
+describe('formatWeekdayShort and formatShortDay', () => {
+  it('uses the short Polish weekday names', () => {
+    expect([0, 6].map(formatWeekdayShort)).toEqual(['Pn', 'Nd'])
+    expect(formatShortDay('2027-02-03')).toBe('Śr 3')
   })
 })
 

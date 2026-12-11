@@ -1,0 +1,43 @@
+.cell {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 !important;
+  text-align: center;
+}
+
+/* Closed days cannot be planned: they are striped. */
+.cell[data-closed] {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--mantine-color-default-hover),
+    var(--mantine-color-default-hover) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.cell[data-selected] {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.cellButton {
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Shift tiles use the person's light colour, so their text stays dark in both colour schemes. */
+.planned {
+  color: var(--mantine-color-black);
+}
+
+.actions {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}

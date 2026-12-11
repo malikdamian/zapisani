@@ -94,6 +94,16 @@ export function formatWeekday(weekday: number): string {
   return dayjs(FIRST_MONDAY).add(weekday, 'day').format('dddd')
 }
 
+/** 0 → "Pn" … 6 → "Nd", for narrow column headers. */
+export function formatWeekdayShort(weekday: number): string {
+  return dayjs(FIRST_MONDAY).add(weekday, 'day').format('dd')
+}
+
+/** "2027-02-01" → "Pn 1". */
+export function formatShortDay(value: string): string {
+  return dayjs(value).format('dd D')
+}
+
 /** 04.12.2026 14:30 */
 export function formatDateTime(value: DateInput): string {
   return inAppTimeZone(value).format('DD.MM.YYYY HH:mm')
