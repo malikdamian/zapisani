@@ -29,6 +29,35 @@ export function formatMoney(amount: string | number, { signed = false } = {}): s
   return (signed ? signedMoney : money).format(Number(amount))
 }
 
+const wholePrice = new Intl.NumberFormat('pl-PL', { useGrouping: 'always' })
+const exactPrice = new Intl.NumberFormat('pl-PL', {
+  useGrouping: 'always',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+function priceNumber(amount: string): string {
+  const value = Number(amount)
+  return (Number.isInteger(value) ? wholePrice : exactPrice).format(value)
+}
+
+/**
+ * A price of the price list: "120 zł", "99,50 zł", or a range "150–250 zł". Salons write whole
+ * prices without grosze. The display form of ranges may still change, so it lives only here.
+ */
+export function formatPrice(price: string, priceMax?: string | null): string {
+  const text = priceMax ? `${priceNumber(price)}–${priceNumber(priceMax)}` : priceNumber(price)
+  return `${text}\u00a0zł`
+}
+
+/** 45 → "45 min", 90 → "1 h 30 min", 120 → "2 h". */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60)
+  const rest = minutes % 60
+  if (!hours) return `${rest}\u00a0min`
+  return rest ? `${hours}\u00a0h ${rest}\u00a0min` : `${hours}\u00a0h`
+}
+
 const fileSize = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 
 /** 245 KB, 1,2 MB */

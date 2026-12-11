@@ -253,8 +253,6 @@ class ServiceViewSet(
     queryset = Service.objects.select_related("category")
     serializer_class = ServiceSerializer
     permission_classes = STATION_PERMISSIONS
-    # Keeps /services/categories/ from looking like the service "categories".
-    lookup_value_regex = r"\d+"
 
     def perform_create(self, serializer: BaseSerializer[Service]) -> None:
         category: ServiceCategory = serializer.validated_data["category"]

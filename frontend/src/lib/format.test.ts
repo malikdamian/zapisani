@@ -6,6 +6,7 @@ import {
   formatDay,
   formatDayOfMonth,
   formatDayRange,
+  formatDuration,
   formatFileSize,
   formatLongDate,
   formatMoney,
@@ -13,6 +14,7 @@ import {
   formatMonthRange,
   formatPercent,
   formatPersonName,
+  formatPrice,
   formatTime,
 } from './format'
 
@@ -127,5 +129,28 @@ describe('formatDayRange', () => {
   it('writes the year once within a year, and twice across years', () => {
     expect(formatDayRange('2025-01-01', '2025-11-15')).toBe('1 stycznia – 15 listopada 2025')
     expect(formatDayRange('2025-12-01', '2026-01-10')).toBe('1 grudnia 2025 – 10 stycznia 2026')
+  })
+})
+
+describe('formatPrice', () => {
+  it.each([
+    ['120.00', null, `120${nbsp}zł`],
+    ['99.50', undefined, `99,50${nbsp}zł`],
+    ['1500.00', null, `1${nbsp}500${nbsp}zł`],
+    ['150.00', '250.00', `150–250${nbsp}zł`],
+    ['150.50', '250.00', `150,50–250${nbsp}zł`],
+  ])('formats %j to %j as %j', (price, priceMax, expected) => {
+    expect(formatPrice(price, priceMax)).toBe(expected)
+  })
+})
+
+describe('formatDuration', () => {
+  it.each([
+    [45, `45${nbsp}min`],
+    [60, `1${nbsp}h`],
+    [90, `1${nbsp}h 30${nbsp}min`],
+    [125, `2${nbsp}h 5${nbsp}min`],
+  ])('formats %i minutes as %j', (minutes, expected) => {
+    expect(formatDuration(minutes)).toBe(expected)
   })
 })
