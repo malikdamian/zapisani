@@ -1,11 +1,12 @@
-# Decisions (as of 2026-12-07)
+# Decisions (as of 2026-12-11)
 
 ## Product
 - Working name: **Zapisani** (may change; do not hard-code it in models or the database).
 - Start: one salon, about 5 staff; target: multi-tenant SaaS subscription (multi-tenancy from the start).
 - Phases:
   1. **Stage 0** – foundation + Finance module.
-  2. **Salon MVP** – used by staff.
+  2. **Salon MVP** – used by staff, built in steps: (1) services, stations and team; (2) clients;
+     (3) calendar; (4) checkout and pay; (5) SMS; (6) switch-over from Beautymanago.
   3. **Phase 2** – online booking via link, waitlist, packages (karnety), service add-ons, consent signing
      on a tablet, SMS campaigns, full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
@@ -129,8 +130,8 @@
 
 ### Entities
 Tenant, User, StaffMember (optional 1:1 with User), Client, ServiceCategory, Service, StaffService,
-ResourceType, Resource, WorkingHours, TimeOff, Booking + BookingItem (a visit with several services),
-PayRule, Voucher, MessageTemplate, MessageLog.
+ResourceType, Resource, StaffStation, OpeningHours, ClosedDay, WorkShift, TimeOff, CommissionRate,
+Booking + BookingItem (a visit with several services), Voucher, MessageTemplate, MessageLog.
 
 ### Stations and rooms
 - Stations/rooms are resources separate from staff, grouped by type (ResourceType = a pool).
@@ -138,10 +139,32 @@ PayRule, Voucher, MessageTemplate, MessageLog.
   1× brows and make-up station (make-up, henna, brow waxing).
 - Example: the treatment room is shared by a cosmetologist and two laser technicians; while lip augmentation
   is in progress, laser hair removal cannot start, and vice versa.
+- A station type has a number of units; each unit is a `Resource` row ("Manicure 1, 2, 3"), because
+  bookings point to one unit (ADR 003). The screen edits the count; units are added or archived to
+  match it. A type cannot be archived while active services use it.
+- A person may have her own unit of a type (`StaffStation`): each manicurist has her own table,
+  while the two pedicure seats are shared (no own unit). The calendar picks her own unit when it
+  is free, otherwise any free unit of the type.
 
 ### Services
+- Every service belongs to a category. The same name may exist in two categories (unique per
+  category among active services). Search matches service and category names ("RF" finds all RF
+  services).
 - Duration is optional. A service without a fixed duration gets its length when it is booked.
+- Price is fixed or a range (`price` and `price_max`), shown as "150–250 zł". The display form may
+  still change, so it lives in one formatting function.
 - VAT rate per service: 23% or 8% (editable list), default 23%.
+- Optional station type. Stored now, used from Phase 2: "available online", "requires consent".
+- Archived instead of deleted; archived services stay in history and reports.
+- Import of the Beautymanago price list (XLSX), with a preview: rows are new, duplicate (same
+  category and name, imported once), skipped (not a service: "Recepcja", "Zebranie zespołu",
+  "rolki") or need attention (no station where one is expected, price 0). Duration 0 or empty
+  becomes no duration; promotion notes are stale and dropped; packages are imported as normal
+  services until karnety (Phase 2). The BM code is kept as `external_id`, so a second import
+  updates services instead of adding duplicates. One transaction. The column mapping is in the doc
+  "Import danych z Beautymanago – analiza i mapowanie".
+- People are assigned to services (`StaffService`) a whole category at a time, then exceptions
+  are unticked.
 
 ### Bookings
 - Multi-service visit: one Booking with several sequential BookingItems, each with its own time, staff member,
@@ -182,6 +205,10 @@ PayRule, Voucher, MessageTemplate, MessageLog.
 - Commission rate per staff member, with overrides per service category or per service
   (e.g. 38% for manicure, 15% for laser hair removal). The most specific rate wins:
   service → category → staff member default. Rate history with effective dates.
+- `CommissionRate`: person, optional category or service (at most one), rate (0–100%, two
+  decimals), valid from. The rate for a visit is the most specific row valid on the visit's date,
+  so a new rate never changes past months. Rates are set in the person's profile and need
+  `manage_staff` and `view_all_earnings`.
 - Service paid with a voucher: commission YES (on the service value). Free service: commission NO by default
   (salon setting).
 - The app may calculate ZUS and tax, with manual correction. The results feed staff costs in Finance.
@@ -209,10 +236,24 @@ PayRule, Voucher, MessageTemplate, MessageLog.
 - Everyone can change their own first and last name ("Twoje dane" in the user menu); the header
   and the history of changes show it. Without a name the e-mail is shown.
 
-## Work schedule and permissions
-- Staff edit their own schedule; owner and manager edit everyone's.
-- The owner decides who may edit on their own, can require approval of changes, and can lock a month's
-  schedule after publishing it.
+## Opening hours, work schedule and time off
+- Opening hours per weekday, set in Ustawienia (`manage_settings`). A new business starts with
+  Mon–Fri 8:00–19:00, Sat 9:00–15:00, Sun closed. Closed days (holidays, inventory) are a separate
+  list of dates.
+- The schedule is stored as concrete shifts (`WorkShift`: person, date, start, end), not as a
+  weekly template (ADR 007). It is planned a month at a time in a grid (people × days) with hour
+  totals; "copy week" and "copy previous month" create shifts. A shift must fit the opening
+  hours of its day and cannot fall on a closed day; a person has no overlapping shifts.
+- Staff edit their own row (`edit_own_schedule`); `edit_all_schedules` edits everyone's. Approving
+  schedule changes and locking a published month are not built (history of changes is enough).
+- Time off: whole days, kind (vacation, sick leave, other), status (requested, approved,
+  rejected, cancelled). Whether it needs approval is a business setting, on by default; with it
+  off a request is approved at once and people with `edit_all_schedules` are notified by e-mail.
+  `edit_all_schedules` approves and rejects. Only approved time off blocks the calendar; it never
+  deletes shifts, so cancelling it restores the plan.
+- A deactivated person keeps her history; her future shifts are removed.
+- Each person has a colour in the calendar: a palette of colours readable behind dark text plus
+  a custom colour, so people keep the colours they know from Beautymanago.
 
 ## Clients – import from Beautymanago
 - Source: the Beautymanago client export (27 columns). The full column mapping is in the doc
