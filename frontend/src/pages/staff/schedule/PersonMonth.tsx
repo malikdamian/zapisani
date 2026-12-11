@@ -10,7 +10,7 @@ import { cellKey, changeCells, type Fill, fullName, shiftLabel, shortTime } from
 
 /** On a phone: one person's month as a list of days, by default the user's own ("Mój grafik"). */
 export function PersonMonth(props: ScheduleViewProps & { ownPerson: number | null }) {
-  const { days, people, opening, cells, totals, canEdit, ownPerson } = props
+  const { days, people, opening, cells, daysOff, totals, canEdit, ownPerson } = props
   const { t } = useTranslation()
   const [chosen, setChosen] = useState<number | null>(ownPerson)
   const [editing, setEditing] = useState<string>()
@@ -37,11 +37,14 @@ export function PersonMonth(props: ScheduleViewProps & { ownPerson: number | nul
         {days.map((day) => {
           const open = opening.get(day.date)
           const shifts = cells.get(cellKey(person.id, day.date)) ?? []
+          const off = daysOff.get(cellKey(person.id, day.date))
           const text = !open
             ? t('staff.schedule.closed')
-            : shifts.length
-              ? shifts.map((shift) => shiftLabel(shift.start_time, shift.end_time)).join(', ')
-              : t('staff.schedule.free')
+            : off
+              ? t(`staff.timeOff.kinds.${off}`)
+              : shifts.length
+                ? shifts.map((shift) => shiftLabel(shift.start_time, shift.end_time)).join(', ')
+                : t('staff.schedule.free')
           return (
             <UnstyledButton
               key={day.date}
@@ -56,8 +59,8 @@ export function PersonMonth(props: ScheduleViewProps & { ownPerson: number | nul
                 </Text>
                 <Text
                   size="sm"
-                  fw={shifts.length ? 500 : undefined}
-                  c={shifts.length ? undefined : 'dimmed'}
+                  fw={shifts.length || off ? 500 : undefined}
+                  c={shifts.length || off ? undefined : 'dimmed'}
                 >
                   {text}
                 </Text>
