@@ -36,8 +36,8 @@ export type ScheduleViewProps = {
   people: StaffMember[]
   opening: ReadonlyMap<string, Times | null>
   cells: ReadonlyMap<string, WorkShift[]>
-  /** The kind of approved time off on a person's day. */
-  daysOff: ReadonlyMap<string, TimeOffKindEnum>
+  /** The kind of approved time off on a person's day; null when the user may not see it. */
+  daysOff: ReadonlyMap<string, TimeOffKindEnum | null>
   totals: ReadonlyMap<number, number>
   presets: Times[]
   canEdit: (person: StaffMember) => boolean
@@ -46,7 +46,8 @@ export type ScheduleViewProps = {
 }
 
 /** The month as people × days. Selected days get hours or are cleared together. */
-export function ScheduleGrid(props: ScheduleViewProps & { perDay: ReadonlyMap<string, number> }) {
+/** ``perDay`` (people at work each day) only when the user sees the whole team. */
+export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<string, number> }) {
   const { days, people, opening, cells, daysOff, totals, perDay, canEdit } = props
   const { t } = useTranslation()
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
@@ -123,13 +124,16 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay: ReadonlyMap<st
                     const key = cellKey(person.id, day.date)
                     const shifts = cells.get(key) ?? []
                     const open = opening.get(day.date)
-                    const off = daysOff.get(key)
+                    const off = daysOff.has(key)
+                    const kind = daysOff.get(key) ?? null
                     const worked = shifts.length > 0 && !off
                     const labels = (
                       <>
                         {off && (
                           <Text size="xs" fw={600} lh={1.2}>
-                            {t(`staff.timeOff.short.${off}`)}
+                            {kind
+                              ? t(`staff.timeOff.short.${kind}`)
+                              : t('staff.timeOff.short.hidden')}
                           </Text>
                         )}
                         {shifts.map((shift) => (
@@ -150,7 +154,8 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay: ReadonlyMap<st
                         key={day.date}
                         className={`${classes.cell} ${worked ? classes.planned : ''}`}
                         data-closed={open ? undefined : true}
-                        data-off={off ? true : undefined}
+                        data-off={off || undefined}
+                        data-kind-hidden={(off && !kind) || undefined}
                         data-selected={selected.has(key) || undefined}
                         style={worked ? { backgroundColor: person.color } : undefined}
                       >
@@ -181,25 +186,27 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay: ReadonlyMap<st
               )
             })}
           </Table.Tbody>
-          <Table.Tfoot>
-            <Table.Tr>
-              <Table.Th>
-                <Text size="xs" c="dimmed">
-                  {t('staff.schedule.peopleAtWork')}
-                </Text>
-              </Table.Th>
-              {days.map((day) => (
-                <Table.Td key={day.date} ta="center" px={0}>
+          {perDay && (
+            <Table.Tfoot>
+              <Table.Tr>
+                <Table.Th>
                   <Text size="xs" c="dimmed">
-                    {perDay.get(day.date) ?? ''}
+                    {t('staff.schedule.peopleAtWork')}
                   </Text>
+                </Table.Th>
+                {days.map((day) => (
+                  <Table.Td key={day.date} ta="center" px={0}>
+                    <Text size="xs" c="dimmed">
+                      {perDay.get(day.date) ?? ''}
+                    </Text>
+                  </Table.Td>
+                ))}
+                <Table.Td>
+                  <VisuallyHidden>{t('staff.schedule.hours')}</VisuallyHidden>
                 </Table.Td>
-              ))}
-              <Table.Td>
-                <VisuallyHidden>{t('staff.schedule.hours')}</VisuallyHidden>
-              </Table.Td>
-            </Table.Tr>
-          </Table.Tfoot>
+              </Table.Tr>
+            </Table.Tfoot>
+          )}
         </Table>
       </Table.ScrollContainer>
     </>

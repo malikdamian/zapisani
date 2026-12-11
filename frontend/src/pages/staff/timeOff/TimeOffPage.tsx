@@ -102,14 +102,10 @@ export function TimeOffPage() {
       person={byId.get(row.staff_member)}
       actions={actions}
       onCancel={canCancel(me, row, today) ? () => cancel.mutate({ id: row.id }) : undefined}
-      onHistory={
-        planner || row.staff_member === me.staff_member
-          ? () => {
-              setHistoryOf(row)
-              historyState.open()
-            }
-          : undefined
-      }
+      onHistory={() => {
+        setHistoryOf(row)
+        historyState.open()
+      }}
     />
   )
 
@@ -173,7 +169,7 @@ export function TimeOffPage() {
       )}
 
       <Stack gap="xs">
-        <Title order={4}>{t('staff.timeOff.month')}</Title>
+        <Title order={4}>{planner ? t('staff.timeOff.month') : t('staff.timeOff.mine')}</Title>
         <Group gap="xs">
           <Group gap={4} wrap="nowrap">
             <ActionIcon
@@ -194,19 +190,21 @@ export function TimeOffPage() {
               <IconChevronRight size={16} />
             </ActionIcon>
           </Group>
-          <Select
-            aria-label={t('staff.timeOff.person')}
-            placeholder={t('staff.timeOff.allPeople')}
-            data={(people.data ?? []).map((item) => ({
-              value: String(item.id),
-              label: fullName(item),
-            }))}
-            value={person}
-            onChange={setPerson}
-            clearable
-            searchable
-            w={200}
-          />
+          {planner && (
+            <Select
+              aria-label={t('staff.timeOff.person')}
+              placeholder={t('staff.timeOff.allPeople')}
+              data={(people.data ?? []).map((item) => ({
+                value: String(item.id),
+                label: fullName(item),
+              }))}
+              value={person}
+              onChange={setPerson}
+              clearable
+              searchable
+              w={200}
+            />
+          )}
           <Select
             aria-label={t('staff.timeOff.statusFilter')}
             placeholder={t('staff.timeOff.anyStatus')}

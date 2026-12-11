@@ -230,7 +230,8 @@
       "short": {
         "vacation": "Urlop",
         "sick_leave": "L4",
-        "other": "Wolne"
+        "other": "Inne",
+        "hidden": "Wolne"
       },
       "statuses": {
         "requested": "Do zatwierdzenia",
@@ -257,7 +258,9 @@
       "needsApproval": "Wniosek trafi do zatwierdzenia. Jego status zobaczysz na liście urlopów.",
       "approvedAtOnce": "Wolne od razu trafi do grafiku. Zaplanowane zmiany zostają, ale w te dni się nie liczą.",
       "noPerson": "Twoje konto nie jest połączone z osobą z zespołu, więc nie możesz zgłosić wolnego.",
-      "send": "Wyślij"
+      "send": "Wyślij",
+      "absent": "Nieobecność",
+      "mine": "Moje urlopy"
     },
     "schedule": {
       "loadFailed": "Nie udało się wczytać grafiku.",
@@ -291,7 +294,8 @@
       "monthTotal": "W tym miesiącu: {{hours}}",
       "closed": "salon zamknięty",
       "free": "wolne",
-      "noPeople": "Nie dodano jeszcze nikogo."
+      "noPeople": "Nie dodano jeszcze nikogo.",
+      "noOwnPerson": "Twoje konto nie jest połączone z osobą z zespołu, więc nie masz własnego grafiku."
     },
     "people": {
       "description": "Osoby, które pracują w salonie. Konto w aplikacji mają tylko te, które się logują.",

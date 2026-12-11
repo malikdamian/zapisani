@@ -37,11 +37,14 @@ export function PersonMonth(props: ScheduleViewProps & { ownPerson: number | nul
         {days.map((day) => {
           const open = opening.get(day.date)
           const shifts = cells.get(cellKey(person.id, day.date)) ?? []
-          const off = daysOff.get(cellKey(person.id, day.date))
+          const off = daysOff.has(cellKey(person.id, day.date))
+          const kind = daysOff.get(cellKey(person.id, day.date)) ?? null
           const text = !open
             ? t('staff.schedule.closed')
             : off
-              ? t(`staff.timeOff.kinds.${off}`)
+              ? kind
+                ? t(`staff.timeOff.kinds.${kind}`)
+                : t('staff.timeOff.absent')
               : shifts.length
                 ? shifts.map((shift) => shiftLabel(shift.start_time, shift.end_time)).join(', ')
                 : t('staff.schedule.free')
