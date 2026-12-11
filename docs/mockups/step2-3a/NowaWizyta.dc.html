@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Nowa wizyta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 1000px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">AM Salon</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="Kalendarz.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="Klienci.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="ImportKlientow.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 18px 20px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Nowa wizyta</h1>
+
+
+<div style="position: relative; min-height: 900px">
+<div style="position: absolute; inset: 0; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; background-image: repeating-linear-gradient(to bottom, #ececE6 0 1px, transparent 1px 32px), repeating-linear-gradient(to right, transparent 0 52px, #e4e4df 52px 53px, transparent 53px 260px)"></div>
+<div style="position: absolute; inset: 0; background: #1d1d1b55; border-radius: 10px"></div>
+<div role="dialog" aria-label="Nowa wizyta" style="position: relative; margin: 20px auto; width: 680px; max-width: 100%; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px #00000040; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+<div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 20px">Nowa wizyta</strong><a href="Kalendarz.dc.html" aria-label="Zamknij" style="font-size: 22px; color: #5f5f5a">×</a></div>
+
+<div style="display: flex; flex-direction: column; gap: 6px"><label style="font-weight: 600">Klientka</label>
+<sc-if value="{{hasClient}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 8px 12px"><div style="flex: 1"><div style="font-weight: 700">{{client.name}}</div><div style="font-size: 13px; color: #5f5f5a">{{client.phone}} · {{client.visits}} wizyt · nie przyszła: {{client.ns}}</div></div><button onClick="{{clearClient}}" style="border: 0; background: transparent; color: #0f5f57; font-weight: 600; cursor: pointer">Zmień</button></div>
+<sc-if value="{{client.alert}}" hint-placeholder-val="{{ true }}"><div style="background: #fff1e6; border: 1px solid #f5c9a5; border-radius: 8px; padding: 8px 12px; color: #7c2d12"><strong>Ważna informacja:</strong> {{client.alert}}</div></sc-if>
+</sc-if>
+<sc-if value="{{noClient}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{notNew}}" hint-placeholder-val="{{ true }}">
+<input aria-label="Szukaj klientki" placeholder="Nazwisko lub telefon" value="{{cq}}" onChange="{{onCq}}" style="height: 40px; border: 1px solid #0f5f57; border-radius: 8px; padding: 0 12px; font-size: 14px">
+<div style="border: 1px solid #e4e4df; border-radius: 8px; overflow: hidden">
+<sc-for list="{{cres}}" as="r" hint-placeholder-count="3"><button onClick="{{r.pick}}" style="display: flex; width: 100%; justify-content: space-between; gap: 8px; padding: 9px 12px; border: 0; border-bottom: 1px solid #efefea; background: #fff; text-align: left; cursor: pointer"><span style="font-weight: 600">{{r.name}}</span><span style="color: #5f5f5a">{{r.phone}}</span></button></sc-for>
+<button onClick="{{openNew}}" style="display: block; width: 100%; padding: 9px 12px; border: 0; background: #fafaf7; text-align: left; color: #0f5f57; font-weight: 600; cursor: pointer">+ Nowa klientka{{newLabel}}</button>
+</div>
+</sc-if>
+<sc-if value="{{isNew}}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid #0f5f57; border-radius: 8px; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<input placeholder="Imię *" style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px"><input placeholder="Nazwisko" style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px">
+<input placeholder="Telefon *" value="{{newPhone}}" style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px"><input placeholder="E-mail" style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px">
+<input placeholder="Ważna informacja (np. uczulenia)" style="grid-column: 1 / -1; height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px">
+<div style="grid-column: 1 / -1; display: flex; gap: 14px; font-size: 13px"><label><input type="checkbox" checked> Zgoda na przypomnienia SMS</label><label><input type="checkbox"> Zgoda na marketing</label><span style="flex: 1"></span><button onClick="{{cancelNew}}" style="border: 0; background: transparent; color: #5f5f5a; cursor: pointer">Anuluj</button></div>
+</div>
+</sc-if>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px"><label style="font-weight: 600">Usługa</label>
+<sc-if value="{{hasSvc}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 10px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 8px 12px"><div style="flex: 1"><div style="font-weight: 700">{{svc.name}}</div><div style="font-size: 13px; color: #5f5f5a">{{svc.cat}} · {{svc.dur}} min · {{svc.price}}</div></div><button onClick="{{clearSvc}}" style="border: 0; background: transparent; color: #0f5f57; font-weight: 600; cursor: pointer">Zmień</button></div></sc-if>
+<sc-if value="{{noSvc}}" hint-placeholder-val="{{ false }}">
+<input aria-label="Szukaj usługi" placeholder="Usługa lub kategoria, np. pedi" value="{{sq}}" onChange="{{onSq}}" style="height: 40px; border: 1px solid #0f5f57; border-radius: 8px; padding: 0 12px; font-size: 14px">
+<div style="border: 1px solid #e4e4df; border-radius: 8px; max-height: 220px; overflow-y: auto">
+<sc-for list="{{sres}}" as="g" hint-placeholder-count="2"><div style="padding: 6px 12px; font-size: 12px; color: #5f5f5a; background: #fafaf7">{{g.cat}}</div><sc-for list="{{g.items}}" as="s" hint-placeholder-count="2"><button onClick="{{s.pick}}" style="display: flex; width: 100%; justify-content: space-between; padding: 8px 12px; border: 0; border-bottom: 1px solid #efefea; background: #fff; text-align: left; cursor: pointer"><span>{{s.name}}</span><span style="color: #5f5f5a">{{s.dur}} min · {{s.price}}</span></button></sc-for></sc-for>
+</div>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px"><label style="font-weight: 600">Osoba</label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{staff}}" as="p" hint-placeholder-count="4"><button onClick="{{p.pick}}" style="display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px; border: 2px solid {{p.border}}; background: #fff; cursor: pointer; opacity: {{p.op}}"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{p.color}}"></span>{{p.name}}</button></sc-for></div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 10px; align-items: end">
+<div><label style="font-weight: 600; display: block; margin-bottom: 6px">Dzień</label><div style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center">Pt 11.12.2026</div></div>
+<div><label style="font-weight: 600; display: block; margin-bottom: 6px">Godzina</label><select value="{{time}}" onChange="{{onTime}}" style="width: 100%; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 8px; background: #fff"><sc-for list="{{times}}" as="t" hint-placeholder-count="10"><option value="{{t.v}}">{{t.l}}</option></sc-for></select></div>
+<div><label style="font-weight: 600; display: block; margin-bottom: 6px">Czas (min)</label><input type="number" step="5" value="{{dur}}" onChange="{{onDur}}" style="width: 100%; box-sizing: border-box; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px"></div>
+<div style="padding-bottom: 9px; color: #3d3d39">do <strong>{{end}}</strong></div>
+</div>
+
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px"><span style="font-weight: 600">Stanowisko:</span><span>{{station}}</span><a href="#" style="font-size: 13px">zmień</a></div>
+<input placeholder="Notatka do wizyty (widzi cały zespół)" style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px">
+
+<sc-for list="{{errors}}" as="e" hint-placeholder-count="1"><div style="background: #fee2e2; border: 1px solid #f5b5b5; color: #991b1b; border-radius: 8px; padding: 8px 12px"><strong>Nie da się zapisać:</strong> {{e}}</div></sc-for>
+<sc-for list="{{warnings}}" as="w" hint-placeholder-count="1"><div style="background: #fdecc8; border: 1px solid #f3d9a4; color: #7a4a06; border-radius: 8px; padding: 8px 12px">{{w}}</div></sc-for>
+<sc-if value="{{canOverride}}" hint-placeholder-val="{{ true }}"><label style="display: flex; gap: 8px; align-items: center; color: #7a4a06; cursor: pointer"><input type="checkbox" checked="{{override}}" onChange="{{toggleOverride}}">Zapisz mimo to (zapisze się w historii wizyty)</label></sc-if>
+
+<div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #efefea; padding-top: 14px"><a href="Kalendarz.dc.html" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d6d6d0; color: #1d1d1b; font-weight: 600; display: flex; align-items: center">Anuluj</a><button style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: {{saveBg}}; color: #fff; font-weight: 600; cursor: {{saveCur}}">Zapisz wizytę</button></div>
+</div>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { client: 0, cq: '', isNew: false, svc: 'Manicure hybrydowy', sq: '', staff: 1, time: 15.5, dur: 90, override: false }; }
+  renderVals() {
+    const C = [["Zofia Lis", "+48 601 234 567", ["Stała klientka"], "Uczulenie na lateks", "9.12.2026", 14, 0], ["Marta Kowalczyk", "+48 512 880 431", ["Stała klientka", "Laser"], "", "2.12.2026", 22, 1], ["Joanna Wrona", "+48 693 117 205", [], "", "28.11.2026", 3, 0], ["Karolina Mazur", "+48 788 402 916", ["VIP"], "Ciąża, bez laseru do 05.2027", "10.12.2026", 31, 0], ["Natalia Sowa", "+48 601 559 120", [], "", "14.10.2026", 2, 2], ["Iwona Pawlak", "+48 504 300 781", ["Stała klientka"], "", "5.12.2026", 18, 0], ["Ewa Duda", "brak telefonu", [], "Cukrzyca, delikatnie przy skórkach", "1.09.2026", 6, 0], ["Agnieszka Bąk", "+48 666 041 338", ["Laser"], "", "7.12.2026", 9, 0], ["Paulina Kos", "+48 601 234 567", [], "", "", 0, 0], ["Magdalena Wilk", "+48 535 912 604", ["Szkolenie"], "", "20.11.2026", 4, 1]];
+    const SV = [['Manicure', 'Manicure hybrydowy', 90, '140 zł', 'man'], ['Manicure', 'Uzupełnienie żelu', 60, '160 zł', 'man'], ['Manicure', 'Naprawa paznokcia', 15, '20 zł', 'man'], ['Pedicure', 'Pedicure hybrydowy', 75, '170 zł', 'ped'], ['Pedicure', 'Pedicure leczniczy', 60, '190 zł', 'ped'], ['Brwi i rzęsy', 'Henna brwi', 30, '60 zł', 'brw'], ['Brwi i rzęsy', 'Depilacja brwi woskiem', 30, '40 zł', 'brw'], ['Kosmetologia', 'RF twarz', 60, '250 zł', 'gab'], ['Kosmetologia', 'Powiększanie ust 1 ml', 90, '900–1 100 zł', 'gab'], ['Kosmetologia', 'Konsultacja kosmetologiczna', 45, '100 zł', '']];
+    const STAFF = [['Anna M.', '#f6d7a7', 9, 17, ['Kosmetologia'], [[9, 10], [10.5, 11.25], [12, 13.5], [14, 15], [15.5, 16.5]], ''],
+      ['Basia N.', '#f4c7c3', 8, 16, ['Manicure', 'Pedicure'], [[8, 9.5], [10, 11.5], [13.5, 15], [15.25, 15.5]], 'Manicure 2'],
+      ['Celina K.', '#c9e7b8', 11, 19, ['Manicure', 'Pedicure'], [[11, 12.25], [13, 14], [15, 16.5]], 'Manicure 3'],
+      ['Dorota W.', '#bcd4f6', 8, 14, ['Brwi i rzęsy'], [[8.5, 9], [9.5, 10.25], [11, 11.5], [12.5, 13.5]], '']];
+    const UNITS = { man: [['Manicure 1', [[9, 10.5]]], ['Manicure 2', [[8, 9.5], [10, 11.5], [13.5, 15], [15.25, 15.5]]], ['Manicure 3', []]], ped: [['Pedicure 1', [[11, 12.25], [15, 16.5]]], ['Pedicure 2', [[13, 14], [14.5, 16]]]], brw: [['Brwi i makijaż', [[8.5, 9], [9.5, 10.25], [11, 11.5], [12.5, 13.5]]]], gab: [['Gabinet', [[9, 10], [10.5, 11.25], [12, 13.5], [14, 15], [15.5, 16.5]]]] };
+    const fmt = (h) => Math.floor(h) + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+    const ov = (a, b, s, e) => a < e && s < b;
+    const st = this.state;
+    const cl = st.client === null ? null : C[st.client];
+    const sv = SV.find((s) => s[1] === st.svc);
+    const p = STAFF[st.staff];
+    const start = st.time, end = st.time + (Number(st.dur) || 0) / 60;
+    const errors = [], warnings = [];
+    let station = '–';
+    if (sv) {
+      const busy = p[5].find(([s, e]) => ov(s, e, start, end));
+      if (busy) errors.push(p[0] + ' ma już wizytę ' + fmt(busy[0]) + '–' + fmt(busy[1]) + '.');
+      if (sv[4]) {
+        const units = UNITS[sv[4]];
+        const own = units.find((u) => u[0] === p[6]);
+        const free = (u) => !u[1].some(([s, e]) => ov(s, e, start, end));
+        const pick = own && free(own) ? own : units.find(free);
+        if (pick) station = pick[0] + (pick[0] === p[6] ? ' (jej stanowisko)' : '') + ', wybrane automatycznie';
+        else errors.push('Wszystkie stanowiska typu ' + sv[0] + ' są zajęte ' + fmt(start) + '–' + fmt(end) + ' (' + units.map((u) => u[0]).join(', ') + ').');
+      } else station = 'nie wymaga stanowiska';
+      if (start < p[2] || end > p[3]) warnings.push(p[0] + ' pracuje dziś ' + fmt(p[2]) + '–' + fmt(p[3]) + '. Wizyta wychodzi poza grafik.');
+      if (!p[4].includes(sv[0])) warnings.push(p[0] + ' nie wykonuje usług z kategorii ' + sv[0] + '.');
+    }
+    const groups = {};
+    const q = st.sq.toLowerCase();
+    SV.filter((s) => !q || s[1].toLowerCase().includes(q) || s[0].toLowerCase().includes(q)).forEach((s) => { (groups[s[0]] = groups[s[0]] || []).push(s); });
+    const cq = st.cq.toLowerCase(), cd = st.cq.replace(/[^0-9]/g, '');
+    const cres = C.map((c, i) => [c, i]).filter(([c]) => cq.length >= 2 && ((cd.length >= 3 && c[1].replace(/[^0-9]/g, '').includes(cd)) || (!cd && c[0].toLowerCase().includes(cq)))).slice(0, 4);
+    const ok = sv && cl && !errors.length && (!warnings.length || st.override);
+    return {
+      hasClient: !!cl, noClient: !cl, notNew: !st.isNew, isNew: st.isNew,
+      client: cl ? { name: cl[0], phone: cl[1], alert: cl[3], visits: String(cl[5]), ns: String(cl[6]) } : {},
+      clearClient: () => this.setState({ client: null, cq: '' }),
+      cq: st.cq, onCq: (e) => this.setState({ cq: e.target.value }),
+      cres: cres.map(([c, i]) => ({ name: c[0], phone: c[1], pick: () => this.setState({ client: i }) })),
+      newLabel: cd.length >= 3 ? ' z numerem ' + st.cq : '', newPhone: cd.length >= 3 ? st.cq : '',
+      openNew: () => this.setState({ isNew: true }), cancelNew: () => this.setState({ isNew: false }),
+      hasSvc: !!sv, noSvc: !sv, svc: sv ? { name: sv[1], cat: sv[0], dur: String(sv[2]), price: sv[3] } : {},
+      clearSvc: () => this.setState({ svc: null, sq: '' }), sq: st.sq, onSq: (e) => this.setState({ sq: e.target.value }),
+      sres: Object.keys(groups).map((g) => ({ cat: g, items: groups[g].map((s) => ({ name: s[1], dur: String(s[2]), price: s[3], pick: () => this.setState({ svc: s[1], dur: s[2], override: false }) })) })),
+      staff: STAFF.map((s, i) => ({ name: s[0], color: s[1], border: i === st.staff ? '#0f5f57' : '#e4e4df', op: sv && !s[4].includes(sv[0]) ? 0.45 : 1, pick: () => this.setState({ staff: i, override: false }) })),
+      time: String(st.time), onTime: (e) => this.setState({ time: Number(e.target.value), override: false }),
+      times: Array.from({ length: 44 }, (_, i) => ({ v: String(8 + i / 4), l: fmt(8 + i / 4) })),
+      dur: String(st.dur), onDur: (e) => this.setState({ dur: e.target.value }), end: fmt(end),
+      station, errors, warnings, canOverride: !errors.length && warnings.length > 0, override: st.override, toggleOverride: () => this.setState({ override: !st.override }),
+      saveBg: ok ? '#0f5f57' : '#9fbfba', saveCur: ok ? 'pointer' : 'not-allowed'
+    };
+  }
+}
+</script>
+</body>
+</html>

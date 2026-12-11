@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kalendarz</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 1000px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="position: relative; width: 340px"><div style="display: flex; align-items: center; gap: 8px; height: 38px; border: 1px solid {{hqBorder}}; border-radius: 8px; padding: 0 12px; box-sizing: border-box; background: #fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f5f5a" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input aria-label="Szybkie wyszukiwanie klientki" placeholder="Telefon lub nazwisko, np. 4567" value="{{hq}}" onChange="{{onHq}}" style="border: 0; outline: 0; flex: 1; font-size: 14px; background: transparent"></div>
+<sc-if value="{{hqOpen}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: 44px; left: 0; width: 420px; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; box-shadow: 0 10px 30px #0000001f; z-index: 20; overflow: hidden">
+<sc-for list="{{hqRes}}" as="r" hint-placeholder-count="2"><div style="padding: 12px 14px; border-bottom: 1px solid #efefea; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><a href="Karta.dc.html" style="font-weight: 700; color: #1d1d1b">{{r.name}}</a><span style="color: #3d3d39">{{r.phone}}</span></div>
+<sc-if value="{{r.alert}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; color: #9a3412; background: #fff1e6; border-radius: 6px; padding: 4px 8px">{{r.alert}}</div></sc-if>
+<div style="font-size: 12px; color: #5f5f5a">{{r.next}}</div>
+<div style="display: flex; gap: 8px; margin-top: 4px"><a href="NowaWizyta.dc.html" style="height: 30px; padding: 0 12px; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 600; font-size: 13px; display: flex; align-items: center">Umów wizytę</a><a href="Karta.dc.html" style="height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #d6d6d0; color: #1d1d1b; font-weight: 600; font-size: 13px; display: flex; align-items: center">Karta</a></div>
+</div></sc-for>
+<sc-if value="{{hqNone}}" hint-placeholder-val="{{ false }}"><div style="padding: 14px; display: flex; flex-direction: column; gap: 8px"><div style="color: #5f5f5a">Brak klientki z numerem {{hq}}.</div><a href="NowaWizyta.dc.html" style="align-self: flex-start; height: 32px; padding: 0 12px; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 600; display: flex; align-items: center">Dodaj klientkę z tym numerem</a></div></sc-if>
+</div>
+</sc-if></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">AM Salon</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="Kalendarz.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="Klienci.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="ImportKlientow.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 18px 20px 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Kalendarz</h1>
+
+
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<div style="display: flex; border: 1px solid #d6d6d0; border-radius: 8px; overflow: hidden; background: #fff"><button style="height: 36px; padding: 0 12px; border: 0; background: #fff; cursor: pointer" aria-label="Poprzedni dzień">‹</button><button style="height: 36px; padding: 0 14px; border: 0; border-left: 1px solid #d6d6d0; border-right: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Dziś</button><button style="height: 36px; padding: 0 12px; border: 0; background: #fff; cursor: pointer" aria-label="Następny dzień">›</button></div>
+<strong style="font-size: 18px">Piątek, 11 grudnia 2026</strong>
+<span style="flex: 1"></span>
+<div style="display: flex; border: 1px solid #d6d6d0; border-radius: 8px; overflow: hidden; background: #fff"><button style="height: 36px; padding: 0 14px; border: 0; background: #cfe6e1; color: #0a4540; font-weight: 600">Dzień</button><button style="height: 36px; padding: 0 14px; border: 0; background: #fff; cursor: pointer">Tydzień</button></div>
+<div style="display: flex; border: 1px solid #d6d6d0; border-radius: 8px; overflow: hidden; background: #fff"><sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button onClick="{{f.go}}" style="height: 36px; padding: 0 12px; border: 0; background: {{f.bg}}; color: {{f.fg}}; font-weight: {{f.w}}; cursor: pointer">{{f.l}}</button></sc-for></div>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer"><input type="checkbox" checked="{{showOff}}" onChange="{{toggleOff}}">Pokaż niepracujące</label>
+<a href="NowaWizyta.dc.html" style="height: 38px; padding: 0 16px; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 600; display: flex; align-items: center">+ Nowa wizyta</a>
+</div>
+<div style="display: flex; gap: 16px; align-items: flex-start">
+<div style="flex: 1 1 auto; min-width: 0; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; overflow: hidden">
+<div style="display: flex; border-bottom: 1px solid #e4e4df">
+<div style="flex: 0 0 52px"></div>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="4"><div style="flex: 1 1 0; min-width: 0; padding: 8px 10px; border-left: 1px solid #e4e4df; display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{c.color}}; flex: none"></span><div style="min-width: 0"><div style="font-weight: 600; white-space: nowrap">{{c.name}}</div><div style="font-size: 12px; color: {{c.hFg}}">{{c.hours}} · {{c.n}}</div></div></div></sc-for>
+</div>
+<div style="display: flex; position: relative">
+<div style="flex: 0 0 52px; position: relative; height: 704px"><sc-for list="{{hours}}" as="h" hint-placeholder-count="11"><div style="position: absolute; top: {{h.top}}px; right: 8px; font-size: 11px; color: #8a8a84">{{h.l}}</div></sc-for></div>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+<div style="flex: 1 1 0; min-width: 0; position: relative; height: 704px; border-left: 1px solid #e4e4df; background-image: repeating-linear-gradient(to bottom, #ececE6 0 1px, transparent 1px 32px)">
+<sc-for list="{{c.off}}" as="o" hint-placeholder-count="2"><div style="position: absolute; left: 0; right: 0; top: {{o.top}}px; height: {{o.h}}px; background: repeating-linear-gradient(135deg, #f1f1ec 0 6px, #e9e9e3 6px 12px); display: flex; align-items: center; justify-content: center; color: #5f5f5a; font-weight: 600">{{o.l}}</div></sc-for>
+<sc-for list="{{c.items}}" as="v" hint-placeholder-count="4"><button onClick="{{v.open}}" title="{{v.tip}}" style="position: absolute; left: 3px; right: 3px; top: {{v.top}}px; height: {{v.h}}px; box-sizing: border-box; text-align: left; border: 0; border-left: 4px solid {{v.bar}}; border-radius: 6px; background: {{v.bg}}; padding: 3px 6px; overflow: hidden; cursor: pointer; font-size: 12px; line-height: 1.3; color: #1d1d1b; opacity: {{v.op}}; outline: {{v.outline}}">
+<div style="display: flex; gap: 4px; align-items: center; font-weight: 700; text-decoration: {{v.strike}}"><span style="white-space: nowrap">{{v.time}}</span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{v.client}}</span><sc-if value="{{v.alert}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a3412" stroke-width="2.6" aria-label="Ważna informacja" style="flex: none"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg></sc-if></div>
+<sc-if value="{{v.long}}" hint-placeholder-val="{{ true }}"><div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{v.service}}</div><div style="color: #3d3d39">{{v.phone}}</div></sc-if>
+</button></sc-for>
+</div>
+</sc-for>
+<div style="position: absolute; left: 52px; right: 0; top: {{nowTop}}px; height: 2px; background: #dc2626; pointer-events: none"></div>
+</div>
+</div>
+<aside style="flex: 0 0 330px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{noSel}}" hint-placeholder-val="{{ true }}">
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 14px 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px"><strong>Grudzień 2026</strong><span style="color: #5f5f5a">‹ ›</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 12px">
+<sc-for list="{{mini}}" as="m" hint-placeholder-count="35"><div style="padding: 5px 0; border-radius: 6px; background: {{m.bg}}; color: {{m.fg}}; font-weight: {{m.w}}">{{m.l}}</div></sc-for>
+</div></section>
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px"><strong>Statusy</strong>
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 8px"><span style="width: 14px; height: 14px; border-radius: 3px; background: {{l.c}}"></span>{{l.l}}</div></sc-for>
+<div style="font-size: 12px; color: #5f5f5a">Kliknij wizytę, żeby zobaczyć szczegóły. Kliknij puste pole, żeby umówić wizytę na tę godzinę i do tej osoby.</div></section>
+</sc-if>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start"><div><div style="font-size: 12px; color: #5f5f5a">{{s.when}}</div><div style="font-size: 18px; font-weight: 700"><a href="Karta.dc.html" style="color: #1d1d1b">{{s.client}}</a></div><a href="#" style="font-weight: 600">{{s.phone}}</a></div><button onClick="{{close}}" aria-label="Zamknij" style="border: 0; background: transparent; font-size: 20px; cursor: pointer; color: #5f5f5a">×</button></div>
+<sc-if value="{{s.alert}}" hint-placeholder-val="{{ false }}"><div style="background: #fff1e6; border: 1px solid #f5c9a5; border-radius: 8px; padding: 8px 10px; color: #7c2d12; font-size: 13px"><strong>Ważna informacja:</strong> {{s.alert}}</div></sc-if>
+<dl style="display: grid; grid-template-columns: 90px 1fr; gap: 6px 10px; margin: 0; font-size: 13px"><dt style="color: #5f5f5a">Usługa</dt><dd style="margin: 0">{{s.service}}</dd><dt style="color: #5f5f5a">Osoba</dt><dd style="margin: 0">{{s.staff}}</dd><dt style="color: #5f5f5a">Stanowisko</dt><dd style="margin: 0">{{s.station}}</dd><dt style="color: #5f5f5a">Cena</dt><dd style="margin: 0">{{s.price}}</dd><dt style="color: #5f5f5a">Status</dt><dd style="margin: 0"><span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{s.stBg}}; color: {{s.stFg}}">{{s.status}}</span></dd></dl>
+<sc-if value="{{s.canAct}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-if value="{{s.canConfirm}}" hint-placeholder-val="{{ true }}"><button onClick="{{doConfirm}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: #16a34a; color: #fff; font-weight: 600; cursor: pointer">Potwierdź</button></sc-if>
+<button onClick="{{doDone}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: #0f5f57; color: #fff; font-weight: 600; cursor: pointer">Zakończona</button>
+<button onClick="{{doNs}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Nie przyszła</button>
+<button onClick="{{openCancel}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #f5b5b5; background: #fff; color: #991b1b; font-weight: 600; cursor: pointer">Odwołaj</button>
+<a href="NowaWizyta.dc.html" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #d6d6d0; color: #1d1d1b; font-weight: 600; display: flex; align-items: center">Edytuj</a>
+</div></sc-if>
+<sc-if value="{{s.canRestore}}" hint-placeholder-val="{{ false }}"><button onClick="{{doRestore}}" style="align-self: flex-start; height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Przywróć wizytę</button></sc-if>
+<sc-if value="{{cancelOpen}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid #f5b5b5; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px"><strong style="color: #991b1b">Powód odwołania</strong>
+<sc-for list="{{reasons}}" as="r" hint-placeholder-count="4"><label style="display: flex; gap: 8px; align-items: center; cursor: pointer"><input type="radio" name="reason" checked="{{r.on}}" onChange="{{r.pick}}">{{r.l}}</label></sc-for>
+<input placeholder="Notatka (opcjonalnie)" style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px">
+<div style="display: flex; gap: 8px"><button onClick="{{doCancel}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: {{cancelBg}}; color: #fff; font-weight: 600; cursor: pointer">Odwołaj wizytę</button><button onClick="{{closeCancel}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; cursor: pointer">Wróć</button></div></div></sc-if>
+<div style="font-size: 12px; color: #5f5f5a; border-top: 1px solid #efefea; padding-top: 10px">{{s.hist}}</div>
+</section>
+</sc-if>
+</aside>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { f: 'active', showOff: false, sel: null, st: {}, cancelOpen: false, reason: null, hq: '' }; }
+  renderVals() {
+    const PX = 64, NOW = 13 + 20 / 60;
+    const STAFF = [['Anna M.', '#f6d7a7', 9, 17], ['Basia N.', '#f4c7c3', 8, 16], ['Celina K.', '#c9e7b8', 11, 19], ['Dorota W.', '#bcd4f6', 8, 14], ['Ewelina Z.', '#d6c8f2', null, null]];
+    const A = { 'Zofia Lis': 'Uczulenie na lateks, rękawiczki nitrylowe', 'Karolina Mazur': 'Ciąża, bez laseru do 05.2027', 'Ewa Duda': 'Cukrzyca, delikatnie przy skórkach' };
+    const PH = { 'Zofia Lis': '+48 601 234 567', 'Marta Kowalczyk': '+48 512 880 431', 'Joanna Wrona': '+48 693 117 205', 'Karolina Mazur': '+48 788 402 916', 'Natalia Sowa': '+48 601 559 120', 'Iwona Pawlak': '+48 504 300 781', 'Ewa Duda': 'brak telefonu', 'Agnieszka Bąk': '+48 666 041 338', 'Paulina Kos': '+48 601 234 567', 'Magdalena Wilk': '+48 535 912 604', 'Ola Zając': '+48 722 650 114' };
+    const V = [
+      ['a1', 0, 9, 60, 'Karolina Mazur', 'RF twarz', 'completed', 'Gabinet', '250 zł'],
+      ['a2', 0, 10.5, 45, 'Joanna Wrona', 'Konsultacja kosmetologiczna', 'completed', 'Gabinet', '100 zł'],
+      ['a3', 0, 12, 90, 'Agnieszka Bąk', 'Powiększanie ust 1 ml', 'confirmed', 'Gabinet', '900–1 100 zł'],
+      ['a4', 0, 14, 60, 'Marta Kowalczyk', 'Depilacja laserowa: nogi', 'confirmed', 'Gabinet', '450 zł'],
+      ['a5', 0, 15.5, 60, 'Ola Zając', 'Oczyszczanie wodorowe', 'scheduled', 'Gabinet', '220 zł'],
+      ['b1', 1, 8, 90, 'Iwona Pawlak', 'Manicure hybrydowy', 'completed', 'Manicure 2 (jej)', '140 zł'],
+      ['b2', 1, 10, 90, 'Zofia Lis', 'Manicure hybrydowy', 'completed', 'Manicure 2 (jej)', '140 zł'],
+      ['b3', 1, 12, 60, 'Natalia Sowa', 'Uzupełnienie żelu', 'no_show', 'Manicure 2 (jej)', '160 zł'],
+      ['b4', 1, 13.5, 90, 'Paulina Kos', 'Manicure hybrydowy', 'confirmed', 'Manicure 2 (jej)', '140 zł'],
+      ['b5', 1, 15.25, 15, 'Ewa Duda', 'Naprawa paznokcia', 'scheduled', 'Manicure 2 (jej)', '20 zł'],
+      ['c1', 2, 11, 75, 'Magdalena Wilk', 'Pedicure hybrydowy', 'completed', 'Pedicure 1', '170 zł'],
+      ['c2', 2, 13, 60, 'Ola Zając', 'Pedicure leczniczy', 'confirmed', 'Pedicure 2', '190 zł'],
+      ['c3', 2, 15, 90, 'Karolina Mazur', 'Pedicure hybrydowy', 'scheduled', 'Pedicure 1', '170 zł'],
+      ['c4', 2, 17, 60, 'Joanna Wrona', 'Pedicure klasyczny', 'cancelled_client', 'Pedicure 1', '130 zł'],
+      ['d1', 3, 8.5, 30, 'Marta Kowalczyk', 'Henna brwi', 'completed', 'Brwi i makijaż', '60 zł'],
+      ['d2', 3, 9.5, 45, 'Natalia Sowa', 'Makijaż dzienny', 'completed', 'Brwi i makijaż', '150 zł'],
+      ['d3', 3, 11, 30, 'Paulina Kos', 'Depilacja brwi woskiem', 'completed', 'Brwi i makijaż', '40 zł'],
+      ['d4', 3, 12.5, 60, 'Agnieszka Bąk', 'Makijaż okolicznościowy', 'confirmed', 'Brwi i makijaż', '200 zł']
+    ];
+    const ST = { scheduled: ['Zaplanowana', '#3b82f6', '#dbeafe', '#1e40af'], confirmed: ['Potwierdzona', '#16a34a', '#dcfce7', '#166534'], completed: ['Zakończona', '#8a8a84', '#e8e8e3', '#3d3d39'], cancelled_client: ['Odwołana: klientka', '#dc2626', '#fee2e2', '#991b1b'], cancelled_salon: ['Odwołana: salon', '#dc2626', '#fee2e2', '#991b1b'], rescheduled: ['Odwołana: przełożona', '#dc2626', '#fee2e2', '#991b1b'], other: ['Odwołana: inny powód', '#dc2626', '#fee2e2', '#991b1b'], no_show: ['Nie przyszła', '#dc2626', '#fee2e2', '#991b1b'] };
+    const isCanc = (s) => !['scheduled', 'confirmed', 'completed'].includes(s);
+    const stOf = (v) => this.state.st[v[0]] || v[6];
+    const F = { all: () => true, active: (s) => !isCanc(s), completed: (s) => s === 'completed', cancelled: isCanc };
+    const fmt = (h) => Math.floor(h) + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+    const showCols = STAFF.map((s, i) => [s, i]).filter(([s]) => this.state.showOff || s[2] !== null);
+    const cols = showCols.map(([s, i]) => {
+      const mine = V.filter((v) => v[1] === i && F[this.state.f](stOf(v)));
+      const off = s[2] === null ? [{ top: 0, h: 704, l: 'Urlop' }] : [{ top: 0, h: (s[2] - 8) * PX, l: '' }, { top: (s[3] - 8) * PX, h: (19 - s[3]) * PX, l: '' }].filter((o) => o.h > 0);
+      return {
+        name: s[0], color: s[1], hours: s[2] === null ? 'Urlop' : fmt(s[2]) + '–' + fmt(s[3]), hFg: s[2] === null ? '#991b1b' : '#5f5f5a',
+        n: V.filter((v) => v[1] === i && !isCanc(stOf(v))).length + ' wiz.', off,
+        items: mine.map((v) => { const st = stOf(v); const t = ST[st]; return {
+          top: (v[2] - 8) * PX + 1, h: v[3] / 60 * PX - 2, bar: t[1], bg: isCanc(st) ? '#fbeaea' : s[1], op: isCanc(st) ? 0.75 : 1,
+          strike: isCanc(st) ? 'line-through' : 'none', outline: this.state.sel === v[0] ? '2px solid #1d1d1b' : 'none',
+          time: fmt(v[2]), client: v[4], service: v[5], phone: PH[v[4]], alert: !!A[v[4]], long: v[3] >= 45,
+          tip: fmt(v[2]) + ' ' + v[4] + ' · ' + v[5] + ' · ' + PH[v[4]],
+          open: () => this.setState({ sel: v[0], cancelOpen: false, reason: null }) }; })
+      };
+    });
+    const sv = V.find((v) => v[0] === this.state.sel);
+    let s = {};
+    if (sv) { const st = stOf(sv); const t = ST[st]; s = { when: 'Pt 11.12, ' + fmt(sv[2]) + '–' + fmt(sv[2] + sv[3] / 60) + ' (' + sv[3] + ' min)', client: sv[4], phone: PH[sv[4]], alert: A[sv[4]] || '', service: sv[5], staff: STAFF[sv[1]][0], station: sv[7], price: sv[8], status: t[0], stBg: t[2], stFg: t[3], canAct: st === 'scheduled' || st === 'confirmed', canConfirm: st === 'scheduled', canRestore: isCanc(st), hist: 'Umówiona 2.12 przez Recepcję' + (this.state.st[sv[0]] ? ' · ' + t[0] + ' teraz przez Właścicielkę' : '') }; }
+    const set = (v) => () => this.setState({ st: { ...this.state.st, [sv[0]]: v }, cancelOpen: false });
+    const R = [['cancelled_client', 'Odwołała klientka'], ['cancelled_salon', 'Odwołał salon'], ['rescheduled', 'Przełożona na inny termin'], ['other', 'Inny powód']];
+    const digits = this.state.hq.replace(/[^0-9]/g, '');
+    const q = this.state.hq.trim().toLowerCase();
+    const NEXT = { 'Zofia Lis': 'Następna: Pt 18.12, 10:00 · Manicure hybrydowy · Basia N.', 'Paulina Kos': 'Dziś 13:30 · Manicure hybrydowy · Basia N.' };
+    const res = q.length >= 3 ? Object.keys(PH).filter((n) => (digits.length >= 3 && PH[n].replace(/[^0-9]/g, '').includes(digits)) || (!digits && n.toLowerCase().includes(q))).map((n) => ({ name: n, phone: PH[n], alert: A[n] || '', next: NEXT[n] || 'Brak zaplanowanych wizyt' })) : [];
+    let mini = ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'].map((l) => ({ l, bg: 'transparent', fg: '#8a8a84', w: 500 }));
+    for (let d = 1; d <= 31; d++) mini.push({ l: String(d), bg: d === 11 ? '#0f5f57' : 'transparent', fg: d === 11 ? '#fff' : ([6, 0].includes((d + 1) % 7) ? '#b0b0aa' : '#1d1d1b'), w: d === 11 ? 700 : 400 });
+    mini = mini.slice(0, 7).concat([{ l: '', bg: 'transparent', fg: '#000', w: 400 }], mini.slice(7));
+    return {
+      hq: this.state.hq, onHq: (e) => this.setState({ hq: e.target.value }), hqOpen: q.length >= 3, hqRes: res, hqNone: q.length >= 3 && res.length === 0, hqBorder: q.length >= 3 ? '#0f5f57' : '#d6d6d0',
+      filters: [['active', 'Aktywne'], ['all', 'Wszystkie'], ['completed', 'Zakończone'], ['cancelled', 'Odwołane']].map(([k, l]) => ({ l, bg: this.state.f === k ? '#cfe6e1' : '#fff', fg: this.state.f === k ? '#0a4540' : '#1d1d1b', w: this.state.f === k ? 600 : 400, go: () => this.setState({ f: k }) })),
+      showOff: this.state.showOff, toggleOff: () => this.setState({ showOff: !this.state.showOff }),
+      cols, hours: Array.from({ length: 11 }, (_, i) => ({ top: i * PX + 2, l: (8 + i) + ':00' })), nowTop: (NOW - 8) * PX,
+      noSel: !sv, hasSel: !!sv, s, close: () => this.setState({ sel: null }),
+      doConfirm: set('confirmed'), doDone: set('completed'), doNs: set('no_show'), doRestore: set('scheduled'),
+      openCancel: () => this.setState({ cancelOpen: true }), closeCancel: () => this.setState({ cancelOpen: false }), cancelOpen: this.state.cancelOpen,
+      reasons: R.map(([k, l]) => ({ l, on: this.state.reason === k, pick: () => this.setState({ reason: k }) })),
+      cancelBg: this.state.reason ? '#dc2626' : '#e4a3a3',
+      doCancel: () => { if (this.state.reason) this.setState({ st: { ...this.state.st, [sv[0]]: this.state.reason }, cancelOpen: false, reason: null }); },
+      mini, legend: [['#3b82f6', 'Zaplanowana'], ['#16a34a', 'Potwierdzona'], ['#8a8a84', 'Zakończona'], ['#dc2626', 'Odwołana lub nie przyszła (widać po zmianie filtra)']].map(([c, l]) => ({ c, l }))
+    };
+  }
+}
+</script>
+</body>
+</html>

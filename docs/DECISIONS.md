@@ -129,7 +129,8 @@
 ## Salon domain (MVP)
 
 ### Entities
-Tenant, User, StaffMember (optional 1:1 with User), Client, ServiceCategory, Service, StaffService,
+Tenant, User, StaffMember (optional 1:1 with User), Client, ClientTag, ClientConsent, ClientSource,
+ServiceCategory, Service, StaffService,
 ResourceType, Resource, StaffStation, OpeningHours, ClosedDay, WorkShift, TimeOff, CommissionRate,
 Booking + BookingItem (a visit with several services), Voucher, MessageTemplate, MessageLog.
 
@@ -175,7 +176,11 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
   2. A specific station cannot be double-booked (EXCLUDE); the system picks a free station of the required type.
   3. Must fall within working hours and not on approved time off.
   4. The staff member must be assigned to the service.
-  5. Owner/manager can knowingly override rules 3–4 (recorded in history).
+  5. People with `override_booking_rules` (owner and manager by default) can knowingly override
+     rules 3–4; the override is recorded in the visit history. Rules 1–2 are database constraints
+     and cannot be overridden.
+- If the service needs a station type and no unit is free, the visit cannot be saved. The unit is
+  chosen automatically (the person's own unit first) and can be changed to another free one.
 - Rules 1–2 are checked per BookingItem and only for active items (scheduled, confirmed, completed);
   cancelled, no-show and deleted items free the slot (see ADR 003).
 
@@ -193,6 +198,11 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - `deleted` is only for bookings created by mistake; only the owner can set it. It is a soft delete,
   kept in history. A completed booking cannot be deleted.
 - `no_show` raises the no-show counter on the client card; a correction lowers it again.
+- Cancel reasons: cancelled by the client, cancelled by the salon, rescheduled, other; an
+  optional note. "Did not come" is the `no_show` status, "made by mistake" is `deleted`.
+- A cancelled visit can be restored to `scheduled`.
+- Until checkout exists (step 4) a visit is set to `completed` without a payment. From step 4 on,
+  completing goes through checkout.
 
 ## Payments (checkout)
 - Methods: cash, card, BLIK, voucher, free.
@@ -224,13 +234,20 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 ## Roles and permissions
 - Roles: owner, manager, reception, staff. The role gives default permission flags; the owner (or anyone
   with `manage_staff`) changes them for each person.
-- Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`, `view_all_schedules`,
-  `edit_all_schedules`,
-  `manage_staff`, `manage_services`, `manage_settings`, `export_data`, `cash_desk`. Modules add
-  their own flags (e.g. bookings, clients) when they are built.
+- Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`,
+  `view_all_schedules`, `edit_all_schedules`, `manage_staff`, `manage_services`, `manage_settings`,
+  `export_data`, `cash_desk`, `manage_clients`, `manage_own_bookings`, `manage_all_bookings`,
+  `override_booking_rules`. Modules add their own flags when they are built.
 - Defaults: owner and manager have all flags; reception `edit_own_schedule`, `view_all_schedules`
-  (it books visits for everyone) and `cash_desk`; staff
-  only `edit_own_schedule` (no finance access, only their own earnings).
+  (it books visits for everyone), `cash_desk`, `manage_clients`, `manage_own_bookings` and
+  `manage_all_bookings`; staff `edit_own_schedule`, `manage_clients` and `manage_own_bookings`
+  (no finance access, only their own earnings).
+- Everyone in the salon sees all clients and the whole calendar; the flags decide who may change
+  them. Visits in the past can be changed only with `manage_all_bookings`.
+- The calendar shows every person's working hours to everyone, because staff book and cover for
+  each other. An absence shows there as "Nieobecność"; only `edit_all_schedules` and the person
+  herself see its kind. `view_all_schedules` limits only the month schedule (Grafik) and the
+  time-off list.
 - Rules: the owner always has every flag and nobody can change the owner's account; nobody changes their
   own role, flags or status; a person can give or take away only the flags they have.
 - A new role resets the person's flags to the role defaults.
@@ -246,8 +263,9 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
   weekly template (ADR 007). It is planned a month at a time in a grid (people × days) with hour
   totals; "copy week" and "copy previous month" create shifts. A shift must fit the opening
   hours of its day and cannot fall on a closed day; a person has no overlapping shifts.
-- `view_all_schedules` or `edit_all_schedules` sees everyone's shifts and days off; others see only
-  their own. Staff edit their own row (`edit_own_schedule`); `edit_all_schedules` edits everyone's. Approving
+- In the month schedule, `view_all_schedules` or `edit_all_schedules` sees everyone's shifts and
+  days off; others see only their own (the calendar shows everyone's hours, see Roles and
+  permissions). Staff edit their own row (`edit_own_schedule`); `edit_all_schedules` edits everyone's. Approving
   schedule changes and locking a published month are not built (history of changes is enough).
 - Time off: whole days, kind (vacation, sick leave, other), status (requested, approved,
   rejected, cancelled). Whether it needs approval is a business setting, on by default; with it
@@ -260,12 +278,40 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Each person has a colour in the calendar: a palette of colours readable behind dark text plus
   a custom colour, so people keep the colours they know from Beautymanago.
 
+## Clients
+- Required: first name and a phone or an e-mail. Phone numbers are stored as E.164
+  (`+48XXXXXXXXX`); spaces and dashes are removed and a 9-digit number gets +48. A phone is not
+  unique (family members share one): a duplicate gives a warning with a link, not an error.
+- Search ignores case and Polish characters and matches any fragment of the phone number
+  (e.g. the last 4 digits). The same search runs in the quick search box in the header (W73).
+- The alert ("Ważna informacja") is shown in full on the client card, in the new visit form, in
+  the visit details and as an icon on the calendar tile.
+- The alert and notes may hold health information (special category data under RODO). Every
+  logged-in person of the salon sees them, because staff need them during the visit; nobody
+  outside the business does. No log of who opened a card in the MVP.
+- Tags (`ClientTag`, many-to-many) replace the groups from Beautymanago.
+- Consents (`ClientConsent`): SMS and e-mail × notifications and marketing, each separate. Every
+  change adds a row with the source (import, reception, form, online), date and person; the
+  newest row is the current state; no row means no consent.
+- Clients are archived, never deleted from the screens. Merging duplicates keeps one client,
+  moves visits, combines tags and consents (newest consent wins) and archives the other with
+  `merged_into`. Anonymisation on request (RODO) is an owner action built later.
+- No-show count and spend are calculated from visits, not stored.
+
 ## Clients – import from Beautymanago
 - Source: the Beautymanago client export (27 columns). The full column mapping is in the doc
   "Import danych z Beautymanago – analiza i mapowanie".
-- BM_ID is kept as an external id.
-- Phone `123123123` is a placeholder and is treated as missing.
-- Import of visit history: Phase 2.
+- BM_ID is kept as an external id; a second import updates clients with the same external id.
+- Phone `123123123` is a placeholder and is treated as missing. Two rows with the same phone
+  become a merge suggestion after the import, never an automatic merge.
+- "Imię i nazwisko" is split at the first space; unusual names get a warning in the preview.
+- The four consent columns become four `ClientConsent` rows with source "import" and the import
+  date. Groups become tags; "Ważna informacja" becomes the alert.
+- "Ostatni pracownik" and "Polecona przez" are matched by name when exactly one match exists,
+  otherwise kept as text.
+- "Następna wizyta" creates no visit; the import offers a CSV of these clients for the
+  switch-over.
+- Import of visit history: Phase 2. Real export files never go to the repository.
 
 ## SMS / e-mail
 - SMSAPI (0.11–0.17 PLN per SMS), behind a provider interface. The sender name must be registered
@@ -279,5 +325,19 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 
 ## Main calendar view
 - Variant A: staff in columns, built with react-big-calendar resources.
-- Day view by default; the user can switch to week or month, and the app remembers the choice.
+- Day view by default; the user can switch to week (one person) and the app remembers the view
+  and the status filter per person, but always opens on today. Month view: step 3b.
+- Day view: one column per person working that day (a switch shows everyone) with her colour and
+  hours; the grid runs from the earliest opening to the latest closing; time outside the shift,
+  approved time off and closed days are shaded; a line marks the current time.
+- Tile: background in the person's colour, a bar in the status colour (blue scheduled, green
+  confirmed, grey completed, red cancelled or no-show); text time, client, service, phone and an
+  alert icon. Status filter: active (default), all, completed, cancelled.
+- New visit: start times in 5-minute steps (15 when clicking the grid); duration from the
+  service, can be changed; a new client can be added inside the form.
+- Phone: one person per day, swipe between days, tap to add or open.
+- Several devices (about 5) see changes within 15 seconds without reloading (ADR 008). Two edits of
+  the same visit: the older one is rejected (409) and the current visit is shown.
+- Step 3a builds one service per visit in the screens; the model supports several (step 3b
+  adds the screens, drag and drop, internal blocks and bulk closing).
 - Variant B (timeline with rows for staff and stations) rejected: react-big-calendar has no resource timeline.

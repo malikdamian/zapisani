@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kalendarz na telefonie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #f5f5f2; font-family: Inter, system-ui, sans-serif; color: #1d1d1b; font-size: 14px; display: flex; flex-direction: column; position: relative">
+<header style="height: 56px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; gap: 12px; padding: 0 16px; flex-shrink: 0">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d1d1b" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+<strong style="font-size: 17px; flex: 1">Kalendarz</strong>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d1d1b" stroke-width="2" aria-label="Szukaj"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<span style="width: 32px; height: 32px; border-radius: 50%; background: #f4c7c3; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 12px">BN</span>
+</header>
+<div style="background: #fff; border-bottom: 1px solid #e4e4df; padding: 8px 10px; display: flex; gap: 4px; flex-shrink: 0">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7"><button onClick="{{d.pick}}" style="flex: 1; border: 0; border-radius: 10px; padding: 6px 0; background: {{d.bg}}; color: {{d.fg}}; cursor: pointer"><div style="font-size: 11px">{{d.wd}}</div><div style="font-size: 16px; font-weight: 700">{{d.n}}</div></button></sc-for>
+</div>
+<div style="padding: 8px 12px; display: flex; gap: 6px; overflow-x: auto; flex-shrink: 0">
+<sc-for list="{{people}}" as="p" hint-placeholder-count="4"><button onClick="{{p.pick}}" style="flex: none; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; border: 2px solid {{p.border}}; background: #fff; cursor: pointer; font-weight: 500"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{p.color}}"></span>{{p.name}}</button></sc-for>
+</div>
+<div style="padding: 0 16px 4px; font-size: 12px; color: #5f5f5a; flex-shrink: 0">{{dayLabel}} · {{shift}}</div>
+<div style="flex: 1; overflow-y: auto; padding: 4px 12px 90px; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="8">
+<sc-if value="{{s.visit}}" hint-placeholder-val="{{ true }}"><button onClick="{{s.open}}" style="display: flex; gap: 10px; text-align: left; border: 0; border-left: 4px solid {{s.bar}}; border-radius: 8px; background: {{s.bg}}; padding: 10px 12px; cursor: pointer; min-height: {{s.h}}px; color: #1d1d1b">
+<div style="width: 44px; flex: none"><div style="font-weight: 700">{{s.time}}</div><div style="font-size: 12px; color: #5f5f5a">{{s.end}}</div></div>
+<div style="min-width: 0"><div style="font-weight: 700; text-decoration: {{s.strike}}">{{s.client}}</div><div style="font-size: 13px">{{s.service}}</div><sc-if value="{{s.alert}}" hint-placeholder-val="{{ false }}"><div style="font-size: 12px; color: #9a3412; margin-top: 2px">⚠ {{s.alert}}</div></sc-if></div>
+</button></sc-if>
+<sc-if value="{{s.free}}" hint-placeholder-val="{{ false }}"><a href="NowaWizyta.dc.html" style="display: flex; align-items: center; gap: 10px; border: 1px dashed #c9c9c2; border-radius: 8px; padding: 8px 12px; color: #5f5f5a"><span style="width: 44px; font-weight: 600">{{s.time}}</span>Wolne do {{s.end}} · dotknij, żeby umówić</a></sc-if>
+</sc-for>
+<sc-if value="{{off}}" hint-placeholder-val="{{ false }}"><div style="padding: 24px; text-align: center; color: #5f5f5a">{{offText}}</div></sc-if>
+</div>
+<a href="NowaWizyta.dc.html" aria-label="Nowa wizyta" style="position: absolute; right: 18px; bottom: 22px; width: 56px; height: 56px; border-radius: 50%; background: #0f5f57; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; box-shadow: 0 6px 16px #0f5f5766">+</a>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: #1d1d1b66; display: flex; align-items: flex-end">
+<div style="width: 100%; background: #fff; border-radius: 16px 16px 0 0; padding: 18px 18px 26px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between"><div><div style="font-size: 12px; color: #5f5f5a">{{d.when}}</div><div style="font-size: 19px; font-weight: 700">{{d.client}}</div></div><button onClick="{{close}}" aria-label="Zamknij" style="border: 0; background: transparent; font-size: 24px; color: #5f5f5a; cursor: pointer">×</button></div>
+<a href="#" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 10px; background: #eef2f1; font-weight: 700; font-size: 16px">📞 {{d.phone}}</a>
+<sc-if value="{{d.alert}}" hint-placeholder-val="{{ false }}"><div style="background: #fff1e6; border: 1px solid #f5c9a5; border-radius: 8px; padding: 8px 10px; color: #7c2d12; font-size: 13px"><strong>Ważna informacja:</strong> {{d.alert}}</div></sc-if>
+<div style="font-size: 13px; color: #3d3d39">{{d.service}} · {{d.station}} · {{d.price}}</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+<button onClick="{{confirm}}" style="height: 42px; border-radius: 10px; border: 0; background: #16a34a; color: #fff; font-weight: 600">Potwierdź</button>
+<button onClick="{{done}}" style="height: 42px; border-radius: 10px; border: 0; background: #0f5f57; color: #fff; font-weight: 600">Zakończona</button>
+<button onClick="{{ns}}" style="height: 42px; border-radius: 10px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600">Nie przyszła</button>
+<button style="height: 42px; border-radius: 10px; border: 1px solid #f5b5b5; background: #fff; color: #991b1b; font-weight: 600">Odwołaj…</button>
+</div>
+<div style="font-size: 12px; color: #5f5f5a">Status: <strong>{{d.status}}</strong></div>
+</div></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { day: 4, person: 1, sel: null, st: {} }; }
+  renderVals() {
+    const fmt = (h) => Math.floor(h) + ':' + String(Math.round((h % 1) * 60)).padStart(2, '0');
+    const P = [['Anna M.', '#f6d7a7'], ['Basia N.', '#f4c7c3'], ['Celina K.', '#c9e7b8'], ['Dorota W.', '#bcd4f6']];
+    const SHIFT = { 1: [8, 16], 2: [11, 19], 0: [9, 17], 3: [8, 14] };
+    const A = { 'Zofia Lis': 'Uczulenie na lateks', 'Ewa Duda': 'Cukrzyca, delikatnie przy skórkach', 'Karolina Mazur': 'Ciąża, bez laseru do 05.2027' };
+    const V = { 1: [[8, 90, 'Iwona Pawlak', 'Manicure hybrydowy', 'completed', '+48 504 300 781', '140 zł'], [10, 90, 'Zofia Lis', 'Manicure hybrydowy', 'completed', '+48 601 234 567', '140 zł'], [12, 60, 'Natalia Sowa', 'Uzupełnienie żelu', 'no_show', '+48 601 559 120', '160 zł'], [13.5, 90, 'Paulina Kos', 'Manicure hybrydowy', 'confirmed', '+48 601 234 567', '140 zł'], [15.25, 15, 'Ewa Duda', 'Naprawa paznokcia', 'scheduled', 'brak telefonu', '20 zł']],
+      2: [[11, 75, 'Magdalena Wilk', 'Pedicure hybrydowy', 'completed', '+48 535 912 604', '170 zł'], [13, 60, 'Ola Zając', 'Pedicure leczniczy', 'confirmed', '+48 722 650 114', '190 zł'], [15, 90, 'Karolina Mazur', 'Pedicure hybrydowy', 'scheduled', '+48 788 402 916', '170 zł']],
+      0: [[9, 60, 'Karolina Mazur', 'RF twarz', 'completed', '+48 788 402 916', '250 zł'], [12, 90, 'Agnieszka Bąk', 'Powiększanie ust 1 ml', 'confirmed', '+48 666 041 338', '900–1 100 zł'], [14, 60, 'Marta Kowalczyk', 'Depilacja laserowa: nogi', 'confirmed', '+48 512 880 431', '450 zł']],
+      3: [[8.5, 30, 'Marta Kowalczyk', 'Henna brwi', 'completed', '+48 512 880 431', '60 zł'], [12.5, 60, 'Agnieszka Bąk', 'Makijaż okolicznościowy', 'confirmed', '+48 666 041 338', '200 zł']] };
+    const ST = { scheduled: ['Zaplanowana', '#3b82f6'], confirmed: ['Potwierdzona', '#16a34a'], completed: ['Zakończona', '#8a8a84'], no_show: ['Nie przyszła', '#dc2626'] };
+    const WD = ['pn', 'wt', 'śr', 'cz', 'pt', 'so', 'nd'];
+    const st = this.state;
+    const today = st.day === 4;
+    const sh = SHIFT[st.person];
+    const list = today ? (V[st.person] || []) : [];
+    const slots = []; let t = sh[0];
+    list.forEach((v, i) => {
+      if (v[0] > t) slots.push({ free: true, visit: false, time: fmt(t), end: fmt(v[0]) });
+      const key = st.person + '-' + i; const s = st.st[key] || v[4];
+      slots.push({ visit: true, free: false, time: fmt(v[0]), end: fmt(v[0] + v[1] / 60), client: v[2], service: v[3], alert: A[v[2]] || '', bar: ST[s][1], bg: s === 'no_show' ? '#fbeaea' : P[st.person][1], strike: s === 'no_show' ? 'line-through' : 'none', h: Math.max(48, v[1] * 0.9), open: () => this.setState({ sel: key }) });
+      t = Math.max(t, v[0] + v[1] / 60);
+    });
+    if (today && t < sh[1]) slots.push({ free: true, visit: false, time: fmt(t), end: fmt(sh[1]) });
+    let d = {}; let sv = null;
+    if (st.sel) { const [pi, vi] = st.sel.split('-').map(Number); sv = V[pi][vi]; const s = st.st[st.sel] || sv[4]; d = { when: 'Pt 11.12, ' + fmt(sv[0]) + '–' + fmt(sv[0] + sv[1] / 60), client: sv[2], phone: sv[5], alert: A[sv[2]] || '', service: sv[3], station: pi === 1 ? 'Manicure 2' : pi === 2 ? 'Pedicure 1' : pi === 0 ? 'Gabinet' : 'Brwi i makijaż', price: sv[6], status: ST[s][0] }; }
+    const set = (v) => () => this.setState({ st: { ...st.st, [st.sel]: v }, sel: null });
+    return {
+      days: [7, 8, 9, 10, 11, 12, 13].map((n, i) => ({ wd: WD[i], n: String(n), bg: i === st.day ? '#0f5f57' : 'transparent', fg: i === st.day ? '#fff' : (i > 4 ? '#b0b0aa' : '#1d1d1b'), pick: () => this.setState({ day: i, sel: null }) })),
+      people: P.map((p, i) => ({ name: p[0], color: p[1], border: i === st.person ? '#0f5f57' : '#e4e4df', pick: () => this.setState({ person: i, sel: null }) })),
+      dayLabel: WD[st.day] + ' ' + (7 + st.day) + ' grudnia', shift: 'grafik ' + fmt(sh[0]) + '–' + fmt(sh[1]),
+      slots, off: !today, offText: 'Przykładowe dane są tylko dla piątku 11 grudnia. W aplikacji przesunięcie palcem zmienia dzień.',
+      hasSel: !!sv, d, close: () => this.setState({ sel: null }), confirm: set('confirmed'), done: set('completed'), ns: set('no_show')
+    };
+  }
+}
+</script>
+</body>
+</html>
