@@ -4872,6 +4872,11 @@ components:
             $ref: '#/components/schemas/PermissionEnum'
         tenant:
           $ref: '#/components/schemas/TenantSummary'
+        staff_member:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: The person in the schedule linked to this account.
       required:
       - email
       - first_name
@@ -4879,6 +4884,7 @@ components:
       - last_name
       - permissions
       - role
+      - staff_member
       - tenant
     Membership:
       type: object

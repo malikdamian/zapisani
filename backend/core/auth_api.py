@@ -82,6 +82,14 @@ class MeSerializer(serializers.Serializer[dict[str, Any]]):
         child=serializers.ChoiceField(choices=Perm.choices), source="membership.permissions"
     )
     tenant = TenantSummarySerializer(source="membership.tenant")
+    staff_member = serializers.SerializerMethodField(
+        help_text="The person in the schedule linked to this account."
+    )
+
+    def get_staff_member(self, data: dict[str, Any]) -> int | None:
+        # The reverse one-to-one raises an AttributeError subclass when no person is linked.
+        person = getattr(data["membership"], "staff_member", None)
+        return person.pk if person is not None else None
 
 
 def me_data(user: User, membership: Membership) -> dict[str, Any]:

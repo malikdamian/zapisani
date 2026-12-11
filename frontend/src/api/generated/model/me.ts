@@ -16,4 +16,9 @@ export interface Me {
   role: RoleEnum
   permissions: PermissionEnum[]
   tenant: TenantSummary
+  /**
+   * The person in the schedule linked to this account.
+   * @nullable
+   */
+  readonly staff_member: number | null
 }
