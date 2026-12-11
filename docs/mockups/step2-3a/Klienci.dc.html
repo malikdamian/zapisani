@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Klienci</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 1000px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">AM Salon</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="Kalendarz.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="Klienci.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="ImportKlientow.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Klienci</h1>
+
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+<div style="display: flex; align-items: center; gap: 8px; flex: 1 1 420px; max-width: 520px; height: 42px; border: 1px solid #d6d6d0; background: #fff; border-radius: 8px; padding: 0 12px; box-sizing: border-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5f5f5a" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input aria-label="Szukaj klientki" placeholder="Imię, nazwisko, telefon lub e-mail, np. 601 2 albo lucja" value="{{query}}" onChange="{{onQuery}}" style="border: 0; outline: 0; flex: 1; font-size: 14px; background: transparent"></div>
+<div style="display: flex; gap: 8px"><button style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Duplikaty (2)</button><button style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #0f5f57; color: #fff; font-weight: 600; cursor: pointer">Dodaj klientkę</button></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button onClick="{{f.toggle}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{f.border}}; background: {{f.bg}}; color: {{f.fg}}; font-weight: 500; cursor: pointer">{{f.label}}</button></sc-for>
+</div>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #0f5f57; color: #fff; border-radius: 10px; padding: 10px 16px">
+<strong>Zaznaczone: {{selCount}}</strong><span style="flex: 1"></span>
+<button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #ffffff66; background: transparent; color: #fff; font-weight: 600; cursor: pointer">Dodaj tag</button>
+<button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #ffffff66; background: transparent; color: #fff; font-weight: 600; cursor: pointer">Usuń tag</button>
+<button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #ffffff66; background: transparent; color: #fff; font-weight: 600; cursor: pointer">Eksport CSV</button>
+<button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #ffffff66; background: transparent; color: #fff; font-weight: 600; cursor: pointer">Archiwizuj</button>
+<button onClick="{{clearSel}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: #ffffff22; color: #fff; cursor: pointer">Odznacz</button>
+</div>
+</sc-if>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 900px">
+<thead><tr style="text-align: left; font-size: 12px; color: #5f5f5a; background: #fafaf7"><th style="padding: 10px 16px; width: 24px"><input type="checkbox" aria-label="Zaznacz wszystkie" checked="{{allSel}}" onChange="{{toggleAll}}"></th><th style="padding: 10px 8px; font-weight: 500">Klientka</th><th style="padding: 10px 8px; font-weight: 500">Telefon</th><th style="padding: 10px 8px; font-weight: 500">Tagi</th><th style="padding: 10px 8px; font-weight: 500">Ostatnia wizyta</th><th style="padding: 10px 8px; font-weight: 500; text-align: right">Wizyty</th><th style="padding: 10px 16px; font-weight: 500; text-align: right">Nie przyszła</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+<tr style="border-top: 1px solid #efefea; background: {{r.rowBg}}">
+<td style="padding: 10px 16px"><input type="checkbox" aria-label="Zaznacz" checked="{{r.sel}}" onChange="{{r.toggle}}"></td>
+<td style="padding: 10px 8px"><a href="Karta.dc.html" style="font-weight: 600; color: #1d1d1b">{{r.name}}</a><sc-if value="{{r.alert}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #9a3412; margin-top: 2px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9a3412" stroke-width="2.2" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>{{r.alert}}</div></sc-if></td>
+<td style="padding: 10px 8px; white-space: nowrap; color: {{r.phoneFg}}">{{r.phone}}<sc-if value="{{r.dup}}" hint-placeholder-val="{{ false }}"><span style="margin-left: 6px; font-size: 11px; background: #fdecc8; color: #7a4a06; border-radius: 6px; padding: 2px 6px">ten sam numer</span></sc-if></td>
+<td style="padding: 10px 8px"><div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{r.tags}}" as="t" hint-placeholder-count="1"><span style="background: #eef2f1; border-radius: 6px; padding: 2px 8px; font-size: 12px">{{t}}</span></sc-for></div></td>
+<td style="padding: 10px 8px; color: #3d3d39">{{r.last}}</td>
+<td style="padding: 10px 8px; text-align: right">{{r.visits}}</td>
+<td style="padding: 10px 16px; text-align: right; color: {{r.nsFg}}; font-weight: {{r.nsW}}">{{r.ns}}</td>
+</tr>
+</sc-for>
+</tbody></table>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 24px 16px; color: #5f5f5a">Nikogo nie znaleziono. <a href="#">Dodaj klientkę „{{query}}”</a></div></sc-if>
+</div>
+<div style="font-size: 12px; color: #5f5f5a">1 248 klientek · pokazano {{shown}}. Szukanie pomija wielkość liter i polskie znaki oraz działa na fragmencie numeru (np. ostatnie 4 cyfry).</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { query: '', f: {}, sel: {} }; }
+  renderVals() {
+    const C = [["Zofia Lis", "+48 601 234 567", ["Stała klientka"], "Uczulenie na lateks", "9.12.2026", 14, 0], ["Marta Kowalczyk", "+48 512 880 431", ["Stała klientka", "Laser"], "", "2.12.2026", 22, 1], ["Joanna Wrona", "+48 693 117 205", [], "", "28.11.2026", 3, 0], ["Karolina Mazur", "+48 788 402 916", ["VIP"], "Ciąża, bez laseru do 05.2027", "10.12.2026", 31, 0], ["Natalia Sowa", "+48 601 559 120", [], "", "14.10.2026", 2, 2], ["Iwona Pawlak", "+48 504 300 781", ["Stała klientka"], "", "5.12.2026", 18, 0], ["Ewa Duda", "brak telefonu", [], "Cukrzyca, delikatnie przy skórkach", "1.09.2026", 6, 0], ["Agnieszka Bąk", "+48 666 041 338", ["Laser"], "", "7.12.2026", 9, 0], ["Paulina Kos", "+48 601 234 567", [], "", "", 0, 0], ["Magdalena Wilk", "+48 535 912 604", ["Szkolenie"], "", "20.11.2026", 4, 1]];
+    const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+    const q = norm(this.state.query.trim());
+    const qd = this.state.query.replace(/[^0-9]/g, '');
+    const F = [['alert', 'Z ważną informacją'], ['ns', 'Nie przyszła ≥ 1'], ['Stała klientka', 'Tag: Stała klientka'], ['Laser', 'Tag: Laser'], ['arch', 'Archiwalne']];
+    const f = this.state.f;
+    const phones = {}; C.forEach((c) => { phones[c[1]] = (phones[c[1]] || 0) + 1; });
+    let rows = C.map((c, i) => ({ i, name: c[0], phone: c[1], tags: c[2], alert: c[3], last: c[4] || '–', visits: c[5], ns: c[6] }));
+    rows = rows.filter((r) => {
+      if (q && !(norm(r.name).includes(q) || (qd.length >= 2 && r.phone.replace(/[^0-9]/g, '').includes(qd)))) return false;
+      if (f.alert && !r.alert) return false;
+      if (f.ns && !r.ns) return false;
+      if (f['Stała klientka'] && !r.tags.includes('Stała klientka')) return false;
+      if (f.Laser && !r.tags.includes('Laser')) return false;
+      if (f.arch) return false;
+      return true;
+    });
+    const sel = this.state.sel;
+    const selCount = Object.values(sel).filter(Boolean).length;
+    return {
+      query: this.state.query,
+      onQuery: (e) => this.setState({ query: e.target.value }),
+      filters: F.map(([k, l]) => ({ label: l, bg: f[k] ? '#cfe6e1' : '#fff', fg: f[k] ? '#0a4540' : '#1d1d1b', border: f[k] ? '#0f5f57' : '#d6d6d0', toggle: () => this.setState({ f: { ...f, [k]: !f[k] } }) })),
+      rows: rows.map((r) => ({ ...r, sel: !!sel[r.i], rowBg: sel[r.i] ? '#f0f7f5' : '#fff', dup: phones[r.phone] > 1 && r.phone.startsWith('+'), phoneFg: r.phone.startsWith('+') ? '#1d1d1b' : '#8a8a84', ns: r.ns ? String(r.ns) : '–', nsFg: r.ns ? '#9a3412' : '#8a8a84', nsW: r.ns ? 600 : 400, visits: String(r.visits), toggle: () => this.setState({ sel: { ...sel, [r.i]: !sel[r.i] } }) })),
+      hasSel: selCount > 0, selCount: String(selCount),
+      allSel: rows.length > 0 && rows.every((r) => sel[r.i]),
+      toggleAll: () => { const all = rows.every((r) => sel[r.i]); const n = {}; if (!all) rows.forEach((r) => { n[r.i] = true; }); this.setState({ sel: n }); },
+      clearSel: () => this.setState({ sel: {} }),
+      empty: rows.length === 0, shown: String(rows.length)
+    };
+  }
+}
+</script>
+</body>
+</html>

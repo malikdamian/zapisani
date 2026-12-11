@@ -6,6 +6,8 @@ All code, docs, commit messages and PR descriptions are in English.
 ## Read first
 - `docs/DECISIONS.md` – all business and technical decisions (source of truth).
 - `docs/adr/` – architecture decision records.
+- `docs/mockups/` – screen mockups agreed with the salon, one folder per step. When an issue
+  names a mockup, build the screen from it (see the folder's README) instead of designing anew.
 
 ## Rules for contributions
 - Follow `CONTRIBUTING.md` (branches, commit messages, pull requests).

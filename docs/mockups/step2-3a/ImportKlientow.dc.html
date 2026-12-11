@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Import klientów</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 1000px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">AM Salon</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="Kalendarz.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="Klienci.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="ImportKlientow.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Ustawienia</h1>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e4df"><a href="#" style="padding: 10px 16px; color: #1d1d1b">Salon</a><a href="#" style="padding: 10px 16px; color: #1d1d1b">Słowniki</a><a href="ImportKlientow.dc.html" style="padding: 10px 16px; color: #1d1d1b; border-bottom: 2px solid #0f5f57; font-weight: 500">Import</a></div>
+
+<div style="color: #5f5f5a; max-width: 820px">Wgraj eksport klientów z Beautymanago (plik XLSX lub CSV, 27 kolumn). Nic nie zapisze się, dopóki nie klikniesz „Importuj”. Ponowny import tego samego pliku aktualizuje klientki zamiast dodawać je drugi raz.</div>
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f5f57" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path></svg>
+<div style="flex: 1"><div style="font-weight: 600">klienci_beautymanago.xlsx</div><div style="font-size: 12px; color: #5f5f5a">1 263 wiersze · wczytano 11.12.2026, 18:20</div></div>
+<button style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Inny plik</button>
+</section>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="5"><button onClick="{{c.pick}}" style="text-align: left; background: #fff; border: 2px solid {{c.border}}; border-radius: 10px; padding: 12px 16px; cursor: pointer"><div style="font-size: 12px; color: #5f5f5a">{{c.l}}</div><div style="font-size: 24px; font-weight: 700; color: {{c.fg}}">{{c.n}}</div><div style="font-size: 12px; color: #5f5f5a">{{c.d}}</div></button></sc-for>
+</div>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 980px">
+<thead><tr style="text-align: left; font-size: 12px; color: #5f5f5a; background: #fafaf7"><th style="padding: 10px 16px; font-weight: 500">Wiersz</th><th style="padding: 10px 8px; font-weight: 500">Imię i nazwisko → po imporcie</th><th style="padding: 10px 8px; font-weight: 500">Telefon</th><th style="padding: 10px 8px; font-weight: 500">Zgody SMS / e-mail</th><th style="padding: 10px 8px; font-weight: 500">Tagi</th><th style="padding: 10px 16px; font-weight: 500">Uwagi</th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr style="border-top: 1px solid #efefea"><td style="padding: 10px 16px; color: #5f5f5a">{{r.n}}</td><td style="padding: 10px 8px"><div style="font-size: 12px; color: #8a8a84">{{r.src}}</div><div style="font-weight: 600">{{r.name}}</div></td><td style="padding: 10px 8px; white-space: nowrap"><div style="font-size: 12px; color: #8a8a84">{{r.psrc}}</div>{{r.phone}}</td><td style="padding: 10px 8px">{{r.cons}}</td><td style="padding: 10px 8px">{{r.tags}}</td><td style="padding: 10px 16px"><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.bg}}; color: {{r.fg}}">{{r.kind}}</span><div style="font-size: 12px; color: #5f5f5a; margin-top: 3px">{{r.note}}</div></td></tr></sc-for></tbody></table></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 14px 18px">
+<div style="color: #3d3d39">Po imporcie: 9 par z tym samym numerem trafi do listy „Duplikaty” do ręcznego połączenia. 37 klientek ma zapisaną następną wizytę w Beautymanago: <a href="#">pobierz listę CSV</a> do przeniesienia przy przejściu.</div>
+<button style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #0f5f57; color: #fff; font-weight: 600; cursor: pointer">Importuj 1 248 klientek</button>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { k: 'all' }; }
+  renderVals() {
+    const K = { new: ['Nowa', '#dcefe9', '#0a4540'], upd: ['Aktualizacja', '#dbeafe', '#1e40af'], dup: ['Ten sam numer', '#fdecc8', '#7a4a06'], warn: ['Do sprawdzenia', '#fdecc8', '#7a4a06'], skip: ['Pominięta', '#e8e8e3', '#3d3d39'] };
+    const R = [
+      [2, 'Zofia Lis', 'Zofia Lis', '601 234 567', '+48 601 234 567', 'Tak / Tak · marketing: Nie / Tak', 'Stała klientka', 'new', ''],
+      [3, 'Marta Kowalczyk', 'Marta Kowalczyk', '+48512880431', '+48 512 880 431', 'Tak / Nie', 'Stała klientka, Laser', 'new', 'Polecona przez: Zofia Lis (znaleziona)'],
+      [4, 'Ewa Duda', 'Ewa Duda', '123123123', 'brak telefonu', 'Tak / Nie', '', 'new', '123123123 to „brak numeru” w Beautymanago'],
+      [5, 'Paulina Kos', 'Paulina Kos', '601-234-567', '+48 601 234 567', 'Nie / Nie', '', 'dup', 'Ten sam numer co wiersz 2: propozycja połączenia po imporcie'],
+      [6, 'Anna Maria Nowak Kot', 'Anna | Maria Nowak Kot', '692 101 202', '+48 692 101 202', 'Tak / Tak', '', 'warn', 'Więcej niż 3 słowa: sprawdź podział na imię i nazwisko'],
+      [7, 'Magdalena Wilk', 'Magdalena Wilk', '535912604', '+48 535 912 604', 'Tak / Tak', 'Szkolenie', 'upd', 'Kod 10511 już jest w bazie: zmieni się e-mail'],
+      [8, 'Jola', 'Jola', '', 'brak telefonu', 'Nie / Nie', '', 'warn', 'Tylko imię, bez telefonu i e-maila'],
+      [9, '', '', '', '', '', '', 'skip', 'Pusty wiersz']
+    ];
+    const cnt = { new: 1188, upd: 12, dup: 9, warn: 39, skip: 15 };
+    const k = this.state.k;
+    const rows = R.filter((r) => k === 'all' || r[7] === k).map((r) => ({ n: String(r[0]), src: 'BM: ' + (r[1] || '–'), name: r[2] || '–', psrc: r[3] ? 'BM: ' + r[3] : '', phone: r[4] || '–', cons: r[5] || '–', tags: r[6] || '–', kind: K[r[7]][0], bg: K[r[7]][1], fg: K[r[7]][2], note: r[8] }));
+    const cards = [['all', 'Wszystkie wiersze', 1263, 'w pliku'], ['new', 'Nowe', cnt.new, 'zostaną dodane'], ['upd', 'Aktualizacje', cnt.upd, 'ten sam kod klienta'], ['dup', 'Ten sam numer', cnt.dup, 'do połączenia później'], ['warn', 'Do sprawdzenia', cnt.warn, 'zaimportują się z uwagą'], ['skip', 'Pominięte', cnt.skip, 'puste wiersze']];
+    return {
+      cards: cards.map((c) => ({ l: c[1], n: c[2].toLocaleString('pl-PL'), d: c[3], border: k === c[0] ? '#0f5f57' : '#e4e4df', fg: c[0] === 'warn' || c[0] === 'dup' ? '#7a4a06' : '#1d1d1b', pick: () => this.setState({ k: c[0] }) })),
+      rows
+    };
+  }
+}
+</script>
+</body>
+</html>
