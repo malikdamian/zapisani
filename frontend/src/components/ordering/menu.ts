@@ -8,6 +8,6 @@ export function archiveAction(
   setArchived: (archived: boolean) => void,
 ): MenuAction {
   return item.is_archived
-    ? { label: t('finance.categories.restore'), onClick: () => setArchived(false) }
-    : { label: t('finance.categories.archive'), onClick: () => setArchived(true), color: 'red' }
+    ? { label: t('common.restore'), onClick: () => setArchived(false) }
+    : { label: t('common.archive'), onClick: () => setArchived(true), color: 'red' }
 }

@@ -5,9 +5,9 @@ import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
-import { apiErrorMessages } from '../../../api/client'
+import { apiErrorMessages } from '../api/client'
 
-// The length of the name columns of expense groups and categories.
+// The length of the name columns of the named lists (categories, station types, ...).
 const NAME_MAX_LENGTH = 100
 
 type Props = {
@@ -19,7 +19,7 @@ type Props = {
   onCancel: () => void
 }
 
-/** A form with one name field, for adding and renaming groups and categories. */
+/** A form with one name field, for adding and renaming items of a list. */
 export function NameForm({ label, initialName = '', pending, error, onSubmit, onCancel }: Props) {
   const { t } = useTranslation()
   const schema = useMemo(

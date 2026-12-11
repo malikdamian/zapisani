@@ -10,7 +10,12 @@
     "cancel": "Anuluj",
     "save": "Zapisz",
     "add": "Dodaj",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "moveUp": "Przesuń wyżej: {{name}}",
+    "moveDown": "Przesuń niżej: {{name}}",
+    "menu": "Akcje: {{name}}",
+    "archive": "Archiwizuj",
+    "restore": "Przywróć"
   },
   "login": {
     "title": "Zaloguj się",
@@ -182,6 +187,42 @@
         "deactivated": "Dezaktywowano: {{name}}.",
         "activated": "Aktywowano: {{name}}."
       }
+    }
+  },
+  "stations": {
+    "description": "Typy stanowisk i liczba stanowisk każdego typu. Wizyta zajmie później jedno wolne stanowisko.",
+    "addType": "Dodaj typ stanowiska",
+    "showArchived": "Pokaż zarchiwizowane",
+    "loadFailed": "Nie udało się wczytać stanowisk.",
+    "empty": "Nie ma jeszcze stanowisk. Dodaj typ, np. Manicure z 3 stanowiskami.",
+    "emptyReadOnly": "Nie ma jeszcze stanowisk.",
+    "archived": "Zarchiwizowany",
+    "count_one": "{{count}} stanowisko",
+    "count_few": "{{count}} stanowiska",
+    "count_many": "{{count}} stanowisk",
+    "count_other": "{{count}} stanowiska",
+    "edit": "Zmień nazwę lub liczbę",
+    "rename": "Zmień nazwę",
+    "history": "Historia zmian",
+    "typeForm": {
+      "newTitle": "Nowy typ stanowiska",
+      "editTitle": "Edytuj typ stanowiska",
+      "name": "Nazwa typu",
+      "namePlaceholder": "np. Manicure",
+      "namePlaceholderShort": "Typ",
+      "count": "Liczba stanowisk",
+      "countHint": "Stanowiska dostaną nazwy „{{name}} 1”, „{{name}} 2” itd. Każdą możesz potem zmienić.",
+      "countRange": "Podaj liczbę od {{min}} do {{max}}.",
+      "archiveHint": "Te stanowiska zostaną zarchiwizowane: {{names}}. Gdy zwiększysz liczbę, wrócą."
+    },
+    "stationForm": {
+      "title": "Zmień nazwę stanowiska",
+      "name": "Nazwa stanowiska"
+    },
+    "notifications": {
+      "saved": "Zapisano.",
+      "archived": "Zarchiwizowano: {{name}}.",
+      "restored": "Przywrócono: {{name}}."
     }
   },
   "permissions": {
@@ -467,12 +508,7 @@
       "systemHint": "Koszty pracowników trafią tu automatycznie.",
       "empty": "Brak kategorii.",
       "loadFailed": "Nie udało się wczytać kategorii.",
-      "moveUp": "Przesuń wyżej: {{name}}",
-      "moveDown": "Przesuń niżej: {{name}}",
-      "menu": "Akcje: {{name}}",
       "rename": "Zmień nazwę",
-      "archive": "Archiwizuj",
-      "restore": "Przywróć",
       "history": "Historia zmian",
       "atCashDesk": "Kasa",
       "atCashDeskHint": "Recepcja może wybrać tę kategorię w zakładce Kasa.",
