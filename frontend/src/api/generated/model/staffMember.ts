@@ -23,4 +23,16 @@ export interface StaffMember {
    * @nullable
    */
   membership?: number | null
+  /**
+   * #RRGGBB; new people get the next one.
+   * @maxLength 7
+   * @pattern ^#[0-9A-Fa-f]{6}$
+   */
+  color?: string
+  takes_bookings?: boolean
+  readonly position: number
+  /** The services the person performs. Saving sends the full list. */
+  services?: number[]
+  /** The person's own stations, at most one of each type. */
+  stations?: number[]
 }

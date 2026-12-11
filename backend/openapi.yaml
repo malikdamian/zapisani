@@ -2710,6 +2710,36 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/staff/members/{id}/move/:
+    post:
+      operationId: staff_members_move_create
+      description: Moves the person up or down in the calendar order.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff member.
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/stations/types/:
     get:
       operationId: stations_types_list
@@ -4896,6 +4926,25 @@ components:
           nullable: true
           title: Account in the app
           description: The person's account in the app, if they have one.
+        color:
+          type: string
+          minLength: 1
+          title: Colour
+          description: '#RRGGBB; new people get the next one.'
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
+        takes_bookings:
+          type: boolean
+        services:
+          type: array
+          items:
+            type: integer
+          description: The services the person performs. Saving sends the full list.
+        stations:
+          type: array
+          items:
+            type: integer
+          description: The person's own stations, at most one of each type.
     PatchedStationRequest:
       type: object
       description: |-
@@ -6016,9 +6065,31 @@ components:
           nullable: true
           title: Account in the app
           description: The person's account in the app, if they have one.
+        color:
+          type: string
+          title: Colour
+          description: '#RRGGBB; new people get the next one.'
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
+        takes_bookings:
+          type: boolean
+        position:
+          type: integer
+          readOnly: true
+        services:
+          type: array
+          items:
+            type: integer
+          description: The services the person performs. Saving sends the full list.
+        stations:
+          type: array
+          items:
+            type: integer
+          description: The person's own stations, at most one of each type.
       required:
       - first_name
       - id
+      - position
     StaffMemberRequest:
       type: object
       description: |-
@@ -6042,6 +6113,25 @@ components:
           nullable: true
           title: Account in the app
           description: The person's account in the app, if they have one.
+        color:
+          type: string
+          minLength: 1
+          title: Colour
+          description: '#RRGGBB; new people get the next one.'
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
+        takes_bookings:
+          type: boolean
+        services:
+          type: array
+          items:
+            type: integer
+          description: The services the person performs. Saving sends the full list.
+        stations:
+          type: array
+          items:
+            type: integer
+          description: The person's own stations, at most one of each type.
       required:
       - first_name
     Station:

@@ -28,6 +28,11 @@ def test_a_person_is_added_without_an_account(owner, tenant_a):
         "last_name": "",
         "is_active": True,
         "membership": None,
+        "color": "#FFC9C9",
+        "takes_bookings": True,
+        "position": 0,
+        "services": [],
+        "stations": [],
     }
     assert StaffMember.objects.get().tenant == tenant_a
 
@@ -141,15 +146,22 @@ def test_the_history_shows_changes(owner, tenant_a):
         (Role.STAFF, None, False),
     ],
 )
-def test_people_need_manage_staff(role, permissions, allowed, api_client_for, tenant_a):
+def test_everyone_reads_people_and_changes_need_manage_staff(
+    role, permissions, allowed, api_client_for, tenant_a
+):
     client = api_client_for(tenant_a, role=role, permissions=permissions)
     person = StaffMember.objects.create(tenant=tenant_a, first_name="Ola")
 
-    responses = [
+    reads = [
         client.get(reverse(MEMBERS)),
-        client.post(reverse(MEMBERS), {"first_name": "Ewa"}, format="json"),
-        client.patch(detail(person), {"is_active": False}, format="json"),
+        client.get(detail(person)),
         client.get(detail(person, "history")),
     ]
+    changes = [
+        client.post(reverse(MEMBERS), {"first_name": "Ewa"}, format="json"),
+        client.patch(detail(person), {"is_active": False}, format="json"),
+        client.post(detail(person, "move"), {"direction": "down"}, format="json"),
+    ]
 
-    assert {response.status_code for response in responses} == ({200, 201} if allowed else {403})
+    assert {response.status_code for response in reads} == {200}
+    assert {response.status_code for response in changes} == ({200, 201, 204} if allowed else {403})

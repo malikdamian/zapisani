@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:51+0100\n"
+"POT-Creation-Date: 2026-12-11 13:59+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -115,7 +115,7 @@ msgstr "firma"
 msgid "tenants"
 msgstr "firmy"
 
-#: core/models.py:90
+#: core/models.py:90 staff/models.py:50
 msgid "position"
 msgstr "pozycja"
 
@@ -817,6 +817,7 @@ msgid "archived"
 msgstr "zarchiwizowany"
 
 #: services/models.py:19 services/models.py:53 services/models.py:131
+#: staff/models.py:108
 msgid "station type"
 msgstr "typ stanowiska"
 
@@ -829,7 +830,7 @@ msgctxt "station"
 msgid "archived"
 msgstr "zarchiwizowane"
 
-#: services/models.py:59
+#: services/models.py:59 staff/models.py:111
 msgid "station"
 msgstr "stanowisko"
 
@@ -883,7 +884,7 @@ msgctxt "service"
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: services/models.py:144
+#: services/models.py:144 staff/models.py:81
 msgid "service"
 msgstr "usługa"
 
@@ -1019,41 +1020,81 @@ msgstr ""
 msgid "A station type with this name already exists."
 msgstr "Typ stanowiska o tej nazwie już istnieje."
 
-#: staff/api.py:36
+#: staff/api.py:76
 msgid ""
 "Only active accounts of people who accepted the invitation can be linked."
 msgstr "Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
 
 #
-#: staff/api.py:43
+#: staff/api.py:83
 msgid "This account is already linked to another person."
 msgstr "To konto jest już połączone z inną osobą."
 
+#: staff/api.py:93
+msgid "Archived services cannot be assigned."
+msgstr "Zarchiwizowanych usług nie można przypisać."
+
+#: staff/api.py:98
+msgid "Archived stations cannot be assigned."
+msgstr "Zarchiwizowanych stanowisk nie można przypisać."
+
+#: staff/api.py:101
+msgid "Choose at most one own station of each type."
+msgstr "Wybierz najwyżej jedno własne stanowisko każdego typu."
+
+#: staff/models.py:26
+msgid "Enter the colour as #RRGGBB."
+msgstr "Podaj kolor w formacie #RRGGBB."
+
 #
-#: staff/models.py:15
+#: staff/models.py:36
 msgid "first name"
 msgstr "imię"
 
 #
-#: staff/models.py:16
+#: staff/models.py:37
 msgid "last name"
 msgstr "nazwisko"
 
 #
-#: staff/models.py:17
+#: staff/models.py:38
 msgctxt "staff member"
 msgid "active"
 msgstr "aktywna"
 
-#: staff/models.py:24
+#: staff/models.py:45
 msgid "account in the app"
 msgstr "konto w aplikacji"
 
-#: staff/models.py:28
+#: staff/models.py:47
+msgid "colour"
+msgstr "kolor"
+
+#: staff/models.py:48
+msgid "takes bookings"
+msgstr "przyjmuje wizyty"
+
+#: staff/models.py:55 staff/models.py:78 staff/models.py:104
 msgid "staff member"
 msgstr "osoba z zespołu"
 
 #
-#: staff/models.py:29
+#: staff/models.py:56
 msgid "staff members"
 msgstr "osoby z zespołu"
+
+#: staff/models.py:85
+msgid "service of a person"
+msgstr "usługa osoby"
+
+#: staff/models.py:86
+msgid "services of people"
+msgstr "usługi osób"
+
+#: staff/models.py:115
+msgid "own station"
+msgstr "własne stanowisko"
+
+#: staff/models.py:116
+msgid "own stations"
+msgstr "własne stanowiska"

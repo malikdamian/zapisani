@@ -1,8 +1,29 @@
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from core.models import Membership, TenantScopedModel
+from services.models import Resource, ResourceType, Service
+
+# Light colours, so names stay readable in dark text on calendar tiles. The frontend shows the
+# same list (src/pages/staff/people/colors.ts).
+PALETTE = (
+    "#FFC9C9",
+    "#FCC2D7",
+    "#EEBEFA",
+    "#D0BFFF",
+    "#BAC8FF",
+    "#A5D8FF",
+    "#99E9F2",
+    "#96F2D7",
+    "#B2F2BB",
+    "#D8F5A2",
+    "#FFEC99",
+    "#FFD8A8",
+)
+
+hex_color = RegexValidator(r"^#[0-9A-Fa-f]{6}$", _("Enter the colour as #RRGGBB."))
 
 
 class StaffMember(TenantScopedModel):
@@ -23,11 +44,81 @@ class StaffMember(TenantScopedModel):
         related_name="staff_member",
         verbose_name=_("account in the app"),
     )
+    color = models.CharField(_("colour"), max_length=7, default=PALETTE[0], validators=[hex_color])
+    takes_bookings = models.BooleanField(_("takes bookings"), default=True)
+    # The order of the people in the calendar.
+    position = models.PositiveIntegerField(_("position"), default=0)
+
+    history_hidden_fields = ("position",)
 
     class Meta:
         verbose_name = _("staff member")
         verbose_name_plural = _("staff members")
-        ordering = ["first_name", "last_name", "pk"]
+        ordering = ["position", "first_name", "last_name", "pk"]
 
     def __str__(self) -> str:
         return f"{self.first_name} {self.last_name}".strip()
+
+    @property
+    def services(self) -> list[Service]:
+        return sorted((link.service for link in self.service_links.all()), key=lambda s: s.pk)
+
+    @property
+    def stations(self) -> list[Resource]:
+        return sorted((link.resource for link in self.station_links.all()), key=lambda r: r.pk)
+
+
+class StaffService(TenantScopedModel):
+    """A service the person performs, so the calendar offers her for it."""
+
+    staff_member = models.ForeignKey(
+        StaffMember,
+        on_delete=models.CASCADE,
+        related_name="service_links",
+        verbose_name=_("staff member"),
+    )
+    service = models.ForeignKey(
+        Service, on_delete=models.CASCADE, related_name="staff_links", verbose_name=_("service")
+    )
+
+    class Meta:
+        verbose_name = _("service of a person")
+        verbose_name_plural = _("services of people")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["staff_member", "service"], name="unique_staff_member_service"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.staff_member}: {self.service}"
+
+
+class StaffStation(TenantScopedModel):
+    """The person's own station of a type: her table. The calendar picks it first."""
+
+    staff_member = models.ForeignKey(
+        StaffMember,
+        on_delete=models.CASCADE,
+        related_name="station_links",
+        verbose_name=_("staff member"),
+    )
+    # The type of ``resource``, kept here so the database allows one own station per type.
+    resource_type = models.ForeignKey(
+        ResourceType, on_delete=models.CASCADE, related_name="+", verbose_name=_("station type")
+    )
+    resource = models.ForeignKey(
+        Resource, on_delete=models.CASCADE, related_name="staff_links", verbose_name=_("station")
+    )
+
+    class Meta:
+        verbose_name = _("own station")
+        verbose_name_plural = _("own stations")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["staff_member", "resource_type"], name="unique_staff_member_station_type"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.staff_member}: {self.resource}"
