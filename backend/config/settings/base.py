@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "core",
     "finance",
     "staff",
+    "services",
 ]
 
 MIDDLEWARE = [

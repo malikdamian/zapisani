@@ -101,3 +101,29 @@ def test_has_perm_with_write_needs_both_permissions_for_changes(method, permissi
     permission = HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)()
 
     assert permission.has_permission(fake_request, view=cast(Any, None)) is allowed
+
+
+@pytest.mark.parametrize(
+    "method, permissions, membership, allowed",
+    [
+        ("GET", [], True, True),
+        ("GET", [], False, False),
+        ("POST", [], True, False),
+        ("PATCH", [Perm.MANAGE_SERVICES], True, True),
+    ],
+)
+def test_has_perm_with_only_write_lets_every_member_read(method, permissions, membership, allowed):
+    member = Membership(role=Role.STAFF)
+    member.set_permissions(permissions)
+    fake_request = cast(
+        Any, SimpleNamespace(method=method, membership=member if membership else None)
+    )
+    permission_class = HasPerm(write=Perm.MANAGE_SERVICES)
+
+    assert permission_class().has_permission(fake_request, view=cast(Any, None)) is allowed
+    assert permission_class.__name__ == "HasPerm(write=manage_services)"
+
+
+def test_has_perm_needs_a_flag():
+    with pytest.raises(ValueError):
+        HasPerm()

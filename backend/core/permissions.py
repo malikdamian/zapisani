@@ -13,8 +13,9 @@ def HasPerm(*perms: Perm, write: Perm | None = None) -> type[BasePermission]:
 
     Several flags are all needed. With ``write``, changes (POST, PATCH, ...) need that permission
     as well, e.g. ``HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)``.
+    ``HasPerm(write=Perm.MANAGE_SERVICES)`` lets every member of the business read.
     """
-    if not perms:
+    if not perms and write is None:
         raise ValueError("HasPerm needs at least one permission.")
 
     class HasPermission(BasePermission):

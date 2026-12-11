@@ -4,26 +4,22 @@ from typing import Any
 
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
-from drf_spectacular.utils import extend_schema
-from rest_framework import mixins, serializers, status, viewsets
-from rest_framework.decorators import action
-from rest_framework.generics import GenericAPIView
+from rest_framework import mixins, serializers, viewsets
 from rest_framework.permissions import BasePermission, IsAuthenticated
-from rest_framework.request import Request
-from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 
 from core.api import (
     HistoryViewSetMixin,
+    OrderedViewSetMixin,
     PartialUpdateMixin,
     TenantScopedModelSerializer,
     TenantScopedViewSetMixin,
 )
 from core.models import Perm
+from core.ordering import next_position
 from core.permissions import HasPerm, current_membership
 
-from .models import ExpenseCategory, ExpenseGroup, OrderedModel
-from .ordering import move, next_position
+from .models import ExpenseCategory, ExpenseGroup
 
 FINANCE_PERMISSIONS: list[type[BasePermission]] = [
     IsAuthenticated,
@@ -86,26 +82,6 @@ class ExpenseGroupSerializer(TenantScopedModelSerializer[ExpenseGroup]):
                 _("This group is filled in automatically and cannot be archived.")
             )
         return is_archived
-
-
-class MoveSerializer(serializers.Serializer[None]):
-    direction = serializers.ChoiceField(choices=[("up", "Up"), ("down", "Down")])
-
-
-class OrderedViewSetMixin[M: OrderedModel](GenericAPIView[M]):
-    @extend_schema(request=MoveSerializer, responses={204: None})
-    @action(detail=True, methods=["post"])
-    def move(self, request: Request, *args: Any, **kwargs: Any) -> Response:
-        """Moves the item up or down among the items shown with it (see ``ordering.move``)."""
-        item = self.get_object()
-        data = MoveSerializer(data=request.data)
-        data.is_valid(raise_exception=True)
-        move(item, self.siblings(item), data.validated_data["direction"])
-        return Response(status=status.HTTP_204_NO_CONTENT)
-
-    def siblings(self, item: M) -> QuerySet[M]:
-        """The items the order is kept among."""
-        raise NotImplementedError
 
 
 class ExpenseGroupViewSet(

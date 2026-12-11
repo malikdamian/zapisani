@@ -44,6 +44,7 @@ docker-compose.yml
   deactivated, never deleted. Endpoints check permission flags, never role names:
   `permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]` (`core.permissions`);
   `HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)` also needs the second flag for changes;
+  `HasPerm(write=Perm.MANAGE_SERVICES)` lets every member read;
   several flags are all needed (`HasPerm(Perm.VIEW_FINANCE, Perm.VIEW_ALL_EARNINGS)`). Frontend
   module tabs take `anyOf` (one flag is enough) and `allOf` (every flag is needed).
   A new flag goes into `core.models.Perm` and `ROLE_PERMISSIONS`, with tests of its defaults.

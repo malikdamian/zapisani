@@ -8,6 +8,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/", include("core.urls")),
     path("api/", include("finance.urls")),
     path("api/", include("staff.urls")),
+    path("api/", include("services.urls")),
 ]
 
 if settings.DEBUG:

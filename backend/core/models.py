@@ -84,6 +84,18 @@ class TenantScopedModel(TimeStampedModel):
         return []
 
 
+class OrderedModel(TenantScopedModel):
+    """Items people put in order by hand and archive instead of deleting (see ``ordering.py``)."""
+
+    position = models.PositiveIntegerField(_("position"), default=0)
+    is_archived = models.BooleanField(_("archived"), default=False)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("position",)
+
+    class Meta:
+        abstract = True
+
+
 class UserManager(BaseUserManager["User"]):
     """Manager for a user model that logs in with e-mail instead of a username."""
 

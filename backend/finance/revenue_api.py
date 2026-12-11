@@ -19,18 +19,19 @@ from rest_framework.serializers import BaseSerializer
 from core.api import (
     HistoryUserSerializer,
     HistoryViewSetMixin,
+    OrderedViewSetMixin,
     PartialUpdateMixin,
     TenantScopedModelSerializer,
     TenantScopedViewSetMixin,
 )
+from core.ordering import next_position
 from core.permissions import current_membership
 
-from .api import FINANCE_PERMISSIONS, OrderedViewSetMixin
+from .api import FINANCE_PERMISSIONS
 from .exports import revenue_table
 from .exports_api import EXPORT_PERMISSIONS, FILE_RESPONSES, ExportQuerySerializer, list_export
 from .filters import RevenueFilter
 from .models import PaymentMethod, Revenue, RevenueSource
-from .ordering import next_position
 
 
 class RevenueSourceSerializer(TenantScopedModelSerializer[RevenueSource]):
