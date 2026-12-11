@@ -114,6 +114,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       children: [
         { index: true, element: <SettingsIndex /> },
         tabRoute(
+          settingsTabs.salon,
+          async () => (await import('./pages/settings/salon/SalonPage')).SalonPage,
+        ),
+        tabRoute(
           settingsTabs.team,
           async () => (await import('./pages/settings/team/TeamPage')).TeamPage,
         ),

@@ -9,6 +9,7 @@ import {
   formatDuration,
   formatFileSize,
   formatLongDate,
+  formatLongDay,
   formatMoney,
   formatMonth,
   formatMonthRange,
@@ -16,6 +17,7 @@ import {
   formatPersonName,
   formatPrice,
   formatTime,
+  formatWeekday,
 } from './format'
 
 const nbsp = ' '
@@ -84,6 +86,18 @@ describe('formatMonth', () => {
 describe('formatDay', () => {
   it('shows a date without moving it to another time zone', () => {
     expect(formatDay('2026-11-30')).toBe('30.11.2026')
+  })
+})
+
+describe('formatLongDay', () => {
+  it('names the weekday of a date without a time', () => {
+    expect(formatLongDay('2027-01-01')).toBe('piątek, 1 stycznia 2027')
+  })
+})
+
+describe('formatWeekday', () => {
+  it('counts the weekdays from Monday', () => {
+    expect([0, 4, 6].map(formatWeekday)).toEqual(['poniedziałek', 'piątek', 'niedziela'])
   })
 })
 

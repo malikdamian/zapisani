@@ -81,6 +81,19 @@ export function formatDay(value: string): string {
   return dayjs(value).format('DD.MM.YYYY')
 }
 
+/** "2027-01-01" → "piątek, 1 stycznia 2027", for values without a time. */
+export function formatLongDay(value: string): string {
+  return dayjs(value).format('dddd, D MMMM YYYY')
+}
+
+// 2024-01-01 was a Monday, the weekday 0 of the backend.
+const FIRST_MONDAY = '2024-01-01'
+
+/** 0 → "poniedziałek" … 6 → "niedziela". */
+export function formatWeekday(weekday: number): string {
+  return dayjs(FIRST_MONDAY).add(weekday, 'day').format('dddd')
+}
+
 /** 04.12.2026 14:30 */
 export function formatDateTime(value: DateInput): string {
   return inAppTimeZone(value).format('DD.MM.YYYY HH:mm')
