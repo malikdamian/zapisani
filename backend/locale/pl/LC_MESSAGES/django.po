@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:59+0100\n"
+"POT-Creation-Date: 2026-12-11 14:10+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -82,8 +82,9 @@ msgid "updated at"
 msgstr "zaktualizowano"
 
 #: core/models.py:32 finance/models.py:27 finance/models.py:64
-#: finance/models.py:325 finance/models.py:417 services/models.py:15
-#: services/models.py:55 services/models.py:83 services/models.py:109
+#: finance/models.py:325 finance/models.py:417 scheduling/models.py:48
+#: services/models.py:15 services/models.py:55 services/models.py:83
+#: services/models.py:109
 msgid "name"
 msgstr "nazwa"
 
@@ -425,6 +426,7 @@ msgid "Other"
 msgstr "Inna"
 
 #: finance/models.py:115 finance/models.py:437 finance/models.py:508
+#: scheduling/models.py:47
 msgid "date"
 msgstr "data"
 
@@ -787,6 +789,88 @@ msgstr "Koszty razem"
 #: finance/year_summary.py:125
 msgid "What is left"
 msgstr "Zostaje"
+
+#: scheduling/api.py:50
+msgid "Set the hours of an open day."
+msgstr "Podaj godziny dnia, w którym salon jest otwarty."
+
+#: scheduling/api.py:53
+msgid "The salon must close after it opens."
+msgstr "Godzina zamknięcia musi być późniejsza niż godzina otwarcia."
+
+#: scheduling/api.py:96
+msgid "This date is already on the closed days list."
+msgstr "Ten dzień jest już na liście dni zamkniętych."
+
+#: scheduling/models.py:10
+msgid "Monday"
+msgstr "poniedziałek"
+
+#: scheduling/models.py:11
+msgid "Tuesday"
+msgstr "wtorek"
+
+#: scheduling/models.py:12
+msgid "Wednesday"
+msgstr "środa"
+
+#: scheduling/models.py:13
+msgid "Thursday"
+msgstr "czwartek"
+
+#: scheduling/models.py:14
+msgid "Friday"
+msgstr "piątek"
+
+#: scheduling/models.py:15
+msgid "Saturday"
+msgstr "sobota"
+
+#: scheduling/models.py:16
+msgid "Sunday"
+msgstr "niedziela"
+
+#: scheduling/models.py:22
+msgid "weekday"
+msgstr "dzień tygodnia"
+
+#: scheduling/models.py:24
+msgid "opens at"
+msgstr "otwarcie"
+
+#: scheduling/models.py:25
+msgid "closes at"
+msgstr "zamknięcie"
+
+#: scheduling/models.py:26
+msgctxt "opening hours"
+msgid "closed"
+msgstr "nieczynne"
+
+#: scheduling/models.py:29 scheduling/models.py:30
+msgid "opening hours"
+msgstr "godziny otwarcia"
+
+#: scheduling/models.py:49
+msgctxt "closed day"
+msgid "archived"
+msgstr "zarchiwizowany"
+
+#: scheduling/models.py:52
+msgid "closed day"
+msgstr "dzień zamknięty"
+
+#: scheduling/models.py:53
+msgid "closed days"
+msgstr "dni zamknięte"
+
+#: scheduling/models.py:70
+msgid "time off requires approval"
+msgstr "urlop wymaga akceptacji"
+
+#: scheduling/models.py:73 scheduling/models.py:74
+msgid "schedule settings"
+msgstr "ustawienia grafiku"
 
 #: services/import_api.py:104 services/services_api.py:75
 msgid "Enter the length in steps of 5 minutes."
