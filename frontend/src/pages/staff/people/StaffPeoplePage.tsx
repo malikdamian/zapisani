@@ -3,6 +3,7 @@ import {
   Badge,
   Box,
   Button,
+  ColorSwatch,
   Group,
   Menu,
   Stack,
@@ -12,6 +13,7 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
+import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import { DataTable } from 'mantine-datatable'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +22,7 @@ import type { StaffMember } from '../../../api/generated/model'
 import {
   useStaffMembersHistoryList,
   useStaffMembersList,
+  useStaffMembersMoveCreate,
   useStaffMembersPartialUpdate,
 } from '../../../api/generated/staff/staff'
 import { useTeamMembershipsList } from '../../../api/generated/team/team'
@@ -47,6 +50,15 @@ export function StaffPeoplePage() {
     [accounts.data],
   )
   const shown = (people.data ?? []).filter((person) => showInactive || person.is_active)
+  // People move among those of the same status, as the backend orders them.
+  const sameStatus = (person: StaffMember) =>
+    (people.data ?? []).filter((other) => other.is_active === person.is_active)
+  const canMove = (person: StaffMember, step: -1 | 1) => {
+    const group = sameStatus(person)
+    const index = group.findIndex((other) => other.id === person.id) + step
+    return index >= 0 && index < group.length
+  }
+  const move = useStaffMembersMoveCreate({ mutation: { onSuccess: refresh } })
 
   const open = (next: Dialog) => {
     setDialog(next)
@@ -104,7 +116,27 @@ export function StaffPeoplePage() {
             {
               accessor: 'name',
               title: t('staff.people.columns.name'),
-              render: (person) => <Text size="sm">{fullName(person)}</Text>,
+              render: (person) => (
+                <Group gap="xs" wrap="nowrap">
+                  <ColorSwatch color={person.color ?? 'transparent'} size={14} />
+                  <Text size="sm">{fullName(person)}</Text>
+                  {person.takes_bookings === false && (
+                    <Badge variant="light" color="gray" size="sm">
+                      {t('staff.people.noBookings')}
+                    </Badge>
+                  )}
+                </Group>
+              ),
+            },
+            {
+              accessor: 'services',
+              title: t('staff.people.columns.services'),
+              visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.sm})`,
+              render: (person) => (
+                <Text size="sm" c={person.services?.length ? undefined : 'dimmed'}>
+                  {t('staff.people.servicesCount', { count: person.services?.length ?? 0 })}
+                </Text>
+              ),
             },
             {
               accessor: 'membership',
@@ -147,6 +179,20 @@ export function StaffPeoplePage() {
                     <Menu.Dropdown>
                       <Menu.Item onClick={() => open({ kind: 'person', person })}>
                         {t('staff.people.actions.edit')}
+                      </Menu.Item>
+                      <Menu.Item
+                        leftSection={<IconArrowUp size={16} />}
+                        disabled={!canMove(person, -1)}
+                        onClick={() => move.mutate({ id: person.id, data: { direction: 'up' } })}
+                      >
+                        {t('staff.people.actions.moveUp')}
+                      </Menu.Item>
+                      <Menu.Item
+                        leftSection={<IconArrowDown size={16} />}
+                        disabled={!canMove(person, 1)}
+                        onClick={() => move.mutate({ id: person.id, data: { direction: 'down' } })}
+                      >
+                        {t('staff.people.actions.moveDown')}
                       </Menu.Item>
                       <Menu.Item
                         color={person.is_active ? 'red' : undefined}

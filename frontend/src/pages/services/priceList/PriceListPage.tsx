@@ -30,6 +30,7 @@ import {
   useServicesMoveCreate,
   useServicesPartialUpdate,
 } from '../../../api/generated/services/services'
+import { useStaffMembersList } from '../../../api/generated/staff/staff'
 import { useStationsTypesList } from '../../../api/generated/stations/stations'
 import { useCurrentUser } from '../../../auth/useMe'
 import { MainAction } from '../../../components/MainAction'
@@ -41,7 +42,7 @@ import { formatDuration, formatPrice } from '../../../lib/format'
 import { ArchiveCategoryModal } from './ArchiveCategoryModal'
 import { CategoryNameModal } from './CategoryNameModal'
 import { CategoryHistoryDrawer, ServiceHistoryDrawer } from './HistoryDrawers'
-import { shownCategories } from './priceList'
+import { shownCategories, staffCounts } from './priceList'
 import { useRefreshPriceList } from './queries'
 import { ServiceModal } from './ServiceModal'
 
@@ -67,6 +68,7 @@ export function PriceListPage() {
   const canManage = me.permissions.includes('manage_services')
   const categories = useServicesCategoriesList()
   const stationTypes = useStationsTypesList()
+  const staff = useStaffMembersList()
   const refresh = useRefreshPriceList()
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
@@ -121,6 +123,8 @@ export function PriceListPage() {
   const shown = shownCategories(all, search, showArchived)
   const types = stationTypes.data ?? []
   const stationNames = new Map(types.map((type) => [type.id, type.name]))
+  // Undefined until the people load, so no service is flagged too early.
+  const peopleCounts = staff.data ? staffCounts(staff.data) : undefined
   const searching = search.trim() !== ''
 
   return (
@@ -186,6 +190,7 @@ export function PriceListPage() {
           services={services}
           categories={all}
           stationNames={stationNames}
+          staffCounts={peopleCounts}
           expanded={searching || !collapsed.has(category.id)}
           onToggle={() => toggle(category)}
           canManage={canManage}
@@ -231,6 +236,7 @@ type SectionProps = {
   services: Service[]
   categories: ServiceCategory[]
   stationNames: Map<number, string>
+  staffCounts: Map<number, number> | undefined
   expanded: boolean
   onToggle: () => void
   canManage: boolean
@@ -242,6 +248,7 @@ function CategorySection({
   services,
   categories,
   stationNames,
+  staffCounts,
   expanded,
   onToggle,
   canManage,
@@ -272,7 +279,7 @@ function CategorySection({
       onClick: () => actions.open({ kind: 'categoryHistory', category }),
     },
   ]
-  const serviceRow = { stationNames, canManage, actions, services: category.services }
+  const serviceRow = { stationNames, staffCounts, canManage, actions, services: category.services }
 
   return (
     <Paper withBorder p="md">
@@ -331,6 +338,7 @@ function CategorySection({
                     <Table.Th>{t('services.columns.duration')}</Table.Th>
                     <Table.Th ta="right">{t('services.columns.price')}</Table.Th>
                     <Table.Th>{t('services.columns.station')}</Table.Th>
+                    <Table.Th>{t('services.columns.staff')}</Table.Th>
                     <Table.Th>{t('services.columns.online')}</Table.Th>
                     <Table.Th />
                   </Table.Tr>
@@ -358,6 +366,7 @@ type RowProps = {
   service: Service
   services: readonly Service[]
   stationNames: Map<number, string>
+  staffCounts: Map<number, number> | undefined
   canManage: boolean
   actions: Actions
 }
@@ -403,6 +412,30 @@ function ServiceName({ service }: { service: Service }) {
   )
 }
 
+/** How many people perform the service; a service nobody performs is flagged. */
+function StaffCount({
+  service,
+  counts,
+  size = 'sm',
+}: {
+  service: Service
+  counts: Map<number, number> | undefined
+  size?: 'xs' | 'sm'
+}) {
+  const { t } = useTranslation()
+  if (!counts || service.is_archived) return null
+  const count = counts.get(service.id) ?? 0
+  return count ? (
+    <Text span size={size} c="dimmed">
+      {t('services.staffCount', { count })}
+    </Text>
+  ) : (
+    <Badge color="yellow" variant="light" size={size}>
+      {t('services.nobody')}
+    </Badge>
+  )
+}
+
 function ServiceTableRow(props: RowProps) {
   const { service, stationNames } = props
   const { t, menu, moves, edit } = useServiceRow(props)
@@ -431,6 +464,9 @@ function ServiceTableRow(props: RowProps) {
         {formatPrice(service.price, service.price_max)}
       </Table.Td>
       <Table.Td>{station ?? ''}</Table.Td>
+      <Table.Td>
+        <StaffCount service={service} counts={props.staffCounts} />
+      </Table.Td>
       <Table.Td>
         {service.is_online_bookable && (
           <IconWorld size={14} aria-label={t('services.columns.online')} />
@@ -465,9 +501,12 @@ function ServiceCardRow(props: RowProps) {
     >
       <Stack gap={0}>
         <ServiceName service={service} />
-        <Text size="xs" c="dimmed">
-          {details.join(' · ')}
-        </Text>
+        <Group gap="xs">
+          <Text size="xs" c="dimmed">
+            {details.join(' · ')}
+          </Text>
+          <StaffCount service={service} counts={props.staffCounts} size="xs" />
+        </Group>
       </Stack>
       <Group gap={4} wrap="nowrap" onClick={(event) => event.stopPropagation()}>
         <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
