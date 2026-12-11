@@ -165,6 +165,13 @@ export function formatPercent(value: string | number, { signed = false } = {}): 
   return `${formatNumber(value, { signed })}%`
 }
 
+const rate = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 2 })
+
+/** A commission rate: "38,25%", "30%". */
+export function formatRate(value: string | number): string {
+  return `${rate.format(Number(value))}%`
+}
+
 type Person = { first_name: string; last_name: string; email: string }
 
 /** "Anna Kowalska", or the e-mail when the name is empty. */

@@ -16,6 +16,7 @@ import {
   formatPercent,
   formatPersonName,
   formatPrice,
+  formatRate,
   formatTime,
   formatShortDay,
   formatWeekday,
@@ -175,5 +176,12 @@ describe('formatDuration', () => {
     [125, `2${nbsp}h 5${nbsp}min`],
   ])('formats %i minutes as %j', (minutes, expected) => {
     expect(formatDuration(minutes)).toBe(expected)
+  })
+})
+
+describe('formatRate', () => {
+  it('shows a commission rate with two decimal places at most', () => {
+    expect(formatRate('38.25')).toBe('38,25%')
+    expect(formatRate('30.00')).toBe('30%')
   })
 })
