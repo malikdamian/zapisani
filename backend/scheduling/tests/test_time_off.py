@@ -357,3 +357,13 @@ def test_copying_a_month_skips_days_off(owner, tenant_a, ola):
     assert WorkShift.objects.filter(staff_member=ola, date__month=3).get().date == dt.date(
         2027, 3, 8
     )
+
+
+def test_only_the_person_and_planners_see_the_history(api_client_for, tenant_a, owner, ola, ewa):
+    client = own_client(api_client_for, tenant_a, ola)
+    mine = time_off(ola, feb(3), note="moje")
+    hers = time_off(ewa, feb(4), note="prywatne")
+
+    assert client.get(detail("history", mine)).status_code == 200
+    assert client.get(detail("history", hers)).status_code == 404
+    assert owner.get(detail("history", hers)).status_code == 200

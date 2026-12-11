@@ -125,8 +125,10 @@ class TimeOffViewSet(
         rows = super().get_queryset()
         membership = current_membership(self.request)
         if not _plans_everyone(membership):
+            own = Q(staff_member__membership=membership)
+            # The history shows the notes, so only one's own.
             rows = rows.filter(
-                Q(staff_member__membership=membership) | Q(status=TimeOffStatus.APPROVED)
+                own if self.action == "history" else own | Q(status=TimeOffStatus.APPROVED)
             )
         if self.action != "list":
             return rows
