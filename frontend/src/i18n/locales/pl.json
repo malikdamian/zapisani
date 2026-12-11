@@ -90,7 +90,58 @@
   },
   "settings": {
     "tabs": {
+      "salon": "Salon",
       "team": "Zespół"
+    }
+  },
+  "salon": {
+    "loadFailed": "Nie udało się wczytać ustawień.",
+    "hours": {
+      "title": "Godziny otwarcia",
+      "description": "Grafik i kalendarz pozwalają planować pracę tylko w tych godzinach.",
+      "openOn": "Otwarte: {{day}}",
+      "opensAt": "Otwarcie: {{day}}",
+      "closesAt": "Zamknięcie: {{day}}",
+      "separator": "–",
+      "closed": "nieczynne",
+      "saved": "Zapisano godziny otwarcia.",
+      "errors": {
+        "hoursRequired": "Podaj godzinę otwarcia i zamknięcia.",
+        "closeAfterOpen": "Godzina zamknięcia musi być późniejsza niż godzina otwarcia."
+      }
+    },
+    "closedDays": {
+      "title": "Dni zamknięte",
+      "description": "Święta, inwentaryzacja i inne dni, w które salon jest zamknięty mimo zwykłych godzin otwarcia.",
+      "year": "Rok",
+      "add": "Dodaj dzień",
+      "addHolidays": "Dodaj święta państwowe {{year}}",
+      "holidaysAdded_one": "Dodano {{count}} święto {{year}}.",
+      "holidaysAdded_few": "Dodano {{count}} święta {{year}}.",
+      "holidaysAdded_many": "Dodano {{count}} świąt {{year}}.",
+      "holidaysAdded_other": "Dodano {{count}} święta {{year}}.",
+      "holidaysNone": "Wszystkie święta {{year}} są już na liście.",
+      "showArchived": "Pokaż zarchiwizowane",
+      "empty": "Brak dni zamkniętych w {{year}}.",
+      "date": "Data",
+      "name": "Nazwa",
+      "namePlaceholder": "np. Inwentaryzacja",
+      "actions": "Akcje",
+      "menu": "Akcje: {{date}}",
+      "open": "salon otwarty",
+      "edit": "Edytuj",
+      "history": "Historia zmian",
+      "newTitle": "Nowy dzień zamknięty",
+      "editTitle": "Edytuj dzień zamknięty",
+      "saved": "Zapisano.",
+      "archived": "Zarchiwizowano: {{date}}. Salon jest tego dnia otwarty.",
+      "restored": "Przywrócono: {{date}}."
+    },
+    "timeOff": {
+      "title": "Urlopy",
+      "requiresApproval": "Urlop wymaga akceptacji",
+      "requiresApprovalHint": "Gdy to wyłączysz, wniosek o urlop zostanie od razu zaakceptowany, a osoby układające grafik dostaną e-mail.",
+      "saved": "Zapisano."
     }
   },
   "team": {
