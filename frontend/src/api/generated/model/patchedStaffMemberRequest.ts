@@ -25,4 +25,16 @@ export interface PatchedStaffMemberRequest {
    * @nullable
    */
   membership?: number | null
+  /**
+   * #RRGGBB; new people get the next one.
+   * @minLength 1
+   * @maxLength 7
+   * @pattern ^#[0-9A-Fa-f]{6}$
+   */
+  color?: string
+  takes_bookings?: boolean
+  /** The services the person performs. Saving sends the full list. */
+  services?: number[]
+  /** The person's own stations, at most one of each type. */
+  stations?: number[]
 }

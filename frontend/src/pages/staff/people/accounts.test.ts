@@ -21,6 +21,7 @@ const person = (id: number, membership: number | null = null): StaffMember => ({
   last_name: '',
   is_active: true,
   membership,
+  position: id,
 })
 
 describe('accountLabel', () => {

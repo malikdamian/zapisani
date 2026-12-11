@@ -22,6 +22,7 @@ import type {
 
 import type {
   HistoryEntry,
+  MoveRequest,
   PatchedStaffMemberRequest,
   StaffMember,
   StaffMemberRequest,
@@ -638,4 +639,90 @@ export function useStaffMembersHistoryList<
   }
 
   return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getStaffMembersMoveCreateUrl = (id: number) => {
+  return `/api/staff/members/${id}/move/`
+}
+
+/**
+ * Moves the person up or down in the calendar order.
+ */
+export const staffMembersMoveCreate = async (
+  id: number,
+  moveRequest: MoveRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getStaffMembersMoveCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(moveRequest),
+  })
+}
+
+export const getStaffMembersMoveCreateMutationKey = () => ['staffMembersMoveCreate'] as const
+
+export const getStaffMembersMoveCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof staffMembersMoveCreate>>,
+    TError,
+    StaffMembersMoveCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof staffMembersMoveCreate>>,
+  TError,
+  StaffMembersMoveCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getStaffMembersMoveCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof staffMembersMoveCreate>>,
+    StaffMembersMoveCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return staffMembersMoveCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type StaffMembersMoveCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof staffMembersMoveCreate>>
+>
+export type StaffMembersMoveCreateMutationBody = MoveRequest
+export type StaffMembersMoveCreateMutationError = ErrorType<unknown>
+export type StaffMembersMoveCreateMutationVariables = { id: number; data: MoveRequest }
+
+/** Moves the person up or down in the calendar order. */
+export const useStaffMembersMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof staffMembersMoveCreate>>,
+      TError,
+      StaffMembersMoveCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof staffMembersMoveCreate>>,
+  TError,
+  StaffMembersMoveCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getStaffMembersMoveCreateMutationOptions(options), queryClient)
 }
