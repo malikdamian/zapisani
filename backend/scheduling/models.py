@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
@@ -107,3 +108,69 @@ class WorkShift(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.date} {self.start_time:%H:%M}-{self.end_time:%H:%M}"
+
+
+class TimeOffKind(models.TextChoices):
+    VACATION = "vacation", _("Vacation")
+    SICK_LEAVE = "sick_leave", _("Sick leave")
+    OTHER = "other", pgettext_lazy("time off", "Other")
+
+
+class TimeOffStatus(models.TextChoices):
+    REQUESTED = "requested", _("Requested")
+    APPROVED = "approved", _("Approved")
+    REJECTED = "rejected", _("Rejected")
+    CANCELLED = "cancelled", _("Cancelled")
+
+
+class TimeOff(TenantScopedModel):
+    """Whole days a person is away (SVC-7). Rules are in ``time_off.py``.
+
+    Only approved time off counts as away; it never changes the person's shifts.
+    """
+
+    staff_member = models.ForeignKey(
+        "staff.StaffMember",
+        on_delete=models.PROTECT,
+        related_name="time_off",
+        verbose_name=_("person"),
+    )
+    first_day = models.DateField(_("first day"))
+    last_day = models.DateField(_("last day"))
+    kind = models.CharField(_("kind"), max_length=20, choices=TimeOffKind.choices)
+    status = models.CharField(_("status"), max_length=20, choices=TimeOffStatus.choices)
+    note = models.CharField(_("note"), max_length=500, blank=True, default="")
+    requested_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("requested by"),
+    )
+    decided_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("decided by"),
+    )
+    decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
+
+    # The history entries already name who made each change and when.
+    history_hidden_fields = ("requested_by", "decided_by", "decided_at")
+
+    class Meta:
+        verbose_name = _("time off")
+        verbose_name_plural = _("time off")
+        ordering = ["-first_day", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(first_day__lte=F("last_day")), name="time_off_first_day_not_after_last"
+            )
+        ]
+        indexes = [models.Index(fields=["tenant", "first_day"])]
+
+    def __str__(self) -> str:
+        return f"{self.staff_member} {self.first_day}-{self.last_day}"

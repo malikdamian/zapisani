@@ -22,6 +22,7 @@ from staff.models import StaffMember
 
 from .models import WorkShift
 from .opening import Opening, opening
+from .time_off import days_off, is_off
 
 Times = tuple[dt.time, dt.time]
 WEEK = dt.timedelta(days=7)
@@ -109,7 +110,8 @@ def save_cells(tenant: Tenant, cells: Iterable[Cell]) -> None:
 
 @dataclass
 class CopyReport:
-    """Days copied, and days left as they were (already planned, or the salon is closed)."""
+    """Days copied, and days left as they were: already planned, the salon is closed, or the
+    person has time off."""
 
     copied: int = 0
     skipped: int = 0
@@ -133,6 +135,7 @@ def copy_shifts(
         planned[(shift.staff_member_id, shift.date)].append((shift.start_time, shift.end_time))
     targets = [target for _, target in pairs]
     hours = opening(tenant, min(targets), max(targets))
+    away = days_off(tenant, min(targets), max(targets))
     copies = []
     for person in people:
         for source, target in pairs:
@@ -140,7 +143,7 @@ def copy_shifts(
             if not times:
                 continue
             fits = all(hours.allows(target, start, end) for start, end in times)
-            if (person.pk, target) in planned or not fits:
+            if (person.pk, target) in planned or (person.pk, target) in away or not fits:
                 report.skipped += 1
                 continue
             copies.append(Cell(person, target, times))
@@ -183,14 +186,15 @@ def month_pairs(first: dt.date, last: dt.date) -> list[tuple[dt.date, dt.date]]:
 def is_working(member: StaffMember, start: dt.datetime, end: dt.datetime) -> bool:
     """Whether the person works the whole time from ``start`` to ``end`` (aware datetimes).
 
-    Back-to-back shifts count as one; a closed day added after planning means not working.
+    Back-to-back shifts count as one; a closed day or time off added after planning means not
+    working.
     """
     zone = ZoneInfo(member.tenant.time_zone)
     local_start, local_end = start.astimezone(zone), end.astimezone(zone)
     date = local_start.date()
     if local_end.date() != date or local_start >= local_end:
         return False
-    if opening(member.tenant, date, date).hours_on(date) is None:
+    if opening(member.tenant, date, date).hours_on(date) is None or is_off(member, date):
         return False
     covered_until, wanted_until = local_start.time(), local_end.time()
     for shift in WorkShift.objects.filter(staff_member=member, date=date).order_by("start_time"):

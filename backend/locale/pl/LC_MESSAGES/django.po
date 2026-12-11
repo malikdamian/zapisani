@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 14:20+0100\n"
+"POT-Creation-Date: 2026-12-11 18:19+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -36,15 +36,15 @@ msgstr "Twoje konto nie jest przypisane do żadnej firmy."
 msgid "This link is invalid or has expired."
 msgstr "Ten link jest nieprawidłowy lub wygasł."
 
-#: core/auth_api.py:117
+#: core/auth_api.py:125
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 
-#: core/auth_api.py:124
+#: core/auth_api.py:132
 msgid "Invalid e-mail or password."
 msgstr "Nieprawidłowy e-mail lub hasło."
 
-#: core/auth_api.py:128 core/permissions.py:38
+#: core/auth_api.py:136 core/permissions.py:38
 msgid "Your account is not active in any business."
 msgstr "Twoje konto nie jest aktywne w żadnej firmie."
 
@@ -82,7 +82,7 @@ msgid "updated at"
 msgstr "zaktualizowano"
 
 #: core/models.py:32 finance/models.py:27 finance/models.py:64
-#: finance/models.py:325 finance/models.py:417 scheduling/models.py:48
+#: finance/models.py:325 finance/models.py:417 scheduling/models.py:49
 #: services/models.py:15 services/models.py:55 services/models.py:83
 #: services/models.py:109
 msgid "name"
@@ -256,7 +256,8 @@ msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować
 msgid "At the cash desk you can only record today."
 msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
 
-#: finance/cash_desk_api.py:107 scheduling/shifts.py:66
+#: finance/cash_desk_api.py:107 scheduling/shifts.py:67
+#: scheduling/time_off_api.py:85
 msgid "This person is no longer active."
 msgstr "Ta osoba jest już nieaktywna."
 
@@ -426,7 +427,7 @@ msgid "Other"
 msgstr "Inna"
 
 #: finance/models.py:115 finance/models.py:437 finance/models.py:508
-#: scheduling/models.py:47 scheduling/models.py:93
+#: scheduling/models.py:48 scheduling/models.py:94
 msgid "date"
 msgstr "data"
 
@@ -619,7 +620,7 @@ msgstr "Pominięty"
 msgid "due date"
 msgstr "termin płatności"
 
-#: finance/models.py:380
+#: finance/models.py:380 scheduling/models.py:141
 msgid "status"
 msgstr "status"
 
@@ -662,7 +663,7 @@ msgstr "koszt zakupu"
 msgid "received by"
 msgstr "kto przyjął"
 
-#: finance/models.py:468 finance/models.py:537
+#: finance/models.py:468 finance/models.py:537 scheduling/models.py:142
 msgid "note"
 msgstr "notatka"
 
@@ -802,110 +803,169 @@ msgstr "Godzina zamknięcia musi być późniejsza niż godzina otwarcia."
 msgid "This date is already on the closed days list."
 msgstr "Ten dzień jest już na liście dni zamkniętych."
 
-#: scheduling/models.py:10
+#: scheduling/models.py:11
 msgid "Monday"
 msgstr "poniedziałek"
 
-#: scheduling/models.py:11
+#: scheduling/models.py:12
 msgid "Tuesday"
 msgstr "wtorek"
 
-#: scheduling/models.py:12
+#: scheduling/models.py:13
 msgid "Wednesday"
 msgstr "środa"
 
-#: scheduling/models.py:13
+#: scheduling/models.py:14
 msgid "Thursday"
 msgstr "czwartek"
 
-#: scheduling/models.py:14
+#: scheduling/models.py:15
 msgid "Friday"
 msgstr "piątek"
 
-#: scheduling/models.py:15
+#: scheduling/models.py:16
 msgid "Saturday"
 msgstr "sobota"
 
-#: scheduling/models.py:16
+#: scheduling/models.py:17
 msgid "Sunday"
 msgstr "niedziela"
 
-#: scheduling/models.py:22
+#: scheduling/models.py:23
 msgid "weekday"
 msgstr "dzień tygodnia"
 
-#: scheduling/models.py:24
+#: scheduling/models.py:25
 msgid "opens at"
 msgstr "otwarcie"
 
-#: scheduling/models.py:25
+#: scheduling/models.py:26
 msgid "closes at"
 msgstr "zamknięcie"
 
-#: scheduling/models.py:26
+#: scheduling/models.py:27
 msgctxt "opening hours"
 msgid "closed"
 msgstr "nieczynne"
 
-#: scheduling/models.py:29 scheduling/models.py:30
+#: scheduling/models.py:30 scheduling/models.py:31
 msgid "opening hours"
 msgstr "godziny otwarcia"
 
-#: scheduling/models.py:49
+#: scheduling/models.py:50
 msgctxt "closed day"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: scheduling/models.py:52
+#: scheduling/models.py:53
 msgid "closed day"
 msgstr "dzień zamknięty"
 
-#: scheduling/models.py:53
+#: scheduling/models.py:54
 msgid "closed days"
 msgstr "dni zamknięte"
 
-#: scheduling/models.py:70
+#: scheduling/models.py:71
 msgid "time off requires approval"
 msgstr "urlop wymaga akceptacji"
 
-#: scheduling/models.py:73 scheduling/models.py:74
+#: scheduling/models.py:74 scheduling/models.py:75
 msgid "schedule settings"
 msgstr "ustawienia grafiku"
 
-#: scheduling/models.py:91
+#: scheduling/models.py:92 scheduling/models.py:136
 msgid "person"
 msgstr "osoba"
 
-#: scheduling/models.py:94
+#: scheduling/models.py:95
 msgid "start"
 msgstr "początek"
 
-#: scheduling/models.py:95
+#: scheduling/models.py:96
 msgid "end"
 msgstr "koniec"
 
-#: scheduling/models.py:98
+#: scheduling/models.py:99
 msgid "shift"
 msgstr "zmiana"
 
-#: scheduling/models.py:99
+#: scheduling/models.py:100
 msgid "shifts"
 msgstr "zmiany"
 
-#: scheduling/shifts.py:71
+#: scheduling/models.py:114
+msgid "Vacation"
+msgstr "Urlop"
+
+#: scheduling/models.py:115
+msgid "Sick leave"
+msgstr "Zwolnienie lekarskie"
+
+#: scheduling/models.py:116
+msgctxt "time off"
+msgid "Other"
+msgstr "Inne"
+
+#: scheduling/models.py:120
+msgid "Requested"
+msgstr "Oczekuje"
+
+#: scheduling/models.py:121
+msgid "Approved"
+msgstr "Zatwierdzone"
+
+#: scheduling/models.py:122
+msgid "Rejected"
+msgstr "Odrzucone"
+
+#: scheduling/models.py:123
+msgid "Cancelled"
+msgstr "Anulowane"
+
+#
+#: scheduling/models.py:138
+msgid "first day"
+msgstr "pierwszy dzień"
+
+#
+#: scheduling/models.py:139
+msgid "last day"
+msgstr "ostatni dzień"
+
+#: scheduling/models.py:140
+msgid "kind"
+msgstr "rodzaj"
+
+#: scheduling/models.py:149
+msgid "requested by"
+msgstr "zgłosił(a)"
+
+#: scheduling/models.py:157
+msgid "decided by"
+msgstr "zdecydował(a)"
+
+#: scheduling/models.py:159
+msgid "decided at"
+msgstr "data decyzji"
+
+#: scheduling/models.py:165 scheduling/models.py:166
+msgid "time off"
+msgstr "wolne"
+
+#: scheduling/shifts.py:72
 msgid "A shift must end after it starts."
 msgstr "Zmiana musi kończyć się później, niż się zaczyna."
 
-#: scheduling/shifts.py:73
+#: scheduling/shifts.py:74
 msgid "The salon is closed on this day."
 msgstr "W tym dniu salon jest zamknięty."
 
-#: scheduling/shifts.py:76
+#: scheduling/shifts.py:77
 #, python-format
 msgid "On this day the salon is open from %(opens)s to %(closes)s."
 msgstr "W tym dniu salon jest otwarty od %(opens)s do %(closes)s."
 
-#: scheduling/shifts.py:80
+#: scheduling/shifts.py:81
 msgid "Shifts of one person cannot overlap."
 msgstr "Zmiany jednej osoby nie mogą na siebie nachodzić."
 
@@ -930,17 +990,65 @@ msgstr "Wybierz poniedziałek."
 msgid "The week is not in this month."
 msgstr "Ten tydzień nie należy do tego miesiąca."
 
-#: scheduling/shifts_api.py:152 scheduling/shifts_api.py:215
+#: scheduling/shifts_api.py:155 scheduling/shifts_api.py:219
 msgid "You can change only your own schedule."
 msgstr "Możesz zmieniać tylko swój grafik."
 
-#: scheduling/shifts_api.py:186
+#: scheduling/shifts_api.py:191 scheduling/time_off_api.py:143
 msgid "Enter a number."
 msgstr "Podaj liczbę."
 
-#: scheduling/shifts_api.py:208
+#: scheduling/shifts_api.py:212
 msgid "You cannot change the schedule."
 msgstr "Nie możesz zmieniać grafiku."
+
+#
+#: scheduling/time_off_api.py:77
+msgid "The last day cannot be before the first day."
+msgstr "Ostatni dzień nie może być wcześniejszy niż pierwszy."
+
+#: scheduling/time_off_api.py:81
+msgid "Time off can last at most a year."
+msgstr "Wolne może trwać najwyżej rok."
+
+#
+#: scheduling/time_off_api.py:89
+msgid "This person already has time off on some of these days."
+msgstr "Ta osoba ma już wolne w części tych dni."
+
+#: scheduling/time_off_api.py:147
+msgid "Choose a valid status."
+msgstr "Wybierz poprawny status."
+
+#: scheduling/time_off_api.py:157
+msgid "You cannot request time off."
+msgstr "Nie możesz zgłaszać wolnego."
+
+#: scheduling/time_off_api.py:162
+msgid "You can request time off only for yourself."
+msgstr "Możesz zgłaszać wolne tylko dla siebie."
+
+#: scheduling/time_off_api.py:169
+msgid "Only people who plan everyone's schedule decide on it."
+msgstr "Decyzję podejmują tylko osoby, które planują grafik wszystkich."
+
+#: scheduling/time_off_api.py:172
+msgid "This request has already been decided."
+msgstr "Ten wniosek został już rozpatrzony."
+
+#: scheduling/time_off_api.py:198
+msgid "You can cancel only your own time off."
+msgstr "Możesz anulować tylko swoje wolne."
+
+#
+#: scheduling/time_off_api.py:200
+msgid "This time off is already rejected or cancelled."
+msgstr "To wolne jest już odrzucone albo anulowane."
+
+#: scheduling/time_off_api.py:205
+msgid ""
+"Ask the person who plans the schedule to cancel time off that has started."
+msgstr "Wolne, które już się zaczęło, może anulować tylko osoba planująca grafik."
 
 #: services/import_api.py:104 services/services_api.py:75
 msgid "Enter the length in steps of 5 minutes."

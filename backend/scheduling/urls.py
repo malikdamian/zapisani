@@ -3,11 +3,13 @@ from rest_framework.routers import SimpleRouter
 
 from .api import ClosedDayViewSet, OpeningHoursViewSet, ScheduleSettingsView
 from .shifts_api import WorkShiftViewSet
+from .time_off_api import TimeOffViewSet
 
 router = SimpleRouter()
 router.register("scheduling/opening-hours", OpeningHoursViewSet, basename="opening-hours")
 router.register("scheduling/closed-days", ClosedDayViewSet, basename="closed-day")
 router.register("scheduling/shifts", WorkShiftViewSet, basename="shift")
+router.register("scheduling/time-off", TimeOffViewSet, basename="time-off")
 
 urlpatterns = [
     path("scheduling/settings/", ScheduleSettingsView.as_view(), name="schedule-settings"),
