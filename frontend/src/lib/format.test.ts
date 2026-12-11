@@ -27,6 +27,12 @@ describe('formatMoney', () => {
   ])('formats %j as Polish złoty', (amount, expected) => {
     expect(formatMoney(amount)).toBe(expected)
   })
+
+  it('shows the sign of a difference', () => {
+    expect(formatMoney('5', { signed: true })).toBe(`+5,00${nbsp}zł`)
+    expect(formatMoney(-5, { signed: true })).toBe(`-5,00${nbsp}zł`)
+    expect(formatMoney('0.00', { signed: true })).toBe(`0,00${nbsp}zł`)
+  })
 })
 
 describe('dates', () => {

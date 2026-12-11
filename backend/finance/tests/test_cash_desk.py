@@ -271,3 +271,153 @@ def test_the_owner_opens_a_category_at_the_cash_desk(owner, tenant_a):
 
     assert response.json()["at_cash_desk"] is True
     assert category(tenant_a, CLEANING).at_cash_desk is True
+
+
+CLOSES = "cash-day-close-list"
+
+
+def close_day(client, **fields):
+    data = {"counted_cash": "0.00", "left_cash": "0.00"} | fields
+    return client.post(reverse(CLOSES), data, format="json")
+
+
+def test_the_front_desk_closes_the_first_day_with_the_opening_cash(front_desk, tenant_a, anna):
+    add_payment(front_desk, tenant_a, gross_amount="100.00", payment_method="cash")
+    add_payment(front_desk, tenant_a, gross_amount="200.00", payment_method="card")
+    add_expense(front_desk, tenant_a, gross_amount="30.00")
+    assert day(front_desk).json()["opening_cash"] is None
+    assert day(front_desk).json()["expected_cash"] is None
+
+    response = close_day(
+        front_desk,
+        opening_cash="500.00",
+        counted_cash="565.00",
+        left_cash="400.00",
+        staff_member=anna.pk,
+        note="Brak 5 zł",
+    )
+
+    assert response.status_code == 201
+    close = response.json()
+    assert close["date"] == "2026-12-10"
+    assert close["opening_cash"] == "500.00"
+    assert close["expected_cash"] == "570.00"
+    assert close["difference"] == "-5.00"
+    assert close["taken_out"] == "165.00"
+    assert close["staff_member_name"] == "Anna Nowak"
+    data = day(front_desk).json()
+    assert data["close"]["id"] == close["id"]
+    assert data["editable"] is False
+    assert data["opening_cash"] == "500.00"
+    assert data["expected_cash"] == "570.00"
+
+
+def test_the_first_close_needs_the_opening_cash(front_desk):
+    response = close_day(front_desk)
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "opening_cash": ["Wpisz, ile gotówki było w kasie na początku dnia."]
+    }
+
+
+def test_the_day_starts_with_the_cash_left_also_after_days_nobody_closed(owner, tenant_a):
+    close_day(
+        owner, date="2026-12-07", opening_cash="0.00", counted_cash="300.00", left_cash="250.00"
+    )
+    december_8 = date(2026, 12, 8)
+    make_revenue(tenant_a, date=december_8, payment_method="cash", gross_amount="100.00")
+    make_expense(
+        tenant_a, date=december_8, payment_method="cash", from_cash_box=True, gross_amount="20.00"
+    )
+    # Not cash in the box: a card payment, an archived payment, an expense paid from elsewhere.
+    make_revenue(tenant_a, date=december_8, payment_method="card")
+    make_revenue(tenant_a, date=december_8, payment_method="cash", is_archived=True)
+    make_expense(tenant_a, date=december_8, payment_method="cash")
+    add_payment(owner, tenant_a, gross_amount="50.00", payment_method="cash")
+
+    data = day(owner).json()
+    response = close_day(owner, counted_cash="380.00", left_cash="300.00")
+    sent_opening = close_day(owner, date="2026-12-11", opening_cash="10.00")
+
+    assert data["opening_cash"] == "330.00"
+    assert data["expected_cash"] == "380.00"
+    assert response.json()["opening_cash"] == "330.00"
+    assert response.json()["difference"] == "0.00"
+    assert sent_opening.json() == {
+        "opening_cash": ["Gotówka na początek dnia wynika z ostatniego zamknięcia."]
+    }
+    assert day(owner, date(2026, 12, 11)).json()["opening_cash"] == "300.00"
+
+
+def test_a_closed_day_cannot_be_changed_at_the_cash_desk(front_desk, owner, tenant_a):
+    payment = Revenue.objects.get(pk=add_payment(front_desk, tenant_a).json()["id"])
+    expense = Expense.objects.get(pk=add_expense(front_desk, tenant_a).json()["id"])
+    close_day(front_desk, opening_cash="0.00", counted_cash="90.00")
+    closed = {"non_field_errors": ["Ten dzień jest zamknięty."]}
+
+    assert add_payment(front_desk, tenant_a).json() == closed
+    assert add_expense(owner, tenant_a).json() == closed
+    for client in (front_desk, owner):
+        response = client.patch(
+            detail("cash-desk-payment", payment), {"is_archived": True}, format="json"
+        )
+        assert response.json() == closed
+        response = client.patch(
+            detail("cash-desk-expense", expense), {"gross_amount": "1.00"}, format="json"
+        )
+        assert response.json() == closed
+    assert close_day(front_desk, counted_cash="90.00").json() == {
+        "date": ["Ten dzień jest już zamknięty."]
+    }
+    response = owner.patch(
+        detail("cash-desk-payment", payment), {"date": "2026-12-11"}, format="json"
+    )
+    assert response.json() == closed
+
+
+def test_the_owner_reopens_a_closed_day(front_desk, owner, tenant_a):
+    close = close_day(front_desk, opening_cash="0.00").json()
+    reopen = reverse("cash-day-close-reopen", kwargs={"pk": close["id"]})
+
+    assert front_desk.post(reopen).status_code == 403
+    assert owner.post(reopen).status_code == 204
+
+    data = day(front_desk).json()
+    assert data["close"] is None
+    assert data["editable"] is True
+    assert add_payment(front_desk, tenant_a).status_code == 201
+    response = close_day(front_desk, opening_cash="0.00", counted_cash="120.00")
+    assert response.status_code == 201
+    assert response.json()["expected_cash"] == "120.00"
+
+
+def test_no_more_cash_can_be_left_than_was_counted(front_desk):
+    response = close_day(front_desk, opening_cash="0.00", counted_cash="50.00", left_cash="60.00")
+
+    assert response.json() == {"left_cash": ["Nie można zostawić więcej gotówki, niż policzono."]}
+
+
+def test_the_front_desk_closes_only_today(front_desk):
+    response = close_day(front_desk, date="2026-12-09", opening_cash="0.00")
+
+    assert response.json() == {"date": ["W kasie można wpisywać tylko dzisiejsze wpisy."]}
+
+
+def test_people_who_see_finance_see_the_history_of_closes(
+    front_desk, owner, api_client_for, tenant_a
+):
+    close_day(owner, date="2026-11-30", opening_cash="0.00")
+    reopened = close_day(owner, date="2026-12-01").json()
+    owner.post(reverse("cash-day-close-reopen", kwargs={"pk": reopened["id"]}))
+    kept = close_day(owner, date="2026-12-01", counted_cash="10.00").json()
+    staff = api_client_for(tenant_a, role=Role.STAFF)
+
+    response = owner.get(
+        reverse(CLOSES),
+        {"date_after": "2026-12-01", "date_before": "2026-12-31", "is_archived": "false"},
+    )
+
+    assert [row["id"] for row in response.json()] == [kept["id"]]
+    assert front_desk.get(reverse(CLOSES)).status_code == 403
+    assert close_day(staff, opening_cash="0.00").status_code == 403

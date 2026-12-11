@@ -508,3 +508,80 @@ class Revenue(TenantScopedModel):
     @property
     def margin(self) -> Decimal | None:
         return None if self.purchase_cost is None else self.gross_amount - self.purchase_cost
+
+
+class CashDayClose(TenantScopedModel):
+    """The cash box counted at the end of a day.
+
+    The amounts stay as they were at closing. Reopening the day archives the close, so the
+    day can be corrected and closed again.
+    """
+
+    date = models.DateField(_("date"))
+    opening_cash = models.DecimalField(
+        _("cash at the start of the day"),
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    expected_cash = models.DecimalField(_("expected cash"), max_digits=10, decimal_places=2)
+    counted_cash = models.DecimalField(
+        _("counted cash"),
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    left_cash = models.DecimalField(
+        _("cash left for the next day"),
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal(0),
+        validators=[MinValueValidator(Decimal(0))],
+    )
+    staff_member = models.ForeignKey(
+        "staff.StaffMember",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("closed by"),
+    )
+    note = models.TextField(_("note"), blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("added by"),
+    )
+    is_archived = models.BooleanField(pgettext_lazy("cash day close", "reopened"), default=False)
+
+    history_hidden_fields = ("created_by",)
+
+    class Meta:
+        verbose_name = _("cash day close")
+        verbose_name_plural = _("cash day closes")
+        ordering = ["-date", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["tenant", "date"],
+                condition=Q(is_archived=False),
+                name="finance_cashdayclose_one_per_day",
+            ),
+            models.CheckConstraint(
+                condition=Q(left_cash__lte=F("counted_cash")),
+                name="finance_cashdayclose_left_within_counted",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return str(self.date)
+
+    @property
+    def difference(self) -> Decimal:
+        return self.counted_cash - self.expected_cash
+
+    @property
+    def taken_out(self) -> Decimal:
+        return self.counted_cash - self.left_cash

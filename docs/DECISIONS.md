@@ -87,6 +87,15 @@
   changes and removes (archives) only today's entries; people with `manage_finance` any day's.
   Kasa has its own API, so `cash_desk` never opens the Finance lists, totals or staff costs.
   After the salon MVP, payments for visits will come from checkout.
+- Closing the day ("Zamknij dzień" in Kasa): the front desk counts the cash box and says how much
+  stays for the next day; the rest is taken out. The opening cash of a day is what the last close
+  left plus the cash change of the days after it that nobody closed; before the first close it is
+  unknown and typed in at that close. Expected cash = opening cash + the day's cash payments −
+  its cash box expenses; difference = counted − expected; taken out = counted − left. The close
+  keeps these amounts as they were. A closed day cannot be changed in Kasa, also by the owner;
+  someone with `manage_finance` reopens it (the close is archived, never deleted), fixes it and
+  closes it again. The regular Przychody and Koszty forms are not locked. People with
+  `view_finance` see the month's closes under the day in Kasa.
 - Dashboard (Finanse > Podsumowanie, the first tab): revenue, expenses, profit ("what's left") and
   margin (profit as a percentage of revenue); a monthly chart from the first to the last month
   with entries; expenses by group and category (the "Pracownicy" group by person) and revenue by

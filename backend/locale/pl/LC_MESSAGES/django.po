@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 21:49+0100\n"
+"POT-Creation-Date: 2026-12-10 22:04+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -242,23 +242,44 @@ msgstr "Grupa o tej nazwie już istnieje."
 msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
 
-#: finance/cash_desk_api.py:56
+#: finance/cash_desk_api.py:99
 msgid "At the cash desk you can only record today."
 msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
 
-#: finance/cash_desk_api.py:64
+#: finance/cash_desk_api.py:107
 msgid "This person is no longer active."
 msgstr "Ta osoba jest już nieaktywna."
 
-#: finance/cash_desk_api.py:95 finance/revenue_api.py:117
+#: finance/cash_desk_api.py:120
+msgid "This day is closed."
+msgstr "Ten dzień jest zamknięty."
+
+#: finance/cash_desk_api.py:151 finance/revenue_api.py:117
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
-#: finance/cash_desk_api.py:132
+#: finance/cash_desk_api.py:188
 msgid "This category is not available at the cash desk."
 msgstr "Ta kategoria nie jest dostępna w kasie."
 
-#: finance/cash_desk_api.py:270
+#
+#: finance/cash_desk_api.py:324
+msgid "This day is already closed."
+msgstr "Ten dzień jest już zamknięty."
+
+#: finance/cash_desk_api.py:327
+msgid "You cannot leave more cash than you counted."
+msgstr "Nie można zostawić więcej gotówki, niż policzono."
+
+#: finance/cash_desk_api.py:332
+msgid "Enter the cash that was in the box when the day started."
+msgstr "Wpisz, ile gotówki było w kasie na początku dnia."
+
+#: finance/cash_desk_api.py:339
+msgid "The cash at the start of the day comes from the last close."
+msgstr "Gotówka na początek dnia wynika z ostatniego zamknięcia."
+
+#: finance/cash_desk_api.py:462
 msgid "At the cash desk you can only see today."
 msgstr "W kasie widać tylko dzisiejszy dzień."
 
@@ -402,7 +423,7 @@ msgstr "Przelew"
 msgid "Other"
 msgstr "Inna"
 
-#: finance/models.py:127 finance/models.py:449
+#: finance/models.py:127 finance/models.py:449 finance/models.py:520
 msgid "date"
 msgstr "data"
 
@@ -446,6 +467,7 @@ msgid "description"
 msgstr "opis"
 
 #: finance/models.py:170 finance/models.py:223 finance/models.py:487
+#: finance/models.py:556
 msgid "added by"
 msgstr "dodał(a)"
 
@@ -637,7 +659,7 @@ msgstr "koszt zakupu"
 msgid "received by"
 msgstr "kto przyjął"
 
-#: finance/models.py:480
+#: finance/models.py:480 finance/models.py:549
 msgid "note"
 msgstr "notatka"
 
@@ -655,6 +677,39 @@ msgstr "przychód"
 #: finance/models.py:495
 msgid "revenue entries"
 msgstr "przychody"
+
+#: finance/models.py:522
+msgid "cash at the start of the day"
+msgstr "gotówka na początek dnia"
+
+#: finance/models.py:527
+msgid "expected cash"
+msgstr "gotówka, która powinna być w kasie"
+
+#: finance/models.py:529
+msgid "counted cash"
+msgstr "policzona gotówka"
+
+#: finance/models.py:535
+msgid "cash left for the next day"
+msgstr "gotówka zostawiona na następny dzień"
+
+#: finance/models.py:547
+msgid "closed by"
+msgstr "kto zamknął"
+
+#: finance/models.py:558
+msgctxt "cash day close"
+msgid "reopened"
+msgstr "otwarty ponownie"
+
+#: finance/models.py:563
+msgid "cash day close"
+msgstr "zamknięcie dnia"
+
+#: finance/models.py:564
+msgid "cash day closes"
+msgstr "zamknięcia dnia"
 
 #: finance/recurring_api.py:97
 msgid ""
