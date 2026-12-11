@@ -18,7 +18,7 @@ def set_password_link(user: User, generator: PasswordResetTokenGenerator) -> str
     return f"{settings.FRONTEND_URL}/set-password?{query}"
 
 
-def _send(template: str, to: str, context: dict[str, object]) -> None:
+def send_template(template: str, to: str, context: dict[str, object]) -> None:
     context = {"app_name": settings.APP_NAME, **context}
     subject = render_to_string(f"emails/{template}_subject.txt", context).strip()
     body = render_to_string(f"emails/{template}.txt", context)
@@ -26,7 +26,7 @@ def _send(template: str, to: str, context: dict[str, object]) -> None:
 
 
 def send_password_reset(user: User) -> None:
-    _send(
+    send_template(
         "password_reset",
         user.email,
         {"user": user, "link": set_password_link(user, password_reset_token_generator)},
@@ -42,9 +42,9 @@ def send_invitation(membership: Membership, inviter: User | None = None) -> None
         "inviter_name": inviter and (inviter.get_full_name() or inviter.email),
     }
     if user.has_usable_password():
-        _send(
+        send_template(
             "added_to_business", user.email, {**context, "link": f"{settings.FRONTEND_URL}/login"}
         )
     else:
         link = set_password_link(user, invitation_token_generator)
-        _send("invitation", user.email, {**context, "link": link})
+        send_template("invitation", user.email, {**context, "link": link})

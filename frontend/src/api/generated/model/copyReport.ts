@@ -8,6 +8,6 @@
 export interface CopyReport {
   /** Days copied. */
   copied: number
-  /** Days left as they were: already planned, or the salon is closed then. */
+  /** Days left as they were: already planned, the salon is closed, or the person has time off. */
   skipped: number
 }

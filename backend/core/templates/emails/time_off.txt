@@ -1,0 +1,13 @@
+{% autoescape off %}Dzień dobry{% if user.first_name %} {{ user.first_name }}{% endif %},
+
+{% if approved %}w grafiku jest nowe wolne.{% else %}nowy wniosek o wolne czeka na zatwierdzenie.{% endif %}
+
+Osoba: {{ person }}
+Rodzaj: {{ kind }}
+Termin: {{ days }}
+{% if note %}Uwagi: {{ note }}
+{% endif %}Wpisuje: {{ author_name }}
+
+{% if approved %}Lista urlopów{% else %}Zatwierdź lub odrzuć wniosek{% endif %}:
+{{ link }}
+{% endautoescape %}

@@ -34,7 +34,10 @@ import type {
   PatchedScheduleSettingsRequest,
   ScheduleSettings,
   SchedulingShiftsListParams,
+  SchedulingTimeOffListParams,
   ShiftChangesRequest,
+  TimeOff,
+  TimeOffRequest,
   WorkShift,
 } from '../model'
 
@@ -1604,4 +1607,629 @@ export const useSchedulingShiftsCopyWeekCreate = <TError = ErrorType<unknown>, T
   TContext
 > => {
   return useMutation(getSchedulingShiftsCopyWeekCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingTimeOffListUrl = (params?: SchedulingTimeOffListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/scheduling/time-off/?${stringifiedParams}`
+    : `/api/scheduling/time-off/`
+}
+
+/**
+ * Time off, the latest first. Changed only by approve, reject and cancel.
+ */
+export const schedulingTimeOffList = async (
+  params?: SchedulingTimeOffListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TimeOff[]> => {
+  return apiFetch<TimeOff[]>(getSchedulingTimeOffListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSchedulingTimeOffListQueryKey = (params?: SchedulingTimeOffListParams) => {
+  return [`/api/scheduling/time-off/`, ...(params ? [params] : [])] as const
+}
+
+export const getSchedulingTimeOffListQueryOptions = <
+  TData = Awaited<ReturnType<typeof schedulingTimeOffList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SchedulingTimeOffListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSchedulingTimeOffListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulingTimeOffList>>> = ({ signal }) =>
+    schedulingTimeOffList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof schedulingTimeOffList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SchedulingTimeOffListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingTimeOffList>>
+>
+export type SchedulingTimeOffListQueryError = ErrorType<unknown>
+
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export function useSchedulingTimeOffList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | SchedulingTimeOffListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingTimeOffList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingTimeOffList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export function useSchedulingTimeOffList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SchedulingTimeOffListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingTimeOffList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingTimeOffList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export function useSchedulingTimeOffList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SchedulingTimeOffListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export function useSchedulingTimeOffList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SchedulingTimeOffListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSchedulingTimeOffListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getSchedulingTimeOffCreateUrl = () => {
+  return `/api/scheduling/time-off/`
+}
+
+/**
+ * Requests time off. It waits for approval when the business wants that and the author
+ * does not plan everyone's schedule; otherwise it is approved at once.
+ */
+export const schedulingTimeOffCreate = async (
+  timeOffRequest: TimeOffRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TimeOff> => {
+  return apiFetch<TimeOff>(getSchedulingTimeOffCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(timeOffRequest),
+  })
+}
+
+export const getSchedulingTimeOffCreateMutationKey = () => ['schedulingTimeOffCreate'] as const
+
+export const getSchedulingTimeOffCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingTimeOffCreate>>,
+    TError,
+    SchedulingTimeOffCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingTimeOffCreate>>,
+  TError,
+  SchedulingTimeOffCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingTimeOffCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingTimeOffCreate>>,
+    SchedulingTimeOffCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return schedulingTimeOffCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingTimeOffCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingTimeOffCreate>>
+>
+export type SchedulingTimeOffCreateMutationBody = TimeOffRequest
+export type SchedulingTimeOffCreateMutationError = ErrorType<unknown>
+export type SchedulingTimeOffCreateMutationVariables = { data: TimeOffRequest }
+
+/**
+ * Requests time off. It waits for approval when the business wants that and the author
+ * does not plan everyone's schedule; otherwise it is approved at once.
+ */
+export const useSchedulingTimeOffCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingTimeOffCreate>>,
+      TError,
+      SchedulingTimeOffCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingTimeOffCreate>>,
+  TError,
+  SchedulingTimeOffCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingTimeOffCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingTimeOffApproveCreateUrl = (id: number) => {
+  return `/api/scheduling/time-off/${id}/approve/`
+}
+
+/**
+ * Time off, the latest first. Changed only by approve, reject and cancel.
+ */
+export const schedulingTimeOffApproveCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TimeOff> => {
+  return apiFetch<TimeOff>(getSchedulingTimeOffApproveCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getSchedulingTimeOffApproveCreateMutationKey = () =>
+  ['schedulingTimeOffApproveCreate'] as const
+
+export const getSchedulingTimeOffApproveCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingTimeOffApproveCreate>>,
+    TError,
+    SchedulingTimeOffApproveCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingTimeOffApproveCreate>>,
+  TError,
+  SchedulingTimeOffApproveCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingTimeOffApproveCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingTimeOffApproveCreate>>,
+    SchedulingTimeOffApproveCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return schedulingTimeOffApproveCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingTimeOffApproveCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingTimeOffApproveCreate>>
+>
+
+export type SchedulingTimeOffApproveCreateMutationError = ErrorType<unknown>
+export type SchedulingTimeOffApproveCreateMutationVariables = { id: number }
+
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export const useSchedulingTimeOffApproveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingTimeOffApproveCreate>>,
+      TError,
+      SchedulingTimeOffApproveCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingTimeOffApproveCreate>>,
+  TError,
+  SchedulingTimeOffApproveCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingTimeOffApproveCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingTimeOffCancelCreateUrl = (id: number) => {
+  return `/api/scheduling/time-off/${id}/cancel/`
+}
+
+/**
+ * Cancels a waiting or approved time off; the person's shifts count again.
+ *
+ * The person cancels her own only until it starts.
+ */
+export const schedulingTimeOffCancelCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TimeOff> => {
+  return apiFetch<TimeOff>(getSchedulingTimeOffCancelCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getSchedulingTimeOffCancelCreateMutationKey = () =>
+  ['schedulingTimeOffCancelCreate'] as const
+
+export const getSchedulingTimeOffCancelCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingTimeOffCancelCreate>>,
+    TError,
+    SchedulingTimeOffCancelCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingTimeOffCancelCreate>>,
+  TError,
+  SchedulingTimeOffCancelCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingTimeOffCancelCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingTimeOffCancelCreate>>,
+    SchedulingTimeOffCancelCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return schedulingTimeOffCancelCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingTimeOffCancelCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingTimeOffCancelCreate>>
+>
+
+export type SchedulingTimeOffCancelCreateMutationError = ErrorType<unknown>
+export type SchedulingTimeOffCancelCreateMutationVariables = { id: number }
+
+/**
+ * Cancels a waiting or approved time off; the person's shifts count again.
+ *
+ * The person cancels her own only until it starts.
+ */
+export const useSchedulingTimeOffCancelCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingTimeOffCancelCreate>>,
+      TError,
+      SchedulingTimeOffCancelCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingTimeOffCancelCreate>>,
+  TError,
+  SchedulingTimeOffCancelCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingTimeOffCancelCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingTimeOffHistoryListUrl = (id: number) => {
+  return `/api/scheduling/time-off/${id}/history/`
+}
+
+/**
+ * Time off, the latest first. Changed only by approve, reject and cancel.
+ */
+export const schedulingTimeOffHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getSchedulingTimeOffHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSchedulingTimeOffHistoryListQueryKey = (id: number) => {
+  return [`/api/scheduling/time-off/${id}/history/`] as const
+}
+
+export const getSchedulingTimeOffHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSchedulingTimeOffHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>> = ({
+    signal,
+  }) => schedulingTimeOffHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type SchedulingTimeOffHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>
+>
+export type SchedulingTimeOffHistoryListQueryError = ErrorType<unknown>
+
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export function useSchedulingTimeOffHistoryList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export function useSchedulingTimeOffHistoryList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export function useSchedulingTimeOffHistoryList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export function useSchedulingTimeOffHistoryList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSchedulingTimeOffHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getSchedulingTimeOffRejectCreateUrl = (id: number) => {
+  return `/api/scheduling/time-off/${id}/reject/`
+}
+
+/**
+ * Time off, the latest first. Changed only by approve, reject and cancel.
+ */
+export const schedulingTimeOffRejectCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TimeOff> => {
+  return apiFetch<TimeOff>(getSchedulingTimeOffRejectCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getSchedulingTimeOffRejectCreateMutationKey = () =>
+  ['schedulingTimeOffRejectCreate'] as const
+
+export const getSchedulingTimeOffRejectCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingTimeOffRejectCreate>>,
+    TError,
+    SchedulingTimeOffRejectCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingTimeOffRejectCreate>>,
+  TError,
+  SchedulingTimeOffRejectCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingTimeOffRejectCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingTimeOffRejectCreate>>,
+    SchedulingTimeOffRejectCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return schedulingTimeOffRejectCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingTimeOffRejectCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingTimeOffRejectCreate>>
+>
+
+export type SchedulingTimeOffRejectCreateMutationError = ErrorType<unknown>
+export type SchedulingTimeOffRejectCreateMutationVariables = { id: number }
+
+/** Time off, the latest first. Changed only by approve, reject and cancel. */
+export const useSchedulingTimeOffRejectCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingTimeOffRejectCreate>>,
+      TError,
+      SchedulingTimeOffRejectCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingTimeOffRejectCreate>>,
+  TError,
+  SchedulingTimeOffRejectCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingTimeOffRejectCreateMutationOptions(options), queryClient)
 }

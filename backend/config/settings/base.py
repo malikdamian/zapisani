@@ -128,6 +128,8 @@ SPECTACULAR_SETTINGS = {
         "MoveDirectionEnum": [("up", "Up"), ("down", "Down")],
         "PaymentMethodEnum": "finance.models.PaymentMethod",
         "VatRateEnum": "finance.models.VatRate",
+        "TimeOffKindEnum": "scheduling.models.TimeOffKind",
+        "TimeOffStatusEnum": "scheduling.models.TimeOffStatus",
         "ExpenseBulkActionEnum": "finance.expenses_api.ExpenseBulkAction",
         "ServiceVatRateEnum": "services.models.ServiceVatRate",
         "ArchivedCategoryServicesEnum": "services.services_api.ArchivedCategoryServices",

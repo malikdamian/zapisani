@@ -2559,6 +2559,168 @@ paths:
               schema:
                 $ref: '#/components/schemas/CopyReport'
           description: ''
+  /api/scheduling/time-off/:
+    get:
+      operationId: scheduling_time_off_list
+      description: Time off, the latest first. Changed only by approve, reject and
+        cancel.
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: 'YYYY-MM: time off with a day in it.'
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+        description: Only this person's time off.
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - approved
+          - cancelled
+          - rejected
+          - requested
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TimeOff'
+          description: ''
+    post:
+      operationId: scheduling_time_off_create
+      description: |-
+        Requests time off. It waits for approval when the business wants that and the author
+        does not plan everyone's schedule; otherwise it is approved at once.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TimeOffRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TimeOffRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TimeOffRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOff'
+          description: ''
+  /api/scheduling/time-off/{id}/approve/:
+    post:
+      operationId: scheduling_time_off_approve_create
+      description: Time off, the latest first. Changed only by approve, reject and
+        cancel.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this time off.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOff'
+          description: ''
+  /api/scheduling/time-off/{id}/cancel/:
+    post:
+      operationId: scheduling_time_off_cancel_create
+      description: |-
+        Cancels a waiting or approved time off; the person's shifts count again.
+
+        The person cancels her own only until it starts.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this time off.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOff'
+          description: ''
+  /api/scheduling/time-off/{id}/history/:
+    get:
+      operationId: scheduling_time_off_history_list
+      description: Time off, the latest first. Changed only by approve, reject and
+        cancel.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this time off.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/scheduling/time-off/{id}/reject/:
+    post:
+      operationId: scheduling_time_off_reject_create
+      description: Time off, the latest first. Changed only by approve, reject and
+        cancel.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this time off.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeOff'
+          description: ''
   /api/services/:
     get:
       operationId: services_list
@@ -4113,8 +4275,8 @@ components:
           description: Days copied.
         skipped:
           type: integer
-          description: 'Days left as they were: already planned, or the salon is closed
-            then.'
+          description: 'Days left as they were: already planned, the salon is closed,
+            or the person has time off.'
       required:
       - copied
       - skipped
@@ -6905,6 +7067,115 @@ components:
       - id
       - name
       - slug
+    TimeOff:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        staff_member:
+          type: integer
+          title: Person
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/TimeOffKindEnum'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TimeOffStatusEnum'
+          readOnly: true
+        note:
+          type: string
+          maxLength: 500
+        requested_by:
+          allOf:
+          - $ref: '#/components/schemas/HistoryUser'
+          readOnly: true
+          nullable: true
+        decided_by:
+          allOf:
+          - $ref: '#/components/schemas/HistoryUser'
+          readOnly: true
+          nullable: true
+          description: Who approved, rejected or cancelled it.
+        decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - decided_at
+      - decided_by
+      - first_day
+      - id
+      - kind
+      - last_day
+      - requested_by
+      - staff_member
+      - status
+    TimeOffKindEnum:
+      enum:
+      - vacation
+      - sick_leave
+      - other
+      type: string
+      description: |-
+        * `vacation` - Vacation
+        * `sick_leave` - Sick leave
+        * `other` - Other
+    TimeOffRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        staff_member:
+          type: integer
+          title: Person
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/TimeOffKindEnum'
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - first_day
+      - kind
+      - last_day
+      - staff_member
+    TimeOffStatusEnum:
+      enum:
+      - requested
+      - approved
+      - rejected
+      - cancelled
+      type: string
+      description: |-
+        * `requested` - Requested
+        * `approved` - Approved
+        * `rejected` - Rejected
+        * `cancelled` - Cancelled
     Totals:
       type: object
       properties:

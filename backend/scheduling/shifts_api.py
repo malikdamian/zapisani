@@ -139,7 +139,10 @@ class CopyWeekSerializer(CopyMonthSerializer):
 class CopyReportSerializer(serializers.Serializer[CopyReport]):
     copied = serializers.IntegerField(help_text="Days copied.")
     skipped = serializers.IntegerField(
-        help_text="Days left as they were: already planned, or the salon is closed then."
+        help_text=(
+            "Days left as they were: already planned, the salon is closed, "
+            "or the person has time off."
+        )
     )
 
 
