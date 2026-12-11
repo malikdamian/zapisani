@@ -2721,6 +2721,32 @@ paths:
               schema:
                 $ref: '#/components/schemas/TimeOff'
           description: ''
+  /api/scheduling/time-off/absences/:
+    get:
+      operationId: scheduling_time_off_absences_list
+      description: |-
+        Approved days off with a day in the month, for the schedule grid: everyone's with
+        ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: YYYY-MM.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Absence'
+          description: ''
   /api/services/:
     get:
       operationId: services_list
@@ -3800,6 +3826,33 @@ paths:
           description: ''
 components:
   schemas:
+    Absence:
+      type: object
+      properties:
+        staff_member:
+          type: integer
+        first_day:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+        kind:
+          nullable: true
+          description: |-
+            Empty for other people's time off, unless the user plans everyone's schedule.
+
+            * `vacation` - Vacation
+            * `sick_leave` - Sick leave
+            * `other` - Other
+          oneOf:
+          - $ref: '#/components/schemas/TimeOffKindEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - first_day
+      - kind
+      - last_day
+      - staff_member
     ArchivedCategoryServicesEnum:
       enum:
       - archive
@@ -5251,6 +5304,9 @@ components:
           $ref: '#/components/schemas/MoveDirectionEnum'
       required:
       - direction
+    NullEnum:
+      enum:
+      - null
     OccurrenceConfirmAllRequest:
       type: object
       properties:
@@ -5835,6 +5891,7 @@ components:
       - manage_finance
       - view_all_earnings
       - edit_own_schedule
+      - view_all_schedules
       - edit_all_schedules
       - manage_staff
       - manage_services
@@ -5847,6 +5904,7 @@ components:
         * `manage_finance` - Manage finance
         * `view_all_earnings` - View everyone's earnings
         * `edit_own_schedule` - Edit own schedule
+        * `view_all_schedules` - View everyone's schedules
         * `edit_all_schedules` - Edit everyone's schedules
         * `manage_staff` - Manage staff and their permissions
         * `manage_services` - Manage services

@@ -244,7 +244,10 @@ def test_role_defaults_list_the_roles_a_person_can_be_given(owner_client):
 
     assert response.json() == [
         {"role": "manager", "permissions": [perm.value for perm in Perm]},
-        {"role": "reception", "permissions": ["edit_own_schedule", "cash_desk"]},
+        {
+            "role": "reception",
+            "permissions": ["edit_own_schedule", "view_all_schedules", "cash_desk"],
+        },
         {"role": "staff", "permissions": ["edit_own_schedule"]},
     ]
 

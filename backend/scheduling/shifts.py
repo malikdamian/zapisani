@@ -39,6 +39,19 @@ def shifts_between(tenant: Tenant, first: dt.date, last: dt.date) -> QuerySet[Wo
     return WorkShift.objects.for_tenant(tenant).filter(date__range=(first, last))
 
 
+def sees_all_schedules(membership: Membership) -> bool:
+    """Whether the member sees everyone's shifts and days off; others see only their own."""
+    return membership.has_perm(Perm.VIEW_ALL_SCHEDULES) or membership.has_perm(
+        Perm.EDIT_ALL_SCHEDULES
+    )
+
+
+def visible_shifts(membership: Membership, shifts: QuerySet[WorkShift]) -> QuerySet[WorkShift]:
+    if sees_all_schedules(membership):
+        return shifts
+    return shifts.filter(staff_member__membership=membership)
+
+
 def editable_people(membership: Membership) -> QuerySet[StaffMember] | None:
     """The people whose schedule the member may change; None means everyone."""
     if membership.has_perm(Perm.EDIT_ALL_SCHEDULES):

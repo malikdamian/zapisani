@@ -76,11 +76,11 @@ def own_client(api_client_for, tenant, person, role=Role.STAFF, permissions=None
     return client
 
 
-def test_everyone_reads_the_month(api_client_for, tenant_a, ola):
+def test_the_owner_and_reception_read_everyones_month(api_client_for, tenant_a, ola):
     shift(ola, dt.date(2027, 1, 29), t(8), t(16))
     february = shift(ola, feb(1), t(8), t(16))
 
-    for role in (Role.OWNER, Role.RECEPTION, Role.STAFF):
+    for role in (Role.OWNER, Role.MANAGER, Role.RECEPTION):
         response = api_client_for(tenant_a, role=role).get(reverse(SHIFTS), {"month": "2027-02"})
         assert response.status_code == 200
         assert response.json() == [
@@ -92,6 +92,33 @@ def test_everyone_reads_the_month(api_client_for, tenant_a, ola):
                 "end_time": "16:00:00",
             }
         ]
+
+
+def test_staff_read_only_their_own_shifts(api_client_for, tenant_a, ola, ewa):
+    mine = shift(ola, feb(1), t(8), t(16))
+    shift(ewa, feb(1), t(12), t(19))
+    client = own_client(api_client_for, tenant_a, ola)
+    nobody = api_client_for(tenant_a, role=Role.STAFF)
+
+    listed = client.get(reverse(SHIFTS), {"month": "2027-02"}).json()
+    changed = changes(client, cell(ola, feb(2), ("08:00", "16:00"))).json()
+
+    assert [row["id"] for row in listed] == [mine.pk]
+    assert {row["staff_member"] for row in changed} == {ola.pk}
+    assert nobody.get(reverse(SHIFTS)).json() == []
+
+
+def test_view_all_schedules_shows_everyone(api_client_for, tenant_a, ola, ewa):
+    shift(ola, feb(1), t(8), t(16))
+    shift(ewa, feb(1), t(12), t(19))
+    client = own_client(
+        api_client_for,
+        tenant_a,
+        ola,
+        permissions=[Perm.EDIT_OWN_SCHEDULE, Perm.VIEW_ALL_SCHEDULES],
+    )
+
+    assert len(client.get(reverse(SHIFTS), {"month": "2027-02"}).json()) == 2
 
 
 def test_the_list_filters_by_person_and_checks_the_month(owner, ola, ewa):

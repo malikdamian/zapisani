@@ -170,6 +170,7 @@ class Perm(models.TextChoices):
     MANAGE_FINANCE = "manage_finance", _("Manage finance")
     VIEW_ALL_EARNINGS = "view_all_earnings", _("View everyone's earnings")
     EDIT_OWN_SCHEDULE = "edit_own_schedule", _("Edit own schedule")
+    VIEW_ALL_SCHEDULES = "view_all_schedules", _("View everyone's schedules")
     EDIT_ALL_SCHEDULES = "edit_all_schedules", _("Edit everyone's schedules")
     MANAGE_STAFF = "manage_staff", _("Manage staff and their permissions")
     MANAGE_SERVICES = "manage_services", _("Manage services")
@@ -182,7 +183,8 @@ class Perm(models.TextChoices):
 ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
     Role.OWNER: frozenset(Perm),
     Role.MANAGER: frozenset(Perm),
-    Role.RECEPTION: frozenset({Perm.EDIT_OWN_SCHEDULE, Perm.CASH_DESK}),
+    # Reception books visits for everyone, so it sees who works when.
+    Role.RECEPTION: frozenset({Perm.EDIT_OWN_SCHEDULE, Perm.VIEW_ALL_SCHEDULES, Perm.CASH_DESK}),
     Role.STAFF: frozenset({Perm.EDIT_OWN_SCHEDULE}),
 }
 

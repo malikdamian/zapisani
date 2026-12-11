@@ -261,10 +261,11 @@ def test_a_person_cannot_cancel_someone_elses_time_off(api_client_for, tenant_a,
     client = own_client(api_client_for, tenant_a, ola)
     row = time_off(ewa, timezone.localdate(timezone=WARSAW) + dt.timedelta(days=5))
 
-    assert client.post(detail("cancel", row)).status_code == 403
+    # Someone else's time off is not even found.
+    assert client.post(detail("cancel", row)).status_code == 404
 
 
-def test_a_person_sees_her_own_time_off_and_everyones_approved(api_client_for, tenant_a, ola, ewa):
+def test_a_person_sees_only_her_own_time_off(api_client_for, tenant_a, ola, ewa):
     client = own_client(api_client_for, tenant_a, ola)
     mine = time_off(ola, feb(1), status=TimeOffStatus.REJECTED, note="moje")
     hers = time_off(ewa, feb(2), note="prywatne")
@@ -272,7 +273,10 @@ def test_a_person_sees_her_own_time_off_and_everyones_approved(api_client_for, t
 
     rows = client.get(reverse(LIST)).json()
 
-    assert [(row["id"], row["note"]) for row in rows] == [(hers.pk, ""), (mine.pk, "moje")]
+    assert [(row["id"], row["note"]) for row in rows] == [(mine.pk, "moje")]
+    assert hers.pk not in [
+        row["id"] for row in client.get(reverse(LIST), {"status": "approved"}).json()
+    ]
 
 
 def test_a_planner_sees_everything(owner, ola, ewa):
@@ -367,3 +371,66 @@ def test_only_the_person_and_planners_see_the_history(api_client_for, tenant_a, 
     assert client.get(detail("history", mine)).status_code == 200
     assert client.get(detail("history", hers)).status_code == 404
     assert owner.get(detail("history", hers)).status_code == 200
+
+
+# --- Days off in the schedule grid ---------------------------------------------------------------
+
+ABSENCES = "time-off-absences"
+
+
+def absences(client, month="2027-02"):
+    return client.get(reverse(ABSENCES), {"month": month}).json()
+
+
+@pytest.fixture
+def february_off(ola, ewa, tenant_b):
+    time_off(ola, feb(3), feb(4))
+    sick = time_off(ewa, dt.date(2027, 1, 30), feb(1))
+    sick.kind = TimeOffKind.SICK_LEAVE
+    sick.save()
+    time_off(ewa, feb(10), status=TimeOffStatus.REQUESTED)
+    time_off(ola, dt.date(2027, 3, 1))
+    stranger = StaffMember.objects.create(tenant=tenant_b, first_name="Obca")
+    time_off(stranger, feb(5))
+
+
+def test_planners_see_everyones_days_off_with_the_kind(owner, ola, ewa, february_off):
+    assert absences(owner) == [
+        {
+            "staff_member": ewa.pk,
+            "first_day": "2027-01-30",
+            "last_day": "2027-02-01",
+            "kind": "sick_leave",
+        },
+        {
+            "staff_member": ola.pk,
+            "first_day": "2027-02-03",
+            "last_day": "2027-02-04",
+            "kind": "vacation",
+        },
+    ]
+
+
+def test_reception_sees_everyones_days_off_but_only_its_own_kind(
+    api_client_for, tenant_a, ola, ewa, february_off
+):
+    client = own_client(api_client_for, tenant_a, ola, role=Role.RECEPTION)
+
+    assert [(row["staff_member"], row["kind"]) for row in absences(client)] == [
+        (ewa.pk, None),
+        (ola.pk, "vacation"),
+    ]
+
+
+def test_staff_see_only_their_own_days_off(api_client_for, tenant_a, ola, february_off):
+    client = own_client(api_client_for, tenant_a, ola)
+
+    assert [row["staff_member"] for row in absences(client)] == [ola.pk]
+    assert absences(api_client_for(tenant_a, role=Role.STAFF)) == []
+
+
+def test_days_off_need_a_month(owner):
+    for params in ({}, {"month": "2027-13"}):
+        response = owner.get(reverse(ABSENCES), params)
+        assert response.status_code == 400
+        assert list(response.json()) == ["month"]

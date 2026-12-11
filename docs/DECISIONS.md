@@ -224,10 +224,12 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 ## Roles and permissions
 - Roles: owner, manager, reception, staff. The role gives default permission flags; the owner (or anyone
   with `manage_staff`) changes them for each person.
-- Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`, `edit_all_schedules`,
+- Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`, `view_all_schedules`,
+  `edit_all_schedules`,
   `manage_staff`, `manage_services`, `manage_settings`, `export_data`, `cash_desk`. Modules add
   their own flags (e.g. bookings, clients) when they are built.
-- Defaults: owner and manager have all flags; reception `edit_own_schedule` and `cash_desk`; staff
+- Defaults: owner and manager have all flags; reception `edit_own_schedule`, `view_all_schedules`
+  (it books visits for everyone) and `cash_desk`; staff
   only `edit_own_schedule` (no finance access, only their own earnings).
 - Rules: the owner always has every flag and nobody can change the owner's account; nobody changes their
   own role, flags or status; a person can give or take away only the flags they have.
@@ -244,13 +246,16 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
   weekly template (ADR 007). It is planned a month at a time in a grid (people × days) with hour
   totals; "copy week" and "copy previous month" create shifts. A shift must fit the opening
   hours of its day and cannot fall on a closed day; a person has no overlapping shifts.
-- Staff edit their own row (`edit_own_schedule`); `edit_all_schedules` edits everyone's. Approving
+- `view_all_schedules` or `edit_all_schedules` sees everyone's shifts and days off; others see only
+  their own. Staff edit their own row (`edit_own_schedule`); `edit_all_schedules` edits everyone's. Approving
   schedule changes and locking a published month are not built (history of changes is enough).
 - Time off: whole days, kind (vacation, sick leave, other), status (requested, approved,
   rejected, cancelled). Whether it needs approval is a business setting, on by default; with it
   off a request is approved at once and people with `edit_all_schedules` are notified by e-mail.
   `edit_all_schedules` approves and rejects. Only approved time off blocks the calendar; it never
-  deletes shifts, so cancelling it restores the plan.
+  deletes shifts, so cancelling it restores the plan. Without `edit_all_schedules` a person sees and
+  requests only her own time off; in the grid, other people's days off show without their kind
+  (sick leave is health data).
 - A deactivated person keeps her history; her future shifts are removed.
 - Each person has a colour in the calendar: a palette of colours readable behind dark text plus
   a custom colour, so people keep the colours they know from Beautymanago.
