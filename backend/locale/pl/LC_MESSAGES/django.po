@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:35+0100\n"
+"POT-Creation-Date: 2026-12-11 13:51+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -788,6 +788,29 @@ msgstr "Koszty razem"
 msgid "What is left"
 msgstr "Zostaje"
 
+#: services/import_api.py:104 services/services_api.py:75
+msgid "Enter the length in steps of 5 minutes."
+msgstr "Podaj czas w krokach co 5 minut."
+
+#: services/import_api.py:111 services/services_api.py:99
+msgid "The highest price must be higher than the price."
+msgstr "Cena maksymalna musi być wyższa niż cena."
+
+#: services/import_api.py:125
+msgid "Choose at least one row to import."
+msgstr "Zaznacz co najmniej jeden wiersz do importu."
+
+#: services/import_api.py:132
+#, python-format
+msgid "Two rows add \"%(name)s\" to the same category. Untick one of them."
+msgstr ""
+"Dwa wiersze dodają „%(name)s” do tej samej kategorii. Odznacz jeden z nich."
+
+#: services/import_api.py:138
+#, python-format
+msgid "Two rows have the code \"%(code)s\". Untick one of them."
+msgstr "Dwa wiersze mają kod „%(code)s”. Odznacz jeden z nich."
+
 #: services/models.py:16
 msgctxt "station type"
 msgid "archived"
@@ -868,9 +891,87 @@ msgstr "usługa"
 msgid "services"
 msgstr "usługi"
 
-#: services/services_api.py:75
-msgid "Enter the length in steps of 5 minutes."
-msgstr "Podaj czas w krokach co 5 minut."
+#: services/price_import.py:61
+msgid "new"
+msgstr "nowa"
+
+#: services/price_import.py:62
+msgid "update"
+msgstr "aktualizacja"
+
+#: services/price_import.py:63
+msgid "duplicate"
+msgstr "duplikat"
+
+#: services/price_import.py:64
+msgid "skipped"
+msgstr "pominięta"
+
+#: services/price_import.py:68
+msgid "not a service"
+msgstr "to nie usługa"
+
+#: services/price_import.py:69
+msgid "no name"
+msgstr "brak nazwy"
+
+#: services/price_import.py:70
+msgid "no station"
+msgstr "brak stanowiska"
+
+#: services/price_import.py:71
+msgid "unknown station"
+msgstr "nieznane stanowisko"
+
+#: services/price_import.py:72
+msgid "price 0"
+msgstr "cena 0"
+
+#: services/price_import.py:73
+msgid "invalid price"
+msgstr "błędna cena"
+
+#: services/price_import.py:74
+msgid "invalid duration"
+msgstr "błędny czas"
+
+#: services/price_import.py:75
+msgid "duration rounded up"
+msgstr "czas zaokrąglony w górę"
+
+#: services/price_import.py:76
+msgid "highest price ignored"
+msgstr "pominięta cena maksymalna"
+
+#: services/price_import.py:130
+msgid "The file is larger than 5 MB."
+msgstr "Plik jest większy niż 5 MB."
+
+#: services/price_import.py:140
+msgid "This XLSX file cannot be read."
+msgstr "Nie da się odczytać tego pliku XLSX."
+
+#: services/price_import.py:163
+msgid "Upload an XLSX, CSV or TSV file."
+msgstr "Prześlij plik XLSX, CSV lub TSV."
+
+#: services/price_import.py:189
+msgid "The file is empty."
+msgstr "Plik jest pusty."
+
+#: services/price_import.py:192
+msgid "The file has no \"Nazwa\" column."
+msgstr "W pliku nie ma kolumny „Nazwa”."
+
+#: services/price_import.py:205
+#, python-format
+msgid "The file has more than %(max)d rows."
+msgstr "Plik ma więcej niż %(max)d wierszy."
+
+#: services/price_import.py:430
+#, python-format
+msgid "The category \"%(category)s\" already has a service named \"%(name)s\"."
+msgstr "Kategoria „%(category)s” ma już usługę „%(name)s”."
 
 #: services/services_api.py:87
 msgid "This category is archived."
@@ -879,10 +980,6 @@ msgstr "Ta kategoria jest zarchiwizowana."
 #: services/services_api.py:94
 msgid "This station type is archived."
 msgstr "Ten typ stanowiska jest zarchiwizowany."
-
-#: services/services_api.py:99
-msgid "The highest price must be higher than the price."
-msgstr "Cena maksymalna musi być wyższa niż cena."
 
 #: services/services_api.py:107
 msgid "This category already has a service with this name."
