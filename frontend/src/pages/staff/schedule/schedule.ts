@@ -152,13 +152,23 @@ export function canEdit(me: Me, person: StaffMember): boolean {
   return me.permissions.includes('edit_own_schedule') && me.staff_member === person.id
 }
 
-/** The people in the grid: the active ones, and others who have shifts in the month. */
+/** Whether the user sees everyone's shifts and days off; others see only their own row. */
+export const seesAllSchedules = (me: Me) =>
+  me.permissions.includes('view_all_schedules') || me.permissions.includes('edit_all_schedules')
+
+/** The people in the grid: the active ones, and others who have shifts in the month. Without
+ * ``view_all_schedules`` only the user's own person. */
 export function scheduledPeople(
+  me: Me,
   people: readonly StaffMember[],
   shifts: readonly WorkShift[],
 ): StaffMember[] {
   const planned = new Set(shifts.map((shift) => shift.staff_member))
-  return people.filter((person) => person.is_active || planned.has(person.id))
+  return people.filter(
+    (person) =>
+      (person.is_active || planned.has(person.id)) &&
+      (seesAllSchedules(me) || person.id === me.staff_member),
+  )
 }
 
 /** "{cells: {"0": {"shifts": ["..."]}}}" → one line per day, with who and when. */

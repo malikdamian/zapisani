@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 
 import type {
+  Absence,
   Me,
   StaffMember,
   TimeOff,
@@ -17,17 +18,16 @@ export function dayCount(first: string, last: string): number {
   return dayjs(last).diff(dayjs(first), 'day') + 1
 }
 
-/** The kind of each approved day off in ``days``, by cell key of the schedule grid. */
+/** The kind of each day off in ``days`` by cell key of the grid; null when the user may not see it. */
 export function daysOffByCell(
-  rows: readonly TimeOff[],
+  absences: readonly Absence[],
   days: readonly Day[],
-): Map<string, TimeOffKindEnum> {
-  const off = new Map<string, TimeOffKindEnum>()
-  for (const row of rows) {
-    if (row.status !== 'approved') continue
+): Map<string, TimeOffKindEnum | null> {
+  const off = new Map<string, TimeOffKindEnum | null>()
+  for (const row of absences) {
     for (const day of days) {
       if (row.first_day <= day.date && day.date <= row.last_day) {
-        off.set(cellKey(row.staff_member, day.date), row.kind)
+        off.set(cellKey(row.staff_member, day.date), row.kind ?? null)
       }
     }
   }

@@ -46,3 +46,8 @@
   top: 0;
   z-index: 2;
 }
+
+/* A day off of someone else whose kind the user may not see. */
+.cell[data-kind-hidden] {
+  background: var(--mantine-color-gray-light);
+}

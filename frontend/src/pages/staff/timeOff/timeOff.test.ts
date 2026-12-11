@@ -37,12 +37,11 @@ describe('dayCount', () => {
 })
 
 describe('daysOffByCell', () => {
-  it('marks the approved days inside the month only', () => {
+  it('marks the days inside the month, with the kind when it is known', () => {
     const off = daysOffByCell(
       [
-        { ...row(1, '2027-01-30', '2027-02-02'), kind: 'sick_leave' },
-        row(2, '2027-02-10', '2027-02-10', 'requested'),
-        row(2, '2027-02-27', '2027-03-03'),
+        { staff_member: 1, first_day: '2027-01-30', last_day: '2027-02-02', kind: 'sick_leave' },
+        { staff_member: 2, first_day: '2027-02-27', last_day: '2027-03-03', kind: null },
       ],
       monthDays('2027-02'),
     )
@@ -53,6 +52,7 @@ describe('daysOffByCell', () => {
       '2:2027-02-28',
     ])
     expect(off.get('1:2027-02-01')).toBe('sick_leave')
+    expect(off.get('2:2027-02-27')).toBeNull()
   })
 })
 

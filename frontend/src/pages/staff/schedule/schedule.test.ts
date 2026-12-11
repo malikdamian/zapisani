@@ -170,8 +170,18 @@ describe('people and permissions', () => {
 
   it('shows inactive people only with shifts in the month', () => {
     const people = [person(1), person(2, false), person(3, false)]
-    const shown = scheduledPeople(people, [shift(3, '2027-02-01', '08:00', '12:00')])
+    const viewer = me(['view_all_schedules'], null)
+    const shown = scheduledPeople(viewer, people, [shift(3, '2027-02-01', '08:00', '12:00')])
     expect(shown.map((item) => item.id)).toEqual([1, 3])
+  })
+
+  it('shows only the own row without view_all_schedules', () => {
+    const people = [person(1), person(2)]
+    const ids = (permissions: Me['permissions'], own: number | null) =>
+      scheduledPeople(me(permissions, own), people, []).map((item) => item.id)
+    expect(ids(['edit_own_schedule'], 2)).toEqual([2])
+    expect(ids(['edit_own_schedule'], null)).toEqual([])
+    expect(ids(['edit_all_schedules'], null)).toEqual([1, 2])
   })
 })
 
