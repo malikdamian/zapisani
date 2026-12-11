@@ -1,5 +1,6 @@
-"""The work schedule (SVC-6). Everyone reads it; ``edit_own_schedule`` changes one's own row
-and ``edit_all_schedules`` everyone's."""
+"""The work schedule (SVC-6). ``view_all_schedules`` or ``edit_all_schedules`` reads everyone's
+shifts, others only their own; ``edit_own_schedule`` changes one's own row and
+``edit_all_schedules`` everyone's."""
 
 import datetime as dt
 from typing import Any
@@ -33,6 +34,7 @@ from .shifts import (
     month_pairs,
     month_range,
     save_cells,
+    visible_shifts,
     week_pairs,
 )
 
@@ -178,7 +180,7 @@ class WorkShiftViewSet(
     pagination_class = None
 
     def get_queryset(self) -> QuerySet[WorkShift]:
-        shifts = super().get_queryset()
+        shifts = visible_shifts(current_membership(self.request), super().get_queryset())
         params = self.request.query_params
         if month := params.get("month"):
             try:
@@ -192,8 +194,11 @@ class WorkShiftViewSet(
             shifts = shifts.filter(staff_member_id=int(person))
         return shifts
 
-    def _month_response(self, tenant: Tenant, month: str) -> Response:
-        shifts = WorkShift.objects.for_tenant(tenant).filter(date__range=month_range(month))
+    def _month_response(self, membership: Membership, month: str) -> Response:
+        month_shifts = WorkShift.objects.for_tenant(membership.tenant).filter(
+            date__range=month_range(month)
+        )
+        shifts = visible_shifts(membership, month_shifts)
         return Response(WorkShiftSerializer(shifts, many=True).data)
 
     @extend_schema(
@@ -218,7 +223,7 @@ class WorkShiftViewSet(
             if any(cell.staff_member.pk not in ids for cell in cells):
                 raise PermissionDenied(_("You can change only your own schedule."))
         save_cells(membership.tenant, cells)
-        return self._month_response(membership.tenant, serializer.validated_data["month"])
+        return self._month_response(membership, serializer.validated_data["month"])
 
     @extend_schema(request=CopyWeekSerializer, responses=CopyReportSerializer)
     @action(detail=False, methods=["post"], url_path="copy-week")

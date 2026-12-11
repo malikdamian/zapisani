@@ -6,7 +6,10 @@ export const PERMISSION_GROUPS = [
     key: 'finance',
     permissions: ['cash_desk', 'view_finance', 'manage_finance', 'view_all_earnings'],
   },
-  { key: 'schedule', permissions: ['edit_own_schedule', 'edit_all_schedules'] },
+  {
+    key: 'schedule',
+    permissions: ['edit_own_schedule', 'view_all_schedules', 'edit_all_schedules'],
+  },
   {
     key: 'salon',
     permissions: ['manage_staff', 'manage_services', 'manage_settings', 'export_data'],

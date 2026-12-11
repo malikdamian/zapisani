@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  Absence,
   ClosedDay,
   ClosedDayRequest,
   CopyMonthRequest,
@@ -34,6 +35,7 @@ import type {
   PatchedScheduleSettingsRequest,
   ScheduleSettings,
   SchedulingShiftsListParams,
+  SchedulingTimeOffAbsencesListParams,
   SchedulingTimeOffListParams,
   ShiftChangesRequest,
   TimeOff,
@@ -2232,4 +2234,166 @@ export const useSchedulingTimeOffRejectCreate = <TError = ErrorType<unknown>, TC
   TContext
 > => {
   return useMutation(getSchedulingTimeOffRejectCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingTimeOffAbsencesListUrl = (
+  params: SchedulingTimeOffAbsencesListParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/scheduling/time-off/absences/?${stringifiedParams}`
+    : `/api/scheduling/time-off/absences/`
+}
+
+/**
+ * Approved days off with a day in the month, for the schedule grid: everyone's with
+ * ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
+ */
+export const schedulingTimeOffAbsencesList = async (
+  params: SchedulingTimeOffAbsencesListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Absence[]> => {
+  return apiFetch<Absence[]>(getSchedulingTimeOffAbsencesListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSchedulingTimeOffAbsencesListQueryKey = (
+  params?: SchedulingTimeOffAbsencesListParams,
+) => {
+  return [`/api/scheduling/time-off/absences/`, ...(params ? [params] : [])] as const
+}
+
+export const getSchedulingTimeOffAbsencesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingTimeOffAbsencesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSchedulingTimeOffAbsencesListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>> = ({
+    signal,
+  }) => schedulingTimeOffAbsencesList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SchedulingTimeOffAbsencesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>
+>
+export type SchedulingTimeOffAbsencesListQueryError = ErrorType<unknown>
+
+/**
+ * Approved days off with a day in the month, for the schedule grid: everyone's with
+ * ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
+ */
+export function useSchedulingTimeOffAbsencesList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingTimeOffAbsencesListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Approved days off with a day in the month, for the schedule grid: everyone's with
+ * ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
+ */
+export function useSchedulingTimeOffAbsencesList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingTimeOffAbsencesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Approved days off with a day in the month, for the schedule grid: everyone's with
+ * ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
+ */
+export function useSchedulingTimeOffAbsencesList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingTimeOffAbsencesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Approved days off with a day in the month, for the schedule grid: everyone's with
+ * ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
+ */
+export function useSchedulingTimeOffAbsencesList<
+  TData = Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingTimeOffAbsencesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSchedulingTimeOffAbsencesListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }

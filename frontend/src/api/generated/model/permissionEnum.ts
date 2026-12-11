@@ -10,6 +10,7 @@
  * * `manage_finance` - Manage finance
  * * `view_all_earnings` - View everyone's earnings
  * * `edit_own_schedule` - Edit own schedule
+ * * `view_all_schedules` - View everyone's schedules
  * * `edit_all_schedules` - Edit everyone's schedules
  * * `manage_staff` - Manage staff and their permissions
  * * `manage_services` - Manage services
@@ -24,6 +25,7 @@ export const PermissionEnum = {
   manage_finance: 'manage_finance',
   view_all_earnings: 'view_all_earnings',
   edit_own_schedule: 'edit_own_schedule',
+  view_all_schedules: 'view_all_schedules',
   edit_all_schedules: 'edit_all_schedules',
   manage_staff: 'manage_staff',
   manage_services: 'manage_services',

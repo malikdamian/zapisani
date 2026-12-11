@@ -1,16 +1,16 @@
 """Time off (SVC-7). A person requests and cancels her own with ``edit_own_schedule``;
 ``edit_all_schedules`` adds anyone's and approves or rejects requests.
 
-Everyone sees approved time off, because the schedule shows it. Waiting, rejected and
-cancelled time off and the notes are seen only by the person and the people who plan
-everyone's schedule.
+Without ``edit_all_schedules`` a person sees only her own time off. The schedule grid reads
+``absences/``: the approved days off of everyone the user may see, with the kind only where she
+may see it (L4 is health data).
 """
 
 import datetime as dt
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from django.db.models import Q, QuerySet
+from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
@@ -30,10 +30,10 @@ from core.api import (
 from core.models import Membership, Perm
 from core.permissions import current_membership
 
-from .models import TimeOff, TimeOffStatus
-from .shifts import editable_people, month_range
+from .models import TimeOff, TimeOffKind, TimeOffStatus
+from .shifts import editable_people, month_range, sees_all_schedules
 from .shifts_api import MONTH
-from .time_off import ACTIVE, decide, overlaps, request_time_off
+from .time_off import ACTIVE, between, decide, overlaps, request_time_off
 
 # A longer time off is almost always a typo in the year.
 MAX_LENGTH = dt.timedelta(days=366)
@@ -90,12 +90,16 @@ class TimeOffSerializer(TenantScopedModelSerializer[TimeOff]):
             )
         return attrs
 
-    def to_representation(self, instance: TimeOff) -> dict[str, Any]:
-        data = super().to_representation(instance)
-        membership = current_membership(self.context["request"])
-        if not (_plans_everyone(membership) or _is_own(membership, instance)):
-            data["note"] = ""
-        return data
+
+class AbsenceSerializer(serializers.Serializer[Any]):
+    staff_member = serializers.IntegerField()
+    first_day = serializers.DateField()
+    last_day = serializers.DateField()
+    kind = serializers.ChoiceField(
+        choices=TimeOffKind.choices,
+        allow_null=True,
+        help_text="Empty for other people's time off, unless the user plans everyone's schedule.",
+    )
 
 
 @extend_schema_view(
@@ -125,11 +129,7 @@ class TimeOffViewSet(
         rows = super().get_queryset()
         membership = current_membership(self.request)
         if not _plans_everyone(membership):
-            own = Q(staff_member__membership=membership)
-            # The history shows the notes, so only one's own.
-            rows = rows.filter(
-                own if self.action == "history" else own | Q(status=TimeOffStatus.APPROVED)
-            )
+            rows = rows.filter(staff_member__membership=membership)
         if self.action != "list":
             return rows
         params = self.request.query_params
@@ -164,6 +164,36 @@ class TimeOffViewSet(
             raise PermissionDenied(_("You can request time off only for yourself."))
         time_off = request_time_off(membership, TimeOff(**serializer.validated_data))
         return Response(self.get_serializer(time_off).data, status=status.HTTP_201_CREATED)
+
+    @extend_schema(
+        parameters=[OpenApiParameter("month", str, required=True, description="YYYY-MM.")],
+        responses=AbsenceSerializer(many=True),
+        filters=False,
+    )
+    @action(detail=False, methods=["get"])
+    def absences(self, request: Request) -> Response:
+        """Approved days off with a day in the month, for the schedule grid: everyone's with
+        ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own."""
+        month = request.query_params.get("month", "")
+        try:
+            MONTH(month)
+        except Exception as error:
+            raise serializers.ValidationError({"month": [MONTH.message]}) from error
+        membership = current_membership(request)
+        rows = between(membership.tenant, *month_range(month)).filter(status=TimeOffStatus.APPROVED)
+        if not sees_all_schedules(membership):
+            rows = rows.filter(staff_member__membership=membership)
+        planner = _plans_everyone(membership)
+        absences = [
+            {
+                "staff_member": row.staff_member_id,
+                "first_day": row.first_day,
+                "last_day": row.last_day,
+                "kind": row.kind if planner or _is_own(membership, row) else None,
+            }
+            for row in rows.select_related("staff_member").order_by("first_day", "pk")
+        ]
+        return Response(AbsenceSerializer(absences, many=True).data)
 
     def _decide(self, decision: TimeOffStatus) -> Response:
         membership = current_membership(self.request)
