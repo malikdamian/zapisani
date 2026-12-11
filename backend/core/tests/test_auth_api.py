@@ -61,6 +61,7 @@ def test_login_returns_user_business_and_role(owner, tenant_a):
         "role": "owner",
         "permissions": [perm.value for perm in Perm],
         "tenant": {"id": tenant_a.id, "name": "Salon A", "slug": "salon-a"},
+        "staff_member": None,
     }
     assert client.get(reverse("auth-me")).status_code == 200
 
@@ -118,6 +119,18 @@ def test_logout_ends_the_session(owner):
 
 def test_me_requires_login():
     assert APIClient().get(reverse("auth-me")).status_code == 403
+
+
+def test_me_shows_the_person_linked_to_the_account(owner, tenant_a):
+    from staff.models import StaffMember
+
+    person = StaffMember.objects.create(
+        tenant=tenant_a, first_name="Anna", membership=Membership.objects.get(user=owner)
+    )
+    client = APIClient()
+    client.force_login(owner)
+
+    assert client.get(reverse("auth-me")).json()["staff_member"] == person.pk
 
 
 def test_deactivation_ends_access_of_a_logged_in_person(owner):

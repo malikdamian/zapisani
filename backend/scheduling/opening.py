@@ -5,6 +5,7 @@ The schedule (SVC-6) and later the calendar ask ``is_open`` before they accept a
 
 import datetime as dt
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 from core.models import Tenant
 
@@ -47,14 +48,39 @@ def schedule_settings(tenant: Tenant) -> ScheduleSettings:
     return settings
 
 
+@dataclass(frozen=True)
+class Opening:
+    """When the salon is open between two dates, read once for checking many shifts."""
+
+    hours: dict[int, tuple[dt.time, dt.time]]
+    closed_days: frozenset[dt.date]
+
+    def hours_on(self, date: dt.date) -> tuple[dt.time, dt.time] | None:
+        """Opening and closing time on ``date``, or None when the salon is closed."""
+        if date in self.closed_days:
+            return None
+        return self.hours.get(date.weekday())
+
+    def allows(self, date: dt.date, start: dt.time, end: dt.time) -> bool:
+        hours = self.hours_on(date)
+        return hours is not None and hours[0] <= start < end <= hours[1]
+
+
+def opening(tenant: Tenant, first: dt.date, last: dt.date) -> Opening:
+    hours = {
+        row.weekday: (row.opens_at, row.closes_at)
+        for row in opening_hours(tenant)
+        if not row.is_closed and row.opens_at is not None and row.closes_at is not None
+    }
+    closed = ClosedDay.objects.for_tenant(tenant).filter(
+        date__range=(first, last), is_archived=False
+    )
+    return Opening(hours, frozenset(closed.values_list("date", flat=True)))
+
+
 def is_open(tenant: Tenant, date: dt.date, start: dt.time, end: dt.time) -> bool:
     """Whether the salon is open for the whole of ``start``-``end`` (local time) on ``date``."""
-    if ClosedDay.objects.for_tenant(tenant).filter(date=date, is_archived=False).exists():
-        return False
-    day = next(row for row in opening_hours(tenant) if row.weekday == date.weekday())
-    if day.is_closed or day.opens_at is None or day.closes_at is None:
-        return False
-    return day.opens_at <= start < end <= day.closes_at
+    return opening(tenant, date, date).allows(date, start, end)
 
 
 def easter(year: int) -> dt.date:
