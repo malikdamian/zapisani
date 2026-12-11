@@ -199,7 +199,65 @@
   "staff": {
     "tabs": {
       "people": "Osoby",
-      "schedule": "Grafik"
+      "schedule": "Grafik",
+      "timeOff": "Urlopy"
+    },
+    "timeOff": {
+      "request": "Zgłoś wolne",
+      "pending": "Do zatwierdzenia",
+      "pendingEmpty": "Nic nie czeka na zatwierdzenie.",
+      "month": "Wolne w miesiącu",
+      "empty": "Nikt nie ma wolnego w tym miesiącu.",
+      "loadFailed": "Nie udało się wczytać urlopów.",
+      "previousMonth": "Poprzedni miesiąc",
+      "nextMonth": "Następny miesiąc",
+      "allPeople": "Wszystkie osoby",
+      "anyStatus": "Każdy status",
+      "statusFilter": "Status",
+      "person": "Osoba",
+      "days": "Termin",
+      "kind": "Rodzaj",
+      "note": "Uwagi",
+      "dayCount_one": "{{count}} dzień",
+      "dayCount_few": "{{count}} dni",
+      "dayCount_many": "{{count}} dni",
+      "dayCount_other": "{{count}} dnia",
+      "kinds": {
+        "vacation": "Urlop",
+        "sick_leave": "Zwolnienie lekarskie",
+        "other": "Inne"
+      },
+      "short": {
+        "vacation": "Urlop",
+        "sick_leave": "L4",
+        "other": "Wolne"
+      },
+      "statuses": {
+        "requested": "Do zatwierdzenia",
+        "approved": "Zatwierdzone",
+        "rejected": "Odrzucone",
+        "cancelled": "Anulowane"
+      },
+      "requestedBy": "Zgłosił(a): {{name}}, {{date}}",
+      "decidedBy": {
+        "approved": "Zatwierdził(a): {{name}}",
+        "rejected": "Odrzucił(a): {{name}}",
+        "cancelled": "Anulował(a): {{name}}"
+      },
+      "approve": "Zatwierdź",
+      "reject": "Odrzuć",
+      "cancel": "Anuluj wolne",
+      "history": "Historia zmian",
+      "menu": "Akcje: {{name}}, {{days}}",
+      "approved": "Zatwierdzono wolne: {{name}}.",
+      "rejected": "Odrzucono wniosek: {{name}}.",
+      "cancelled": "Anulowano wolne: {{name}}.",
+      "requested": "Wysłano wniosek o wolne.",
+      "added": "Dodano wolne do grafiku.",
+      "needsApproval": "Wniosek trafi do zatwierdzenia. Jego status zobaczysz na liście urlopów.",
+      "approvedAtOnce": "Wolne od razu trafi do grafiku. Zaplanowane zmiany zostają, ale w te dni się nie liczą.",
+      "noPerson": "Twoje konto nie jest połączone z osobą z zespołu, więc nie możesz zgłosić wolnego.",
+      "send": "Wyślij"
     },
     "schedule": {
       "loadFailed": "Nie udało się wczytać grafiku.",
@@ -208,7 +266,7 @@
       "copyWeek": "Kopiuj tydzień",
       "copyWeekHint": "Skopiuj tydzień na resztę miesiąca",
       "copyMonth": "Kopiuj poprzedni miesiąc",
-      "copied": "Skopiowano dni: {{copied}}. Pominięto: {{skipped}} (już zaplanowane albo salon zamknięty).",
+      "copied": "Skopiowano dni: {{copied}}. Pominięto: {{skipped}} (już zaplanowane, salon zamknięty albo wolne).",
       "hint": "Kliknij dni, aby je zaznaczyć (imię zaznacza cały miesiąc osoby), potem ustaw godziny albo wyczyść.",
       "person": "Osoba",
       "mySchedule": "Mój grafik",

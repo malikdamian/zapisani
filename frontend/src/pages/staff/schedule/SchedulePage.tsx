@@ -27,16 +27,19 @@ import {
   useSchedulingShiftsCopyMonthCreate,
   useSchedulingShiftsCopyWeekCreate,
   useSchedulingShiftsList,
+  useSchedulingTimeOffList,
 } from '../../../api/generated/scheduling/scheduling'
 import { useStaffMembersList } from '../../../api/generated/staff/staff'
 import { useCurrentUser } from '../../../auth/useMe'
 import { formatDayOfMonth, formatDayRange, formatMonth } from '../../../lib/format'
+import { daysOffByCell } from '../timeOff/timeOff'
 import { PersonMonth } from './PersonMonth'
 import { ScheduleGrid } from './ScheduleGrid'
 import {
   addMonths,
   byCell,
   canEdit,
+  cellKey,
   cellErrors,
   fullName,
   minutesByPerson,
@@ -60,6 +63,7 @@ export function SchedulePage() {
   const closedDays = useSchedulingClosedDaysList()
   const shifts = useSchedulingShiftsList({ month })
   const shiftsKey = getSchedulingShiftsListQueryKey({ month })
+  const timeOff = useSchedulingTimeOffList({ month, status: 'approved' })
 
   const days = useMemo(() => monthDays(month), [month])
   const opening = useMemo(
@@ -67,6 +71,11 @@ export function SchedulePage() {
     [days, hours.data, closedDays.data],
   )
   const monthShifts = shifts.data ?? []
+  const daysOff = useMemo(() => daysOffByCell(timeOff.data ?? [], days), [timeOff.data, days])
+  // Shifts on approved time off stay planned but are not worked.
+  const worked = monthShifts.filter(
+    (shift) => !daysOff.has(cellKey(shift.staff_member, shift.date)),
+  )
   const shown = scheduledPeople(people.data ?? [], monthShifts)
   const names = new Map(shown.map((person) => [person.id, fullName(person)]))
   const canPlan =
@@ -112,14 +121,15 @@ export function SchedulePage() {
   const copyWeek = useSchedulingShiftsCopyWeekCreate({ mutation: { onSuccess: copied } })
   const copyMonth = useSchedulingShiftsCopyMonthCreate({ mutation: { onSuccess: copied } })
 
-  const failed = [people, hours, closedDays, shifts].some((query) => query.isError)
-  const loading = [people, hours, closedDays, shifts].some((query) => query.isPending)
+  const failed = [people, hours, closedDays, shifts, timeOff].some((query) => query.isError)
+  const loading = [people, hours, closedDays, shifts, timeOff].some((query) => query.isPending)
   const view = {
     days,
     people: shown,
     opening,
     cells: byCell(monthShifts),
-    totals: minutesByPerson(monthShifts),
+    daysOff,
+    totals: minutesByPerson(worked),
     presets: presets(monthShifts),
     canEdit: (person: Parameters<typeof canEdit>[1]) => canEdit(me, person),
     save,
@@ -208,7 +218,8 @@ export function SchedulePage() {
               color="red"
               size="xs"
               onClick={() => {
-                for (const query of [people, hours, closedDays, shifts]) void query.refetch()
+                for (const query of [people, hours, closedDays, shifts, timeOff])
+                  void query.refetch()
               }}
             >
               {t('common.retry')}
@@ -226,7 +237,7 @@ export function SchedulePage() {
           )}
           {/* A new month starts with nothing selected. */}
           <Box visibleFrom="sm" key={`grid-${month}`}>
-            <ScheduleGrid {...view} perDay={peopleByDay(monthShifts)} />
+            <ScheduleGrid {...view} perDay={peopleByDay(worked)} />
           </Box>
           <Box hiddenFrom="sm">
             <PersonMonth {...view} ownPerson={me.staff_member} />

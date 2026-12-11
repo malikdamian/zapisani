@@ -12,7 +12,12 @@ import { TimeInput } from '@mantine/dates'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { ShiftCellRequest, StaffMember, WorkShift } from '../../../api/generated/model'
+import type {
+  ShiftCellRequest,
+  StaffMember,
+  TimeOffKindEnum,
+  WorkShift,
+} from '../../../api/generated/model'
 import { formatDayOfMonth, formatDuration, formatWeekdayShort } from '../../../lib/format'
 import classes from './ScheduleGrid.module.css'
 import {
@@ -31,6 +36,8 @@ export type ScheduleViewProps = {
   people: StaffMember[]
   opening: ReadonlyMap<string, Times | null>
   cells: ReadonlyMap<string, WorkShift[]>
+  /** The kind of approved time off on a person's day. */
+  daysOff: ReadonlyMap<string, TimeOffKindEnum>
   totals: ReadonlyMap<number, number>
   presets: Times[]
   canEdit: (person: StaffMember) => boolean
@@ -40,7 +47,7 @@ export type ScheduleViewProps = {
 
 /** The month as people × days. Selected days get hours or are cleared together. */
 export function ScheduleGrid(props: ScheduleViewProps & { perDay: ReadonlyMap<string, number> }) {
-  const { days, people, opening, cells, totals, perDay, canEdit } = props
+  const { days, people, opening, cells, daysOff, totals, perDay, canEdit } = props
   const { t } = useTranslation()
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
 
@@ -116,18 +123,36 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay: ReadonlyMap<st
                     const key = cellKey(person.id, day.date)
                     const shifts = cells.get(key) ?? []
                     const open = opening.get(day.date)
-                    const labels = shifts.map((shift) => (
-                      <Text key={shift.id} size="xs" lh={1.2}>
-                        {shiftLabel(shift.start_time, shift.end_time)}
-                      </Text>
-                    ))
+                    const off = daysOff.get(key)
+                    const worked = shifts.length > 0 && !off
+                    const labels = (
+                      <>
+                        {off && (
+                          <Text size="xs" fw={600} lh={1.2}>
+                            {t(`staff.timeOff.short.${off}`)}
+                          </Text>
+                        )}
+                        {shifts.map((shift) => (
+                          <Text
+                            key={shift.id}
+                            size="xs"
+                            lh={1.2}
+                            td={off ? 'line-through' : undefined}
+                            c={off ? 'dimmed' : undefined}
+                          >
+                            {shiftLabel(shift.start_time, shift.end_time)}
+                          </Text>
+                        ))}
+                      </>
+                    )
                     return (
                       <Table.Td
                         key={day.date}
-                        className={`${classes.cell} ${shifts.length ? classes.planned : ''}`}
+                        className={`${classes.cell} ${worked ? classes.planned : ''}`}
                         data-closed={open ? undefined : true}
+                        data-off={off ? true : undefined}
                         data-selected={selected.has(key) || undefined}
-                        style={shifts.length ? { backgroundColor: person.color } : undefined}
+                        style={worked ? { backgroundColor: person.color } : undefined}
                       >
                         {editable && open ? (
                           <UnstyledButton

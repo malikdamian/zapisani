@@ -1,0 +1,54 @@
+import dayjs from 'dayjs'
+
+import type {
+  Me,
+  StaffMember,
+  TimeOff,
+  TimeOffKindEnum,
+  TimeOffStatusEnum,
+} from '../../../api/generated/model'
+import { cellKey, type Day } from '../schedule/schedule'
+
+export const KINDS: TimeOffKindEnum[] = ['vacation', 'sick_leave', 'other']
+export const STATUSES: TimeOffStatusEnum[] = ['requested', 'approved', 'rejected', 'cancelled']
+
+/** Days from the first to the last, both included. */
+export function dayCount(first: string, last: string): number {
+  return dayjs(last).diff(dayjs(first), 'day') + 1
+}
+
+/** The kind of each approved day off in ``days``, by cell key of the schedule grid. */
+export function daysOffByCell(
+  rows: readonly TimeOff[],
+  days: readonly Day[],
+): Map<string, TimeOffKindEnum> {
+  const off = new Map<string, TimeOffKindEnum>()
+  for (const row of rows) {
+    if (row.status !== 'approved') continue
+    for (const day of days) {
+      if (row.first_day <= day.date && day.date <= row.last_day) {
+        off.set(cellKey(row.staff_member, day.date), row.kind)
+      }
+    }
+  }
+  return off
+}
+
+export const plansEveryone = (me: Me) => me.permissions.includes('edit_all_schedules')
+
+/** The people the user may request time off for: anyone active, or only herself. */
+export function requestablePeople(me: Me, people: readonly StaffMember[]): StaffMember[] {
+  const active = people.filter((person) => person.is_active)
+  if (plansEveryone(me)) return active
+  if (!me.permissions.includes('edit_own_schedule')) return []
+  return active.filter((person) => person.id === me.staff_member)
+}
+
+/** Whether the user may cancel ``row`` (the backend checks it too). A person cancels her own
+ * time off only until it starts. */
+export function canCancel(me: Me, row: TimeOff, today: string): boolean {
+  if (row.status !== 'requested' && row.status !== 'approved') return false
+  if (plansEveryone(me)) return true
+  const own = me.permissions.includes('edit_own_schedule') && me.staff_member === row.staff_member
+  return own && (row.status === 'requested' || row.first_day > today)
+}
