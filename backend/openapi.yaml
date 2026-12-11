@@ -2193,6 +2193,354 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/services/:
+    get:
+      operationId: services_list
+      description: Services of every category. A service moved to another category
+        goes to its end.
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Service'
+          description: ''
+    post:
+      operationId: services_create
+      description: Services of every category. A service moved to another category
+        goes to its end.
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+  /api/services/{id}/:
+    get:
+      operationId: services_retrieve
+      description: Services of every category. A service moved to another category
+        goes to its end.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+    patch:
+      operationId: services_partial_update
+      description: Services of every category. A service moved to another category
+        goes to its end.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Service'
+          description: ''
+  /api/services/{id}/history/:
+    get:
+      operationId: services_history_list
+      description: Services of every category. A service moved to another category
+        goes to its end.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/services/{id}/move/:
+    post:
+      operationId: services_move_create
+      description: Moves the item up or down among the items shown with it (see ``ordering.move``).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          pattern: ^\d+$
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/services/categories/:
+    get:
+      operationId: services_categories_list
+      description: Categories with their services, in the order people set. Archived,
+        never deleted.
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+    post:
+      operationId: services_categories_create
+      description: Categories with their services, in the order people set. Archived,
+        never deleted.
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServiceCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ServiceCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ServiceCategoryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+  /api/services/categories/{id}/:
+    get:
+      operationId: services_categories_retrieve
+      description: Categories with their services, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this service category.
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+    patch:
+      operationId: services_categories_partial_update
+      description: Categories with their services, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this service category.
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceCategoryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceCategoryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedServiceCategoryRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+  /api/services/categories/{id}/archive/:
+    post:
+      operationId: services_categories_archive_create
+      description: |-
+        Archives the category with its active services, or moves them to another category
+        first (to its end, in their order).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this service category.
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryArchiveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CategoryArchiveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CategoryArchiveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceCategory'
+          description: ''
+  /api/services/categories/{id}/history/:
+    get:
+      operationId: services_categories_history_list
+      description: Categories with their services, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this service category.
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/services/categories/{id}/move/:
+    post:
+      operationId: services_categories_move_create
+      description: Moves the item up or down among the items shown with it (see ``ordering.move``).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this service category.
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/staff/members/:
     get:
       operationId: staff_members_list
@@ -2787,6 +3135,14 @@ paths:
           description: ''
 components:
   schemas:
+    ArchivedCategoryServicesEnum:
+      enum:
+      - archive
+      - move
+      type: string
+      description: |-
+        * `archive` - Archive them with the category
+        * `move` - Move them to another category
     BlankEnum:
       enum:
       - ''
@@ -3212,6 +3568,22 @@ components:
       - gross_amount
       - payment_method
       - source
+    CategoryArchiveRequest:
+      type: object
+      properties:
+        services:
+          allOf:
+          - $ref: '#/components/schemas/ArchivedCategoryServicesEnum'
+          description: |-
+            What happens to the active services of the category.
+
+            * `archive` - Archive them with the category
+            * `move` - Move them to another category
+        category:
+          type: integer
+          description: The category the services move to, for `move`.
+      required:
+      - services
     Comparison:
       type: object
       properties:
@@ -4328,6 +4700,72 @@ components:
         is_archived:
           type: boolean
           title: Archived
+    PatchedServiceCategoryRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedServiceRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        category:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 5
+          nullable: true
+          title: Duration (minutes)
+          description: In steps of 5 minutes; empty when the length is chosen at booking.
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Highest price
+          description: Set for a price range such as 150-250 zł; higher than the price.
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+        resource_type:
+          type: integer
+          nullable: true
+          title: Station type
+          description: The station type the service needs, if any.
+        description:
+          type: string
+        is_online_bookable:
+          type: boolean
+          title: Available online
+          description: Stored now, used by online booking (Phase 2).
+        requires_consent:
+          type: boolean
+          description: Stored now, used by consent signing (Phase 2).
+        is_archived:
+          type: boolean
+          title: Archived
     PatchedStaffCostRequest:
       type: object
       description: The person and the month of an entry do not change; a new entry
@@ -4924,6 +5362,185 @@ components:
         * `manager` - Manager
         * `reception` - Reception
         * `staff` - Staff
+    Service:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        category:
+          type: integer
+        name:
+          type: string
+          maxLength: 200
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 5
+          nullable: true
+          title: Duration (minutes)
+          description: In steps of 5 minutes; empty when the length is chosen at booking.
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Highest price
+          description: Set for a price range such as 150-250 zł; higher than the price.
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+        resource_type:
+          type: integer
+          nullable: true
+          title: Station type
+          description: The station type the service needs, if any.
+        description:
+          type: string
+        is_online_bookable:
+          type: boolean
+          title: Available online
+          description: Stored now, used by online booking (Phase 2).
+        requires_consent:
+          type: boolean
+          description: Stored now, used by consent signing (Phase 2).
+        external_id:
+          type: string
+          readOnly: true
+          title: External code
+          description: The code of the service in Beautymanago.
+        position:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - category
+      - external_id
+      - id
+      - name
+      - position
+      - price
+    ServiceCategory:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        position:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Archived
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/Service'
+          readOnly: true
+          description: Archived ones too.
+      required:
+      - id
+      - name
+      - position
+      - services
+    ServiceCategoryRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - name
+    ServiceRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        category:
+          type: integer
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 5
+          nullable: true
+          title: Duration (minutes)
+          description: In steps of 5 minutes; empty when the length is chosen at booking.
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Highest price
+          description: Set for a price range such as 150-250 zł; higher than the price.
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+        resource_type:
+          type: integer
+          nullable: true
+          title: Station type
+          description: The station type the service needs, if any.
+        description:
+          type: string
+        is_online_bookable:
+          type: boolean
+          title: Available online
+          description: Stored now, used by online booking (Phase 2).
+        requires_consent:
+          type: boolean
+          description: Stored now, used by consent signing (Phase 2).
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - category
+      - name
+      - price
+    ServiceVatRateEnum:
+      enum:
+      - '23'
+      - '8'
+      type: string
+      description: |-
+        * `23` - 23%
+        * `8` - 8%
     SetPasswordRequest:
       type: object
       properties:
@@ -5254,10 +5871,17 @@ components:
             $ref: '#/components/schemas/Station'
           readOnly: true
           description: Active stations.
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/StationTypeService'
+          readOnly: true
+          description: Active services that need this station type.
       required:
       - id
       - name
       - position
+      - services
       - units
     StationTypeRequest:
       type: object
@@ -5280,6 +5904,37 @@ components:
           minimum: 1
           description: Number of active stations (1 when a type is added). A higher
             number adds stations, a lower one archives the last ones.
+      required:
+      - name
+    StationTypeService:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+      required:
+      - id
+      - name
+    StationTypeServiceRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
       required:
       - name
     SupplierSuggestion:

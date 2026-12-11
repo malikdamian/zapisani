@@ -92,6 +92,7 @@ def test_a_new_type_gets_its_stations_and_goes_to_the_end(owner, tenant_a):
         "is_archived": False,
         "count": 3,
         "units": None,
+        "services": [],
     }
     assert [unit["name"] for unit in body["units"]] == ["Manicure 1", "Manicure 2", "Manicure 3"]
     assert {unit.tenant for unit in Resource.objects.all()} == {tenant_a}
@@ -201,6 +202,7 @@ def test_archived_types_stay_in_the_list_and_keep_their_stations(owner):
         "is_archived": True,
         "count": 2,
         "units": None,
+        "services": [],
     }
 
 

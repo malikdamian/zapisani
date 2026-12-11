@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:22+0100\n"
+"POT-Creation-Date: 2026-12-11 13:35+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -82,8 +82,8 @@ msgid "updated at"
 msgstr "zaktualizowano"
 
 #: core/models.py:32 finance/models.py:27 finance/models.py:64
-#: finance/models.py:325 finance/models.py:417 services/models.py:13
-#: services/models.py:48
+#: finance/models.py:325 finance/models.py:417 services/models.py:15
+#: services/models.py:55 services/models.py:83 services/models.py:109
 msgid "name"
 msgstr "nazwa"
 
@@ -436,7 +436,7 @@ msgstr "kwota brutto"
 msgid "net amount"
 msgstr "kwota netto"
 
-#: finance/models.py:128 finance/models.py:336
+#: finance/models.py:128 finance/models.py:336 services/models.py:120
 msgid "VAT rate"
 msgstr "stawka VAT"
 
@@ -463,7 +463,7 @@ msgid "paid by"
 msgstr "kto zapłacił"
 
 #
-#: finance/models.py:150
+#: finance/models.py:150 services/models.py:133
 msgid "description"
 msgstr "opis"
 
@@ -788,37 +788,137 @@ msgstr "Koszty razem"
 msgid "What is left"
 msgstr "Zostaje"
 
-#: services/models.py:14
+#: services/models.py:16
 msgctxt "station type"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: services/models.py:17 services/models.py:46
+#: services/models.py:19 services/models.py:53 services/models.py:131
 msgid "station type"
 msgstr "typ stanowiska"
 
-#: services/models.py:18
+#: services/models.py:20
 msgid "station types"
 msgstr "typy stanowisk"
 
-#: services/models.py:49
+#: services/models.py:56
 msgctxt "station"
 msgid "archived"
 msgstr "zarchiwizowane"
 
-#: services/models.py:52
+#: services/models.py:59
 msgid "station"
 msgstr "stanowisko"
 
-#: services/models.py:53
+#: services/models.py:60
 msgid "stations"
 msgstr "stanowiska"
+
+#: services/models.py:84
+msgctxt "service category"
+msgid "archived"
+msgstr "zarchiwizowana"
+
+#: services/models.py:87
+msgid "service category"
+msgstr "kategoria usług"
+
+#: services/models.py:88
+msgid "service categories"
+msgstr "kategorie usług"
+
+#: services/models.py:107
+msgid "category"
+msgstr "kategoria"
+
+#: services/models.py:112
+msgid "duration (minutes)"
+msgstr "czas (min)"
+
+#: services/models.py:114
+msgid "price"
+msgstr "cena"
+
+#: services/models.py:117
+msgid "highest price"
+msgstr "cena maksymalna"
+
+#: services/models.py:135
+msgid "available online"
+msgstr "dostępna online"
+
+#: services/models.py:136
+msgid "requires consent"
+msgstr "wymaga zgody"
+
+#: services/models.py:138
+msgid "external code"
+msgstr "kod zewnętrzny"
+
+#: services/models.py:139
+msgctxt "service"
+msgid "archived"
+msgstr "zarchiwizowana"
+
+#: services/models.py:144
+msgid "service"
+msgstr "usługa"
+
+#: services/models.py:145
+msgid "services"
+msgstr "usługi"
+
+#: services/services_api.py:75
+msgid "Enter the length in steps of 5 minutes."
+msgstr "Podaj czas w krokach co 5 minut."
+
+#: services/services_api.py:87
+msgid "This category is archived."
+msgstr "Ta kategoria jest zarchiwizowana."
+
+#: services/services_api.py:94
+msgid "This station type is archived."
+msgstr "Ten typ stanowiska jest zarchiwizowany."
+
+#: services/services_api.py:99
+msgid "The highest price must be higher than the price."
+msgstr "Cena maksymalna musi być wyższa niż cena."
+
+#: services/services_api.py:107
+msgid "This category already has a service with this name."
+msgstr "Ta kategoria ma już usługę o tej nazwie."
+
+#: services/services_api.py:126
+msgid "A category with this name already exists."
+msgstr "Kategoria o tej nazwie już istnieje."
+
+#: services/services_api.py:139
+msgid ""
+"This category has active services. Archive them with the category or move "
+"them to another category."
+msgstr ""
+"Ta kategoria ma aktywne usługi. Zarchiwizuj je razem z kategorią albo "
+"przenieś do innej kategorii."
+
+#: services/services_api.py:225
+msgid "Choose another active category for the services."
+msgstr "Wybierz inną aktywną kategorię dla usług."
+
+#: services/services_api.py:234
+#, python-format
+msgid "This category already has services named: %(names)s."
+msgstr "Ta kategoria ma już usługi o nazwach: %(names)s."
 
 #: services/stations_api.py:45
 msgid "This station type already has a station with this name."
 msgstr "Ten typ stanowiska ma już stanowisko o tej nazwie."
 
-#: services/stations_api.py:74
+#: services/stations_api.py:89
+msgid "Active services need this station type. Change their station first."
+msgstr ""
+"Aktywne usługi potrzebują tego typu stanowiska. Najpierw zmień im stanowisko."
+
+#: services/stations_api.py:99
 msgid "A station type with this name already exists."
 msgstr "Typ stanowiska o tej nazwie już istnieje."
 
