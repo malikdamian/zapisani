@@ -1,9 +1,7 @@
-import type { useTranslation } from 'react-i18next'
-
 export type MenuAction = { label: string; onClick: () => void; color?: string }
 
 export function archiveAction(
-  t: ReturnType<typeof useTranslation>['t'],
+  t: (key: 'common.restore' | 'common.archive') => string,
   item: { is_archived?: boolean },
   setArchived: (archived: boolean) => void,
 ): MenuAction {
