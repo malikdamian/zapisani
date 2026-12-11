@@ -3117,6 +3117,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/PriceImportPreview'
           description: ''
+  /api/staff/commission-rates/:
+    get:
+      operationId: staff_commission_rates_list
+      description: |-
+        Every rate row of the people, by person, target and date. Rows are added from a date and
+        never removed, so the past keeps its rates.
+      parameters:
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+        description: Only this person's rates.
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CommissionRate'
+          description: ''
+    post:
+      operationId: staff_commission_rates_create
+      description: |-
+        Sets a rate from a date. A row of the same person, target and date is changed (200)
+        instead of added (201).
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommissionRateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CommissionRateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CommissionRateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommissionRate'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommissionRate'
+          description: ''
   /api/staff/members/:
     get:
       operationId: staff_members_list
@@ -4232,6 +4291,78 @@ components:
           title: Archived
       required:
       - date
+    CommissionRate:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        staff_member:
+          type: integer
+          title: Person
+        category:
+          type: integer
+          nullable: true
+        service:
+          type: integer
+          nullable: true
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Percent. Empty for a category or a service that follows the
+            broader rate again.
+        valid_from:
+          type: string
+          format: date
+      required:
+      - id
+      - rate
+      - staff_member
+      - valid_from
+    CommissionRateRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        staff_member:
+          type: integer
+          title: Person
+        category:
+          type: integer
+          nullable: true
+        service:
+          type: integer
+          nullable: true
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Percent. Empty for a category or a service that follows the
+            broader rate again.
+        valid_from:
+          type: string
+          format: date
+        whole_category:
+          type: boolean
+          writeOnly: true
+          default: false
+          description: 'With a category: the own rates of its services end on this
+            date.'
+      required:
+      - rate
+      - staff_member
+      - valid_from
     Comparison:
       type: object
       properties:

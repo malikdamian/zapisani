@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 18:19+0100\n"
+"POT-Creation-Date: 2026-12-11 19:01+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -116,7 +116,7 @@ msgstr "firma"
 msgid "tenants"
 msgstr "firmy"
 
-#: core/models.py:90 staff/models.py:50
+#: core/models.py:90 staff/models.py:51
 msgid "position"
 msgstr "pozycja"
 
@@ -340,7 +340,7 @@ msgid "The net amount cannot be higher than the gross amount."
 msgstr "Kwota netto nie może być wyższa niż kwota brutto."
 
 #
-#: finance/expenses_api.py:243
+#: finance/expenses_api.py:243 staff/commission_api.py:64
 msgid "Choose the category."
 msgstr "Wybierz kategorię."
 
@@ -873,7 +873,7 @@ msgstr "urlop wymaga akceptacji"
 msgid "schedule settings"
 msgstr "ustawienia grafiku"
 
-#: scheduling/models.py:92 scheduling/models.py:136
+#: scheduling/models.py:92 scheduling/models.py:136 staff/models.py:138
 msgid "person"
 msgstr "osoba"
 
@@ -994,7 +994,8 @@ msgstr "Ten tydzień nie należy do tego miesiąca."
 msgid "You can change only your own schedule."
 msgstr "Możesz zmieniać tylko swój grafik."
 
-#: scheduling/shifts_api.py:191 scheduling/time_off_api.py:143
+#: scheduling/shifts_api.py:191 scheduling/time_off_api.py:145
+#: staff/commission_api.py:91
 msgid "Enter a number."
 msgstr "Podaj liczbę."
 
@@ -1016,39 +1017,40 @@ msgstr "Wolne może trwać najwyżej rok."
 msgid "This person already has time off on some of these days."
 msgstr "Ta osoba ma już wolne w części tych dni."
 
-#: scheduling/time_off_api.py:147
+#: scheduling/time_off_api.py:149
 msgid "Choose a valid status."
 msgstr "Wybierz poprawny status."
 
-#: scheduling/time_off_api.py:157
+#: scheduling/time_off_api.py:159
 msgid "You cannot request time off."
 msgstr "Nie możesz zgłaszać wolnego."
 
-#: scheduling/time_off_api.py:162
+#: scheduling/time_off_api.py:164
 msgid "You can request time off only for yourself."
 msgstr "Możesz zgłaszać wolne tylko dla siebie."
 
-#: scheduling/time_off_api.py:169
+#: scheduling/time_off_api.py:171
 msgid "Only people who plan everyone's schedule decide on it."
 msgstr "Decyzję podejmują tylko osoby, które planują grafik wszystkich."
 
-#: scheduling/time_off_api.py:172
+#: scheduling/time_off_api.py:174
 msgid "This request has already been decided."
 msgstr "Ten wniosek został już rozpatrzony."
 
-#: scheduling/time_off_api.py:198
+#: scheduling/time_off_api.py:200
 msgid "You can cancel only your own time off."
 msgstr "Możesz anulować tylko swoje wolne."
 
 #
-#: scheduling/time_off_api.py:200
+#: scheduling/time_off_api.py:202
 msgid "This time off is already rejected or cancelled."
 msgstr "To wolne jest już odrzucone albo anulowane."
 
-#: scheduling/time_off_api.py:205
+#: scheduling/time_off_api.py:207
 msgid ""
 "Ask the person who plans the schedule to cancel time off that has started."
-msgstr "Wolne, które już się zaczęło, może anulować tylko osoba planująca grafik."
+msgstr ""
+"Wolne, które już się zaczęło, może anulować tylko osoba planująca grafik."
 
 #: services/import_api.py:104 services/services_api.py:75
 msgid "Enter the length in steps of 5 minutes."
@@ -1079,7 +1081,7 @@ msgid "archived"
 msgstr "zarchiwizowany"
 
 #: services/models.py:19 services/models.py:53 services/models.py:131
-#: staff/models.py:108
+#: staff/models.py:109
 msgid "station type"
 msgstr "typ stanowiska"
 
@@ -1092,7 +1094,7 @@ msgctxt "station"
 msgid "archived"
 msgstr "zarchiwizowane"
 
-#: services/models.py:59 staff/models.py:111
+#: services/models.py:59 staff/models.py:112
 msgid "station"
 msgstr "stanowisko"
 
@@ -1113,7 +1115,7 @@ msgstr "kategoria usług"
 msgid "service categories"
 msgstr "kategorie usług"
 
-#: services/models.py:107
+#: services/models.py:107 staff/models.py:146
 msgid "category"
 msgstr "kategoria"
 
@@ -1146,7 +1148,7 @@ msgctxt "service"
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: services/models.py:144 staff/models.py:81
+#: services/models.py:144 staff/models.py:82 staff/models.py:154
 msgid "service"
 msgstr "usługa"
 
@@ -1304,59 +1306,85 @@ msgstr "Zarchiwizowanych stanowisk nie można przypisać."
 msgid "Choose at most one own station of each type."
 msgstr "Wybierz najwyżej jedno własne stanowisko każdego typu."
 
-#: staff/models.py:26
+#: staff/commission_api.py:59
+msgid "Choose a category or a service, not both."
+msgstr "Wybierz kategorię albo usługę, nie obie."
+
+#: staff/commission_api.py:62
+msgid "Enter the person's default rate."
+msgstr "Podaj domyślną stawkę tej osoby."
+
+#: staff/models.py:27
 msgid "Enter the colour as #RRGGBB."
 msgstr "Podaj kolor w formacie #RRGGBB."
 
 #
-#: staff/models.py:36
+#: staff/models.py:37
 msgid "first name"
 msgstr "imię"
 
 #
-#: staff/models.py:37
+#: staff/models.py:38
 msgid "last name"
 msgstr "nazwisko"
 
 #
-#: staff/models.py:38
+#: staff/models.py:39
 msgctxt "staff member"
 msgid "active"
 msgstr "aktywna"
 
-#: staff/models.py:45
+#: staff/models.py:46
 msgid "account in the app"
 msgstr "konto w aplikacji"
 
-#: staff/models.py:47
+#: staff/models.py:48
 msgid "colour"
 msgstr "kolor"
 
-#: staff/models.py:48
+#: staff/models.py:49
 msgid "takes bookings"
 msgstr "przyjmuje wizyty"
 
-#: staff/models.py:55 staff/models.py:78 staff/models.py:104
+#: staff/models.py:56 staff/models.py:79 staff/models.py:105
 msgid "staff member"
 msgstr "osoba z zespołu"
 
 #
-#: staff/models.py:56
+#: staff/models.py:57
 msgid "staff members"
 msgstr "osoby z zespołu"
 
-#: staff/models.py:85
+#: staff/models.py:86
 msgid "service of a person"
 msgstr "usługa osoby"
 
-#: staff/models.py:86
+#: staff/models.py:87
 msgid "services of people"
 msgstr "usługi osób"
 
-#: staff/models.py:115
+#: staff/models.py:116
 msgid "own station"
 msgstr "własne stanowisko"
 
-#: staff/models.py:116
+#: staff/models.py:117
 msgid "own stations"
 msgstr "własne stanowiska"
+
+#: staff/models.py:158
+msgid "rate (%)"
+msgstr "stawka (%)"
+
+#: staff/models.py:165
+msgid "valid from"
+msgstr "obowiązuje od"
+
+#
+#: staff/models.py:168
+msgid "commission rate"
+msgstr "stawka prowizji"
+
+#
+#: staff/models.py:169
+msgid "commission rates"
+msgstr "stawki prowizji"

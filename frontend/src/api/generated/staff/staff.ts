@@ -21,9 +21,12 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  CommissionRate,
+  CommissionRateRequest,
   HistoryEntry,
   MoveRequest,
   PatchedStaffMemberRequest,
+  StaffCommissionRatesListParams,
   StaffMember,
   StaffMemberRequest,
 } from '../model'
@@ -83,6 +86,254 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
+export const getStaffCommissionRatesListUrl = (params?: StaffCommissionRatesListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/staff/commission-rates/?${stringifiedParams}`
+    : `/api/staff/commission-rates/`
+}
+
+/**
+ * Every rate row of the people, by person, target and date. Rows are added from a date and
+ * never removed, so the past keeps its rates.
+ */
+export const staffCommissionRatesList = async (
+  params?: StaffCommissionRatesListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CommissionRate[]> => {
+  return apiFetch<CommissionRate[]>(getStaffCommissionRatesListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getStaffCommissionRatesListQueryKey = (params?: StaffCommissionRatesListParams) => {
+  return [`/api/staff/commission-rates/`, ...(params ? [params] : [])] as const
+}
+
+export const getStaffCommissionRatesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof staffCommissionRatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: StaffCommissionRatesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffCommissionRatesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getStaffCommissionRatesListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof staffCommissionRatesList>>> = ({
+    signal,
+  }) => staffCommissionRatesList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof staffCommissionRatesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StaffCommissionRatesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof staffCommissionRatesList>>
+>
+export type StaffCommissionRatesListQueryError = ErrorType<unknown>
+
+/**
+ * Every rate row of the people, by person, target and date. Rows are added from a date and
+ * never removed, so the past keeps its rates.
+ */
+export function useStaffCommissionRatesList<
+  TData = Awaited<ReturnType<typeof staffCommissionRatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | StaffCommissionRatesListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffCommissionRatesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffCommissionRatesList>>,
+          TError,
+          Awaited<ReturnType<typeof staffCommissionRatesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Every rate row of the people, by person, target and date. Rows are added from a date and
+ * never removed, so the past keeps its rates.
+ */
+export function useStaffCommissionRatesList<
+  TData = Awaited<ReturnType<typeof staffCommissionRatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: StaffCommissionRatesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffCommissionRatesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffCommissionRatesList>>,
+          TError,
+          Awaited<ReturnType<typeof staffCommissionRatesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Every rate row of the people, by person, target and date. Rows are added from a date and
+ * never removed, so the past keeps its rates.
+ */
+export function useStaffCommissionRatesList<
+  TData = Awaited<ReturnType<typeof staffCommissionRatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: StaffCommissionRatesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffCommissionRatesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Every rate row of the people, by person, target and date. Rows are added from a date and
+ * never removed, so the past keeps its rates.
+ */
+export function useStaffCommissionRatesList<
+  TData = Awaited<ReturnType<typeof staffCommissionRatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: StaffCommissionRatesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffCommissionRatesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getStaffCommissionRatesListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getStaffCommissionRatesCreateUrl = () => {
+  return `/api/staff/commission-rates/`
+}
+
+/**
+ * Sets a rate from a date. A row of the same person, target and date is changed (200)
+ * instead of added (201).
+ */
+export const staffCommissionRatesCreate = async (
+  commissionRateRequest: CommissionRateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CommissionRate> => {
+  return apiFetch<CommissionRate>(getStaffCommissionRatesCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(commissionRateRequest),
+  })
+}
+
+export const getStaffCommissionRatesCreateMutationKey = () =>
+  ['staffCommissionRatesCreate'] as const
+
+export const getStaffCommissionRatesCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof staffCommissionRatesCreate>>,
+    TError,
+    StaffCommissionRatesCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof staffCommissionRatesCreate>>,
+  TError,
+  StaffCommissionRatesCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getStaffCommissionRatesCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof staffCommissionRatesCreate>>,
+    StaffCommissionRatesCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return staffCommissionRatesCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type StaffCommissionRatesCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof staffCommissionRatesCreate>>
+>
+export type StaffCommissionRatesCreateMutationBody = CommissionRateRequest
+export type StaffCommissionRatesCreateMutationError = ErrorType<unknown>
+export type StaffCommissionRatesCreateMutationVariables = { data: CommissionRateRequest }
+
+/**
+ * Sets a rate from a date. A row of the same person, target and date is changed (200)
+ * instead of added (201).
+ */
+export const useStaffCommissionRatesCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof staffCommissionRatesCreate>>,
+      TError,
+      StaffCommissionRatesCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof staffCommissionRatesCreate>>,
+  TError,
+  StaffCommissionRatesCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getStaffCommissionRatesCreateMutationOptions(options), queryClient)
+}
 export const getStaffMembersListUrl = () => {
   return `/api/staff/members/`
 }
