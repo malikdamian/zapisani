@@ -2193,6 +2193,255 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/scheduling/closed-days/:
+    get:
+      operationId: scheduling_closed_days_list
+      description: Dates the salon is closed, by date. Archived, never deleted.
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClosedDay'
+          description: ''
+    post:
+      operationId: scheduling_closed_days_create
+      description: Dates the salon is closed, by date. Archived, never deleted.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClosedDayRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClosedDayRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClosedDayRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClosedDay'
+          description: ''
+  /api/scheduling/closed-days/{id}/:
+    patch:
+      operationId: scheduling_closed_days_partial_update
+      description: Dates the salon is closed, by date. Archived, never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this closed day.
+        required: true
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClosedDayRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedClosedDayRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClosedDayRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClosedDay'
+          description: ''
+  /api/scheduling/closed-days/{id}/history/:
+    get:
+      operationId: scheduling_closed_days_history_list
+      description: Dates the salon is closed, by date. Archived, never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this closed day.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/scheduling/closed-days/holidays/:
+    post:
+      operationId: scheduling_closed_days_holidays_create
+      description: |-
+        Adds the Polish public holidays of a year that are not on the list yet.
+
+        A holiday that was archived stays archived: the salon decided to open that day.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HolidaysRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HolidaysRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HolidaysRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClosedDay'
+          description: ''
+  /api/scheduling/opening-hours/:
+    get:
+      operationId: scheduling_opening_hours_list
+      description: The seven weekdays, Monday first. Days are changed, never added
+        or removed.
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OpeningHours'
+          description: ''
+  /api/scheduling/opening-hours/{id}/:
+    patch:
+      operationId: scheduling_opening_hours_partial_update
+      description: The seven weekdays, Monday first. Days are changed, never added
+        or removed.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this opening hours.
+        required: true
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOpeningHoursRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOpeningHoursRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOpeningHoursRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpeningHours'
+          description: ''
+  /api/scheduling/opening-hours/{id}/history/:
+    get:
+      operationId: scheduling_opening_hours_history_list
+      description: The seven weekdays, Monday first. Days are changed, never added
+        or removed.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this opening hours.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/scheduling/settings/:
+    get:
+      operationId: scheduling_settings_retrieve
+      description: The business's schedule settings; there is one set per business.
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleSettings'
+          description: ''
+    patch:
+      operationId: scheduling_settings_partial_update
+      description: The business's schedule settings; there is one set per business.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedScheduleSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedScheduleSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedScheduleSettingsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleSettings'
+          description: ''
   /api/services/:
     get:
       operationId: services_list
@@ -3662,6 +3911,48 @@ components:
           description: The category the services move to, for `move`.
       required:
       - services
+    ClosedDay:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - date
+      - id
+    ClosedDayRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - date
     Comparison:
       type: object
       properties:
@@ -4312,6 +4603,15 @@ components:
       - email
       - first_name
       - last_name
+    HolidaysRequest:
+      type: object
+      properties:
+        year:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+      required:
+      - year
     ImportIssueEnum:
       enum:
       - not_a_service
@@ -4510,6 +4810,35 @@ components:
           type: string
           format: date
           description: The due date when not sent.
+    OpeningHours:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        weekday:
+          allOf:
+          - $ref: '#/components/schemas/WeekdayEnum'
+          readOnly: true
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        is_closed:
+          type: boolean
+          title: Closed
+      required:
+      - id
+      - weekday
     PasswordResetRequest:
       type: object
       properties:
@@ -4586,6 +4915,23 @@ components:
           description: Who received the money.
         note:
           type: string
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedClosedDayRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+          maxLength: 100
         is_archived:
           type: boolean
           title: Archived
@@ -4699,6 +5045,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionEnum'
+    PatchedOpeningHoursRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        is_closed:
+          type: boolean
+          title: Closed
     PatchedRecurringExpenseRequest:
       type: object
       description: |-
@@ -4812,6 +5177,16 @@ components:
         is_archived:
           type: boolean
           title: Archived
+    PatchedScheduleSettingsRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        time_off_requires_approval:
+          type: boolean
     PatchedServiceCategoryRequest:
       type: object
       description: |-
@@ -5657,6 +6032,16 @@ components:
         * `manager` - Manager
         * `reception` - Reception
         * `staff` - Staff
+    ScheduleSettings:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        time_off_requires_approval:
+          type: boolean
     Service:
       type: object
       description: |-
@@ -6345,6 +6730,24 @@ components:
         * `23` - 23%
         * `8` - 8%
         * `other` - Other
+    WeekdayEnum:
+      enum:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      type: integer
+      description: |-
+        * `0` - Monday
+        * `1` - Tuesday
+        * `2` - Wednesday
+        * `3` - Thursday
+        * `4` - Friday
+        * `5` - Saturday
+        * `6` - Sunday
   securitySchemes:
     cookieAuth:
       type: apiKey

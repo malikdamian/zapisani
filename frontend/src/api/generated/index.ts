@@ -1,6 +1,7 @@
 export * from './auth/auth'
 export * from './finance/finance'
 export * from './health/health'
+export * from './scheduling/scheduling'
 export * from './services/services'
 export * from './staff/staff'
 export * from './stations/stations'
