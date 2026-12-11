@@ -156,12 +156,30 @@
       "loadFailed": "Nie udało się wczytać listy osób.",
       "empty": "Nie dodano jeszcze nikogo.",
       "noAccount": "Bez konta",
+      "noBookings": "nie przyjmuje wizyt",
+      "servicesCount_one": "{{count}} usługa",
+      "servicesCount_few": "{{count}} usługi",
+      "servicesCount_many": "{{count}} usług",
+      "servicesCount_other": "{{count}} usługi",
       "menu": "Akcje: {{name}}",
       "columns": {
         "name": "Osoba",
+        "services": "Usługi",
         "account": "Konto w aplikacji",
         "status": "Status",
         "actions": "Akcje"
+      },
+      "profile": {
+        "details": "Dane",
+        "services_one": "Usługi ({{count}})",
+        "services_few": "Usługi ({{count}})",
+        "services_many": "Usługi ({{count}})",
+        "services_other": "Usługi ({{count}})",
+        "stations": "Stanowiska",
+        "noServices": "Cennik jest pusty. Najpierw dodaj usługi w module Usługi.",
+        "noStations": "Nie ma jeszcze stanowisk. Dodaj je w module Stanowiska.",
+        "stationsHint": "Własne stanowisko, np. jej stół do manicure. Kalendarz wybierze je najpierw, a gdy będzie zajęte, inne wolne stanowisko tego typu.",
+        "noOwnStation": "Bez własnego stanowiska"
       },
       "status": {
         "active": "Aktywna",
@@ -171,6 +189,8 @@
         "edit": "Edytuj",
         "deactivate": "Dezaktywuj",
         "activate": "Aktywuj",
+        "moveUp": "Wyżej w kalendarzu",
+        "moveDown": "Niżej w kalendarzu",
         "history": "Historia zmian"
       },
       "form": {
@@ -180,7 +200,14 @@
         "lastName": "Nazwisko",
         "account": "Konto w aplikacji",
         "accountPlaceholder": "Bez konta",
-        "accountHint": "Wybierz, jeśli ta osoba loguje się do aplikacji. Widać tu konta osób, które przyjęły zaproszenie."
+        "accountHint": "Wybierz, jeśli ta osoba loguje się do aplikacji. Widać tu konta osób, które przyjęły zaproszenie.",
+        "color": "Kolor w kalendarzu",
+        "colorHint": "Wybierz z palety albo wpisz własny, np. kolor z Beautymanago.",
+        "colorAuto": "Następny kolor z palety",
+        "colorInvalid": "Podaj kolor w formacie #RRGGBB.",
+        "colorDark": "Ten kolor jest ciemny: ciemny tekst na kafelku wizyty będzie słabo widoczny.",
+        "takesBookings": "Przyjmuje wizyty",
+        "takesBookingsHint": "Wyłącz dla osób, które pracują w salonie, ale nie mają klientek w kalendarzu."
       },
       "notifications": {
         "saved": "Zapisano.",
@@ -313,11 +340,17 @@
     "edit": "Edytuj",
     "history": "Historia zmian",
     "noDuration": "bez czasu",
+    "staffCount_one": "{{count}} osoba",
+    "staffCount_few": "{{count}} osoby",
+    "staffCount_many": "{{count}} osób",
+    "staffCount_other": "{{count}} osoby",
+    "nobody": "nikt nie wykonuje",
     "columns": {
       "name": "Usługa",
       "duration": "Czas",
       "price": "Cena",
       "station": "Stanowisko",
+      "staff": "Wykonuje",
       "online": "Online"
     },
     "categoryForm": {

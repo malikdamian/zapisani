@@ -1,19 +1,37 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, Button, Group, Modal, Select, Stack, TextInput } from '@mantine/core'
+import {
+  Alert,
+  Button,
+  ColorInput,
+  Group,
+  Modal,
+  Select,
+  Stack,
+  Switch,
+  Tabs,
+  Text,
+  TextInput,
+} from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useMemo, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { apiErrorMessages } from '../../../api/client'
-import type { Membership, StaffMember } from '../../../api/generated/model'
+import type { Membership, StaffMember, StationType } from '../../../api/generated/model'
+import { useServicesCategoriesList } from '../../../api/generated/services/services'
 import {
   useStaffMembersCreate,
   useStaffMembersPartialUpdate,
 } from '../../../api/generated/staff/staff'
+import { useStationsTypesList } from '../../../api/generated/stations/stations'
 import { accountOptions } from './accounts'
+import { HEX_COLOR, PALETTE, readableWithDarkText } from './colors'
+import { ServicePicker, StationPicker } from './ProfilePickers'
 import { useRefreshStaff } from './queries'
+import { serviceTree, tickedCount } from './serviceTree'
 
 // The length of the name columns of StaffMember.
 const NAME_MAX_LENGTH = 100
@@ -26,16 +44,34 @@ type Props = {
   onClose: () => void
 }
 
-/** Adds a person, or edits ``person``. */
+/** Adds a person, or edits ``person``: details, colour, services and own stations. */
 export function StaffMemberModal({ opened, person, people, accounts, onClose }: Props) {
   const { t } = useTranslation()
+  const isPhone = useMediaQuery('(max-width: 48em)')
   const title = person ? t('staff.people.form.editTitle') : t('staff.people.form.newTitle')
 
   return (
-    <Modal opened={opened} onClose={onClose} title={title}>
-      <StaffMemberForm person={person} people={people} accounts={accounts} onDone={onClose} />
+    <Modal opened={opened} onClose={onClose} title={title} size="lg" fullScreen={isPhone}>
+      <StaffMemberForm
+        key={person?.id ?? 'new'}
+        person={person}
+        people={people}
+        accounts={accounts}
+        onDone={onClose}
+      />
     </Modal>
   )
+}
+
+/** The person's own station of each type, from the stations she has. */
+function ownStations(person: StaffMember | undefined, types: readonly StationType[]) {
+  const mine = new Set(person?.stations ?? [])
+  const chosen = new Map<number, number>()
+  for (const type of types) {
+    const unit = type.units.find((item) => mine.has(item.id) && !item.is_archived)
+    if (unit) chosen.set(type.id, unit.id)
+  }
+  return chosen
 }
 
 type FormProps = Omit<Props, 'opened' | 'onClose'> & { onDone: () => void }
@@ -43,6 +79,15 @@ type FormProps = Omit<Props, 'opened' | 'onClose'> & { onDone: () => void }
 function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
   const { t } = useTranslation()
   const refresh = useRefreshStaff()
+  const categories = useServicesCategoriesList()
+  const stationTypes = useStationsTypesList()
+  const tree = useMemo(() => serviceTree(categories.data ?? []), [categories.data])
+  const types = stationTypes.data ?? []
+  const [services, setServices] = useState<ReadonlySet<number>>(new Set(person?.services ?? []))
+  // Null until the person changes them, so the saved stations are read once the types load.
+  const [stations, setStations] = useState<ReadonlyMap<number, number> | null>(null)
+  const chosenStations = stations ?? ownStations(person, types)
+
   const schema = useMemo(() => {
     const name = z
       .string()
@@ -52,6 +97,14 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
       first_name: name.min(1, t('validation.required')),
       last_name: name,
       membership: z.string().nullable(),
+      color: z
+        .string()
+        .trim()
+        .refine(
+          (value) => value === '' || HEX_COLOR.test(value),
+          t('staff.people.form.colorInvalid'),
+        ),
+      takes_bookings: z.boolean(),
     })
   }, [t])
   type FormValues = z.infer<typeof schema>
@@ -61,6 +114,8 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
       first_name: person?.first_name ?? '',
       last_name: person?.last_name ?? '',
       membership: person?.membership ? String(person.membership) : null,
+      color: person?.color ?? '',
+      takes_bookings: person?.takes_bookings ?? true,
     },
   })
   const [formError, setFormError] = useState<string>()
@@ -74,11 +129,16 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
     },
     onError: (error: unknown) => {
       const messages = apiErrorMessages(error)
-      const fields = Object.entries(messages.fields)
-      for (const [field, message] of fields) {
+      const other: string[] = []
+      for (const [field, message] of Object.entries(messages.fields)) {
         if (field in form.getValues()) form.setError(field as keyof FormValues, { message })
+        else other.push(message)
       }
-      setFormError(messages.message ?? (fields.length ? undefined : t('errors.generic')))
+      const shown = Object.keys(messages.fields).length > 0
+      setFormError(
+        [messages.message, ...other].filter(Boolean).join(' ') ||
+          (shown ? undefined : t('errors.generic')),
+      )
     },
   }
   const create = useStaffMembersCreate({ mutation })
@@ -86,47 +146,116 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
 
   const submit = (values: FormValues) => {
     setFormError(undefined)
-    const data = { ...values, membership: values.membership ? Number(values.membership) : null }
+    const data = {
+      first_name: values.first_name,
+      last_name: values.last_name,
+      membership: values.membership ? Number(values.membership) : null,
+      // Empty for a new person: the backend gives the next colour of the palette.
+      ...(values.color ? { color: values.color.toUpperCase() } : {}),
+      takes_bookings: values.takes_bookings,
+      services: [...services],
+      ...(stationTypes.data ? { stations: [...chosenStations.values()] } : {}),
+    }
     if (person) update.mutate({ id: person.id, data })
     else create.mutate({ data })
   }
   const { errors } = form.formState
+  const color = useWatch({ control: form.control, name: 'color' })
+  const serviceCount = tree.reduce((sum, item) => sum + tickedCount(item.services, services), 0)
 
   return (
     <form noValidate onSubmit={form.handleSubmit(submit)}>
       <Stack>
         {formError && <Alert color="red">{formError}</Alert>}
-        <TextInput
-          label={t('staff.people.form.firstName')}
-          required
-          data-autofocus
-          autoComplete="off"
-          {...form.register('first_name')}
-          error={errors.first_name?.message}
-        />
-        <TextInput
-          label={t('staff.people.form.lastName')}
-          autoComplete="off"
-          {...form.register('last_name')}
-          error={errors.last_name?.message}
-        />
-        <Controller
-          control={form.control}
-          name="membership"
-          render={({ field }) => (
-            <Select
-              label={t('staff.people.form.account')}
-              description={t('staff.people.form.accountHint')}
-              placeholder={t('staff.people.form.accountPlaceholder')}
-              data={accountOptions(accounts, people, person)}
-              value={field.value}
-              onChange={field.onChange}
-              searchable
-              clearable
-              error={errors.membership?.message}
-            />
-          )}
-        />
+        <Tabs defaultValue="details">
+          <Tabs.List>
+            <Tabs.Tab value="details">{t('staff.people.profile.details')}</Tabs.Tab>
+            <Tabs.Tab value="services">
+              {t('staff.people.profile.services', { count: serviceCount })}
+            </Tabs.Tab>
+            <Tabs.Tab value="stations">{t('staff.people.profile.stations')}</Tabs.Tab>
+          </Tabs.List>
+
+          <Tabs.Panel value="details" pt="md">
+            <Stack>
+              <TextInput
+                label={t('staff.people.form.firstName')}
+                required
+                data-autofocus
+                autoComplete="off"
+                {...form.register('first_name')}
+                error={errors.first_name?.message}
+              />
+              <TextInput
+                label={t('staff.people.form.lastName')}
+                autoComplete="off"
+                {...form.register('last_name')}
+                error={errors.last_name?.message}
+              />
+              <Controller
+                control={form.control}
+                name="membership"
+                render={({ field }) => (
+                  <Select
+                    label={t('staff.people.form.account')}
+                    description={t('staff.people.form.accountHint')}
+                    placeholder={t('staff.people.form.accountPlaceholder')}
+                    data={accountOptions(accounts, people, person)}
+                    value={field.value}
+                    onChange={field.onChange}
+                    searchable
+                    clearable
+                    error={errors.membership?.message}
+                  />
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="color"
+                render={({ field }) => (
+                  <ColorInput
+                    label={t('staff.people.form.color')}
+                    description={t('staff.people.form.colorHint')}
+                    placeholder={t('staff.people.form.colorAuto')}
+                    format="hex"
+                    swatches={PALETTE}
+                    swatchesPerRow={6}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={errors.color?.message}
+                  />
+                )}
+              />
+              {color && !readableWithDarkText(color) && (
+                <Text size="sm" c="orange">
+                  {t('staff.people.form.colorDark')}
+                </Text>
+              )}
+              <Controller
+                control={form.control}
+                name="takes_bookings"
+                render={({ field }) => (
+                  <Switch
+                    label={t('staff.people.form.takesBookings')}
+                    description={t('staff.people.form.takesBookingsHint')}
+                    checked={field.value}
+                    onChange={(event) => field.onChange(event.currentTarget.checked)}
+                  />
+                )}
+              />
+            </Stack>
+          </Tabs.Panel>
+
+          <Tabs.Panel value="services" pt="md">
+            <ServicePicker tree={tree} ticked={services} onChange={setServices} />
+          </Tabs.Panel>
+
+          <Tabs.Panel value="stations" pt="md">
+            <StationPicker types={types} chosen={chosenStations} onChange={setStations} />
+          </Tabs.Panel>
+        </Tabs>
+
         <Group justify="flex-end">
           <Button variant="default" onClick={onDone}>
             {t('common.cancel')}
