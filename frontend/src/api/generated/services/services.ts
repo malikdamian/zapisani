@@ -26,6 +26,10 @@ import type {
   MoveRequest,
   PatchedServiceCategoryRequest,
   PatchedServiceRequest,
+  PriceImportPreview,
+  PriceImportReport,
+  PriceImportRequest,
+  PriceImportUploadRequest,
   Service,
   ServiceCategory,
   ServiceCategoryRequest,
@@ -1456,4 +1460,175 @@ export const useServicesCategoriesMoveCreate = <TError = ErrorType<unknown>, TCo
   TContext
 > => {
   return useMutation(getServicesCategoriesMoveCreateMutationOptions(options), queryClient)
+}
+export const getServicesImportCreateUrl = () => {
+  return `/api/services/import/`
+}
+
+/**
+ * Imports the chosen rows in one transaction and reports what changed.
+ */
+export const servicesImportCreate = async (
+  priceImportRequest: PriceImportRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PriceImportReport> => {
+  return apiFetch<PriceImportReport>(getServicesImportCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(priceImportRequest),
+  })
+}
+
+export const getServicesImportCreateMutationKey = () => ['servicesImportCreate'] as const
+
+export const getServicesImportCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof servicesImportCreate>>,
+    TError,
+    ServicesImportCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof servicesImportCreate>>,
+  TError,
+  ServicesImportCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getServicesImportCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof servicesImportCreate>>,
+    ServicesImportCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return servicesImportCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ServicesImportCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof servicesImportCreate>>
+>
+export type ServicesImportCreateMutationBody = PriceImportRequest
+export type ServicesImportCreateMutationError = ErrorType<unknown>
+export type ServicesImportCreateMutationVariables = { data: PriceImportRequest }
+
+/** Imports the chosen rows in one transaction and reports what changed. */
+export const useServicesImportCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof servicesImportCreate>>,
+      TError,
+      ServicesImportCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof servicesImportCreate>>,
+  TError,
+  ServicesImportCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getServicesImportCreateMutationOptions(options), queryClient)
+}
+export const getServicesImportPreviewCreateUrl = () => {
+  return `/api/services/import/preview/`
+}
+
+/**
+ * Reads the file and shows what the import would do. Saves nothing.
+ */
+export const servicesImportPreviewCreate = async (
+  priceImportUploadRequest: PriceImportUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PriceImportPreview> => {
+  const formData = new FormData()
+  formData.append(`file`, priceImportUploadRequest.file)
+
+  return apiFetch<PriceImportPreview>(getServicesImportPreviewCreateUrl(), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getServicesImportPreviewCreateMutationKey = () =>
+  ['servicesImportPreviewCreate'] as const
+
+export const getServicesImportPreviewCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof servicesImportPreviewCreate>>,
+    TError,
+    ServicesImportPreviewCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof servicesImportPreviewCreate>>,
+  TError,
+  ServicesImportPreviewCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getServicesImportPreviewCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof servicesImportPreviewCreate>>,
+    ServicesImportPreviewCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return servicesImportPreviewCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ServicesImportPreviewCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof servicesImportPreviewCreate>>
+>
+export type ServicesImportPreviewCreateMutationBody = PriceImportUploadRequest
+export type ServicesImportPreviewCreateMutationError = ErrorType<unknown>
+export type ServicesImportPreviewCreateMutationVariables = { data: PriceImportUploadRequest }
+
+/** Reads the file and shows what the import would do. Saves nothing. */
+export const useServicesImportPreviewCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof servicesImportPreviewCreate>>,
+      TError,
+      ServicesImportPreviewCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof servicesImportPreviewCreate>>,
+  TError,
+  ServicesImportPreviewCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getServicesImportPreviewCreateMutationOptions(options), queryClient)
 }

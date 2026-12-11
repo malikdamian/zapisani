@@ -130,6 +130,8 @@ SPECTACULAR_SETTINGS = {
         "ExpenseBulkActionEnum": "finance.expenses_api.ExpenseBulkAction",
         "ServiceVatRateEnum": "services.models.ServiceVatRate",
         "ArchivedCategoryServicesEnum": "services.services_api.ArchivedCategoryServices",
+        "ImportRowStatusEnum": "services.price_import.ImportRowStatus",
+        "ImportIssueEnum": "services.price_import.ImportIssue",
     },
 }
 

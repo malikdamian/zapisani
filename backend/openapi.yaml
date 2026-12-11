@@ -2541,6 +2541,54 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/services/import/:
+    post:
+      operationId: services_import_create
+      description: Imports the chosen rows in one transaction and reports what changed.
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PriceImportRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PriceImportRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PriceImportRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceImportReport'
+          description: ''
+  /api/services/import/preview/:
+    post:
+      operationId: services_import_preview_create
+      description: Reads the file and shows what the import would do. Saves nothing.
+      tags:
+      - services
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PriceImportUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceImportPreview'
+          description: ''
   /api/staff/members/:
     get:
       operationId: staff_members_list
@@ -4234,6 +4282,40 @@ components:
       - email
       - first_name
       - last_name
+    ImportIssueEnum:
+      enum:
+      - not_a_service
+      - no_name
+      - no_station
+      - unknown_station
+      - zero_price
+      - invalid_price
+      - invalid_duration
+      - duration_rounded
+      - price_max_ignored
+      type: string
+      description: |-
+        * `not_a_service` - not a service
+        * `no_name` - no name
+        * `no_station` - no station
+        * `unknown_station` - unknown station
+        * `zero_price` - price 0
+        * `invalid_price` - invalid price
+        * `invalid_duration` - invalid duration
+        * `duration_rounded` - duration rounded up
+        * `price_max_ignored` - highest price ignored
+    ImportRowStatusEnum:
+      enum:
+      - new
+      - update
+      - duplicate
+      - skipped
+      type: string
+      description: |-
+        * `new` - new
+        * `update` - update
+        * `duplicate` - duplicate
+        * `skipped` - skipped
     InvitableRoleEnum:
       enum:
       - manager
@@ -4883,6 +4965,170 @@ components:
         * `manage_settings` - Manage settings
         * `export_data` - Export data
         * `cash_desk` - Use the cash desk
+    PriceImportPreview:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceImportRow'
+      required:
+      - rows
+    PriceImportReport:
+      type: object
+      properties:
+        created:
+          type: integer
+        updated:
+          type: integer
+        unchanged:
+          type: integer
+        categories_created:
+          type: integer
+      required:
+      - categories_created
+      - created
+      - unchanged
+      - updated
+    PriceImportRequest:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceImportServiceRequest'
+      required:
+      - rows
+    PriceImportRow:
+      type: object
+      properties:
+        number:
+          type: integer
+          description: The row number in the file.
+        status:
+          $ref: '#/components/schemas/ImportRowStatusEnum'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportIssueEnum'
+        external_id:
+          type: string
+          description: The Beautymanago code.
+        category:
+          type: string
+        name:
+          type: string
+        duration_minutes:
+          type: integer
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+        station:
+          type: string
+          description: The station as written in the file.
+        resource_type:
+          type: integer
+          nullable: true
+          description: The station type it matches, or the service's own.
+        description:
+          type: string
+        dropped_note:
+          type: string
+          description: Stale promotion text left out of the note.
+        is_online_bookable:
+          type: boolean
+        service:
+          type: integer
+          nullable: true
+          description: The service it updates.
+        duplicate_of:
+          type: integer
+          nullable: true
+          description: The number of the row it repeats.
+      required:
+      - category
+      - description
+      - dropped_note
+      - duplicate_of
+      - duration_minutes
+      - external_id
+      - is_online_bookable
+      - issues
+      - name
+      - number
+      - price
+      - price_max
+      - resource_type
+      - service
+      - station
+      - status
+      - vat_rate
+    PriceImportServiceRequest:
+      type: object
+      properties:
+        external_id:
+          type: string
+          maxLength: 50
+        category:
+          type: string
+          minLength: 1
+          maxLength: 100
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 5
+          nullable: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+        resource_type:
+          type: integer
+          nullable: true
+        description:
+          type: string
+          default: ''
+        is_online_bookable:
+          type: boolean
+          default: false
+      required:
+      - category
+      - duration_minutes
+      - external_id
+      - name
+      - price
+      - price_max
+      - resource_type
+      - vat_rate
+    PriceImportUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: 'The Beautymanago price list: XLSX, CSV or TSV.'
+      required:
+      - file
     ReceiptUploadRequest:
       type: object
       properties:

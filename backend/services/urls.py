@@ -1,5 +1,7 @@
+from django.urls import path
 from rest_framework.routers import SimpleRouter
 
+from .import_api import PriceImportPreviewView, PriceImportView
 from .services_api import ServiceCategoryViewSet, ServiceViewSet
 from .stations_api import StationTypeViewSet, StationViewSet
 
@@ -10,4 +12,13 @@ router.register("stations/units", StationViewSet, basename="station")
 router.register("services/categories", ServiceCategoryViewSet, basename="service-category")
 router.register("services", ServiceViewSet, basename="service")
 
-urlpatterns = router.urls
+# Before the router, for the same reason.
+urlpatterns = [
+    path(
+        "services/import/preview/",
+        PriceImportPreviewView.as_view(),
+        name="service-import-preview",
+    ),
+    path("services/import/", PriceImportView.as_view(), name="service-import"),
+    *router.urls,
+]
