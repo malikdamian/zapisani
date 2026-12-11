@@ -1,10 +1,11 @@
-from django.core.validators import RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from core.models import Membership, TenantScopedModel
-from services.models import Resource, ResourceType, Service
+from services.models import Resource, ResourceType, Service, ServiceCategory
 
 # Light colours, so names stay readable in dark text on calendar tiles. The frontend shows the
 # same list (src/pages/staff/people/colors.ts).
@@ -122,3 +123,67 @@ class StaffStation(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.staff_member}: {self.resource}"
+
+
+class CommissionRate(TenantScopedModel):
+    """A person's commission from a date: her default, or for one category or one service.
+
+    A change adds a row from its date, so past visits keep their rate (``commission.py``).
+    """
+
+    staff_member = models.ForeignKey(
+        StaffMember,
+        on_delete=models.PROTECT,
+        related_name="commission_rates",
+        verbose_name=_("person"),
+    )
+    category = models.ForeignKey(
+        ServiceCategory,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("category"),
+    )
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("service"),
+    )
+    # Empty: from this date a category or a service follows the broader rate again (the API
+    # always sets the default; an empty one would mean 0%).
+    rate = models.DecimalField(
+        _("rate (%)"),
+        max_digits=5,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0), MaxValueValidator(100)],
+    )
+    valid_from = models.DateField(_("valid from"))
+
+    class Meta:
+        verbose_name = _("commission rate")
+        verbose_name_plural = _("commission rates")
+        ordering = ["staff_member", "category", "service", "valid_from", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(category__isnull=True) | Q(service__isnull=True),
+                name="commission_rate_category_or_service",
+            ),
+            models.CheckConstraint(
+                condition=Q(rate__isnull=True) | Q(rate__gte=0, rate__lte=100),
+                name="commission_rate_percent",
+            ),
+            models.UniqueConstraint(
+                fields=["staff_member", "category", "service", "valid_from"],
+                nulls_distinct=False,
+                name="commission_rate_one_per_day",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.staff_member} {self.rate}% from {self.valid_from}"
