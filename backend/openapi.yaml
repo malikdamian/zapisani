@@ -3258,6 +3258,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/scheduling/calendar/:
+    get:
+      operationId: scheduling_calendar_retrieve
+      description: |-
+        Opening hours, everyone's shifts and approved absences of the days, for the
+        calendar's columns and shading.
+      parameters:
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Last day, included.
+        required: true
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: First day.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduleCalendar'
+          description: ''
   /api/scheduling/closed-days/:
     get:
       operationId: scheduling_closed_days_list
@@ -5141,6 +5173,49 @@ components:
         * `no_shift` - not working that day
         * `outside_shift` - outside the schedule
         * `not_assigned` - service not assigned to the person
+    CalendarDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+          description: Empty when the salon is closed.
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        closed_day:
+          type: string
+          nullable: true
+          description: The name of a closed day (holiday), if it is one.
+      required:
+      - closed_day
+      - closes_at
+      - date
+      - opens_at
+    CalendarShift:
+      type: object
+      properties:
+        staff_member:
+          type: integer
+        date:
+          type: string
+          format: date
+        start_time:
+          type: string
+          format: time
+        end_time:
+          type: string
+          format: time
+      required:
+      - date
+      - end_time
+      - staff_member
+      - start_time
     CancelReasonEnum:
       enum:
       - client
@@ -8961,6 +9036,25 @@ components:
         * `manager` - Manager
         * `reception` - Reception
         * `staff` - Staff
+    ScheduleCalendar:
+      type: object
+      properties:
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarDay'
+        shifts:
+          type: array
+          items:
+            $ref: '#/components/schemas/CalendarShift'
+        absences:
+          type: array
+          items:
+            $ref: '#/components/schemas/Absence'
+      required:
+      - absences
+      - days
+      - shifts
     ScheduleSettings:
       type: object
       description: |-

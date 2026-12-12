@@ -2,6 +2,7 @@ from django.urls import path
 from rest_framework.routers import SimpleRouter
 
 from .api import ClosedDayViewSet, OpeningHoursViewSet, ScheduleSettingsView
+from .calendar_api import ScheduleCalendarView
 from .shifts_api import WorkShiftViewSet
 from .time_off_api import TimeOffViewSet
 
@@ -13,5 +14,6 @@ router.register("scheduling/time-off", TimeOffViewSet, basename="time-off")
 
 urlpatterns = [
     path("scheduling/settings/", ScheduleSettingsView.as_view(), name="schedule-settings"),
+    path("scheduling/calendar/", ScheduleCalendarView.as_view(), name="schedule-calendar"),
     *router.urls,
 ]

@@ -33,7 +33,9 @@ import type {
   PatchedClosedDayRequest,
   PatchedOpeningHoursRequest,
   PatchedScheduleSettingsRequest,
+  ScheduleCalendar,
   ScheduleSettings,
+  SchedulingCalendarRetrieveParams,
   SchedulingShiftsListParams,
   SchedulingTimeOffAbsencesListParams,
   SchedulingTimeOffListParams,
@@ -96,6 +98,167 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
     })
   }
   return result
+}
+
+export const getSchedulingCalendarRetrieveUrl = (params: SchedulingCalendarRetrieveParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/scheduling/calendar/?${stringifiedParams}`
+    : `/api/scheduling/calendar/`
+}
+
+/**
+ * Opening hours, everyone's shifts and approved absences of the days, for the
+ * calendar's columns and shading.
+ */
+export const schedulingCalendarRetrieve = async (
+  params: SchedulingCalendarRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ScheduleCalendar> => {
+  return apiFetch<ScheduleCalendar>(getSchedulingCalendarRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSchedulingCalendarRetrieveQueryKey = (
+  params?: SchedulingCalendarRetrieveParams,
+) => {
+  return [`/api/scheduling/calendar/`, ...(params ? [params] : [])] as const
+}
+
+export const getSchedulingCalendarRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingCalendarRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSchedulingCalendarRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>> = ({
+    signal,
+  }) => schedulingCalendarRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SchedulingCalendarRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingCalendarRetrieve>>
+>
+export type SchedulingCalendarRetrieveQueryError = ErrorType<unknown>
+
+/**
+ * Opening hours, everyone's shifts and approved absences of the days, for the
+ * calendar's columns and shading.
+ */
+export function useSchedulingCalendarRetrieve<
+  TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingCalendarRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingCalendarRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Opening hours, everyone's shifts and approved absences of the days, for the
+ * calendar's columns and shading.
+ */
+export function useSchedulingCalendarRetrieve<
+  TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingCalendarRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingCalendarRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Opening hours, everyone's shifts and approved absences of the days, for the
+ * calendar's columns and shading.
+ */
+export function useSchedulingCalendarRetrieve<
+  TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingCalendarRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Opening hours, everyone's shifts and approved absences of the days, for the
+ * calendar's columns and shading.
+ */
+export function useSchedulingCalendarRetrieve<
+  TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: SchedulingCalendarRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSchedulingCalendarRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }
 
 export const getSchedulingClosedDaysListUrl = () => {
