@@ -417,6 +417,14 @@
     "nobodyWorks": "Nikt nie pracuje tego dnia.",
     "nobodyWorksHint": "Włącz „Pokaż niepracujące”, żeby zobaczyć wszystkie osoby.",
     "loadFailed": "Nie udało się wczytać kalendarza.",
+    "phone": {
+      "shift": "grafik {{hours}}",
+      "notWorking": "nie pracuje",
+      "closed": "salon nieczynny",
+      "free": "Wolne do {{end}}",
+      "tapToBook": "dotknij, żeby umówić",
+      "empty": "Brak wizyt i wolnego czasu w grafiku tego dnia."
+    },
     "legend": {
       "title": "Statusy",
       "scheduled": "Zaplanowana",

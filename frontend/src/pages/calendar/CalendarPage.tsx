@@ -48,9 +48,10 @@ import {
 import classes from './CalendarPage.module.css'
 import { CalendarToolbar } from './CalendarToolbar'
 import { type VisitDraft, VisitModal } from './VisitModal'
+import { PhoneDay } from './PhoneDay'
 import { VisitPanel } from './VisitPanel'
 import { VisitTile } from './VisitTile'
-import { canBook } from './visitForm'
+import { bookablePeople, canBook } from './visitForm'
 
 const localizer = dayjsLocalizer(dayjs)
 const NO_COLOR = '#E9ECEF'
@@ -87,7 +88,10 @@ export function CalendarPage() {
       savePrefs(me.id, next)
       return next
     })
-  const [start, end] = viewRange(date, prefs.view)
+  // Below the tablet breakpoint the calendar is one person's day as a list (CAL-5).
+  const phone = useMediaQuery('(max-width: 48em)') ?? false
+  const view = phone ? 'day' : prefs.view
+  const [start, end] = viewRange(date, view)
   const keep = { query: { placeholderData: keepPreviousData } }
   const schedule = useSchedulingCalendarRetrieve({ start, end }, keep)
   const bookings = useBookingsCalendarList({ start, end }, keep)
@@ -149,154 +153,179 @@ export function CalendarPage() {
         <Title order={1} size="h2">
           {t('modules.calendar')}
         </Title>
-        {bookable && (
+        {bookable && !phone && (
           <Button
             leftSection={<IconPlus size={16} />}
-            onClick={() => setDraft({ staffMember: prefs.view === 'week' ? person : undefined })}
+            onClick={() =>
+              setDraft({ staffMember: prefs.view === 'week' ? person : undefined, day: date })
+            }
           >
             {t('calendar.newVisit')}
           </Button>
         )}
       </Group>
-      <CalendarToolbar
-        date={date}
-        onDate={setDate}
-        prefs={prefs}
-        onPrefs={updatePrefs}
-        people={people}
-        person={person}
-      />
-      <Group align="flex-start" wrap="nowrap">
-        <Paper withBorder className={classes.calendar} style={{ flex: 1, minWidth: 0 }}>
-          {failed ? (
-            <Alert color="red" m="md">
-              <Group justify="space-between">
-                {t('calendar.loadFailed')}
-                <Button
-                  variant="white"
-                  color="red"
-                  size="xs"
-                  onClick={() => {
-                    void schedule.refetch()
-                    void bookings.refetch()
-                    void staff.refetch()
-                  }}
-                >
-                  {t('common.retry')}
-                </Button>
-              </Group>
-            </Alert>
-          ) : loading ? (
-            <Center h="100%">
-              <Loader />
-            </Center>
-          ) : prefs.view === 'day' && columns.length === 0 ? (
-            <Center h="100%">
-              <Stack gap={4} align="center">
-                <Text fw={500}>{t('calendar.nobodyWorks')}</Text>
-                <Text size="sm" c="dimmed">
-                  {t('calendar.nobodyWorksHint')}
-                </Text>
-              </Stack>
-            </Center>
-          ) : (
-            <Calendar<CalendarEvent, PersonColumn>
-              localizer={localizer}
-              culture="pl"
-              date={date}
-              onNavigate={setDate}
-              view={prefs.view}
-              onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
-              views={['day', 'week']}
-              toolbar={false}
-              events={events}
-              resources={prefs.view === 'day' ? columns : undefined}
-              selectable={bookable}
-              onSelectSlot={(slot) =>
-                setDraft({
-                  start: slot.start,
-                  staffMember:
-                    typeof slot.resourceId === 'number'
-                      ? slot.resourceId
-                      : prefs.view === 'week'
-                        ? person
-                        : undefined,
-                })
-              }
-              resourceIdAccessor="id"
-              resourceTitleAccessor="name"
-              titleAccessor={(event) => clientName(event.booking.client_info)}
-              min={min}
-              max={max}
-              step={15}
-              timeslots={4}
-              scrollToTime={min}
-              slotPropGetter={(slot, resourceId) =>
-                isOffTime(schedule.data, prefs.view === 'day' ? Number(resourceId) : person, slot)
-                  ? { className: classes.off }
-                  : {}
-              }
-              onSelectEvent={(event) => setSelectedId(event.booking.id)}
-              eventPropGetter={(event) => ({
-                style: {
-                  ...tileStyle(event),
-                  outline:
-                    event.booking.id === selectedId
-                      ? '2px solid var(--mantine-color-dark-6)'
-                      : undefined,
-                },
-              })}
-              components={{ event: VisitTile, resourceHeader: PersonHeader }}
-              formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
-            />
-          )}
-        </Paper>
-        <Stack w={300} visibleFrom="lg" style={{ flex: 'none' }}>
-          {wide && panel ? (
-            <Paper withBorder p="sm">
-              {panel}
-            </Paper>
-          ) : (
-            <>
-              <Paper withBorder p="sm">
-                <DatePicker
-                  key={dayjs(date).format('YYYY-MM')}
-                  value={dayjs(date).format('YYYY-MM-DD')}
-                  defaultDate={dayjs(date).format('YYYY-MM-DD')}
-                  onChange={(value) => value && setDate(dayjs(value).toDate())}
+      {phone ? (
+        <PhoneDay
+          date={date}
+          onDate={setDate}
+          people={people}
+          person={person}
+          onPerson={(id) => updatePrefs({ person: id })}
+          schedule={schedule.data}
+          bookings={visits}
+          serviceName={(id) => serviceNames.get(id) ?? ''}
+          onOpen={(booking) => setSelectedId(booking.id)}
+          onBook={
+            bookablePeople(people, me).some((item) => item.id === person) ? setDraft : undefined
+          }
+        />
+      ) : (
+        <>
+          <CalendarToolbar
+            date={date}
+            onDate={setDate}
+            prefs={prefs}
+            onPrefs={updatePrefs}
+            people={people}
+            person={person}
+          />
+          <Group align="flex-start" wrap="nowrap">
+            <Paper withBorder className={classes.calendar} style={{ flex: 1, minWidth: 0 }}>
+              {failed ? (
+                <Alert color="red" m="md">
+                  <Group justify="space-between">
+                    {t('calendar.loadFailed')}
+                    <Button
+                      variant="white"
+                      color="red"
+                      size="xs"
+                      onClick={() => {
+                        void schedule.refetch()
+                        void bookings.refetch()
+                        void staff.refetch()
+                      }}
+                    >
+                      {t('common.retry')}
+                    </Button>
+                  </Group>
+                </Alert>
+              ) : loading ? (
+                <Center h="100%">
+                  <Loader />
+                </Center>
+              ) : prefs.view === 'day' && columns.length === 0 ? (
+                <Center h="100%">
+                  <Stack gap={4} align="center">
+                    <Text fw={500}>{t('calendar.nobodyWorks')}</Text>
+                    <Text size="sm" c="dimmed">
+                      {t('calendar.nobodyWorksHint')}
+                    </Text>
+                  </Stack>
+                </Center>
+              ) : (
+                <Calendar<CalendarEvent, PersonColumn>
+                  localizer={localizer}
+                  culture="pl"
+                  date={date}
+                  onNavigate={setDate}
+                  view={prefs.view}
+                  onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
+                  views={['day', 'week']}
+                  toolbar={false}
+                  events={events}
+                  resources={prefs.view === 'day' ? columns : undefined}
+                  selectable={bookable}
+                  onSelectSlot={(slot) =>
+                    setDraft({
+                      start: slot.start,
+                      staffMember:
+                        typeof slot.resourceId === 'number'
+                          ? slot.resourceId
+                          : prefs.view === 'week'
+                            ? person
+                            : undefined,
+                    })
+                  }
+                  resourceIdAccessor="id"
+                  resourceTitleAccessor="name"
+                  titleAccessor={(event) => clientName(event.booking.client_info)}
+                  min={min}
+                  max={max}
+                  step={15}
+                  timeslots={4}
+                  scrollToTime={min}
+                  slotPropGetter={(slot, resourceId) =>
+                    isOffTime(
+                      schedule.data,
+                      prefs.view === 'day' ? Number(resourceId) : person,
+                      slot,
+                    )
+                      ? { className: classes.off }
+                      : {}
+                  }
+                  onSelectEvent={(event) => setSelectedId(event.booking.id)}
+                  eventPropGetter={(event) => ({
+                    style: {
+                      ...tileStyle(event),
+                      outline:
+                        event.booking.id === selectedId
+                          ? '2px solid var(--mantine-color-dark-6)'
+                          : undefined,
+                    },
+                  })}
+                  components={{ event: VisitTile, resourceHeader: PersonHeader }}
+                  formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
                 />
-              </Paper>
-              <Paper withBorder p="sm">
-                <Text size="sm" fw={600} mb="xs">
-                  {t('calendar.legend.title')}
-                </Text>
-                <Stack gap={6}>
-                  {LEGEND.map(([status, color]) => (
-                    <Group key={status} gap="xs" wrap="nowrap">
-                      <Box
-                        w={12}
-                        h={12}
-                        bg={`${color}.6`}
-                        style={{ borderRadius: 3, flex: 'none' }}
-                      />
-                      <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
-                    </Group>
-                  ))}
-                </Stack>
-                <Text size="xs" c="dimmed" mt="sm">
-                  {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
-                </Text>
-              </Paper>
-            </>
-          )}
-        </Stack>
-      </Group>
+              )}
+            </Paper>
+            <Stack w={300} visibleFrom="lg" style={{ flex: 'none' }}>
+              {wide && panel ? (
+                <Paper withBorder p="sm">
+                  {panel}
+                </Paper>
+              ) : (
+                <>
+                  <Paper withBorder p="sm">
+                    <DatePicker
+                      key={dayjs(date).format('YYYY-MM')}
+                      value={dayjs(date).format('YYYY-MM-DD')}
+                      defaultDate={dayjs(date).format('YYYY-MM-DD')}
+                      onChange={(value) => value && setDate(dayjs(value).toDate())}
+                    />
+                  </Paper>
+                  <Paper withBorder p="sm">
+                    <Text size="sm" fw={600} mb="xs">
+                      {t('calendar.legend.title')}
+                    </Text>
+                    <Stack gap={6}>
+                      {LEGEND.map(([status, color]) => (
+                        <Group key={status} gap="xs" wrap="nowrap">
+                          <Box
+                            w={12}
+                            h={12}
+                            bg={`${color}.6`}
+                            style={{ borderRadius: 3, flex: 'none' }}
+                          />
+                          <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
+                        </Group>
+                      ))}
+                    </Stack>
+                    <Text size="xs" c="dimmed" mt="sm">
+                      {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
+                    </Text>
+                  </Paper>
+                </>
+              )}
+            </Stack>
+          </Group>
+        </>
+      )}
       <Drawer
         opened={Boolean(panel) && wide === false}
         onClose={() => setSelectedId(null)}
-        position="right"
+        position={phone ? 'bottom' : 'right'}
         withCloseButton={false}
-        size="md"
+        size={phone ? '85%' : 'md'}
         styles={{ content: { maxWidth: '100vw' } }}
       >
         {panel}
