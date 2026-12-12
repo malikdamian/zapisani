@@ -313,6 +313,10 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
   otherwise kept as text.
 - "Następna wizyta" creates no visit; the import offers a CSV of these clients for the
   switch-over.
+- Columns are found by the words in their headers (exports name some columns differently). A
+  second import updates only what the file has: an empty field never clears a value, tags are
+  only added, and a consent recorded in Zapisani is never overwritten by the export. Importing
+  needs `manage_settings`.
 - Import of visit history: Phase 2. Real export files never go to the repository.
 
 ## SMS / e-mail
