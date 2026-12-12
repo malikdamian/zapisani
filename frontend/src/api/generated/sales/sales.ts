@@ -22,6 +22,9 @@ import type {
 
 import type {
   Booking,
+  BulkDone,
+  BulkRefused,
+  BulkRequest,
   Draft,
   PatchedSalesSettingsRequest,
   Sale,
@@ -29,6 +32,7 @@ import type {
   SalesDraftRetrieveParams,
   SalesListParams,
   SalesSettings,
+  SalesToCloseListParams,
   VoidRequest,
 } from '../model'
 
@@ -513,6 +517,178 @@ export const useSalesVoidCreate = <TError = ErrorType<unknown>, TContext = unkno
 > => {
   return useMutation(getSalesVoidCreateMutationOptions(options), queryClient)
 }
+export const getSalesBulkCloseCreateUrl = () => {
+  return `/api/sales/bulk-close/`
+}
+
+/**
+ * Closes the visits at their list prices with one method each, dated on the visit's
+ * day. All or nothing: 400 lists the visits that could not be closed.
+ */
+export const salesBulkCloseCreate = async (
+  bulkRequest: BulkRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<BulkDone> => {
+  return apiFetch<BulkDone>(getSalesBulkCloseCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkRequest),
+  })
+}
+
+export const getSalesBulkCloseCreateMutationKey = () => ['salesBulkCloseCreate'] as const
+
+export const getSalesBulkCloseCreateMutationOptions = <
+  TError = ErrorType<BulkRefused>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof salesBulkCloseCreate>>,
+    TError,
+    SalesBulkCloseCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof salesBulkCloseCreate>>,
+  TError,
+  SalesBulkCloseCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSalesBulkCloseCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof salesBulkCloseCreate>>,
+    SalesBulkCloseCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return salesBulkCloseCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SalesBulkCloseCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof salesBulkCloseCreate>>
+>
+export type SalesBulkCloseCreateMutationBody = BulkRequest
+export type SalesBulkCloseCreateMutationError = ErrorType<BulkRefused>
+export type SalesBulkCloseCreateMutationVariables = { data: BulkRequest }
+
+/**
+ * Closes the visits at their list prices with one method each, dated on the visit's
+ * day. All or nothing: 400 lists the visits that could not be closed.
+ */
+export const useSalesBulkCloseCreate = <TError = ErrorType<BulkRefused>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof salesBulkCloseCreate>>,
+      TError,
+      SalesBulkCloseCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof salesBulkCloseCreate>>,
+  TError,
+  SalesBulkCloseCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSalesBulkCloseCreateMutationOptions(options), queryClient)
+}
+export const getSalesBulkNoShowCreateUrl = () => {
+  return `/api/sales/bulk-no-show/`
+}
+
+/**
+ * Marks the visits as "Nie przyszła". All or nothing, like ``bulk-close``.
+ */
+export const salesBulkNoShowCreate = async (
+  bulkRequest: BulkRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<BulkDone> => {
+  return apiFetch<BulkDone>(getSalesBulkNoShowCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(bulkRequest),
+  })
+}
+
+export const getSalesBulkNoShowCreateMutationKey = () => ['salesBulkNoShowCreate'] as const
+
+export const getSalesBulkNoShowCreateMutationOptions = <
+  TError = ErrorType<BulkRefused>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof salesBulkNoShowCreate>>,
+    TError,
+    SalesBulkNoShowCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof salesBulkNoShowCreate>>,
+  TError,
+  SalesBulkNoShowCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSalesBulkNoShowCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof salesBulkNoShowCreate>>,
+    SalesBulkNoShowCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return salesBulkNoShowCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SalesBulkNoShowCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof salesBulkNoShowCreate>>
+>
+export type SalesBulkNoShowCreateMutationBody = BulkRequest
+export type SalesBulkNoShowCreateMutationError = ErrorType<BulkRefused>
+export type SalesBulkNoShowCreateMutationVariables = { data: BulkRequest }
+
+/** Marks the visits as "Nie przyszła". All or nothing, like ``bulk-close``. */
+export const useSalesBulkNoShowCreate = <TError = ErrorType<BulkRefused>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof salesBulkNoShowCreate>>,
+      TError,
+      SalesBulkNoShowCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof salesBulkNoShowCreate>>,
+  TError,
+  SalesBulkNoShowCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSalesBulkNoShowCreateMutationOptions(options), queryClient)
+}
 export const getSalesDraftRetrieveUrl = (params: SalesDraftRetrieveParams) => {
   const normalizedParams = new URLSearchParams()
 
@@ -857,4 +1033,136 @@ export const useSalesSettingsPartialUpdate = <TError = ErrorType<unknown>, TCont
   TContext
 > => {
   return useMutation(getSalesSettingsPartialUpdateMutationOptions(options), queryClient)
+}
+export const getSalesToCloseListUrl = (params?: SalesToCloseListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/sales/to-close/?${stringifiedParams}`
+    : `/api/sales/to-close/`
+}
+
+/**
+ * Do rozliczenia: past visits still scheduled or confirmed, oldest first.
+ */
+export const salesToCloseList = async (
+  params?: SalesToCloseListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Booking[]> => {
+  return apiFetch<Booking[]>(getSalesToCloseListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSalesToCloseListQueryKey = (params?: SalesToCloseListParams) => {
+  return [`/api/sales/to-close/`, ...(params ? [params] : [])] as const
+}
+
+export const getSalesToCloseListQueryOptions = <
+  TData = Awaited<ReturnType<typeof salesToCloseList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SalesToCloseListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof salesToCloseList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSalesToCloseListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof salesToCloseList>>> = ({ signal }) =>
+    salesToCloseList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof salesToCloseList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SalesToCloseListQueryResult = NonNullable<Awaited<ReturnType<typeof salesToCloseList>>>
+export type SalesToCloseListQueryError = ErrorType<unknown>
+
+/** Do rozliczenia: past visits still scheduled or confirmed, oldest first. */
+export function useSalesToCloseList<
+  TData = Awaited<ReturnType<typeof salesToCloseList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | SalesToCloseListParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof salesToCloseList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof salesToCloseList>>,
+          TError,
+          Awaited<ReturnType<typeof salesToCloseList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Do rozliczenia: past visits still scheduled or confirmed, oldest first. */
+export function useSalesToCloseList<
+  TData = Awaited<ReturnType<typeof salesToCloseList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SalesToCloseListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof salesToCloseList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof salesToCloseList>>,
+          TError,
+          Awaited<ReturnType<typeof salesToCloseList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Do rozliczenia: past visits still scheduled or confirmed, oldest first. */
+export function useSalesToCloseList<
+  TData = Awaited<ReturnType<typeof salesToCloseList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SalesToCloseListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof salesToCloseList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Do rozliczenia: past visits still scheduled or confirmed, oldest first. */
+export function useSalesToCloseList<
+  TData = Awaited<ReturnType<typeof salesToCloseList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: SalesToCloseListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof salesToCloseList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSalesToCloseListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }

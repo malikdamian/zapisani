@@ -3439,6 +3439,74 @@ paths:
               schema:
                 $ref: '#/components/schemas/Sale'
           description: ''
+  /api/sales/bulk-close/:
+    post:
+      operationId: sales_bulk_close_create
+      description: |-
+        Closes the visits at their list prices with one method each, dated on the visit's
+        day. All or nothing: 400 lists the visits that could not be closed.
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BulkRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BulkRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkDone'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkRefused'
+          description: ''
+  /api/sales/bulk-no-show/:
+    post:
+      operationId: sales_bulk_no_show_create
+      description: Marks the visits as "Nie przyszła". All or nothing, like ``bulk-close``.
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BulkRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BulkRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkDone'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkRefused'
+          description: ''
   /api/sales/draft/:
     get:
       operationId: sales_draft_retrieve
@@ -3502,6 +3570,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SalesSettings'
+          description: ''
+  /api/sales/to-close/:
+    get:
+      operationId: sales_to_close_list
+      description: 'Do rozliczenia: past visits still scheduled or confirmed, oldest
+        first.'
+      parameters:
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+        description: The first day of the visits.
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+        description: The last day of the visits.
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+      tags:
+      - sales
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
           description: ''
   /api/scheduling/calendar/:
     get:
@@ -5673,6 +5776,88 @@ components:
         * `no_shift` - not working that day
         * `outside_shift` - outside the schedule
         * `not_assigned` - service not assigned to the person
+    BulkDone:
+      type: object
+      properties:
+        count:
+          type: integer
+      required:
+      - count
+    BulkPriceRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        booking_item:
+          type: integer
+        list_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - booking_item
+      - list_price
+    BulkProblem:
+      type: object
+      properties:
+        booking:
+          type: integer
+        messages:
+          type: array
+          items:
+            type: string
+      required:
+      - booking
+      - messages
+    BulkRefused:
+      type: object
+      properties:
+        visits:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkProblem'
+          description: Nothing was saved because of these.
+      required:
+      - visits
+    BulkRequest:
+      type: object
+      properties:
+        visits:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkVisitRequest'
+      required:
+      - visits
+    BulkVisitRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        booking:
+          type: integer
+        version:
+          type: integer
+        method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          default: card
+          description: |-
+            Closing only.
+
+            * `cash` - Cash
+            * `card` - Card
+            * `transfer` - Bank transfer
+            * `blik` - BLIK
+        prices:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkPriceRequest'
+          description: 'Closing only: the final prices of services with a price range.'
+      required:
+      - booking
+      - version
     CalendarDay:
       type: object
       properties:
