@@ -557,6 +557,23 @@
     "removeLine": "Usuń pozycję",
     "addService": "Usługa",
     "addProduct": "Produkt",
+    "addVoucher": "Voucher",
+    "voucherSold": "voucher sprzedany · przychód w dniu sprzedaży",
+    "voucherName": "Voucher kwotowy",
+    "voucherRecipient": "Dla kogo (opcjonalnie)",
+    "voucherCode": "Kod vouchera",
+    "voucherAmount": "kwotowy {{value}} · saldo {{balance}}",
+    "voucherService": "na usługę: {{service}}",
+    "voucherValidUntil": "ważny do {{date}}",
+    "voucherPart": "tyle zapłaci voucher",
+    "voucherNoMatch": "Ten voucher nie pasuje do żadnej usługi w tym rozliczeniu.",
+    "voucherNotFound": "Nie ma vouchera o tym kodzie.",
+    "voucherStatus": {
+      "active": "Aktywny",
+      "used": "Voucher jest już wykorzystany.",
+      "expired": "Voucher wygasł.",
+      "voided": "Voucher jest unieważniony."
+    },
     "clientDiscount": "Rabat klientki: {{text}}",
     "discountOnServices": "{{pct}}% na usługi",
     "discountOnProducts": "{{pct}}% na produkty",
@@ -581,6 +598,89 @@
     "receivedBy": "Kto przyjął",
     "revenueHint": "Przychód trafi do Finansów i do dzisiejszej Kasy.",
     "save": "Rozlicz {{amount}}"
+  },
+  "sales": {
+    "clientSearch": "Szukaj klientki po nazwisku lub telefonie",
+    "noClients": "Brak takiej klientki."
+  },
+  "vouchers": {
+    "addPaper": "Dodaj istniejący (papierowy)",
+    "search": "Kod, kupująca lub obdarowana",
+    "empty": "Brak voucherów.",
+    "loadFailed": "Nie udało się wczytać vouchera.",
+    "kindAmount": "Kwotowy {{value}}",
+    "kindService": "Usługa: {{service}}",
+    "boughtBy": "Kupiła:",
+    "forWhom": "dla: {{name}}",
+    "voidedBecause": "Unieważniony: {{reason}}",
+    "extend": "Przedłuż ważność",
+    "extended": "Przedłużono ważność.",
+    "void": "Unieważnij",
+    "voidHint": "Unieważniony voucher nie zapłaci już za nic. Przychód z jego sprzedaży zostaje.",
+    "voidReason": "Powód unieważnienia",
+    "voided": "Unieważniono voucher.",
+    "filters": {
+      "active": "Aktywne",
+      "used": "Wykorzystane",
+      "expired": "Wygasłe",
+      "voided": "Unieważnione",
+      "all": "Wszystkie"
+    },
+    "status": {
+      "active": "Aktywny",
+      "used": "Wykorzystany",
+      "expired": "Wygasł",
+      "voided": "Unieważniony"
+    },
+    "columns": {
+      "code": "Kod",
+      "kind": "Rodzaj",
+      "balance": "Saldo",
+      "validUntil": "Ważny do",
+      "buyer": "Kupiła",
+      "status": "Status"
+    },
+    "summary": {
+      "sold": "Sprzedane w tym miesiącu",
+      "soldHint": "{{count}} szt. · przychód w dniu sprzedaży",
+      "open": "Do wykorzystania (aktywne)",
+      "openHint": "usługi, które salon jest winien klientkom",
+      "expiring": "Wygasają w ciągu 30 dni",
+      "expiringHint": "saldo {{amount}}"
+    },
+    "history": {
+      "title": "Historia",
+      "sold": "Sprzedaż · {{methods}}",
+      "added": "Dodany (papierowy)",
+      "voided": "Unieważniony: {{reason}}"
+    },
+    "sell": {
+      "button": "Sprzedaj voucher",
+      "title": "Sprzedaj voucher",
+      "amountKind": "Na kwotę",
+      "serviceKind": "Na usługę",
+      "service": "Usługa",
+      "amount": "Kwota",
+      "amountPlaceholder": "np. 300",
+      "buyer": "Kupuje (opcjonalnie)",
+      "recipient": "Dla kogo (opcjonalnie)",
+      "recipientPlaceholder": "Imię obdarowanej",
+      "validUntil": "Ważny do",
+      "code": "Kod (opcjonalnie)",
+      "codeHint": "Pusty: aplikacja nada nowy kod.",
+      "save": "Sprzedaj za {{amount}}",
+      "saveEmpty": "Sprzedaj",
+      "sold": "Sprzedano voucher za {{amount}}."
+    },
+    "paper": {
+      "title": "Dodaj papierowy voucher",
+      "code": "Kod z vouchera",
+      "value": "Wartość",
+      "balance": "Saldo (opcjonalnie)",
+      "balanceHint": "Ile zostało; pusty: cała wartość.",
+      "save": "Dodaj voucher",
+      "saved": "Dodano voucher. Nie zapisuje przychodu: był sprzedany przed aplikacją."
+    }
   },
   "quickSearch": {
     "label": "Szybkie wyszukiwanie klientki",

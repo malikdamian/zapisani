@@ -18,7 +18,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core'
-import { useMediaQuery } from '@mantine/hooks'
+import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconAlertTriangle, IconPlus, IconTrash } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -38,11 +38,13 @@ import type {
 import { useSalesCreate, useSalesDraftRetrieve } from '../../api/generated/sales/sales'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
-import { formatMoney, formatPhone } from '../../lib/format'
+import { useVouchersLookupRetrieve } from '../../api/generated/vouchers/vouchers'
+import { formatDay, formatMoney, formatPhone } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { staffName } from '../calendar/calendar'
 import { visitWhen } from '../calendar/visitActions'
 import { clientName } from '../clients/clients'
+import { formatCode, normaliseCode } from '../vouchers/vouchers'
 import {
   centsOf,
   changeCents,
@@ -60,6 +62,9 @@ import {
   productLine,
   saleRequest,
   serviceLine,
+  type VoucherInfo,
+  voucherCap,
+  voucherLine,
 } from './checkout'
 
 type Props = {
@@ -129,16 +134,33 @@ function CheckoutForm({
     second: 'cash',
     firstCents: null,
     receivedCents: null,
+    voucher: null,
   })
   const [receivedBy, setReceivedBy] = useState<number | null>(draft?.received_by ?? null)
   const [errors, setErrors] = useState<string[]>([])
   const [warnings, setWarnings] = useState<string[]>([])
   const [accept, setAccept] = useState(false)
+  const [voucherCode, setVoucherCode] = useState('')
+  const [voucherQuery] = useDebouncedValue(normaliseCode(voucherCode), 300)
+  const paysWithVoucher = payment.method === 'voucher'
+  const lookup = useVouchersLookupRetrieve(
+    { code: voucherQuery },
+    {
+      query: {
+        enabled: paysWithVoucher && voucherQuery.length >= 3,
+        retry: false,
+        meta: { errorHandledInline: true },
+      },
+    },
+  )
+  const voucher = paysWithVoucher && lookup.data?.code === voucherQuery ? lookup.data : null
 
   const discount: ClientDiscount = { on: discountOn, servicePct, productPct }
   const totals = checkoutTotals(lines, discount)
-  const parts = paymentParts(payment, totals.total)
-  const change = changeCents(payment, parts)
+  const cap = voucherCap(voucher, lines, discount)
+  const paying: PaymentState = { ...payment, voucher }
+  const parts = paymentParts(paying, totals.total, cap)
+  const change = changeCents(paying, parts)
   const cashDue = parts.some((part) => part.method === 'cash')
   const incomplete = incompleteLines(lines)
   const people = useMemo(
@@ -160,6 +182,13 @@ function CheckoutForm({
     )
   }
   const remove = (key: string) => setLines((current) => current.filter((line) => line.key !== key))
+  const choose = (method: SaleMethodEnum) =>
+    setPart({
+      method,
+      second: secondMethods(method).includes(payment.second)
+        ? payment.second
+        : secondMethods(method)[0],
+    })
   const setPart = (changes: Partial<PaymentState>) =>
     setPayment((current) => ({ ...current, ...changes }))
 
@@ -182,7 +211,7 @@ function CheckoutForm({
         data: saleRequest({
           lines,
           discount,
-          payment,
+          payment: paying,
           receivedBy,
           booking: draft ? { id: draft.booking, version: draft.version } : undefined,
           acceptWarnings: accept,
@@ -217,7 +246,8 @@ function CheckoutForm({
   const ready =
     lines.length > 0 &&
     incomplete.length === 0 &&
-    (!payment.split || parts.length === 2) &&
+    (totals.total === 0 || parts.length > 0) &&
+    (!payment.split || paysWithVoucher || parts.length === 2) &&
     (warnings.length === 0 || accept)
 
   return (
@@ -293,6 +323,14 @@ function CheckoutForm({
           >
             {t('checkout.addProduct')}
           </Button>
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconPlus size={16} />}
+            onClick={() => setLines((current) => [...current, voucherLine()])}
+          >
+            {t('checkout.addVoucher')}
+          </Button>
           {(servicePct > 0 || productPct > 0) && (
             <Checkbox
               ml="auto"
@@ -322,15 +360,7 @@ function CheckoutForm({
           <Group gap="xs">
             <Chip.Group
               value={payment.method}
-              onChange={(value) =>
-                setPart({
-                  method: value as SaleMethodEnum,
-                  second:
-                    value === payment.second
-                      ? otherMethod(value as SaleMethodEnum)
-                      : payment.second,
-                })
-              }
+              onChange={(value) => choose(value as SaleMethodEnum)}
             >
               <Group gap="xs" role="group" aria-label={t('checkout.payment')}>
                 {CHECKOUT_METHODS.map((method) => (
@@ -340,23 +370,48 @@ function CheckoutForm({
                 ))}
               </Group>
             </Chip.Group>
-            <Button
-              size="xs"
-              variant="subtle"
-              onClick={() => setPart({ split: !payment.split, firstCents: null })}
-            >
-              {t(payment.split ? 'checkout.oneMethod' : 'checkout.split')}
-            </Button>
+            {!paysWithVoucher && (
+              <Button
+                size="xs"
+                variant="subtle"
+                onClick={() => setPart({ split: !payment.split, firstCents: null })}
+              >
+                {t(payment.split ? 'checkout.oneMethod' : 'checkout.split')}
+              </Button>
+            )}
           </Group>
-          {payment.split && (
+          {paysWithVoucher && (
+            <VoucherField
+              code={voucherCode}
+              onCode={setVoucherCode}
+              voucher={voucher}
+              notFound={lookup.isError && voucherQuery.length >= 3}
+              capCents={cap}
+            />
+          )}
+          {(payment.split || parts.length === 2) && (
             <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
               <Paper withBorder p="sm" radius="md">
-                <NumberInput
-                  label={t(`checkout.methods.${payment.method}`)}
-                  value={fromCentsInput(parts[0]?.cents ?? null)}
-                  onChange={(value) => setPart({ firstCents: centsOf(value) })}
-                  {...amountProps}
-                />
+                {paysWithVoucher ? (
+                  <Stack gap={2}>
+                    <Text size="xs" c="dimmed">
+                      {t('checkout.methods.voucher')}
+                    </Text>
+                    <Text fw={700} size="lg">
+                      {formatMoney(fromCents(parts[0]?.cents ?? 0))}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {t('checkout.voucherPart')}
+                    </Text>
+                  </Stack>
+                ) : (
+                  <NumberInput
+                    label={t(`checkout.methods.${payment.method}`)}
+                    value={fromCentsInput(parts[0]?.cents ?? null)}
+                    onChange={(value) => setPart({ firstCents: centsOf(value) })}
+                    {...amountProps}
+                  />
+                )}
               </Paper>
               <Paper withBorder p="sm" radius="md">
                 <Stack gap={6}>
@@ -365,13 +420,11 @@ function CheckoutForm({
                     onChange={(value) => setPart({ second: value as SaleMethodEnum })}
                   >
                     <Group gap={6} role="group" aria-label={t('checkout.secondMethod')}>
-                      {CHECKOUT_METHODS.filter((method) => method !== payment.method).map(
-                        (method) => (
-                          <Chip key={method} value={method} size="xs">
-                            {t(`checkout.methods.${method}`)}
-                          </Chip>
-                        ),
-                      )}
+                      {secondMethods(payment.method).map((method) => (
+                        <Chip key={method} value={method} size="xs">
+                          {t(`checkout.methods.${method}`)}
+                        </Chip>
+                      ))}
                     </Group>
                   </Chip.Group>
                   <Text fw={700} size="lg">
@@ -466,13 +519,13 @@ type LineProps = {
 
 function LineRow({ line, discount, people, services, onChange, onRemove }: LineProps) {
   const { t } = useTranslation()
-  const typedPrice = line.range !== null || line.kind === 'product'
+  const typedPrice = line.range !== null || line.kind !== 'service'
   const chooseService = line.kind === 'service' && line.bookingItem === null
   const sub = line.bookingItem
     ? t('checkout.fromVisit', { vat: line.vatRate })
     : line.kind === 'service'
       ? t('checkout.addedService', { vat: line.vatRate })
-      : t('checkout.product')
+      : t(line.kind === 'voucher' ? 'checkout.voucherSold' : 'checkout.product')
   return (
     <Grid
       columns={COLUMNS}
@@ -500,6 +553,19 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
             searchable
             size="xs"
           />
+        ) : line.kind === 'voucher' ? (
+          <Stack gap={4}>
+            <Text fw={600} size="sm">
+              {t('checkout.voucherName')}
+            </Text>
+            <TextInput
+              aria-label={t('checkout.voucherRecipient')}
+              placeholder={t('checkout.voucherRecipient')}
+              value={line.recipient}
+              onChange={(event) => onChange({ recipient: event.currentTarget.value })}
+              size="xs"
+            />
+          </Stack>
         ) : line.kind === 'product' ? (
           <Stack gap={4}>
             <TextInput
@@ -569,7 +635,11 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
         )}
       </Grid.Col>
       <Grid.Col span={{ base: 8, sm: 3 }} ta="right">
-        {line.free ? (
+        {line.kind === 'voucher' ? (
+          <Text size="sm" c="dimmed">
+            –
+          </Text>
+        ) : line.free ? (
           <Text size="sm" c="orange.8">
             {t('checkout.freeLabel')}
           </Text>
@@ -591,11 +661,13 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
       </Grid.Col>
       <Grid.Col span={{ base: 8, sm: 2 }}>
         <Group gap={4} wrap="nowrap">
-          <Checkbox
-            aria-label={t('checkout.columns.free')}
-            checked={line.free}
-            onChange={(event) => onChange({ free: event.currentTarget.checked })}
-          />
+          {line.kind !== 'voucher' && (
+            <Checkbox
+              aria-label={t('checkout.columns.free')}
+              checked={line.free}
+              onChange={(event) => onChange({ free: event.currentTarget.checked })}
+            />
+          )}
           {onRemove && (
             <ActionIcon
               variant="subtle"
@@ -634,8 +706,9 @@ function fromCentsInput(cents: number | null): number | string {
   return cents === null ? '' : cents / 100
 }
 
-function otherMethod(method: SaleMethodEnum): SaleMethodEnum {
-  return CHECKOUT_METHODS.find((entry) => entry !== method) ?? 'cash'
+/** The methods for the rest of the total; a voucher pays only the first part. */
+function secondMethods(first: SaleMethodEnum): SaleMethodEnum[] {
+  return CHECKOUT_METHODS.filter((method) => method !== first && method !== 'voucher')
 }
 
 /** The API's 400 answer split into errors and warnings that can be accepted. */
@@ -652,4 +725,60 @@ function saleProblems(problem: unknown): { errors: string[]; warnings: string[] 
     else result.errors.push(...messages)
   }
   return result
+}
+
+type VoucherFieldProps = {
+  code: string
+  onCode: (code: string) => void
+  voucher: VoucherInfo | null
+  notFound: boolean
+  capCents: number
+}
+
+/** The code of the voucher that pays, and what it is worth here (mockup "Rozliczenie"). */
+function VoucherField({ code, onCode, voucher, notFound, capCents }: VoucherFieldProps) {
+  const { t } = useTranslation()
+  const what = voucher
+    ? voucher.kind === 'amount'
+      ? t('checkout.voucherAmount', {
+          value: formatMoney(voucher.value),
+          balance: formatMoney(voucher.balance),
+        })
+      : t('checkout.voucherService', { service: voucher.service_name ?? '' })
+    : null
+  return (
+    <Paper withBorder p="sm" radius="md" bg="gray.0">
+      <Group gap="sm" align="center" wrap="wrap">
+        <TextInput
+          aria-label={t('checkout.voucherCode')}
+          placeholder={t('checkout.voucherCode')}
+          value={code}
+          onChange={(event) => onCode(event.currentTarget.value)}
+          w={150}
+          styles={{ input: { fontWeight: 700, letterSpacing: 1 } }}
+        />
+        {voucher && (
+          <Text size="sm">
+            {formatCode(voucher.code)} · {what} ·{' '}
+            {t('checkout.voucherValidUntil', { date: formatDay(voucher.valid_until) })}
+          </Text>
+        )}
+        {voucher && voucher.status !== 'active' && (
+          <Text size="sm" c="red">
+            {t(`checkout.voucherStatus.${voucher.status}`)}
+          </Text>
+        )}
+        {voucher && voucher.status === 'active' && capCents === 0 && (
+          <Text size="sm" c="red">
+            {t('checkout.voucherNoMatch')}
+          </Text>
+        )}
+        {notFound && (
+          <Text size="sm" c="red">
+            {t('checkout.voucherNotFound')}
+          </Text>
+        )}
+      </Group>
+    </Paper>
+  )
 }

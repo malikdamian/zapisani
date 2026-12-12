@@ -5,6 +5,7 @@ import type {
   SaleMethodEnum,
   SalePaymentInputRequest,
   Service,
+  Voucher,
 } from '../../api/generated/model'
 import { fromCents, toCents } from '../../lib/money'
 
@@ -12,7 +13,7 @@ import { fromCents, toCents } from '../../lib/money'
 
 export type CheckoutLine = {
   key: string
-  kind: 'service' | 'product'
+  kind: 'service' | 'product' | 'voucher'
   bookingItem: number | null
   service: number | null
   name: string
@@ -26,6 +27,8 @@ export type CheckoutLine = {
   /** A discount typed by hand; null follows the client's discount. */
   discountCents: number | null
   purchaseCents: number | null
+  /** A voucher sold: for whom it is. */
+  recipient: string
 }
 
 export type ClientDiscount = { on: boolean; servicePct: number; productPct: number }
@@ -37,12 +40,25 @@ export type PaymentState = {
   /** The first method's part when split; half of the total when not typed. */
   firstCents: number | null
   receivedCents: number | null
+  /** The voucher that pays, once its code is found. */
+  voucher: VoucherInfo | null
 }
 
 export type PaymentPart = { method: SaleMethodEnum; cents: number }
 
-/** The methods offered now; vouchers come with the Vouchers module (VCH-1). */
-export const CHECKOUT_METHODS: readonly SaleMethodEnum[] = ['cash', 'card', 'blik', 'transfer']
+/** The order of the payment chips (mockup "Rozliczenie"). */
+export const CHECKOUT_METHODS: readonly SaleMethodEnum[] = [
+  'cash',
+  'card',
+  'blik',
+  'voucher',
+  'transfer',
+]
+
+export type VoucherInfo = Pick<
+  Voucher,
+  'code' | 'kind' | 'value' | 'balance' | 'service' | 'service_name' | 'valid_until' | 'status'
+>
 
 let nextKey = 0
 const newKey = () => `line-${(nextKey += 1)}`
@@ -61,6 +77,7 @@ export function linesFromDraft(draft: Draft): CheckoutLine[] {
     free: false,
     discountCents: null,
     purchaseCents: null,
+    recipient: '',
   }))
 }
 
@@ -81,6 +98,7 @@ export function serviceLine(service: Service, staffMember: number | null): Check
     free: false,
     discountCents: null,
     purchaseCents: null,
+    recipient: '',
   }
 }
 
@@ -98,11 +116,12 @@ export function productLine(): CheckoutLine {
     free: false,
     discountCents: null,
     purchaseCents: null,
+    recipient: '',
   }
 }
 
 export function lineDiscount(line: CheckoutLine, discount: ClientDiscount): number {
-  if (line.listCents === null) return 0
+  if (line.listCents === null || line.kind === 'voucher') return 0
   if (line.free) return line.listCents
   if (line.discountCents !== null) return Math.min(line.discountCents, line.listCents)
   if (!discount.on) return 0
@@ -135,12 +154,43 @@ export function incompleteLines(lines: readonly CheckoutLine[]): CheckoutLine[] 
     (line) =>
       line.listCents === null ||
       (line.kind === 'product' && !line.name.trim()) ||
-      (line.kind === 'service' && line.service === null),
+      (line.kind === 'service' && line.service === null) ||
+      (line.kind === 'voucher' && !line.listCents),
   )
 }
 
-export function paymentParts(state: PaymentState, totalCents: number): PaymentPart[] {
+/** What a voucher may pay: an amount voucher its balance, a service voucher the price of its
+ * service, or of the dearest service not dearer than its value (the API's rule). */
+export function voucherCap(
+  voucher: VoucherInfo | null,
+  lines: readonly CheckoutLine[],
+  discount: ClientDiscount,
+): number {
+  if (!voucher || voucher.status !== 'active') return 0
+  if (lines.some((line) => line.kind === 'voucher')) return 0
+  if (voucher.kind === 'amount') return toCents(voucher.balance)
+  const services = lines.filter((line) => line.kind === 'service' && !line.free)
+  const same = services.filter((line) => line.service === voucher.service)
+  const cheaper = services
+    .filter((line) => linePrice(line, discount) <= toCents(voucher.value))
+    .sort((a, b) => linePrice(b, discount) - linePrice(a, discount))
+  const match = same[0] ?? cheaper[0]
+  return match ? linePrice(match, discount) : 0
+}
+
+export function paymentParts(
+  state: PaymentState,
+  totalCents: number,
+  voucherCents = 0,
+): PaymentPart[] {
   if (totalCents <= 0) return []
+  if (state.method === 'voucher') {
+    const covered = Math.min(voucherCents, totalCents)
+    if (covered <= 0) return []
+    const rest = totalCents - covered
+    const parts = [{ method: state.method, cents: covered }]
+    return rest > 0 ? [...parts, { method: state.second, cents: rest }] : parts
+  }
   if (!state.split) return [{ method: state.method, cents: totalCents }]
   const first = Math.min(state.firstCents ?? Math.round(totalCents / 2), totalCents)
   const parts = [{ method: state.method, cents: first }]
@@ -173,16 +223,17 @@ type SaleRequestInput = {
 export function saleRequest(input: SaleRequestInput): SaleInputRequest {
   const { lines, discount, payment } = input
   const total = checkoutTotals(lines, discount).total
-  const parts = paymentParts(payment, total)
+  const parts = paymentParts(payment, total, voucherCap(payment.voucher, lines, discount))
   const items = lines.map((line): SaleItemInputRequest => ({
     kind: line.kind,
     booking_item: line.bookingItem,
     service: line.bookingItem ? null : line.service,
     name: line.kind === 'product' ? line.name.trim() : undefined,
+    recipient_name: line.kind === 'voucher' ? line.recipient.trim() : undefined,
     staff_member: line.staffMember,
     // A fixed price comes from the price list; the API wants only typed ones.
     list_price:
-      (line.range || line.kind === 'product') && line.listCents !== null
+      (line.range || line.kind !== 'service') && line.listCents !== null
         ? fromCents(line.listCents)
         : null,
     discount: line.free ? '0.00' : fromCents(lineDiscount(line, discount)),
@@ -196,6 +247,7 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
       part.method === 'cash' && payment.receivedCents !== null
         ? fromCents(payment.receivedCents)
         : null,
+    voucher_code: part.method === 'voucher' ? (payment.voucher?.code ?? '') : undefined,
   }))
   return {
     booking: input.booking?.id ?? null,
@@ -212,4 +264,9 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
 export function centsOf(value: string | number): number | null {
   if (value === '' || Number.isNaN(Number(value))) return null
   return Math.round(Number(value) * 100)
+}
+
+/** A voucher sold: its value is typed, it takes no discount. */
+export function voucherLine(): CheckoutLine {
+  return { ...productLine(), kind: 'voucher' }
 }
