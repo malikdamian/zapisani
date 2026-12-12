@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 20:10+0100\n"
+"POT-Creation-Date: 2026-12-12 20:55+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -362,7 +362,7 @@ msgstr "Każdą zgodę można podać tylko raz."
 msgid "Enter a phone number or an e-mail address."
 msgstr "Podaj numer telefonu lub adres e-mail."
 
-#: clients/api.py:293 finance/cash_desk_api.py:158 finance/revenue_api.py:139
+#: clients/api.py:293 finance/cash_desk_api.py:160 finance/revenue_api.py:163
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
@@ -1018,28 +1018,28 @@ msgstr "Ta osoba jest już nieaktywna."
 msgid "This day is closed."
 msgstr "Ten dzień jest zamknięty."
 
-#: finance/cash_desk_api.py:195
+#: finance/cash_desk_api.py:197
 msgid "This category is not available at the cash desk."
 msgstr "Ta kategoria nie jest dostępna w kasie."
 
 #
-#: finance/cash_desk_api.py:331
+#: finance/cash_desk_api.py:337
 msgid "This day is already closed."
 msgstr "Ten dzień jest już zamknięty."
 
-#: finance/cash_desk_api.py:334
+#: finance/cash_desk_api.py:340
 msgid "You cannot leave more cash than you counted."
 msgstr "Nie można zostawić więcej gotówki, niż policzono."
 
-#: finance/cash_desk_api.py:339
+#: finance/cash_desk_api.py:345
 msgid "Enter the cash that was in the box when the day started."
 msgstr "Wpisz, ile gotówki było w kasie na początku dnia."
 
-#: finance/cash_desk_api.py:346
+#: finance/cash_desk_api.py:352
 msgid "The cash at the start of the day comes from the last close."
 msgstr "Gotówka na początek dnia wynika z ostatniego zamknięcia."
 
-#: finance/cash_desk_api.py:469
+#: finance/cash_desk_api.py:475
 msgid "At the cash desk you can only see today."
 msgstr "W kasie widać tylko dzisiejszy dzień."
 
@@ -1521,11 +1521,11 @@ msgstr ""
 "Rozliczenia wizyt zapisują przychód w tym źródle, więc nie można go "
 "zarchiwizować."
 
-#: finance/revenue_api.py:99
+#: finance/revenue_api.py:121
 msgid "This entry comes from a checkout. Correct the checkout instead."
 msgstr "Ten wpis pochodzi z rozliczenia. Popraw rozliczenie."
 
-#: finance/revenue_api.py:165
+#: finance/revenue_api.py:189
 msgid "This source does not record the purchase cost."
 msgstr "To źródło nie zapisuje kosztu zakupu."
 
@@ -1555,6 +1555,10 @@ msgstr "Koszty razem"
 #: finance/year_summary.py:125
 msgid "What is left"
 msgstr "Zostaje"
+
+#: sales/bulk.py:109
+msgid "The visit changed meanwhile. Refresh the list."
+msgstr "Wizyta zmieniła się w międzyczasie. Odśwież listę."
 
 #: sales/checkout.py:141
 msgid "You can close only your own visits."

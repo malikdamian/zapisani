@@ -16,7 +16,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from bookings.api import BookingSerializer
+from bookings.api import BookingSerializer, with_sale
 from bookings.models import Booking, BookingItem
 from bookings.visits import VersionConflict
 from clients.models import Client
@@ -24,10 +24,13 @@ from core.api import TenantScopedModelSerializer, TenantScopedSerializer, Tenant
 from core.models import Perm
 from core.permissions import current_membership
 from core.tenancy import request_membership
+from finance.models import PaymentMethod
 from finance.recurring import tenant_today
 from services.models import Service, ServiceVatRate
 from staff.models import StaffMember
 
+from . import bulk
+from .bulk import BulkVisit
 from .checkout import (
     ItemInput,
     PaymentInput,
@@ -47,6 +50,9 @@ class SalePermission(BasePermission):
         "create": Perm.CASH_DESK,
         "draft": Perm.CASH_DESK,
         "void": Perm.CORRECT_BOOKINGS,
+        "to_close": Perm.CASH_DESK,
+        "bulk_close": Perm.CASH_DESK,
+        "bulk_no_show": Perm.CASH_DESK,
     }
 
     def has_permission(self, request: Request, view: APIView) -> bool:
@@ -340,6 +346,65 @@ class SaleFilter(filters.FilterSet):  # type: ignore[misc]
         fields: list[str] = []
 
 
+class ToCloseQuerySerializer(TenantScopedSerializer[None]):
+    staff_member = serializers.PrimaryKeyRelatedField(
+        queryset=StaffMember.objects.all(), required=False
+    )
+    date_after = serializers.DateField(required=False, help_text="The first day of the visits.")
+    date_before = serializers.DateField(required=False, help_text="The last day of the visits.")
+
+
+class BulkPriceSerializer(TenantScopedSerializer[None]):
+    booking_item = serializers.PrimaryKeyRelatedField(queryset=BookingItem.objects.all())
+    list_price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal(0))
+
+
+class BulkVisitSerializer(TenantScopedSerializer[None]):
+    booking = serializers.PrimaryKeyRelatedField(queryset=Booking.objects.all())
+    version = serializers.IntegerField()
+    method = serializers.ChoiceField(
+        choices=PaymentMethod.choices,
+        required=False,
+        default=PaymentMethod.CARD,
+        help_text="Closing only.",
+    )
+    prices = BulkPriceSerializer(
+        many=True,
+        required=False,
+        default=list,
+        help_text="Closing only: the final prices of services with a price range.",
+    )
+
+
+class BulkSerializer(serializers.Serializer[None]):
+    visits = BulkVisitSerializer(many=True, allow_empty=False)
+
+
+class BulkDoneSerializer(serializers.Serializer[dict[str, Any]]):
+    count = serializers.IntegerField()
+
+
+class BulkProblemSerializer(serializers.Serializer[Any]):
+    booking = serializers.IntegerField()
+    messages = serializers.ListField(child=serializers.CharField())
+
+
+class BulkRefusedSerializer(serializers.Serializer[dict[str, Any]]):
+    visits = BulkProblemSerializer(many=True, help_text="Nothing was saved because of these.")
+
+
+def bulk_visits(values: dict[str, Any]) -> list[BulkVisit]:
+    return [
+        BulkVisit(
+            booking=visit["booking"],
+            version=visit["version"],
+            method=visit["method"],
+            prices={price["booking_item"].pk: price["list_price"] for price in visit["prices"]},
+        )
+        for visit in values["visits"]
+    ]
+
+
 def sale_input(values: dict[str, Any]) -> SaleInput:
     return SaleInput(
         items=[ItemInput(**item) for item in values["items"]],
@@ -436,3 +501,54 @@ class SaleViewSet(
         data.is_valid(raise_exception=True)
         data.save()
         return Response(data.data)
+
+    @extend_schema(
+        parameters=[ToCloseQuerySerializer],
+        responses=BookingSerializer(many=True),
+        filters=False,
+    )
+    @action(detail=False, methods=["get"], url_path="to-close", pagination_class=None)
+    def to_close(self, request: Request) -> Response:
+        """Do rozliczenia: past visits still scheduled or confirmed, oldest first."""
+        context = self.get_serializer_context()
+        query = ToCloseQuerySerializer(data=request.query_params, context=context)
+        query.is_valid(raise_exception=True)
+        values = query.validated_data
+        bookings = bulk.to_close(
+            current_membership(request),
+            values.get("staff_member"),
+            values.get("date_after"),
+            values.get("date_before"),
+        )
+        bookings = with_sale(bookings.select_related("client").prefetch_related("items"))
+        return Response(BookingSerializer(bookings, many=True, context=context).data)
+
+    @extend_schema(
+        request=BulkSerializer, responses={200: BulkDoneSerializer, 400: BulkRefusedSerializer}
+    )
+    @action(detail=False, methods=["post"], url_path="bulk-close")
+    def bulk_close(self, request: Request) -> Response:
+        """Closes the visits at their list prices with one method each, dated on the visit's
+        day. All or nothing: 400 lists the visits that could not be closed."""
+        return self._bulk(request, bulk.close_visits)
+
+    @extend_schema(
+        request=BulkSerializer, responses={200: BulkDoneSerializer, 400: BulkRefusedSerializer}
+    )
+    @action(detail=False, methods=["post"], url_path="bulk-no-show")
+    def bulk_no_show(self, request: Request) -> Response:
+        """Marks the visits as "Nie przyszła". All or nothing, like ``bulk-close``."""
+        return self._bulk(request, bulk.mark_no_shows)
+
+    def _bulk(self, request: Request, run: Any) -> Response:
+        data = BulkSerializer(data=request.data, context=self.get_serializer_context())
+        data.is_valid(raise_exception=True)
+        try:
+            done = run(current_membership(request), bulk_visits(data.validated_data))
+        except bulk.BulkRefused as refused:
+            problems = [vars(problem) for problem in refused.problems]
+            return Response(
+                BulkRefusedSerializer({"visits": problems}).data,
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        return Response(BulkDoneSerializer({"count": len(done)}).data)
