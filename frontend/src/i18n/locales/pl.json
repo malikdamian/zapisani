@@ -11,6 +11,8 @@
     "save": "Zapisz",
     "add": "Dodaj",
     "close": "Zamknij",
+    "reorder": "Zmień kolejność",
+    "reorderDone": "Gotowe",
     "moveUp": "Przesuń wyżej: {{name}}",
     "moveDown": "Przesuń niżej: {{name}}",
     "menu": "Akcje: {{name}}",

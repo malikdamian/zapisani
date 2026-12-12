@@ -6,9 +6,11 @@ import {
   ColorSwatch,
   Group,
   Paper,
+  ScrollArea,
   Stack,
   Text,
   UnstyledButton,
+  getDefaultZIndex,
 } from '@mantine/core'
 import { IconAlertTriangle, IconPlus } from '@tabler/icons-react'
 import dayjs from 'dayjs'
@@ -23,7 +25,7 @@ import {
   isActive,
   personDay,
   shiftDate,
-  staffName,
+  pickerName,
   statusColor,
   viewRange,
 } from './calendar'
@@ -111,20 +113,22 @@ export function PhoneDay(props: Props) {
         })}
       </Group>
 
-      <Group gap={6}>
-        {people.map((item) => (
-          <Button
-            key={item.id}
-            size="xs"
-            variant={item.id === person ? 'light' : 'default'}
-            leftSection={<ColorSwatch color={item.color ?? NO_COLOR} size={10} />}
-            aria-pressed={item.id === person}
-            onClick={() => onPerson(item.id)}
-          >
-            {staffName(item)}
-          </Button>
-        ))}
-      </Group>
+      <ScrollArea scrollbars="x" type="never">
+        <Group gap={6} wrap="nowrap">
+          {people.map((item) => (
+            <Button
+              key={item.id}
+              size="xs"
+              variant={item.id === person ? 'light' : 'default'}
+              leftSection={<ColorSwatch color={item.color ?? NO_COLOR} size={10} />}
+              aria-pressed={item.id === person}
+              onClick={() => onPerson(item.id)}
+            >
+              {pickerName(item, people)}
+            </Button>
+          ))}
+        </Group>
+      </ScrollArea>
 
       <Group justify="space-between">
         <Text size="sm" c="dimmed">
@@ -220,7 +224,8 @@ export function PhoneDay(props: Props) {
       </Stack>
 
       {onBook && (
-        <Affix position={{ bottom: 20, right: 20 }}>
+        // Below the new visit modal, so it never covers its fields.
+        <Affix position={{ bottom: 20, right: 20 }} zIndex={getDefaultZIndex('app')}>
           <ActionIcon
             size="xl"
             radius="xl"

@@ -1,4 +1,4 @@
-import { Affix, Button, type ButtonProps } from '@mantine/core'
+import { Affix, Button, type ButtonProps, getDefaultZIndex } from '@mantine/core'
 import { IconPlus } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 
@@ -9,7 +9,8 @@ export function MainAction(props: Props) {
   return (
     <>
       <Button visibleFrom="sm" {...props} />
-      <Affix hiddenFrom="sm" position={{ bottom: 20, right: 20 }}>
+      {/* Below modals and drawers, so it never covers their fields. */}
+      <Affix hiddenFrom="sm" position={{ bottom: 20, right: 20 }} zIndex={getDefaultZIndex('app')}>
         <Button
           size="md"
           radius="xl"
