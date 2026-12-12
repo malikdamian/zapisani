@@ -40,6 +40,7 @@ import {
   loadPrefs,
   personDay,
   savePrefs,
+  startPerson,
   staffName,
   tileStyle,
   viewRange,
@@ -89,12 +90,16 @@ export function CalendarPage() {
   )
   const wide = useMediaQuery('(min-width: 75em)')
   const bookable = canBook(me)
-  const updatePrefs = (changes: Partial<CalendarPrefs>) =>
+  // The person picked since the page opened; until then whose day it starts on.
+  const [chosen, setChosen] = useState<number | null>(null)
+  const updatePrefs = (changes: Partial<CalendarPrefs>) => {
+    if (changes.person != null) setChosen(changes.person)
     setPrefs((current) => {
       const next = { ...current, ...changes }
       savePrefs(me.id, next)
       return next
     })
+  }
   // Below the tablet breakpoint the calendar is one person's day as a list (CAL-5).
   const phone = useMediaQuery('(max-width: 48em)') ?? false
   const view = phone ? 'day' : prefs.view
@@ -109,9 +114,9 @@ export function CalendarPage() {
     .filter((item) => item.is_active !== false && item.takes_bookings !== false)
     .sort((first, second) => first.position - second.position)
   const ids = people.map((item) => item.id)
-  const person = [prefs.person, me.staff_member, ids[0]].find(
-    (id): id is number => id != null && ids.includes(id),
-  )
+  const works = (id: number) => personDay(schedule.data, id, start).hours.length > 0
+  const person =
+    chosen !== null && ids.includes(chosen) ? chosen : startPerson(ids, me, prefs.person, works)
   const visits = bookings.data ?? []
   useCalendarSync(bookings.data)
   const selected = visits.find((booking) => booking.id === selectedId)

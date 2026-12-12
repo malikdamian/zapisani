@@ -15,6 +15,7 @@ import {
   visitCount,
   visitEvents,
   pickerName,
+  startPerson,
 } from './calendar'
 
 const MONDAY = '2027-03-15'
@@ -221,5 +222,22 @@ describe('pickerName', () => {
   it('shows the first name, and the full name when first names repeat', () => {
     expect(pickerName(people[1], people)).toBe('Ola')
     expect(pickerName(people[0], people)).toBe('Ania Kowal')
+  })
+})
+
+describe('startPerson', () => {
+  const ids = [1, 2, 3]
+  const owner = { staff_member: 1, permissions: ['manage_all_bookings' as const] }
+  const staff = { staff_member: 2, permissions: [] }
+
+  it('opens a staff member on her own day', () => {
+    expect(startPerson(ids, staff, 3, () => false)).toBe(2)
+  })
+
+  it('opens others on someone working: the last chosen, themselves, then the first', () => {
+    expect(startPerson(ids, owner, 3, (id) => id !== 1)).toBe(3)
+    expect(startPerson(ids, owner, 1, (id) => id === 2)).toBe(2)
+    expect(startPerson(ids, owner, null, (id) => id === 1)).toBe(1)
+    expect(startPerson(ids, owner, 3, () => false)).toBe(3)
   })
 })

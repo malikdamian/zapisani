@@ -11,6 +11,9 @@ import {
   serviceGroups,
   startsAt,
   timeOptions,
+  defaultPerson,
+  missingFields,
+  nearestStarts,
 } from './visitForm'
 
 const me = (permissions: Me['permissions'], staff_member: number | null = 2) =>
@@ -115,5 +118,34 @@ describe('a new client from the search', () => {
     expect(nameFromSearch('601 234')).toEqual({ first_name: '', last_name: '' })
     expect(phoneFromSearch('601 234')).toBe('601 234')
     expect(phoneFromSearch('Nowak')).toBe('')
+  })
+})
+
+describe('defaultPerson', () => {
+  const people = [{ id: 1 }, { id: 2 }, { id: 3 }]
+
+  it('starts with the logged-in person when she works, else the first one working', () => {
+    expect(defaultPerson(people, { staff_member: 2 }, (id) => id !== 1)).toBe(2)
+    expect(defaultPerson(people, { staff_member: 1 }, (id) => id === 3)).toBe(3)
+    expect(defaultPerson(people, { staff_member: null }, () => false)).toBeNull()
+    expect(defaultPerson([{ id: 5 }], { staff_member: null }, () => false)).toBe(5)
+  })
+})
+
+describe('missingFields', () => {
+  it('lists what the form still needs, in its order', () => {
+    expect(missingFields({ client: false, service: true, person: true, time: false })).toEqual([
+      'client',
+      'time',
+    ])
+  })
+})
+
+describe('nearestStarts', () => {
+  it('keeps the next free starts in the salon time', () => {
+    const now = new Date('2027-03-15T10:02:00+01:00')
+    const starts = ['09:00', '10:00', '10:05', '10:10'].map((time) => `2027-03-15T${time}:00+01:00`)
+
+    expect(nearestStarts(starts, now, 2)).toEqual(['10:05', '10:10'])
   })
 })

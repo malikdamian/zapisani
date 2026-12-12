@@ -454,6 +454,14 @@
     }
   },
   "visit": {
+    "freeTimes": "Wolne:",
+    "missing": "Brakuje: {{fields}}.",
+    "missingFields": {
+      "client": "klientki",
+      "service": "usługi",
+      "person": "osoby",
+      "time": "godziny"
+    },
     "title": "Nowa wizyta",
     "editTitle": "Edycja wizyty",
     "client": "Klientka",
@@ -497,6 +505,7 @@
     "deleted": "Usunięta"
   },
   "visitPanel": {
+    "more": "Więcej działań: {{name}}",
     "price": "Cena",
     "status": "Status",
     "note": "Notatka",

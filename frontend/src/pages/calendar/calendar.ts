@@ -5,6 +5,7 @@ import type {
   Booking,
   BookingItem,
   BookingStatusEnum,
+  Me,
   ScheduleCalendar,
   TimeOffKindEnum,
   StaffMember,
@@ -314,4 +315,19 @@ export function pickerName(
     (other) => other.id !== person.id && other.first_name === person.first_name,
   )
   return same ? staffName(person) : person.first_name
+}
+
+/** Whose day the calendar opens on (UI review N3): a staff member's own; for others the last
+ * chosen person or themselves when working that day, else the first person working. */
+export function startPerson(
+  ids: readonly number[],
+  me: Pick<Me, 'staff_member' | 'permissions'>,
+  lastChosen: number | null,
+  works: (person: number) => boolean,
+): number | undefined {
+  const own = me.staff_member != null && ids.includes(me.staff_member) ? me.staff_member : null
+  if (own !== null && !me.permissions.includes('manage_all_bookings')) return own
+  const known = (id: number | null): id is number => id !== null && ids.includes(id)
+  for (const id of [lastChosen, own]) if (known(id) && works(id)) return id
+  return ids.find(works) ?? (known(lastChosen) ? lastChosen : ids[0])
 }

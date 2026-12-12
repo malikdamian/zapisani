@@ -2,10 +2,10 @@ import {
   Alert,
   Anchor,
   Badge,
-  type ButtonVariant,
   Button,
   CloseButton,
   Group,
+  Menu,
   Paper,
   Radio,
   SimpleGrid,
@@ -38,12 +38,14 @@ import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useStationsUnitsList } from '../../api/generated/stations/stations'
 import { useCurrentUser } from '../../auth/useMe'
 import { HistoryDrawer } from '../../components/HistoryDrawer'
+import { MoreButton } from '../../components/MoreButton'
 import { formatMoney, formatPhone, formatPrice } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor } from './calendar'
 import {
   ACTION_STATUS,
+  actionLayout,
   CANCEL_REASONS,
   cancelStatus,
   type VisitAction,
@@ -79,7 +81,7 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
   const voidSale = useSalesVoidCreate({ mutation: { meta: { errorHandledInline: true } } })
   const client = booking.client_info
   const item = booking.items[0]
-  const actions = visitActions(booking, me)
+  const layout = actionLayout(visitActions(booking, me), booking)
 
   const refresh = () =>
     queryClient.invalidateQueries({
@@ -205,21 +207,43 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
 
       {booking.sale && <SaleSummary sale={booking.sale} />}
 
-      {actions.length > 0 && !cancelling && !deleting && !correcting && (
+      {!cancelling && !deleting && !correcting && (
         <Group gap="xs">
-          {actions.map((action) => (
-            <Button
-              key={action}
-              size="xs"
-              variant={actionVariant(action)}
-              color={action === 'cancel' || action === 'delete' ? 'red' : undefined}
-              leftSection={action === 'checkout' ? <IconCash size={16} /> : undefined}
-              loading={status.isPending && status.variables?.data.status === statusOf(action)}
-              onClick={() => run(action)}
-            >
-              {t(`visitPanel.actions.${action}`)}
-            </Button>
-          ))}
+          {[layout.primary, ...layout.buttons].map(
+            (action) =>
+              action && (
+                <Button
+                  key={action}
+                  size="xs"
+                  variant={action === layout.primary ? 'filled' : 'default'}
+                  leftSection={action === 'checkout' ? <IconCash size={16} /> : undefined}
+                  loading={status.isPending && status.variables?.data.status === statusOf(action)}
+                  onClick={() => run(action)}
+                >
+                  {t(`visitPanel.actions.${action}`)}
+                </Button>
+              ),
+          )}
+          <Menu position="bottom-end" withinPortal>
+            <Menu.Target>
+              <MoreButton label={t('visitPanel.more', { name: clientName(client) })} />
+            </Menu.Target>
+            <Menu.Dropdown>
+              {layout.menu.map((action) => (
+                <Menu.Item
+                  key={action}
+                  color={action === 'delete' ? 'red' : undefined}
+                  onClick={() => run(action)}
+                >
+                  {t(`visitPanel.actions.${action}`)}
+                </Menu.Item>
+              ))}
+              {layout.menu.length > 0 && <Menu.Divider />}
+              <Menu.Item leftSection={<IconHistory size={16} />} onClick={historyState.open}>
+                {t('history.title')}
+              </Menu.Item>
+            </Menu.Dropdown>
+          </Menu>
         </Group>
       )}
 
@@ -326,15 +350,6 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
         booking={booking}
       />
 
-      <Button
-        variant="subtle"
-        size="xs"
-        leftSection={<IconHistory size={16} />}
-        onClick={historyState.open}
-        style={{ alignSelf: 'flex-start' }}
-      >
-        {t('history.title')}
-      </Button>
       <HistoryDrawer
         opened={historyOpened}
         onClose={historyState.close}
@@ -352,11 +367,6 @@ function statusOf(action: VisitAction): BookingStatusEnum | undefined {
     action === 'correctSale'
     ? undefined
     : ACTION_STATUS[action]
-}
-
-function actionVariant(action: VisitAction): ButtonVariant {
-  if (action === 'checkout') return 'filled'
-  return action === 'cancel' || action === 'delete' ? 'outline' : 'default'
 }
 
 /** "Rozliczona": the total, how it was paid and who took the money. */

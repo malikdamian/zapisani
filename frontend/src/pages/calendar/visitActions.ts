@@ -96,3 +96,36 @@ export function visitWhen(booking: Booking): string {
   const minutes = booking.items.reduce((total, part) => total + part.duration_minutes, 0)
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTime(item.starts_at)}–${formatTime(end)} (${formatDuration(minutes)})`
 }
+
+/** How the panel shows its actions: one filled main action, the plain buttons beside it, and
+ * the rest in the "…" menu (UI review W1). */
+export type ActionLayout = {
+  primary: VisitAction | null
+  buttons: VisitAction[]
+  menu: VisitAction[]
+}
+
+// "Usuń" stays last in the menu.
+const MENU_ACTIONS: readonly VisitAction[] = ['noShow', 'cancel', 'delete']
+
+export function actionLayout(
+  actions: readonly VisitAction[],
+  booking: Booking,
+  now = new Date(),
+): ActionLayout {
+  const start = booking.items[0]?.starts_at
+  const visitDay = start ? dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD') : ''
+  const today = dayjs(now).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
+  // Before the visit day the next step is confirming it; from that day on, closing it.
+  const order: VisitAction[] =
+    visitDay > today
+      ? ['confirm', 'restore', 'correctSale', 'reopen']
+      : ['checkout', 'confirm', 'restore', 'correctSale', 'reopen']
+  const primary = order.find((action) => actions.includes(action)) ?? null
+  // Closing a visit before its day is rare, so it waits in the menu then.
+  const inMenu: readonly VisitAction[] =
+    visitDay > today ? ['checkout', ...MENU_ACTIONS] : MENU_ACTIONS
+  const menu = inMenu.filter((action) => actions.includes(action) && action !== primary)
+  const buttons = actions.filter((action) => action !== primary && !menu.includes(action))
+  return { primary, buttons, menu }
+}
