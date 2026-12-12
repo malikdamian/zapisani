@@ -182,6 +182,10 @@ export function ClientsPage() {
           total={total}
           pageSize={PAGE_SIZE}
           onPageChange={(page) => setSearchParams(filtersToSearchParams({ ...filters, page }))}
+          order={filters.order}
+          onOrderChange={(order) =>
+            setSearchParams(filtersToSearchParams({ ...filters, order, page: 1 }))
+          }
           empty={empty}
           actions={actions}
         />

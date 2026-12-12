@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import type {
   Client,
   ClientsExportRetrieveParams,
+  ClientsListOrderingItem,
   ClientsListParams,
   ClientTag,
   ConsentChannelEnum,
@@ -12,12 +13,33 @@ import type {
 
 export const PAGE_SIZE = 50
 
+/** How the list is sorted: by name (the default), or by the last or next visit. */
+export const CLIENT_ORDERS = [
+  'name',
+  '-name',
+  'last_visit_at',
+  '-last_visit_at',
+  'next_visit_at',
+  '-next_visit_at',
+] as const
+export type ClientOrder = (typeof CLIENT_ORDERS)[number]
+
+const ORDERING: Record<ClientOrder, ClientsListOrderingItem[] | undefined> = {
+  name: undefined,
+  '-name': ['-last_name', '-first_name'],
+  last_visit_at: ['last_visit_at'],
+  '-last_visit_at': ['-last_visit_at'],
+  next_visit_at: ['next_visit_at'],
+  '-next_visit_at': ['-next_visit_at'],
+}
+
 export type ClientFilters = {
   search: string
   tags: number[]
   withAlert: boolean
   archived: boolean
   page: number
+  order: ClientOrder
 }
 
 export function parseFilters(params: URLSearchParams): ClientFilters {
@@ -31,6 +53,7 @@ export function parseFilters(params: URLSearchParams): ClientFilters {
     withAlert: params.get('alert') === '1',
     archived: params.get('archived') === '1',
     page: Number.isInteger(page) && page > 1 ? page : 1,
+    order: CLIENT_ORDERS.find((order) => order === params.get('order')) ?? 'name',
   }
 }
 
@@ -41,6 +64,7 @@ export function filtersToSearchParams(filters: ClientFilters): URLSearchParams {
   if (filters.withAlert) params.set('alert', '1')
   if (filters.archived) params.set('archived', '1')
   if (filters.page > 1) params.set('page', String(filters.page))
+  if (filters.order !== 'name') params.set('order', filters.order)
   return params
 }
 
@@ -53,6 +77,7 @@ export function apiParams(filters: ClientFilters): ClientsListParams {
     is_archived: filters.archived,
     page: filters.page,
     page_size: PAGE_SIZE,
+    ordering: ORDERING[filters.order],
   }
 }
 

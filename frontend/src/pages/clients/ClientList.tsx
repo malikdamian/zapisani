@@ -23,7 +23,7 @@ import { useTranslation } from 'react-i18next'
 import type { Client, ClientTag } from '../../api/generated/model'
 import { MoreButton } from '../../components/MoreButton'
 import { formatDate, formatPhone } from '../../lib/format'
-import { clientName } from './clients'
+import { CLIENT_ORDERS, type ClientOrder, clientName } from './clients'
 
 export type ClientActions = {
   /** Opens the client card. */
@@ -44,6 +44,8 @@ type Props = {
   total: number
   pageSize: number
   onPageChange: (page: number) => void
+  order: ClientOrder
+  onOrderChange: (order: ClientOrder) => void
   empty: string
   actions: ClientActions
 }
@@ -183,6 +185,8 @@ function ClientTable({
   total,
   pageSize,
   onPageChange,
+  order,
+  onOrderChange,
   empty,
   actions,
 }: Props) {
@@ -208,12 +212,22 @@ function ClientTable({
       recordsPerPage={pageSize}
       page={page}
       onPageChange={onPageChange}
+      sortStatus={{
+        columnAccessor: order.replace(/^-/, ''),
+        direction: order.startsWith('-') ? 'desc' : 'asc',
+      }}
+      onSortStatusChange={({ columnAccessor, direction }) => {
+        const next = `${direction === 'desc' ? '-' : ''}${String(columnAccessor)}`
+        const known = CLIENT_ORDERS.find((item) => item === next)
+        if (known) onOrderChange(known)
+      }}
       paginationText={({ from, to, totalRecords }) =>
         t('clients.pagination', { from, to, count: totalRecords })
       }
       columns={[
         {
           accessor: 'name',
+          sortable: true,
           title: t('clients.columns.name'),
           render: (client) => (
             <Stack gap={2}>
@@ -238,12 +252,12 @@ function ClientTable({
           render: (client) => <Tags client={client} tags={tags} />,
         },
         {
-          accessor: 'legacy_last_visit_at',
+          accessor: 'last_visit_at',
+          sortable: true,
           title: t('clients.columns.lastVisit'),
           noWrap: true,
           visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.md})`,
-          render: (client) =>
-            client.legacy_last_visit_at ? formatDate(client.legacy_last_visit_at) : '–',
+          render: (client) => (client.last_visit_at ? formatDate(client.last_visit_at) : '–'),
         },
         {
           accessor: 'actions',

@@ -55,7 +55,8 @@ docker-compose.yml
   backend messages are English `gettext` strings with Polish in `backend/locale/` (commit both
   `.po` and `.mo`); e-mail texts are Polish templates in `core/templates/emails/`.
   Frontend texts go through react-i18next (`frontend/src/i18n/locales/pl.json`), never inline.
-  Frontend dates and money are shown with `frontend/src/lib/format.ts`.
+  Frontend dates and money are shown with `frontend/src/lib/format.ts`; phone numbers always
+  go through `formatPhone`, and dates inside sentences are lower case ("12 grudnia").
 - Icons come from `@tabler/icons-react` (16 px in buttons and menus, 14 px in text), never emoji or
   text symbols. Icon-only buttons have an `aria-label`; a row's menu opens with
   `frontend/src/components/MoreButton.tsx`.

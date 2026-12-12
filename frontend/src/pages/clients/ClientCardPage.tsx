@@ -301,8 +301,10 @@ function DataSection({ client }: { client: Client }) {
         })
       : ''
   const lastVisit = [
-    client.legacy_last_visit_at && formatDate(client.legacy_last_visit_at),
-    lastStaff ? clientName(lastStaff) : client.legacy_last_staff_text,
+    client.last_visit_at && formatDate(client.last_visit_at),
+    // The staff of the last visit is known only when it is the Beautymanago one.
+    client.last_visit_at === client.legacy_last_visit_at &&
+      (lastStaff ? clientName(lastStaff) : client.legacy_last_staff_text),
   ]
     .filter(Boolean)
     .join(', ')
