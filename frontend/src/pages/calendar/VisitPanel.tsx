@@ -105,6 +105,7 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
           }
           const messages = apiErrorMessages(problem)
           setError(messages.message ?? Object.values(messages.fields)[0] ?? t('errors.generic'))
+          void refresh()
         },
       },
     )

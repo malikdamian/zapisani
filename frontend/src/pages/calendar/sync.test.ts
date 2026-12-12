@@ -1,0 +1,27 @@
+import { describe, expect, it } from 'vitest'
+
+import type { Booking } from '../../api/generated/model'
+import { freshChanges, nextSince } from './sync'
+
+const booking = (id: number, version: number, updated = '2027-03-15T10:00:00Z') =>
+  ({ id, version, updated_at: updated }) as Booking
+
+describe('freshChanges', () => {
+  it('counts a visit once per version', () => {
+    const seen = new Map([[1, 2]])
+
+    expect(freshChanges(seen, [booking(1, 2), booking(2, 1)]).map((item) => item.id)).toEqual([2])
+    expect(freshChanges(seen, [booking(1, 2), booking(2, 1)])).toEqual([])
+    expect(freshChanges(seen, [booking(1, 3)]).map((item) => item.version)).toEqual([3])
+  })
+})
+
+describe('nextSince', () => {
+  it('moves a little before the newest change, never back', () => {
+    const changes = [booking(1, 1, '2027-03-15T10:00:00Z'), booking(2, 1, '2027-03-15T10:01:00Z')]
+
+    expect(nextSince(changes, '2027-03-15T09:00:00.000Z')).toBe('2027-03-15T10:00:55.000Z')
+    expect(nextSince(changes, '2027-03-15T11:00:00.000Z')).toBe('2027-03-15T11:00:00.000Z')
+    expect(nextSince([], '2027-03-15T11:00:00.000Z')).toBe('2027-03-15T11:00:00.000Z')
+  })
+})

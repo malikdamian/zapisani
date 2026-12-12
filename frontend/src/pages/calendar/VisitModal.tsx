@@ -251,6 +251,10 @@ function VisitForm({
       )
       setErrors(found.length ? found : [t('errors.generic')])
       void check.refetch()
+      // The slot may have just been taken on another device: show the calendar as it is now.
+      void queryClient.invalidateQueries({
+        predicate: (query) => String(query.queryKey[0]).startsWith('/api/bookings/'),
+      })
     }
   }
 
@@ -412,7 +416,9 @@ function VisitForm({
       )}
       {errors.map((message) => (
         <Alert key={message} color="red">
-          {message}
+          <Text size="sm">
+            <strong>{t('visit.cannotSave')}</strong> {message}
+          </Text>
         </Alert>
       ))}
 

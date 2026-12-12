@@ -49,6 +49,7 @@ import classes from './CalendarPage.module.css'
 import { CalendarToolbar } from './CalendarToolbar'
 import { type VisitDraft, VisitModal } from './VisitModal'
 import { PhoneDay } from './PhoneDay'
+import { useCalendarSync } from './sync'
 import { VisitPanel } from './VisitPanel'
 import { VisitTile } from './VisitTile'
 import { bookablePeople, canBook } from './visitForm'
@@ -106,6 +107,7 @@ export function CalendarPage() {
     (id): id is number => id != null && ids.includes(id),
   )
   const visits = bookings.data ?? []
+  useCalendarSync(bookings.data)
   const selected = visits.find((booking) => booking.id === selectedId)
   const panel = selected && (
     <VisitPanel

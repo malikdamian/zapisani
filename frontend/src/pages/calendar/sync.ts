@@ -1,0 +1,63 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
+
+import { bookingsCalendarList } from '../../api/generated/bookings/bookings'
+import type { Booking } from '../../api/generated/model'
+
+/** ADR 008: the open calendar asks for changes every 15 seconds and when the tab gets focus. */
+export const POLL_MS = 15_000
+// The first poll starts a minute back, as this device's clock may differ from the server's.
+const CLOCK_MARGIN_MS = 60_000
+// A save that started earlier may commit later, so each poll looks a few seconds back; the
+// versions already seen keep those visits from counting twice.
+const OVERLAP_MS = 5_000
+
+type Seen = Map<number, number>
+
+/** The visits whose version this device has not seen yet; remembers them as seen. */
+export function freshChanges(seen: Seen, changes: readonly Booking[]): Booking[] {
+  const fresh = changes.filter((booking) => seen.get(booking.id) !== booking.version)
+  for (const booking of changes) seen.set(booking.id, booking.version)
+  return fresh
+}
+
+/** Where the next poll starts: a little before the newest change, never earlier than now. */
+export function nextSince(changes: readonly Booking[], current: string): string {
+  const newest = Math.max(...changes.map((booking) => new Date(booking.updated_at).getTime()))
+  const next = newest - OVERLAP_MS
+  return Number.isFinite(next) && next > new Date(current).getTime()
+    ? new Date(next).toISOString()
+    : current
+}
+
+/** Keeps the shown range up to date with the other devices (CAL-6). */
+export function useCalendarSync(loaded: readonly Booking[] | undefined) {
+  const queryClient = useQueryClient()
+  const seen = useRef<Seen>(new Map())
+  const since = useRef<string | null>(null)
+
+  useEffect(() => {
+    for (const booking of loaded ?? []) seen.current.set(booking.id, booking.version)
+  }, [loaded])
+
+  useQuery({
+    queryKey: ['calendar-sync'],
+    queryFn: async ({ signal }) => {
+      since.current ??= new Date(Date.now() - CLOCK_MARGIN_MS).toISOString()
+      const changes = await bookingsCalendarList({ changed_since: since.current }, { signal })
+      if (freshChanges(seen.current, changes).length > 0) {
+        await queryClient.invalidateQueries({
+          predicate: ({ queryKey }) => {
+            const params = queryKey[1] as { start?: string } | undefined
+            return queryKey[0] === '/api/bookings/calendar/' && params?.start !== undefined
+          },
+        })
+      }
+      since.current = nextSince(changes, since.current)
+      return changes.length
+    },
+    refetchInterval: POLL_MS,
+    refetchOnWindowFocus: 'always',
+    meta: { errorHandledInline: true },
+  })
+}
