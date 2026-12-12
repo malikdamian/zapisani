@@ -2,9 +2,11 @@ import {
   Alert,
   Anchor,
   Badge,
+  type ButtonVariant,
   Button,
   CloseButton,
   Group,
+  Paper,
   Radio,
   SimpleGrid,
   Stack,
@@ -13,7 +15,7 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconHistory } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCash, IconHistory } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,14 +26,21 @@ import {
   useBookingsHistoryList,
   useBookingsStatusCreate,
 } from '../../api/generated/bookings/bookings'
-import type { Booking, BookingStatusEnum, CancelReasonEnum } from '../../api/generated/model'
+import type {
+  Booking,
+  BookingSale,
+  BookingStatusEnum,
+  CancelReasonEnum,
+} from '../../api/generated/model'
+import { useSalesVoidCreate } from '../../api/generated/sales/sales'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useStationsUnitsList } from '../../api/generated/stations/stations'
 import { useCurrentUser } from '../../auth/useMe'
 import { HistoryDrawer } from '../../components/HistoryDrawer'
-import { formatPhone, formatPrice } from '../../lib/format'
+import { formatMoney, formatPhone, formatPrice } from '../../lib/format'
 import { clientName } from '../clients/clients'
+import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor } from './calendar'
 import {
   ACTION_STATUS,
@@ -58,12 +67,16 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
   const units = useStationsUnitsList()
   const [cancelling, setCancelling] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [checkoutOpened, setCheckoutOpened] = useState(false)
+  const [correcting, setCorrecting] = useState(false)
+  const [voidReason, setVoidReason] = useState('')
   const [reason, setReason] = useState<CancelReasonEnum | null>(null)
   const [note, setNote] = useState('')
   const [error, setError] = useState<string>()
   const [historyOpened, historyState] = useDisclosure()
   const history = useBookingsHistoryList(booking.id, { query: { enabled: historyOpened } })
   const status = useBookingsStatusCreate({ mutation: { meta: { errorHandledInline: true } } })
+  const voidSale = useSalesVoidCreate({ mutation: { meta: { errorHandledInline: true } } })
   const client = booking.client_info
   const item = booking.items[0]
   const actions = visitActions(booking, me)
@@ -114,7 +127,28 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
     if (action === 'edit') onEdit(booking)
     else if (action === 'cancel') setCancelling(true)
     else if (action === 'delete') setDeleting(true)
+    else if (action === 'checkout') setCheckoutOpened(true)
+    else if (action === 'correctSale') setCorrecting(true)
     else change(ACTION_STATUS[action])
+  }
+  /** Voids the sale and opens the checkout again, so the visit is closed anew. */
+  const correct = (sale: BookingSale) => {
+    setError(undefined)
+    voidSale.mutate(
+      { id: sale.id, data: { reason: voidReason.trim() } },
+      {
+        onSuccess: () => {
+          setCorrecting(false)
+          setVoidReason('')
+          void refresh()
+          setCheckoutOpened(true)
+        },
+        onError: (problem) => {
+          const messages = apiErrorMessages(problem)
+          setError(messages.message ?? Object.values(messages.fields)[0] ?? t('errors.generic'))
+        },
+      },
+    )
   }
 
   const person = staff.data?.find((entry) => entry.id === item?.staff_member)
@@ -169,14 +203,17 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
         <Detail label={t('visitPanel.cancelNote')}>{booking.cancel_note}</Detail>
       )}
 
-      {actions.length > 0 && !cancelling && !deleting && (
+      {booking.sale && <SaleSummary sale={booking.sale} />}
+
+      {actions.length > 0 && !cancelling && !deleting && !correcting && (
         <Group gap="xs">
           {actions.map((action) => (
             <Button
               key={action}
               size="xs"
-              variant={action === 'cancel' || action === 'delete' ? 'outline' : 'default'}
+              variant={actionVariant(action)}
               color={action === 'cancel' || action === 'delete' ? 'red' : undefined}
+              leftSection={action === 'checkout' ? <IconCash size={16} /> : undefined}
               loading={status.isPending && status.variables?.data.status === statusOf(action)}
               onClick={() => run(action)}
             >
@@ -246,7 +283,48 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
         </Alert>
       )}
 
+      {correcting && booking.sale && (
+        <Stack
+          gap="xs"
+          p="sm"
+          style={{ border: '1px solid var(--mantine-color-orange-3)', borderRadius: 8 }}
+        >
+          <Text size="sm" fw={600}>
+            {t('visitPanel.correctTitle')}
+          </Text>
+          <Text size="sm" c="dimmed">
+            {t('visitPanel.correctHint')}
+          </Text>
+          <TextInput
+            aria-label={t('visitPanel.correctReason')}
+            placeholder={t('visitPanel.correctReason')}
+            value={voidReason}
+            onChange={(event) => setVoidReason(event.currentTarget.value)}
+          />
+          <Group gap="xs">
+            <Button
+              size="xs"
+              color="orange"
+              disabled={!voidReason.trim()}
+              loading={voidSale.isPending}
+              onClick={() => correct(booking.sale as BookingSale)}
+            >
+              {t('visitPanel.correctConfirm')}
+            </Button>
+            <Button size="xs" variant="default" onClick={() => setCorrecting(false)}>
+              {t('common.cancel')}
+            </Button>
+          </Group>
+        </Stack>
+      )}
+
       {error && <Alert color="red">{error}</Alert>}
+
+      <CheckoutModal
+        opened={checkoutOpened}
+        onClose={() => setCheckoutOpened(false)}
+        booking={booking}
+      />
 
       <Button
         variant="subtle"
@@ -268,7 +346,45 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
 }
 
 function statusOf(action: VisitAction): BookingStatusEnum | undefined {
-  return action === 'cancel' || action === 'edit' ? undefined : ACTION_STATUS[action]
+  return action === 'cancel' ||
+    action === 'edit' ||
+    action === 'checkout' ||
+    action === 'correctSale'
+    ? undefined
+    : ACTION_STATUS[action]
+}
+
+function actionVariant(action: VisitAction): ButtonVariant {
+  if (action === 'checkout') return 'filled'
+  return action === 'cancel' || action === 'delete' ? 'outline' : 'default'
+}
+
+/** "Rozliczona": the total, how it was paid and who took the money. */
+function SaleSummary({ sale }: { sale: BookingSale }) {
+  const { t } = useTranslation()
+  const methods = sale.payments
+    .map((payment) => `${t(`checkout.methods.${payment.method}`)} ${formatMoney(payment.amount)}`)
+    .join(' · ')
+  return (
+    <Paper withBorder p="sm" radius="md" bg="green.0">
+      <Group justify="space-between" align="baseline">
+        <Badge color="green" variant="light">
+          {t('visitPanel.closed')}
+        </Badge>
+        <Text fw={700}>{formatMoney(sale.total)}</Text>
+      </Group>
+      {methods && (
+        <Text size="sm" mt={4}>
+          {methods}
+        </Text>
+      )}
+      {sale.received_by_name && (
+        <Text size="xs" c="dimmed">
+          {t('visitPanel.receivedBy', { name: sale.received_by_name })}
+        </Text>
+      )}
+    </Paper>
+  )
 }
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {

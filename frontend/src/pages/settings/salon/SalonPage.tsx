@@ -8,17 +8,19 @@ import {
   useSchedulingSettingsPartialUpdate,
   useSchedulingSettingsRetrieve,
 } from '../../../api/generated/scheduling/scheduling'
+import { CheckoutSection } from './CheckoutSection'
 import { ClosedDaysSection } from './ClosedDaysSection'
 import { OpeningHoursSection } from './OpeningHoursSection'
 import { LoadFailed, Section } from './Section'
 
-/** Ustawienia > Salon: opening hours, closed days and the time off rules. */
+/** Ustawienia > Salon: opening hours, closed days, the time off rules and checkout. */
 export function SalonPage() {
   return (
     <Stack gap="lg">
       <OpeningHoursSection />
       <ClosedDaysSection />
       <TimeOffSection />
+      <CheckoutSection />
     </Stack>
   )
 }

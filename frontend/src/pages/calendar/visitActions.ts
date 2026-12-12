@@ -6,12 +6,22 @@ import { APP_TIME_ZONE, formatDuration, formatTime } from '../../lib/format'
 /** The buttons of the visit panel (mockup "Kalendarz"), as DECISIONS.md "Appointment statuses"
  * allows them. */
 export type VisitAction =
-  'confirm' | 'complete' | 'noShow' | 'cancel' | 'edit' | 'restore' | 'reopen' | 'delete'
+  | 'confirm'
+  | 'checkout'
+  | 'noShow'
+  | 'cancel'
+  | 'edit'
+  | 'restore'
+  | 'reopen'
+  | 'delete'
+  | 'correctSale'
 
-/** The status each action sets; cancelling takes it from the reason. */
-export const ACTION_STATUS: Record<Exclude<VisitAction, 'cancel' | 'edit'>, BookingStatusEnum> = {
+/** The status each action sets; cancelling takes it from the reason, checkout completes the visit. */
+export const ACTION_STATUS: Record<
+  Exclude<VisitAction, 'cancel' | 'edit' | 'checkout' | 'correctSale'>,
+  BookingStatusEnum
+> = {
   confirm: 'confirmed',
-  complete: 'completed',
   noShow: 'no_show',
   restore: 'scheduled',
   reopen: 'scheduled',
@@ -44,22 +54,34 @@ export function mayChange(booking: Booking, me: Me, now = new Date()): boolean {
   return own && start !== null && start >= now
 }
 
+/** Closing needs cash_desk and the right to the visit's people; a past visit may be closed. */
+export function mayClose(booking: Booking, me: Me): boolean {
+  if (!me.permissions.includes('cash_desk')) return false
+  if (me.permissions.includes('manage_all_bookings')) return true
+  if (!me.permissions.includes('manage_own_bookings') || me.staff_member === null) return false
+  return booking.items.every((item) => item.staff_member === me.staff_member)
+}
+
 export function visitActions(booking: Booking, me: Me, now = new Date()): VisitAction[] {
-  if (!mayChange(booking, me, now)) return []
-  const deletes: VisitAction[] = me.permissions.includes('delete_bookings') ? ['delete'] : []
+  const open = booking.status === 'scheduled' || booking.status === 'confirmed'
+  const closes: VisitAction[] = open && mayClose(booking, me) ? ['checkout'] : []
   const corrects = me.permissions.includes('correct_bookings')
+  // A closed visit changes only by correcting its checkout.
+  if (booking.sale) return corrects ? ['correctSale'] : []
+  if (!mayChange(booking, me, now)) return closes
+  const deletes: VisitAction[] = me.permissions.includes('delete_bookings') ? ['delete'] : []
   switch (booking.status) {
     case 'scheduled':
-      return ['confirm', 'complete', 'noShow', 'cancel', 'edit', ...deletes]
+      return ['confirm', ...closes, 'noShow', 'cancel', 'edit', ...deletes]
     case 'confirmed':
-      return ['complete', 'noShow', 'cancel', 'edit', ...deletes]
+      return [...closes, 'noShow', 'cancel', 'edit', ...deletes]
     case 'cancelled_client':
     case 'cancelled_salon':
       return ['restore', ...deletes]
     case 'completed':
       return corrects ? ['reopen', 'noShow'] : []
     case 'no_show':
-      return corrects ? ['complete', 'reopen'] : []
+      return corrects ? ['reopen'] : []
     default:
       return []
   }

@@ -1,0 +1,655 @@
+import {
+  ActionIcon,
+  Alert,
+  Anchor,
+  Button,
+  Checkbox,
+  Chip,
+  Divider,
+  Grid,
+  Group,
+  Loader,
+  Modal,
+  NumberInput,
+  Paper,
+  Select,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
+import { notifications } from '@mantine/notifications'
+import { IconAlertTriangle, IconPlus, IconTrash } from '@tabler/icons-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { type ReactNode, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
+
+import { ApiError } from '../../api/client'
+import type {
+  Booking,
+  Draft,
+  Sale,
+  SaleMethodEnum,
+  Service,
+  StaffMember,
+} from '../../api/generated/model'
+import { useSalesCreate, useSalesDraftRetrieve } from '../../api/generated/sales/sales'
+import { useServicesList } from '../../api/generated/services/services'
+import { useStaffMembersList } from '../../api/generated/staff/staff'
+import { formatMoney, formatPhone } from '../../lib/format'
+import { fromCents } from '../../lib/money'
+import { staffName } from '../calendar/calendar'
+import { visitWhen } from '../calendar/visitActions'
+import { clientName } from '../clients/clients'
+import {
+  centsOf,
+  changeCents,
+  CHECKOUT_METHODS,
+  type CheckoutLine,
+  checkoutTotals,
+  type ClientDiscount,
+  incompleteLines,
+  lineDiscount,
+  linePrice,
+  linesFromDraft,
+  outsideRange,
+  type PaymentState,
+  paymentParts,
+  productLine,
+  saleRequest,
+  serviceLine,
+} from './checkout'
+
+type Props = {
+  opened: boolean
+  onClose: () => void
+  /** The visit to close; without one it is a front-desk sale. */
+  booking?: Booking
+  onSaved?: (sale: Sale) => void
+}
+
+const COLUMNS = 24
+
+/** Rozlicz wizytę (CHK-2, mockup "Rozliczenie"): items, discounts, payment and who took it. */
+export function CheckoutModal({ opened, onClose, booking, onSaved }: Props) {
+  const { t } = useTranslation()
+  const isPhone = useMediaQuery('(max-width: 48em)')
+  const done = (sale: Sale) => {
+    onClose()
+    onSaved?.(sale)
+  }
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={t(booking ? 'checkout.title' : 'checkout.frontDeskTitle')}
+      size={960}
+      fullScreen={isPhone}
+    >
+      {opened &&
+        (booking ? (
+          <VisitCheckout booking={booking} onCancel={onClose} onDone={done} />
+        ) : (
+          <CheckoutForm onCancel={onClose} onDone={done} />
+        ))}
+    </Modal>
+  )
+}
+
+type FormProps = { onCancel: () => void; onDone: (sale: Sale) => void }
+
+function VisitCheckout({ booking, ...props }: FormProps & { booking: Booking }) {
+  const { t } = useTranslation()
+  const draft = useSalesDraftRetrieve({ booking: booking.id }, { query: { gcTime: 0 } })
+  if (draft.isPending) return <Loader size="sm" />
+  if (draft.isError) return <Alert color="red">{t('checkout.loadFailed')}</Alert>
+  return <CheckoutForm {...props} booking={booking} draft={draft.data} />
+}
+
+function CheckoutForm({
+  booking,
+  draft,
+  onCancel,
+  onDone,
+}: FormProps & { booking?: Booking; draft?: Draft }) {
+  const { t } = useTranslation()
+  const queryClient = useQueryClient()
+  const staff = useStaffMembersList()
+  const services = useServicesList()
+  const create = useSalesCreate({ mutation: { meta: { errorHandledInline: true } } })
+  const [lines, setLines] = useState<CheckoutLine[]>(() => (draft ? linesFromDraft(draft) : []))
+  const servicePct = Number(draft?.service_discount_pct ?? 0)
+  const productPct = Number(draft?.product_discount_pct ?? 0)
+  const [discountOn, setDiscountOn] = useState(servicePct > 0 || productPct > 0)
+  const [payment, setPayment] = useState<PaymentState>({
+    method: 'card',
+    split: false,
+    second: 'cash',
+    firstCents: null,
+    receivedCents: null,
+  })
+  const [receivedBy, setReceivedBy] = useState<number | null>(draft?.received_by ?? null)
+  const [errors, setErrors] = useState<string[]>([])
+  const [warnings, setWarnings] = useState<string[]>([])
+  const [accept, setAccept] = useState(false)
+
+  const discount: ClientDiscount = { on: discountOn, servicePct, productPct }
+  const totals = checkoutTotals(lines, discount)
+  const parts = paymentParts(payment, totals.total)
+  const change = changeCents(payment, parts)
+  const cashDue = parts.some((part) => part.method === 'cash')
+  const incomplete = incompleteLines(lines)
+  const people = useMemo(
+    () => (staff.data ?? []).filter((person) => person.is_active),
+    [staff.data],
+  )
+  const firstPerson = lines.find((line) => line.staffMember !== null)?.staffMember ?? null
+  const discountLabel = [
+    servicePct > 0 ? t('checkout.discountOnServices', { pct: servicePct }) : null,
+    productPct > 0 ? t('checkout.discountOnProducts', { pct: productPct }) : null,
+  ]
+    .filter(Boolean)
+    .join(', ')
+
+  const update = (key: string, changes: Partial<CheckoutLine>) => {
+    setWarnings([])
+    setLines((current) =>
+      current.map((line) => (line.key === key ? { ...line, ...changes } : line)),
+    )
+  }
+  const remove = (key: string) => setLines((current) => current.filter((line) => line.key !== key))
+  const setPart = (changes: Partial<PaymentState>) =>
+    setPayment((current) => ({ ...current, ...changes }))
+
+  const refresh = () =>
+    queryClient.invalidateQueries({
+      predicate: (query) => {
+        const key = String(query.queryKey[0])
+        return (
+          key.startsWith('/api/bookings/') ||
+          key.startsWith('/api/sales/') ||
+          key.startsWith('/api/finance/')
+        )
+      },
+    })
+
+  const save = () => {
+    setErrors([])
+    create.mutate(
+      {
+        data: saleRequest({
+          lines,
+          discount,
+          payment,
+          receivedBy,
+          booking: draft ? { id: draft.booking, version: draft.version } : undefined,
+          acceptWarnings: accept,
+        }),
+      },
+      {
+        onSuccess: (sale) => {
+          notifications.show({
+            color: 'green',
+            message: t('checkout.saved', { total: formatMoney(sale.total) }),
+          })
+          void refresh()
+          onDone(sale)
+        },
+        onError: (problem) => {
+          if (problem instanceof ApiError && problem.status === 409) {
+            setErrors([t('checkout.changedMeanwhile')])
+            void refresh()
+            return
+          }
+          const found = saleProblems(problem)
+          setWarnings(found.warnings)
+          setErrors(
+            found.errors.length || found.warnings.length ? found.errors : [t('errors.generic')],
+          )
+        },
+      },
+    )
+  }
+
+  const client = draft?.client
+  const ready =
+    lines.length > 0 &&
+    incomplete.length === 0 &&
+    (!payment.split || parts.length === 2) &&
+    (warnings.length === 0 || accept)
+
+  return (
+    <Stack gap="md">
+      {booking && client && (
+        <Stack gap={4}>
+          <Text size="sm" c="dimmed">
+            {visitWhen(booking)} ·{' '}
+            <Anchor component={Link} to={`/clients/${client.id}`} size="sm">
+              {clientName(client)}
+            </Anchor>
+            {client.phone && ` · ${formatPhone(client.phone)}`}
+          </Text>
+          {client.alert && (
+            <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
+              <Text size="sm">
+                <strong>{t('visit.alert')}</strong> {client.alert}
+              </Text>
+            </Alert>
+          )}
+        </Stack>
+      )}
+
+      <Paper withBorder radius="md">
+        <Grid columns={COLUMNS} gap="xs" px="sm" py={6} visibleFrom="sm">
+          <Header span={8}>{t('checkout.columns.item')}</Header>
+          <Header span={4}>{t('checkout.columns.person')}</Header>
+          <Header span={4} right>
+            {t('checkout.columns.listPrice')}
+          </Header>
+          <Header span={3} right>
+            {t('checkout.columns.discount')}
+          </Header>
+          <Header span={3} right>
+            {t('checkout.columns.price')}
+          </Header>
+          <Header span={2}>{t('checkout.columns.free')}</Header>
+        </Grid>
+        {lines.map((line) => (
+          <LineRow
+            key={line.key}
+            line={line}
+            discount={discount}
+            people={people}
+            services={services.data ?? []}
+            onChange={(changes) => update(line.key, changes)}
+            onRemove={line.bookingItem ? undefined : () => remove(line.key)}
+          />
+        ))}
+        {lines.length === 0 && (
+          <Text size="sm" c="dimmed" p="sm">
+            {t('checkout.empty')}
+          </Text>
+        )}
+        <Group
+          gap="xs"
+          p="sm"
+          style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
+        >
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconPlus size={16} />}
+            onClick={() => setLines((current) => [...current, newServiceLine(firstPerson)])}
+          >
+            {t('checkout.addService')}
+          </Button>
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconPlus size={16} />}
+            onClick={() => setLines((current) => [...current, productLine()])}
+          >
+            {t('checkout.addProduct')}
+          </Button>
+          {(servicePct > 0 || productPct > 0) && (
+            <Checkbox
+              ml="auto"
+              size="sm"
+              label={t('checkout.clientDiscount', {
+                text: discountLabel,
+              })}
+              checked={discountOn}
+              onChange={(event) => setDiscountOn(event.currentTarget.checked)}
+            />
+          )}
+        </Group>
+      </Paper>
+
+      <Group justify="flex-end" gap="lg" align="baseline">
+        <Text c="dimmed" size="sm">
+          {t('checkout.discountTotal', { amount: formatMoney(fromCents(totals.discounts)) })}
+        </Text>
+        <Text fw={700} size="xl">
+          {t('checkout.total', { amount: formatMoney(fromCents(totals.total)) })}
+        </Text>
+      </Group>
+
+      {totals.total > 0 && (
+        <Stack gap="xs">
+          <Text fw={600}>{t('checkout.payment')}</Text>
+          <Group gap="xs">
+            <Chip.Group
+              value={payment.method}
+              onChange={(value) =>
+                setPart({
+                  method: value as SaleMethodEnum,
+                  second:
+                    value === payment.second
+                      ? otherMethod(value as SaleMethodEnum)
+                      : payment.second,
+                })
+              }
+            >
+              <Group gap="xs" role="group" aria-label={t('checkout.payment')}>
+                {CHECKOUT_METHODS.map((method) => (
+                  <Chip key={method} value={method}>
+                    {t(`checkout.methods.${method}`)}
+                  </Chip>
+                ))}
+              </Group>
+            </Chip.Group>
+            <Button
+              size="xs"
+              variant="subtle"
+              onClick={() => setPart({ split: !payment.split, firstCents: null })}
+            >
+              {t(payment.split ? 'checkout.oneMethod' : 'checkout.split')}
+            </Button>
+          </Group>
+          {payment.split && (
+            <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+              <Paper withBorder p="sm" radius="md">
+                <NumberInput
+                  label={t(`checkout.methods.${payment.method}`)}
+                  value={fromCentsInput(parts[0]?.cents ?? null)}
+                  onChange={(value) => setPart({ firstCents: centsOf(value) })}
+                  {...amountProps}
+                />
+              </Paper>
+              <Paper withBorder p="sm" radius="md">
+                <Stack gap={6}>
+                  <Chip.Group
+                    value={payment.second}
+                    onChange={(value) => setPart({ second: value as SaleMethodEnum })}
+                  >
+                    <Group gap={6} role="group" aria-label={t('checkout.secondMethod')}>
+                      {CHECKOUT_METHODS.filter((method) => method !== payment.method).map(
+                        (method) => (
+                          <Chip key={method} value={method} size="xs">
+                            {t(`checkout.methods.${method}`)}
+                          </Chip>
+                        ),
+                      )}
+                    </Group>
+                  </Chip.Group>
+                  <Text fw={700} size="lg">
+                    {formatMoney(fromCents(parts[1]?.cents ?? 0))}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    {t('checkout.rest')}
+                  </Text>
+                </Stack>
+              </Paper>
+            </SimpleGrid>
+          )}
+          {cashDue && (
+            <Group gap="md" align="flex-end">
+              <NumberInput
+                label={t('checkout.cashReceived')}
+                value={fromCentsInput(payment.receivedCents)}
+                onChange={(value) => setPart({ receivedCents: centsOf(value) })}
+                w={160}
+                {...amountProps}
+              />
+              <Text pb={6}>
+                {t('checkout.change')}{' '}
+                <strong>{change === null ? '–' : formatMoney(fromCents(change))}</strong>
+              </Text>
+            </Group>
+          )}
+        </Stack>
+      )}
+
+      {warnings.map((message) => (
+        <Alert key={message} color="yellow" variant="light">
+          <Text size="sm">{message}</Text>
+        </Alert>
+      ))}
+      {warnings.length > 0 && (
+        <Checkbox
+          label={t('checkout.acceptWarnings')}
+          checked={accept}
+          onChange={(event) => setAccept(event.currentTarget.checked)}
+        />
+      )}
+      {errors.map((message) => (
+        <Alert key={message} color="red">
+          <Text size="sm">{message}</Text>
+        </Alert>
+      ))}
+      {incomplete.length > 0 && (
+        <Text size="sm" c="orange.8">
+          {t('checkout.incomplete')}
+        </Text>
+      )}
+
+      <Divider />
+      <Group gap="md" align="flex-end" wrap="wrap">
+        <Select
+          label={t('checkout.receivedBy')}
+          data={people.map((person) => ({ value: String(person.id), label: staffName(person) }))}
+          value={receivedBy === null ? null : String(receivedBy)}
+          onChange={(value) => setReceivedBy(value ? Number(value) : null)}
+          clearable
+          w={220}
+        />
+        <Text size="sm" c="dimmed" style={{ flex: 1, minWidth: 200 }}>
+          {t('checkout.revenueHint')}
+        </Text>
+        <Group gap="xs">
+          <Button variant="default" onClick={onCancel}>
+            {t('common.cancel')}
+          </Button>
+          <Button onClick={save} disabled={!ready} loading={create.isPending}>
+            {t('checkout.save', { amount: formatMoney(fromCents(totals.total)) })}
+          </Button>
+        </Group>
+      </Group>
+    </Stack>
+  )
+
+  function newServiceLine(person: number | null): CheckoutLine {
+    return { ...productLine(), kind: 'service', staffMember: person, listCents: 0 }
+  }
+}
+
+type LineProps = {
+  line: CheckoutLine
+  discount: ClientDiscount
+  people: StaffMember[]
+  services: Service[]
+  onChange: (changes: Partial<CheckoutLine>) => void
+  onRemove?: () => void
+}
+
+function LineRow({ line, discount, people, services, onChange, onRemove }: LineProps) {
+  const { t } = useTranslation()
+  const typedPrice = line.range !== null || line.kind === 'product'
+  const chooseService = line.kind === 'service' && line.bookingItem === null
+  const sub = line.bookingItem
+    ? t('checkout.fromVisit', { vat: line.vatRate })
+    : line.kind === 'service'
+      ? t('checkout.addedService', { vat: line.vatRate })
+      : t('checkout.product')
+  return (
+    <Grid
+      columns={COLUMNS}
+      gap="xs"
+      px="sm"
+      py="xs"
+      align="center"
+      style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
+    >
+      <Grid.Col span={{ base: COLUMNS, sm: 8 }}>
+        {chooseService ? (
+          <Select
+            aria-label={t('checkout.columns.item')}
+            placeholder={t('checkout.chooseService')}
+            data={services
+              .filter((service) => !service.is_archived)
+              .map((service) => ({ value: String(service.id), label: service.name }))}
+            value={line.service === null ? null : String(line.service)}
+            onChange={(value) => {
+              const service = services.find((entry) => String(entry.id) === value)
+              if (!service) return
+              const next = serviceLine(service, line.staffMember)
+              onChange({ ...next, key: line.key })
+            }}
+            searchable
+            size="xs"
+          />
+        ) : line.kind === 'product' ? (
+          <Stack gap={4}>
+            <TextInput
+              aria-label={t('checkout.productName')}
+              placeholder={t('checkout.productName')}
+              value={line.name}
+              onChange={(event) => onChange({ name: event.currentTarget.value })}
+              size="xs"
+            />
+            <NumberInput
+              aria-label={t('checkout.purchaseCost')}
+              placeholder={t('checkout.purchaseCost')}
+              value={fromCentsInput(line.purchaseCents)}
+              onChange={(value) => onChange({ purchaseCents: centsOf(value) })}
+              size="xs"
+              {...amountProps}
+            />
+          </Stack>
+        ) : (
+          <Text fw={600} size="sm">
+            {line.name}
+          </Text>
+        )}
+        <Text size="xs" c="dimmed">
+          {sub}
+          {line.range &&
+            ` · ${t('checkout.range', {
+              min: formatMoney(fromCents(line.range.min)),
+              max: formatMoney(fromCents(line.range.max)),
+            })}`}
+        </Text>
+        {outsideRange(line) && (
+          <Text size="xs" c="orange.8">
+            {t('checkout.outsideRange')}
+          </Text>
+        )}
+      </Grid.Col>
+      <Grid.Col span={{ base: COLUMNS / 2, sm: 4 }}>
+        {line.kind === 'service' ? (
+          <Select
+            aria-label={t('checkout.columns.person')}
+            data={people.map((person) => ({ value: String(person.id), label: staffName(person) }))}
+            value={line.staffMember === null ? null : String(line.staffMember)}
+            onChange={(value) => onChange({ staffMember: value ? Number(value) : null })}
+            size="xs"
+          />
+        ) : (
+          <Text size="sm" c="dimmed">
+            –
+          </Text>
+        )}
+      </Grid.Col>
+      <Grid.Col span={{ base: COLUMNS / 2, sm: 4 }} ta="right">
+        {typedPrice ? (
+          <NumberInput
+            aria-label={t('checkout.columns.listPrice')}
+            value={fromCentsInput(line.listCents)}
+            onChange={(value) => onChange({ listCents: centsOf(value) })}
+            size="xs"
+            styles={{ input: { textAlign: 'right' } }}
+            {...amountProps}
+          />
+        ) : (
+          <Text size="sm" c="dimmed">
+            {formatMoney(fromCents(line.listCents ?? 0))}
+          </Text>
+        )}
+      </Grid.Col>
+      <Grid.Col span={{ base: 8, sm: 3 }} ta="right">
+        {line.free ? (
+          <Text size="sm" c="orange.8">
+            {t('checkout.freeLabel')}
+          </Text>
+        ) : (
+          <NumberInput
+            aria-label={t('checkout.columns.discount')}
+            value={fromCentsInput(lineDiscount(line, discount) || null)}
+            onChange={(value) => onChange({ discountCents: centsOf(value) ?? 0 })}
+            size="xs"
+            styles={{ input: { textAlign: 'right' } }}
+            {...amountProps}
+          />
+        )}
+      </Grid.Col>
+      <Grid.Col span={{ base: 8, sm: 3 }} ta="right">
+        <Text fw={700} size="sm">
+          {formatMoney(fromCents(linePrice(line, discount)))}
+        </Text>
+      </Grid.Col>
+      <Grid.Col span={{ base: 8, sm: 2 }}>
+        <Group gap={4} wrap="nowrap">
+          <Checkbox
+            aria-label={t('checkout.columns.free')}
+            checked={line.free}
+            onChange={(event) => onChange({ free: event.currentTarget.checked })}
+          />
+          {onRemove && (
+            <ActionIcon
+              variant="subtle"
+              color="red"
+              aria-label={t('checkout.removeLine')}
+              onClick={onRemove}
+            >
+              <IconTrash size={16} />
+            </ActionIcon>
+          )}
+        </Group>
+      </Grid.Col>
+    </Grid>
+  )
+}
+
+function Header({ span, right, children }: { span: number; right?: boolean; children: ReactNode }) {
+  return (
+    <Grid.Col span={span} ta={right ? 'right' : undefined}>
+      <Text size="xs" c="dimmed">
+        {children}
+      </Text>
+    </Grid.Col>
+  )
+}
+
+const amountProps = {
+  min: 0,
+  decimalScale: 2,
+  decimalSeparator: ',',
+  thousandSeparator: ' ',
+  hideControls: true,
+} as const
+
+function fromCentsInput(cents: number | null): number | string {
+  return cents === null ? '' : cents / 100
+}
+
+function otherMethod(method: SaleMethodEnum): SaleMethodEnum {
+  return CHECKOUT_METHODS.find((entry) => entry !== method) ?? 'cash'
+}
+
+/** The API's 400 answer split into errors and warnings that can be accepted. */
+function saleProblems(problem: unknown): { errors: string[]; warnings: string[] } {
+  const result = { errors: [] as string[], warnings: [] as string[] }
+  if (!(problem instanceof ApiError) || typeof problem.data !== 'object' || !problem.data) {
+    return result
+  }
+  for (const [key, value] of Object.entries(problem.data)) {
+    const messages = (Array.isArray(value) ? value : [value]).filter(
+      (message): message is string => typeof message === 'string',
+    )
+    if (key === 'warnings') result.warnings.push(...messages)
+    else result.errors.push(...messages)
+  }
+  return result
+}
