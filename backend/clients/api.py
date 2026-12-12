@@ -169,7 +169,7 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
     same_phone = serializers.SerializerMethodField(
         help_text="Other active clients with the same phone: a warning, saving is allowed."
     )
-    referred_by_client = ClientRefSerializer(source="referred_by", read_only=True)
+    referred_by_client = ClientRefSerializer(source="referred_by", read_only=True, allow_null=True)
 
     class Meta:
         model = Client

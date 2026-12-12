@@ -109,6 +109,7 @@ def test_a_new_client_with_her_phone_and_consents(owner, tenant_a):
     body = response.json()
     assert body["phone"] == "+48601234567"
     assert body["email"] == "zofia.lis@example.com"
+    assert body["referred_by_client"] is None
     assert consents(response) == {
         ("sms", "notifications"): True,
         ("sms", "marketing"): False,

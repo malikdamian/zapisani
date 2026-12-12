@@ -64,7 +64,7 @@ export interface Client {
   referral_source?: number | null
   /** @nullable */
   referred_by?: number | null
-  readonly referred_by_client: ClientRef
+  readonly referred_by_client: ClientRef | null
   /**
    * The name from the import when it matches no client.
    * @maxLength 200

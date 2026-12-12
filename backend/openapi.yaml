@@ -5009,6 +5009,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/ClientRef'
           readOnly: true
+          nullable: true
         referred_by_text:
           type: string
           title: Referred by (name)
