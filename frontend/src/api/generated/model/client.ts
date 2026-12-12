@@ -79,6 +79,16 @@ export interface Client {
   consents?: Consent[]
   /** The client code in Beautymanago. */
   readonly external_id: string
+  /**
+   * The latest completed visit, or the Beautymanago date when it is later.
+   * @nullable
+   */
+  readonly last_visit_at: string | null
+  /**
+   * The earliest scheduled or confirmed visit.
+   * @nullable
+   */
+  readonly next_visit_at: string | null
   /** @nullable */
   readonly legacy_last_visit_at: string | null
   /** @nullable */

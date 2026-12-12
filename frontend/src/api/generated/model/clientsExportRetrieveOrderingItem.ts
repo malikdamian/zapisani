@@ -12,7 +12,11 @@ export const ClientsExportRetrieveOrderingItem = {
   '-created_at': '-created_at',
   '-first_name': '-first_name',
   '-last_name': '-last_name',
+  '-last_visit_at': '-last_visit_at',
+  '-next_visit_at': '-next_visit_at',
   created_at: 'created_at',
   first_name: 'first_name',
   last_name: 'last_name',
+  last_visit_at: 'last_visit_at',
+  next_visit_at: 'next_visit_at',
 } as const

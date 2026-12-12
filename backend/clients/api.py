@@ -55,6 +55,7 @@ from .models import (
     ClientTag,
 )
 from .text import normalise_phone
+from .visits import with_visit_dates
 
 CLIENT_PERMISSIONS: list[type[BasePermission]] = [
     IsAuthenticated,
@@ -178,6 +179,14 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
         help_text="Other active clients with the same phone: a warning, saving is allowed."
     )
     referred_by_client = ClientRefSerializer(source="referred_by", read_only=True, allow_null=True)
+    last_visit_at = serializers.DateTimeField(
+        read_only=True,
+        allow_null=True,
+        help_text="The latest completed visit, or the Beautymanago date when it is later.",
+    )
+    next_visit_at = serializers.DateTimeField(
+        read_only=True, allow_null=True, help_text="The earliest scheduled or confirmed visit."
+    )
 
     class Meta:
         model = Client
@@ -206,6 +215,8 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
             "tags",
             "consents",
             "external_id",
+            "last_visit_at",
+            "next_visit_at",
             "legacy_last_visit_at",
             "legacy_last_staff",
             "legacy_last_staff_text",
@@ -454,6 +465,9 @@ class ClientViewSet(
     pagination_class = ClientPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = ClientFilter
+
+    def get_queryset(self) -> QuerySet[Client]:
+        return with_visit_dates(super().get_queryset())
 
     def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         page = self.paginate_queryset(self.filter_queryset(self.get_queryset()))
