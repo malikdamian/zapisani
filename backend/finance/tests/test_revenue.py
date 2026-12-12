@@ -16,6 +16,7 @@ pytestmark = pytest.mark.django_db
 SOURCES = "revenuesource-list"
 REVENUE = "revenue-list"
 PRODUCTS = "Sprzedaż kosmetyków"
+VOUCHERS = "Sprzedaż voucherów"
 
 
 @pytest.fixture
@@ -51,7 +52,8 @@ def test_a_new_business_starts_with_the_default_sources(owner):
     rows = owner.get(reverse(SOURCES)).json()
 
     assert [row["name"] for row in rows] == [source["name"] for source in default_revenue_sources()]
-    assert [row["name"] for row in rows] == ["Zabiegi", "Szkolenia", PRODUCTS]
+    assert [row["name"] for row in rows] == ["Zabiegi", "Szkolenia", PRODUCTS, VOUCHERS]
+    assert [row["name"] for row in rows if row["is_system"]] == ["Zabiegi", PRODUCTS, VOUCHERS]
     assert [row["name"] for row in rows if row["tracks_purchase_cost"]] == [PRODUCTS]
 
 
@@ -61,7 +63,7 @@ def test_a_new_source_goes_to_the_end(owner):
     )
 
     assert response.status_code == 201
-    assert source_names(owner) == ["Zabiegi", "Szkolenia", PRODUCTS, "Vouchery"]
+    assert source_names(owner) == ["Zabiegi", "Szkolenia", PRODUCTS, VOUCHERS, "Vouchery"]
 
 
 def test_source_names_are_unique_ignoring_case(owner, tenant_a, tenant_b):
@@ -80,8 +82,23 @@ def test_archived_sources_stay_in_the_list(owner, tenant_a):
     training = revenue_source(tenant_a, "Szkolenia")
     owner.patch(detail("revenuesource", training), {"is_archived": True}, format="json")
 
-    assert source_names(owner) == ["Zabiegi", PRODUCTS]
-    assert len(owner.get(reverse(SOURCES)).json()) == 3
+    assert source_names(owner) == ["Zabiegi", PRODUCTS, VOUCHERS]
+    assert len(owner.get(reverse(SOURCES)).json()) == 4
+
+
+def test_checkout_sources_can_be_renamed_but_not_archived(owner, tenant_a):
+    url = detail("revenuesource", revenue_source(tenant_a))
+
+    archived = owner.patch(url, {"is_archived": True}, format="json")
+    renamed = owner.patch(url, {"name": "Usługi"}, format="json")
+
+    assert archived.status_code == 400
+    assert archived.json() == {
+        "is_archived": [
+            "Rozliczenia wizyt zapisują przychód w tym źródle, więc nie można go zarchiwizować."
+        ]
+    }
+    assert renamed.json()["name"] == "Usługi"
 
 
 def test_moving_swaps_sources(owner, tenant_a):
@@ -90,7 +107,7 @@ def test_moving_swaps_sources(owner, tenant_a):
     response = owner.post(detail("revenuesource", products, "move"), {"direction": "up"})
 
     assert response.status_code == 204
-    assert source_names(owner) == ["Zabiegi", PRODUCTS, "Szkolenia"]
+    assert source_names(owner) == ["Zabiegi", PRODUCTS, "Szkolenia", VOUCHERS]
 
 
 # --- Permissions -------------------------------------------------------------------------------
@@ -387,4 +404,4 @@ def test_other_businesses_revenue_is_not_counted(owner, tenant_b, november):
     body = owner.get(reverse("revenue-summary"), {"is_archived": "false"}).json()
 
     assert (body["count"], body["gross_total"]) == (5, "19990.00")
-    assert RevenueSource.objects.filter(tenant=tenant_b).count() == 3
+    assert RevenueSource.objects.filter(tenant=tenant_b).count() == 4

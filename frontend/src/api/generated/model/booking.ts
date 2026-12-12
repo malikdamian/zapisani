@@ -6,6 +6,7 @@
  */
 import type { BookingClient } from './bookingClient'
 import type { BookingItem } from './bookingItem'
+import type { BookingSale } from './bookingSale'
 import type { BookingSourceEnum } from './bookingSourceEnum'
 import type { BookingStatusEnum } from './bookingStatusEnum'
 import type { BookingWarningEnum } from './bookingWarningEnum'
@@ -38,4 +39,6 @@ export interface Booking {
   /** Warnings the visit was saved despite. */
   readonly overridden_rules: readonly BookingWarningEnum[]
   readonly items: readonly BookingItem[]
+  /** The checkout of a closed visit. */
+  readonly sale: BookingSale | null
 }

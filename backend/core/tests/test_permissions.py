@@ -21,7 +21,13 @@ DEFAULTS = {
         Perm.MANAGE_OWN_BOOKINGS,
         Perm.MANAGE_ALL_BOOKINGS,
     },
-    Role.STAFF: {Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS, Perm.MANAGE_OWN_BOOKINGS},
+    # Staff close their own visits, so they take payments at the cash desk (step 4 spec).
+    Role.STAFF: {
+        Perm.EDIT_OWN_SCHEDULE,
+        Perm.CASH_DESK,
+        Perm.MANAGE_CLIENTS,
+        Perm.MANAGE_OWN_BOOKINGS,
+    },
 }
 
 
@@ -38,6 +44,7 @@ def test_overrides_change_single_permissions():
 
     assert membership.permissions == [
         Perm.VIEW_FINANCE,
+        Perm.CASH_DESK,
         Perm.MANAGE_CLIENTS,
         Perm.MANAGE_OWN_BOOKINGS,
     ]
@@ -54,6 +61,7 @@ def test_overrides_of_removed_flags_are_ignored():
 
     assert membership.permissions == [
         Perm.EDIT_OWN_SCHEDULE,
+        Perm.CASH_DESK,
         Perm.MANAGE_CLIENTS,
         Perm.MANAGE_OWN_BOOKINGS,
     ]

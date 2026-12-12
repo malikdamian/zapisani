@@ -47,7 +47,7 @@ def test_owner_invites_a_new_person(owner_client, tenant_a, mailoutbox):
         "first_name": "Ewa",
         "last_name": "Nowak",
         "role": "staff",
-        "permissions": ["edit_own_schedule", "manage_clients", "manage_own_bookings"],
+        "permissions": ["edit_own_schedule", "cash_desk", "manage_clients", "manage_own_bookings"],
         "is_active": True,
         "status": "invited",
     }
@@ -193,6 +193,7 @@ def test_manage_staff_can_be_given_to_anyone(api_client_for, tenant_a):
     # The new person gets the staff defaults, so the inviter needs them too.
     permissions = [
         Perm.EDIT_OWN_SCHEDULE,
+        Perm.CASH_DESK,
         Perm.MANAGE_CLIENTS,
         Perm.MANAGE_OWN_BOOKINGS,
         Perm.MANAGE_STAFF,
@@ -267,7 +268,12 @@ def test_role_defaults_list_the_roles_a_person_can_be_given(owner_client):
         },
         {
             "role": "staff",
-            "permissions": ["edit_own_schedule", "manage_clients", "manage_own_bookings"],
+            "permissions": [
+                "edit_own_schedule",
+                "cash_desk",
+                "manage_clients",
+                "manage_own_bookings",
+            ],
         },
     ]
 
@@ -278,13 +284,20 @@ def test_owner_gives_a_person_an_extra_permission(owner_client, make_member, ten
     response = patch(
         owner_client,
         person,
-        permissions=["edit_own_schedule", "manage_clients", "manage_own_bookings", "view_finance"],
+        permissions=[
+            "edit_own_schedule",
+            "cash_desk",
+            "manage_clients",
+            "manage_own_bookings",
+            "view_finance",
+        ],
     )
 
     assert response.status_code == 200
     assert response.json()["permissions"] == [
         "view_finance",
         "edit_own_schedule",
+        "cash_desk",
         "manage_clients",
         "manage_own_bookings",
     ]

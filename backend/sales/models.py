@@ -1,0 +1,280 @@
+"""Checkout (step 4, DECISIONS.md "Payments"): what was sold, to whom and how it was paid.
+
+A sale is never edited: correcting it means voiding it and saving a new one (ADR 009).
+"""
+
+from decimal import Decimal
+from typing import ClassVar
+
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+from django.db.models import F, Q
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
+
+from bookings.models import Booking, BookingItem
+from clients.models import Client
+from core.models import TenantScopedModel, User
+from finance.models import PaymentMethod
+from services.models import Service, ServiceVatRate
+from staff.models import StaffMember
+
+ZERO = Decimal(0)
+not_negative = [MinValueValidator(ZERO)]
+
+
+class SaleMethod(models.TextChoices):
+    """How a sale is paid. "Free" is a flag on an item, not a method."""
+
+    CASH = "cash", _("Cash")
+    CARD = "card", _("Card")
+    BLIK = "blik", "BLIK"
+    TRANSFER = "transfer", _("Bank transfer")
+    VOUCHER = "voucher", _("Voucher")
+
+
+class SaleItemKind(models.TextChoices):
+    SERVICE = "service", pgettext_lazy("sale item", "Service")
+    PRODUCT = "product", pgettext_lazy("sale item", "Product")
+    VOUCHER = "voucher", pgettext_lazy("sale item", "Voucher")
+
+
+class SalesSettings(TenantScopedModel):
+    """The salon's checkout settings (Ustawienia); a business has at most one row."""
+
+    voucher_validity_months = models.PositiveSmallIntegerField(
+        _("voucher validity (months)"),
+        default=12,
+        validators=[MinValueValidator(1), MaxValueValidator(120)],
+    )
+    bulk_payment_method = models.CharField(
+        _("payment method when closing visits in bulk"),
+        max_length=20,
+        choices=PaymentMethod.choices,
+        default=PaymentMethod.CARD,
+    )
+    free_items_earn_commission = models.BooleanField(
+        _("free services earn commission"), default=False
+    )
+
+    class Meta:
+        verbose_name = _("checkout settings")
+        verbose_name_plural = _("checkout settings")
+        constraints = [
+            models.UniqueConstraint(fields=["tenant"], name="sales_settings_one_per_tenant"),
+        ]
+
+    def __str__(self) -> str:
+        return str(self._meta.verbose_name)
+
+
+class Sale(TenantScopedModel):
+    """A closed visit or a front-desk sale. A visit has at most one sale that is not voided."""
+
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="sales",
+        verbose_name=_("visit"),
+    )
+    client = models.ForeignKey(
+        Client,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="sales",
+        verbose_name=_("client"),
+    )
+    # The day the money was taken: its revenue entries and the cash desk day.
+    date = models.DateField(_("date"))
+    # The day of the visit (or of the sale): commission counts in its month.
+    performed_on = models.DateField(_("service date"))
+    received_by = models.ForeignKey(
+        StaffMember,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("received by"),
+    )
+    total = models.DecimalField(
+        _("total"), validators=not_negative, max_digits=10, decimal_places=2
+    )
+    note = models.TextField(_("note"), blank=True, default="")
+    is_voided = models.BooleanField(_("voided"), default=False)
+    void_reason = models.CharField(_("reason for voiding"), max_length=500, blank=True, default="")
+    voided_at = models.DateTimeField(_("voided at"), null=True, blank=True)
+    voided_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("voided by"),
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("created by"),
+    )
+
+    # The entry itself says who changed the sale and when.
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("voided_at", "voided_by", "created_by")
+
+    class Meta:
+        verbose_name = _("sale")
+        verbose_name_plural = _("sales")
+        ordering = ["-date", "-pk"]
+        indexes = [
+            models.Index(fields=["tenant", "date"], name="sales_sale_tenant_date"),
+            models.Index(fields=["tenant", "performed_on"], name="sales_sale_tenant_performed"),
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["booking"],
+                condition=Q(is_voided=False),
+                name="sales_sale_one_active_per_visit",
+            ),
+            models.CheckConstraint(condition=Q(total__gte=0), name="sales_sale_total_not_negative"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.total}"
+
+
+class SaleItem(TenantScopedModel):
+    """A service, product or voucher sold, with the prices and commission at the time of sale."""
+
+    sale = models.ForeignKey(
+        Sale, on_delete=models.PROTECT, related_name="items", verbose_name=_("sale")
+    )
+    position = models.PositiveSmallIntegerField(_("position"), default=0)
+    kind = models.CharField(_("kind"), max_length=10, choices=SaleItemKind.choices)
+    booking_item = models.ForeignKey(
+        BookingItem,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="sale_items",
+        verbose_name=_("visit service"),
+    )
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("service"),
+    )
+    name = models.CharField(_("name"), max_length=200)
+    staff_member = models.ForeignKey(
+        StaffMember,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="sale_items",
+        verbose_name=pgettext_lazy("sale item", "person"),
+    )
+    list_price = models.DecimalField(
+        _("list price"), validators=not_negative, max_digits=10, decimal_places=2
+    )
+    discount = models.DecimalField(
+        _("discount"), default=ZERO, validators=not_negative, max_digits=10, decimal_places=2
+    )
+    price = models.DecimalField(
+        _("price to pay"), validators=not_negative, max_digits=10, decimal_places=2
+    )
+    # Copied, so the accountant's summaries keep the rate of the day; empty for vouchers sold.
+    vat_rate = models.CharField(
+        _("VAT rate"), max_length=5, choices=ServiceVatRate.choices, blank=True, default=""
+    )
+    is_free = models.BooleanField(_("free"), default=False)
+    purchase_cost = models.DecimalField(
+        _("purchase cost"),
+        null=True,
+        blank=True,
+        validators=not_negative,
+        max_digits=10,
+        decimal_places=2,
+    )
+    commission_rate = models.DecimalField(
+        _("commission rate (%)"), max_digits=5, decimal_places=2, default=ZERO
+    )
+    commission_amount = models.DecimalField(
+        _("commission"), default=ZERO, max_digits=10, decimal_places=2
+    )
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "position")
+
+    class Meta:
+        verbose_name = _("sale item")
+        verbose_name_plural = _("sale items")
+        ordering = ["position", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(price=F("list_price") - F("discount")),
+                name="sales_item_price_is_list_minus_discount",
+            ),
+            models.CheckConstraint(
+                condition=Q(discount__gte=0, discount__lte=F("list_price")),
+                name="sales_item_discount_within_price",
+            ),
+            models.CheckConstraint(
+                condition=Q(is_free=False) | Q(price=0), name="sales_item_free_costs_nothing"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class SalePayment(TenantScopedModel):
+    """One payment method of a sale; a sale is paid with at most two."""
+
+    sale = models.ForeignKey(
+        Sale, on_delete=models.PROTECT, related_name="payments", verbose_name=_("sale")
+    )
+    position = models.PositiveSmallIntegerField(_("position"), default=0)
+    method = models.CharField(_("payment method"), max_length=20, choices=SaleMethod.choices)
+    amount = models.DecimalField(
+        _("amount"),
+        validators=[MinValueValidator(Decimal("0.01"))],
+        max_digits=10,
+        decimal_places=2,
+    )
+    # What the client handed over in cash, to show the change.
+    cash_received = models.DecimalField(
+        _("cash received"),
+        null=True,
+        blank=True,
+        validators=not_negative,
+        max_digits=10,
+        decimal_places=2,
+    )
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "position")
+
+    class Meta:
+        verbose_name = _("sale payment")
+        verbose_name_plural = _("sale payments")
+        ordering = ["position", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=Q(amount__gt=0), name="sales_payment_amount_positive"),
+            models.CheckConstraint(
+                condition=Q(cash_received__isnull=True)
+                | Q(method=SaleMethod.CASH, cash_received__gte=F("amount")),
+                name="sales_payment_cash_received_covers_cash",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.method} {self.amount}"
+
+    @property
+    def change(self) -> Decimal | None:
+        return None if self.cash_received is None else self.cash_received - self.amount

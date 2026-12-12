@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from clients.merge import on_merge
 from clients.models import Client
+from sales.clients import client_spend
 
 from .models import Booking, BookingItem, BookingStatus
 
@@ -21,7 +22,7 @@ class VisitSummary:
     next_visit: dt.datetime | None
     completed: int
     no_shows: int
-    # Prices of completed visits until checkout records what was paid (step 4).
+    # Sales not voided, plus the prices of visits completed before checkout existed.
     spent: Decimal
 
 
@@ -49,15 +50,18 @@ def summary(client: Client, now: dt.datetime | None = None) -> VisitSummary:
         completed=Count("pk", filter=Q(status=BookingStatus.COMPLETED)),
         no_shows=Count("pk", filter=Q(status=BookingStatus.NO_SHOW)),
     )
-    spent = BookingItem.objects.filter(
-        booking__client=client, booking__status=BookingStatus.COMPLETED
-    ).aggregate(total=Sum("price"))["total"]
+    # Visits completed before checkout existed have no sale; their prices still count.
+    without_sale = (
+        BookingItem.objects.filter(booking__client=client, booking__status=BookingStatus.COMPLETED)
+        .exclude(booking__sales__is_voided=False)
+        .aggregate(total=Sum("price"))["total"]
+    )
     upcoming = next_visits([client], now).get(client.pk)
     return VisitSummary(
         next_visit=upcoming.starts_at if upcoming else None,
         completed=counts["completed"],
         no_shows=counts["no_shows"],
-        spent=spent or Decimal(0),
+        spent=client_spend(client) + (without_sale or Decimal(0)),
     )
 
 

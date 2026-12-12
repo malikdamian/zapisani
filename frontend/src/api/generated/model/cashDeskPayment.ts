@@ -30,5 +30,10 @@ export interface CashDeskPayment {
   readonly staff_member_name: string | null
   note?: string
   is_archived?: boolean
+  /**
+   * Set when checkout wrote the entry: it is read-only.
+   * @nullable
+   */
+  readonly sale: number | null
   readonly created_at: string
 }

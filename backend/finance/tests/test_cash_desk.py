@@ -4,7 +4,7 @@ import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from core.models import Role
+from core.models import Perm, Role
 from finance.defaults import default_expense_groups
 from finance.models import Expense, Revenue
 from staff.models import StaffMember
@@ -221,6 +221,7 @@ def test_the_forms_offer_active_sources_open_categories_and_active_people(
         "Zabiegi",
         "Szkolenia",
         "Sprzedaż kosmetyków",
+        "Sprzedaż voucherów",
     ]
     assert [row["name"] for row in data["categories"]] == [
         name for group in default_expense_groups() for name in group.get("cash_desk", [])
@@ -229,8 +230,8 @@ def test_the_forms_offer_active_sources_open_categories_and_active_people(
     assert data["people"] == [{"id": anna.pk, "name": "Anna Nowak"}]
 
 
-def test_staff_cannot_use_the_cash_desk_by_default(api_client_for, tenant_a):
-    client = api_client_for(tenant_a, role=Role.STAFF)
+def test_people_without_cash_desk_cannot_use_it(api_client_for, tenant_a):
+    client = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.EDIT_OWN_SCHEDULE])
 
     assert day(client).status_code == 403
     assert client.get(reverse("cash-desk-form-options")).status_code == 403
@@ -411,7 +412,7 @@ def test_people_who_see_finance_see_the_history_of_closes(
     reopened = close_day(owner, date="2026-12-01").json()
     owner.post(reverse("cash-day-close-reopen", kwargs={"pk": reopened["id"]}))
     kept = close_day(owner, date="2026-12-01", counted_cash="10.00").json()
-    staff = api_client_for(tenant_a, role=Role.STAFF)
+    staff = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.EDIT_OWN_SCHEDULE])
 
     response = owner.get(
         reverse(CLOSES),

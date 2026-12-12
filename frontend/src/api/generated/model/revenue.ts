@@ -36,6 +36,11 @@ export interface Revenue {
   payment_method?: (typeof RevenuePaymentMethod)[keyof typeof RevenuePaymentMethod]
   note?: string
   is_archived?: boolean
+  /**
+   * Set when checkout wrote the entry: it is read-only.
+   * @nullable
+   */
+  readonly sale: number | null
   readonly created_by: HistoryUser | null
   readonly created_at: string
 }

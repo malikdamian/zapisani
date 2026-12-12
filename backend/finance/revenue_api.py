@@ -35,9 +35,13 @@ from .models import PaymentMethod, Revenue, RevenueSource
 
 
 class RevenueSourceSerializer(TenantScopedModelSerializer[RevenueSource]):
+    is_system = serializers.BooleanField(
+        read_only=True, help_text="Checkout writes to it (ADR 009): it cannot be archived."
+    )
+
     class Meta:
         model = RevenueSource
-        fields = ["id", "name", "tracks_purchase_cost", "position", "is_archived"]
+        fields = ["id", "name", "tracks_purchase_cost", "position", "is_archived", "is_system"]
         read_only_fields = ["position"]
         extra_kwargs = {
             "tracks_purchase_cost": {
@@ -54,6 +58,13 @@ class RevenueSourceSerializer(TenantScopedModelSerializer[RevenueSource]):
         if same_name.exists():
             raise serializers.ValidationError(_("A source with this name already exists."))
         return name
+
+    def validate_is_archived(self, is_archived: bool) -> bool:
+        if is_archived and self.instance is not None and self.instance.is_system:
+            raise serializers.ValidationError(
+                _("Checkout writes to this source, so it cannot be archived.")
+            )
+        return is_archived
 
 
 class RevenueSourceViewSet(
@@ -81,6 +92,14 @@ class RevenueSourceViewSet(
         return RevenueSource.objects.for_tenant(item.tenant)
 
 
+def refuse_sale_entry(entry: Revenue | None) -> None:
+    """Entries written by checkout change only with their sale (ADR 009)."""
+    if entry is not None and entry.sale_id is not None:
+        raise serializers.ValidationError(
+            _("This entry comes from a checkout. Correct the checkout instead.")
+        )
+
+
 class RevenueSerializer(TenantScopedModelSerializer[Revenue]):
     margin = serializers.DecimalField(
         max_digits=12,
@@ -104,13 +123,15 @@ class RevenueSerializer(TenantScopedModelSerializer[Revenue]):
             "payment_method",
             "note",
             "is_archived",
+            "sale",
             "created_by",
             "created_at",
         ]
-        read_only_fields = ["created_at"]
+        read_only_fields = ["sale", "created_at"]
         extra_kwargs = {
             "date": {"help_text": "For a whole month, any day of it; saved as the first day."},
             "purchase_cost": {"help_text": "Only for sources that record the purchase cost."},
+            "sale": {"help_text": "Set when checkout wrote the entry: it is read-only."},
         }
 
     def validate_source(self, source: RevenueSource) -> RevenueSource:
@@ -120,6 +141,7 @@ class RevenueSerializer(TenantScopedModelSerializer[Revenue]):
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         instance = self.instance
+        refuse_sale_entry(instance)
         current: dict[str, Any] = (
             {
                 "date": instance.date,

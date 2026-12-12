@@ -411,11 +411,24 @@ class RecurringExpenseOccurrence(TenantScopedModel):
         return f"{self.recurring_expense} {self.due_date}"
 
 
+class RevenueKey(models.TextChoices):
+    """Sources checkout writes to (ADR 009). People rename them but cannot archive them."""
+
+    TREATMENTS = "treatments", _("Treatments")
+    PRODUCTS = "products", _("Products")
+    VOUCHERS = "vouchers", _("Vouchers")
+
+
 class RevenueSource(OrderedModel):
     """Where revenue comes from, e.g. "Zabiegi" or "Sprzedaż kosmetyków"."""
 
     name = models.CharField(_("name"), max_length=100)
     tracks_purchase_cost = models.BooleanField(_("records the purchase cost"), default=False)
+    system_key = models.CharField(
+        _("system key"), max_length=20, choices=RevenueKey.choices, blank=True, default=""
+    )
+
+    history_hidden_fields = ("position", "system_key")
 
     class Meta:
         verbose_name = _("revenue source")
@@ -425,10 +438,19 @@ class RevenueSource(OrderedModel):
             models.UniqueConstraint(
                 "tenant", Lower("name"), name="finance_revenuesource_unique_name"
             ),
+            models.UniqueConstraint(
+                fields=["tenant", "system_key"],
+                condition=~Q(system_key=""),
+                name="finance_revenuesource_unique_system_key",
+            ),
         ]
 
     def __str__(self) -> str:
         return self.name
+
+    @property
+    def is_system(self) -> bool:
+        return bool(self.system_key)
 
 
 class Revenue(TenantScopedModel):
@@ -466,6 +488,15 @@ class Revenue(TenantScopedModel):
         verbose_name=_("received by"),
     )
     note = models.TextField(_("note"), blank=True, default="")
+    # Set for entries checkout writes (ADR 009): they change only with their sale.
+    sale = models.ForeignKey(
+        "sales.Sale",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="revenue_entries",
+        verbose_name=_("sale"),
+    )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -476,7 +507,7 @@ class Revenue(TenantScopedModel):
     )
     is_archived = models.BooleanField(pgettext_lazy("revenue", "archived"), default=False)
 
-    history_hidden_fields = ("created_by",)
+    history_hidden_fields = ("created_by", "sale")
 
     class Meta:
         verbose_name = _("revenue")

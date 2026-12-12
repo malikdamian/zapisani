@@ -27,6 +27,7 @@ class DefaultGroup(TypedDict, total=False):
 class DefaultRevenueSource(TypedDict, total=False):
     name: str
     tracks_purchase_cost: bool
+    system_key: str
 
 
 def default_expense_groups() -> list[DefaultGroup]:
@@ -67,4 +68,5 @@ def create_default_revenue_sources(tenant: Tenant) -> None:
             name=default["name"],
             position=position,
             tracks_purchase_cost=default.get("tracks_purchase_cost", False),
+            system_key=default.get("system_key", ""),
         )

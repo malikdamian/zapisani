@@ -206,7 +206,10 @@ ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
             Perm.MANAGE_ALL_BOOKINGS,
         }
     ),
-    Role.STAFF: frozenset({Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS, Perm.MANAGE_OWN_BOOKINGS}),
+    # Staff close their own visits; ``cash_desk`` opens only today's Kasa, never Finance.
+    Role.STAFF: frozenset(
+        {Perm.EDIT_OWN_SCHEDULE, Perm.CASH_DESK, Perm.MANAGE_CLIENTS, Perm.MANAGE_OWN_BOOKINGS}
+    ),
 }
 
 
