@@ -25,7 +25,7 @@ export type AppModule = {
 // Menu order as in the prototype. Modules add their permissions and `ready` when they are built.
 export const modules: AppModule[] = [
   { key: 'calendar', path: '/calendar' },
-  { key: 'clients', path: '/clients' },
+  { key: 'clients', path: '/clients', ready: true },
   { key: 'services', path: '/services', ready: true },
   { key: 'staff', path: '/staff', ready: true },
   { key: 'stations', path: '/stations', ready: true },

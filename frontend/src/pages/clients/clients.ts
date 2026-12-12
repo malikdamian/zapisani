@@ -1,0 +1,127 @@
+import dayjs from 'dayjs'
+
+import type {
+  Client,
+  ClientsExportRetrieveParams,
+  ClientsListParams,
+  ClientTag,
+  ConsentChannelEnum,
+  ConsentPurposeEnum,
+  ConsentRequest,
+} from '../../api/generated/model'
+
+export const PAGE_SIZE = 50
+
+export type ClientFilters = {
+  search: string
+  tags: number[]
+  withAlert: boolean
+  archived: boolean
+  page: number
+}
+
+export function parseFilters(params: URLSearchParams): ClientFilters {
+  const page = Number(params.get('page'))
+  return {
+    search: params.get('search') ?? '',
+    tags: params
+      .getAll('tag')
+      .map(Number)
+      .filter((id) => Number.isInteger(id) && id > 0),
+    withAlert: params.get('alert') === '1',
+    archived: params.get('archived') === '1',
+    page: Number.isInteger(page) && page > 1 ? page : 1,
+  }
+}
+
+export function filtersToSearchParams(filters: ClientFilters): URLSearchParams {
+  const params = new URLSearchParams()
+  if (filters.search) params.set('search', filters.search)
+  for (const tag of filters.tags) params.append('tag', String(tag))
+  if (filters.withAlert) params.set('alert', '1')
+  if (filters.archived) params.set('archived', '1')
+  if (filters.page > 1) params.set('page', String(filters.page))
+  return params
+}
+
+/** The list query; the export takes the same filters without the page. */
+export function apiParams(filters: ClientFilters): ClientsListParams {
+  return {
+    search: filters.search.trim() || undefined,
+    tag: filters.tags.length ? filters.tags : undefined,
+    has_alert: filters.withAlert || undefined,
+    is_archived: filters.archived,
+    page: filters.page,
+    page_size: PAGE_SIZE,
+  }
+}
+
+export function clientName(client: Pick<Client, 'first_name' | 'last_name'>): string {
+  return [client.first_name, client.last_name].filter(Boolean).join(' ')
+}
+
+export const CONSENT_KINDS = [
+  { channel: 'sms', purpose: 'notifications' },
+  { channel: 'sms', purpose: 'marketing' },
+  { channel: 'email', purpose: 'notifications' },
+  { channel: 'email', purpose: 'marketing' },
+] as const satisfies readonly { channel: ConsentChannelEnum; purpose: ConsentPurposeEnum }[]
+
+export type ConsentKey = `${ConsentChannelEnum}_${ConsentPurposeEnum}`
+export type ConsentValues = Record<ConsentKey, boolean>
+
+export const consentKey = (kind: { channel: ConsentChannelEnum; purpose: ConsentPurposeEnum }) =>
+  `${kind.channel}_${kind.purpose}` as ConsentKey
+
+/** The current answers of ``client``; a new client has said yes to nothing. */
+export function consentValues(client: Client | undefined): ConsentValues {
+  const values = Object.fromEntries(CONSENT_KINDS.map((kind) => [consentKey(kind), false]))
+  for (const consent of client?.consents ?? []) values[consentKey(consent)] = consent.granted
+  return values as ConsentValues
+}
+
+/** Only the answers that changed, so an untouched box records nobody's answer. */
+export function changedConsents(before: ConsentValues, after: ConsentValues): ConsentRequest[] {
+  return CONSENT_KINDS.filter((kind) => before[consentKey(kind)] !== after[consentKey(kind)]).map(
+    (kind) => ({ ...kind, granted: after[consentKey(kind)] }),
+  )
+}
+
+/** Tag names typed in the form: the ids of known tags and the names still to create. */
+export function resolveTags(
+  names: readonly string[],
+  tags: readonly ClientTag[],
+): { ids: number[]; missing: string[] } {
+  const byName = new Map(tags.map((tag) => [tag.name.toLocaleLowerCase('pl'), tag.id]))
+  const ids: number[] = []
+  const missing: string[] = []
+  for (const name of names.map((item) => item.trim()).filter(Boolean)) {
+    const id = byName.get(name.toLocaleLowerCase('pl'))
+    if (id === undefined) {
+      if (!missing.some((item) => item.toLocaleLowerCase('pl') === name.toLocaleLowerCase('pl')))
+        missing.push(name)
+    } else if (!ids.includes(id)) ids.push(id)
+  }
+  return { ids, missing }
+}
+
+/** "14 marca" or "14 marca 1990"; empty without a day and month. */
+export function birthdayLabel(client: Client): string {
+  if (!client.birth_day || !client.birth_month) return ''
+  const day = dayjs(new Date(2000, client.birth_month - 1, client.birth_day)).format('D MMMM')
+  return client.birth_year ? `${day} ${client.birth_year}` : day
+}
+
+/** Month names for the birthday: 1 → "styczeń". */
+export function monthOptions(): { value: string; label: string }[] {
+  return Array.from({ length: 12 }, (_, index) => ({
+    value: String(index + 1),
+    label: dayjs(new Date(2000, index, 1)).format('MMMM'),
+  }))
+}
+
+/** The export takes the list filters without the page. */
+export function exportParams(filters: ClientFilters): ClientsExportRetrieveParams {
+  const { search, tag, has_alert, is_archived } = apiParams(filters)
+  return { search, tag, has_alert, is_archived }
+}
