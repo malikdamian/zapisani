@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Wynagrodzenia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 1060px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">AM Salon</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="DoRozliczenia.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="Wynagrodzenia.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="Vouchery.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="Raporty.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Wynagrodzenia</h1>
+
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<div style="display: flex; border: 1px solid #d6d6d0; border-radius: 8px; overflow: hidden; background: #fff"><button style="height: 36px; padding: 0 12px; border: 0; background: #fff; cursor: pointer" aria-label="Poprzedni miesiąc">‹</button><strong style="padding: 0 14px; align-self: center">Listopad 2026</strong><button style="height: 36px; padding: 0 12px; border: 0; background: #fff; cursor: pointer" aria-label="Następny miesiąc">›</button></div>
+<span style="display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 600; background: {{stBg}}; color: {{stFg}}">{{stLabel}}</span>
+<span style="flex: 1"></span>
+<sc-if value="{{draft}}" hint-placeholder-val="{{ true }}"><button onClick="{{approve}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: {{apBg}}; color: #fff; font-weight: 600; cursor: pointer">Zatwierdź miesiąc i zapisz w Finansach</button></sc-if>
+<sc-if value="{{approved}}" hint-placeholder-val="{{ false }}"><button onClick="{{reopen}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Otwórz ponownie</button></sc-if>
+</div>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}"><div style="background: #fdecc8; border: 1px solid #f3d9a4; color: #7a4a06; border-radius: 8px; padding: 10px 14px; display: flex; gap: 12px; align-items: center"><span style="flex: 1">2 wizyty z listopada nie są rozliczone, więc nie wliczają się do prowizji. Miesiąc można zatwierdzić dopiero po ich rozliczeniu albo odwołaniu.</span><a href="DoRozliczenia.dc.html" style="font-weight: 600">Do rozliczenia</a><button onClick="{{fixOpen}}" style="height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid #e0b15c; background: #fff; cursor: pointer">Pokaż po rozliczeniu (makieta)</button></div></sc-if>
+<div style="display: flex; gap: 16px; align-items: flex-start">
+<div style="flex: 1 1 auto; min-width: 0; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 860px">
+<thead><tr style="text-align: right; font-size: 12px; color: #5f5f5a; background: #fafaf7"><th style="padding: 10px 16px; font-weight: 500; text-align: left">Osoba</th><th style="padding: 10px 8px; font-weight: 500">Usługi</th><th style="padding: 10px 8px; font-weight: 500">Podstawa</th><th style="padding: 10px 8px; font-weight: 500">Prowizja</th><th style="padding: 10px 8px; font-weight: 500">Brutto</th><th style="padding: 10px 8px; font-weight: 500">ZUS</th><th style="padding: 10px 8px; font-weight: 500">Podatek</th><th style="padding: 10px 8px; font-weight: 500">Do wypłaty</th><th style="padding: 10px 16px; font-weight: 500">Koszt salonu</th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="4"><tr style="border-top: 1px solid #efefea; text-align: right; background: {{r.bg}}">
+<td style="padding: 10px 16px; text-align: left"><button onClick="{{r.open}}" style="border: 0; background: transparent; padding: 0; cursor: pointer; text-align: left; font: inherit"><span style="display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{r.color}}"></span><span><span style="font-weight: 600; display: block">{{r.name}}</span><span style="font-size: 12px; color: #5f5f5a">{{r.contract}}</span></span></span></button></td>
+<td style="padding: 10px 8px">{{r.count}} · {{r.value}}</td><td style="padding: 10px 8px">{{r.base}}</td><td style="padding: 10px 8px">{{r.comm}}</td><td style="padding: 10px 8px; font-weight: 600">{{r.gross}}</td><td style="padding: 10px 8px; color: {{r.zusFg}}">{{r.zus}}</td><td style="padding: 10px 8px">{{r.tax}}</td><td style="padding: 10px 8px; font-weight: 700">{{r.net}}</td><td style="padding: 10px 16px">{{r.cost}}</td></tr></sc-for>
+<tr style="border-top: 2px solid #e4e4df; text-align: right; font-weight: 700; background: #fafaf7"><td style="padding: 10px 16px; text-align: left">Razem</td><td style="padding: 10px 8px">{{t.count}}</td><td style="padding: 10px 8px">{{t.base}}</td><td style="padding: 10px 8px">{{t.comm}}</td><td style="padding: 10px 8px">{{t.gross}}</td><td style="padding: 10px 8px">{{t.zus}}</td><td style="padding: 10px 8px">{{t.tax}}</td><td style="padding: 10px 8px">{{t.net}}</td><td style="padding: 10px 16px">{{t.cost}}</td></tr>
+</tbody></table></div>
+<sc-if value="{{hasDet}}" hint-placeholder-val="{{ true }}">
+<aside style="flex: 0 0 380px; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between"><div><div style="font-size: 18px; font-weight: 700">{{d.name}}</div><div style="font-size: 13px; color: #5f5f5a">{{d.contract}}</div></div><button onClick="{{closeDet}}" aria-label="Zamknij" style="border: 0; background: transparent; font-size: 20px; color: #5f5f5a; cursor: pointer">×</button></div>
+<div style="font-weight: 600">Wyliczenie</div>
+<sc-for list="{{d.calc}}" as="c" hint-placeholder-count="6"><div style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; border-bottom: 1px solid #f1f1ec; padding-bottom: 4px; font-weight: {{c.w}}"><span style="color: #3d3d39">{{c.l}}</span><span>{{c.v}}</span></div></sc-for>
+<sc-if value="{{d.canCorrect}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px; align-items: center; font-size: 13px; background: #fafaf7; border-radius: 8px; padding: 8px 10px"><span>Korekta ZUS (np. z listy księgowej)</span><input value="{{zusCorr}}" onChange="{{onZusCorr}}" placeholder="kwota" style="width: 90px; height: 30px; border: 1px solid #d6d6d0; border-radius: 6px; padding: 0 8px"></div></sc-if>
+<div style="font-weight: 600; margin-top: 6px">Usługi ({{d.count}})</div>
+<sc-for list="{{d.items}}" as="i" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 48px 1fr auto auto; gap: 8px; font-size: 13px"><span style="color: #5f5f5a">{{i.d}}</span><span>{{i.s}}</span><span style="color: #5f5f5a">{{i.p}} × {{i.r}}</span><span style="font-weight: 600">{{i.c}}</span></div></sc-for>
+<div style="font-size: 12px; color: #5f5f5a">… i pozostałe. Stawka: usługa → kategoria → domyślna osoby, z dnia wizyty.</div>
+</aside>
+</sc-if>
+</div>
+<div style="font-size: 12px; color: #5f5f5a">Kwoty przykładowe. Stawki ZUS i podatku są w Ustawieniach i trzeba je sprawdzić z księgową. Po zatwierdzeniu każda osoba trafia do kosztów pracowników w Finansach: do wypłaty, ZUS i podatek osobno.</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { det: 'Basia N.', approved: false, open: true, zusCorr: '' }; }
+  renderVals() {
+    const st = this.state;
+    const zl = (n) => n.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' zł';
+    const r2 = (n) => Math.round(n * 100) / 100;
+    const P = [
+      ['Anna M.', '#f6d7a7', 'B2B (faktura)', 'b2b', 0, 61, 18420, 0.2],
+      ['Basia N.', '#f4c7c3', 'Umowa o pracę', 'uop', 3000, 118, 15960, 0.3],
+      ['Celina K.', '#c9e7b8', 'Umowa zlecenie · studentka do 26 lat', 'student', 0, 74, 11840, 0.35],
+      ['Dorota W.', '#bcd4f6', 'Umowa o pracę (1/2 etatu)', 'uop', 2500, 96, 7620, 0.38]
+    ];
+    const calc = (p) => {
+      const comm = r2(p[6] * p[7]); const gross = r2(p[4] + comm);
+      if (p[3] !== 'uop') return { comm, gross, ezus: 0, health: 0, tax: 0, rzus: 0, net: gross, steps: [] };
+      const ezus = r2(gross * 0.1371); const health = r2((gross - ezus) * 0.09);
+      const tax = Math.max(0, Math.round((Math.round(gross - ezus - 250)) * 0.12 - 300));
+      const rzus = r2(gross * 0.2048); const net = r2(gross - ezus - health - tax);
+      return { comm, gross, ezus, health, tax, rzus, net };
+    };
+    const tot = { count: 0, base: 0, comm: 0, gross: 0, zus: 0, tax: 0, net: 0, cost: 0 };
+    const rows = P.map((p) => {
+      const c = calc(p); let zus = r2(c.ezus + c.health + c.rzus);
+      const corrected = p[0] === 'Basia N.' && st.zusCorr !== '' && !isNaN(Number(st.zusCorr.replace(',', '.')));
+      if (corrected) zus = Number(st.zusCorr.replace(',', '.'));
+      const cost = r2(c.net + zus + c.tax);
+      tot.count += p[5]; tot.base += p[4]; tot.comm += c.comm; tot.gross += c.gross; tot.zus += zus; tot.tax += c.tax; tot.net += c.net; tot.cost += cost;
+      return { p, c, zus, cost, corrected };
+    });
+    const dr = rows.find((x) => x.p[0] === st.det);
+    let d = {};
+    if (dr) {
+      const p = dr.p, c = dr.c;
+      const L = [['Podstawa (brutto)', zl(p[4])], ['Prowizja od ' + p[5] + ' usług za ' + zl(p[6]), zl(c.comm)], ['Brutto', zl(c.gross), 600]];
+      if (p[3] === 'uop') L.push(['ZUS pracownika 13,71%', '−' + zl(c.ezus)], ['Zdrowotna 9%', '−' + zl(c.health)], ['Zaliczka na podatek', '−' + zl(c.tax)], ['Do wypłaty', zl(c.net), 700], ['ZUS pracodawcy 20,48%', '+' + zl(c.rzus)], ['Razem do ZUS' + (dr.corrected ? ' (korekta)' : ''), zl(dr.zus)], ['Koszt salonu', zl(dr.cost), 700]);
+      else if (p[3] === 'student') L.push(['Bez ZUS i podatku (studentka do 26 lat)', '0,00 zł'], ['Do wypłaty', zl(c.net), 700], ['Koszt salonu', zl(dr.cost), 700]);
+      else L.push(['B2B: ZUS i podatek płaci sama', '0,00 zł'], ['Kwota faktury', zl(c.net), 700]);
+      const I = { 'Basia N.': [['2.11', 'Manicure hybrydowy', 140, '30%'], ['2.11', 'Uzupełnienie żelu', 144, '30%'], ['3.11', 'Manicure hybrydowy (voucher)', 140, '30%'], ['3.11', 'Pedicure hybrydowy', 170, '30%'], ['4.11', 'Naprawa paznokcia (gratis)', 0, '–']] };
+      const items = (I[p[0]] || [['2.11', 'RF twarz', 250, Math.round(p[7] * 100) + '%'], ['2.11', 'Depilacja laserowa: nogi', 450, '15%'], ['5.11', 'Konsultacja', 100, Math.round(p[7] * 100) + '%']]).map((i) => ({ d: i[0], s: i[1], p: zl(i[2]), r: i[3], c: i[3] === '–' ? '0,00 zł' : zl(i[2] * parseInt(i[3]) / 100) }));
+      d = { name: p[0], contract: p[2], calc: L.map(([l, v, w]) => ({ l, v, w: w || 400 })), canCorrect: p[3] === 'uop' && p[0] === 'Basia N.' && !st.approved, count: String(p[5]), items };
+    }
+    const ok = !st.open;
+    return {
+      rows: rows.map(({ p, c, zus, cost, corrected }) => ({ name: p[0], color: p[1], contract: p[2], count: String(p[5]), value: zl(p[6]), base: zl(p[4]), comm: zl(c.comm), gross: zl(c.gross), zus: zl(zus), zusFg: corrected ? '#9a3412' : '#1d1d1b', tax: zl(c.tax), net: zl(c.net), cost: zl(cost), bg: st.det === p[0] ? '#f0f7f5' : '#fff', open: () => this.setState({ det: p[0] }) })),
+      t: { count: String(tot.count), base: zl(tot.base), comm: zl(tot.comm), gross: zl(tot.gross), zus: zl(tot.zus), tax: zl(tot.tax), net: zl(tot.net), cost: zl(tot.cost) },
+      hasDet: !!dr, d, closeDet: () => this.setState({ det: null }),
+      zusCorr: st.zusCorr, onZusCorr: (e) => this.setState({ zusCorr: e.target.value }),
+      draft: !st.approved, approved: st.approved, stLabel: st.approved ? 'Zatwierdzony 3.12 · zapisany w Finansach' : 'Wersja robocza', stBg: st.approved ? '#dcfce7' : '#fdecc8', stFg: st.approved ? '#166534' : '#7a4a06',
+      apBg: ok ? '#0f5f57' : '#9fbfba', approve: () => { if (ok) this.setState({ approved: true }); }, reopen: () => this.setState({ approved: false }),
+      open: st.open && !st.approved, fixOpen: () => this.setState({ open: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

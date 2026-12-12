@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Vouchery</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 900px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">AM Salon</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="DoRozliczenia.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="Wynagrodzenia.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="Vouchery.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Vouchery</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="Raporty.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Vouchery</h1>
+
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px">
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 12px 16px"><div style="font-size: 12px; color: #5f5f5a">Sprzedane w grudniu</div><div style="font-size: 22px; font-weight: 700">{{soldSum}}</div><div style="font-size: 12px; color: #5f5f5a">{{soldCount}} vouchery · przychód w dniu sprzedaży</div></div>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 12px 16px"><div style="font-size: 12px; color: #5f5f5a">Do wykorzystania (aktywne)</div><div style="font-size: 22px; font-weight: 700">{{openSum}}</div><div style="font-size: 12px; color: #5f5f5a">usługi, które salon jest winien klientkom</div></div>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 12px 16px"><div style="font-size: 12px; color: #5f5f5a">Wygasają w ciągu 30 dni</div><div style="font-size: 22px; font-weight: 700; color: #9a3412">1</div><div style="font-size: 12px; color: #5f5f5a">saldo 80,00 zł</div></div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<input aria-label="Szukaj vouchera" placeholder="Kod, kupująca lub obdarowana" value="{{q}}" onChange="{{onQ}}" style="height: 40px; width: 320px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff">
+<div style="display: flex; border: 1px solid #d6d6d0; border-radius: 8px; overflow: hidden; background: #fff"><sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button onClick="{{f.go}}" style="height: 38px; padding: 0 12px; border: 0; background: {{f.bg}}; font-weight: {{f.w}}; cursor: pointer">{{f.l}}</button></sc-for></div>
+<span style="flex: 1"></span>
+<button style="height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Dodaj istniejący (papierowy)</button>
+<button onClick="{{openSell}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #0f5f57; color: #fff; font-weight: 600; cursor: pointer">Sprzedaj voucher</button>
+</div>
+<div style="display: flex; gap: 16px; align-items: flex-start">
+<div style="flex: 1 1 auto; min-width: 0; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 760px">
+<thead><tr style="text-align: left; font-size: 12px; color: #5f5f5a; background: #fafaf7"><th style="padding: 10px 16px; font-weight: 500">Kod</th><th style="padding: 10px 8px; font-weight: 500">Rodzaj</th><th style="padding: 10px 8px; font-weight: 500; text-align: right">Saldo</th><th style="padding: 10px 8px; font-weight: 500">Ważny do</th><th style="padding: 10px 8px; font-weight: 500">Kupiła</th><th style="padding: 10px 16px; font-weight: 500">Status</th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="6"><tr style="border-top: 1px solid #efefea; background: {{r.bg}}"><td style="padding: 10px 16px; font-weight: 700; letter-spacing: 1px"><button onClick="{{r.open}}" style="border: 0; background: transparent; font: inherit; letter-spacing: 1px; cursor: pointer; padding: 0">{{r.code}}</button></td><td style="padding: 10px 8px">{{r.kind}}</td><td style="padding: 10px 8px; text-align: right; font-weight: 600">{{r.balance}}</td><td style="padding: 10px 8px; color: {{r.validFg}}">{{r.valid}}</td><td style="padding: 10px 8px">{{r.buyer}}</td><td style="padding: 10px 16px"><span style="display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.sBg}}; color: {{r.sFg}}">{{r.status}}</span></td></tr></sc-for></tbody></table></div>
+<sc-if value="{{hasDet}}" hint-placeholder-val="{{ false }}">
+<aside style="flex: 0 0 340px; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between"><div><div style="font-size: 20px; font-weight: 700; letter-spacing: 1px">{{d.code}}</div><div style="color: #5f5f5a; font-size: 13px">{{d.kind}}</div></div><button onClick="{{closeDet}}" aria-label="Zamknij" style="border: 0; background: transparent; font-size: 20px; color: #5f5f5a; cursor: pointer">×</button></div>
+<div style="display: flex; gap: 10px"><div style="flex: 1; background: #fafaf7; border-radius: 8px; padding: 8px 10px"><div style="font-size: 12px; color: #5f5f5a">Saldo</div><div style="font-weight: 700; font-size: 18px">{{d.balance}}</div></div><div style="flex: 1; background: #fafaf7; border-radius: 8px; padding: 8px 10px"><div style="font-size: 12px; color: #5f5f5a">Ważny do</div><div style="font-weight: 700; font-size: 18px">{{d.valid}}</div></div></div>
+<div style="font-size: 13px">Kupiła: <strong>{{d.buyer}}</strong></div>
+<div style="font-weight: 600; margin-top: 4px">Historia</div>
+<sc-for list="{{d.hist}}" as="h" hint-placeholder-count="3"><div style="display: flex; gap: 10px; font-size: 13px; border-bottom: 1px solid #efefea; padding-bottom: 6px"><span style="width: 78px; color: #5f5f5a">{{h.d}}</span><span style="flex: 1">{{h.t}}</span><span style="font-weight: 600">{{h.a}}</span></div></sc-for>
+<div style="display: flex; gap: 8px; margin-top: 4px"><button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Przedłuż ważność</button><button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #f5b5b5; background: #fff; color: #991b1b; font-weight: 600; cursor: pointer">Unieważnij</button></div>
+</aside>
+</sc-if>
+</div>
+<sc-if value="{{sell}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; background: #1d1d1b55; display: flex; align-items: flex-start; justify-content: center; padding-top: 80px; z-index: 30">
+<div role="dialog" aria-label="Sprzedaj voucher" style="width: 520px; background: #fff; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 50px #00000040">
+<div style="display: flex; justify-content: space-between"><strong style="font-size: 20px">Sprzedaj voucher</strong><button onClick="{{closeSell}}" aria-label="Zamknij" style="border: 0; background: transparent; font-size: 22px; color: #5f5f5a; cursor: pointer">×</button></div>
+<div style="display: flex; border: 1px solid #d6d6d0; border-radius: 8px; overflow: hidden"><sc-for list="{{kinds}}" as="k" hint-placeholder-count="2"><button onClick="{{k.go}}" style="flex: 1; height: 38px; border: 0; background: {{k.bg}}; font-weight: 600; cursor: pointer">{{k.l}}</button></sc-for></div>
+<sc-if value="{{kAmount}}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Kwota<input placeholder="np. 300" value="300" style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; box-sizing: border-box; width: 100%"></label></sc-if>
+<sc-if value="{{kService}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Usługa<input value="RF twarz · 250 zł" style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; box-sizing: border-box; width: 100%"></label></sc-if>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Kupuje (opcjonalnie)<input placeholder="Szukaj klientki" style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Dla kogo (opcjonalnie)<input placeholder="Imię obdarowanej" style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Ważny do<input value="12.12.2027" style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Kod<input value="H3RW 9TKA" style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; box-sizing: border-box; width: 100%; letter-spacing: 1px; font-weight: 700"></label>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><span style="font-weight: 600; align-self: center">Płatność</span><button style="height: 34px; padding: 0 12px; border-radius: 999px; border: 2px solid #0f5f57; background: #cfe6e1; font-weight: 600">Karta</button><button style="height: 34px; padding: 0 12px; border-radius: 999px; border: 2px solid #e4e4df; background: #fff; font-weight: 600">Gotówka</button><button style="height: 34px; padding: 0 12px; border-radius: 999px; border: 2px solid #e4e4df; background: #fff; font-weight: 600">BLIK</button><button style="height: 34px; padding: 0 12px; border-radius: 999px; border: 2px solid #e4e4df; background: #fff; font-weight: 600">Przelew</button></div>
+<div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #efefea; padding-top: 12px"><button onClick="{{closeSell}}" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #d6d6d0; background: #fff; font-weight: 600; cursor: pointer">Anuluj</button><button onClick="{{closeSell}}" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 0; background: #0f5f57; color: #fff; font-weight: 600; cursor: pointer">Sprzedaj</button></div>
+</div></div>
+</sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', f: 'active', det: null, sell: false, kind: 'amount' }; }
+  renderVals() {
+    const st = this.state;
+    const zl = (n) => n.toFixed(2).replace('.', ',') + ' zł';
+    const S = { active: ['Aktywny', '#dcefe9', '#0a4540'], used: ['Wykorzystany', '#e8e8e3', '#3d3d39'], expired: ['Wygasł', '#fdecc8', '#7a4a06'], voided: ['Unieważniony', '#fee2e2', '#991b1b'] };
+    const V = [
+      ['K7P4M2XQ', 'Kwotowy 300 zł', 120, '30.06.2027', 'Iwona Pawlak', 'active', [['14.06', 'Sprzedaż · karta', '+300,00 zł'], ['2.09', 'Manicure hybrydowy · Basia N.', '−140,00 zł'], ['20.11', 'Henna brwi · Dorota W.', '−40,00 zł']]],
+      ['H2N8RV4D', 'Usługa: RF twarz', 250, '5.12.2027', 'Marta Kowalczyk', 'active', [['5.12', 'Sprzedaż · BLIK', '+250,00 zł']]],
+      ['T9WQ3K7M', 'Kwotowy 200 zł', 80, '8.01.2027', 'Paulina Kos', 'active', [['8.01', 'Sprzedaż · gotówka', '+200,00 zł'], ['3.03', 'Pedicure leczniczy · Celina K.', '−120,00 zł']]],
+      ['P4D6ZX2C', 'Kwotowy 500 zł', 500, '10.12.2027', '–', 'active', [['10.12', 'Sprzedaż · karta', '+500,00 zł']]],
+      ['M3KR7W9B', 'Usługa: Pedicure hybrydowy', 0, '1.10.2026', 'Zofia Lis', 'used', [['1.04', 'Sprzedaż · karta', '+170,00 zł'], ['15.05', 'Pedicure hybrydowy · Celina K.', '−170,00 zł']]],
+      ['B8XT2N6P', 'Kwotowy 150 zł', 150, '1.11.2026', 'Ewa Duda', 'expired', [['1.11.2025', 'Sprzedaż · gotówka', '+150,00 zł']]]
+    ];
+    const q = st.q.toLowerCase().replace(/\s/g, '');
+    const rows = V.filter((v) => (st.f === 'all' || v[5] === st.f) && (!q || (v[0] + v[4]).toLowerCase().replace(/\s/g, '').includes(q)));
+    const fmt = (c) => c.slice(0, 4) + ' ' + c.slice(4);
+    const dv = V.find((v) => v[0] === st.det);
+    return {
+      soldSum: '1 250,00 zł', soldCount: '4', openSum: zl(V.filter((v) => v[5] === 'active').reduce((a, v) => a + v[2], 0)),
+      q: st.q, onQ: (e) => this.setState({ q: e.target.value }),
+      filters: [['active', 'Aktywne'], ['used', 'Wykorzystane'], ['expired', 'Wygasłe'], ['all', 'Wszystkie']].map(([k, l]) => ({ l, bg: st.f === k ? '#cfe6e1' : '#fff', w: st.f === k ? 600 : 400, go: () => this.setState({ f: k }) })),
+      rows: rows.map((v) => ({ code: fmt(v[0]), kind: v[1], balance: zl(v[2]), valid: v[3], validFg: v[0] === 'T9WQ3K7M' ? '#9a3412' : '#1d1d1b', buyer: v[4], status: S[v[5]][0], sBg: S[v[5]][1], sFg: S[v[5]][2], bg: st.det === v[0] ? '#f0f7f5' : '#fff', open: () => this.setState({ det: v[0] }) })),
+      hasDet: !!dv, d: dv ? { code: fmt(dv[0]), kind: dv[1], balance: zl(dv[2]), valid: dv[3], buyer: dv[4], hist: dv[6].map((h) => ({ d: h[0], t: h[1], a: h[2] })) } : {}, closeDet: () => this.setState({ det: null }),
+      sell: st.sell, openSell: () => this.setState({ sell: true }), closeSell: () => this.setState({ sell: false }),
+      kinds: [['amount', 'Na kwotę'], ['service', 'Na usługę']].map(([k, l]) => ({ l, bg: st.kind === k ? '#cfe6e1' : '#fff', go: () => this.setState({ kind: k }) })),
+      kAmount: st.kind === 'amount', kService: st.kind === 'service'
+    };
+  }
+}
+</script>
+</body>
+</html>
