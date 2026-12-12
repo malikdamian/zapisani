@@ -455,6 +455,53 @@ paths:
                 items:
                   $ref: '#/components/schemas/FreeSlot'
           description: ''
+  /api/bookings/quick-search/:
+    get:
+      operationId: bookings_quick_search_list
+      description: Clients for the search in the header, with their next visit (CAL-7).
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 2
+        description: A few digits of the phone, or a name.
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuickSearchResult'
+          description: ''
+  /api/bookings/summary/:
+    get:
+      operationId: bookings_summary_retrieve
+      description: 'The counters of a client''s card: next visit, completed visits,
+        no-shows, spend.'
+      parameters:
+      - in: query
+        name: client
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitSummary'
+          description: ''
   /api/clients/:
     get:
       operationId: clients_list
@@ -7523,6 +7570,23 @@ components:
           $ref: '#/components/schemas/MoveDirectionEnum'
       required:
       - direction
+    NextVisit:
+      type: object
+      properties:
+        booking:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+        service:
+          type: integer
+        staff_member:
+          type: integer
+      required:
+      - booking
+      - service
+      - staff_member
+      - starts_at
     NullEnum:
       enum:
       - null
@@ -8557,6 +8621,18 @@ components:
           description: 'The Beautymanago price list: XLSX, CSV or TSV.'
       required:
       - file
+    QuickSearchResult:
+      type: object
+      properties:
+        client:
+          $ref: '#/components/schemas/BookingClient'
+        next_visit:
+          allOf:
+          - $ref: '#/components/schemas/NextVisit'
+          nullable: true
+      required:
+      - client
+      - next_visit
     ReceiptUploadRequest:
       type: object
       properties:
@@ -9948,6 +10024,27 @@ components:
       required:
       - client
       - items
+    VisitSummary:
+      type: object
+      properties:
+        next_visit:
+          type: string
+          format: date-time
+          nullable: true
+        completed:
+          type: integer
+        no_shows:
+          type: integer
+        spent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: Prices of completed visits.
+      required:
+      - completed
+      - next_visit
+      - no_shows
+      - spent
     Warning:
       type: object
       properties:

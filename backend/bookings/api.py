@@ -16,6 +16,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from clients.models import Client
+from clients.text import search
 from core.api import (
     HistoryEntrySerializer,
     TenantScopedModelSerializer,
@@ -30,6 +31,7 @@ from services.models import Resource, Service
 from staff.models import StaffMember
 
 from . import rules
+from .clients import VisitSummary, next_visits, summary
 from .models import (
     Booking,
     BookingItem,
@@ -51,6 +53,7 @@ from .visits import (
 MAX_RANGE_DAYS = 42
 # History rows saved this close together by one person are one change of the visit.
 SAME_CHANGE = dt.timedelta(seconds=2)
+QUICK_SEARCH_LIMIT = 8
 
 
 class CanBook(BasePermission):
@@ -254,6 +257,35 @@ class CalendarQuerySerializer(serializers.Serializer[None]):
         return attrs
 
 
+class ClientQuerySerializer(TenantScopedSerializer[None]):
+    client = serializers.PrimaryKeyRelatedField(queryset=Client.objects.all())
+
+
+class VisitSummarySerializer(serializers.Serializer[VisitSummary]):
+    next_visit = serializers.DateTimeField(allow_null=True)
+    completed = serializers.IntegerField()
+    no_shows = serializers.IntegerField()
+    spent = serializers.DecimalField(
+        max_digits=10, decimal_places=2, help_text="Prices of completed visits."
+    )
+
+
+class QuickSearchQuerySerializer(serializers.Serializer[None]):
+    q = serializers.CharField(min_length=2, help_text="A few digits of the phone, or a name.")
+
+
+class NextVisitSerializer(serializers.Serializer[BookingItem]):
+    booking = serializers.IntegerField(source="booking_id")
+    starts_at = serializers.DateTimeField()
+    service = serializers.IntegerField(source="service_id")
+    staff_member = serializers.IntegerField(source="staff_member_id")
+
+
+class QuickSearchResultSerializer(serializers.Serializer[dict[str, Any]]):
+    client = BookingClientSerializer()
+    next_visit = NextVisitSerializer(allow_null=True)
+
+
 class FreeSlotsQuerySerializer(TenantScopedSerializer[None]):
     staff_member = serializers.PrimaryKeyRelatedField(queryset=StaffMember.objects.all())
     service = serializers.PrimaryKeyRelatedField(queryset=Service.objects.all())
@@ -436,6 +468,39 @@ class BookingViewSet(
             )
         bookings = bookings.select_related("client").prefetch_related("items").order_by("pk")
         return Response(self.get_serializer(bookings, many=True).data)
+
+    @extend_schema(
+        parameters=[ClientQuerySerializer], responses=VisitSummarySerializer, filters=False
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def summary(self, request: Request) -> Response:
+        """The counters of a client's card: next visit, completed visits, no-shows, spend."""
+        query = ClientQuerySerializer(
+            data=request.query_params, context=self.get_serializer_context()
+        )
+        query.is_valid(raise_exception=True)
+        return Response(VisitSummarySerializer(summary(query.validated_data["client"])).data)
+
+    @extend_schema(
+        parameters=[QuickSearchQuerySerializer],
+        responses=QuickSearchResultSerializer(many=True),
+        filters=False,
+    )
+    @action(detail=False, methods=["get"], url_path="quick-search", pagination_class=None)
+    def quick_search(self, request: Request) -> Response:
+        """Clients for the search in the header, with their next visit (CAL-7)."""
+        query = QuickSearchQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        tenant = current_membership(request).tenant
+        found = list(
+            search(
+                Client.objects.for_tenant(tenant).filter(is_archived=False),
+                query.validated_data["q"],
+            )[:QUICK_SEARCH_LIMIT]
+        )
+        upcoming = next_visits(found)
+        results = [{"client": client, "next_visit": upcoming.get(client.pk)} for client in found]
+        return Response([QuickSearchResultSerializer(result).data for result in results])
 
     @extend_schema(request=CheckSerializer, responses=PlanSerializer)
     @action(detail=False, methods=["post"])

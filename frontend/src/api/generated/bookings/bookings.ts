@@ -25,14 +25,18 @@ import type {
   BookingsCalendarListParams,
   BookingsFreeSlotsListParams,
   BookingsListParams,
+  BookingsQuickSearchListParams,
+  BookingsSummaryRetrieveParams,
   CheckRequest,
   FreeSlot,
   HistoryEntry,
   PaginatedBookingList,
   PatchedVisitChangeRequest,
   Plan,
+  QuickSearchResult,
   StatusChangeRequest,
   VisitRequest,
+  VisitSummary,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -1126,6 +1130,298 @@ export function useBookingsFreeSlotsList<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getBookingsFreeSlotsListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getBookingsQuickSearchListUrl = (params: BookingsQuickSearchListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/bookings/quick-search/?${stringifiedParams}`
+    : `/api/bookings/quick-search/`
+}
+
+/**
+ * Clients for the search in the header, with their next visit (CAL-7).
+ */
+export const bookingsQuickSearchList = async (
+  params: BookingsQuickSearchListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<QuickSearchResult[]> => {
+  return apiFetch<QuickSearchResult[]>(getBookingsQuickSearchListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getBookingsQuickSearchListQueryKey = (params?: BookingsQuickSearchListParams) => {
+  return [`/api/bookings/quick-search/`, ...(params ? [params] : [])] as const
+}
+
+export const getBookingsQuickSearchListQueryOptions = <
+  TData = Awaited<ReturnType<typeof bookingsQuickSearchList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsQuickSearchListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsQuickSearchList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getBookingsQuickSearchListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof bookingsQuickSearchList>>> = ({
+    signal,
+  }) => bookingsQuickSearchList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof bookingsQuickSearchList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BookingsQuickSearchListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsQuickSearchList>>
+>
+export type BookingsQuickSearchListQueryError = ErrorType<unknown>
+
+/** Clients for the search in the header, with their next visit (CAL-7). */
+export function useBookingsQuickSearchList<
+  TData = Awaited<ReturnType<typeof bookingsQuickSearchList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsQuickSearchListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsQuickSearchList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsQuickSearchList>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsQuickSearchList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Clients for the search in the header, with their next visit (CAL-7). */
+export function useBookingsQuickSearchList<
+  TData = Awaited<ReturnType<typeof bookingsQuickSearchList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsQuickSearchListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsQuickSearchList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsQuickSearchList>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsQuickSearchList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Clients for the search in the header, with their next visit (CAL-7). */
+export function useBookingsQuickSearchList<
+  TData = Awaited<ReturnType<typeof bookingsQuickSearchList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsQuickSearchListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsQuickSearchList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Clients for the search in the header, with their next visit (CAL-7). */
+export function useBookingsQuickSearchList<
+  TData = Awaited<ReturnType<typeof bookingsQuickSearchList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsQuickSearchListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsQuickSearchList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBookingsQuickSearchListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getBookingsSummaryRetrieveUrl = (params: BookingsSummaryRetrieveParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/bookings/summary/?${stringifiedParams}`
+    : `/api/bookings/summary/`
+}
+
+/**
+ * The counters of a client's card: next visit, completed visits, no-shows, spend.
+ */
+export const bookingsSummaryRetrieve = async (
+  params: BookingsSummaryRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<VisitSummary> => {
+  return apiFetch<VisitSummary>(getBookingsSummaryRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getBookingsSummaryRetrieveQueryKey = (params?: BookingsSummaryRetrieveParams) => {
+  return [`/api/bookings/summary/`, ...(params ? [params] : [])] as const
+}
+
+export const getBookingsSummaryRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof bookingsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getBookingsSummaryRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof bookingsSummaryRetrieve>>> = ({
+    signal,
+  }) => bookingsSummaryRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof bookingsSummaryRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BookingsSummaryRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsSummaryRetrieve>>
+>
+export type BookingsSummaryRetrieveQueryError = ErrorType<unknown>
+
+/** The counters of a client's card: next visit, completed visits, no-shows, spend. */
+export function useBookingsSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof bookingsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsSummaryRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The counters of a client's card: next visit, completed visits, no-shows, spend. */
+export function useBookingsSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof bookingsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The counters of a client's card: next visit, completed visits, no-shows, spend. */
+export function useBookingsSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof bookingsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The counters of a client's card: next visit, completed visits, no-shows, spend. */
+export function useBookingsSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof bookingsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBookingsSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>
