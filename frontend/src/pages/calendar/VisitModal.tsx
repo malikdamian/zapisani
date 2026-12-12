@@ -60,6 +60,8 @@ export type VisitDraft = {
   day?: Date
   client?: VisitClient
   booking?: Booking
+  /** A client to add, e.g. with the number typed in the quick search. */
+  newClient?: Partial<NewClient>
 }
 
 type Props = {
@@ -109,6 +111,15 @@ type NewClient = {
 }
 
 const TIMES = timeOptions()
+const EMPTY_CLIENT: NewClient = {
+  first_name: '',
+  last_name: '',
+  phone: '',
+  email: '',
+  alert: '',
+  sms: true,
+  marketing: false,
+}
 
 function VisitForm({
   draft,
@@ -132,7 +143,9 @@ function VisitForm({
   const [client, setClient] = useState<VisitClient | null>(
     editing?.client_info ?? draft.client ?? null,
   )
-  const [newClient, setNewClient] = useState<NewClient | null>(null)
+  const [newClient, setNewClient] = useState<NewClient | null>(
+    draft.newClient ? { ...EMPTY_CLIENT, ...draft.newClient } : null,
+  )
   const [serviceId, setServiceId] = useState<number | null>(first?.service ?? null)
   const service = services.data?.find((item) => item.id === serviceId) ?? null
   const [picked, setPerson] = useState<number | null>(

@@ -512,6 +512,17 @@
       "delete": "Usuń"
     }
   },
+  "quickSearch": {
+    "label": "Szybkie wyszukiwanie klientki",
+    "placeholder": "Telefon lub nazwisko, np. 4567",
+    "nextVisit": "Następna: {{when}} · {{details}}",
+    "noNextVisit": "Brak zaplanowanych wizyt",
+    "card": "Karta",
+    "noPhone": "Brak klientki z numerem {{phone}}.",
+    "noName": "Brak klientki „{{name}}”.",
+    "addWithPhone": "Dodaj klientkę z tym numerem",
+    "add": "Dodaj klientkę"
+  },
   "clients": {
     "add": "Dodaj klientkę",
     "export": "Eksport CSV",
@@ -616,6 +627,7 @@
       },
       "tabs": {
         "data": "Dane i zgody",
+        "visits": "Wizyty",
         "history": "Historia zmian"
       },
       "data": "Dane",
@@ -635,6 +647,13 @@
       "consentSaved": "Zapisano zgodę.",
       "merge": "Połącz z duplikatem",
       "book": "Umów wizytę"
+    },
+    "visits": {
+      "none": "brak",
+      "when": "Termin",
+      "empty": "Brak wizyt w Zapisani.",
+      "loadFailed": "Nie udało się wczytać wizyt.",
+      "legacy": "Wizyty sprzed przejścia są w Beautymanago; ostatnia z importu: {{date}}, {{staff}}."
     },
     "duplicates": {
       "button": "Duplikaty ({{count}})",

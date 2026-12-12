@@ -44,6 +44,7 @@ import { formatDate, formatPhone, formatRate } from '../../lib/format'
 import { ClientModal } from './ClientModal'
 import { VisitModal } from '../calendar/VisitModal'
 import { canBook } from '../calendar/visitForm'
+import { ClientCounters, ClientVisitsTab } from './ClientVisits'
 import { MergeModal } from './MergeModal'
 import { birthdayLabel, clientName } from './clients'
 import { ConsentsSection } from './ConsentsSection'
@@ -219,24 +220,14 @@ function ClientCard({ client }: { client: Client }) {
             </Alert>
           )}
 
-          <SimpleGrid cols={{ base: 2, sm: 4 }}>
-            {(['nextVisit', 'completedVisits', 'spent', 'noShows'] as const).map((key) => (
-              <Paper key={key} bg="var(--mantine-color-gray-0)" p="sm">
-                <Text size="xs" c="dimmed">
-                  {t(`clients.card.counters.${key}`)}
-                </Text>
-                <Text size="lg" fw={700}>
-                  –
-                </Text>
-              </Paper>
-            ))}
-          </SimpleGrid>
+          <ClientCounters client={client} />
         </Stack>
       </Paper>
 
       <Tabs defaultValue="data" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="data">{t('clients.card.tabs.data')}</Tabs.Tab>
+          <Tabs.Tab value="visits">{t('clients.card.tabs.visits')}</Tabs.Tab>
           <Tabs.Tab value="history">{t('clients.card.tabs.history')}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="data" pt="md">
@@ -244,6 +235,9 @@ function ClientCard({ client }: { client: Client }) {
             <DataSection client={client} />
             <ConsentsSection client={client} canManage={canManage} />
           </SimpleGrid>
+        </Tabs.Panel>
+        <Tabs.Panel value="visits" pt="md">
+          <ClientVisitsTab client={client} />
         </Tabs.Panel>
         <Tabs.Panel value="history" pt="md">
           <Paper withBorder p="lg">

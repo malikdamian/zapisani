@@ -1,0 +1,127 @@
+import {
+  Alert,
+  Badge,
+  Center,
+  Group,
+  Loader,
+  Pagination,
+  Paper,
+  SimpleGrid,
+  Table,
+  Text,
+} from '@mantine/core'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { useBookingsList, useBookingsSummaryRetrieve } from '../../api/generated/bookings/bookings'
+import type { Client } from '../../api/generated/model'
+import { useServicesList } from '../../api/generated/services/services'
+import { useStaffMembersList } from '../../api/generated/staff/staff'
+import { formatDate, formatDateTime, formatMoney, formatPrice } from '../../lib/format'
+import { staffName, statusColor } from '../calendar/calendar'
+
+// The page size of the bookings list.
+const PAGE_SIZE = 50
+
+/** The four counters of the card (mockup "Karta"). */
+export function ClientCounters({ client }: { client: Client }) {
+  const { t } = useTranslation()
+  const summary = useBookingsSummaryRetrieve({ client: client.id })
+  const data = summary.data
+  const values = {
+    nextVisit: data?.next_visit ? formatDateTime(data.next_visit) : t('clients.visits.none'),
+    completedVisits: data ? String(data.completed) : '–',
+    spent: data ? formatMoney(data.spent) : '–',
+    noShows: data ? String(data.no_shows) : '–',
+  }
+  return (
+    <SimpleGrid cols={{ base: 2, sm: 4 }}>
+      {(['nextVisit', 'completedVisits', 'spent', 'noShows'] as const).map((key) => (
+        <Paper key={key} bg="var(--mantine-color-gray-0)" p="sm">
+          <Text size="xs" c="dimmed">
+            {t(`clients.card.counters.${key}`)}
+          </Text>
+          <Text size="lg" fw={700} c={key === 'noShows' && data?.no_shows ? 'red.8' : undefined}>
+            {summary.isPending ? '–' : values[key]}
+          </Text>
+        </Paper>
+      ))}
+    </SimpleGrid>
+  )
+}
+
+/** The "Wizyty" tab: the client's visits, the next ones first. */
+export function ClientVisitsTab({ client }: { client: Client }) {
+  const { t } = useTranslation()
+  const [page, setPage] = useState(1)
+  const visits = useBookingsList({ client: client.id, page })
+  const services = useServicesList()
+  const staff = useStaffMembersList()
+  const serviceName = (id: number) => services.data?.find((item) => item.id === id)?.name ?? '–'
+  const person = (id: number) => {
+    const found = staff.data?.find((item) => item.id === id)
+    return found ? staffName(found) : '–'
+  }
+  const rows = visits.data?.results ?? []
+  const pages = Math.ceil((visits.data?.count ?? 0) / PAGE_SIZE)
+
+  return (
+    <Paper withBorder p="md">
+      {visits.isPending ? (
+        <Center p="xl">
+          <Loader />
+        </Center>
+      ) : visits.isError ? (
+        <Alert color="red">{t('clients.visits.loadFailed')}</Alert>
+      ) : rows.length === 0 ? (
+        <Text c="dimmed">{t('clients.visits.empty')}</Text>
+      ) : (
+        <Table.ScrollContainer minWidth={560}>
+          <Table verticalSpacing="xs">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t('clients.visits.when')}</Table.Th>
+                <Table.Th>{t('visit.service')}</Table.Th>
+                <Table.Th>{t('visit.person')}</Table.Th>
+                <Table.Th>{t('visitPanel.status')}</Table.Th>
+                <Table.Th ta="right">{t('visitPanel.price')}</Table.Th>
+              </Table.Tr>
+            </Table.Thead>
+            <Table.Tbody>
+              {rows.flatMap((booking) =>
+                booking.items.map((item) => (
+                  <Table.Tr key={item.id}>
+                    <Table.Td>{formatDateTime(item.starts_at)}</Table.Td>
+                    <Table.Td>{serviceName(item.service)}</Table.Td>
+                    <Table.Td>{person(item.staff_member)}</Table.Td>
+                    <Table.Td>
+                      <Badge color={statusColor(booking.status)} variant="light">
+                        {booking.cancel_reason
+                          ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
+                          : t(`visitStatus.${booking.status}`)}
+                      </Badge>
+                    </Table.Td>
+                    <Table.Td ta="right">{formatPrice(item.price, item.price_max)}</Table.Td>
+                  </Table.Tr>
+                )),
+              )}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
+      )}
+      {pages > 1 && (
+        <Group justify="center" mt="md">
+          <Pagination total={pages} value={page} onChange={setPage} />
+        </Group>
+      )}
+      {client.legacy_last_visit_at && (
+        <Text size="sm" c="dimmed" mt="md">
+          {t('clients.visits.legacy', {
+            date: formatDate(client.legacy_last_visit_at),
+            staff: client.legacy_last_staff_text || '–',
+          })}
+        </Text>
+      )}
+    </Paper>
+  )
+}

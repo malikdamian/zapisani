@@ -5,6 +5,7 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router'
 
 import { useCurrentUser } from '../auth/useMe'
 import { startPath, visibleModules } from './modules'
+import { QuickSearch } from './QuickSearch'
 import { UserMenu } from './UserMenu'
 
 /** "/" opens the first module the person can use. */
@@ -39,7 +40,10 @@ export function AppLayout() {
               {t('app.name')}
             </Text>
           </Group>
-          <UserMenu />
+          <Group gap="sm" wrap="nowrap">
+            <QuickSearch />
+            <UserMenu />
+          </Group>
         </Group>
       </AppShell.Header>
 
