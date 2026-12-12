@@ -4,7 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
-import type { TakeEnum } from './takeEnum'
+import type { MergeFieldGroupEnum } from './mergeFieldGroupEnum'
 
 /**
  * Client fields limited to the request's business.
@@ -13,5 +13,5 @@ export interface MergeRequest {
   /** The client merged into this one and archived. */
   other: number
   /** Groups of fields whose values come from the other client. */
-  take: TakeEnum[]
+  take: MergeFieldGroupEnum[]
 }

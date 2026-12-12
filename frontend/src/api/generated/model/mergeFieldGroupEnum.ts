@@ -22,9 +22,9 @@
  * * `external_id` - external_id
  * * `legacy` - legacy
  */
-export type TakeEnum = (typeof TakeEnum)[keyof typeof TakeEnum]
+export type MergeFieldGroupEnum = (typeof MergeFieldGroupEnum)[keyof typeof MergeFieldGroupEnum]
 
-export const TakeEnum = {
+export const MergeFieldGroupEnum = {
   first_name: 'first_name',
   last_name: 'last_name',
   phone: 'phone',

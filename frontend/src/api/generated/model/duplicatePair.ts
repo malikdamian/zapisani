@@ -5,10 +5,10 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Client } from './client'
-import type { ReasonEnum } from './reasonEnum'
+import type { DuplicateReasonEnum } from './duplicateReasonEnum'
 
 export interface DuplicatePair {
-  reason: ReasonEnum
+  reason: DuplicateReasonEnum
   first: Client
   second: Client
 }
