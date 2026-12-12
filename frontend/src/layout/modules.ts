@@ -24,7 +24,7 @@ export type AppModule = {
 
 // Menu order as in the prototype. Modules add their permissions and `ready` when they are built.
 export const modules: AppModule[] = [
-  { key: 'calendar', path: '/calendar' },
+  { key: 'calendar', path: '/calendar', ready: true },
   { key: 'clients', path: '/clients', ready: true },
   { key: 'services', path: '/services', ready: true },
   { key: 'staff', path: '/staff', ready: true },
@@ -42,7 +42,7 @@ export const modules: AppModule[] = [
   },
 ]
 
-// The calendar becomes the start page once it is built; until then the next ready module.
+// The calendar is the start page; without it the next ready module.
 const START_ORDER: ModuleKey[] = ['calendar', 'finance', 'staff', 'settings']
 
 /** Where "/" leads: the first ready module of START_ORDER that the person may open. */

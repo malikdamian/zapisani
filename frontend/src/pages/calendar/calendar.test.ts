@@ -1,0 +1,162 @@
+import { describe, expect, it } from 'vitest'
+
+import type { Booking, ScheduleCalendar, StaffMember } from '../../api/generated/model'
+import {
+  dayColumns,
+  DEFAULT_PREFS,
+  gridBounds,
+  isOffTime,
+  loadPrefs,
+  matchesFilter,
+  personDay,
+  savePrefs,
+  viewRange,
+  visitCount,
+  visitEvents,
+} from './calendar'
+
+const MONDAY = '2027-03-15'
+
+const schedule: ScheduleCalendar = {
+  days: [
+    { date: MONDAY, opens_at: '08:00:00', closes_at: '19:00:00', closed_day: null },
+    { date: '2027-03-16', opens_at: '09:00:00', closes_at: '20:00:00', closed_day: null },
+    { date: '2027-03-17', opens_at: null, closes_at: null, closed_day: 'Remont' },
+  ],
+  shifts: [
+    { staff_member: 1, date: MONDAY, start_time: '09:00:00', end_time: '13:00:00' },
+    { staff_member: 1, date: MONDAY, start_time: '14:00:00', end_time: '17:30:00' },
+    { staff_member: 2, date: MONDAY, start_time: '11:00:00', end_time: '19:00:00' },
+  ],
+  absences: [{ staff_member: 2, first_day: '2027-03-16', last_day: '2027-03-18', kind: null }],
+}
+
+const person = (id: number, fields: Partial<StaffMember> = {}) =>
+  ({ id, first_name: `P${id}`, position: id, ...fields }) as StaffMember
+
+const booking = (id: number, status: Booking['status'], staff: number, minutes = 60) =>
+  ({
+    id,
+    status,
+    items: [
+      {
+        id: id * 10,
+        staff_member: staff,
+        starts_at: '2027-03-15T10:00:00+01:00',
+        ends_at: '2027-03-15T11:00:00+01:00',
+        duration_minutes: minutes,
+      },
+    ],
+  }) as unknown as Booking
+
+const at = (time: string, day = MONDAY) => new Date(`${day}T${time}`)
+
+describe('prefs', () => {
+  it('are kept per person and fall back to the defaults', () => {
+    const storage = new Map<string, string>()
+    const fake = {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    } as unknown as Storage
+
+    savePrefs(7, { view: 'week', filter: 'all', showEveryone: true, person: 3 }, fake)
+
+    expect(loadPrefs(7, fake)).toEqual({
+      view: 'week',
+      filter: 'all',
+      showEveryone: true,
+      person: 3,
+    })
+    expect(loadPrefs(8, fake)).toEqual(DEFAULT_PREFS)
+    storage.set('zapisani.calendar.9', '{"view":"month","filter":"x"}')
+    expect(loadPrefs(9, fake)).toEqual(DEFAULT_PREFS)
+  })
+})
+
+describe('matchesFilter', () => {
+  it('splits visits as the status filter of the mockup', () => {
+    expect(matchesFilter('completed', 'active')).toBe(true)
+    expect(matchesFilter('no_show', 'active')).toBe(false)
+    expect(matchesFilter('no_show', 'cancelled')).toBe(true)
+    expect(matchesFilter('scheduled', 'completed')).toBe(false)
+    expect(matchesFilter('deleted', 'all')).toBe(false)
+  })
+})
+
+describe('viewRange', () => {
+  it('is the day, or the week from Monday to Sunday', () => {
+    expect(viewRange(at('10:00'), 'day')).toEqual([MONDAY, MONDAY])
+    expect(viewRange(at('10:00', '2027-03-21'), 'week')).toEqual([MONDAY, '2027-03-21'])
+  })
+})
+
+describe('gridBounds', () => {
+  it('runs from the earliest opening to the latest closing', () => {
+    const [min, max] = gridBounds(schedule, at('12:00'))
+
+    expect([min.getHours(), max.getHours()]).toEqual([8, 20])
+  })
+
+  it('falls back to 8-19 when the salon is closed', () => {
+    const [min, max] = gridBounds({ ...schedule, days: [schedule.days[2]] }, at('12:00'))
+
+    expect([min.getHours(), max.getHours()]).toEqual([8, 19])
+  })
+})
+
+describe('personDay', () => {
+  it('lists the shifts, or nothing when she is absent', () => {
+    expect(personDay(schedule, 1, MONDAY)).toEqual({
+      hours: ['9:00–13:00', '14:00–17:30'],
+      absent: false,
+      kind: null,
+    })
+    expect(personDay(schedule, 2, '2027-03-17')).toEqual({ hours: [], absent: true, kind: null })
+  })
+})
+
+describe('dayColumns', () => {
+  const people = [person(2), person(1), person(3), person(4, { is_active: false })]
+
+  it('shows the people who work or have a visit that day, in their order', () => {
+    const columns = dayColumns(people, schedule, [booking(1, 'scheduled', 3)], MONDAY, false)
+
+    expect(columns.map((column) => column.id)).toEqual([1, 2, 3])
+  })
+
+  it('shows everyone active with the switch', () => {
+    expect(dayColumns(people, schedule, [], '2027-03-16', false)).toEqual([])
+    expect(dayColumns(people, schedule, [], '2027-03-16', true).map((column) => column.id)).toEqual(
+      [1, 2, 3],
+    )
+  })
+})
+
+describe('isOffTime', () => {
+  it('shades closed days, absences, breaks and time outside shifts', () => {
+    expect(isOffTime(schedule, 1, at('10:00'))).toBe(false)
+    expect(isOffTime(schedule, 1, at('13:30'))).toBe(true)
+    expect(isOffTime(schedule, 1, at('17:30'))).toBe(true)
+    expect(isOffTime(schedule, 2, at('12:00', '2027-03-16'))).toBe(true)
+    expect(isOffTime(schedule, undefined, at('12:00', '2027-03-17'))).toBe(true)
+  })
+})
+
+describe('visitEvents', () => {
+  it('turns the services of the shown visits into tiles', () => {
+    const bookings = [booking(1, 'scheduled', 1, 30), booking(2, 'cancelled_client', 2)]
+
+    const events = visitEvents(bookings, 'active')
+
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({ id: 10, resourceId: 1, short: true })
+    expect(events[0].end.getTime() - events[0].start.getTime()).toBe(60 * 60 * 1000)
+    expect(visitEvents(bookings, 'all', 2).map((event) => event.id)).toEqual([20])
+  })
+
+  it('counts only the active visits of a person', () => {
+    const bookings = [booking(1, 'scheduled', 1), booking(2, 'no_show', 1)]
+
+    expect(visitCount(bookings, 1)).toBe(1)
+  })
+})

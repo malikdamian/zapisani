@@ -108,6 +108,14 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       ],
     },
   ],
+  calendar: [
+    {
+      index: true,
+      lazy: {
+        Component: async () => (await import('./pages/calendar/CalendarPage')).CalendarPage,
+      },
+    },
+  ],
   clients: [
     {
       index: true,

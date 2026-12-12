@@ -31,11 +31,10 @@ describe('visibleModules', () => {
 })
 
 describe('startPath', () => {
-  it('opens the first ready module the person may use', () => {
-    expect(startPath(Object.values(PermissionEnum))).toBe('/finance')
-    expect(startPath(['edit_own_schedule'])).toBe('/staff')
-    // The front desk starts at the cash desk, the only Finance tab it has.
-    expect(startPath(['edit_own_schedule', 'cash_desk'])).toBe('/finance')
+  it('opens the calendar, which everyone may use', () => {
+    expect(startPath(Object.values(PermissionEnum))).toBe('/calendar')
+    expect(startPath(['edit_own_schedule', 'cash_desk'])).toBe('/calendar')
+    expect(startPath([])).toBe('/calendar')
   })
 })
 
