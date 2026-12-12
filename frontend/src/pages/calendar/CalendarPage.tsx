@@ -1,0 +1,248 @@
+import 'react-big-calendar/lib/css/react-big-calendar.css'
+
+import {
+  Alert,
+  Box,
+  Button,
+  Center,
+  ColorSwatch,
+  Group,
+  Loader,
+  Paper,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
+import { DatePicker } from '@mantine/dates'
+import { keepPreviousData } from '@tanstack/react-query'
+import dayjs from 'dayjs'
+import { useState } from 'react'
+import { Calendar, dayjsLocalizer, type ResourceHeaderProps } from 'react-big-calendar'
+import { useTranslation } from 'react-i18next'
+
+import { useBookingsCalendarList } from '../../api/generated/bookings/bookings'
+import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
+import { useServicesList } from '../../api/generated/services/services'
+import { useStaffMembersList } from '../../api/generated/staff/staff'
+import { useCurrentUser } from '../../auth/useMe'
+
+import { clientName } from '../clients/clients'
+import {
+  type CalendarEvent,
+  type CalendarPrefs,
+  dayColumns,
+  gridBounds,
+  isOffTime,
+  loadPrefs,
+  personDay,
+  savePrefs,
+  staffName,
+  tileStyle,
+  viewRange,
+  visitCount,
+  visitEvents,
+} from './calendar'
+import classes from './CalendarPage.module.css'
+import { CalendarToolbar } from './CalendarToolbar'
+import { VisitTile } from './VisitTile'
+
+const localizer = dayjsLocalizer(dayjs)
+const NO_COLOR = '#E9ECEF'
+const LEGEND = [
+  ['scheduled', 'blue'],
+  ['confirmed', 'green'],
+  ['completed', 'gray'],
+  ['cancelled', 'red'],
+] as const
+
+/** A column of the day view, with what its header shows. */
+type PersonColumn = {
+  id: number
+  name: string
+  color: string
+  hours: string
+  absent: boolean
+  visits: number
+}
+
+/** Kalendarz (CAL-2): the salon's day with a column per person, or one person's week. */
+export function CalendarPage() {
+  const { t } = useTranslation()
+  const me = useCurrentUser()
+  const [date, setDate] = useState(() => new Date())
+  const [prefs, setPrefs] = useState(() => loadPrefs(me.id))
+  const updatePrefs = (changes: Partial<CalendarPrefs>) =>
+    setPrefs((current) => {
+      const next = { ...current, ...changes }
+      savePrefs(me.id, next)
+      return next
+    })
+  const [start, end] = viewRange(date, prefs.view)
+  const keep = { query: { placeholderData: keepPreviousData } }
+  const schedule = useSchedulingCalendarRetrieve({ start, end }, keep)
+  const bookings = useBookingsCalendarList({ start, end }, keep)
+  const staff = useStaffMembersList()
+  const services = useServicesList()
+
+  const people = (staff.data ?? [])
+    .filter((item) => item.is_active !== false && item.takes_bookings !== false)
+    .sort((first, second) => first.position - second.position)
+  const ids = people.map((item) => item.id)
+  const person = [prefs.person, me.staff_member, ids[0]].find(
+    (id): id is number => id != null && ids.includes(id),
+  )
+  const visits = bookings.data ?? []
+  const colors = new Map(people.map((item) => [item.id, item.color ?? NO_COLOR]))
+  const serviceNames = new Map((services.data ?? []).map((item) => [item.id, item.name]))
+  const events: CalendarEvent[] = visitEvents(
+    visits,
+    prefs.filter,
+    prefs.view === 'week' ? person : undefined,
+  ).map((event) => ({
+    ...event,
+    serviceName: serviceNames.get(event.item.service) ?? '',
+    color: colors.get(event.resourceId) ?? NO_COLOR,
+  }))
+  const columns: PersonColumn[] = dayColumns(
+    people,
+    schedule.data,
+    visits,
+    start,
+    prefs.showEveryone,
+  ).map((item) => {
+    const day = personDay(schedule.data, item.id, start)
+    const absence = day.kind ? t(`staff.timeOff.kinds.${day.kind}`) : t('calendar.absent')
+    return {
+      id: item.id,
+      name: staffName(item),
+      color: item.color ?? NO_COLOR,
+      hours: day.absent ? absence : day.hours.join(', ') || t('calendar.notWorking'),
+      absent: day.absent,
+      visits: visitCount(visits, item.id),
+    }
+  })
+  const [min, max] = gridBounds(schedule.data, date)
+  const failed = schedule.isError || bookings.isError || staff.isError
+  const loading = schedule.isPending || bookings.isPending || staff.isPending
+
+  return (
+    <Stack>
+      <Title order={1} size="h2">
+        {t('modules.calendar')}
+      </Title>
+      <CalendarToolbar
+        date={date}
+        onDate={setDate}
+        prefs={prefs}
+        onPrefs={updatePrefs}
+        people={people}
+        person={person}
+      />
+      <Group align="flex-start" wrap="nowrap">
+        <Paper withBorder className={classes.calendar} style={{ flex: 1, minWidth: 0 }}>
+          {failed ? (
+            <Alert color="red" m="md">
+              <Group justify="space-between">
+                {t('calendar.loadFailed')}
+                <Button
+                  variant="white"
+                  color="red"
+                  size="xs"
+                  onClick={() => {
+                    void schedule.refetch()
+                    void bookings.refetch()
+                    void staff.refetch()
+                  }}
+                >
+                  {t('common.retry')}
+                </Button>
+              </Group>
+            </Alert>
+          ) : loading ? (
+            <Center h="100%">
+              <Loader />
+            </Center>
+          ) : prefs.view === 'day' && columns.length === 0 ? (
+            <Center h="100%">
+              <Stack gap={4} align="center">
+                <Text fw={500}>{t('calendar.nobodyWorks')}</Text>
+                <Text size="sm" c="dimmed">
+                  {t('calendar.nobodyWorksHint')}
+                </Text>
+              </Stack>
+            </Center>
+          ) : (
+            <Calendar<CalendarEvent, PersonColumn>
+              localizer={localizer}
+              culture="pl"
+              date={date}
+              onNavigate={setDate}
+              view={prefs.view}
+              onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
+              views={['day', 'week']}
+              toolbar={false}
+              events={events}
+              resources={prefs.view === 'day' ? columns : undefined}
+              resourceIdAccessor="id"
+              resourceTitleAccessor="name"
+              titleAccessor={(event) => clientName(event.booking.client_info)}
+              min={min}
+              max={max}
+              step={15}
+              timeslots={4}
+              scrollToTime={min}
+              slotPropGetter={(slot, resourceId) =>
+                isOffTime(schedule.data, prefs.view === 'day' ? Number(resourceId) : person, slot)
+                  ? { className: classes.off }
+                  : {}
+              }
+              eventPropGetter={(event) => ({ style: tileStyle(event) })}
+              components={{ event: VisitTile, resourceHeader: PersonHeader }}
+              formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
+            />
+          )}
+        </Paper>
+        <Stack w={280} visibleFrom="lg" style={{ flex: 'none' }}>
+          <Paper withBorder p="sm">
+            <DatePicker
+              key={dayjs(date).format('YYYY-MM')}
+              value={dayjs(date).format('YYYY-MM-DD')}
+              defaultDate={dayjs(date).format('YYYY-MM-DD')}
+              onChange={(value) => value && setDate(dayjs(value).toDate())}
+            />
+          </Paper>
+          <Paper withBorder p="sm">
+            <Text size="sm" fw={600} mb="xs">
+              {t('calendar.legend.title')}
+            </Text>
+            <Stack gap={6}>
+              {LEGEND.map(([status, color]) => (
+                <Group key={status} gap="xs" wrap="nowrap">
+                  <Box w={12} h={12} bg={`${color}.6`} style={{ borderRadius: 3, flex: 'none' }} />
+                  <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
+                </Group>
+              ))}
+            </Stack>
+          </Paper>
+        </Stack>
+      </Group>
+    </Stack>
+  )
+}
+
+function PersonHeader({ resource }: ResourceHeaderProps<PersonColumn>) {
+  const { t } = useTranslation()
+  return (
+    <Group gap={6} wrap="nowrap" justify="center" py={4}>
+      <ColorSwatch color={resource.color} size={12} withShadow={false} style={{ flex: 'none' }} />
+      <Box ta="left" miw={0}>
+        <Text size="sm" fw={600} truncate>
+          {resource.name}
+        </Text>
+        <Text size="xs" c={resource.absent ? 'red.8' : 'dimmed'} truncate>
+          {resource.hours} · {t('calendar.visitCount', { count: resource.visits })}
+        </Text>
+      </Box>
+    </Group>
+  )
+}

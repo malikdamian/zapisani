@@ -1,0 +1,39 @@
+.calendar {
+  height: calc(100dvh - 230px);
+  min-height: 560px;
+  overflow: hidden;
+}
+
+.calendar :global(.rbc-time-view) {
+  border: 0;
+}
+
+.calendar :global(.rbc-event) {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.calendar :global(.rbc-event-label) {
+  display: none;
+}
+
+.calendar :global(.rbc-current-time-indicator) {
+  height: 2px;
+  background-color: var(--mantine-color-red-6);
+}
+
+.calendar :global(.rbc-today) {
+  background-color: transparent;
+}
+
+/* Time outside the person's shift, her absence or a closed day. */
+.off {
+  background-color: var(--mantine-color-gray-1);
+}
+
+.tile {
+  height: 100%;
+  overflow: hidden;
+  line-height: 1.25;
+}

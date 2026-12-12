@@ -393,6 +393,37 @@
       }
     }
   },
+  "calendar": {
+    "today": "Dziś",
+    "previousDay": "Poprzedni dzień",
+    "nextDay": "Następny dzień",
+    "previousWeek": "Poprzedni tydzień",
+    "nextWeek": "Następny tydzień",
+    "day": "Dzień",
+    "week": "Tydzień",
+    "person": "Osoba",
+    "filters": {
+      "active": "Aktywne",
+      "all": "Wszystkie",
+      "completed": "Zakończone",
+      "cancelled": "Odwołane"
+    },
+    "showEveryone": "Pokaż niepracujące",
+    "alert": "Ważna informacja",
+    "absent": "Nieobecność",
+    "notWorking": "Nie pracuje",
+    "visitCount": "{{count}} wiz.",
+    "nobodyWorks": "Nikt nie pracuje tego dnia.",
+    "nobodyWorksHint": "Włącz „Pokaż niepracujące”, żeby zobaczyć wszystkie osoby.",
+    "loadFailed": "Nie udało się wczytać kalendarza.",
+    "legend": {
+      "title": "Statusy",
+      "scheduled": "Zaplanowana",
+      "confirmed": "Potwierdzona",
+      "completed": "Zakończona",
+      "cancelled": "Odwołana lub nie przyszła"
+    }
+  },
   "clients": {
     "add": "Dodaj klientkę",
     "export": "Eksport CSV",

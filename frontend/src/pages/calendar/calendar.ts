@@ -1,0 +1,252 @@
+import dayjs from 'dayjs'
+import type { CSSProperties } from 'react'
+
+import type {
+  Booking,
+  BookingItem,
+  BookingStatusEnum,
+  ScheduleCalendar,
+  TimeOffKindEnum,
+  StaffMember,
+} from '../../api/generated/model'
+
+export type CalendarView = 'day' | 'week'
+export const STATUS_FILTERS = ['active', 'all', 'completed', 'cancelled'] as const
+export type StatusFilter = (typeof STATUS_FILTERS)[number]
+
+/** What the calendar remembers for each person; it always opens on today. */
+export type CalendarPrefs = {
+  view: CalendarView
+  filter: StatusFilter
+  showEveryone: boolean
+  /** The person of the week view. */
+  person: number | null
+}
+
+export const DEFAULT_PREFS: CalendarPrefs = {
+  view: 'day',
+  filter: 'active',
+  showEveryone: false,
+  person: null,
+}
+
+const ACTIVE: readonly BookingStatusEnum[] = ['scheduled', 'confirmed', 'completed']
+// Visits from a few minutes long still get a readable tile.
+const SHORT_VISIT_MINUTES = 45
+// The usual opening, for a range when the salon is closed every day.
+const DEFAULT_HOURS = ['08:00:00', '19:00:00'] as const
+
+function prefsKey(userId: number): string {
+  return `zapisani.calendar.${userId}`
+}
+
+export function loadPrefs(userId: number, storage: Storage = localStorage): CalendarPrefs {
+  try {
+    const saved: unknown = JSON.parse(storage.getItem(prefsKey(userId)) ?? '{}')
+    if (typeof saved !== 'object' || saved === null) return DEFAULT_PREFS
+    const values = saved as Partial<CalendarPrefs>
+    return {
+      view: values.view === 'week' ? 'week' : 'day',
+      filter: STATUS_FILTERS.includes(values.filter as StatusFilter)
+        ? (values.filter as StatusFilter)
+        : 'active',
+      showEveryone: values.showEveryone === true,
+      person: typeof values.person === 'number' ? values.person : null,
+    }
+  } catch {
+    return DEFAULT_PREFS
+  }
+}
+
+export function savePrefs(userId: number, prefs: CalendarPrefs, storage: Storage = localStorage) {
+  storage.setItem(prefsKey(userId), JSON.stringify(prefs))
+}
+
+export function isActive(status: BookingStatusEnum): boolean {
+  return ACTIVE.includes(status)
+}
+
+export function matchesFilter(status: BookingStatusEnum, filter: StatusFilter): boolean {
+  switch (filter) {
+    case 'all':
+      return status !== 'deleted'
+    case 'active':
+      return isActive(status)
+    case 'completed':
+      return status === 'completed'
+    case 'cancelled':
+      return !isActive(status) && status !== 'deleted'
+  }
+}
+
+/** The colour of the status bar, as in the mockup legend. */
+export function statusColor(status: BookingStatusEnum): string {
+  if (status === 'scheduled') return 'blue'
+  if (status === 'confirmed') return 'green'
+  if (status === 'completed') return 'gray'
+  return 'red'
+}
+
+/** First and last day ("YYYY-MM-DD") the view shows; a week runs Monday to Sunday. */
+export function viewRange(date: Date, view: CalendarView): [string, string] {
+  const day = dayjs(date)
+  if (view === 'day') return [day.format('YYYY-MM-DD'), day.format('YYYY-MM-DD')]
+  const monday = day.subtract((day.day() + 6) % 7, 'day')
+  return [monday.format('YYYY-MM-DD'), monday.add(6, 'day').format('YYYY-MM-DD')]
+}
+
+export function shiftDate(date: Date, view: CalendarView, steps: number): Date {
+  return dayjs(date)
+    .add(steps, view === 'day' ? 'day' : 'week')
+    .toDate()
+}
+
+function atTime(date: Date, time: string): Date {
+  const [hours, minutes] = time.split(':').map(Number)
+  return dayjs(date).startOf('day').hour(hours).minute(minutes).toDate()
+}
+
+/** The grid runs from the earliest opening to the latest closing of the days shown. */
+export function gridBounds(schedule: ScheduleCalendar | undefined, date: Date): [Date, Date] {
+  const open = (schedule?.days ?? []).filter((day) => day.opens_at && day.closes_at)
+  const opens = open.map((day) => day.opens_at as string).sort()[0] ?? DEFAULT_HOURS[0]
+  const closes =
+    open
+      .map((day) => day.closes_at as string)
+      .sort()
+      .at(-1) ?? DEFAULT_HOURS[1]
+  return [atTime(date, opens), atTime(date, closes)]
+}
+
+export type PersonDay = {
+  /** Shifts as "9:00–17:00", empty when she does not work. */
+  hours: string[]
+  absent: boolean
+  /** Only for planners and the person herself; others see "Nieobecność". */
+  kind: TimeOffKindEnum | null
+}
+
+function shortTime(time: string): string {
+  const [hours, minutes] = time.split(':')
+  return `${Number(hours)}:${minutes}`
+}
+
+export function personDay(
+  schedule: ScheduleCalendar | undefined,
+  person: number,
+  day: string,
+): PersonDay {
+  const absence = (schedule?.absences ?? []).find(
+    (absence) =>
+      absence.staff_member === person && absence.first_day <= day && day <= absence.last_day,
+  )
+  const hours = (schedule?.shifts ?? [])
+    .filter((shift) => shift.staff_member === person && shift.date === day)
+    .map((shift) => `${shortTime(shift.start_time)}–${shortTime(shift.end_time)}`)
+  return { hours: absence ? [] : hours, absent: Boolean(absence), kind: absence?.kind ?? null }
+}
+
+/** People in the day view: those who work that day or have a visit, or everyone. */
+export function dayColumns(
+  people: readonly StaffMember[],
+  schedule: ScheduleCalendar | undefined,
+  bookings: readonly Booking[],
+  day: string,
+  showEveryone: boolean,
+): StaffMember[] {
+  const booked = new Set(
+    bookings.flatMap((booking) => booking.items.map((item) => item.staff_member)),
+  )
+  return people
+    .filter((person) => person.is_active !== false && person.takes_bookings !== false)
+    .filter(
+      (person) =>
+        showEveryone ||
+        booked.has(person.id) ||
+        personDay(schedule, person.id, day).hours.length > 0,
+    )
+    .sort((first, second) => first.position - second.position)
+}
+
+/** Whether a slot lies outside the person's work: closed salon, absence or no shift then. */
+export function isOffTime(
+  schedule: ScheduleCalendar | undefined,
+  person: number | undefined,
+  slot: Date,
+): boolean {
+  const day = dayjs(slot).format('YYYY-MM-DD')
+  const salon = schedule?.days.find((entry) => entry.date === day)
+  if (!salon?.opens_at) return true
+  if (person === undefined) return false
+  if (personDay(schedule, person, day).absent) return true
+  const time = dayjs(slot).format('HH:mm:ss')
+  return !(schedule?.shifts ?? []).some(
+    (shift) =>
+      shift.staff_member === person &&
+      shift.date === day &&
+      shift.start_time <= time &&
+      time < shift.end_time,
+  )
+}
+
+export type VisitEvent = {
+  id: number
+  start: Date
+  end: Date
+  resourceId: number
+  booking: Booking
+  item: BookingItem
+  /** Short tiles show only the time and the client; the rest goes to a tooltip. */
+  short: boolean
+}
+
+export function visitEvents(
+  bookings: readonly Booking[],
+  filter: StatusFilter,
+  person?: number,
+): VisitEvent[] {
+  return bookings
+    .filter((booking) => matchesFilter(booking.status, filter))
+    .flatMap((booking) =>
+      booking.items
+        .filter((item) => person === undefined || item.staff_member === person)
+        .map((item) => ({
+          id: item.id,
+          start: new Date(item.starts_at),
+          end: new Date(item.ends_at),
+          resourceId: item.staff_member,
+          booking,
+          item,
+          short: item.duration_minutes < SHORT_VISIT_MINUTES,
+        })),
+    )
+}
+
+/** Active visits of a person that day, for the column header. */
+export function visitCount(bookings: readonly Booking[], person: number): number {
+  return bookings.filter(
+    (booking) =>
+      isActive(booking.status) && booking.items.some((item) => item.staff_member === person),
+  ).length
+}
+
+export type CalendarEvent = VisitEvent & {
+  serviceName: string
+  /** The person's colour, the tile's background. */
+  color: string
+}
+
+/** Tile colours: the person's colour with a bar in the status colour (mockup "Kalendarz"). */
+export function tileStyle(event: CalendarEvent): CSSProperties {
+  const active = isActive(event.booking.status)
+  return {
+    backgroundColor: active ? event.color : 'var(--mantine-color-red-0)',
+    borderLeft: `4px solid var(--mantine-color-${statusColor(event.booking.status)}-6)`,
+    color: 'var(--mantine-color-text)',
+    opacity: active ? 1 : 0.75,
+  }
+}
+
+export function staffName(person: Pick<StaffMember, 'first_name' | 'last_name'>): string {
+  return [person.first_name, person.last_name].filter(Boolean).join(' ')
+}
