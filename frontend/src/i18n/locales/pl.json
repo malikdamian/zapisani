@@ -422,11 +422,14 @@
       "scheduled": "Zaplanowana",
       "confirmed": "Potwierdzona",
       "completed": "Zakończona",
-      "cancelled": "Odwołana lub nie przyszła"
+      "cancelled": "Odwołana lub nie przyszła",
+      "hint": "Kliknij wizytę, żeby zobaczyć szczegóły.",
+      "hintBook": "Kliknij wizytę, żeby zobaczyć szczegóły. Kliknij puste pole, żeby umówić wizytę na tę godzinę i do tej osoby."
     }
   },
   "visit": {
     "title": "Nowa wizyta",
+    "editTitle": "Edycja wizyty",
     "client": "Klientka",
     "clientSearch": "Nazwisko lub telefon",
     "change": "Zmień",
@@ -455,7 +458,51 @@
     "cannotSave": "Nie da się zapisać:",
     "override": "Zapisz mimo to (zapisze się w historii wizyty)",
     "save": "Zapisz wizytę",
+    "saveChanges": "Zapisz zmiany",
     "saved": "Zapisano wizytę: {{client}}, {{when}}."
+  },
+  "visitStatus": {
+    "scheduled": "Zaplanowana",
+    "confirmed": "Potwierdzona",
+    "completed": "Zakończona",
+    "cancelled_client": "Odwołana przez klientkę",
+    "cancelled_salon": "Odwołana przez salon",
+    "no_show": "Nie przyszła",
+    "deleted": "Usunięta"
+  },
+  "visitPanel": {
+    "price": "Cena",
+    "status": "Status",
+    "note": "Notatka",
+    "cancelNote": "Notatka do odwołania",
+    "cancelNotePlaceholder": "Notatka (opcjonalnie)",
+    "cancelTitle": "Powód odwołania",
+    "cancelConfirm": "Odwołaj wizytę",
+    "deleteQuestion": "Usunąć wizytę dodaną przez pomyłkę? Zostanie w historii zmian.",
+    "changed": "Zmieniono status: {{status}}.",
+    "changedMeanwhile": "Ktoś w międzyczasie zmienił tę wizytę. Pokazuję aktualną wersję.",
+    "reasons": {
+      "client": "Odwołała klientka",
+      "salon": "Odwołał salon",
+      "rescheduled": "Przełożona na inny termin",
+      "other": "Inny powód"
+    },
+    "cancelled": {
+      "client": "Odwołana: klientka",
+      "salon": "Odwołana: salon",
+      "rescheduled": "Odwołana: przełożona",
+      "other": "Odwołana: inny powód"
+    },
+    "actions": {
+      "confirm": "Potwierdź",
+      "complete": "Zakończona",
+      "noShow": "Nie przyszła",
+      "cancel": "Odwołaj",
+      "edit": "Edytuj",
+      "restore": "Przywróć wizytę",
+      "reopen": "Cofnij do zaplanowanej",
+      "delete": "Usuń"
+    }
   },
   "clients": {
     "add": "Dodaj klientkę",

@@ -203,7 +203,8 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 
 - A reason is required when a booking is cancelled. "Cancelled by the client" fits only
   `cancelled_client` and "cancelled by the salon" only `cancelled_salon`; the other reasons fit
-  both. Restoring a visit clears the reason.
+  both. Restoring a visit clears the reason. The calendar asks only for the reason and saves
+  "rescheduled" and "other" as `cancelled_client`.
 - Corrections (from `completed` or `no_show`) need `correct_bookings` (owner and manager by
   default); `deleted` needs `delete_bookings` (the owner).
 - `deleted` is only for bookings created by mistake; only the owner can set it. It is a soft delete,

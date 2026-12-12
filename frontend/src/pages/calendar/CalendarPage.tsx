@@ -12,9 +12,11 @@ import {
   Stack,
   Text,
   Title,
+  Drawer,
 } from '@mantine/core'
 import { IconPlus } from '@tabler/icons-react'
 import { DatePicker } from '@mantine/dates'
+import { useMediaQuery } from '@mantine/hooks'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { useState } from 'react'
@@ -46,6 +48,7 @@ import {
 import classes from './CalendarPage.module.css'
 import { CalendarToolbar } from './CalendarToolbar'
 import { type VisitDraft, VisitModal } from './VisitModal'
+import { VisitPanel } from './VisitPanel'
 import { VisitTile } from './VisitTile'
 import { canBook } from './visitForm'
 
@@ -75,6 +78,8 @@ export function CalendarPage() {
   const [date, setDate] = useState(() => new Date())
   const [prefs, setPrefs] = useState(() => loadPrefs(me.id))
   const [draft, setDraft] = useState<VisitDraft | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const wide = useMediaQuery('(min-width: 75em)')
   const bookable = canBook(me)
   const updatePrefs = (changes: Partial<CalendarPrefs>) =>
     setPrefs((current) => {
@@ -97,6 +102,14 @@ export function CalendarPage() {
     (id): id is number => id != null && ids.includes(id),
   )
   const visits = bookings.data ?? []
+  const selected = visits.find((booking) => booking.id === selectedId)
+  const panel = selected && (
+    <VisitPanel
+      booking={selected}
+      onClose={() => setSelectedId(null)}
+      onEdit={(booking) => setDraft({ booking })}
+    />
+  )
   const colors = new Map(people.map((item) => [item.id, item.color ?? NO_COLOR]))
   const serviceNames = new Map((services.data ?? []).map((item) => [item.id, item.name]))
   const events: CalendarEvent[] = visitEvents(
@@ -223,36 +236,71 @@ export function CalendarPage() {
                   ? { className: classes.off }
                   : {}
               }
-              eventPropGetter={(event) => ({ style: tileStyle(event) })}
+              onSelectEvent={(event) => setSelectedId(event.booking.id)}
+              eventPropGetter={(event) => ({
+                style: {
+                  ...tileStyle(event),
+                  outline:
+                    event.booking.id === selectedId
+                      ? '2px solid var(--mantine-color-dark-6)'
+                      : undefined,
+                },
+              })}
               components={{ event: VisitTile, resourceHeader: PersonHeader }}
               formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
             />
           )}
         </Paper>
-        <Stack w={280} visibleFrom="lg" style={{ flex: 'none' }}>
-          <Paper withBorder p="sm">
-            <DatePicker
-              key={dayjs(date).format('YYYY-MM')}
-              value={dayjs(date).format('YYYY-MM-DD')}
-              defaultDate={dayjs(date).format('YYYY-MM-DD')}
-              onChange={(value) => value && setDate(dayjs(value).toDate())}
-            />
-          </Paper>
-          <Paper withBorder p="sm">
-            <Text size="sm" fw={600} mb="xs">
-              {t('calendar.legend.title')}
-            </Text>
-            <Stack gap={6}>
-              {LEGEND.map(([status, color]) => (
-                <Group key={status} gap="xs" wrap="nowrap">
-                  <Box w={12} h={12} bg={`${color}.6`} style={{ borderRadius: 3, flex: 'none' }} />
-                  <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
-                </Group>
-              ))}
-            </Stack>
-          </Paper>
+        <Stack w={300} visibleFrom="lg" style={{ flex: 'none' }}>
+          {wide && panel ? (
+            <Paper withBorder p="sm">
+              {panel}
+            </Paper>
+          ) : (
+            <>
+              <Paper withBorder p="sm">
+                <DatePicker
+                  key={dayjs(date).format('YYYY-MM')}
+                  value={dayjs(date).format('YYYY-MM-DD')}
+                  defaultDate={dayjs(date).format('YYYY-MM-DD')}
+                  onChange={(value) => value && setDate(dayjs(value).toDate())}
+                />
+              </Paper>
+              <Paper withBorder p="sm">
+                <Text size="sm" fw={600} mb="xs">
+                  {t('calendar.legend.title')}
+                </Text>
+                <Stack gap={6}>
+                  {LEGEND.map(([status, color]) => (
+                    <Group key={status} gap="xs" wrap="nowrap">
+                      <Box
+                        w={12}
+                        h={12}
+                        bg={`${color}.6`}
+                        style={{ borderRadius: 3, flex: 'none' }}
+                      />
+                      <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
+                    </Group>
+                  ))}
+                </Stack>
+                <Text size="xs" c="dimmed" mt="sm">
+                  {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
+                </Text>
+              </Paper>
+            </>
+          )}
         </Stack>
       </Group>
+      <Drawer
+        opened={Boolean(panel) && wide === false}
+        onClose={() => setSelectedId(null)}
+        position="right"
+        withCloseButton={false}
+        size="md"
+        styles={{ content: { maxWidth: '100vw' } }}
+      >
+        {panel}
+      </Drawer>
       <VisitModal
         opened={draft !== null}
         draft={draft ?? {}}
