@@ -11,6 +11,10 @@ export const PERMISSION_GROUPS = [
     permissions: ['edit_own_schedule', 'view_all_schedules', 'edit_all_schedules'],
   },
   {
+    key: 'clients',
+    permissions: ['manage_clients'],
+  },
+  {
     key: 'salon',
     permissions: ['manage_staff', 'manage_services', 'manage_settings', 'export_data'],
   },

@@ -55,7 +55,7 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
     assert changes(entries[1]) == {
         "Użytkownik": (None, "ewa@example.com"),
         "Rola": (None, "Pracownik"),
-        "Nadane uprawnienia": (None, "Edycja własnego grafiku"),
+        "Nadane uprawnienia": (None, "Edycja własnego grafiku, Zarządzanie klientami"),
     }
 
 
@@ -70,7 +70,7 @@ def test_permission_changes_show_the_flags_given_and_taken_away(
 
     assert changes(latest) == {
         "Nadane uprawnienia": (None, "Podgląd finansów"),
-        "Odebrane uprawnienia": (None, "Edycja własnego grafiku"),
+        "Odebrane uprawnienia": (None, "Edycja własnego grafiku, Zarządzanie klientami"),
     }
 
 

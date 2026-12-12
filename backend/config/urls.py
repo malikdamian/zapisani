@@ -10,6 +10,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/", include("staff.urls")),
     path("api/", include("services.urls")),
     path("api/", include("scheduling.urls")),
+    path("api/", include("clients.urls")),
 ]
 
 if settings.DEBUG:
