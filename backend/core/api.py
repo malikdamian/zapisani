@@ -109,7 +109,8 @@ class HistoryViewSetMixin[M: TenantScopedModel](GenericAPIView[M]):
     """
 
     @extend_schema(request=None, responses=HistoryEntrySerializer(many=True), filters=False)
-    @action(detail=True, methods=["get"])
+    # A plain list even in a viewset with pages.
+    @action(detail=True, methods=["get"], pagination_class=None)
     def history(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         entries = history_entries(self.get_object())
         return Response([HistoryEntrySerializer(entry).data for entry in entries])

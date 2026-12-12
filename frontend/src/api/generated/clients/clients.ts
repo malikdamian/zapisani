@@ -28,15 +28,12 @@ import type {
   ClientSourceRequest,
   ClientTag,
   ClientTagRequest,
-  ClientsConsentHistoryListParams,
   ClientsExportRetrieveParams,
-  ClientsHistoryListParams,
   ClientsListParams,
+  Consent,
   HistoryEntry,
   MoveRequest,
   PaginatedClientList,
-  PaginatedConsentList,
-  PaginatedHistoryEntryList,
   PatchedClientRequest,
   PatchedClientSourceRequest,
   PatchedClientTagRequest,
@@ -528,23 +525,8 @@ export const useClientsPartialUpdate = <TError = ErrorType<unknown>, TContext = 
 > => {
   return useMutation(getClientsPartialUpdateMutationOptions(options), queryClient)
 }
-export const getClientsConsentHistoryListUrl = (
-  id: number,
-  params?: ClientsConsentHistoryListParams,
-) => {
-  const normalizedParams = new URLSearchParams()
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  })
-
-  const stringifiedParams = normalizedParams.toString()
-
-  return stringifiedParams.length > 0
-    ? `/api/clients/${id}/consent-history/?${stringifiedParams}`
-    : `/api/clients/${id}/consent-history/`
+export const getClientsConsentHistoryListUrl = (id: number) => {
+  return `/api/clients/${id}/consent-history/`
 }
 
 /**
@@ -552,20 +534,16 @@ export const getClientsConsentHistoryListUrl = (
  */
 export const clientsConsentHistoryList = async (
   id: number,
-  params?: ClientsConsentHistoryListParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<PaginatedConsentList> => {
-  return apiFetch<PaginatedConsentList>(getClientsConsentHistoryListUrl(id, params), {
+): Promise<Consent[]> => {
+  return apiFetch<Consent[]>(getClientsConsentHistoryListUrl(id), {
     ...options,
     method: 'GET',
   })
 }
 
-export const getClientsConsentHistoryListQueryKey = (
-  id: number,
-  params?: ClientsConsentHistoryListParams,
-) => {
-  return [`/api/clients/${id}/consent-history/`, ...(params ? [params] : [])] as const
+export const getClientsConsentHistoryListQueryKey = (id: number) => {
+  return [`/api/clients/${id}/consent-history/`] as const
 }
 
 export const getClientsConsentHistoryListQueryOptions = <
@@ -573,7 +551,6 @@ export const getClientsConsentHistoryListQueryOptions = <
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params?: ClientsConsentHistoryListParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError, TData>
@@ -583,11 +560,11 @@ export const getClientsConsentHistoryListQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getClientsConsentHistoryListQueryKey(id, params)
+  const queryKey = queryOptions?.queryKey ?? getClientsConsentHistoryListQueryKey(id)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof clientsConsentHistoryList>>> = ({
     signal,
-  }) => clientsConsentHistoryList(id, params, { signal, ...requestOptions })
+  }) => clientsConsentHistoryList(id, { signal, ...requestOptions })
 
   return {
     queryKey,
@@ -610,7 +587,6 @@ export function useClientsConsentHistoryList<
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params: undefined | ClientsConsentHistoryListParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError, TData>
@@ -633,7 +609,6 @@ export function useClientsConsentHistoryList<
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params?: ClientsConsentHistoryListParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError, TData>
@@ -656,7 +631,6 @@ export function useClientsConsentHistoryList<
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params?: ClientsConsentHistoryListParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError, TData>
@@ -671,7 +645,6 @@ export function useClientsConsentHistoryList<
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params?: ClientsConsentHistoryListParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError, TData>
@@ -680,7 +653,7 @@ export function useClientsConsentHistoryList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getClientsConsentHistoryListQueryOptions(id, params, options)
+  const queryOptions = getClientsConsentHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>
@@ -689,20 +662,8 @@ export function useClientsConsentHistoryList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
-export const getClientsHistoryListUrl = (id: number, params?: ClientsHistoryListParams) => {
-  const normalizedParams = new URLSearchParams()
-
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : String(value))
-    }
-  })
-
-  const stringifiedParams = normalizedParams.toString()
-
-  return stringifiedParams.length > 0
-    ? `/api/clients/${id}/history/?${stringifiedParams}`
-    : `/api/clients/${id}/history/`
+export const getClientsHistoryListUrl = (id: number) => {
+  return `/api/clients/${id}/history/`
 }
 
 /**
@@ -710,17 +671,16 @@ export const getClientsHistoryListUrl = (id: number, params?: ClientsHistoryList
  */
 export const clientsHistoryList = async (
   id: number,
-  params?: ClientsHistoryListParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<PaginatedHistoryEntryList> => {
-  return apiFetch<PaginatedHistoryEntryList>(getClientsHistoryListUrl(id, params), {
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getClientsHistoryListUrl(id), {
     ...options,
     method: 'GET',
   })
 }
 
-export const getClientsHistoryListQueryKey = (id: number, params?: ClientsHistoryListParams) => {
-  return [`/api/clients/${id}/history/`, ...(params ? [params] : [])] as const
+export const getClientsHistoryListQueryKey = (id: number) => {
+  return [`/api/clients/${id}/history/`] as const
 }
 
 export const getClientsHistoryListQueryOptions = <
@@ -728,7 +688,6 @@ export const getClientsHistoryListQueryOptions = <
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params?: ClientsHistoryListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof clientsHistoryList>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
@@ -736,10 +695,10 @@ export const getClientsHistoryListQueryOptions = <
 ) => {
   const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getClientsHistoryListQueryKey(id, params)
+  const queryKey = queryOptions?.queryKey ?? getClientsHistoryListQueryKey(id)
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof clientsHistoryList>>> = ({ signal }) =>
-    clientsHistoryList(id, params, { signal, ...requestOptions })
+    clientsHistoryList(id, { signal, ...requestOptions })
 
   return {
     queryKey,
@@ -762,7 +721,6 @@ export function useClientsHistoryList<
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params: undefined | ClientsHistoryListParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof clientsHistoryList>>, TError, TData>> &
       Pick<
@@ -783,7 +741,6 @@ export function useClientsHistoryList<
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params?: ClientsHistoryListParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof clientsHistoryList>>, TError, TData>
@@ -806,7 +763,6 @@ export function useClientsHistoryList<
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params?: ClientsHistoryListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof clientsHistoryList>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
@@ -819,14 +775,13 @@ export function useClientsHistoryList<
   TError = ErrorType<unknown>,
 >(
   id: number,
-  params?: ClientsHistoryListParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof clientsHistoryList>>, TError, TData>>
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getClientsHistoryListQueryOptions(id, params, options)
+  const queryOptions = getClientsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

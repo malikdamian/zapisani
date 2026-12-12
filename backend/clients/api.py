@@ -452,7 +452,7 @@ class ClientViewSet(
         return client_csv(self.filter_queryset(self.get_queryset()))
 
     @extend_schema(responses=ConsentSerializer(many=True), filters=False)
-    @action(detail=True, methods=["get"], url_path="consent-history")
+    @action(detail=True, methods=["get"], url_path="consent-history", pagination_class=None)
     def consent_history(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         """Every recorded answer of the client, newest first."""
         client = self.get_object()

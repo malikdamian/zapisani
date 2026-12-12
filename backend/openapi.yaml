@@ -319,18 +319,6 @@ paths:
           type: integer
         description: A unique integer value identifying this client.
         required: true
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Number of results to return per page.
-        schema:
-          type: integer
       tags:
       - clients
       security:
@@ -340,7 +328,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedConsentList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/Consent'
           description: ''
   /api/clients/{id}/history/:
     get:
@@ -353,18 +343,6 @@ paths:
           type: integer
         description: A unique integer value identifying this client.
         required: true
-      - name: page
-        required: false
-        in: query
-        description: A page number within the paginated result set.
-        schema:
-          type: integer
-      - name: page_size
-        required: false
-        in: query
-        description: Number of results to return per page.
-        schema:
-          type: integer
       tags:
       - clients
       security:
@@ -374,7 +352,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PaginatedHistoryEntryList'
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
           description: ''
   /api/clients/bulk/:
     post:
@@ -6529,52 +6509,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Client'
-    PaginatedConsentList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/Consent'
-    PaginatedHistoryEntryList:
-      type: object
-      required:
-      - count
-      - results
-      properties:
-        count:
-          type: integer
-          example: 123
-        next:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=4
-        previous:
-          type: string
-          nullable: true
-          format: uri
-          example: http://api.example.org/accounts/?page=2
-        results:
-          type: array
-          items:
-            $ref: '#/components/schemas/HistoryEntry'
     PasswordResetRequest:
       type: object
       properties:
