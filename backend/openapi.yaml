@@ -6109,6 +6109,11 @@ components:
           readOnly: true
           nullable: true
           description: 'Set when checkout wrote the entry: it is read-only.'
+        sale_info:
+          allOf:
+          - $ref: '#/components/schemas/RevenueSale'
+          readOnly: true
+          nullable: true
         created_at:
           type: string
           format: date-time
@@ -6119,6 +6124,7 @@ components:
       - id
       - payment_method
       - sale
+      - sale_info
       - source
       - source_name
       - staff_member_name
@@ -9608,6 +9614,11 @@ components:
           readOnly: true
           nullable: true
           description: 'Set when checkout wrote the entry: it is read-only.'
+        sale_info:
+          allOf:
+          - $ref: '#/components/schemas/RevenueSale'
+          readOnly: true
+          nullable: true
         created_by:
           allOf:
           - $ref: '#/components/schemas/HistoryUser'
@@ -9625,6 +9636,7 @@ components:
       - id
       - margin
       - sale
+      - sale_info
       - source
     RevenuePaymentTotals:
       type: object
@@ -9690,6 +9702,62 @@ components:
       - date
       - gross_amount
       - source
+    RevenueSale:
+      type: object
+      description: The checkout an entry comes from, for "Z rozliczenia wizyty" with
+        a link.
+      properties:
+        id:
+          type: integer
+        booking:
+          type: integer
+          nullable: true
+        client:
+          type: integer
+          nullable: true
+        client_name:
+          type: string
+          nullable: true
+          readOnly: true
+        performed_on:
+          type: string
+          format: date
+          description: The day of the visit.
+        items:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Names of what was sold.
+      required:
+      - booking
+      - client
+      - client_name
+      - id
+      - items
+      - performed_on
+    RevenueSaleRequest:
+      type: object
+      description: The checkout an entry comes from, for "Z rozliczenia wizyty" with
+        a link.
+      properties:
+        id:
+          type: integer
+        booking:
+          type: integer
+          nullable: true
+        client:
+          type: integer
+          nullable: true
+        performed_on:
+          type: string
+          format: date
+          description: The day of the visit.
+      required:
+      - booking
+      - client
+      - id
+      - performed_on
     RevenueSource:
       type: object
       description: |-

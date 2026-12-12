@@ -92,6 +92,28 @@ class RevenueSourceViewSet(
         return RevenueSource.objects.for_tenant(item.tenant)
 
 
+class RevenueSaleSerializer(serializers.Serializer[Any]):
+    """The checkout an entry comes from, for "Z rozliczenia wizyty" with a link."""
+
+    id = serializers.IntegerField()
+    booking = serializers.IntegerField(source="booking_id", allow_null=True)
+    client = serializers.IntegerField(source="client_id", allow_null=True)
+    client_name = serializers.SerializerMethodField()
+    performed_on = serializers.DateField(help_text="The day of the visit.")
+    items = serializers.SerializerMethodField(help_text="Names of what was sold.")
+
+    def get_client_name(self, sale: Any) -> str | None:
+        return str(sale.client) if sale.client else None
+
+    def get_items(self, sale: Any) -> list[str]:
+        return [item.name for item in sale.items.all()]
+
+
+# Entries with their sale, its client and its items, for ``RevenueSaleSerializer``.
+SALE_RELATED = ("sale__client",)
+SALE_PREFETCH = ("sale__items",)
+
+
 def refuse_sale_entry(entry: Revenue | None) -> None:
     """Entries written by checkout change only with their sale (ADR 009)."""
     if entry is not None and entry.sale_id is not None:
@@ -109,6 +131,7 @@ class RevenueSerializer(TenantScopedModelSerializer[Revenue]):
         help_text="The gross amount minus the purchase cost, when the cost is known.",
     )
     created_by = HistoryUserSerializer(read_only=True, allow_null=True)
+    sale_info = RevenueSaleSerializer(source="sale", read_only=True, allow_null=True)
 
     class Meta:
         model = Revenue
@@ -124,6 +147,7 @@ class RevenueSerializer(TenantScopedModelSerializer[Revenue]):
             "note",
             "is_archived",
             "sale",
+            "sale_info",
             "created_by",
             "created_at",
         ]
@@ -227,7 +251,9 @@ class RevenueViewSet(
 ):
     """Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``."""
 
-    queryset = Revenue.objects.select_related("created_by")
+    queryset = Revenue.objects.select_related("created_by", *SALE_RELATED).prefetch_related(
+        *SALE_PREFETCH
+    )
     serializer_class = RevenueSerializer
     permission_classes = FINANCE_PERMISSIONS
     filter_backends = [DjangoFilterBackend]

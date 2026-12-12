@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PaymentMethodEnum } from './paymentMethodEnum'
+import type { RevenueSale } from './revenueSale'
 
 /**
  * Hides the ``tenant`` field and limits related fields to the request's tenant.
@@ -35,5 +36,6 @@ export interface CashDeskPayment {
    * @nullable
    */
   readonly sale: number | null
+  readonly sale_info: RevenueSale | null
   readonly created_at: string
 }
