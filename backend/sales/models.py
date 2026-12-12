@@ -3,6 +3,7 @@
 A sale is never edited: correcting it means voiding it and saving a new one (ADR 009).
 """
 
+import datetime as dt
 from decimal import Decimal
 from typing import ClassVar
 
@@ -208,6 +209,15 @@ class SaleItem(TenantScopedModel):
     commission_amount = models.DecimalField(
         _("commission"), default=ZERO, max_digits=10, decimal_places=2
     )
+    # The voucher an item of the kind voucher sold.
+    voucher = models.ForeignKey(
+        "Voucher",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("voucher"),
+    )
 
     history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "position")
 
@@ -226,6 +236,11 @@ class SaleItem(TenantScopedModel):
             ),
             models.CheckConstraint(
                 condition=Q(is_free=False) | Q(price=0), name="sales_item_free_costs_nothing"
+            ),
+            models.CheckConstraint(
+                condition=Q(kind=SaleItemKind.VOUCHER, voucher__isnull=False)
+                | (~Q(kind=SaleItemKind.VOUCHER) & Q(voucher__isnull=True)),
+                name="sales_item_voucher_for_voucher_kind",
             ),
         ]
 
@@ -256,6 +271,15 @@ class SalePayment(TenantScopedModel):
         max_digits=10,
         decimal_places=2,
     )
+    # The voucher a payment of the method voucher used.
+    voucher = models.ForeignKey(
+        "Voucher",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="uses",
+        verbose_name=_("voucher"),
+    )
 
     history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "position")
 
@@ -270,6 +294,11 @@ class SalePayment(TenantScopedModel):
                 | Q(method=SaleMethod.CASH, cash_received__gte=F("amount")),
                 name="sales_payment_cash_received_covers_cash",
             ),
+            models.CheckConstraint(
+                condition=Q(method=SaleMethod.VOUCHER, voucher__isnull=False)
+                | (~Q(method=SaleMethod.VOUCHER) & Q(voucher__isnull=True)),
+                name="sales_payment_voucher_for_voucher_method",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -278,3 +307,111 @@ class SalePayment(TenantScopedModel):
     @property
     def change(self) -> Decimal | None:
         return None if self.cash_received is None else self.cash_received - self.amount
+
+
+class VoucherKind(models.TextChoices):
+    AMOUNT = "amount", _("Amount voucher")
+    SERVICE = "service", _("Service voucher")
+
+
+class VoucherStatus(models.TextChoices):
+    ACTIVE = "active", pgettext_lazy("voucher status", "Active")
+    USED = "used", pgettext_lazy("voucher status", "Used")
+    EXPIRED = "expired", pgettext_lazy("voucher status", "Expired")
+    VOIDED = "voided", pgettext_lazy("voucher status", "Voided")
+
+
+class Voucher(TenantScopedModel):
+    """A gift voucher (DECISIONS.md "Vouchers"). Its revenue is counted when it is sold; using it
+    is a ``SalePayment`` with the method voucher that only lowers the balance.
+
+    A service voucher pays its service once, whatever the service costs by then.
+    """
+
+    code = models.CharField(_("code"), max_length=20)
+    kind = models.CharField(
+        _("kind"), max_length=10, choices=VoucherKind.choices, default=VoucherKind.AMOUNT
+    )
+    value = models.DecimalField(
+        _("value"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    service = models.ForeignKey(
+        Service,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("service"),
+    )
+    balance = models.DecimalField(
+        _("balance"), max_digits=10, decimal_places=2, default=ZERO, validators=not_negative
+    )
+    valid_until = models.DateField(_("valid until"))
+    buyer = models.ForeignKey(
+        Client,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="vouchers_bought",
+        verbose_name=_("bought by"),
+    )
+    recipient_name = models.CharField(_("for whom"), max_length=200, blank=True, default="")
+    # Empty for a paper voucher sold before the switch-over: it brought no revenue here.
+    sale = models.ForeignKey(
+        Sale,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="vouchers_sold",
+        verbose_name=_("sold in"),
+    )
+    is_voided = models.BooleanField(pgettext_lazy("voucher", "voided"), default=False)
+    void_reason = models.CharField(_("reason for voiding"), max_length=500, blank=True, default="")
+    voided_at = models.DateTimeField(_("voided at"), null=True, blank=True)
+    voided_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("voided by"),
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("created by"),
+    )
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("voided_at", "voided_by", "created_by")
+
+    class Meta:
+        verbose_name = _("voucher")
+        verbose_name_plural = _("vouchers")
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["tenant", "code"], name="sales_voucher_unique_code"),
+            models.CheckConstraint(
+                condition=Q(balance__gte=0, balance__lte=F("value")),
+                name="sales_voucher_balance_within_value",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind=VoucherKind.AMOUNT, service__isnull=True)
+                | Q(kind=VoucherKind.SERVICE, service__isnull=False),
+                name="sales_voucher_service_for_service_kind",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.code
+
+    def status_on(self, day: dt.date) -> VoucherStatus:
+        if self.is_voided:
+            return VoucherStatus.VOIDED
+        if self.balance <= 0:
+            return VoucherStatus.USED
+        if self.valid_until < day:
+            return VoucherStatus.EXPIRED
+        return VoucherStatus.ACTIVE

@@ -28,4 +28,6 @@ export interface SalePayment {
    * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
    */
   readonly change: string | null
+  /** @nullable */
+  readonly voucher: number | null
 }

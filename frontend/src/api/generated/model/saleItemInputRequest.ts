@@ -55,4 +55,16 @@ export interface SaleItemInputRequest {
    * * `8` - 8%
    */
   vat_rate?: (typeof SaleItemInputRequestVatRate)[keyof typeof SaleItemInputRequestVatRate]
+  /**
+   * A voucher sold: a typed code (paper); a new one is made when empty.
+   * @maxLength 30
+   */
+  voucher_code?: string
+  /**
+   * A voucher sold: the salon's validity from today when empty.
+   * @nullable
+   */
+  valid_until?: string | null
+  /** @maxLength 200 */
+  recipient_name?: string
 }

@@ -5166,6 +5166,216 @@ paths:
                 items:
                   $ref: '#/components/schemas/RoleDefaults'
           description: ''
+  /api/vouchers/:
+    get:
+      operationId: vouchers_list
+      description: |-
+        Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
+        recipient; never deleted, voided instead.
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+        description: Code, buyer or recipient.
+      - in: query
+        name: status
+        schema:
+          enum:
+          - active
+          - used
+          - expired
+          - voided
+          - all
+          type: string
+          default: all
+          minLength: 1
+        description: |-
+          * `active` - Active
+          * `used` - Used
+          * `expired` - Expired
+          * `voided` - Voided
+          * `all` - All
+      tags:
+      - vouchers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Voucher'
+          description: ''
+    post:
+      operationId: vouchers_create
+      description: |-
+        Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
+        recipient; never deleted, voided instead.
+      tags:
+      - vouchers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaperVoucherRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaperVoucherRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaperVoucherRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaperVoucher'
+          description: ''
+  /api/vouchers/{id}/:
+    get:
+      operationId: vouchers_retrieve
+      description: |-
+        Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
+        recipient; never deleted, voided instead.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this voucher.
+        required: true
+      tags:
+      - vouchers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoucherDetail'
+          description: ''
+    patch:
+      operationId: vouchers_partial_update
+      description: |-
+        Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
+        recipient; never deleted, voided instead.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this voucher.
+        required: true
+      tags:
+      - vouchers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVoucherRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVoucherRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVoucherRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voucher'
+          description: ''
+  /api/vouchers/{id}/void/:
+    post:
+      operationId: vouchers_void_create
+      description: 'Voids the voucher: it can no longer pay. Its revenue, if sold
+        here, stays.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this voucher.
+        required: true
+      tags:
+      - vouchers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VoidRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VoidRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voucher'
+          description: ''
+  /api/vouchers/lookup/:
+    get:
+      operationId: vouchers_lookup_retrieve
+      description: The voucher with this code, for paying at checkout.
+      parameters:
+      - in: query
+        name: code
+        schema:
+          type: string
+          minLength: 1
+        description: Spaces and dashes are ignored.
+        required: true
+      tags:
+      - vouchers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voucher'
+          description: ''
+  /api/vouchers/summary/:
+    get:
+      operationId: vouchers_summary_retrieve
+      description: The totals at the top of Vouchery.
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+          format: date
+        description: Any day of the month; this month.
+      tags:
+      - vouchers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoucherSummary'
+          description: ''
 components:
   schemas:
     Absence:
@@ -8025,6 +8235,128 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Client'
+    PaperVoucher:
+      type: object
+      description: 'A paper voucher sold before the switch-over: no sale, so no revenue.'
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          description: The code printed on the paper voucher.
+          maxLength: 20
+        kind:
+          $ref: '#/components/schemas/VoucherKindEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service:
+          type: integer
+          nullable: true
+        service_name:
+          type: string
+          nullable: true
+          readOnly: true
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: What is left; the value when not sent.
+        valid_until:
+          type: string
+          format: date
+        buyer:
+          type: integer
+          nullable: true
+          title: Bought by
+        buyer_name:
+          type: string
+          nullable: true
+          readOnly: true
+        recipient_name:
+          type: string
+          title: For whom
+          maxLength: 200
+        status:
+          allOf:
+          - $ref: '#/components/schemas/VoucherStatusEnum'
+          readOnly: true
+        is_voided:
+          type: boolean
+          readOnly: true
+          title: Voided
+        void_reason:
+          type: string
+          readOnly: true
+          title: Reason for voiding
+        sale:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Sold in
+        sold_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          description: Empty for paper vouchers.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - buyer_name
+      - code
+      - created_at
+      - id
+      - is_voided
+      - sale
+      - service_name
+      - sold_on
+      - status
+      - valid_until
+      - value
+      - void_reason
+    PaperVoucherRequest:
+      type: object
+      description: 'A paper voucher sold before the switch-over: no sale, so no revenue.'
+      properties:
+        code:
+          type: string
+          minLength: 1
+          description: The code printed on the paper voucher.
+          maxLength: 20
+        kind:
+          $ref: '#/components/schemas/VoucherKindEnum'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        service:
+          type: integer
+          nullable: true
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: What is left; the value when not sent.
+        valid_until:
+          type: string
+          format: date
+        buyer:
+          type: integer
+          nullable: true
+          title: Bought by
+        recipient_name:
+          type: string
+          title: For whom
+          maxLength: 200
+      required:
+      - code
+      - valid_until
+      - value
     PasswordResetRequest:
       type: object
       properties:
@@ -8723,6 +9055,26 @@ components:
         accept_warnings:
           type: boolean
           default: false
+    PatchedVoucherRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        valid_until:
+          type: string
+          format: date
+          description: Changing it extends the voucher.
+        buyer:
+          type: integer
+          nullable: true
+          title: Bought by
+        recipient_name:
+          type: string
+          title: For whom
+          maxLength: 200
     PaymentMethodEnum:
       enum:
       - cash
@@ -9697,6 +10049,10 @@ components:
           readOnly: true
           title: Commission
           description: Null without view_all_earnings.
+        voucher:
+          type: integer
+          readOnly: true
+          nullable: true
       required:
       - booking_item
       - commission_amount
@@ -9714,6 +10070,7 @@ components:
       - staff_member
       - staff_member_name
       - vat_rate
+      - voucher
     SaleItemInputRequest:
       type: object
       description: |-
@@ -9770,6 +10127,21 @@ components:
           oneOf:
           - $ref: '#/components/schemas/ServiceVatRateEnum'
           - $ref: '#/components/schemas/BlankEnum'
+        voucher_code:
+          type: string
+          default: ''
+          description: 'A voucher sold: a typed code (paper); a new one is made when
+            empty.'
+          maxLength: 30
+        valid_until:
+          type: string
+          format: date
+          nullable: true
+          description: 'A voucher sold: the salon''s validity from today when empty.'
+        recipient_name:
+          type: string
+          default: ''
+          maxLength: 200
       required:
       - kind
     SaleItemKindEnum:
@@ -9830,12 +10202,17 @@ components:
           readOnly: true
           nullable: true
           description: Cash received minus the cash to pay.
+        voucher:
+          type: integer
+          readOnly: true
+          nullable: true
       required:
       - amount
       - cash_received
       - change
       - id
       - method
+      - voucher
     SalePaymentInputRequest:
       type: object
       properties:
@@ -9851,6 +10228,11 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           nullable: true
           description: Only for cash.
+        voucher_code:
+          type: string
+          default: ''
+          description: The code of the voucher that pays (method voucher).
+          maxLength: 30
       required:
       - amount
       - method
@@ -10816,6 +11198,303 @@ components:
           maxLength: 500
       required:
       - reason
+    Voucher:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/VoucherKindEnum'
+          readOnly: true
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        service:
+          type: integer
+          readOnly: true
+          nullable: true
+        service_name:
+          type: string
+          nullable: true
+          readOnly: true
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+          description: Changing it extends the voucher.
+        buyer:
+          type: integer
+          nullable: true
+          title: Bought by
+        buyer_name:
+          type: string
+          nullable: true
+          readOnly: true
+        recipient_name:
+          type: string
+          title: For whom
+          maxLength: 200
+        status:
+          allOf:
+          - $ref: '#/components/schemas/VoucherStatusEnum'
+          readOnly: true
+        is_voided:
+          type: boolean
+          readOnly: true
+          title: Voided
+        void_reason:
+          type: string
+          readOnly: true
+          title: Reason for voiding
+        sale:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Sold in
+        sold_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          description: Empty for paper vouchers.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - balance
+      - buyer_name
+      - code
+      - created_at
+      - id
+      - is_voided
+      - kind
+      - sale
+      - service
+      - service_name
+      - sold_on
+      - status
+      - valid_until
+      - value
+      - void_reason
+    VoucherDetail:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/VoucherKindEnum'
+          readOnly: true
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        service:
+          type: integer
+          readOnly: true
+          nullable: true
+        service_name:
+          type: string
+          nullable: true
+          readOnly: true
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+          description: Changing it extends the voucher.
+        buyer:
+          type: integer
+          nullable: true
+          title: Bought by
+        buyer_name:
+          type: string
+          nullable: true
+          readOnly: true
+        recipient_name:
+          type: string
+          title: For whom
+          maxLength: 200
+        status:
+          allOf:
+          - $ref: '#/components/schemas/VoucherStatusEnum'
+          readOnly: true
+        is_voided:
+          type: boolean
+          readOnly: true
+          title: Voided
+        void_reason:
+          type: string
+          readOnly: true
+          title: Reason for voiding
+        sale:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Sold in
+        sold_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          description: Empty for paper vouchers.
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/VoucherEvent'
+          readOnly: true
+          description: Oldest first.
+      required:
+      - balance
+      - buyer_name
+      - code
+      - created_at
+      - history
+      - id
+      - is_voided
+      - kind
+      - sale
+      - service
+      - service_name
+      - sold_on
+      - status
+      - valid_until
+      - value
+      - void_reason
+    VoucherEvent:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        kind:
+          $ref: '#/components/schemas/VoucherEventEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Below zero for a use.
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleMethodEnum'
+        services:
+          type: array
+          items:
+            type: string
+        people:
+          type: array
+          items:
+            type: string
+        reason:
+          type: string
+      required:
+      - amount
+      - date
+      - kind
+      - methods
+      - people
+      - reason
+      - services
+    VoucherEventEnum:
+      enum:
+      - sold
+      - added
+      - used
+      - voided
+      type: string
+      description: |-
+        * `sold` - Sold
+        * `added` - Added on paper
+        * `used` - Used
+        * `voided` - Voided
+    VoucherKindEnum:
+      enum:
+      - amount
+      - service
+      type: string
+      description: |-
+        * `amount` - Amount voucher
+        * `service` - Service voucher
+    VoucherStatusEnum:
+      enum:
+      - active
+      - used
+      - expired
+      - voided
+      type: string
+      description: |-
+        * `active` - Active
+        * `used` - Used
+        * `expired` - Expired
+        * `voided` - Voided
+    VoucherSummary:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+          description: The month's first day.
+        sold_count:
+          type: integer
+        sold_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        open_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: 'Balances of active vouchers: what the salon owes its clients.'
+        expiring_count:
+          type: integer
+          description: Active ones ending in 30 days.
+        expiring_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - expiring_count
+      - expiring_total
+      - month
+      - open_total
+      - sold_count
+      - sold_total
     Warning:
       type: object
       properties:

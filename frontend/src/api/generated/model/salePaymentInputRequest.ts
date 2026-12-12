@@ -16,4 +16,9 @@ export interface SalePaymentInputRequest {
    * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
    */
   cash_received?: string | null
+  /**
+   * The code of the voucher that pays (method voucher).
+   * @maxLength 30
+   */
+  voucher_code?: string
 }

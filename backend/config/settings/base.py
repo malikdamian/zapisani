@@ -154,6 +154,10 @@ SPECTACULAR_SETTINGS = {
         "BookingSourceEnum": "bookings.models.BookingSource",
         "SaleMethodEnum": "sales.models.SaleMethod",
         "SaleItemKindEnum": "sales.models.SaleItemKind",
+        "VoucherKindEnum": "sales.models.VoucherKind",
+        "VoucherStatusEnum": "sales.models.VoucherStatus",
+        "VoucherStatusFilterEnum": "sales.vouchers_api.STATUS_FILTERS",
+        "VoucherEventEnum": "sales.vouchers_api.VoucherEvent",
     },
 }
 
