@@ -461,6 +461,72 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/clients/import/:
+    post:
+      operationId: clients_import_create
+      description: Imports the file in one transaction; a second import of the same
+        file changes nothing.
+      tags:
+      - clients
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientImportUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientImportReport'
+          description: ''
+  /api/clients/import/next-visits/:
+    post:
+      operationId: clients_import_next_visits_create
+      description: The clients with a next visit in Beautymanago, as a CSV for the
+        switch-over.
+      tags:
+      - clients
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientImportUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/clients/import/preview/:
+    post:
+      operationId: clients_import_preview_create
+      description: Reads the file and shows what the import would do. Saves nothing.
+      tags:
+      - clients
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientImportUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientImportPreview'
+          description: ''
   /api/clients/sources/:
     get:
       operationId: clients_sources_list
@@ -5096,6 +5162,170 @@ components:
       required:
       - action
       - ids
+    ClientImportCounts:
+      type: object
+      properties:
+        new:
+          type: integer
+        update:
+          type: integer
+        same_phone:
+          type: integer
+        check:
+          type: integer
+        skipped:
+          type: integer
+      required:
+      - check
+      - new
+      - same_phone
+      - skipped
+      - update
+    ClientImportIssue:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+        row:
+          type: integer
+          nullable: true
+          description: The earlier row with the same phone, for same_phone.
+        name:
+          type: string
+          description: The client with the same phone, or the referrer's name.
+      required:
+      - code
+      - name
+      - row
+    ClientImportPreview:
+      type: object
+      properties:
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientImportRow'
+        counts:
+          $ref: '#/components/schemas/ClientImportCounts'
+        same_phone_rows:
+          type: integer
+          description: 'Rows whose phone another client has: merge suggestions after
+            the import.'
+        next_visits:
+          type: integer
+          description: Rows with a next visit in Beautymanago.
+      required:
+      - counts
+      - next_visits
+      - rows
+      - same_phone_rows
+    ClientImportReport:
+      type: object
+      properties:
+        created:
+          type: integer
+        updated:
+          type: integer
+        unchanged:
+          type: integer
+        skipped:
+          type: integer
+        tags_created:
+          type: integer
+        sources_created:
+          type: integer
+      required:
+      - created
+      - skipped
+      - sources_created
+      - tags_created
+      - unchanged
+      - updated
+    ClientImportRow:
+      type: object
+      properties:
+        number:
+          type: integer
+          description: The row number in the file.
+        kind:
+          $ref: '#/components/schemas/ClientImportRowKindEnum'
+        issues:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientImportIssue'
+        source_name:
+          type: string
+          description: The name as written in the file.
+        source_phone:
+          type: string
+          description: The phone as written in the file.
+        external_id:
+          type: string
+          description: The Beautymanago code.
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        consents:
+          type: object
+          additionalProperties:
+            type: boolean
+          description: 'The consent columns of the file, e.g. consent_sms_marketing:
+            true.'
+        client:
+          type: integer
+          nullable: true
+          description: The client it updates.
+        changed_fields:
+          type: array
+          items:
+            type: string
+          description: What the import changes in that client.
+      required:
+      - changed_fields
+      - client
+      - consents
+      - email
+      - external_id
+      - first_name
+      - issues
+      - kind
+      - last_name
+      - number
+      - phone
+      - source_name
+      - source_phone
+      - tags
+    ClientImportRowKindEnum:
+      enum:
+      - skipped
+      - update
+      - same_phone
+      - check
+      - new
+      type: string
+      description: |-
+        * `skipped` - skipped
+        * `update` - update
+        * `same_phone` - same phone
+        * `check` - to check
+        * `new` - new
+    ClientImportUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: 'The Beautymanago client export: XLSX, CSV or TSV.'
+      required:
+      - file
     ClientRef:
       type: object
       properties:
@@ -5364,6 +5594,42 @@ components:
           title: Archived
       required:
       - date
+    CodeEnum:
+      enum:
+      - no_name
+      - duplicate_code
+      - name_one_word
+      - name_many_words
+      - no_contact
+      - invalid_phone
+      - placeholder_phone
+      - invalid_email
+      - invalid_birthday
+      - invalid_discount
+      - invalid_date
+      - same_phone
+      - referrer_found
+      - referrer_as_text
+      - staff_as_text
+      - next_visit
+      type: string
+      description: |-
+        * `no_name` - no name
+        * `duplicate_code` - the same code as an earlier row
+        * `name_one_word` - only one word in the name
+        * `name_many_words` - more than three words in the name
+        * `no_contact` - no phone and no e-mail
+        * `invalid_phone` - invalid phone
+        * `placeholder_phone` - 123123123 means no phone
+        * `invalid_email` - invalid e-mail
+        * `invalid_birthday` - invalid birthday
+        * `invalid_discount` - invalid discount
+        * `invalid_date` - invalid date
+        * `same_phone` - same phone
+        * `referrer_found` - referrer found
+        * `referrer_as_text` - referrer kept as text
+        * `staff_as_text` - last staff member kept as text
+        * `next_visit` - next visit
     CommissionRate:
       type: object
       description: |-

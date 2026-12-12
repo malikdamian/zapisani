@@ -120,7 +120,7 @@ def key(text: Any) -> str:
 # --- Reading the file ----------------------------------------------------------------------------
 
 
-def read_table(file: IO[bytes]) -> list[list[str]]:
+def read_table(file: IO[bytes], max_rows: int = MAX_IMPORT_ROWS) -> list[list[str]]:
     """The rows of an XLSX file or of a tab-, semicolon- or comma-separated text file.
 
     The type comes from the content, never from the name.
@@ -129,11 +129,11 @@ def read_table(file: IO[bytes]) -> list[list[str]]:
     if len(data) > MAX_IMPORT_SIZE:
         raise ValidationError({"file": [_("The file is larger than 5 MB.")]})
     if data.startswith(b"PK\x03\x04"):
-        return _read_xlsx(data)
-    return _read_text(data)
+        return _read_xlsx(data, max_rows)
+    return _read_text(data, max_rows)
 
 
-def _read_xlsx(data: bytes) -> list[list[str]]:
+def _read_xlsx(data: bytes, max_rows: int) -> list[list[str]]:
     try:
         workbook = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except (zipfile.BadZipFile, KeyError, ValueError, OSError) as error:
@@ -143,7 +143,7 @@ def _read_xlsx(data: bytes) -> list[list[str]]:
         rows = []
         for values in sheet.iter_rows(values_only=True):
             rows.append([_cell_text(value) for value in values])
-            if len(rows) > MAX_IMPORT_ROWS + 1:
+            if len(rows) > max_rows + 1:
                 break
         return rows
     finally:
@@ -158,7 +158,7 @@ def _cell_text(value: object) -> str:
     return str(value)
 
 
-def _read_text(data: bytes) -> list[list[str]]:
+def _read_text(data: bytes, max_rows: int) -> list[list[str]]:
     if b"\x00" in data[:1024]:
         raise ValidationError({"file": [_("Upload an XLSX, CSV or TSV file.")]})
     try:
@@ -172,7 +172,7 @@ def _read_text(data: bytes) -> list[list[str]]:
     rows = []
     for values in reader:
         rows.append(values)
-        if len(rows) > MAX_IMPORT_ROWS + 1:
+        if len(rows) > max_rows + 1:
             break
     return rows
 

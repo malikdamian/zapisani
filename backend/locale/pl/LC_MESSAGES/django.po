@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 08:12+0100\n"
+"POT-Creation-Date: 2026-12-12 08:40+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -75,6 +75,115 @@ msgstr "Niektóre klientki nie istnieją."
 msgid "Merged clients cannot be restored."
 msgstr "Połączonych klientek nie można przywrócić."
 
+#: clients/bm_import.py:100 services/price_import.py:64
+msgid "skipped"
+msgstr "pominięta"
+
+#: clients/bm_import.py:101 services/price_import.py:62
+msgid "update"
+msgstr "aktualizacja"
+
+#: clients/bm_import.py:102 clients/bm_import.py:119
+msgid "same phone"
+msgstr "ten sam numer"
+
+#: clients/bm_import.py:103
+msgid "to check"
+msgstr "do sprawdzenia"
+
+#: clients/bm_import.py:104 services/price_import.py:61
+msgid "new"
+msgstr "nowa"
+
+#: clients/bm_import.py:108 services/price_import.py:69
+msgid "no name"
+msgstr "brak nazwy"
+
+#: clients/bm_import.py:109
+msgid "the same code as an earlier row"
+msgstr "ten sam kod co we wcześniejszym wierszu"
+
+#: clients/bm_import.py:110
+msgid "only one word in the name"
+msgstr "tylko jedno słowo w imieniu i nazwisku"
+
+#: clients/bm_import.py:111
+msgid "more than three words in the name"
+msgstr "więcej niż trzy słowa w imieniu i nazwisku"
+
+#: clients/bm_import.py:112
+msgid "no phone and no e-mail"
+msgstr "brak telefonu i e-maila"
+
+#: clients/bm_import.py:113
+msgid "invalid phone"
+msgstr "błędny telefon"
+
+#: clients/bm_import.py:114
+msgid "123123123 means no phone"
+msgstr "123123123 oznacza brak telefonu"
+
+#: clients/bm_import.py:115
+msgid "invalid e-mail"
+msgstr "błędny e-mail"
+
+#: clients/bm_import.py:116
+msgid "invalid birthday"
+msgstr "błędne urodziny"
+
+#: clients/bm_import.py:117
+msgid "invalid discount"
+msgstr "błędny rabat"
+
+#: clients/bm_import.py:118
+msgid "invalid date"
+msgstr "błędna data"
+
+#: clients/bm_import.py:120
+msgid "referrer found"
+msgstr "znaleziono polecającą"
+
+#: clients/bm_import.py:121
+msgid "referrer kept as text"
+msgstr "polecająca zapisana jako tekst"
+
+#: clients/bm_import.py:122
+msgid "last staff member kept as text"
+msgstr "ostatni pracownik zapisany jako tekst"
+
+#: clients/bm_import.py:123
+msgid "next visit"
+msgstr "następna wizyta"
+
+#: clients/bm_import.py:261 services/price_import.py:189
+msgid "The file is empty."
+msgstr "Plik jest pusty."
+
+#: clients/bm_import.py:265
+msgid "The file has no \"Imię i nazwisko\" column. Is it the client export?"
+msgstr "Plik nie ma kolumny „Imię i nazwisko”. Czy to eksport klientów?"
+
+#: clients/bm_import.py:278 services/price_import.py:205
+#, python-format
+msgid "The file has more than %(max)d rows."
+msgstr "Plik ma więcej niż %(max)d wierszy."
+
+#: clients/bm_import.py:703
+msgid "Next visit"
+msgstr "Następna wizyta"
+
+#: clients/bm_import.py:703
+msgid "Client"
+msgstr "Klientka"
+
+#: clients/bm_import.py:703
+msgid "Phone"
+msgstr "Telefon"
+
+#: clients/bm_import.py:703 clients/models.py:139
+msgid "Beautymanago code"
+msgstr "kod w Beautymanago"
+
 #: clients/exports.py:21
 msgid "yes"
 msgstr "tak"
@@ -99,6 +208,11 @@ msgstr "Klienci"
 msgctxt "file name"
 msgid "clients"
 msgstr "klienci"
+
+#: clients/import_api.py:159
+msgctxt "file name"
+msgid "next visits"
+msgstr "nastepne-wizyty"
 
 #: clients/models.py:26 clients/models.py:43 core/models.py:32
 #: finance/models.py:27 finance/models.py:64 finance/models.py:325
@@ -217,10 +331,6 @@ msgstr "rabat na usługi (%)"
 #: clients/models.py:130
 msgid "discount on products (%)"
 msgstr "rabat na produkty (%)"
-
-#: clients/models.py:139
-msgid "Beautymanago code"
-msgstr "kod w Beautymanago"
 
 #: clients/models.py:141
 msgid "last visit in Beautymanago"
@@ -1439,29 +1549,13 @@ msgstr "usługa"
 msgid "services"
 msgstr "usługi"
 
-#: services/price_import.py:61
-msgid "new"
-msgstr "nowa"
-
-#: services/price_import.py:62
-msgid "update"
-msgstr "aktualizacja"
-
 #: services/price_import.py:63
 msgid "duplicate"
 msgstr "duplikat"
 
-#: services/price_import.py:64
-msgid "skipped"
-msgstr "pominięta"
-
 #: services/price_import.py:68
 msgid "not a service"
 msgstr "to nie usługa"
-
-#: services/price_import.py:69
-msgid "no name"
-msgstr "brak nazwy"
 
 #: services/price_import.py:70
 msgid "no station"
@@ -1503,18 +1597,9 @@ msgstr "Nie da się odczytać tego pliku XLSX."
 msgid "Upload an XLSX, CSV or TSV file."
 msgstr "Prześlij plik XLSX, CSV lub TSV."
 
-#: services/price_import.py:189
-msgid "The file is empty."
-msgstr "Plik jest pusty."
-
 #: services/price_import.py:192
 msgid "The file has no \"Nazwa\" column."
 msgstr "W pliku nie ma kolumny „Nazwa”."
-
-#: services/price_import.py:205
-#, python-format
-msgid "The file has more than %(max)d rows."
-msgstr "Plik ma więcej niż %(max)d wierszy."
 
 #: services/price_import.py:430
 #, python-format

@@ -23,6 +23,9 @@ import type {
 import type {
   Client,
   ClientBulkRequest,
+  ClientImportPreview,
+  ClientImportReport,
+  ClientImportUploadRequest,
   ClientRequest,
   ClientSource,
   ClientSourceRequest,
@@ -1046,6 +1049,266 @@ export function useClientsExportRetrieve<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getClientsImportCreateUrl = () => {
+  return `/api/clients/import/`
+}
+
+/**
+ * Imports the file in one transaction; a second import of the same file changes nothing.
+ */
+export const clientsImportCreate = async (
+  clientImportUploadRequest: ClientImportUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ClientImportReport> => {
+  const formData = new FormData()
+  formData.append(`file`, clientImportUploadRequest.file)
+
+  return apiFetch<ClientImportReport>(getClientsImportCreateUrl(), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getClientsImportCreateMutationKey = () => ['clientsImportCreate'] as const
+
+export const getClientsImportCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsImportCreate>>,
+    TError,
+    ClientsImportCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsImportCreate>>,
+  TError,
+  ClientsImportCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsImportCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsImportCreate>>,
+    ClientsImportCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return clientsImportCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsImportCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsImportCreate>>
+>
+export type ClientsImportCreateMutationBody = ClientImportUploadRequest
+export type ClientsImportCreateMutationError = ErrorType<unknown>
+export type ClientsImportCreateMutationVariables = { data: ClientImportUploadRequest }
+
+/** Imports the file in one transaction; a second import of the same file changes nothing. */
+export const useClientsImportCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsImportCreate>>,
+      TError,
+      ClientsImportCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsImportCreate>>,
+  TError,
+  ClientsImportCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsImportCreateMutationOptions(options), queryClient)
+}
+export const getClientsImportNextVisitsCreateUrl = () => {
+  return `/api/clients/import/next-visits/`
+}
+
+/**
+ * The clients with a next visit in Beautymanago, as a CSV for the switch-over.
+ */
+export const clientsImportNextVisitsCreate = async (
+  clientImportUploadRequest: ClientImportUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  const formData = new FormData()
+  formData.append(`file`, clientImportUploadRequest.file)
+
+  return apiFetch<Blob>(getClientsImportNextVisitsCreateUrl(), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getClientsImportNextVisitsCreateMutationKey = () =>
+  ['clientsImportNextVisitsCreate'] as const
+
+export const getClientsImportNextVisitsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsImportNextVisitsCreate>>,
+    TError,
+    ClientsImportNextVisitsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsImportNextVisitsCreate>>,
+  TError,
+  ClientsImportNextVisitsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsImportNextVisitsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsImportNextVisitsCreate>>,
+    ClientsImportNextVisitsCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return clientsImportNextVisitsCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsImportNextVisitsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsImportNextVisitsCreate>>
+>
+export type ClientsImportNextVisitsCreateMutationBody = ClientImportUploadRequest
+export type ClientsImportNextVisitsCreateMutationError = ErrorType<unknown>
+export type ClientsImportNextVisitsCreateMutationVariables = { data: ClientImportUploadRequest }
+
+/** The clients with a next visit in Beautymanago, as a CSV for the switch-over. */
+export const useClientsImportNextVisitsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsImportNextVisitsCreate>>,
+      TError,
+      ClientsImportNextVisitsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsImportNextVisitsCreate>>,
+  TError,
+  ClientsImportNextVisitsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsImportNextVisitsCreateMutationOptions(options), queryClient)
+}
+export const getClientsImportPreviewCreateUrl = () => {
+  return `/api/clients/import/preview/`
+}
+
+/**
+ * Reads the file and shows what the import would do. Saves nothing.
+ */
+export const clientsImportPreviewCreate = async (
+  clientImportUploadRequest: ClientImportUploadRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ClientImportPreview> => {
+  const formData = new FormData()
+  formData.append(`file`, clientImportUploadRequest.file)
+
+  return apiFetch<ClientImportPreview>(getClientsImportPreviewCreateUrl(), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getClientsImportPreviewCreateMutationKey = () =>
+  ['clientsImportPreviewCreate'] as const
+
+export const getClientsImportPreviewCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsImportPreviewCreate>>,
+    TError,
+    ClientsImportPreviewCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsImportPreviewCreate>>,
+  TError,
+  ClientsImportPreviewCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsImportPreviewCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsImportPreviewCreate>>,
+    ClientsImportPreviewCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return clientsImportPreviewCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsImportPreviewCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsImportPreviewCreate>>
+>
+export type ClientsImportPreviewCreateMutationBody = ClientImportUploadRequest
+export type ClientsImportPreviewCreateMutationError = ErrorType<unknown>
+export type ClientsImportPreviewCreateMutationVariables = { data: ClientImportUploadRequest }
+
+/** Reads the file and shows what the import would do. Saves nothing. */
+export const useClientsImportPreviewCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsImportPreviewCreate>>,
+      TError,
+      ClientsImportPreviewCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsImportPreviewCreate>>,
+  TError,
+  ClientsImportPreviewCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsImportPreviewCreateMutationOptions(options), queryClient)
+}
 export const getClientsSourcesListUrl = () => {
   return `/api/clients/sources/`
 }
