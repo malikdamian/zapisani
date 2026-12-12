@@ -432,7 +432,6 @@
     },
     "menu": {
       "edit": "Edytuj",
-      "show": "Pokaż dane",
       "history": "Historia zmian"
     },
     "notifications": {
@@ -472,7 +471,48 @@
       "notifications": "Przypomnienia",
       "marketing": "Marketing",
       "label": "Zgoda: {{channel}}, {{purpose}}",
-      "neverAsked": "Nie zapisano odpowiedzi"
+      "neverAsked": "Nie zapisano odpowiedzi",
+      "yes": "Tak",
+      "no": "Nie",
+      "change": "Zmień zgodę: {{channel}}, {{purpose}}"
+    },
+    "consentSources": {
+      "import": "import z Beautymanago",
+      "reception": "w recepcji",
+      "form": "formularz",
+      "online": "online"
+    },
+    "card": {
+      "notFound": "Nie ma takiej klientki.",
+      "loadFailed": "Nie udało się wczytać karty klientki.",
+      "edit": "Edytuj",
+      "merged": "Ta karta została połączona z inną.",
+      "openKept": "Otwórz kartę, która została",
+      "counters": {
+        "nextVisit": "Następna wizyta",
+        "completedVisits": "Wizyty zakończone",
+        "spent": "Wydała łącznie",
+        "noShows": "Nie przyszła"
+      },
+      "tabs": {
+        "data": "Dane i zgody",
+        "history": "Historia zmian"
+      },
+      "data": "Dane",
+      "birthday": "Urodziny",
+      "discount": "Rabat",
+      "discounts": "{{services}} na usługi · {{products}} na produkty",
+      "lastVisit": "Ostatnia wizyta w Beautymanago",
+      "since": "W bazie od",
+      "sinceImported": "{{date}} (import z Beautymanago, kod {{code}})",
+      "consents": "Zgody",
+      "consentHistory": "Historia zgód",
+      "consentsSource": "Ostatnia zmiana: {{source}}, {{date}}.",
+      "noConsents": "Nie zapisano jeszcze żadnej zgody.",
+      "consentsHint": "Każda zmiana zapisuje datę, osobę i źródło, poprzednie odpowiedzi zostają w historii.",
+      "changeConsent": "Zmiana zgody",
+      "consentSource": "Gdzie klientka wyraziła zgodę",
+      "consentSaved": "Zapisano zgodę."
     },
     "form": {
       "newTitle": "Nowa klientka",

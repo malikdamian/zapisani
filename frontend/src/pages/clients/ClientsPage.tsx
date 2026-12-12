@@ -2,15 +2,14 @@ import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconDownload } from '@tabler/icons-react'
-import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 
 import { useDownload } from '../../api/download'
 import {
   getClientsExportRetrieveUrl,
-  getClientsRetrieveQueryOptions,
   useClientsBulkCreate,
   useClientsHistoryList,
   useClientsList,
@@ -54,7 +53,7 @@ export function ClientsPage() {
     [tags.data],
   )
   const refresh = useRefreshClients()
-  const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const download = useDownload()
   const [selected, setSelected] = useState<Client[]>([])
   // The dialog stays set while it closes, so its content does not vanish mid-animation.
@@ -72,11 +71,6 @@ export function ClientsPage() {
     setDialog(next)
     dialogState.open()
   }
-  const openById = async (id: number) => {
-    const client = await queryClient.fetchQuery(getClientsRetrieveQueryOptions(id))
-    open({ kind: 'client', client })
-  }
-
   const archive = useClientsPartialUpdate({
     mutation: {
       onSuccess: (client) => {
@@ -103,7 +97,8 @@ export function ClientsPage() {
   })
 
   const actions: ClientActions = {
-    open: (client) => open({ kind: 'client', client }),
+    open: (client) => void navigate(`/clients/${client.id}`),
+    edit: (client) => open({ kind: 'client', client }),
     showHistory: (client) => open({ kind: 'history', client }),
     setArchived: (client, archived) =>
       archive.mutate({ id: client.id, data: { is_archived: archived } }),
@@ -192,7 +187,10 @@ export function ClientsPage() {
         tags={tags.data ?? []}
         readOnly={!canManage}
         onClose={dialogState.close}
-        onOpenClient={(client) => void openById(client.id)}
+        onOpenClient={(client) => {
+          dialogState.close()
+          void navigate(`/clients/${client.id}`)
+        }}
       />
       <HistoryDrawer
         opened={dialogOpened && dialog?.kind === 'history'}

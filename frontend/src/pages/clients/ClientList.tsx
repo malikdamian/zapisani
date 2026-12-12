@@ -26,7 +26,9 @@ import { formatDate, formatPhone } from '../../lib/format'
 import { clientName } from './clients'
 
 export type ClientActions = {
+  /** Opens the client card. */
   open: (client: Client) => void
+  edit: (client: Client) => void
   showHistory: (client: Client) => void
   setArchived: (client: Client, archived: boolean) => void
 }
@@ -147,9 +149,11 @@ function RowMenu({
         />
       </Menu.Target>
       <Menu.Dropdown onClick={(event) => event.stopPropagation()}>
-        <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => actions.open(client)}>
-          {canManage ? t('clients.menu.edit') : t('clients.menu.show')}
-        </Menu.Item>
+        {canManage && (
+          <Menu.Item leftSection={<IconPencil size={16} />} onClick={() => actions.edit(client)}>
+            {t('clients.menu.edit')}
+          </Menu.Item>
+        )}
         <Menu.Item
           leftSection={<IconHistory size={16} />}
           onClick={() => actions.showHistory(client)}

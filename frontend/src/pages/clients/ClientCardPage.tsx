@@ -1,0 +1,328 @@
+import {
+  Alert,
+  Anchor,
+  Badge,
+  Button,
+  Center,
+  Group,
+  Loader,
+  Paper,
+  SimpleGrid,
+  Stack,
+  Tabs,
+  Text,
+  Title,
+} from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { notifications } from '@mantine/notifications'
+import {
+  IconAlertTriangle,
+  IconArchive,
+  IconArrowLeft,
+  IconPencil,
+  IconRestore,
+} from '@tabler/icons-react'
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useParams } from 'react-router'
+
+import { ApiError } from '../../api/client'
+import {
+  useClientsHistoryList,
+  useClientsPartialUpdate,
+  useClientsRetrieve,
+  useClientsSourcesList,
+  useClientsTagsList,
+} from '../../api/generated/clients/clients'
+import type { Client, ClientTag } from '../../api/generated/model'
+import { useStaffMembersList } from '../../api/generated/staff/staff'
+import { useCurrentUser } from '../../auth/useMe'
+import { HistoryTimeline } from '../../components/HistoryDrawer'
+import { formatDate, formatPhone, formatRate } from '../../lib/format'
+import { ClientModal } from './ClientModal'
+import { birthdayLabel, clientName } from './clients'
+import { ConsentsSection } from './ConsentsSection'
+import { useRefreshClients } from './queries'
+
+/** The client card at /clients/:clientId: alert, contact, data, consents and history. */
+export function ClientCardPage() {
+  const { t } = useTranslation()
+  const { clientId } = useParams()
+  const id = Number(clientId)
+  const client = useClientsRetrieve(id, { query: { enabled: Number.isInteger(id) && id > 0 } })
+
+  if (client.isPending) {
+    return (
+      <Center p="xl">
+        <Loader />
+      </Center>
+    )
+  }
+  if (client.isError) {
+    const missing = client.error instanceof ApiError && client.error.status === 404
+    return (
+      <Stack>
+        <BackLink />
+        <Alert color={missing ? 'yellow' : 'red'}>
+          <Group justify="space-between">
+            {missing ? t('clients.card.notFound') : t('clients.card.loadFailed')}
+            {!missing && (
+              <Button variant="white" color="red" size="xs" onClick={() => void client.refetch()}>
+                {t('common.retry')}
+              </Button>
+            )}
+          </Group>
+        </Alert>
+      </Stack>
+    )
+  }
+  return <ClientCard client={client.data} />
+}
+
+function BackLink() {
+  const { t } = useTranslation()
+  return (
+    <Anchor component={Link} to="/clients" size="sm">
+      <Group gap={4}>
+        <IconArrowLeft size={14} />
+        {t('modules.clients')}
+      </Group>
+    </Anchor>
+  )
+}
+
+function ClientCard({ client }: { client: Client }) {
+  const { t } = useTranslation()
+  const me = useCurrentUser()
+  const canManage = me.permissions.includes('manage_clients')
+  const navigate = useNavigate()
+  const refresh = useRefreshClients()
+  const tags = useClientsTagsList()
+  const history = useClientsHistoryList(client.id)
+  const [editOpened, editState] = useDisclosure()
+  const archive = useClientsPartialUpdate({
+    mutation: {
+      onSuccess: (saved) => {
+        const key = saved.is_archived ? 'archived' : 'restored'
+        notifications.show({
+          color: 'green',
+          message: t(`clients.notifications.${key}`, { name: clientName(saved) }),
+        })
+        void refresh()
+      },
+    },
+  })
+  const tagsById = new Map((tags.data ?? []).map((tag) => [tag.id, tag]))
+
+  return (
+    <Stack>
+      <BackLink />
+      <Paper withBorder p="lg">
+        <Stack gap="md">
+          <Group justify="space-between" align="flex-start">
+            <Stack gap={6}>
+              <Group gap="xs">
+                <Title order={1} size="h2">
+                  {clientName(client)}
+                </Title>
+                {client.is_archived && (
+                  <Badge color="gray" variant="light">
+                    {t('clients.archived')}
+                  </Badge>
+                )}
+              </Group>
+              <Group gap="md">
+                {client.phone ? (
+                  <Anchor href={`tel:${client.phone}`} fw={600}>
+                    {formatPhone(client.phone)}
+                  </Anchor>
+                ) : (
+                  <Text c="dimmed">{t('clients.noPhone')}</Text>
+                )}
+                {client.email && (
+                  <Anchor href={`mailto:${client.email}`} c="dark">
+                    {client.email}
+                  </Anchor>
+                )}
+                <TagBadges ids={client.tags ?? []} tags={tagsById} />
+              </Group>
+            </Stack>
+            {canManage && (
+              <Group gap="xs">
+                <Button
+                  variant="default"
+                  leftSection={<IconPencil size={16} />}
+                  onClick={editState.open}
+                >
+                  {t('clients.card.edit')}
+                </Button>
+                {!client.merged_into && (
+                  <Button
+                    variant="default"
+                    leftSection={
+                      client.is_archived ? <IconRestore size={16} /> : <IconArchive size={16} />
+                    }
+                    loading={archive.isPending}
+                    onClick={() =>
+                      archive.mutate({ id: client.id, data: { is_archived: !client.is_archived } })
+                    }
+                  >
+                    {client.is_archived ? t('common.restore') : t('common.archive')}
+                  </Button>
+                )}
+              </Group>
+            )}
+          </Group>
+
+          {client.merged_into && (
+            <Alert color="gray">
+              {t('clients.card.merged')}{' '}
+              <Anchor component={Link} to={`/clients/${client.merged_into}`}>
+                {t('clients.card.openKept')}
+              </Anchor>
+            </Alert>
+          )}
+
+          {client.alert && (
+            <Alert color="orange" icon={<IconAlertTriangle size={20} />} title={t('clients.alert')}>
+              <Text style={{ whiteSpace: 'pre-line' }}>{client.alert}</Text>
+              <Text size="xs" mt={4} c="orange.9">
+                {t('clients.form.alertHint')}
+              </Text>
+            </Alert>
+          )}
+
+          <SimpleGrid cols={{ base: 2, sm: 4 }}>
+            {(['nextVisit', 'completedVisits', 'spent', 'noShows'] as const).map((key) => (
+              <Paper key={key} bg="var(--mantine-color-gray-0)" p="sm">
+                <Text size="xs" c="dimmed">
+                  {t(`clients.card.counters.${key}`)}
+                </Text>
+                <Text size="lg" fw={700}>
+                  –
+                </Text>
+              </Paper>
+            ))}
+          </SimpleGrid>
+        </Stack>
+      </Paper>
+
+      <Tabs defaultValue="data" keepMounted={false}>
+        <Tabs.List>
+          <Tabs.Tab value="data">{t('clients.card.tabs.data')}</Tabs.Tab>
+          <Tabs.Tab value="history">{t('clients.card.tabs.history')}</Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="data" pt="md">
+          <SimpleGrid cols={{ base: 1, md: 2 }}>
+            <DataSection client={client} />
+            <ConsentsSection client={client} canManage={canManage} />
+          </SimpleGrid>
+        </Tabs.Panel>
+        <Tabs.Panel value="history" pt="md">
+          <Paper withBorder p="lg">
+            <HistoryTimeline history={history} />
+          </Paper>
+        </Tabs.Panel>
+      </Tabs>
+
+      <ClientModal
+        opened={editOpened}
+        client={client}
+        tags={tags.data ?? []}
+        readOnly={!canManage}
+        onClose={editState.close}
+        onOpenClient={(other) => {
+          editState.close()
+          void navigate(`/clients/${other.id}`)
+        }}
+      />
+    </Stack>
+  )
+}
+
+function TagBadges({ ids, tags }: { ids: number[]; tags: Map<number, ClientTag> }) {
+  return ids.map((id) => {
+    const tag = tags.get(id)
+    return (
+      tag && (
+        <Badge key={id} variant="filled" color={tag.color} c="dark" radius="sm">
+          {tag.name}
+        </Badge>
+      )
+    )
+  })
+}
+
+function DataSection({ client }: { client: Client }) {
+  const { t } = useTranslation()
+  const sources = useClientsSourcesList()
+  const staff = useStaffMembersList()
+  const source = sources.data?.find((item) => item.id === client.referral_source)
+  const lastStaff = staff.data?.find((person) => person.id === client.legacy_last_staff)
+  const address = [client.address, [client.postal_code, client.city].filter(Boolean).join(' ')]
+    .filter(Boolean)
+    .join(', ')
+  const discounts =
+    Number(client.service_discount_pct) || Number(client.product_discount_pct)
+      ? t('clients.card.discounts', {
+          services: formatRate(client.service_discount_pct ?? 0),
+          products: formatRate(client.product_discount_pct ?? 0),
+        })
+      : ''
+  const lastVisit = [
+    client.legacy_last_visit_at && formatDate(client.legacy_last_visit_at),
+    lastStaff ? clientName(lastStaff) : client.legacy_last_staff_text,
+  ]
+    .filter(Boolean)
+    .join(', ')
+  const since = client.external_id
+    ? t('clients.card.sinceImported', {
+        date: formatDate(client.created_at),
+        code: client.external_id,
+      })
+    : formatDate(client.created_at)
+
+  const rows: [string, ReactNode][] = [
+    [t('clients.card.birthday'), birthdayLabel(client)],
+    [t('clients.form.gender'), client.gender ? t(`clients.genders.${client.gender}`) : ''],
+    [t('clients.form.extraContact'), client.extra_contact],
+    [t('clients.form.address'), address],
+    [t('clients.form.source'), source?.name],
+    [
+      t('clients.form.referredBy'),
+      client.referred_by_client ? (
+        <Anchor component={Link} to={`/clients/${client.referred_by_client.id}`}>
+          {clientName(client.referred_by_client)}
+        </Anchor>
+      ) : (
+        client.referred_by_text
+      ),
+    ],
+    [t('clients.card.discount'), discounts],
+    [t('clients.form.notes'), client.notes],
+    [t('clients.card.lastVisit'), lastVisit],
+    [t('clients.card.since'), since],
+  ]
+
+  return (
+    <Paper withBorder p="lg">
+      <Title order={2} size="h4" mb="sm">
+        {t('clients.card.data')}
+      </Title>
+      <Stack gap="xs">
+        {rows
+          .filter(([, value]) => value)
+          .map(([label, value]) => (
+            <Group key={label} gap="md" align="flex-start" wrap="nowrap">
+              <Text c="dimmed" w={160} style={{ flex: 'none' }}>
+                {label}
+              </Text>
+              <Text component="div" style={{ whiteSpace: 'pre-line', minWidth: 0 }}>
+                {value}
+              </Text>
+            </Group>
+          ))}
+      </Stack>
+    </Paper>
+  )
+}
