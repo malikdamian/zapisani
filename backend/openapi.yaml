@@ -3768,6 +3768,159 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/reports/export/:
+    get:
+      operationId: reports_export_retrieve
+      description: One report as an XLSX file with Polish headers.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Any day of the month or year; today.
+      - in: query
+        name: period
+        schema:
+          enum:
+          - month
+          - year
+          type: string
+          default: month
+          minLength: 1
+        description: |-
+          * `month` - Month
+          * `year` - Year
+      - in: query
+        name: report
+        schema:
+          enum:
+          - people
+          - services
+          - payments
+          type: string
+          minLength: 1
+        description: |-
+          * `people` - People
+          * `services` - Services
+          * `payments` - Payments and VAT
+        required: true
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/reports/payments/:
+    get:
+      operationId: reports_payments_retrieve
+      description: Gross amounts by payment method and VAT rate, and vouchers sold
+        and used.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Any day of the month or year; today.
+      - in: query
+        name: period
+        schema:
+          enum:
+          - month
+          - year
+          type: string
+          default: month
+          minLength: 1
+        description: |-
+          * `month` - Month
+          * `year` - Year
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentsReport'
+          description: ''
+  /api/reports/people/:
+    get:
+      operationId: reports_people_retrieve
+      description: 'Per person: visits, services, revenue, average per visit, commission,
+        no-shows.'
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Any day of the month or year; today.
+      - in: query
+        name: period
+        schema:
+          enum:
+          - month
+          - year
+          type: string
+          default: month
+          minLength: 1
+        description: |-
+          * `month` - Month
+          * `year` - Year
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PeopleReport'
+          description: ''
+  /api/reports/services/:
+    get:
+      operationId: reports_services_retrieve
+      description: 'Per service and category: count, revenue, average price and discounts.'
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Any day of the month or year; today.
+      - in: query
+        name: period
+        schema:
+          enum:
+          - month
+          - year
+          type: string
+          default: month
+          minLength: 1
+        description: |-
+          * `month` - Month
+          * `year` - Year
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServicesReport'
+          description: ''
   /api/sales/:
     get:
       operationId: sales_list
@@ -8785,6 +8938,27 @@ components:
       required:
       - other
       - take
+    MethodRow:
+      type: object
+      properties:
+        method:
+          type: string
+          description: Empty for the revenue row.
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        by_rate:
+          type: object
+          additionalProperties:
+            type: string
+            format: decimal
+            pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Gross amount by column of rates.
+      required:
+      - by_rate
+      - method
+      - total
     MonthPay:
       type: object
       properties:
@@ -10348,6 +10522,43 @@ components:
         * `card` - Card
         * `transfer` - Bank transfer
         * `blik` - BLIK
+    PaymentsReport:
+      type: object
+      properties:
+        period:
+          $ref: '#/components/schemas/Period'
+        rates:
+          type: array
+          items:
+            type: string
+          description: 'Columns: VAT rates ("23", "8"), "" without a rate, "voucher"
+            for voucher sales.'
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/MethodRow'
+        revenue:
+          allOf:
+          - $ref: '#/components/schemas/MethodRow'
+          description: 'All methods but vouchers: the period''s revenue.'
+        vouchers_used:
+          allOf:
+          - $ref: '#/components/schemas/MethodRow'
+          description: 'Not revenue: it was counted when sold.'
+        vouchers_sold_count:
+          type: integer
+        vouchers_sold:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - methods
+      - period
+      - rates
+      - revenue
+      - vouchers_sold
+      - vouchers_sold_count
+      - vouchers_used
     PayrollEntry:
       type: object
       description: |-
@@ -10778,6 +10989,36 @@ components:
       - services_value
       - tax
       - zus
+    PeopleReport:
+      type: object
+      properties:
+        period:
+          $ref: '#/components/schemas/Period'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonRow'
+        total:
+          $ref: '#/components/schemas/PersonRow'
+      required:
+      - period
+      - rows
+      - total
+    Period:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ReportPeriodEnum'
+        start:
+          type: string
+          format: date
+        last_day:
+          type: string
+          format: date
+      required:
+      - kind
+      - last_day
+      - start
     PermissionEnum:
       enum:
       - view_finance
@@ -10816,6 +11057,49 @@ components:
         * `override_booking_rules` - Save visits despite warnings
         * `correct_bookings` - Correct finished visits
         * `delete_bookings` - Delete visits made by mistake
+    PersonRow:
+      type: object
+      properties:
+        staff_member:
+          type: integer
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        color:
+          type: string
+          nullable: true
+        visits:
+          type: integer
+        services:
+          type: integer
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Revenue per visit.
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: Empty without view_all_earnings.
+        no_shows:
+          type: integer
+      required:
+      - average
+      - color
+      - commission
+      - name
+      - no_shows
+      - revenue
+      - services
+      - staff_member
+      - visits
     Plan:
       type: object
       properties:
@@ -11261,6 +11545,14 @@ components:
       - gross_amount
       - name
       - payment_method
+    ReportPeriodEnum:
+      enum:
+      - month
+      - year
+      type: string
+      description: |-
+        * `month` - Month
+        * `year` - Year
     Revenue:
       type: object
       description: |-
@@ -12223,6 +12515,43 @@ components:
       - category
       - name
       - price
+    ServiceRow:
+      type: object
+      properties:
+        service:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        category:
+          type: integer
+          nullable: true
+        category_name:
+          type: string
+        count:
+          type: integer
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Average price.
+        discounts:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - average
+      - category
+      - category_name
+      - count
+      - discounts
+      - name
+      - revenue
+      - service
     ServiceVatRateEnum:
       enum:
       - '23'
@@ -12231,6 +12560,27 @@ components:
       description: |-
         * `23` - 23%
         * `8` - 8%
+    ServicesReport:
+      type: object
+      properties:
+        period:
+          $ref: '#/components/schemas/Period'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceRow'
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServiceRow'
+          description: The sums of each category.
+        total:
+          $ref: '#/components/schemas/ServiceRow'
+      required:
+      - categories
+      - period
+      - rows
+      - total
     SetPasswordRequest:
       type: object
       properties:

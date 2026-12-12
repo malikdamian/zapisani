@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 21:44+0100\n"
+"POT-Creation-Date: 2026-12-12 22:00+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -1099,6 +1099,7 @@ msgid "Some of the expenses do not exist."
 msgstr "Niektóre koszty nie istnieją."
 
 #: finance/exports.py:188 finance/exports.py:219 finance/year_summary.py:145
+#: reports/api.py:169 reports/api.py:189 reports/api.py:220
 msgid "Total"
 msgstr "Razem"
 
@@ -1117,7 +1118,6 @@ msgstr "koszty"
 msgid "Margin"
 msgstr "Marża"
 
-#
 #: finance/exports.py:221 finance/year_summary.py:89
 msgid "Revenue"
 msgstr "Przychody"
@@ -1798,6 +1798,117 @@ msgstr "Ten miesiąc jest zatwierdzony. Najpierw otwórz go ponownie."
 #: payroll/months_api.py:148
 msgid "Say why the amount is corrected."
 msgstr "Podaj, dlaczego kwota jest poprawiona."
+
+#: reports/api.py:48 reports/api.py:165
+msgid "People"
+msgstr "Osoby"
+
+#: reports/api.py:49 reports/api.py:145 reports/api.py:178
+msgid "Services"
+msgstr "Usługi"
+
+#: reports/api.py:50 reports/api.py:216
+msgid "Payments and VAT"
+msgstr "Płatności i VAT"
+
+#: reports/api.py:143
+msgid "Person"
+msgstr "Osoba"
+
+#: reports/api.py:144
+msgid "Visits"
+msgstr "Wizyty"
+
+#: reports/api.py:146
+msgid "Revenue from services"
+msgstr "Przychód z usług"
+
+#: reports/api.py:147
+msgid "Average per visit"
+msgstr "Średnio na wizytę"
+
+#: reports/api.py:148
+msgid "Commission"
+msgstr "Prowizja"
+
+#: reports/api.py:149
+msgid "No-shows"
+msgstr "Nie przyszła"
+
+#: reports/api.py:166
+msgid "report-people"
+msgstr "raport-osoby"
+
+#: reports/api.py:179
+msgid "report-services"
+msgstr "raport-uslugi"
+
+#: reports/api.py:181
+msgid "Category"
+msgstr "Kategoria"
+
+#: reports/api.py:182
+msgid "Service"
+msgstr "Usługa"
+
+#: reports/api.py:183
+msgid "Times"
+msgstr "Ile razy"
+
+#: reports/api.py:184
+msgctxt "report"
+msgid "Revenue"
+msgstr "Przychód"
+
+#: reports/api.py:185
+msgid "Average price"
+msgstr "Średnia cena"
+
+#: reports/api.py:186
+msgid "Discounts given"
+msgstr "Udzielone rabaty"
+
+#: reports/api.py:195
+msgid "Voucher sales"
+msgstr "Sprzedaż voucherów"
+
+#: reports/api.py:197
+msgid "Without a VAT rate"
+msgstr "Bez stawki VAT"
+
+#: reports/api.py:198
+#, python-format
+msgid "VAT %(rate)s%%"
+msgstr "VAT %(rate)s%%"
+
+#: reports/api.py:207
+msgid "Vouchers used"
+msgstr "Vouchery wykorzystane"
+
+#: reports/api.py:210
+#, python-format
+msgid "Vouchers sold (%(count)s)"
+msgstr "Vouchery sprzedane (%(count)s)"
+
+#: reports/api.py:217
+msgid "report-payments"
+msgstr "raport-platnosci"
+
+#: reports/api.py:219
+msgid "Payment method"
+msgstr "Forma płatności"
+
+#: reports/api.py:224
+msgid "Revenue (without vouchers used)"
+msgstr "Przychód (bez wykorzystanych voucherów)"
+
+#: reports/reports.py:31
+msgid "Month"
+msgstr "Miesiąc"
+
+#: reports/reports.py:32
+msgid "Year"
+msgstr "Rok"
 
 #: sales/bulk.py:109
 msgid "The visit changed meanwhile. Refresh the list."
