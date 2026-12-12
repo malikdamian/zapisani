@@ -1,0 +1,236 @@
+import {
+  ActionIcon,
+  Affix,
+  Box,
+  Button,
+  ColorSwatch,
+  Group,
+  Paper,
+  Stack,
+  Text,
+  UnstyledButton,
+} from '@mantine/core'
+import { IconAlertTriangle, IconPlus } from '@tabler/icons-react'
+import dayjs from 'dayjs'
+import { type TouchEvent, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import type { Booking, ScheduleCalendar, StaffMember } from '../../api/generated/model'
+import { formatTime } from '../../lib/format'
+import { clientName } from '../clients/clients'
+import {
+  dayAgenda,
+  isActive,
+  personDay,
+  shiftDate,
+  staffName,
+  statusColor,
+  viewRange,
+} from './calendar'
+import type { VisitDraft } from './VisitModal'
+
+// A sideways move this long changes the day.
+const SWIPE_PX = 60
+const NO_COLOR = '#E9ECEF'
+
+type Props = {
+  date: Date
+  onDate: (date: Date) => void
+  people: readonly StaffMember[]
+  person: number | undefined
+  onPerson: (person: number) => void
+  schedule: ScheduleCalendar | undefined
+  bookings: readonly Booking[]
+  serviceName: (id: number) => string
+  onOpen: (booking: Booking) => void
+  /** Absent when the user may not book for this person. */
+  onBook?: (draft: VisitDraft) => void
+}
+
+/** The calendar on a phone (CAL-5): one person's day as a list (mockup "KalendarzTelefon"). */
+export function PhoneDay(props: Props) {
+  const { date, onDate, people, person, onPerson, schedule, bookings, onOpen, onBook } = props
+  const { t } = useTranslation()
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const day = dayjs(date).format('YYYY-MM-DD')
+  const [monday] = viewRange(date, 'week')
+  const week = Array.from({ length: 7 }, (_, index) => dayjs(monday).add(index, 'day'))
+  const chosen = people.find((item) => item.id === person)
+  const color = chosen?.color ?? NO_COLOR
+  const salon = schedule?.days.find((entry) => entry.date === day)
+  const own = person === undefined ? undefined : personDay(schedule, person, day)
+  const agenda = person === undefined ? [] : dayAgenda(schedule, bookings, person, day)
+  const label = dayjs(date).format('dd D MMMM')
+  const status = !salon?.opens_at
+    ? salon?.closed_day || t('calendar.phone.closed')
+    : own?.absent
+      ? own.kind
+        ? t(`staff.timeOff.kinds.${own.kind}`)
+        : t('calendar.absent')
+      : own?.hours.length
+        ? t('calendar.phone.shift', { hours: own.hours.join(', ') })
+        : t('calendar.phone.notWorking')
+
+  const onTouchStart = (event: TouchEvent) => {
+    const point = event.touches[0]
+    touch.current = { x: point.clientX, y: point.clientY }
+  }
+  const onTouchEnd = (event: TouchEvent) => {
+    const start = touch.current
+    const point = event.changedTouches[0]
+    touch.current = null
+    if (!start) return
+    const dx = point.clientX - start.x
+    const dy = point.clientY - start.y
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy)) {
+      onDate(shiftDate(date, 'day', dx < 0 ? 1 : -1))
+    }
+  }
+
+  return (
+    <Stack gap="sm">
+      <Group gap={4} justify="space-between" wrap="nowrap">
+        {week.map((entry) => {
+          const selected = entry.format('YYYY-MM-DD') === day
+          return (
+            <UnstyledButton
+              key={entry.format('YYYY-MM-DD')}
+              onClick={() => onDate(entry.toDate())}
+              aria-pressed={selected}
+              style={{ flex: 1, borderRadius: 8, textAlign: 'center' }}
+              bg={selected ? 'brand.7' : undefined}
+              c={selected ? 'white' : undefined}
+              py={4}
+            >
+              <Text size="xs" c={selected ? 'white' : 'dimmed'}>
+                {entry.format('dd')}
+              </Text>
+              <Text fw={700}>{entry.format('D')}</Text>
+            </UnstyledButton>
+          )
+        })}
+      </Group>
+
+      <Group gap={6}>
+        {people.map((item) => (
+          <Button
+            key={item.id}
+            size="xs"
+            variant={item.id === person ? 'light' : 'default'}
+            leftSection={<ColorSwatch color={item.color ?? NO_COLOR} size={10} />}
+            aria-pressed={item.id === person}
+            onClick={() => onPerson(item.id)}
+          >
+            {staffName(item)}
+          </Button>
+        ))}
+      </Group>
+
+      <Group justify="space-between">
+        <Text size="sm" c="dimmed">
+          {label} · {status}
+        </Text>
+        <Button size="compact-xs" variant="subtle" onClick={() => onDate(new Date())}>
+          {t('calendar.today')}
+        </Button>
+      </Group>
+
+      <Stack gap={6} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} mih={240} pb={72}>
+        {agenda.map((entry) => {
+          if (entry.kind === 'free') {
+            const text = t('calendar.phone.free', { end: formatTime(entry.end) })
+            const content = (
+              <Group gap="xs" wrap="nowrap">
+                <Text size="sm" fw={600} w={44} style={{ flex: 'none' }}>
+                  {formatTime(entry.start)}
+                </Text>
+                <Text size="sm" c="dimmed">
+                  {onBook ? `${text} · ${t('calendar.phone.tapToBook')}` : text}
+                </Text>
+              </Group>
+            )
+            return onBook ? (
+              <UnstyledButton
+                key={`free-${entry.start.getTime()}`}
+                onClick={() => onBook({ staffMember: person, start: entry.start })}
+                p="xs"
+                style={{ border: '1px dashed var(--mantine-color-gray-4)', borderRadius: 8 }}
+              >
+                {content}
+              </UnstyledButton>
+            ) : (
+              <Box key={`free-${entry.start.getTime()}`} p="xs">
+                {content}
+              </Box>
+            )
+          }
+          const active = isActive(entry.booking.status)
+          const crossed = active ? undefined : 'line-through'
+          const client = entry.booking.client_info
+          return (
+            <UnstyledButton key={entry.item.id} onClick={() => onOpen(entry.booking)}>
+              <Paper
+                p="xs"
+                bg={active ? color : 'red.0'}
+                style={{
+                  borderLeft: `4px solid var(--mantine-color-${statusColor(entry.booking.status)}-6)`,
+                  opacity: active ? 1 : 0.75,
+                }}
+              >
+                <Group gap="sm" wrap="nowrap" align="flex-start">
+                  <Stack gap={0} w={44} style={{ flex: 'none' }}>
+                    <Text size="sm" fw={700}>
+                      {formatTime(entry.start)}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {formatTime(entry.end)}
+                    </Text>
+                  </Stack>
+                  <Stack gap={0} miw={0}>
+                    <Text size="sm" fw={600} td={crossed} truncate>
+                      {clientName(client)}
+                    </Text>
+                    <Text size="sm" td={crossed} truncate>
+                      {props.serviceName(entry.item.service)}
+                    </Text>
+                    {client.alert && (
+                      <Group gap={4} wrap="nowrap">
+                        <IconAlertTriangle
+                          size={14}
+                          color="var(--mantine-color-orange-8)"
+                          style={{ flex: 'none' }}
+                          aria-hidden
+                        />
+                        <Text size="xs" c="orange.9" truncate>
+                          {client.alert}
+                        </Text>
+                      </Group>
+                    )}
+                  </Stack>
+                </Group>
+              </Paper>
+            </UnstyledButton>
+          )
+        })}
+        {agenda.length === 0 && (
+          <Text size="sm" c="dimmed" ta="center" py="xl">
+            {t('calendar.phone.empty')}
+          </Text>
+        )}
+      </Stack>
+
+      {onBook && (
+        <Affix position={{ bottom: 20, right: 20 }}>
+          <ActionIcon
+            size="xl"
+            radius="xl"
+            aria-label={t('calendar.newVisit')}
+            onClick={() => onBook({ staffMember: person, day: date })}
+          >
+            <IconPlus size={16} />
+          </ActionIcon>
+        </Affix>
+      )}
+    </Stack>
+  )
+}

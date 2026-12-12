@@ -56,6 +56,8 @@ import {
 export type VisitDraft = {
   staffMember?: number
   start?: Date
+  /** Only the day, e.g. from the "Nowa wizyta" button of a day that is not today. */
+  day?: Date
   client?: VisitClient
   booking?: Booking
 }
@@ -143,7 +145,7 @@ function VisitForm({
       : people.length === 1
         ? people[0].id
         : null
-  const [day, setDay] = useState(dayjs(start).format('YYYY-MM-DD'))
+  const [day, setDay] = useState(dayjs(start ?? draft.day).format('YYYY-MM-DD'))
   const [time, setTime] = useState<string | null>(start ? dayjs(start).format('HH:mm') : null)
   const [minutes, setMinutes] = useState<number | null>(first?.duration_minutes ?? null)
   const [resource, setResource] = useState<number | null>(first?.resource ?? null)

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Booking, ScheduleCalendar, StaffMember } from '../../api/generated/model'
 import {
+  dayAgenda,
   dayColumns,
   DEFAULT_PREFS,
   gridBounds,
@@ -158,5 +159,53 @@ describe('visitEvents', () => {
     const bookings = [booking(1, 'scheduled', 1), booking(2, 'no_show', 1)]
 
     expect(visitCount(bookings, 1)).toBe(1)
+  })
+})
+
+describe('dayAgenda', () => {
+  const visit = (id: number, status: Booking['status'], from: string, to: string, staff = 1) =>
+    ({
+      id,
+      status,
+      items: [
+        {
+          id: id * 10,
+          staff_member: staff,
+          starts_at: `${MONDAY}T${from}`,
+          ends_at: `${MONDAY}T${to}`,
+          duration_minutes: 60,
+        },
+      ],
+    }) as unknown as Booking
+
+  const describeAgenda = (entries: ReturnType<typeof dayAgenda>) =>
+    entries.map((entry) =>
+      [
+        entry.kind,
+        entry.start.toTimeString().slice(0, 5),
+        entry.end.toTimeString().slice(0, 5),
+      ].join(' '),
+    )
+
+  it('lists her visits and the free time between them within her shifts', () => {
+    const bookings = [
+      visit(1, 'scheduled', '10:00', '11:00'),
+      visit(2, 'cancelled_client', '11:00', '12:00'),
+      visit(3, 'confirmed', '12:50', '13:30'),
+      visit(4, 'scheduled', '15:00', '16:00', 2),
+    ]
+
+    expect(describeAgenda(dayAgenda(schedule, bookings, 1, MONDAY))).toEqual([
+      'free 09:00 10:00',
+      'visit 10:00 11:00',
+      'visit 11:00 12:00',
+      'free 11:00 12:50',
+      'visit 12:50 13:30',
+      'free 14:00 17:30',
+    ])
+  })
+
+  it('has no free time on an absence', () => {
+    expect(dayAgenda(schedule, [], 2, '2027-03-16')).toEqual([])
   })
 })
