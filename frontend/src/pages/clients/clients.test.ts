@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest'
+
+import '../../lib/format'
+import type { Client, ClientTag } from '../../api/generated/model'
+import {
+  apiParams,
+  birthdayLabel,
+  changedConsents,
+  clientName,
+  consentValues,
+  exportParams,
+  filtersToSearchParams,
+  monthOptions,
+  parseFilters,
+  resolveTags,
+} from './clients'
+
+const client = (fields: Partial<Client> = {}) => ({ first_name: 'Zofia', ...fields }) as Client
+const tag = (id: number, name: string) => ({ id, name, color: '#E9ECEF', is_archived: false })
+
+describe('filters', () => {
+  it('round-trips through the address', () => {
+    const filters = { search: 'lucja', tags: [3, 5], withAlert: true, archived: true, page: 2 }
+
+    expect(parseFilters(filtersToSearchParams(filters))).toEqual(filters)
+    expect(filtersToSearchParams(filters).toString()).toBe(
+      'search=lucja&tag=3&tag=5&alert=1&archived=1&page=2',
+    )
+  })
+
+  it('starts on the first page of active clients', () => {
+    expect(parseFilters(new URLSearchParams('page=x&tag=a'))).toEqual({
+      search: '',
+      tags: [],
+      withAlert: false,
+      archived: false,
+      page: 1,
+    })
+  })
+
+  it('asks the API only for the filters in use', () => {
+    const filters = parseFilters(new URLSearchParams('search=%20'))
+
+    expect(apiParams(filters)).toEqual({
+      search: undefined,
+      tag: undefined,
+      has_alert: undefined,
+      is_archived: false,
+      page: 1,
+      page_size: 50,
+    })
+  })
+})
+
+describe('clientName', () => {
+  it('joins the names that are set', () => {
+    expect(clientName(client({ last_name: 'Lis' }))).toBe('Zofia Lis')
+    expect(clientName(client({ last_name: '' }))).toBe('Zofia')
+  })
+})
+
+describe('consents', () => {
+  const before = consentValues(
+    client({
+      consents: [
+        {
+          channel: 'sms',
+          purpose: 'notifications',
+          granted: true,
+          recorded_at: null,
+          recorded_by: null,
+        },
+        {
+          channel: 'sms',
+          purpose: 'marketing',
+          granted: false,
+          recorded_at: null,
+          recorded_by: null,
+        },
+      ],
+    }),
+  )
+
+  it('reads the current answers, no where nothing is known', () => {
+    expect(before).toEqual({
+      sms_notifications: true,
+      sms_marketing: false,
+      email_notifications: false,
+      email_marketing: false,
+    })
+    expect(consentValues(undefined).sms_notifications).toBe(false)
+  })
+
+  it('sends only the changed answers', () => {
+    const after = { ...before, sms_notifications: false, email_marketing: true }
+
+    expect(changedConsents(before, after)).toEqual([
+      { channel: 'sms', purpose: 'notifications', granted: false },
+      { channel: 'email', purpose: 'marketing', granted: true },
+    ])
+    expect(changedConsents(before, before)).toEqual([])
+  })
+})
+
+describe('resolveTags', () => {
+  const tags: ClientTag[] = [tag(1, 'Stała klientka'), tag(2, 'VIP')]
+
+  it('finds known tags by name and lists the new ones once', () => {
+    expect(resolveTags(['vip', 'Laser', ' laser ', 'STAŁA KLIENTKA', 'VIP', ''], tags)).toEqual({
+      ids: [2, 1],
+      missing: ['Laser'],
+    })
+  })
+})
+
+describe('birthday', () => {
+  it('shows the day and month, and the year when known', () => {
+    expect(birthdayLabel(client({ birth_day: 14, birth_month: 3 }))).toBe('14 marca')
+    expect(birthdayLabel(client({ birth_day: 29, birth_month: 2, birth_year: 1996 }))).toBe(
+      '29 lutego 1996',
+    )
+    expect(birthdayLabel(client({ birth_day: 14 }))).toBe('')
+  })
+
+  it('names the months', () => {
+    expect(monthOptions()[0]).toEqual({ value: '1', label: 'styczeń' })
+    expect(monthOptions()).toHaveLength(12)
+  })
+})
+
+describe('exportParams', () => {
+  it('exports what the list shows, on every page', () => {
+    const filters = parseFilters(new URLSearchParams('search=lis&tag=2&page=3'))
+
+    expect(exportParams(filters)).toEqual({
+      search: 'lis',
+      tag: [2],
+      has_alert: undefined,
+      is_archived: false,
+    })
+  })
+})

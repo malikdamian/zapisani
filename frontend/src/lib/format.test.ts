@@ -15,6 +15,7 @@ import {
   formatMonthRange,
   formatPercent,
   formatPersonName,
+  formatPhone,
   formatPrice,
   formatRate,
   formatTime,
@@ -183,5 +184,16 @@ describe('formatRate', () => {
   it('shows a commission rate with two decimal places at most', () => {
     expect(formatRate('38.25')).toBe('38,25%')
     expect(formatRate('30.00')).toBe('30%')
+  })
+})
+
+describe('formatPhone', () => {
+  it('groups Polish numbers in threes', () => {
+    expect(formatPhone('+48601234567')).toBe('+48 601 234 567')
+  })
+
+  it('keeps other numbers as stored', () => {
+    expect(formatPhone('+4915123456789')).toBe('+4915123456789')
+    expect(formatPhone('')).toBe('')
   })
 })

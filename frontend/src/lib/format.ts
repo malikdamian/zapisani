@@ -178,3 +178,9 @@ type Person = { first_name: string; last_name: string; email: string }
 export function formatPersonName(person: Person): string {
   return [person.first_name, person.last_name].filter(Boolean).join(' ') || person.email
 }
+
+/** "+48601234567" → "+48 601 234 567"; other countries stay as stored. */
+export function formatPhone(phone: string): string {
+  const polish = /^\+48(\d{3})(\d{3})(\d{3})$/.exec(phone)
+  return polish ? `+48 ${polish[1]} ${polish[2]} ${polish[3]}` : phone
+}
