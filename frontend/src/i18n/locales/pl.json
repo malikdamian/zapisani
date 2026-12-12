@@ -513,7 +513,52 @@
       "consentsHint": "Każda zmiana zapisuje datę, osobę i źródło, poprzednie odpowiedzi zostają w historii.",
       "changeConsent": "Zmiana zgody",
       "consentSource": "Gdzie klientka wyraziła zgodę",
-      "consentSaved": "Zapisano zgodę."
+      "consentSaved": "Zapisano zgodę.",
+      "merge": "Połącz z duplikatem"
+    },
+    "duplicates": {
+      "button": "Duplikaty ({{count}})",
+      "title": "Duplikaty",
+      "description": "Pary kart, które mogą być tą samą klientką: ten sam numer albo to samo imię i nazwisko z podobnym numerem. Nic nie łączy się samo.",
+      "loadFailed": "Nie udało się wczytać duplikatów.",
+      "empty": "Brak podobnych kart.",
+      "reasons": {
+        "same_phone": "Ten sam numer",
+        "same_name": "To samo imię i nazwisko"
+      },
+      "merge": "Połącz",
+      "dismiss": "To różne osoby",
+      "dismissed": "Ta para nie będzie już proponowana.",
+      "since": "W bazie od {{date}}"
+    },
+    "merge": {
+      "title": "Połącz z duplikatem",
+      "pickIntro": "Wybierz drugą kartę klientki {{name}}.",
+      "pick": "Druga karta",
+      "keeps": "Zostaje karta {{kept}}. Karta {{other}} zostanie zarchiwizowana i będzie prowadzić do tej, która zostaje.",
+      "swap": "Zamień",
+      "field": "Dane",
+      "sameData": "Obie karty mają te same dane.",
+      "combined": "Tagi i zgody obu kart zostaną połączone (przy różnych odpowiedziach zostaje nowsza), a polecone klientki przejdą do karty, która zostaje. Połączenie zapisze się w historii obu kart.",
+      "submit": "Połącz",
+      "done": "Połączono: {{other}} z {{kept}}.",
+      "groups": {
+        "first_name": "Imię",
+        "last_name": "Nazwisko",
+        "phone": "Telefon",
+        "email": "E-mail",
+        "extra_contact": "Dodatkowy kontakt",
+        "gender": "Płeć",
+        "birthday": "Urodziny",
+        "address": "Adres",
+        "alert": "Ważna informacja",
+        "notes": "Notatki",
+        "referral_source": "Skąd wie o salonie",
+        "referred_by": "Polecona przez",
+        "discounts": "Rabaty",
+        "external_id": "Kod w Beautymanago",
+        "legacy": "Ostatnia wizyta w Beautymanago"
+      }
     },
     "import": {
       "intro": "Wgraj eksport klientów z Beautymanago (plik XLSX lub CSV, 27 kolumn). Nic nie zapisze się, dopóki nie klikniesz „Importuj”. Ponowny import tego samego pliku aktualizuje klientki zamiast dodawać je drugi raz.",

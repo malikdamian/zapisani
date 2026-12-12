@@ -1,16 +1,17 @@
 import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconDownload } from '@tabler/icons-react'
+import { IconCopy, IconDownload } from '@tabler/icons-react'
 import { keepPreviousData } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { useDownload } from '../../api/download'
 import {
   getClientsExportRetrieveUrl,
   useClientsBulkCreate,
+  useClientsDuplicatesList,
   useClientsHistoryList,
   useClientsList,
   useClientsPartialUpdate,
@@ -48,6 +49,7 @@ export function ClientsPage() {
   const params = apiParams(filters)
   const clients = useClientsList(params, { query: { placeholderData: keepPreviousData } })
   const tags = useClientsTagsList()
+  const duplicates = useClientsDuplicatesList()
   const tagsById = useMemo(
     () => new Map((tags.data ?? []).map((tag) => [tag.id, tag])),
     [tags.data],
@@ -115,6 +117,14 @@ export function ClientsPage() {
           {t('modules.clients')}
         </Title>
         <Group gap="xs">
+          <Button
+            component={Link}
+            to="/clients/duplicates"
+            variant="default"
+            leftSection={<IconCopy size={16} />}
+          >
+            {t('clients.duplicates.button', { count: duplicates.data?.length ?? 0 })}
+          </Button>
           {canExport && (
             <Button
               variant="default"

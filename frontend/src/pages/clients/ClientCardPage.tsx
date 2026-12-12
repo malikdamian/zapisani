@@ -18,6 +18,7 @@ import { notifications } from '@mantine/notifications'
 import {
   IconAlertTriangle,
   IconArchive,
+  IconArrowMerge,
   IconArrowLeft,
   IconPencil,
   IconRestore,
@@ -40,6 +41,7 @@ import { useCurrentUser } from '../../auth/useMe'
 import { HistoryTimeline } from '../../components/HistoryDrawer'
 import { formatDate, formatPhone, formatRate } from '../../lib/format'
 import { ClientModal } from './ClientModal'
+import { MergeModal } from './MergeModal'
 import { birthdayLabel, clientName } from './clients'
 import { ConsentsSection } from './ConsentsSection'
 import { useRefreshClients } from './queries'
@@ -100,6 +102,7 @@ function ClientCard({ client }: { client: Client }) {
   const tags = useClientsTagsList()
   const history = useClientsHistoryList(client.id)
   const [editOpened, editState] = useDisclosure()
+  const [mergeOpened, mergeState] = useDisclosure()
   const archive = useClientsPartialUpdate({
     mutation: {
       onSuccess: (saved) => {
@@ -156,6 +159,15 @@ function ClientCard({ client }: { client: Client }) {
                 >
                   {t('clients.card.edit')}
                 </Button>
+                {!client.merged_into && !client.is_archived && (
+                  <Button
+                    variant="default"
+                    leftSection={<IconArrowMerge size={16} />}
+                    onClick={mergeState.open}
+                  >
+                    {t('clients.card.merge')}
+                  </Button>
+                )}
                 {!client.merged_into && (
                   <Button
                     variant="default"
@@ -225,6 +237,15 @@ function ClientCard({ client }: { client: Client }) {
         </Tabs.Panel>
       </Tabs>
 
+      <MergeModal
+        opened={mergeOpened}
+        kept={client}
+        onClose={mergeState.close}
+        onMerged={(kept) => {
+          mergeState.close()
+          void navigate(`/clients/${kept.id}`)
+        }}
+      />
       <ClientModal
         opened={editOpened}
         client={client}

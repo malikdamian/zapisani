@@ -116,6 +116,12 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       },
     },
     {
+      path: 'duplicates',
+      lazy: {
+        Component: async () => (await import('./pages/clients/DuplicatesPage')).DuplicatesPage,
+      },
+    },
+    {
       path: ':clientId',
       lazy: {
         Component: async () => (await import('./pages/clients/ClientCardPage')).ClientCardPage,
