@@ -21,15 +21,23 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  ApproveRequest,
+  CostsToReplace,
   HistoryEntry,
   MonthPay,
   NewYearRequest,
+  PatchedPayrollEntryRequest,
   PatchedPayrollRatesRequest,
   PayAgreement,
   PayAgreementRequest,
   PayrollAgreementsCalculationRetrieveParams,
   PayrollAgreementsListParams,
+  PayrollEntry,
+  PayrollMonth,
+  PayrollMonthDetail,
+  PayrollMonthsForMonthRetrieveParams,
   PayrollRates,
+  PayrollService,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -508,6 +516,1107 @@ export function usePayrollAgreementsCalculationRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getPayrollAgreementsCalculationRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getPayrollEntriesRetrieveUrl = (id: number) => {
+  return `/api/payroll/entries/${id}/`
+}
+
+/**
+ * One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note.
+ */
+export const payrollEntriesRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PayrollEntry> => {
+  return apiFetch<PayrollEntry>(getPayrollEntriesRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getPayrollEntriesRetrieveQueryKey = (id: number) => {
+  return [`/api/payroll/entries/${id}/`] as const
+}
+
+export const getPayrollEntriesRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof payrollEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getPayrollEntriesRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof payrollEntriesRetrieve>>> = ({ signal }) =>
+    payrollEntriesRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type PayrollEntriesRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof payrollEntriesRetrieve>>
+>
+export type PayrollEntriesRetrieveQueryError = ErrorType<unknown>
+
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export function usePayrollEntriesRetrieve<
+  TData = Awaited<ReturnType<typeof payrollEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollEntriesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof payrollEntriesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export function usePayrollEntriesRetrieve<
+  TData = Awaited<ReturnType<typeof payrollEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollEntriesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof payrollEntriesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export function usePayrollEntriesRetrieve<
+  TData = Awaited<ReturnType<typeof payrollEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export function usePayrollEntriesRetrieve<
+  TData = Awaited<ReturnType<typeof payrollEntriesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPayrollEntriesRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getPayrollEntriesPartialUpdateUrl = (id: number) => {
+  return `/api/payroll/entries/${id}/`
+}
+
+/**
+ * One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note.
+ */
+export const payrollEntriesPartialUpdate = async (
+  id: number,
+  patchedPayrollEntryRequest?: PatchedPayrollEntryRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PayrollEntry> => {
+  return apiFetch<PayrollEntry>(getPayrollEntriesPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedPayrollEntryRequest),
+  })
+}
+
+export const getPayrollEntriesPartialUpdateMutationKey = () =>
+  ['payrollEntriesPartialUpdate'] as const
+
+export const getPayrollEntriesPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof payrollEntriesPartialUpdate>>,
+    TError,
+    PayrollEntriesPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof payrollEntriesPartialUpdate>>,
+  TError,
+  PayrollEntriesPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPayrollEntriesPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof payrollEntriesPartialUpdate>>,
+    PayrollEntriesPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return payrollEntriesPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PayrollEntriesPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof payrollEntriesPartialUpdate>>
+>
+export type PayrollEntriesPartialUpdateMutationBody = PatchedPayrollEntryRequest | undefined
+export type PayrollEntriesPartialUpdateMutationError = ErrorType<unknown>
+export type PayrollEntriesPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedPayrollEntryRequest
+}
+
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export const usePayrollEntriesPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof payrollEntriesPartialUpdate>>,
+      TError,
+      PayrollEntriesPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof payrollEntriesPartialUpdate>>,
+  TError,
+  PayrollEntriesPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getPayrollEntriesPartialUpdateMutationOptions(options), queryClient)
+}
+export const getPayrollEntriesHistoryListUrl = (id: number) => {
+  return `/api/payroll/entries/${id}/history/`
+}
+
+/**
+ * One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note.
+ */
+export const payrollEntriesHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getPayrollEntriesHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getPayrollEntriesHistoryListQueryKey = (id: number) => {
+  return [`/api/payroll/entries/${id}/history/`] as const
+}
+
+export const getPayrollEntriesHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof payrollEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getPayrollEntriesHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof payrollEntriesHistoryList>>> = ({
+    signal,
+  }) => payrollEntriesHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesHistoryList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type PayrollEntriesHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof payrollEntriesHistoryList>>
+>
+export type PayrollEntriesHistoryListQueryError = ErrorType<unknown>
+
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export function usePayrollEntriesHistoryList<
+  TData = Awaited<ReturnType<typeof payrollEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollEntriesHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof payrollEntriesHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export function usePayrollEntriesHistoryList<
+  TData = Awaited<ReturnType<typeof payrollEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollEntriesHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof payrollEntriesHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export function usePayrollEntriesHistoryList<
+  TData = Awaited<ReturnType<typeof payrollEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** One person's pay in a month. ``PATCH`` corrects amounts of a draft, with a note. */
+export function usePayrollEntriesHistoryList<
+  TData = Awaited<ReturnType<typeof payrollEntriesHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPayrollEntriesHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getPayrollEntriesServicesListUrl = (id: number) => {
+  return `/api/payroll/entries/${id}/services/`
+}
+
+/**
+ * The person's services of the month with their commission.
+ */
+export const payrollEntriesServicesList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PayrollService[]> => {
+  return apiFetch<PayrollService[]>(getPayrollEntriesServicesListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getPayrollEntriesServicesListQueryKey = (id: number) => {
+  return [`/api/payroll/entries/${id}/services/`] as const
+}
+
+export const getPayrollEntriesServicesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof payrollEntriesServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesServicesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getPayrollEntriesServicesListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof payrollEntriesServicesList>>> = ({
+    signal,
+  }) => payrollEntriesServicesList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesServicesList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type PayrollEntriesServicesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof payrollEntriesServicesList>>
+>
+export type PayrollEntriesServicesListQueryError = ErrorType<unknown>
+
+/** The person's services of the month with their commission. */
+export function usePayrollEntriesServicesList<
+  TData = Awaited<ReturnType<typeof payrollEntriesServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesServicesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollEntriesServicesList>>,
+          TError,
+          Awaited<ReturnType<typeof payrollEntriesServicesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The person's services of the month with their commission. */
+export function usePayrollEntriesServicesList<
+  TData = Awaited<ReturnType<typeof payrollEntriesServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesServicesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollEntriesServicesList>>,
+          TError,
+          Awaited<ReturnType<typeof payrollEntriesServicesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The person's services of the month with their commission. */
+export function usePayrollEntriesServicesList<
+  TData = Awaited<ReturnType<typeof payrollEntriesServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesServicesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The person's services of the month with their commission. */
+export function usePayrollEntriesServicesList<
+  TData = Awaited<ReturnType<typeof payrollEntriesServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollEntriesServicesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPayrollEntriesServicesListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getPayrollMonthsListUrl = () => {
+  return `/api/payroll/months/`
+}
+
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export const payrollMonthsList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PayrollMonth[]> => {
+  return apiFetch<PayrollMonth[]>(getPayrollMonthsListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getPayrollMonthsListQueryKey = () => {
+  return [`/api/payroll/months/`] as const
+}
+
+export const getPayrollMonthsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof payrollMonthsList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsList>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getPayrollMonthsListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof payrollMonthsList>>> = ({ signal }) =>
+    payrollMonthsList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof payrollMonthsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PayrollMonthsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof payrollMonthsList>>
+>
+export type PayrollMonthsListQueryError = ErrorType<unknown>
+
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export function usePayrollMonthsList<
+  TData = Awaited<ReturnType<typeof payrollMonthsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollMonthsList>>,
+          TError,
+          Awaited<ReturnType<typeof payrollMonthsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export function usePayrollMonthsList<
+  TData = Awaited<ReturnType<typeof payrollMonthsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollMonthsList>>,
+          TError,
+          Awaited<ReturnType<typeof payrollMonthsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export function usePayrollMonthsList<
+  TData = Awaited<ReturnType<typeof payrollMonthsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export function usePayrollMonthsList<
+  TData = Awaited<ReturnType<typeof payrollMonthsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPayrollMonthsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getPayrollMonthsRetrieveUrl = (id: number) => {
+  return `/api/payroll/months/${id}/`
+}
+
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export const payrollMonthsRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PayrollMonthDetail> => {
+  return apiFetch<PayrollMonthDetail>(getPayrollMonthsRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getPayrollMonthsRetrieveQueryKey = (id: number) => {
+  return [`/api/payroll/months/${id}/`] as const
+}
+
+export const getPayrollMonthsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof payrollMonthsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getPayrollMonthsRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof payrollMonthsRetrieve>>> = ({ signal }) =>
+    payrollMonthsRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type PayrollMonthsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof payrollMonthsRetrieve>>
+>
+export type PayrollMonthsRetrieveQueryError = ErrorType<unknown>
+
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export function usePayrollMonthsRetrieve<
+  TData = Awaited<ReturnType<typeof payrollMonthsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollMonthsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof payrollMonthsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export function usePayrollMonthsRetrieve<
+  TData = Awaited<ReturnType<typeof payrollMonthsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollMonthsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof payrollMonthsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export function usePayrollMonthsRetrieve<
+  TData = Awaited<ReturnType<typeof payrollMonthsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Payroll months, newest first. A draft is recalculated each time it is read, so it
+ * always follows the month's sales and contracts.
+ */
+export function usePayrollMonthsRetrieve<
+  TData = Awaited<ReturnType<typeof payrollMonthsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPayrollMonthsRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getPayrollMonthsApproveCreateUrl = (id: number) => {
+  return `/api/payroll/months/${id}/approve/`
+}
+
+/**
+ * Writes the staff costs in Finance and locks the month's sales. 400 while visits of
+ * the month are open; 409 lists typed-in staff costs until ``replace_costs`` is sent.
+ */
+export const payrollMonthsApproveCreate = async (
+  id: number,
+  approveRequest?: ApproveRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PayrollMonthDetail> => {
+  return apiFetch<PayrollMonthDetail>(getPayrollMonthsApproveCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(approveRequest),
+  })
+}
+
+export const getPayrollMonthsApproveCreateMutationKey = () =>
+  ['payrollMonthsApproveCreate'] as const
+
+export const getPayrollMonthsApproveCreateMutationOptions = <
+  TError = ErrorType<CostsToReplace>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof payrollMonthsApproveCreate>>,
+    TError,
+    PayrollMonthsApproveCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof payrollMonthsApproveCreate>>,
+  TError,
+  PayrollMonthsApproveCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPayrollMonthsApproveCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof payrollMonthsApproveCreate>>,
+    PayrollMonthsApproveCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return payrollMonthsApproveCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PayrollMonthsApproveCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof payrollMonthsApproveCreate>>
+>
+export type PayrollMonthsApproveCreateMutationBody = ApproveRequest | undefined
+export type PayrollMonthsApproveCreateMutationError = ErrorType<CostsToReplace>
+export type PayrollMonthsApproveCreateMutationVariables = { id: number; data?: ApproveRequest }
+
+/**
+ * Writes the staff costs in Finance and locks the month's sales. 400 while visits of
+ * the month are open; 409 lists typed-in staff costs until ``replace_costs`` is sent.
+ */
+export const usePayrollMonthsApproveCreate = <
+  TError = ErrorType<CostsToReplace>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof payrollMonthsApproveCreate>>,
+      TError,
+      PayrollMonthsApproveCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof payrollMonthsApproveCreate>>,
+  TError,
+  PayrollMonthsApproveCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getPayrollMonthsApproveCreateMutationOptions(options), queryClient)
+}
+export const getPayrollMonthsReopenCreateUrl = (id: number) => {
+  return `/api/payroll/months/${id}/reopen/`
+}
+
+/**
+ * Back to a draft: the month's sales can change again.
+ */
+export const payrollMonthsReopenCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PayrollMonthDetail> => {
+  return apiFetch<PayrollMonthDetail>(getPayrollMonthsReopenCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getPayrollMonthsReopenCreateMutationKey = () => ['payrollMonthsReopenCreate'] as const
+
+export const getPayrollMonthsReopenCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof payrollMonthsReopenCreate>>,
+    TError,
+    PayrollMonthsReopenCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof payrollMonthsReopenCreate>>,
+  TError,
+  PayrollMonthsReopenCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPayrollMonthsReopenCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof payrollMonthsReopenCreate>>,
+    PayrollMonthsReopenCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return payrollMonthsReopenCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PayrollMonthsReopenCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof payrollMonthsReopenCreate>>
+>
+
+export type PayrollMonthsReopenCreateMutationError = ErrorType<unknown>
+export type PayrollMonthsReopenCreateMutationVariables = { id: number }
+
+/** Back to a draft: the month's sales can change again. */
+export const usePayrollMonthsReopenCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof payrollMonthsReopenCreate>>,
+      TError,
+      PayrollMonthsReopenCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof payrollMonthsReopenCreate>>,
+  TError,
+  PayrollMonthsReopenCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getPayrollMonthsReopenCreateMutationOptions(options), queryClient)
+}
+export const getPayrollMonthsForMonthRetrieveUrl = (
+  params?: PayrollMonthsForMonthRetrieveParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/payroll/months/for-month/?${stringifiedParams}`
+    : `/api/payroll/months/for-month/`
+}
+
+/**
+ * The month's pay, started as a draft the first time it is opened.
+ */
+export const payrollMonthsForMonthRetrieve = async (
+  params?: PayrollMonthsForMonthRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PayrollMonthDetail> => {
+  return apiFetch<PayrollMonthDetail>(getPayrollMonthsForMonthRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getPayrollMonthsForMonthRetrieveQueryKey = (
+  params?: PayrollMonthsForMonthRetrieveParams,
+) => {
+  return [`/api/payroll/months/for-month/`, ...(params ? [params] : [])] as const
+}
+
+export const getPayrollMonthsForMonthRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: PayrollMonthsForMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getPayrollMonthsForMonthRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>> = ({
+    signal,
+  }) => payrollMonthsForMonthRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type PayrollMonthsForMonthRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>
+>
+export type PayrollMonthsForMonthRetrieveQueryError = ErrorType<unknown>
+
+/** The month's pay, started as a draft the first time it is opened. */
+export function usePayrollMonthsForMonthRetrieve<
+  TData = Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | PayrollMonthsForMonthRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The month's pay, started as a draft the first time it is opened. */
+export function usePayrollMonthsForMonthRetrieve<
+  TData = Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: PayrollMonthsForMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The month's pay, started as a draft the first time it is opened. */
+export function usePayrollMonthsForMonthRetrieve<
+  TData = Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: PayrollMonthsForMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The month's pay, started as a draft the first time it is opened. */
+export function usePayrollMonthsForMonthRetrieve<
+  TData = Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: PayrollMonthsForMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof payrollMonthsForMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getPayrollMonthsForMonthRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

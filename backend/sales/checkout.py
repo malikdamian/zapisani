@@ -19,6 +19,7 @@ from clients.models import Client
 from core.models import Membership, Perm, Tenant
 from finance.cash_desk_api import active_closes
 from finance.recurring import add_months, tenant_today
+from payroll.locks import check_pay_open
 from services.models import Service, ServiceVatRate
 from staff.commission import commission_rate
 from staff.models import StaffMember
@@ -460,6 +461,7 @@ def create_sale(
         raise ValidationError({"warnings": built.warnings})
     with transaction.atomic():
         _check_day_open(tenant, day)
+        check_pay_open(tenant, performed_on)
         if booking is not None and data.version is not None:
             booking = complete_by_checkout(booking, data.version, membership.user)
         sale = Sale.objects.create(
@@ -508,6 +510,7 @@ def void_sale(membership: Membership, sale: Sale, reason: str) -> Sale:
         if sale.is_voided:
             raise ValidationError({"sale": [_("This sale is already voided.")]})
         _check_day_open(sale.tenant, sale.date)
+        check_pay_open(sale.tenant, sale.performed_on)
         for voucher in Voucher.objects.select_for_update().filter(sale=sale):
             if used_in_active_sales(voucher):
                 raise ValidationError(

@@ -57,6 +57,7 @@ def test_costs_are_entered_per_person_and_month(owner, tenant_a):
         "tax": "0.00",
         "other": "0.00",
         "total": "5500.50",
+        "from_payroll": False,
     }
     assert StaffCost.objects.get().month == DECEMBER
 

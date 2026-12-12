@@ -10,7 +10,7 @@ from django.db.models import Sum
 from sales.models import SaleItem
 from staff.models import StaffMember
 
-from .calculation import ZERO, Payslip, Terms, calculate
+from .calculation import ZERO, Payslip, Rates, Terms, calculate
 from .models import PayAgreement
 from .rates import rates_for
 
@@ -49,11 +49,17 @@ def month_pay(person: StaffMember, month: dt.date, taxed_before: Decimal = ZERO)
     if agreement is None:
         return None
     commission = commission_in(person, first)
+    rates = rates_for(person.tenant, first.year).rates()
+    slip = pay_slip(agreement, commission, rates, taxed_before)
+    return MonthPay(agreement, first, agreement.gross_salary, commission, slip)
+
+
+def pay_slip(
+    agreement: PayAgreement, commission: Decimal, rates: Rates, taxed_before: Decimal = ZERO
+) -> Payslip:
     terms = Terms(
         agreement.contract_type,  # type: ignore[arg-type]
         student_under_26=agreement.student_under_26,
         sickness_insurance=agreement.sickness_insurance,
     )
-    rates = rates_for(person.tenant, first.year).rates()
-    slip = calculate(agreement.gross_salary + commission, terms, rates, taxed_before)
-    return MonthPay(agreement, first, agreement.gross_salary, commission, slip)
+    return calculate(agreement.gross_salary + commission, terms, rates, taxed_before)

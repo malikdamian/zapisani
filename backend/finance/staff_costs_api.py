@@ -23,6 +23,7 @@ from core.api import (
 )
 from core.models import Perm
 from core.permissions import HasPerm, current_membership
+from payroll.models import PayrollStatus
 from staff.models import StaffMember
 
 from .models import StaffCost
@@ -50,14 +51,28 @@ class StaffCostSerializer(TenantScopedModelSerializer[StaffCost]):
 
     month = MonthField(read_only=True)
     total = money()
+    from_payroll = serializers.SerializerMethodField(
+        help_text="Written by an approved payroll month: change it in Wynagrodzenia."
+    )
 
     class Meta:
         model = StaffCost
-        fields = ["id", "staff_member", "month", *StaffCost.AMOUNT_FIELDS, "total"]
+        fields = ["id", "staff_member", "month", *StaffCost.AMOUNT_FIELDS, "total", "from_payroll"]
         read_only_fields = ["staff_member"]
         # One entry per person and month is checked in StaffCostCreateSerializer, with a clearer
         # message than the default one.
         validators: list[Any] = []
+
+    def get_from_payroll(self, cost: StaffCost) -> bool:
+        entry = getattr(cost, "payroll_entry", None)
+        return entry is not None and entry.payroll.status == PayrollStatus.APPROVED
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if self.instance is not None and self.get_from_payroll(self.instance):
+            raise serializers.ValidationError(
+                _("This entry comes from approved pay. Change it in Wynagrodzenia.")
+            )
+        return attrs
 
 
 class StaffCostCreateSerializer(StaffCostSerializer):
@@ -126,7 +141,7 @@ class StaffCostViewSet(
 ):
     """Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them."""
 
-    queryset = StaffCost.objects.select_related("staff_member")
+    queryset = StaffCost.objects.select_related("staff_member", "payroll_entry__payroll")
     serializer_class = StaffCostSerializer
     permission_classes = [
         IsAuthenticated,
