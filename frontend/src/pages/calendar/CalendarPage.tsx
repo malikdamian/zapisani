@@ -47,6 +47,7 @@ import {
   visitEvents,
 } from './calendar'
 import classes from './CalendarPage.module.css'
+import { CalendarTabs } from './CalendarTabs'
 import { CalendarToolbar } from './CalendarToolbar'
 import { type VisitDraft, VisitModal } from './VisitModal'
 import { PhoneDay } from './PhoneDay'
@@ -171,6 +172,7 @@ export function CalendarPage() {
           </Button>
         )}
       </Group>
+      <CalendarTabs active="day" />
       {phone ? (
         <PhoneDay
           date={date}

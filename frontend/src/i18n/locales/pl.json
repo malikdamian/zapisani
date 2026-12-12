@@ -407,6 +407,10 @@
   "calendar": {
     "today": "Dziś",
     "newVisit": "Nowa wizyta",
+    "tabs": {
+      "day": "Dzień",
+      "toClose": "Do rozliczenia ({{count}})"
+    },
     "previousDay": "Poprzedni dzień",
     "nextDay": "Następny dzień",
     "previousWeek": "Poprzedni tydzień",
@@ -685,6 +689,31 @@
       "balanceHint": "Ile zostało; pusty: cała wartość.",
       "save": "Dodaj voucher",
       "saved": "Dodano voucher. Nie zapisuje przychodu: był sprzedany przed aplikacją."
+    }
+  },
+  "toClose": {
+    "intro": "Wizyty, które już się odbyły, a nie zostały rozliczone. Zaznacz kilka i rozlicz je jednym kliknięciem po cenach z cennika; inne kwoty, produkty albo rabat rozliczysz pojedynczo.",
+    "person": "Osoba",
+    "everyone": "Wszyscy",
+    "until": "Do dnia",
+    "selected": "Zaznaczone: {{count}} · {{amount}}",
+    "missingPrice": "Wpisz cenę usług z widełkami",
+    "closeSelected": "Rozlicz zaznaczone",
+    "noShow": "Nie przyszła",
+    "closed": "Rozliczono {{count}} wiz. na {{amount}}.",
+    "markedNoShow": "Oznaczono {{count}} wiz. jako „Nie przyszła”.",
+    "nothingSaved": "Nic nie zapisano. Popraw wizyty oznaczone poniżej albo odznacz je i spróbuj ponownie.",
+    "empty": "Wszystko rozliczone.",
+    "separately": "rozlicz pojedynczo",
+    "fullCheckout": "Pełne rozliczenie",
+    "note": "Wizyty z poprzednich dni mają datę na pomarańczowo. Rozliczenie zapisuje przychód na dzień wizyty.",
+    "columns": {
+      "when": "Kiedy",
+      "client": "Klientka",
+      "service": "Usługa",
+      "person": "Kto",
+      "price": "Cena",
+      "method": "Płatność"
     }
   },
   "quickSearch": {
