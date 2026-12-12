@@ -29,6 +29,7 @@ import {
   type CashDeskPaymentRequest,
   PaymentMethodEnum,
 } from '../../../api/generated/model'
+import { useCurrentUser } from '../../../auth/useMe'
 import { amountInputValue, parseAmount, toCents } from '../../../lib/money'
 import { optionItems } from './cashDesk'
 import { useRefreshCashDesk } from './queries'
@@ -81,12 +82,24 @@ function useSchema() {
 
 type FormValues = z.infer<ReturnType<typeof useSchema>>
 
-function defaultValues(payment: CashDeskPayment | undefined, options: CashDeskOptions): FormValues {
+function defaultValues(
+  payment: CashDeskPayment | undefined,
+  options: CashDeskOptions,
+  own: number | null,
+): FormValues {
+  // A new payment is taken by the logged-in person when she is one of the people (UI review F1).
+  const ownPerson = own !== null && options.people.some((person) => person.id === own)
   return {
     gross_amount: amountInputValue(payment?.gross_amount),
     payment_method: payment?.payment_method ?? PaymentMethodEnum.cash,
     source: String(payment?.source ?? options.sources[0]?.id ?? ''),
-    staff_member: payment?.staff_member ? String(payment.staff_member) : '',
+    staff_member: payment
+      ? payment.staff_member
+        ? String(payment.staff_member)
+        : ''
+      : ownPerson
+        ? String(own)
+        : '',
     note: payment?.note ?? '',
   }
 }
@@ -95,12 +108,13 @@ type FormProps = Omit<Props, 'opened' | 'onClose'> & { onDone: () => void }
 type Then = 'close' | 'next'
 
 function PaymentForm({ payment, options, date, onDone }: FormProps) {
+  const me = useCurrentUser()
   const { t } = useTranslation()
   const refresh = useRefreshCashDesk()
   const schema = useSchema()
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: defaultValues(payment, options),
+    defaultValues: defaultValues(payment, options, me.staff_member),
   })
   const [formError, setFormError] = useState<string>()
   const [saving, setSaving] = useState<Then>()

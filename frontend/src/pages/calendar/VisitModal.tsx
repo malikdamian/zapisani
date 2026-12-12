@@ -30,22 +30,27 @@ import { ApiError, apiErrorMessages } from '../../api/client'
 import {
   bookingsCheckCreate,
   useBookingsCreate,
+  useBookingsFreeSlotsList,
   useBookingsPartialUpdate,
 } from '../../api/generated/bookings/bookings'
 import { useClientsCreate, useClientsList } from '../../api/generated/clients/clients'
 import type { Booking, BookingClient, CheckRequest, Service } from '../../api/generated/model'
+import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
 import { useServicesCategoriesList, useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useStationsUnitsList } from '../../api/generated/stations/stations'
 import { useCurrentUser } from '../../auth/useMe'
 import { formatDateTime, formatDuration, formatPhone, formatPrice } from '../../lib/format'
 import { clientName } from '../clients/clients'
-import { staffName } from './calendar'
+import { personDay, staffName } from './calendar'
 import {
   bookablePeople,
   checkRequest,
+  defaultPerson,
   endLabel,
+  missingFields,
   nameFromSearch,
+  nearestStarts,
   phoneFromSearch,
   serviceGroups,
   timeOptions,
@@ -151,14 +156,14 @@ function VisitForm({
   const [picked, setPerson] = useState<number | null>(
     first?.staff_member ?? draft.staffMember ?? null,
   )
-  // A slot in someone else's column, or no slot: her own column when that is all she may book.
+  const [day, setDay] = useState(dayjs(start ?? draft.day).format('YYYY-MM-DD'))
+  // A clicked column, else the logged-in person if she works that day, else the first one working.
+  const schedule = useSchedulingCalendarRetrieve({ start: day, end: day })
+  const works = (id: number) => personDay(schedule.data, id, day).hours.length > 0
   const person =
     picked !== null && people.some((item) => item.id === picked)
       ? picked
-      : people.length === 1
-        ? people[0].id
-        : null
-  const [day, setDay] = useState(dayjs(start ?? draft.day).format('YYYY-MM-DD'))
+      : defaultPerson(people, me, works)
   const [time, setTime] = useState<string | null>(start ? dayjs(start).format('HH:mm') : null)
   const [minutes, setMinutes] = useState<number | null>(first?.duration_minutes ?? null)
   const [resource, setResource] = useState<number | null>(first?.resource ?? null)
@@ -204,6 +209,34 @@ function VisitForm({
     !check.isFetching &&
     conflicts.length === 0 &&
     (warnings.length === 0 || override)
+  // Saving stays possible to click: a click says what is missing (UI review N1).
+  const missing = missingFields({
+    client: client !== null || Boolean(newClientReady),
+    service: service !== null,
+    person: person !== null,
+    time: time !== null,
+  })
+  const [triedSaving, setTriedSaving] = useState(false)
+  // Opened from the button, not a slot: the nearest free starts of the chosen person.
+  const fromButton = !editing && !draft.start
+  const slots = useBookingsFreeSlotsList(
+    {
+      staff_member: person ?? 0,
+      service: service?.id ?? 0,
+      date: day,
+      duration_minutes: minutes ?? undefined,
+    },
+    {
+      query: {
+        enabled: fromButton && person !== null && service !== null,
+        meta: { errorHandledInline: true },
+      },
+    },
+  )
+  const suggestions = nearestStarts(
+    (slots.data ?? []).map((slot) => slot.starts_at),
+    new Date(),
+  )
 
   const save = async () => {
     if (!body) return
@@ -355,6 +388,26 @@ function VisitForm({
           {time && minutes ? t('visit.until', { time: endLabel(day, time, minutes) }) : ''}
         </Text>
       </SimpleGrid>
+      {fromButton && suggestions.length > 0 && (
+        <Group gap={6}>
+          <Text size="sm" c="dimmed">
+            {t('visit.freeTimes')}
+          </Text>
+          {suggestions.map((start) => (
+            <Button
+              key={start}
+              size="compact-sm"
+              variant={start === time ? 'light' : 'default'}
+              onClick={() => {
+                setTime(start)
+                resetCheck()
+              }}
+            >
+              {start}
+            </Button>
+          ))}
+        </Group>
+      )}
 
       {service && (
         <Group gap="xs">
@@ -435,13 +488,23 @@ function VisitForm({
         </Alert>
       ))}
 
+      {triedSaving && missing.length > 0 && (
+        <Text size="sm" c="red" ta="right">
+          {t('visit.missing', {
+            fields: missing.map((field) => t(`visit.missingFields.${field}`)).join(', '),
+          })}
+        </Text>
+      )}
       <Group justify="flex-end">
         <Button variant="default" onClick={onCancel}>
           {t('common.cancel')}
         </Button>
         <Button
-          onClick={() => void save()}
-          disabled={!ready}
+          onClick={() => {
+            if (missing.length > 0) setTriedSaving(true)
+            else void save()
+          }}
+          disabled={missing.length === 0 && !ready}
           loading={createClient.isPending || createBooking.isPending || updateBooking.isPending}
         >
           {t(editing ? 'visit.saveChanges' : 'visit.save')}

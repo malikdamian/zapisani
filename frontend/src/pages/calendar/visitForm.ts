@@ -7,6 +7,7 @@ import type {
   ServiceCategory,
   StaffMember,
 } from '../../api/generated/model'
+import { APP_TIME_ZONE } from '../../lib/format'
 
 /** The visit form offers start times every 5 minutes (DECISIONS.md "Main calendar view"). */
 const TIME_STEP = 5
@@ -119,4 +120,33 @@ export function nameFromSearch(query: string): { first_name: string; last_name: 
 
 export function phoneFromSearch(query: string): string {
   return query.replace(/\D/g, '').length >= 3 ? query.trim() : ''
+}
+
+/** The person a new visit starts with when no column was clicked: the logged-in person if she
+ * works that day, else the first person working that day (UI review N3). */
+export function defaultPerson(
+  people: readonly Pick<StaffMember, 'id'>[],
+  me: Pick<Me, 'staff_member'>,
+  works: (person: number) => boolean,
+): number | null {
+  if (people.length === 1) return people[0].id
+  const own = people.find((item) => item.id === me.staff_member)
+  if (own && works(own.id)) return own.id
+  return people.find((item) => works(item.id))?.id ?? null
+}
+
+export type MissingField = 'client' | 'service' | 'person' | 'time'
+
+/** What the form still needs before it can be saved, in the order of the form. */
+export function missingFields(filled: Record<MissingField, boolean>): MissingField[] {
+  return (['client', 'service', 'person', 'time'] as const).filter((field) => !filled[field])
+}
+
+/** The nearest free starts as "HH:mm" in the salon's time zone: later than ``now``, at most
+ * ``count``. */
+export function nearestStarts(starts: readonly string[], now: Date, count = 5): string[] {
+  return starts
+    .filter((start) => new Date(start) > now)
+    .slice(0, count)
+    .map((start) => dayjs(start).tz(APP_TIME_ZONE).format('HH:mm'))
 }

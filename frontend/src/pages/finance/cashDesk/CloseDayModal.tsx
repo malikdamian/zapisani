@@ -27,6 +27,7 @@ import type {
   CashDeskOptions,
 } from '../../../api/generated/model'
 import { formatMoney } from '../../../lib/format'
+import { useCurrentUser } from '../../../auth/useMe'
 import { parseAmount } from '../../../lib/money'
 import { apiCents, closePreview, differenceColor, optionItems, typedCents } from './cashDesk'
 import { Figure } from './Figure'
@@ -84,6 +85,9 @@ type FormValues = z.infer<ReturnType<typeof useSchema>>
 type FormProps = Omit<Props, 'opened' | 'onClose'> & { onDone: () => void }
 
 function CloseDayForm({ day, options, date, onDone }: FormProps) {
+  const me = useCurrentUser()
+  // The logged-in person closes the day, when she is one of the people (UI review F1).
+  const own = options.people.find((person) => person.id === me.staff_member)
   const { t } = useTranslation()
   const refresh = useRefreshCashDesk()
   const needsOpening = day.opening_cash === null
@@ -94,7 +98,7 @@ function CloseDayForm({ day, options, date, onDone }: FormProps) {
       opening_cash: '',
       counted_cash: '',
       left_cash: '',
-      staff_member: '',
+      staff_member: own ? String(own.id) : '',
       note: '',
     },
   })

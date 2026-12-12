@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Booking, BookingSale, Me } from '../../api/generated/model'
-import { cancelStatus, mayChange, mayClose, visitActions, visitWhen } from './visitActions'
+import {
+  actionLayout,
+  cancelStatus,
+  mayChange,
+  mayClose,
+  visitActions,
+  visitWhen,
+} from './visitActions'
 
 const NOW = new Date('2027-03-15T09:00:00+01:00')
 const PAST = '2027-03-14T10:00:00+01:00'
@@ -111,5 +118,41 @@ describe('cancelStatus', () => {
 describe('visitWhen', () => {
   it('reads like the panel header of the mockup', () => {
     expect(visitWhen(booking('scheduled'))).toBe('Pn 15.03, 10:00–11:30 (1 h 30 min)')
+  })
+})
+
+describe('actionLayout', () => {
+  const TOMORROW = '2027-03-16T10:00:00+01:00'
+
+  it('confirms a visit before its day and closes it from that day on', () => {
+    const tomorrow = booking('scheduled', 2, TOMORROW)
+    const today = booking('scheduled')
+
+    expect(actionLayout(visitActions(tomorrow, OWNER, NOW), tomorrow, NOW)).toEqual({
+      primary: 'confirm',
+      buttons: ['edit'],
+      menu: ['checkout', 'noShow', 'cancel', 'delete'],
+    })
+    expect(actionLayout(visitActions(today, OWNER, NOW), today, NOW)).toEqual({
+      primary: 'checkout',
+      buttons: ['confirm', 'edit'],
+      menu: ['noShow', 'cancel', 'delete'],
+    })
+  })
+
+  it('leaves a confirmed visit of a later day without a main action', () => {
+    const later = booking('confirmed', 2, TOMORROW)
+
+    expect(actionLayout(visitActions(later, RECEPTION, NOW), later, NOW).primary).toBeNull()
+  })
+
+  it('makes the only change of a finished visit the main action', () => {
+    const closed = booking('completed', 2, PAST, SALE)
+
+    expect(actionLayout(['correctSale'], closed, NOW)).toEqual({
+      primary: 'correctSale',
+      buttons: [],
+      menu: [],
+    })
   })
 })
