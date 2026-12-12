@@ -6,6 +6,7 @@ import type { Revenue } from '../../../api/generated/model'
 import { formatMoney } from '../../../lib/format'
 import { revenueDate } from './revenue'
 import { MoreButton } from '../../../components/MoreButton'
+import { SaleLink } from '../../sales/SaleLink'
 
 export type RevenueActions = {
   open: (revenue: Revenue) => void
@@ -72,7 +73,7 @@ export function RevenueList({ records, sourceNames, fetching, canManage, actions
           borderRadius="md"
           highlightOnHover
           verticalSpacing="sm"
-          onRowClick={({ record }) => actions.open(record)}
+          onRowClick={({ record }) => !record.sale_info && actions.open(record)}
           rowStyle={(revenue) => (revenue.is_archived ? { opacity: 0.6 } : undefined)}
           columns={[
             {
@@ -86,6 +87,7 @@ export function RevenueList({ records, sourceNames, fetching, canManage, actions
               render: (revenue) => (
                 <Stack gap={0}>
                   <Text size="sm">{sourceName(revenue)}</Text>
+                  {revenue.sale_info && <SaleLink sale={revenue.sale_info} />}
                   {revenue.note && (
                     <Text size="xs" c="dimmed" lineClamp={1}>
                       {revenue.note}
@@ -128,13 +130,14 @@ export function RevenueList({ records, sourceNames, fetching, canManage, actions
             withBorder
             padding="sm"
             radius="md"
-            onClick={() => actions.open(revenue)}
+            onClick={() => !revenue.sale_info && actions.open(revenue)}
             style={revenue.is_archived ? { opacity: 0.6 } : undefined}
           >
             <Group justify="space-between" wrap="nowrap" align="flex-start">
               <Stack gap={2}>
                 <Text fw={500}>{sourceName(revenue)}</Text>
                 {period(revenue)}
+                {revenue.sale_info && <SaleLink sale={revenue.sale_info} />}
                 {revenue.note && (
                   <Text size="sm" c="dimmed" lineClamp={2}>
                     {revenue.note}
@@ -165,6 +168,8 @@ function RowMenu({
   actions: RevenueActions
 }) {
   const { t } = useTranslation()
+  // Checkout's entries change only with their sale (ADR 009).
+  const fromSale = revenue.sale_info !== null
   return (
     // The row opens the revenue on click; the menu must not.
     <Box onClick={(event) => event.stopPropagation()}>
@@ -173,10 +178,12 @@ function RowMenu({
           <MoreButton label={t('finance.revenue.menu', { name })} />
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item onClick={() => actions.open(revenue)}>
-            {canManage ? t('finance.revenue.actions.edit') : t('finance.revenue.actions.details')}
-          </Menu.Item>
-          {canManage && (
+          {!fromSale && (
+            <Menu.Item onClick={() => actions.open(revenue)}>
+              {canManage ? t('finance.revenue.actions.edit') : t('finance.revenue.actions.details')}
+            </Menu.Item>
+          )}
+          {canManage && !fromSale && (
             <Menu.Item
               color={revenue.is_archived ? undefined : 'red'}
               onClick={() => actions.setArchived(revenue, !revenue.is_archived)}

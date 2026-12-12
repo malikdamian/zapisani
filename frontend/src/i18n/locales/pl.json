@@ -601,7 +601,12 @@
   },
   "sales": {
     "clientSearch": "Szukaj klientki po nazwisku lub telefonie",
-    "noClients": "Brak takiej klientki."
+    "noClients": "Brak takiej klientki.",
+    "fromVisit": "Z rozliczenia wizyty",
+    "fromFrontDesk": "Sprzedaż w recepcji",
+    "readOnly": "Wpis z rozliczenia: zmienisz go, poprawiając rozliczenie.",
+    "newSale": "Nowa sprzedaż",
+    "client": "Klientka (opcjonalnie)"
   },
   "vouchers": {
     "addPaper": "Dodaj istniejący (papierowy)",
