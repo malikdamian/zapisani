@@ -19,6 +19,7 @@ import {
   IconAlertTriangle,
   IconArchive,
   IconArrowMerge,
+  IconCalendarPlus,
   IconArrowLeft,
   IconPencil,
   IconRestore,
@@ -41,6 +42,8 @@ import { useCurrentUser } from '../../auth/useMe'
 import { HistoryTimeline } from '../../components/HistoryDrawer'
 import { formatDate, formatPhone, formatRate } from '../../lib/format'
 import { ClientModal } from './ClientModal'
+import { VisitModal } from '../calendar/VisitModal'
+import { canBook } from '../calendar/visitForm'
 import { MergeModal } from './MergeModal'
 import { birthdayLabel, clientName } from './clients'
 import { ConsentsSection } from './ConsentsSection'
@@ -103,6 +106,8 @@ function ClientCard({ client }: { client: Client }) {
   const history = useClientsHistoryList(client.id)
   const [editOpened, editState] = useDisclosure()
   const [mergeOpened, mergeState] = useDisclosure()
+  const [bookOpened, bookState] = useDisclosure()
+  const bookable = canBook(me)
   const archive = useClientsPartialUpdate({
     mutation: {
       onSuccess: (saved) => {
@@ -150,40 +155,50 @@ function ClientCard({ client }: { client: Client }) {
                 <TagBadges ids={client.tags ?? []} tags={tagsById} />
               </Group>
             </Stack>
-            {canManage && (
-              <Group gap="xs">
-                <Button
-                  variant="default"
-                  leftSection={<IconPencil size={16} />}
-                  onClick={editState.open}
-                >
-                  {t('clients.card.edit')}
+            <Group gap="xs">
+              {bookable && !client.merged_into && !client.is_archived && (
+                <Button leftSection={<IconCalendarPlus size={16} />} onClick={bookState.open}>
+                  {t('clients.card.book')}
                 </Button>
-                {!client.merged_into && !client.is_archived && (
+              )}
+              {canManage && (
+                <Group gap="xs">
                   <Button
                     variant="default"
-                    leftSection={<IconArrowMerge size={16} />}
-                    onClick={mergeState.open}
+                    leftSection={<IconPencil size={16} />}
+                    onClick={editState.open}
                   >
-                    {t('clients.card.merge')}
+                    {t('clients.card.edit')}
                   </Button>
-                )}
-                {!client.merged_into && (
-                  <Button
-                    variant="default"
-                    leftSection={
-                      client.is_archived ? <IconRestore size={16} /> : <IconArchive size={16} />
-                    }
-                    loading={archive.isPending}
-                    onClick={() =>
-                      archive.mutate({ id: client.id, data: { is_archived: !client.is_archived } })
-                    }
-                  >
-                    {client.is_archived ? t('common.restore') : t('common.archive')}
-                  </Button>
-                )}
-              </Group>
-            )}
+                  {!client.merged_into && !client.is_archived && (
+                    <Button
+                      variant="default"
+                      leftSection={<IconArrowMerge size={16} />}
+                      onClick={mergeState.open}
+                    >
+                      {t('clients.card.merge')}
+                    </Button>
+                  )}
+                  {!client.merged_into && (
+                    <Button
+                      variant="default"
+                      leftSection={
+                        client.is_archived ? <IconRestore size={16} /> : <IconArchive size={16} />
+                      }
+                      loading={archive.isPending}
+                      onClick={() =>
+                        archive.mutate({
+                          id: client.id,
+                          data: { is_archived: !client.is_archived },
+                        })
+                      }
+                    >
+                      {client.is_archived ? t('common.restore') : t('common.archive')}
+                    </Button>
+                  )}
+                </Group>
+              )}
+            </Group>
           </Group>
 
           {client.merged_into && (
@@ -237,6 +252,7 @@ function ClientCard({ client }: { client: Client }) {
         </Tabs.Panel>
       </Tabs>
 
+      <VisitModal opened={bookOpened} draft={{ client }} onClose={bookState.close} />
       <MergeModal
         opened={mergeOpened}
         kept={client}
