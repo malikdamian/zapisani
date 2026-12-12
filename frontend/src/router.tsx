@@ -115,6 +115,12 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
         Component: async () => (await import('./pages/calendar/CalendarPage')).CalendarPage,
       },
     },
+    {
+      path: 'to-close',
+      lazy: {
+        Component: async () => (await import('./pages/calendar/ToClosePage')).ToClosePage,
+      },
+    },
   ],
   clients: [
     {
