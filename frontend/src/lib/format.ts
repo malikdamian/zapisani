@@ -81,6 +81,11 @@ export function formatDay(value: string): string {
   return dayjs(value).format('DD.MM.YYYY')
 }
 
+/** "2026-12-04" → "4.12", for short lists within a year. */
+export function formatDayMonth(value: string): string {
+  return dayjs(value).format('D.MM')
+}
+
 /** "2027-01-01" → "piątek, 1 stycznia 2027", for values without a time. */
 export function formatLongDay(value: string): string {
   return dayjs(value).format('dddd, D MMMM YYYY')
