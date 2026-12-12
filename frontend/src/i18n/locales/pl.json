@@ -577,6 +577,7 @@
     "groups": {
       "finance": "Finanse",
       "schedule": "Grafik",
+      "clients": "Klienci",
       "salon": "Salon"
     },
     "cash_desk": {
@@ -622,6 +623,10 @@
     "export_data": {
       "label": "Eksport danych",
       "description": "Pobieranie danych do plików Excel i CSV."
+    },
+    "manage_clients": {
+      "label": "Klienci",
+      "description": "Dodawanie i zmiana klientów, tagi, zgody i archiwizacja."
     }
   },
   "history": {

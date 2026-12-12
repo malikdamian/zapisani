@@ -47,7 +47,7 @@ def test_owner_invites_a_new_person(owner_client, tenant_a, mailoutbox):
         "first_name": "Ewa",
         "last_name": "Nowak",
         "role": "staff",
-        "permissions": ["edit_own_schedule"],
+        "permissions": ["edit_own_schedule", "manage_clients"],
         "is_active": True,
         "status": "invited",
     }
@@ -190,7 +190,8 @@ def test_role_defaults_need_a_membership(client, api_client_for):
 
 
 def test_manage_staff_can_be_given_to_anyone(api_client_for, tenant_a):
-    permissions = [Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_STAFF]
+    # The new person gets the staff defaults, so the inviter needs them too.
+    permissions = [Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS, Perm.MANAGE_STAFF]
     client = api_client_for(tenant_a, role=Role.RECEPTION, permissions=permissions)
 
     assert client.get(reverse("membership-list")).status_code == 200
@@ -246,19 +247,26 @@ def test_role_defaults_list_the_roles_a_person_can_be_given(owner_client):
         {"role": "manager", "permissions": [perm.value for perm in Perm]},
         {
             "role": "reception",
-            "permissions": ["edit_own_schedule", "view_all_schedules", "cash_desk"],
+            "permissions": [
+                "edit_own_schedule",
+                "view_all_schedules",
+                "cash_desk",
+                "manage_clients",
+            ],
         },
-        {"role": "staff", "permissions": ["edit_own_schedule"]},
+        {"role": "staff", "permissions": ["edit_own_schedule", "manage_clients"]},
     ]
 
 
 def test_owner_gives_a_person_an_extra_permission(owner_client, make_member, tenant_a):
     person = membership_of(make_member(tenant_a, role=Role.STAFF))
 
-    response = patch(owner_client, person, permissions=["edit_own_schedule", "view_finance"])
+    response = patch(
+        owner_client, person, permissions=["edit_own_schedule", "manage_clients", "view_finance"]
+    )
 
     assert response.status_code == 200
-    assert response.json()["permissions"] == ["view_finance", "edit_own_schedule"]
+    assert response.json()["permissions"] == ["view_finance", "edit_own_schedule", "manage_clients"]
     person.refresh_from_db()
     assert person.permission_overrides == {"view_finance": True}
 

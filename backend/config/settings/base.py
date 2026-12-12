@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "staff",
     "services",
     "scheduling",
+    "clients",
 ]
 
 MIDDLEWARE = [
@@ -135,6 +136,11 @@ SPECTACULAR_SETTINGS = {
         "ArchivedCategoryServicesEnum": "services.services_api.ArchivedCategoryServices",
         "ImportRowStatusEnum": "services.price_import.ImportRowStatus",
         "ImportIssueEnum": "services.price_import.ImportIssue",
+        "GenderEnum": "clients.models.Gender",
+        "ConsentChannelEnum": "clients.models.ConsentChannel",
+        "ConsentPurposeEnum": "clients.models.ConsentPurpose",
+        "ConsentSourceEnum": "clients.models.ConsentSource",
+        "ClientBulkActionEnum": "clients.api.ClientBulkAction",
     },
 }
 

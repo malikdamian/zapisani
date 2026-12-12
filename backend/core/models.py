@@ -177,6 +177,7 @@ class Perm(models.TextChoices):
     MANAGE_SETTINGS = "manage_settings", _("Manage settings")
     EXPORT_DATA = "export_data", _("Export data")
     CASH_DESK = "cash_desk", _("Use the cash desk")
+    MANAGE_CLIENTS = "manage_clients", _("Manage clients")
 
 
 # Defaults per role. A person's flags can differ through Membership.permission_overrides.
@@ -184,8 +185,10 @@ ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
     Role.OWNER: frozenset(Perm),
     Role.MANAGER: frozenset(Perm),
     # Reception books visits for everyone, so it sees who works when.
-    Role.RECEPTION: frozenset({Perm.EDIT_OWN_SCHEDULE, Perm.VIEW_ALL_SCHEDULES, Perm.CASH_DESK}),
-    Role.STAFF: frozenset({Perm.EDIT_OWN_SCHEDULE}),
+    Role.RECEPTION: frozenset(
+        {Perm.EDIT_OWN_SCHEDULE, Perm.VIEW_ALL_SCHEDULES, Perm.CASH_DESK, Perm.MANAGE_CLIENTS}
+    ),
+    Role.STAFF: frozenset({Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS}),
 }
 
 

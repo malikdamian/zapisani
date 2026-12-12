@@ -11,8 +11,14 @@ DEFAULTS = {
     Role.OWNER: EVERYTHING,
     Role.MANAGER: EVERYTHING,
     # No finance access and only their own earnings (W03); the front desk runs the cash desk.
-    Role.RECEPTION: {Perm.EDIT_OWN_SCHEDULE, Perm.VIEW_ALL_SCHEDULES, Perm.CASH_DESK},
-    Role.STAFF: {Perm.EDIT_OWN_SCHEDULE},
+    # Everyone adds and edits clients (step 2 spec).
+    Role.RECEPTION: {
+        Perm.EDIT_OWN_SCHEDULE,
+        Perm.VIEW_ALL_SCHEDULES,
+        Perm.CASH_DESK,
+        Perm.MANAGE_CLIENTS,
+    },
+    Role.STAFF: {Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS},
 }
 
 
@@ -27,7 +33,7 @@ def test_overrides_change_single_permissions():
         role=Role.STAFF, permission_overrides={"view_finance": True, "edit_own_schedule": False}
     )
 
-    assert membership.permissions == [Perm.VIEW_FINANCE]
+    assert membership.permissions == [Perm.VIEW_FINANCE, Perm.MANAGE_CLIENTS]
 
 
 def test_owner_always_has_every_permission():
@@ -39,7 +45,7 @@ def test_owner_always_has_every_permission():
 def test_overrides_of_removed_flags_are_ignored():
     membership = Membership(role=Role.STAFF, permission_overrides={"old_flag": True})
 
-    assert membership.permissions == [Perm.EDIT_OWN_SCHEDULE]
+    assert membership.permissions == [Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS]
 
 
 def test_set_permissions_stores_only_changes_from_the_role_defaults():

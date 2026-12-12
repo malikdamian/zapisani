@@ -139,6 +139,630 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/clients/:
+    get:
+      operationId: clients_list
+      description: Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+      parameters:
+      - in: query
+        name: has_alert
+        schema:
+          type: boolean
+      - in: query
+        name: ids
+        schema:
+          type: array
+          items:
+            type: integer
+        description: Multiple values may be separated by commas.
+        explode: false
+        style: form
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      - in: query
+        name: ordering
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - -created_at
+            - -first_name
+            - -last_name
+            - created_at
+            - first_name
+            - last_name
+        description: |-
+          Ordering
+
+          * `last_name` - Last name
+          * `-last_name` - Last name (descending)
+          * `first_name` - First name
+          * `-first_name` - First name (descending)
+          * `created_at` - Created at
+          * `-created_at` - Created at (descending)
+        explode: false
+        style: form
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: phone
+        schema:
+          type: string
+        description: Clients with exactly this number, in any format
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Words of the name or e-mail (case and Polish characters ignored),
+          or digits of the phone in any place
+      - in: query
+        name: tag
+        schema:
+          type: array
+          items:
+            type: integer
+        description: Clients with all tags
+        explode: true
+        style: form
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedClientList'
+          description: ''
+    post:
+      operationId: clients_create
+      description: Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+  /api/clients/{id}/:
+    get:
+      operationId: clients_retrieve
+      description: Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+    patch:
+      operationId: clients_partial_update
+      description: Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClientRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedClientRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClientRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+  /api/clients/{id}/consent-history/:
+    get:
+      operationId: clients_consent_history_list
+      description: Every recorded answer of the client, newest first.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedConsentList'
+          description: ''
+  /api/clients/{id}/history/:
+    get:
+      operationId: clients_history_list
+      description: Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedHistoryEntryList'
+          description: ''
+  /api/clients/bulk/:
+    post:
+      operationId: clients_bulk_create
+      description: 'Adds or removes a tag, archives or restores many clients: all
+        of them or none.'
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientBulkRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClientBulkRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientBulkRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/clients/export/:
+    get:
+      operationId: clients_export_retrieve
+      description: |-
+        The clients that the same filters return, as a CSV file for Excel.
+
+        Without the alert and notes, which may hold health information.
+      parameters:
+      - in: query
+        name: has_alert
+        schema:
+          type: boolean
+      - in: query
+        name: ids
+        schema:
+          type: array
+          items:
+            type: integer
+        description: Multiple values may be separated by commas.
+        explode: false
+        style: form
+      - in: query
+        name: is_archived
+        schema:
+          type: boolean
+      - in: query
+        name: ordering
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - -created_at
+            - -first_name
+            - -last_name
+            - created_at
+            - first_name
+            - last_name
+        description: |-
+          Ordering
+
+          * `last_name` - Last name
+          * `-last_name` - Last name (descending)
+          * `first_name` - First name
+          * `-first_name` - First name (descending)
+          * `created_at` - Created at
+          * `-created_at` - Created at (descending)
+        explode: false
+        style: form
+      - in: query
+        name: phone
+        schema:
+          type: string
+        description: Clients with exactly this number, in any format
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Words of the name or e-mail (case and Polish characters ignored),
+          or digits of the phone in any place
+      - in: query
+        name: tag
+        schema:
+          type: array
+          items:
+            type: integer
+        description: Clients with all tags
+        explode: true
+        style: form
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/clients/sources/:
+    get:
+      operationId: clients_sources_list
+      description: Where clients heard of the salon, in the order people set. Archived,
+        never deleted.
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientSource'
+          description: ''
+    post:
+      operationId: clients_sources_create
+      description: Where clients heard of the salon, in the order people set. Archived,
+        never deleted.
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientSourceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClientSourceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientSourceRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientSource'
+          description: ''
+  /api/clients/sources/{id}/:
+    get:
+      operationId: clients_sources_retrieve
+      description: Where clients heard of the salon, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client source.
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientSource'
+          description: ''
+    patch:
+      operationId: clients_sources_partial_update
+      description: Where clients heard of the salon, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client source.
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClientSourceRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedClientSourceRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClientSourceRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientSource'
+          description: ''
+  /api/clients/sources/{id}/history/:
+    get:
+      operationId: clients_sources_history_list
+      description: Where clients heard of the salon, in the order people set. Archived,
+        never deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client source.
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/clients/sources/{id}/move/:
+    post:
+      operationId: clients_sources_move_create
+      description: Moves the item up or down among the items shown with it (see ``ordering.move``).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client source.
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/clients/tags/:
+    get:
+      operationId: clients_tags_list
+      description: Client tags by name. Archived, never deleted; an archived tag stays
+        on its clients.
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClientTag'
+          description: ''
+    post:
+      operationId: clients_tags_create
+      description: Client tags by name. Archived, never deleted; an archived tag stays
+        on its clients.
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientTagRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClientTagRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientTagRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientTag'
+          description: ''
+  /api/clients/tags/{id}/:
+    get:
+      operationId: clients_tags_retrieve
+      description: Client tags by name. Archived, never deleted; an archived tag stays
+        on its clients.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this tag.
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientTag'
+          description: ''
+    patch:
+      operationId: clients_tags_partial_update
+      description: Client tags by name. Archived, never deleted; an archived tag stays
+        on its clients.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this tag.
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClientTagRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedClientTagRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClientTagRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientTag'
+          description: ''
+  /api/clients/tags/{id}/history/:
+    get:
+      operationId: clients_tags_history_list
+      description: Client tags by name. Archived, never deleted; an archived tag stays
+        on its clients.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this tag.
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
   /api/finance/cash-desk/closes/:
     get:
       operationId: finance_cash_desk_closes_list
@@ -4302,6 +4926,421 @@ components:
           description: The category the services move to, for `move`.
       required:
       - services
+    Client:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          description: Stored as E.164 (+48601234567); spaces and dashes are removed
+            and 9 digits get +48.
+          maxLength: 16
+        email:
+          title: E-mail address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        extra_contact:
+          type: string
+          maxLength: 200
+        gender:
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        birth_day:
+          type: integer
+          maximum: 31
+          minimum: 1
+          nullable: true
+          title: Day of birth
+        birth_month:
+          type: integer
+          maximum: 12
+          minimum: 1
+          nullable: true
+          title: Month of birth
+        birth_year:
+          type: integer
+          maximum: 2100
+          minimum: 1900
+          nullable: true
+          title: Year of birth
+        address:
+          type: string
+          maxLength: 200
+        postal_code:
+          type: string
+          maxLength: 10
+        city:
+          type: string
+          maxLength: 100
+        alert:
+          type: string
+          title: Important information
+          description: Shown in full on the card, in the visit form and on the calendar.
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 5000
+        referral_source:
+          type: integer
+          nullable: true
+          title: Heard of the salon from
+        referred_by:
+          type: integer
+          nullable: true
+        referred_by_client:
+          allOf:
+          - $ref: '#/components/schemas/ClientRef'
+          readOnly: true
+        referred_by_text:
+          type: string
+          title: Referred by (name)
+          description: The name from the import when it matches no client.
+          maxLength: 200
+        service_discount_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Discount on services (%)
+        product_discount_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Discount on products (%)
+        tags:
+          type: array
+          items:
+            type: integer
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/Consent'
+          description: 'Reading: the current answer for each channel and purpose (4
+            items). Writing: the answers to record; a row is added only for a new
+            or changed answer.'
+        external_id:
+          type: string
+          readOnly: true
+          title: Beautymanago code
+          description: The client code in Beautymanago.
+        legacy_last_visit_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Last visit in Beautymanago
+        legacy_last_staff:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Last staff member in Beautymanago
+        legacy_last_staff_text:
+          type: string
+          readOnly: true
+          title: Last staff member in Beautymanago (name)
+        is_archived:
+          type: boolean
+          title: Archived
+        merged_into:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: The client this duplicate was merged into.
+        same_phone:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientRef'
+          readOnly: true
+          description: 'Other active clients with the same phone: a warning, saving
+            is allowed.'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: For imported clients, the date added in Beautymanago.
+      required:
+      - created_at
+      - external_id
+      - first_name
+      - id
+      - legacy_last_staff
+      - legacy_last_staff_text
+      - legacy_last_visit_at
+      - merged_into
+      - referred_by_client
+      - same_phone
+    ClientBulkActionEnum:
+      enum:
+      - add_tag
+      - remove_tag
+      - archive
+      - restore
+      type: string
+      description: |-
+        * `add_tag` - Add Tag
+        * `remove_tag` - Remove Tag
+        * `archive` - Archive
+        * `restore` - Restore
+    ClientBulkRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+          maxItems: 1000
+          minItems: 1
+        action:
+          $ref: '#/components/schemas/ClientBulkActionEnum'
+        tag:
+          type: integer
+          description: The tag to add or remove, for add_tag and remove_tag.
+      required:
+      - action
+      - ids
+    ClientRef:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+      required:
+      - first_name
+      - id
+    ClientRefRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+      required:
+      - first_name
+    ClientRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          description: Stored as E.164 (+48601234567); spaces and dashes are removed
+            and 9 digits get +48.
+          maxLength: 16
+        email:
+          title: E-mail address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        extra_contact:
+          type: string
+          maxLength: 200
+        gender:
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        birth_day:
+          type: integer
+          maximum: 31
+          minimum: 1
+          nullable: true
+          title: Day of birth
+        birth_month:
+          type: integer
+          maximum: 12
+          minimum: 1
+          nullable: true
+          title: Month of birth
+        birth_year:
+          type: integer
+          maximum: 2100
+          minimum: 1900
+          nullable: true
+          title: Year of birth
+        address:
+          type: string
+          maxLength: 200
+        postal_code:
+          type: string
+          maxLength: 10
+        city:
+          type: string
+          maxLength: 100
+        alert:
+          type: string
+          title: Important information
+          description: Shown in full on the card, in the visit form and on the calendar.
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 5000
+        referral_source:
+          type: integer
+          nullable: true
+          title: Heard of the salon from
+        referred_by:
+          type: integer
+          nullable: true
+        referred_by_text:
+          type: string
+          title: Referred by (name)
+          description: The name from the import when it matches no client.
+          maxLength: 200
+        service_discount_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Discount on services (%)
+        product_discount_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Discount on products (%)
+        tags:
+          type: array
+          items:
+            type: integer
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentRequest'
+          description: 'Reading: the current answer for each channel and purpose (4
+            items). Writing: the answers to record; a row is added only for a new
+            or changed answer.'
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - first_name
+    ClientSource:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        position:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - id
+      - name
+      - position
+    ClientSourceRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - name
+    ClientTag:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 50
+        color:
+          type: string
+          title: Colour
+          description: '#RRGGBB.'
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - id
+      - name
+    ClientTagRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          minLength: 1
+          title: Colour
+          description: '#RRGGBB.'
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - name
     ClosedDay:
       type: object
       description: |-
@@ -4436,6 +5475,105 @@ components:
       - end
       - start
       - until
+    Consent:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        granted:
+          type: boolean
+        source:
+          description: |-
+            Where the answer was given; `reception` when not sent. Empty when the client was never asked.
+
+            * `import` - Import from Beautymanago
+            * `reception` - At the reception
+            * `form` - Form
+            * `online` - Online
+          oneOf:
+          - $ref: '#/components/schemas/ConsentSourceEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        recorded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: Empty when the client was never asked.
+        recorded_by:
+          allOf:
+          - $ref: '#/components/schemas/HistoryUser'
+          readOnly: true
+          nullable: true
+      required:
+      - channel
+      - granted
+      - purpose
+      - recorded_at
+      - recorded_by
+    ConsentChannelEnum:
+      enum:
+      - sms
+      - email
+      type: string
+      description: |-
+        * `sms` - SMS
+        * `email` - E-mail
+    ConsentPurposeEnum:
+      enum:
+      - notifications
+      - marketing
+      type: string
+      description: |-
+        * `notifications` - Notifications
+        * `marketing` - Marketing
+    ConsentRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        purpose:
+          $ref: '#/components/schemas/ConsentPurposeEnum'
+        granted:
+          type: boolean
+        source:
+          description: |-
+            Where the answer was given; `reception` when not sent. Empty when the client was never asked.
+
+            * `import` - Import from Beautymanago
+            * `reception` - At the reception
+            * `form` - Form
+            * `online` - Online
+          oneOf:
+          - $ref: '#/components/schemas/ConsentSourceEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - channel
+      - granted
+      - purpose
+    ConsentSourceEnum:
+      enum:
+      - import
+      - reception
+      - form
+      - online
+      type: string
+      description: |-
+        * `import` - Import from Beautymanago
+        * `reception` - At the reception
+        * `form` - Form
+        * `online` - Online
     CopyMonthRequest:
       type: object
       description: Limits the ``staff_member`` field of a plain serializer to the
@@ -5020,6 +6158,14 @@ components:
         * `monthly` - Monthly
         * `quarterly` - Quarterly
         * `yearly` - Yearly
+    GenderEnum:
+      enum:
+      - female
+      - male
+      type: string
+      description: |-
+        * `female` - Female
+        * `male` - Male
     Health:
       type: object
       properties:
@@ -5359,6 +6505,75 @@ components:
       required:
       - id
       - weekday
+    PaginatedClientList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Client'
+    PaginatedConsentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Consent'
+    PaginatedHistoryEntryList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/HistoryEntry'
     PasswordResetRequest:
       type: object
       properties:
@@ -5435,6 +6650,149 @@ components:
           description: Who received the money.
         note:
           type: string
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedClientRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          description: Stored as E.164 (+48601234567); spaces and dashes are removed
+            and 9 digits get +48.
+          maxLength: 16
+        email:
+          title: E-mail address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        extra_contact:
+          type: string
+          maxLength: 200
+        gender:
+          oneOf:
+          - $ref: '#/components/schemas/GenderEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        birth_day:
+          type: integer
+          maximum: 31
+          minimum: 1
+          nullable: true
+          title: Day of birth
+        birth_month:
+          type: integer
+          maximum: 12
+          minimum: 1
+          nullable: true
+          title: Month of birth
+        birth_year:
+          type: integer
+          maximum: 2100
+          minimum: 1900
+          nullable: true
+          title: Year of birth
+        address:
+          type: string
+          maxLength: 200
+        postal_code:
+          type: string
+          maxLength: 10
+        city:
+          type: string
+          maxLength: 100
+        alert:
+          type: string
+          title: Important information
+          description: Shown in full on the card, in the visit form and on the calendar.
+          maxLength: 1000
+        notes:
+          type: string
+          maxLength: 5000
+        referral_source:
+          type: integer
+          nullable: true
+          title: Heard of the salon from
+        referred_by:
+          type: integer
+          nullable: true
+        referred_by_text:
+          type: string
+          title: Referred by (name)
+          description: The name from the import when it matches no client.
+          maxLength: 200
+        service_discount_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Discount on services (%)
+        product_discount_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Discount on products (%)
+        tags:
+          type: array
+          items:
+            type: integer
+        consents:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentRequest'
+          description: 'Reading: the current answer for each channel and purpose (4
+            items). Writing: the answers to record; a row is added only for a new
+            or changed answer.'
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedClientSourceRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedClientTagRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+        color:
+          type: string
+          minLength: 1
+          title: Colour
+          description: '#RRGGBB.'
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
         is_archived:
           type: boolean
           title: Archived
@@ -5898,6 +7256,7 @@ components:
       - manage_settings
       - export_data
       - cash_desk
+      - manage_clients
       type: string
       description: |-
         * `view_finance` - View finance
@@ -5911,6 +7270,7 @@ components:
         * `manage_settings` - Manage settings
         * `export_data` - Export data
         * `cash_desk` - Use the cash desk
+        * `manage_clients` - Manage clients
     PriceImportPreview:
       type: object
       properties:
