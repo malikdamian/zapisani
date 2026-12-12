@@ -49,4 +49,6 @@ export interface SaleItem {
    * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
    */
   readonly commission_amount: string
+  /** @nullable */
+  readonly voucher: number | null
 }

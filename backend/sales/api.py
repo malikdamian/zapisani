@@ -86,6 +86,7 @@ class SaleItemSerializer(TenantScopedModelSerializer[SaleItem]):
             "purchase_cost",
             "commission_rate",
             "commission_amount",
+            "voucher",
         ]
         read_only_fields = fields
         extra_kwargs = {
@@ -115,7 +116,7 @@ class SalePaymentSerializer(TenantScopedModelSerializer[SalePayment]):
 
     class Meta:
         model = SalePayment
-        fields = ["id", "method", "amount", "cash_received", "change"]
+        fields = ["id", "method", "amount", "cash_received", "change", "voucher"]
         read_only_fields = fields
 
 
@@ -252,6 +253,21 @@ class SaleItemInputSerializer(TenantScopedSerializer[None]):
         allow_blank=True,
         help_text="For products; 23% when empty.",
     )
+    voucher_code = serializers.CharField(
+        max_length=30,
+        required=False,
+        default="",
+        allow_blank=True,
+        help_text="A voucher sold: a typed code (paper); a new one is made when empty.",
+    )
+    valid_until = serializers.DateField(
+        required=False,
+        allow_null=True,
+        help_text="A voucher sold: the salon's validity from today when empty.",
+    )
+    recipient_name = serializers.CharField(
+        max_length=200, required=False, default="", allow_blank=True
+    )
 
 
 class SalePaymentInputSerializer(serializers.Serializer[None]):
@@ -264,6 +280,13 @@ class SalePaymentInputSerializer(serializers.Serializer[None]):
         required=False,
         allow_null=True,
         help_text="Only for cash.",
+    )
+    voucher_code = serializers.CharField(
+        max_length=30,
+        required=False,
+        default="",
+        allow_blank=True,
+        help_text="The code of the voucher that pays (method voucher).",
     )
 
 

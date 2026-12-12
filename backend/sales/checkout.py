@@ -18,13 +18,33 @@ from bookings.visits import complete_by_checkout, reopen_after_void
 from clients.models import Client
 from core.models import Membership, Perm, Tenant
 from finance.cash_desk_api import active_closes
-from finance.recurring import tenant_today
+from finance.recurring import add_months, tenant_today
 from services.models import Service, ServiceVatRate
 from staff.commission import commission_rate
 from staff.models import StaffMember
 
-from .models import Sale, SaleItem, SaleItemKind, SaleMethod, SalePayment, SalesSettings
+from .models import (
+    Sale,
+    SaleItem,
+    SaleItemKind,
+    SaleMethod,
+    SalePayment,
+    SalesSettings,
+    Voucher,
+    VoucherKind,
+)
 from .revenue import write_revenue
+from .vouchers import (
+    check_use,
+    code_problem,
+    new_code,
+    normalise_code,
+    restore,
+    unusable,
+    use,
+    used_in_active_sales,
+)
+from .vouchers import void as void_voucher
 
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
@@ -44,6 +64,10 @@ class ItemInput:
     is_free: bool = False
     purchase_cost: Decimal | None = None
     vat_rate: str = ""
+    # A voucher sold: an optional typed code, its validity and for whom it is.
+    voucher_code: str = ""
+    valid_until: dt.date | None = None
+    recipient_name: str = ""
 
 
 @dataclass
@@ -51,6 +75,7 @@ class PaymentInput:
     method: str
     amount: Decimal
     cash_received: Decimal | None = None
+    voucher_code: str = ""
 
 
 @dataclass
@@ -80,6 +105,10 @@ class _Built:
     items: list[SaleItem] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    # Vouchers sold, saved with the sale and linked to their items.
+    sold: list[tuple[SaleItem, Voucher]] = field(default_factory=list)
+    # The vouchers that pay, by the index of their payment.
+    used: dict[int, Voucher] = field(default_factory=dict)
 
 
 def sales_settings(tenant: Tenant) -> SalesSettings:
@@ -199,6 +228,81 @@ def _product_item(entry: ItemInput, built: _Built) -> SaleItem | None:
     )
 
 
+def _voucher_item(
+    entry: ItemInput, built: _Built, tenant: Tenant, day: dt.date, settings: SalesSettings
+) -> SaleItem | None:
+    """A voucher sold at its value (no discount). It gets a new code unless one is typed."""
+    service = entry.service
+    if service is not None and service.is_archived:
+        built.errors.append(_("%(name)s is archived.") % {"name": service.name})
+        return None
+    value = entry.list_price
+    if value is None and service is not None and service.price_max is None:
+        value = service.price
+    if value is None or value <= 0:
+        built.errors.append(_("Enter the value of the voucher."))
+        return None
+    if entry.discount or entry.is_free:
+        built.errors.append(_("A voucher is sold at its value, without a discount."))
+        return None
+    code = normalise_code(entry.voucher_code)
+    taken = {voucher.code for _item, voucher in built.sold}
+    problem = code_problem(tenant, code) if code else None
+    if problem or (code and code in taken):
+        built.errors.append(problem or _("Two vouchers in one sale cannot share a code."))
+        return None
+    valid_until = entry.valid_until or add_months(day, settings.voucher_validity_months)
+    if valid_until < day:
+        built.errors.append(_("A new voucher must be valid at least until today."))
+        return None
+    name = (
+        _("Voucher: %(service)s") % {"service": service.name}
+        if service is not None
+        else _("Voucher for %(amount)s") % {"amount": amount_text(value)}
+    )
+    item = SaleItem(kind=SaleItemKind.VOUCHER, service=service, name=name, list_price=value)
+    voucher = Voucher(
+        kind=VoucherKind.SERVICE if service is not None else VoucherKind.AMOUNT,
+        code=code,
+        value=value,
+        balance=value,
+        service=service,
+        valid_until=valid_until,
+        recipient_name=entry.recipient_name.strip(),
+    )
+    built.sold.append((item, voucher))
+    return item
+
+
+def _check_vouchers(
+    tenant: Tenant, payments: list[PaymentInput], built: _Built, day: dt.date
+) -> None:
+    """Finds the vouchers that pay and checks what each may pay (``vouchers.check_use``)."""
+    errors: list[str] = []
+    for index, payment in enumerate(payments):
+        if payment.method != SaleMethod.VOUCHER:
+            continue
+        code = normalise_code(payment.voucher_code)
+        voucher = (
+            Voucher.objects.for_tenant(tenant).select_related("service").filter(code=code).first()
+            if code
+            else None
+        )
+        if voucher is None:
+            errors.append(_("There is no voucher with the code %(code)s.") % {"code": code or "-"})
+            continue
+        problem = unusable(voucher, day)
+        if problem:
+            errors.append(problem)
+            continue
+        found = check_use(voucher, payment.amount, built.items)
+        errors.extend(found.errors)
+        built.warnings.extend(found.warnings)
+        built.used[index] = voucher
+    if errors:
+        raise ValidationError({"payments": errors})
+
+
 def _add_commission(item: SaleItem, performed_on: dt.date, settings: SalesSettings) -> None:
     """Service items only (products earn none for now); a free one only with the setting, on
     its list price. The rate is the person's rate valid on the visit's day."""
@@ -214,7 +318,12 @@ def _add_commission(item: SaleItem, performed_on: dt.date, settings: SalesSettin
 
 
 def _build_items(
-    data: SaleInput, booking: Booking | None, performed_on: dt.date, settings: SalesSettings
+    data: SaleInput,
+    booking: Booking | None,
+    performed_on: dt.date,
+    settings: SalesSettings,
+    tenant: Tenant,
+    day: dt.date,
 ) -> _Built:
     built = _Built()
     visit_items = (
@@ -231,6 +340,8 @@ def _build_items(
             used.add(entry.booking_item.pk)
         if entry.kind == SaleItemKind.SERVICE:
             item = _service_item(entry, visit_items, built)
+        elif entry.kind == SaleItemKind.VOUCHER:
+            item = _voucher_item(entry, built, tenant, day, settings)
         elif entry.kind == SaleItemKind.PRODUCT:
             item = _product_item(entry, built)
         else:
@@ -268,8 +379,6 @@ def _check_payments(payments: list[PaymentInput], total: Decimal) -> None:
         errors.append(_("There is nothing to pay."))
     if total > 0 and not payments:
         errors.append(_("Choose how the client pays."))
-    if any(payment.method == SaleMethod.VOUCHER for payment in payments):
-        errors.append(_("Paying with a voucher comes with the Vouchers module."))
     if len(payments) > MAX_PAYMENTS:
         errors.append(_("A sale can be paid with at most two methods."))
     if len({payment.method for payment in payments}) != len(payments):
@@ -303,6 +412,24 @@ def _check_received_by(person: StaffMember | None) -> None:
         raise ValidationError({"received_by": [_("This person is no longer active.")]})
 
 
+def _take_from_voucher(voucher: Voucher | None, amount: Decimal, day: dt.date) -> Voucher | None:
+    """Locks the voucher and lowers its balance. Checked again under the lock, because two
+    sales may use the same voucher at once."""
+    if voucher is None:
+        return None
+    locked = Voucher.objects.select_for_update().get(pk=voucher.pk)
+    problem = unusable(locked, day)
+    if problem is None and locked.kind == VoucherKind.AMOUNT and amount > locked.balance:
+        problem = _("Voucher %(code)s has only %(balance)s left.") % {
+            "code": locked.code,
+            "balance": f"{locked.balance:.2f}".replace(".", ","),
+        }
+    if problem:
+        raise ValidationError({"payments": [problem]})
+    use(locked, amount)
+    return locked
+
+
 def create_sale(
     membership: Membership,
     data: SaleInput,
@@ -323,13 +450,14 @@ def create_sale(
     _check_received_by(data.received_by)
     day = on_date or tenant_today(tenant)
     performed_on = visit_day(booking) if booking is not None else day
-    built = _build_items(data, booking, performed_on, sales_settings(tenant))
+    built = _build_items(data, booking, performed_on, sales_settings(tenant), tenant, day)
     if built.errors:
         raise ValidationError({"items": built.errors})
-    if built.warnings and not accept_warnings:
-        raise ValidationError({"warnings": built.warnings})
     total = sum((item.price for item in built.items), ZERO)
     _check_payments(data.payments, total)
+    _check_vouchers(tenant, data.payments, built, day)
+    if built.warnings and not accept_warnings:
+        raise ValidationError({"warnings": built.warnings})
     with transaction.atomic():
         _check_day_open(tenant, day)
         if booking is not None and data.version is not None:
@@ -345,10 +473,19 @@ def create_sale(
             note=data.note,
             created_by=membership.user,
         )
+        sold = {id(item): voucher for item, voucher in built.sold}
         for position, item in enumerate(built.items):
+            voucher = sold.get(id(item))
+            if voucher is not None:
+                voucher.tenant, voucher.sale, voucher.buyer = tenant, sale, sale.client
+                voucher.code = voucher.code or new_code(tenant)
+                voucher.created_by = membership.user
+                voucher.save()
+                item.voucher = voucher
             item.tenant, item.sale, item.position = tenant, sale, position
             item.save()
         for position, payment in enumerate(data.payments):
+            used = _take_from_voucher(built.used.get(position), payment.amount, day)
             SalePayment.objects.create(
                 tenant=tenant,
                 sale=sale,
@@ -356,19 +493,34 @@ def create_sale(
                 method=payment.method,
                 amount=payment.amount,
                 cash_received=payment.cash_received,
+                voucher=used,
             )
         write_revenue(sale)
     return sale
 
 
 def void_sale(membership: Membership, sale: Sale, reason: str) -> Sale:
-    """Voids the sale (``correct_bookings``): its revenue entries are archived and its visit
+    """Voids the sale (``correct_bookings``): its revenue entries are archived, the vouchers it
+    used get their balance back, a voucher it sold is voided (only if unused) and its visit
     is open again, so it can be closed anew."""
     with transaction.atomic():
         sale = Sale.objects.select_for_update().get(pk=sale.pk)
         if sale.is_voided:
             raise ValidationError({"sale": [_("This sale is already voided.")]})
         _check_day_open(sale.tenant, sale.date)
+        for voucher in Voucher.objects.select_for_update().filter(sale=sale):
+            if used_in_active_sales(voucher):
+                raise ValidationError(
+                    {
+                        "sale": [
+                            _("Voucher %(code)s sold in this sale was already used.")
+                            % {"code": voucher.code}
+                        ]
+                    }
+                )
+            void_voucher(voucher, membership.user, reason)
+        for payment in sale.payments.filter(method=SaleMethod.VOUCHER):
+            restore(payment)
         for entry in sale.revenue_entries.filter(is_archived=False):
             entry.is_archived = True
             entry.save()
