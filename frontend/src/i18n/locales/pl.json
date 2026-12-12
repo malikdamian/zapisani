@@ -882,6 +882,56 @@
       }
     }
   },
+  "reports": {
+    "export": "Eksport XLSX",
+    "month": "Miesiąc",
+    "wholeYear": "Rok",
+    "year": "Rok {{year}}",
+    "previous": "Poprzedni okres",
+    "next": "Następny okres",
+    "total": "Razem",
+    "empty": "Brak rozliczonej sprzedaży w tym okresie.",
+    "loadFailed": "Nie udało się wczytać raportu.",
+    "kinds": {
+      "people": "Osoby",
+      "services": "Usługi",
+      "payments": "Płatności i VAT"
+    },
+    "people": {
+      "person": "Osoba",
+      "visits": "Wizyty",
+      "services": "Usługi",
+      "revenue": "Przychód z usług",
+      "average": "Średnio na wizytę",
+      "commission": "Prowizja",
+      "noShows": "Nie przyszła",
+      "note": "Liczone z rozliczonych wizyt według dnia wizyty. Prowizję widzą tylko osoby z prawem do zarobków wszystkich."
+    },
+    "services": {
+      "category": "Kategoria",
+      "service": "Usługa",
+      "count": "Ile razy",
+      "revenue": "Przychód",
+      "average": "Średnia cena",
+      "discounts": "Udzielone rabaty",
+      "noCategory": "Bez kategorii",
+      "folded_one": "{{count}} usługa razem",
+      "folded_few": "{{count}} usługi razem",
+      "folded_many": "{{count}} usług razem",
+      "note": "Kliknięcie kategorii zwija jej usługi do sumy kategorii albo rozwija je z powrotem."
+    },
+    "payments": {
+      "method": "Forma płatności",
+      "total": "Razem",
+      "vat": "VAT {{rate}}%",
+      "noRate": "Bez stawki VAT",
+      "voucherSales": "Sprzedaż voucherów",
+      "revenue": "Przychód (bez wykorzystanych voucherów)",
+      "vouchersUsed": "Vouchery wykorzystane",
+      "vouchersSold": "Vouchery sprzedane ({{count}})",
+      "note": "Dla księgowej: sumy brutto według formy płatności i stawki VAT, według dnia sprzedaży. Wykorzystanie vouchera nie jest przychodem, bo przychód był w dniu sprzedaży. Raport liczy sprzedaż z rozliczeń, bez przychodów wpisanych ręcznie w Finansach."
+    }
+  },
   "quickSearch": {
     "label": "Szybkie wyszukiwanie klientki",
     "placeholder": "Telefon lub nazwisko, np. 4567",

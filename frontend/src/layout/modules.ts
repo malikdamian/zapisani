@@ -40,7 +40,7 @@ export const modules: AppModule[] = [
   { key: 'finance', path: '/finance', anyOf: ['view_finance', 'cash_desk'], ready: true },
   { key: 'vouchers', path: '/vouchers', anyOf: ['cash_desk', 'view_finance'], ready: true },
   { key: 'messages', path: '/messages' },
-  { key: 'reports', path: '/reports' },
+  { key: 'reports', path: '/reports', anyOf: ['view_finance'], ready: true },
   {
     key: 'settings',
     path: '/settings',
