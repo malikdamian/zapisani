@@ -63,6 +63,8 @@ def history_entries(record: TenantScopedModel) -> list[HistoryEntry]:
         changes = describe_changes(
             model, None if action == HistoryAction.CREATED else previous, current
         )
+        if row.history_change_reason:
+            changes += model.history_reason_changes(row.history_change_reason)
         if changes or action != HistoryAction.CHANGED:
             entries.append(
                 HistoryEntry(row.pk, row.history_date, action, row.history_user, changes)

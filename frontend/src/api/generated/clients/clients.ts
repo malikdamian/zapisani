@@ -34,7 +34,10 @@ import type {
   ClientsExportRetrieveParams,
   ClientsListParams,
   Consent,
+  DismissDuplicateRequest,
+  DuplicatePair,
   HistoryEntry,
+  MergeRequest,
   MoveRequest,
   PaginatedClientList,
   PatchedClientRequest,
@@ -793,6 +796,95 @@ export function useClientsHistoryList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getClientsMergeCreateUrl = (id: number) => {
+  return `/api/clients/${id}/merge/`
+}
+
+/**
+ * Merges the other client into this one. The other one is archived with
+ * ``merged_into``; tags and consents are combined, the chosen values come over.
+ */
+export const clientsMergeCreate = async (
+  id: number,
+  mergeRequest: MergeRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Client> => {
+  return apiFetch<Client>(getClientsMergeCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(mergeRequest),
+  })
+}
+
+export const getClientsMergeCreateMutationKey = () => ['clientsMergeCreate'] as const
+
+export const getClientsMergeCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsMergeCreate>>,
+    TError,
+    ClientsMergeCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsMergeCreate>>,
+  TError,
+  ClientsMergeCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsMergeCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsMergeCreate>>,
+    ClientsMergeCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return clientsMergeCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsMergeCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsMergeCreate>>
+>
+export type ClientsMergeCreateMutationBody = MergeRequest
+export type ClientsMergeCreateMutationError = ErrorType<unknown>
+export type ClientsMergeCreateMutationVariables = { id: number; data: MergeRequest }
+
+/**
+ * Merges the other client into this one. The other one is archived with
+ * ``merged_into``; tags and consents are combined, the chosen values come over.
+ */
+export const useClientsMergeCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsMergeCreate>>,
+      TError,
+      ClientsMergeCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsMergeCreate>>,
+  TError,
+  ClientsMergeCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsMergeCreateMutationOptions(options), queryClient)
+}
 export const getClientsBulkCreateUrl = () => {
   return `/api/clients/bulk/`
 }
@@ -876,6 +968,227 @@ export const useClientsBulkCreate = <TError = ErrorType<unknown>, TContext = unk
   TContext
 > => {
   return useMutation(getClientsBulkCreateMutationOptions(options), queryClient)
+}
+export const getClientsDuplicatesListUrl = () => {
+  return `/api/clients/duplicates/`
+}
+
+/**
+ * Pairs of active clients that may be one person: the same phone, or the same name and
+ * a similar phone. Pairs marked as different people are left out.
+ */
+export const clientsDuplicatesList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<DuplicatePair[]> => {
+  return apiFetch<DuplicatePair[]>(getClientsDuplicatesListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getClientsDuplicatesListQueryKey = () => {
+  return [`/api/clients/duplicates/`] as const
+}
+
+export const getClientsDuplicatesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof clientsDuplicatesList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof clientsDuplicatesList>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getClientsDuplicatesListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof clientsDuplicatesList>>> = ({ signal }) =>
+    clientsDuplicatesList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof clientsDuplicatesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ClientsDuplicatesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof clientsDuplicatesList>>
+>
+export type ClientsDuplicatesListQueryError = ErrorType<unknown>
+
+/**
+ * Pairs of active clients that may be one person: the same phone, or the same name and
+ * a similar phone. Pairs marked as different people are left out.
+ */
+export function useClientsDuplicatesList<
+  TData = Awaited<ReturnType<typeof clientsDuplicatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDuplicatesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsDuplicatesList>>,
+          TError,
+          Awaited<ReturnType<typeof clientsDuplicatesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Pairs of active clients that may be one person: the same phone, or the same name and
+ * a similar phone. Pairs marked as different people are left out.
+ */
+export function useClientsDuplicatesList<
+  TData = Awaited<ReturnType<typeof clientsDuplicatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDuplicatesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsDuplicatesList>>,
+          TError,
+          Awaited<ReturnType<typeof clientsDuplicatesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Pairs of active clients that may be one person: the same phone, or the same name and
+ * a similar phone. Pairs marked as different people are left out.
+ */
+export function useClientsDuplicatesList<
+  TData = Awaited<ReturnType<typeof clientsDuplicatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDuplicatesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Pairs of active clients that may be one person: the same phone, or the same name and
+ * a similar phone. Pairs marked as different people are left out.
+ */
+export function useClientsDuplicatesList<
+  TData = Awaited<ReturnType<typeof clientsDuplicatesList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDuplicatesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getClientsDuplicatesListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getClientsDuplicatesDismissCreateUrl = () => {
+  return `/api/clients/duplicates/dismiss/`
+}
+
+/**
+ * Marks two clients as different people, so they are not suggested again.
+ */
+export const clientsDuplicatesDismissCreate = async (
+  dismissDuplicateRequest: DismissDuplicateRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getClientsDuplicatesDismissCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(dismissDuplicateRequest),
+  })
+}
+
+export const getClientsDuplicatesDismissCreateMutationKey = () =>
+  ['clientsDuplicatesDismissCreate'] as const
+
+export const getClientsDuplicatesDismissCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsDuplicatesDismissCreate>>,
+    TError,
+    ClientsDuplicatesDismissCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsDuplicatesDismissCreate>>,
+  TError,
+  ClientsDuplicatesDismissCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsDuplicatesDismissCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsDuplicatesDismissCreate>>,
+    ClientsDuplicatesDismissCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return clientsDuplicatesDismissCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsDuplicatesDismissCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsDuplicatesDismissCreate>>
+>
+export type ClientsDuplicatesDismissCreateMutationBody = DismissDuplicateRequest
+export type ClientsDuplicatesDismissCreateMutationError = ErrorType<unknown>
+export type ClientsDuplicatesDismissCreateMutationVariables = { data: DismissDuplicateRequest }
+
+/** Marks two clients as different people, so they are not suggested again. */
+export const useClientsDuplicatesDismissCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsDuplicatesDismissCreate>>,
+      TError,
+      ClientsDuplicatesDismissCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsDuplicatesDismissCreate>>,
+  TError,
+  ClientsDuplicatesDismissCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsDuplicatesDismissCreateMutationOptions(options), queryClient)
 }
 export const getClientsExportRetrieveUrl = (params?: ClientsExportRetrieveParams) => {
   const normalizedParams = new URLSearchParams()

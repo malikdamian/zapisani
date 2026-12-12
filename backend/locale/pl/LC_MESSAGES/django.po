@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 08:40+0100\n"
+"POT-Creation-Date: 2026-12-12 08:52+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -17,61 +17,66 @@ msgstr ""
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
 #
-#: clients/api.py:70 finance/revenue_api.py:55
+#: clients/api.py:78 finance/revenue_api.py:55
 msgid "A source with this name already exists."
 msgstr "Źródło o tej nazwie już istnieje."
 
-#: clients/api.py:112
+#: clients/api.py:120
 msgid "A tag with this name already exists."
 msgstr "Tag o tej nazwie już istnieje."
 
-#: clients/api.py:250
+#: clients/api.py:258
 msgid "Enter 9 digits or a number with the country code, e.g. +48 601 234 567."
 msgstr "Podaj 9 cyfr albo numer z kierunkowym kraju, np. +48 601 234 567."
 
-#: clients/api.py:259 clients/api.py:378
+#: clients/api.py:267 clients/api.py:434
 msgid "This tag is archived."
 msgstr "Ten tag jest zarchiwizowany."
 
-#: clients/api.py:265
+#: clients/api.py:273
 msgid "Each consent can be given once."
 msgstr "Każdą zgodę można podać tylko raz."
 
-#: clients/api.py:276
+#: clients/api.py:284
 msgid "Enter a phone number or an e-mail address."
 msgstr "Podaj numer telefonu lub adres e-mail."
 
-#: clients/api.py:285 finance/cash_desk_api.py:151 finance/revenue_api.py:118
+#: clients/api.py:293 finance/cash_desk_api.py:151 finance/revenue_api.py:118
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
-#: clients/api.py:288
+#: clients/api.py:296
 msgid "A client cannot refer herself."
 msgstr "Klientka nie może polecić samej siebie."
 
 #
-#: clients/api.py:291
+#: clients/api.py:299 clients/merge.py:120
 msgid "This client was merged into another one."
 msgstr "Ta klientka została połączona z inną."
 
-#: clients/api.py:299
+#: clients/api.py:307
 msgid "Enter both the day and the month of birth."
 msgstr "Podaj dzień i miesiąc urodzenia."
 
-#: clients/api.py:306
+#: clients/api.py:314
 msgid "This day does not exist."
 msgstr "Taki dzień nie istnieje."
 
 #
-#: clients/api.py:376
+#: clients/api.py:380 clients/merge.py:115
+msgid "Choose another client."
+msgstr "Wybierz inną klientkę."
+
+#
+#: clients/api.py:432
 msgid "Choose the tag."
 msgstr "Wybierz tag."
 
-#: clients/api.py:423
+#: clients/api.py:479
 msgid "Some of the clients do not exist."
 msgstr "Niektóre klientki nie istnieją."
 
-#: clients/api.py:426
+#: clients/api.py:482
 msgid "Merged clients cannot be restored."
 msgstr "Połączonych klientek nie można przywrócić."
 
@@ -83,7 +88,7 @@ msgstr "pominięta"
 msgid "update"
 msgstr "aktualizacja"
 
-#: clients/bm_import.py:102 clients/bm_import.py:119
+#: clients/bm_import.py:102 clients/bm_import.py:119 clients/merge.py:56
 msgid "same phone"
 msgstr "ten sam numer"
 
@@ -168,19 +173,19 @@ msgstr "Plik nie ma kolumny „Imię i nazwisko”. Czy to eksport klientów?"
 msgid "The file has more than %(max)d rows."
 msgstr "Plik ma więcej niż %(max)d wierszy."
 
-#: clients/bm_import.py:703
+#: clients/bm_import.py:704
 msgid "Next visit"
 msgstr "Następna wizyta"
 
-#: clients/bm_import.py:703
+#: clients/bm_import.py:704
 msgid "Client"
 msgstr "Klientka"
 
-#: clients/bm_import.py:703
+#: clients/bm_import.py:704
 msgid "Phone"
 msgstr "Telefon"
 
-#: clients/bm_import.py:703 clients/models.py:139
+#: clients/bm_import.py:704 clients/models.py:142
 msgid "Beautymanago code"
 msgstr "kod w Beautymanago"
 
@@ -214,212 +219,232 @@ msgctxt "file name"
 msgid "next visits"
 msgstr "nastepne-wizyty"
 
-#: clients/models.py:26 clients/models.py:43 core/models.py:32
+#: clients/merge.py:57
+msgid "same name and a similar phone"
+msgstr "to samo imię i nazwisko, podobny numer"
+
+#: clients/models.py:29 clients/models.py:46 core/models.py:32
 #: finance/models.py:27 finance/models.py:64 finance/models.py:325
 #: finance/models.py:417 scheduling/models.py:49 services/models.py:15
 #: services/models.py:55 services/models.py:83 services/models.py:109
 msgid "name"
 msgstr "nazwa"
 
-#: clients/models.py:29
+#: clients/models.py:32
 msgid "client source"
 msgstr "źródło klientki"
 
-#: clients/models.py:30
+#: clients/models.py:33
 msgid "client sources"
 msgstr "źródła klientek"
 
-#: clients/models.py:44 staff/models.py:48
+#: clients/models.py:47 staff/models.py:48
 msgid "colour"
 msgstr "kolor"
 
-#: clients/models.py:45
+#: clients/models.py:48
 msgctxt "tag"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: clients/models.py:48
+#: clients/models.py:51
 msgid "tag"
 msgstr "tag"
 
-#: clients/models.py:49 clients/models.py:137
+#: clients/models.py:52 clients/models.py:140
 msgid "tags"
 msgstr "tagi"
 
-#: clients/models.py:60
+#: clients/models.py:63
 msgid "Female"
 msgstr "Kobieta"
 
-#: clients/models.py:61
+#: clients/models.py:64
 msgid "Male"
 msgstr "Mężczyzna"
 
 #
-#: clients/models.py:70 staff/models.py:37
+#: clients/models.py:73 staff/models.py:37
 msgid "first name"
 msgstr "imię"
 
 #
-#: clients/models.py:71 staff/models.py:38
+#: clients/models.py:74 staff/models.py:38
 msgid "last name"
 msgstr "nazwisko"
 
-#: clients/models.py:72
+#: clients/models.py:75
 msgid "phone"
 msgstr "telefon"
 
-#: clients/models.py:73 core/models.py:138
+#: clients/models.py:76 core/models.py:143
 msgid "e-mail address"
 msgstr "adres e-mail"
 
-#: clients/models.py:74
+#: clients/models.py:77
 msgid "extra contact"
 msgstr "dodatkowy kontakt"
 
-#: clients/models.py:76
+#: clients/models.py:79
 msgid "gender"
 msgstr "płeć"
 
-#: clients/models.py:79
+#: clients/models.py:82
 msgid "day of birth"
 msgstr "dzień urodzenia"
 
-#: clients/models.py:85
+#: clients/models.py:88
 msgid "month of birth"
 msgstr "miesiąc urodzenia"
 
-#: clients/models.py:91
+#: clients/models.py:94
 msgid "year of birth"
 msgstr "rok urodzenia"
 
-#: clients/models.py:96
+#: clients/models.py:99
 msgid "address"
 msgstr "adres"
 
-#: clients/models.py:97
+#: clients/models.py:100
 msgid "postal code"
 msgstr "kod pocztowy"
 
-#: clients/models.py:98
+#: clients/models.py:101
 msgid "city"
 msgstr "miejscowość"
 
-#: clients/models.py:100
+#: clients/models.py:103
 msgid "important information"
 msgstr "ważna informacja"
 
-#: clients/models.py:101
+#: clients/models.py:104
 msgid "notes"
 msgstr "notatki"
 
-#: clients/models.py:108
+#: clients/models.py:111
 msgid "heard of the salon from"
 msgstr "skąd wie o salonie"
 
-#: clients/models.py:116
+#: clients/models.py:119
 msgid "referred by"
 msgstr "polecona przez"
 
-#: clients/models.py:120
+#: clients/models.py:123
 msgid "referred by (name)"
 msgstr "polecona przez (imię i nazwisko)"
 
-#: clients/models.py:123
+#: clients/models.py:126
 msgid "discount on services (%)"
 msgstr "rabat na usługi (%)"
 
-#: clients/models.py:130
+#: clients/models.py:133
 msgid "discount on products (%)"
 msgstr "rabat na produkty (%)"
 
-#: clients/models.py:141
+#: clients/models.py:144
 msgid "last visit in Beautymanago"
 msgstr "ostatnia wizyta w Beautymanago"
 
-#: clients/models.py:149
+#: clients/models.py:152
 msgid "last staff member in Beautymanago"
 msgstr "ostatni pracownik w Beautymanago"
 
-#: clients/models.py:152
+#: clients/models.py:155
 msgid "last staff member in Beautymanago (name)"
 msgstr "ostatni pracownik w Beautymanago (imię i nazwisko)"
 
-#: clients/models.py:154
+#: clients/models.py:157
 msgctxt "client"
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: clients/models.py:161
+#: clients/models.py:164
 msgid "merged into"
 msgstr "połączona z"
 
-#: clients/models.py:169 clients/models.py:255
+#: clients/models.py:172 clients/models.py:267 clients/models.py:300
 msgid "client"
 msgstr "klientka"
 
-#: clients/models.py:170
+#: clients/models.py:173
 msgid "clients"
 msgstr "klienci"
 
-#: clients/models.py:232
+#: clients/models.py:215
+msgid "Merged with"
+msgstr "Połączono z"
+
+#: clients/models.py:244
 msgid "E-mail"
 msgstr "E-mail"
 
-#: clients/models.py:236
+#: clients/models.py:248
 msgid "Notifications"
 msgstr "Przypomnienia"
 
-#: clients/models.py:237
+#: clients/models.py:249
 msgid "Marketing"
 msgstr "Marketing"
 
-#: clients/models.py:241
+#: clients/models.py:253
 msgid "Import from Beautymanago"
 msgstr "Import z Beautymanago"
 
-#: clients/models.py:242
+#: clients/models.py:254
 msgid "At the reception"
 msgstr "W recepcji"
 
-#: clients/models.py:243
+#: clients/models.py:255
 msgid "Form"
 msgstr "Formularz"
 
-#: clients/models.py:244
+#: clients/models.py:256
 msgid "Online"
 msgstr "Online"
 
-#: clients/models.py:257
+#: clients/models.py:269
 msgid "channel"
 msgstr "kanał"
 
-#: clients/models.py:258
+#: clients/models.py:270
 msgid "purpose"
 msgstr "cel"
 
-#: clients/models.py:259
+#: clients/models.py:271
 msgid "granted"
 msgstr "udzielona"
 
-#: clients/models.py:260
+#: clients/models.py:272
 msgid "source"
 msgstr "źródło"
 
-#: clients/models.py:261
+#: clients/models.py:273
 msgid "recorded at"
 msgstr "data zapisu"
 
-#: clients/models.py:268
+#: clients/models.py:280
 msgid "recorded by"
 msgstr "kto zapisał"
 
-#: clients/models.py:272
+#: clients/models.py:284
 msgid "consent"
 msgstr "zgoda"
 
-#: clients/models.py:273
+#: clients/models.py:285
 msgid "consents"
 msgstr "zgody"
+
+#: clients/models.py:303
+msgid "other client"
+msgstr "druga klientka"
+
+#: clients/models.py:307
+msgid "not a duplicate"
+msgstr "nie duplikat"
+
+#: clients/models.py:308
+msgid "not duplicates"
+msgstr "nie duplikaty"
 
 #: core/admin.py:17
 msgid "Personal info"
@@ -465,11 +490,11 @@ msgstr "Zmieniono"
 msgid "Deleted"
 msgstr "Usunięto"
 
-#: core/history.py:117 finance/exports.py:208
+#: core/history.py:119 finance/exports.py:208
 msgid "Yes"
 msgstr "Tak"
 
-#: core/history.py:117
+#: core/history.py:119
 msgid "No"
 msgstr "Nie"
 
@@ -502,7 +527,7 @@ msgstr "waluta"
 msgid "settings"
 msgstr "ustawienia"
 
-#: core/models.py:40 core/models.py:206
+#: core/models.py:40 core/models.py:211
 msgid "active"
 msgstr "aktywny"
 
@@ -514,107 +539,107 @@ msgstr "firma"
 msgid "tenants"
 msgstr "firmy"
 
-#: core/models.py:90 staff/models.py:51
+#: core/models.py:95 staff/models.py:51
 msgid "position"
 msgstr "pozycja"
 
-#: core/models.py:91
+#: core/models.py:96
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: core/models.py:147 core/models.py:203
+#: core/models.py:152 core/models.py:208
 msgid "user"
 msgstr "użytkownik"
 
-#: core/models.py:148
+#: core/models.py:153
 msgid "users"
 msgstr "użytkownicy"
 
-#: core/models.py:162
+#: core/models.py:167
 msgid "Owner"
 msgstr "Właściciel"
 
-#: core/models.py:163
+#: core/models.py:168
 msgid "Manager"
 msgstr "Menedżer"
 
-#: core/models.py:164
+#: core/models.py:169
 msgid "Reception"
 msgstr "Recepcja"
 
-#: core/models.py:165
+#: core/models.py:170
 msgid "Staff"
 msgstr "Pracownik"
 
-#: core/models.py:169
+#: core/models.py:174
 msgid "View finance"
 msgstr "Podgląd finansów"
 
-#: core/models.py:170
+#: core/models.py:175
 msgid "Manage finance"
 msgstr "Zarządzanie finansami"
 
-#: core/models.py:171
+#: core/models.py:176
 msgid "View everyone's earnings"
 msgstr "Podgląd zarobków wszystkich osób"
 
-#: core/models.py:172
+#: core/models.py:177
 msgid "Edit own schedule"
 msgstr "Edycja własnego grafiku"
 
-#: core/models.py:173
+#: core/models.py:178
 msgid "View everyone's schedules"
 msgstr "Podgląd grafików wszystkich osób"
 
-#: core/models.py:174
+#: core/models.py:179
 msgid "Edit everyone's schedules"
 msgstr "Edycja grafików wszystkich osób"
 
-#: core/models.py:175
+#: core/models.py:180
 msgid "Manage staff and their permissions"
 msgstr "Zarządzanie zespołem i uprawnieniami"
 
-#: core/models.py:176
+#: core/models.py:181
 msgid "Manage services"
 msgstr "Zarządzanie usługami"
 
-#: core/models.py:177
+#: core/models.py:182
 msgid "Manage settings"
 msgstr "Zarządzanie ustawieniami"
 
-#: core/models.py:178
+#: core/models.py:183
 msgid "Export data"
 msgstr "Eksport danych"
 
-#: core/models.py:179
+#: core/models.py:184
 msgid "Use the cash desk"
 msgstr "Obsługa kasy"
 
-#: core/models.py:180
+#: core/models.py:185
 msgid "Manage clients"
 msgstr "Zarządzanie klientami"
 
-#: core/models.py:205
+#: core/models.py:210
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:208
+#: core/models.py:213
 msgid "permission overrides"
 msgstr "zmiany uprawnień"
 
-#: core/models.py:213
+#: core/models.py:218
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:214
+#: core/models.py:219
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/models.py:242
+#: core/models.py:247
 msgid "Permissions given"
 msgstr "Nadane uprawnienia"
 
-#: core/models.py:243
+#: core/models.py:248
 msgid "Permissions taken away"
 msgstr "Odebrane uprawnienia"
 
