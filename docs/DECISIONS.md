@@ -310,7 +310,8 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Clients are archived, never deleted from the screens. Merging duplicates keeps one client,
   moves visits, combines tags and consents (newest consent wins) and archives the other with
   `merged_into`. Anonymisation on request (RODO) is an owner action built later.
-- No-show count and spend are calculated from visits, not stored.
+- No-show count and spend are calculated from visits, not stored. Until checkout exists (step 4),
+  spend is the sum of the prices of completed visits.
 - The client list is paged (50 per page). The CSV export (`export_data`) follows the list filters
   or the selected clients and leaves out the alert and notes, which may hold health information.
 
