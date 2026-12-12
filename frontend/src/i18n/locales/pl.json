@@ -340,7 +340,8 @@
         "noStations": "Nie ma jeszcze stanowisk. Dodaj je w module Stanowiska.",
         "stationsHint": "Własne stanowisko, np. jej stół do manicure. Kalendarz wybierze je najpierw, a gdy będzie zajęte, inne wolne stanowisko tego typu.",
         "noOwnStation": "Bez własnego stanowiska",
-        "commission": "Prowizje"
+        "commission": "Prowizje",
+        "agreement": "Umowa"
       },
       "commission": {
         "hint": "Nowa stawka obowiązuje od wybranego dnia, a wcześniejsze wizyty zachowują poprzednią. Stawki zapisują się od razu, osobno od reszty profilu.",
@@ -714,6 +715,95 @@
       "person": "Kto",
       "price": "Cena",
       "method": "Płatność"
+    }
+  },
+  "payroll": {
+    "contract": {
+      "employment": "Umowa o pracę",
+      "mandate": "Umowa zlecenie",
+      "b2b": "B2B"
+    },
+    "agreements": {
+      "intro": "Umowa obowiązuje od wybranego dnia. Zmiana dodaje nową umowę od tej daty, więc wcześniejsze miesiące zostają bez zmian. Miesiąc liczy się z umowy z jego pierwszego dnia.",
+      "empty": "Brak umowy. Bez niej aplikacja nie wyliczy wynagrodzenia.",
+      "current": "Obowiązuje",
+      "from": "od {{date}}",
+      "salary": "{{amount}} brutto miesięcznie",
+      "student": "student do 26 lat",
+      "sickness": "z chorobowym",
+      "setTitle": "Ustaw umowę",
+      "gross": "Stała kwota brutto (miesięcznie)",
+      "grossHint": "Bez prowizji; prowizja z wizyt dolicza się co miesiąc.",
+      "validFrom": "Obowiązuje od",
+      "validFromHint": "Umowa z tego samego dnia zostanie zmieniona.",
+      "studentLabel": "Student do 26 lat (bez ZUS i podatku)",
+      "sicknessLabel": "Dobrowolne ubezpieczenie chorobowe",
+      "save": "Zapisz umowę",
+      "saved": "Zapisano umowę."
+    },
+    "calculation": {
+      "title": "Wyliczenie za {{month}}",
+      "noContract": "Brak umowy w pierwszym dniu miesiąca, więc nie ma wyliczenia.",
+      "gross": "Brutto",
+      "grossDetail": "{{base}} stałej kwoty + {{commission}} prowizji",
+      "show": "Pokaż wyliczenie",
+      "hide": "Ukryj wyliczenie",
+      "salonAdds": "Salon dopłaca",
+      "b2b": "B2B: składki ZUS i podatek opłaca ta osoba z faktury.",
+      "student": "Student do 26 lat na zleceniu: bez ZUS, składki zdrowotnej i podatku.",
+      "note": "Prowizja z wizyt tego miesiąca do dziś. Stawki z Ustawień › Salon; sprawdź je z księgową."
+    },
+    "steps": {
+      "pension_employee": "Emerytalne",
+      "disability_employee": "Rentowe",
+      "sickness_employee": "Chorobowe",
+      "social_employee": "Składki ZUS razem",
+      "health": "Składka zdrowotna",
+      "costs": "Koszty uzyskania przychodu",
+      "tax_base": "Podstawa podatku",
+      "tax": "Podatek",
+      "high_tax": "Podatek wg wyższej stawki",
+      "tax_reduction": "Kwota zmniejszająca podatek",
+      "tax_advance": "Zaliczka na podatek",
+      "net": "Na rękę",
+      "pension_employer": "Emerytalne",
+      "disability_employer": "Rentowe",
+      "accident_employer": "Wypadkowe",
+      "labour_fund": "Fundusz Pracy",
+      "fgsp": "FGŚP",
+      "employer_total": "Składki salonu razem",
+      "cost": "Koszt salonu"
+    },
+    "rates": {
+      "title": "Stawki płacowe",
+      "description": "Składki ZUS, podatek i płaca minimalna na każdy rok. Aplikacja liczy z nich wynagrodzenia, ale niczego nie wysyła do ZUS ani do urzędu skarbowego.",
+      "accountant": "Stawki wpisane na start trzeba potwierdzić z księgową salonu, zwłaszcza składkę wypadkową.",
+      "addYear": "Dodaj rok {{year}}",
+      "added": "Dodano stawki na rok {{year}}.",
+      "saved": "Zapisano stawki.",
+      "groups": {
+        "employee": "ZUS pracownika",
+        "employer": "ZUS i fundusze pracodawcy",
+        "tax": "Składka zdrowotna, podatek i płaca minimalna"
+      },
+      "fields": {
+        "pension_employee": "Emerytalne",
+        "disability_employee": "Rentowe",
+        "sickness_employee": "Chorobowe",
+        "pension_employer": "Emerytalne",
+        "disability_employer": "Rentowe",
+        "accident_employer": "Wypadkowe",
+        "labour_fund": "Fundusz Pracy",
+        "fgsp": "FGŚP",
+        "health": "Składka zdrowotna",
+        "tax_rate": "Stawka podatku",
+        "high_tax_rate": "Wyższa stawka podatku",
+        "tax_threshold": "Wyższa stawka od dochodu rocznego",
+        "tax_reduction": "Kwota zmniejszająca podatek (miesięcznie)",
+        "employment_costs": "Koszty uzyskania, umowa o pracę (miesięcznie)",
+        "mandate_costs": "Koszty uzyskania, umowa zlecenie",
+        "minimum_wage": "Płaca minimalna"
+      }
     }
   },
   "quickSearch": {

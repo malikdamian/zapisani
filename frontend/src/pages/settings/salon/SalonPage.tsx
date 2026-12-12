@@ -11,9 +11,10 @@ import {
 import { CheckoutSection } from './CheckoutSection'
 import { ClosedDaysSection } from './ClosedDaysSection'
 import { OpeningHoursSection } from './OpeningHoursSection'
+import { PayrollRatesSection } from './PayrollRatesSection'
 import { LoadFailed, Section } from './Section'
 
-/** Ustawienia > Salon: opening hours, closed days, the time off rules and checkout. */
+/** Ustawienia > Salon: opening hours, closed days, time off rules, checkout and payroll rates. */
 export function SalonPage() {
   return (
     <Stack gap="lg">
@@ -21,6 +22,7 @@ export function SalonPage() {
       <ClosedDaysSection />
       <TimeOffSection />
       <CheckoutSection />
+      <PayrollRatesSection />
     </Stack>
   )
 }
