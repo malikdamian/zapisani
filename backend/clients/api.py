@@ -41,7 +41,7 @@ from .consents import record_consents
 from .exports import client_csv
 from .filters import ClientFilter
 from .merge import (
-    FIELD_GROUPS,
+    MERGE_FIELD_CHOICES,
     DuplicateReason,
     Suggestion,
     dismiss,
@@ -388,7 +388,7 @@ class MergeSerializer(TenantClientsSerializer):
         queryset=Client.objects.none(), help_text="The client merged into this one and archived."
     )
     take = serializers.ListField(
-        child=serializers.ChoiceField(choices=list(FIELD_GROUPS)),
+        child=serializers.ChoiceField(choices=MERGE_FIELD_CHOICES),
         allow_empty=True,
         help_text="Groups of fields whose values come from the other client.",
     )

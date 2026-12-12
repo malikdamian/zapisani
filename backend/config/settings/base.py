@@ -143,6 +143,8 @@ SPECTACULAR_SETTINGS = {
         "ClientBulkActionEnum": "clients.api.ClientBulkAction",
         "ClientImportKindEnum": "clients.bm_import.ClientImportKind",
         "ClientImportIssueEnum": "clients.bm_import.ClientImportIssue",
+        "DuplicateReasonEnum": "clients.merge.DuplicateReason",
+        "MergeFieldGroupEnum": "clients.merge.MERGE_FIELD_CHOICES",
     },
 }
 

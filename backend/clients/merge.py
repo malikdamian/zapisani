@@ -38,6 +38,7 @@ FIELD_GROUPS: dict[str, tuple[str, ...]] = {
     "external_id": ("external_id",),
     "legacy": ("legacy_last_visit_at", "legacy_last_staff", "legacy_last_staff_text"),
 }
+MERGE_FIELD_CHOICES = [(name, name) for name in FIELD_GROUPS]
 # Phones that differ in this many digits at most look like a typo of one number.
 SIMILAR_PHONE_DIGITS = 2
 

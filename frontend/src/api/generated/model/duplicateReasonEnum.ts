@@ -9,9 +9,9 @@
  * * `same_phone` - same phone
  * * `same_name` - same name and a similar phone
  */
-export type ReasonEnum = (typeof ReasonEnum)[keyof typeof ReasonEnum]
+export type DuplicateReasonEnum = (typeof DuplicateReasonEnum)[keyof typeof DuplicateReasonEnum]
 
-export const ReasonEnum = {
+export const DuplicateReasonEnum = {
   same_phone: 'same_phone',
   same_name: 'same_name',
 } as const

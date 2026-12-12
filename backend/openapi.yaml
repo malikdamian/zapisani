@@ -6131,7 +6131,7 @@ components:
       type: object
       properties:
         reason:
-          $ref: '#/components/schemas/ReasonEnum'
+          $ref: '#/components/schemas/DuplicateReasonEnum'
         first:
           $ref: '#/components/schemas/Client'
         second:
@@ -6140,6 +6140,14 @@ components:
       - first
       - reason
       - second
+    DuplicateReasonEnum:
+      enum:
+      - same_phone
+      - same_name
+      type: string
+      description: |-
+        * `same_phone` - same phone
+        * `same_name` - same name and a similar phone
     Expense:
       type: object
       description: |-
@@ -6785,6 +6793,40 @@ components:
         * `invited` - Invited
         * `active` - Active
         * `inactive` - Inactive
+    MergeFieldGroupEnum:
+      enum:
+      - first_name
+      - last_name
+      - phone
+      - email
+      - extra_contact
+      - gender
+      - birthday
+      - address
+      - alert
+      - notes
+      - referral_source
+      - referred_by
+      - discounts
+      - external_id
+      - legacy
+      type: string
+      description: |-
+        * `first_name` - first_name
+        * `last_name` - last_name
+        * `phone` - phone
+        * `email` - email
+        * `extra_contact` - extra_contact
+        * `gender` - gender
+        * `birthday` - birthday
+        * `address` - address
+        * `alert` - alert
+        * `notes` - notes
+        * `referral_source` - referral_source
+        * `referred_by` - referred_by
+        * `discounts` - discounts
+        * `external_id` - external_id
+        * `legacy` - legacy
     MergeRequest:
       type: object
       description: Client fields limited to the request's business.
@@ -6795,7 +6837,7 @@ components:
         take:
           type: array
           items:
-            $ref: '#/components/schemas/TakeEnum'
+            $ref: '#/components/schemas/MergeFieldGroupEnum'
           description: Groups of fields whose values come from the other client.
       required:
       - other
@@ -7754,14 +7796,6 @@ components:
           description: 'The Beautymanago price list: XLSX, CSV or TSV.'
       required:
       - file
-    ReasonEnum:
-      enum:
-      - same_phone
-      - same_name
-      type: string
-      description: |-
-        * `same_phone` - same phone
-        * `same_name` - same name and a similar phone
     ReceiptUploadRequest:
       type: object
       properties:
@@ -8930,40 +8964,6 @@ components:
       - name
       - payment_method
       - vat_rate
-    TakeEnum:
-      enum:
-      - first_name
-      - last_name
-      - phone
-      - email
-      - extra_contact
-      - gender
-      - birthday
-      - address
-      - alert
-      - notes
-      - referral_source
-      - referred_by
-      - discounts
-      - external_id
-      - legacy
-      type: string
-      description: |-
-        * `first_name` - first_name
-        * `last_name` - last_name
-        * `phone` - phone
-        * `email` - email
-        * `extra_contact` - extra_contact
-        * `gender` - gender
-        * `birthday` - birthday
-        * `address` - address
-        * `alert` - alert
-        * `notes` - notes
-        * `referral_source` - referral_source
-        * `referred_by` - referred_by
-        * `discounts` - discounts
-        * `external_id` - external_id
-        * `legacy` - legacy
     TenantSummary:
       type: object
       properties:
