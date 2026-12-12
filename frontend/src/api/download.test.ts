@@ -57,6 +57,24 @@ describe('downloadFile', () => {
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:file')
   })
 
+  it('posts an upload with the CSRF token', async () => {
+    document.cookie = 'csrftoken=token-1'
+    fetchMock.mockResolvedValue(
+      new Response('data', {
+        headers: { 'Content-Disposition': 'attachment; filename="nastepne-wizyty.csv"' },
+      }),
+    )
+    const body = new FormData()
+
+    await downloadFile('/api/clients/import/next-visits/', body)
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toBe('/api/clients/import/next-visits/')
+    expect(init).toMatchObject({ method: 'POST', body })
+    expect(new Headers(init.headers).get('X-CSRFToken')).toBe('token-1')
+    expect(link).toMatchObject({ download: 'nastepne-wizyty.csv' })
+  })
+
   it('throws the error the API returns, and saves nothing', async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ detail: 'Brak uprawnień.' }), {
