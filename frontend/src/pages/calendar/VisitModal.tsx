@@ -26,10 +26,14 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { apiErrorMessages } from '../../api/client'
-import { bookingsCheckCreate, useBookingsCreate } from '../../api/generated/bookings/bookings'
+import { ApiError, apiErrorMessages } from '../../api/client'
+import {
+  bookingsCheckCreate,
+  useBookingsCreate,
+  useBookingsPartialUpdate,
+} from '../../api/generated/bookings/bookings'
 import { useClientsCreate, useClientsList } from '../../api/generated/clients/clients'
-import type { Booking, CheckRequest, Client, Service } from '../../api/generated/model'
+import type { Booking, BookingClient, CheckRequest, Service } from '../../api/generated/model'
 import { useServicesCategoriesList, useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useStationsUnitsList } from '../../api/generated/stations/stations'
@@ -47,11 +51,13 @@ import {
   timeOptions,
 } from './visitForm'
 
-/** What the form starts with: an empty slot gives the person and the time, a card the client. */
+/** What the form starts with: an empty slot gives the person and the time, a card the client,
+ * and a visit being edited everything. */
 export type VisitDraft = {
   staffMember?: number
   start?: Date
-  client?: Client
+  client?: VisitClient
+  booking?: Booking
 }
 
 type Props = {
@@ -69,7 +75,7 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t('visit.title')}
+      title={t(draft.booking ? 'visit.editTitle' : 'visit.title')}
       size="lg"
       fullScreen={isPhone}
     >
@@ -86,6 +92,9 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
     </Modal>
   )
 }
+
+/** What the form needs of a client: a card's, a search result's or a visit's client. */
+type VisitClient = BookingClient
 
 type NewClient = {
   first_name: string
@@ -114,10 +123,19 @@ function VisitForm({
   const staff = useStaffMembersList()
   const people = bookablePeople(staff.data ?? [], me)
   const units = useStationsUnitsList()
-  const [client, setClient] = useState<Client | null>(draft.client ?? null)
+  const editing = draft.booking
+  const first = editing?.items[0]
+  const start = first ? new Date(first.starts_at) : draft.start
+  const services = useServicesList()
+  const [client, setClient] = useState<VisitClient | null>(
+    editing?.client_info ?? draft.client ?? null,
+  )
   const [newClient, setNewClient] = useState<NewClient | null>(null)
-  const [service, setService] = useState<Service | null>(null)
-  const [picked, setPerson] = useState<number | null>(draft.staffMember ?? null)
+  const [serviceId, setServiceId] = useState<number | null>(first?.service ?? null)
+  const service = services.data?.find((item) => item.id === serviceId) ?? null
+  const [picked, setPerson] = useState<number | null>(
+    first?.staff_member ?? draft.staffMember ?? null,
+  )
   // A slot in someone else's column, or no slot: her own column when that is all she may book.
   const person =
     picked !== null && people.some((item) => item.id === picked)
@@ -125,20 +143,23 @@ function VisitForm({
       : people.length === 1
         ? people[0].id
         : null
-  const [day, setDay] = useState(dayjs(draft.start).format('YYYY-MM-DD'))
-  const [time, setTime] = useState<string | null>(
-    draft.start ? dayjs(draft.start).format('HH:mm') : null,
-  )
-  const [minutes, setMinutes] = useState<number | null>(null)
-  const [resource, setResource] = useState<number | null>(null)
+  const [day, setDay] = useState(dayjs(start).format('YYYY-MM-DD'))
+  const [time, setTime] = useState<string | null>(start ? dayjs(start).format('HH:mm') : null)
+  const [minutes, setMinutes] = useState<number | null>(first?.duration_minutes ?? null)
+  const [resource, setResource] = useState<number | null>(first?.resource ?? null)
   const [choosingStation, setChoosingStation] = useState(false)
-  const [note, setNote] = useState('')
+  const [note, setNote] = useState(editing?.note ?? '')
   const [override, setOverride] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const createClient = useClientsCreate({ mutation: { meta: { errorHandledInline: true } } })
   const createBooking = useBookingsCreate({ mutation: { meta: { errorHandledInline: true } } })
+  const updateBooking = useBookingsPartialUpdate({
+    mutation: { meta: { errorHandledInline: true } },
+  })
 
-  const body = checkRequest({ service, person, day, time, minutes, resource })
+  const choice = checkRequest({ service, person, day, time, minutes, resource })
+  // A visit being moved must not clash with itself.
+  const body = choice && editing ? { ...choice, booking: editing.id } : choice
   const [checked] = useDebouncedValue(body ? JSON.stringify(body) : '', 250)
   const check = useQuery({
     queryKey: ['/api/bookings/check/', checked],
@@ -196,9 +217,13 @@ function VisitForm({
         })
       }
       if (!chosen) return
-      const booking = await createBooking.mutateAsync({
-        data: { client: chosen.id, note, items: body.items, accept_warnings: override },
-      })
+      const data = { client: chosen.id, note, items: body.items, accept_warnings: override }
+      const booking = editing
+        ? await updateBooking.mutateAsync({
+            id: editing.id,
+            data: { ...data, version: editing.version },
+          })
+        : await createBooking.mutateAsync({ data })
       await queryClient.invalidateQueries({
         predicate: (query) => String(query.queryKey[0]).startsWith('/api/bookings/'),
       })
@@ -211,6 +236,13 @@ function VisitForm({
       })
       onSaved(booking)
     } catch (problem) {
+      if (problem instanceof ApiError && problem.status === 409) {
+        setErrors([t('visitPanel.changedMeanwhile')])
+        void queryClient.invalidateQueries({
+          predicate: (query) => String(query.queryKey[0]).startsWith('/api/bookings/'),
+        })
+        return
+      }
       const messages = apiErrorMessages(problem)
       const found = [messages.message, ...Object.values(messages.fields)].filter(
         (text): text is string => Boolean(text),
@@ -232,7 +264,7 @@ function VisitForm({
         service={service}
         person={staff.data?.find((item) => item.id === person)}
         onService={(picked) => {
-          setService(picked)
+          setServiceId(picked?.id ?? null)
           setMinutes(picked?.duration_minutes ?? null)
           setResource(null)
           setChoosingStation(false)
@@ -389,9 +421,9 @@ function VisitForm({
         <Button
           onClick={() => void save()}
           disabled={!ready}
-          loading={createClient.isPending || createBooking.isPending}
+          loading={createClient.isPending || createBooking.isPending || updateBooking.isPending}
         >
-          {t('visit.save')}
+          {t(editing ? 'visit.saveChanges' : 'visit.save')}
         </Button>
       </Group>
     </Stack>
@@ -404,8 +436,8 @@ function ClientSection({
   newClient,
   onNewClient,
 }: {
-  client: Client | null
-  onClient: (client: Client | null) => void
+  client: VisitClient | null
+  onClient: (client: VisitClient | null) => void
   newClient: NewClient | null
   onNewClient: (client: NewClient | null) => void
 }) {
