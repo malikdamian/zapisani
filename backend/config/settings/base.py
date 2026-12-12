@@ -141,6 +141,8 @@ SPECTACULAR_SETTINGS = {
         "ConsentPurposeEnum": "clients.models.ConsentPurpose",
         "ConsentSourceEnum": "clients.models.ConsentSource",
         "ClientBulkActionEnum": "clients.api.ClientBulkAction",
+        "ClientImportKindEnum": "clients.bm_import.ClientImportKind",
+        "ClientImportIssueEnum": "clients.bm_import.ClientImportIssue",
     },
 }
 
