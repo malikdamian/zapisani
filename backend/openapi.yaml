@@ -3626,6 +3626,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/PayrollMonthDetail'
           description: ''
+  /api/payroll/my/:
+    get:
+      operationId: payroll_my_retrieve
+      description: This month so far and the approved months of the account's own
+        person.
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyPay'
+          description: ''
   /api/payroll/rates/:
     get:
       operationId: payroll_rates_list
@@ -8917,6 +8933,152 @@ components:
           $ref: '#/components/schemas/MoveDirectionEnum'
       required:
       - direction
+    MyMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        services_count:
+          type: integer
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - commission
+      - month
+      - net
+      - services_count
+    MyPay:
+      type: object
+      properties:
+        staff_member_name:
+          type: string
+        month:
+          type: string
+          format: date
+        today:
+          type: string
+          format: date
+        contract_type:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        base_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          description: Gross from the contract; empty without one.
+        services_count:
+          type: integer
+        services_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Commission of this month's visits so far.
+        gross_so_far:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        pace_commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          description: The month's commission at today's pace, to 10 zł.
+        rates:
+          type: array
+          items:
+            $ref: '#/components/schemas/RateLine'
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyService'
+          description: This month's services, newest first.
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyMonth'
+          description: Approved months, newest first.
+      required:
+      - base_salary
+      - commission
+      - contract_type
+      - gross_so_far
+      - month
+      - months
+      - pace_commission
+      - rates
+      - services
+      - services_count
+      - services_value
+      - staff_member_name
+      - today
+    MyService:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+        list_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        is_free:
+          type: boolean
+        with_voucher:
+          type: boolean
+          description: Paid with a voucher.
+        commission_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        commission_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - commission_amount
+      - commission_rate
+      - date
+      - discount
+      - is_free
+      - list_price
+      - name
+      - price
+      - with_voucher
     NewYearRequest:
       type: object
       properties:
@@ -10871,6 +11033,20 @@ components:
       required:
       - client
       - next_visit
+    RateLine:
+      type: object
+      properties:
+        name:
+          type: string
+          nullable: true
+          description: 'A category or service; empty: default.'
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+      required:
+      - name
+      - rate
     ReceiptUploadRequest:
       type: object
       properties:
