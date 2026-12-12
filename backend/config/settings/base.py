@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "scheduling",
     "clients",
     "bookings",
+    "sales",
 ]
 
 MIDDLEWARE = [
@@ -151,6 +152,8 @@ SPECTACULAR_SETTINGS = {
         "BookingWarningEnum": "bookings.models.BookingWarning",
         "CancelReasonEnum": "bookings.models.CancelReason",
         "BookingSourceEnum": "bookings.models.BookingSource",
+        "SaleMethodEnum": "sales.models.SaleMethod",
+        "SaleItemKindEnum": "sales.models.SaleItemKind",
     },
 }
 

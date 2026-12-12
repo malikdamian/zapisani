@@ -14,7 +14,10 @@ from tests_support.models import Note, NoteCategory
 pytestmark = pytest.mark.django_db
 
 
-STAFF_FLAGS = "Edycja własnego grafiku, Zarządzanie klientami, Zapisywanie i zmiana własnych wizyt"
+STAFF_FLAGS = (
+    "Edycja własnego grafiku, Obsługa kasy, Zarządzanie klientami, Zapisywanie i zmiana własnych "
+    "wizyt"
+)
 
 
 def history(client, membership):
@@ -52,7 +55,7 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
             "Podgląd finansów, Zarządzanie finansami, Podgląd zarobków wszystkich osób, "
             "Podgląd grafików wszystkich osób, Edycja grafików wszystkich osób, "
             "Zarządzanie zespołem i uprawnieniami, "
-            "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych, Obsługa kasy, "
+            "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych, "
             "Zapisywanie i zmiana wizyt wszystkich osób, Zapisywanie wizyt mimo ostrzeżeń, "
             "Poprawianie zakończonych wizyt",
         ),

@@ -40,6 +40,7 @@ from .models import (
     RevenueSource,
 )
 from .recurring import tenant_today
+from .revenue_api import refuse_sale_entry
 
 CASH_DESK_PERMISSIONS: list[type[BasePermission]] = [IsAuthenticated, HasPerm(Perm.CASH_DESK)]
 ZERO = Decimal(0)
@@ -137,14 +138,20 @@ class CashDeskPaymentSerializer(CashDeskEntrySerializer[Revenue]):
             "staff_member_name",
             "note",
             "is_archived",
+            "sale",
             "created_at",
         ]
-        read_only_fields = ["created_at"]
+        read_only_fields = ["sale", "created_at"]
         extra_kwargs = {
             "date": {"required": False, "help_text": "Today when not sent."},
             "payment_method": {"required": True, "allow_blank": False},
             "staff_member": {"help_text": "Who received the money."},
+            "sale": {"help_text": "Set when checkout wrote the entry: it is read-only."},
         }
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        refuse_sale_entry(self.instance)
+        return super().validate(attrs)
 
     def validate_source(self, source: RevenueSource) -> RevenueSource:
         if source.is_archived and (self.instance is None or self.instance.source_id != source.pk):

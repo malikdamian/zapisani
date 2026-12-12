@@ -58,9 +58,14 @@ export function RevenueSourcesSection({ showArchived, canManage }: Props) {
             label: t('finance.revenueSources.edit'),
             onClick: () => open({ kind: 'source', source }),
           },
-          archiveAction(t, source, (archived) =>
-            update.mutate({ id: source.id, data: { is_archived: archived } }),
-          ),
+          // Checkout writes to the system sources (ADR 009), so they stay active.
+          ...(source.is_system
+            ? []
+            : [
+                archiveAction(t, source, (archived) =>
+                  update.mutate({ id: source.id, data: { is_archived: archived } }),
+                ),
+              ]),
         ]
       : []),
     {
@@ -112,6 +117,11 @@ export function RevenueSourcesSection({ showArchived, canManage }: Props) {
             >
               <Group gap="xs">
                 <Text c={source.is_archived ? 'dimmed' : undefined}>{source.name}</Text>
+                {source.is_system && (
+                  <Badge variant="light" size="sm">
+                    {t('finance.revenueSources.system')}
+                  </Badge>
+                )}
                 {source.tracks_purchase_cost && (
                   <Badge variant="light" size="sm">
                     {t('finance.revenueSources.purchaseCost')}

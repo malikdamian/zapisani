@@ -228,6 +228,10 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - "Rozlicz" in the visit panel replaces "Zakończona": saving the sale completes the visit. The
   client's discounts from her card are filled in and can be removed. A price range asks for the
   final price; a price outside the range gives a warning.
+- Every service of the visit is in its sale (one that was not done is marked free, or removed from
+  the visit first). A list price is fixed unless the service has a range; a lower price is a
+  discount. The sale is dated on the day the money is taken; its commission counts in the month
+  of the visit. A closed visit changes status only after its sale is voided.
 - Revenue (ADR 009): one entry per revenue source and payment method, linked to the sale and
   read-only in Finance. Services go to Zabiegi, products to Sprzedaż kosmetyków (with the
   purchase cost), vouchers sold to Sprzedaż voucherów. A payment covering items of several

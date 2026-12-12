@@ -11,7 +11,7 @@ from psycopg.errors import DeadlockDetected
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from clients.models import Client
-from core.models import Membership, Perm
+from core.models import Membership, Perm, User
 
 from .models import (
     ACTIVE_STATUSES,
@@ -26,13 +26,12 @@ from .rules import ItemRequest, Plan, plan_visit
 
 S = BookingStatus
 
+# Completing goes through checkout (``complete_by_checkout``), never through a status change.
 TRANSITIONS: dict[str, frozenset[str]] = {
     S.SCHEDULED: frozenset(
-        {S.CONFIRMED, S.COMPLETED, S.CANCELLED_CLIENT, S.CANCELLED_SALON, S.NO_SHOW, S.DELETED}
+        {S.CONFIRMED, S.CANCELLED_CLIENT, S.CANCELLED_SALON, S.NO_SHOW, S.DELETED}
     ),
-    S.CONFIRMED: frozenset(
-        {S.COMPLETED, S.CANCELLED_CLIENT, S.CANCELLED_SALON, S.NO_SHOW, S.DELETED}
-    ),
+    S.CONFIRMED: frozenset({S.CANCELLED_CLIENT, S.CANCELLED_SALON, S.NO_SHOW, S.DELETED}),
     S.COMPLETED: frozenset(),
     S.CANCELLED_CLIENT: frozenset({S.SCHEDULED, S.DELETED}),
     S.CANCELLED_SALON: frozenset({S.SCHEDULED, S.DELETED}),
@@ -44,7 +43,7 @@ CORRECTIONS: dict[str, frozenset[str]] = {
     S.COMPLETED: frozenset(
         {S.SCHEDULED, S.CONFIRMED, S.NO_SHOW, S.CANCELLED_CLIENT, S.CANCELLED_SALON}
     ),
-    S.NO_SHOW: frozenset({S.COMPLETED, S.SCHEDULED}),
+    S.NO_SHOW: frozenset({S.SCHEDULED}),
 }
 # A reason that names who cancelled fits only the matching status.
 REASON_STATUS = {CancelReason.CLIENT: S.CANCELLED_CLIENT, CancelReason.SALON: S.CANCELLED_SALON}
@@ -258,6 +257,12 @@ def change_status(
         old = booking.status
         if status == old:
             return booking
+        if status == S.COMPLETED:
+            raise ValidationError({"status": [_("A visit is completed by closing it (Rozlicz).")]})
+        if old == S.COMPLETED and booking.sales.filter(is_voided=False).exists():
+            raise ValidationError(
+                {"status": [_("Correct the checkout first: voiding it reopens the visit.")]}
+            )
         if status in CORRECTIONS.get(old, frozenset()):
             if not membership.has_perm(Perm.CORRECT_BOOKINGS):
                 raise PermissionDenied(_("Only people who correct visits can change this one."))
@@ -288,18 +293,37 @@ def change_status(
             booking.cancel_reason, booking.cancel_note = reason, note
         elif old in CANCELLED_STATUSES:
             booking.cancel_reason, booking.cancel_note = "", ""
-        booking.status = status
-        booking.status_changed_at = timezone.now()
-        booking.status_changed_by = membership.user
-        booking.version += 1
-        active = status in ACTIVE_STATUSES
+        _save_or_explain(booking, current, lambda: _write_status(booking, status, membership.user))
+    return booking
 
-        def save() -> None:
-            booking.save()
-            for item in booking.items.all():
-                if item.is_active != active:
-                    item.is_active = active
-                    item.save()
 
-        _save_or_explain(booking, current, save)
+def _write_status(booking: Booking, status: str, user: User | None) -> None:
+    booking.status = status
+    booking.status_changed_at = timezone.now()
+    booking.status_changed_by = user
+    booking.version += 1
+    active = status in ACTIVE_STATUSES
+    booking.save()
+    for item in booking.items.all():
+        if item.is_active != active:
+            item.is_active = active
+            item.save()
+
+
+def complete_by_checkout(booking: Booking, version: int, user: User) -> Booking:
+    """Checkout completes the visit (DECISIONS.md "Payments"); call it inside its transaction."""
+    booking = _lock(booking, version)
+    if booking.status not in EDITABLE_STATUSES:
+        raise ValidationError(
+            {"booking": [_("Only a scheduled or confirmed visit can be closed.")]}
+        )
+    _write_status(booking, S.COMPLETED, user)
+    return booking
+
+
+def reopen_after_void(booking: Booking, user: User) -> Booking:
+    """Voiding the sale returns the completed visit to ``confirmed``."""
+    booking = Booking.objects.select_for_update().get(pk=booking.pk)
+    if booking.status == S.COMPLETED:
+        _write_status(booking, S.CONFIRMED, user)
     return booking

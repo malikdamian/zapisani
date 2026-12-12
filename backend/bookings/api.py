@@ -2,11 +2,11 @@ import datetime as dt
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from django.db.models import F, Min, QuerySet
+from django.db.models import F, Min, Prefetch, QuerySet
 from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.pagination import PageNumberPagination
@@ -27,6 +27,7 @@ from core.history import HistoryEntry, entries_from_rows, history_entries
 from core.models import Perm
 from core.permissions import current_membership
 from core.tenancy import request_membership
+from sales.models import Sale, SaleMethod, SalePayment
 from services.models import Resource, Service
 from staff.models import StaffMember
 
@@ -99,6 +100,31 @@ class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
         read_only_fields = fields
 
 
+class BookingSalePaymentSerializer(serializers.Serializer[SalePayment]):
+    method = serializers.ChoiceField(choices=SaleMethod.choices)
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2)
+
+
+class BookingSaleSerializer(serializers.Serializer[Sale]):
+    """What the visit panel shows about the visit's checkout."""
+
+    id = serializers.IntegerField()
+    date = serializers.DateField()
+    total = serializers.DecimalField(max_digits=10, decimal_places=2)
+    received_by_name = serializers.CharField(source="received_by", allow_null=True)
+    payments = BookingSalePaymentSerializer(many=True)
+
+
+def with_sale[Q: QuerySet[Booking]](bookings: Q) -> Q:
+    """Loads each visit's sale that is not voided, for ``BookingSerializer.sale``."""
+    active = (
+        Sale.objects.filter(is_voided=False)
+        .select_related("received_by")
+        .prefetch_related("payments")
+    )
+    return bookings.prefetch_related(Prefetch("sales", queryset=active, to_attr="active_sales"))
+
+
 class BookingSerializer(TenantScopedModelSerializer[Booking]):
     client_info = BookingClientSerializer(source="client", read_only=True)
     items = BookingItemSerializer(many=True, read_only=True)
@@ -108,6 +134,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
         read_only=True,
         help_text="Warnings the visit was saved despite.",
     )
+    sale = serializers.SerializerMethodField(help_text="The checkout of a closed visit.")
 
     class Meta:
         model = Booking
@@ -128,8 +155,20 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "version",
             "overridden_rules",
             "items",
+            "sale",
         ]
         read_only_fields = fields
+
+    @extend_schema_field(BookingSaleSerializer(allow_null=True))
+    def get_sale(self, booking: Booking) -> dict[str, Any] | None:
+        sales: list[Sale] | None = getattr(booking, "active_sales", None)
+        if sales is None:
+            sales = list(
+                booking.sales.filter(is_voided=False)
+                .select_related("received_by")
+                .prefetch_related("payments")
+            )
+        return BookingSaleSerializer(sales[0]).data if sales else None
 
 
 class PlannedItemSerializer(serializers.Serializer[None]):
@@ -349,7 +388,7 @@ class BookingViewSet(
 ):
     """Visits (CAL-1). The calendar reads ``calendar/``; the plain list is for a client's card."""
 
-    queryset = Booking.objects.select_related("client").prefetch_related("items")
+    queryset = with_sale(Booking.objects.select_related("client").prefetch_related("items"))
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated, CanBook]
     pagination_class = BookingPagination
@@ -466,7 +505,9 @@ class BookingViewSet(
             bookings = bookings.exclude(status=BookingStatus.DELETED).filter(
                 pk__in=in_range.values("booking_id")
             )
-        bookings = bookings.select_related("client").prefetch_related("items").order_by("pk")
+        bookings = with_sale(bookings.select_related("client").prefetch_related("items")).order_by(
+            "pk"
+        )
         return Response(self.get_serializer(bookings, many=True).data)
 
     @extend_schema(

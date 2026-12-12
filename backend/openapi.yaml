@@ -3305,6 +3305,204 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/sales/:
+    get:
+      operationId: sales_list
+      description: 'Sales, newest first. Never edited or deleted: a wrong one is voided
+        and saved again.'
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+      - in: query
+        name: client
+        schema:
+          type: integer
+      - in: query
+        name: date_after
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: date_before
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: is_voided
+        schema:
+          type: boolean
+      tags:
+      - sales
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Sale'
+          description: ''
+    post:
+      operationId: sales_create
+      description: |-
+        Closes a visit (completing it) or saves a front-desk sale, with its revenue entries.
+        Prices outside a range give ``warnings`` unless ``accept_warnings``. 409 with the
+        current visit when it changed after ``version``.
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SaleInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SaleInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sale'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/sales/{id}/:
+    get:
+      operationId: sales_retrieve
+      description: 'Sales, newest first. Never edited or deleted: a wrong one is voided
+        and saved again.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this sale.
+        required: true
+      tags:
+      - sales
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sale'
+          description: ''
+  /api/sales/{id}/void/:
+    post:
+      operationId: sales_void_create
+      description: 'Voids the sale: its revenue entries are archived and its visit
+        is open again.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this sale.
+        required: true
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VoidRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VoidRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sale'
+          description: ''
+  /api/sales/draft/:
+    get:
+      operationId: sales_draft_retrieve
+      description: 'What the checkout of a visit starts with: its services and the
+        client''s discounts.'
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sales
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Draft'
+          description: ''
+  /api/sales/settings/:
+    get:
+      operationId: sales_settings_retrieve
+      description: The salon's checkout settings; everyone reads them, ``manage_settings``
+        changes.
+      tags:
+      - sales
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesSettings'
+          description: ''
+    patch:
+      operationId: sales_settings_partial_update
+      description: The salon's checkout settings; everyone reads them, ``manage_settings``
+        changes.
+      tags:
+      - sales
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSalesSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedSalesSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedSalesSettingsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SalesSettings'
+          description: ''
   /api/scheduling/calendar/:
     get:
       operationId: scheduling_calendar_retrieve
@@ -5079,6 +5277,12 @@ components:
           items:
             $ref: '#/components/schemas/BookingItem'
           readOnly: true
+        sale:
+          allOf:
+          - $ref: '#/components/schemas/BookingSale'
+          nullable: true
+          readOnly: true
+          description: The checkout of a closed visit.
       required:
       - cancel_note
       - cancel_reason
@@ -5090,6 +5294,7 @@ components:
       - items
       - note
       - overridden_rules
+      - sale
       - source
       - status
       - status_changed_at
@@ -5178,6 +5383,44 @@ components:
       - service
       - staff_member
       - starts_at
+    BookingSale:
+      type: object
+      description: What the visit panel shows about the visit's checkout.
+      properties:
+        id:
+          type: integer
+        date:
+          type: string
+          format: date
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        received_by_name:
+          type: string
+          nullable: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingSalePayment'
+      required:
+      - date
+      - id
+      - payments
+      - received_by_name
+      - total
+    BookingSalePayment:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/SaleMethodEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - method
     BookingSourceEnum:
       enum:
       - staff
@@ -5651,6 +5894,11 @@ components:
         is_archived:
           type: boolean
           title: Archived
+        sale:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: 'Set when checkout wrote the entry: it is read-only.'
         created_at:
           type: string
           format: date-time
@@ -5660,6 +5908,7 @@ components:
       - gross_amount
       - id
       - payment_method
+      - sale
       - source
       - source_name
       - staff_member_name
@@ -6805,6 +7054,94 @@ components:
       required:
       - first
       - second
+    Draft:
+      type: object
+      properties:
+        booking:
+          type: integer
+        version:
+          type: integer
+        client:
+          $ref: '#/components/schemas/DraftClient'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DraftItem'
+        service_discount_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: The client's discount on services.
+        product_discount_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: The client's discount on products.
+        received_by:
+          type: integer
+          nullable: true
+          description: The person of the account, if any.
+      required:
+      - booking
+      - client
+      - items
+      - product_discount_pct
+      - received_by
+      - service_discount_pct
+      - version
+    DraftClient:
+      type: object
+      properties:
+        id:
+          type: integer
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone:
+          type: string
+        alert:
+          type: string
+      required:
+      - alert
+      - first_name
+      - id
+      - last_name
+      - phone
+    DraftItem:
+      type: object
+      properties:
+        booking_item:
+          type: integer
+        service:
+          type: integer
+        name:
+          type: string
+        staff_member:
+          type: integer
+        staff_member_name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'Set for a price range: the final price must be typed.'
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+      required:
+      - booking_item
+      - name
+      - price
+      - price_max
+      - service
+      - staff_member
+      - staff_member_name
+      - vat_rate
     DuplicatePair:
       type: object
       properties:
@@ -8169,6 +8506,26 @@ components:
         is_archived:
           type: boolean
           title: Archived
+    PatchedSalesSettingsRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        voucher_validity_months:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Voucher validity (months)
+        bulk_payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          title: Payment method when closing visits in bulk
+        free_items_earn_commission:
+          type: boolean
+          title: Free services earn commission
     PatchedScheduleSettingsRequest:
       type: object
       description: |-
@@ -8894,6 +9251,11 @@ components:
         is_archived:
           type: boolean
           title: Archived
+        sale:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: 'Set when checkout wrote the entry: it is read-only.'
         created_by:
           allOf:
           - $ref: '#/components/schemas/HistoryUser'
@@ -8910,6 +9272,7 @@ components:
       - gross_amount
       - id
       - margin
+      - sale
       - source
     RevenuePaymentTotals:
       type: object
@@ -9000,8 +9363,13 @@ components:
         is_archived:
           type: boolean
           title: Archived
+        is_system:
+          type: boolean
+          readOnly: true
+          description: 'Checkout writes to it (ADR 009): it cannot be archived.'
       required:
       - id
+      - is_system
       - name
       - position
     RevenueSourceRequest:
@@ -9112,6 +9480,400 @@ components:
         * `manager` - Manager
         * `reception` - Reception
         * `staff` - Staff
+    Sale:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Visit
+        client:
+          type: integer
+          readOnly: true
+          nullable: true
+        client_name:
+          type: string
+          nullable: true
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+          description: The day the money was taken (its revenue and Kasa day).
+        performed_on:
+          type: string
+          format: date
+          readOnly: true
+          title: Service date
+          description: 'The day of the visit: commission counts in its month.'
+        received_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        received_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        is_voided:
+          type: boolean
+          readOnly: true
+          default: false
+          title: Voided
+        void_reason:
+          type: string
+          readOnly: true
+          title: Reason for voiding
+        voided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleItem'
+          readOnly: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalePayment'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking
+      - client
+      - client_name
+      - created_at
+      - date
+      - id
+      - is_voided
+      - items
+      - note
+      - payments
+      - performed_on
+      - received_by
+      - received_by_name
+      - total
+      - void_reason
+      - voided_at
+    SaleInputRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        booking:
+          type: integer
+          nullable: true
+          description: The visit to close; empty for a front-desk sale.
+        version:
+          type: integer
+          description: The visit's version; required with a visit.
+        client:
+          type: integer
+          nullable: true
+          description: For a front-desk sale; a visit's sale takes its client.
+        received_by:
+          type: integer
+          nullable: true
+          description: Who took the money (Kto przyjął).
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleItemInputRequest'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/SalePaymentInputRequest'
+        note:
+          type: string
+          default: ''
+        accept_warnings:
+          type: boolean
+          default: false
+          description: Save although a price is outside its range.
+      required:
+      - items
+    SaleItem:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        position:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/SaleItemKindEnum'
+          readOnly: true
+        booking_item:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Visit service
+        service:
+          type: integer
+          readOnly: true
+          nullable: true
+        name:
+          type: string
+          readOnly: true
+        staff_member:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Person
+        staff_member_name:
+          type: string
+          nullable: true
+          readOnly: true
+        list_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Price to pay
+        vat_rate:
+          allOf:
+          - $ref: '#/components/schemas/ServiceVatRateEnum'
+          readOnly: true
+        is_free:
+          type: boolean
+          readOnly: true
+          title: Free
+        purchase_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        commission_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Commission rate (%)
+          description: Null without view_all_earnings.
+        commission_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Commission
+          description: Null without view_all_earnings.
+      required:
+      - booking_item
+      - commission_amount
+      - commission_rate
+      - discount
+      - id
+      - is_free
+      - kind
+      - list_price
+      - name
+      - position
+      - price
+      - purchase_cost
+      - service
+      - staff_member
+      - staff_member_name
+      - vat_rate
+    SaleItemInputRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        kind:
+          $ref: '#/components/schemas/SaleItemKindEnum'
+        booking_item:
+          type: integer
+          nullable: true
+          description: The service of the visit this item closes.
+        service:
+          type: integer
+          nullable: true
+          description: For a service added at checkout.
+        name:
+          type: string
+          minLength: 1
+          default: ''
+          description: The product's name.
+          maxLength: 200
+        staff_member:
+          type: integer
+          nullable: true
+          description: Who did the service; the visit's person when not sent.
+        list_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Required for a price range and for products; otherwise the
+            price list's.
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          default: '0.00'
+        is_free:
+          type: boolean
+          default: false
+        purchase_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+        vat_rate:
+          default: ''
+          description: |-
+            For products; 23% when empty.
+
+            * `23` - 23%
+            * `8` - 8%
+          oneOf:
+          - $ref: '#/components/schemas/ServiceVatRateEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - kind
+    SaleItemKindEnum:
+      enum:
+      - service
+      - product
+      - voucher
+      type: string
+      description: |-
+        * `service` - Service
+        * `product` - Product
+        * `voucher` - Voucher
+    SaleMethodEnum:
+      enum:
+      - cash
+      - card
+      - blik
+      - transfer
+      - voucher
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `card` - Card
+        * `blik` - BLIK
+        * `transfer` - Bank transfer
+        * `voucher` - Voucher
+    SalePayment:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        method:
+          allOf:
+          - $ref: '#/components/schemas/SaleMethodEnum'
+          readOnly: true
+          title: Payment method
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        cash_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          description: Cash received minus the cash to pay.
+      required:
+      - amount
+      - cash_received
+      - change
+      - id
+      - method
+    SalePaymentInputRequest:
+      type: object
+      properties:
+        method:
+          $ref: '#/components/schemas/SaleMethodEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Only for cash.
+      required:
+      - amount
+      - method
+    SalesSettings:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        voucher_validity_months:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Voucher validity (months)
+        bulk_payment_method:
+          allOf:
+          - $ref: '#/components/schemas/PaymentMethodEnum'
+          title: Payment method when closing visits in bulk
+        free_items_earn_commission:
+          type: boolean
+          title: Free services earn commission
     ScheduleCalendar:
       type: object
       properties:
@@ -10045,6 +10807,15 @@ components:
       - next_visit
       - no_shows
       - spent
+    VoidRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - reason
     Warning:
       type: object
       properties:

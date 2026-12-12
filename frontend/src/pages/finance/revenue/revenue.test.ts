@@ -9,6 +9,7 @@ const source = (id: number, name: string, is_archived = false): RevenueSource =>
   is_archived,
   position: id,
   tracks_purchase_cost: false,
+  is_system: false,
 })
 
 const sources = [source(1, 'Zabiegi'), source(2, 'Szkolenia', true), source(3, 'Kosmetyki')]

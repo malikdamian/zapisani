@@ -19,4 +19,6 @@ export interface RevenueSource {
   tracks_purchase_cost?: boolean
   readonly position: number
   is_archived?: boolean
+  /** Checkout writes to it (ADR 009): it cannot be archived. */
+  readonly is_system: boolean
 }
