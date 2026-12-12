@@ -31,6 +31,7 @@ import { useCurrentUser } from '../../../auth/useMe'
 import { accountOptions } from './accounts'
 import { HEX_COLOR, PALETTE, readableWithDarkText } from './colors'
 import { CommissionRates } from './CommissionRates'
+import { PayAgreements } from './PayAgreements'
 import { ServicePicker, StationPicker } from './ProfilePickers'
 import { useRefreshStaff } from './queries'
 import { serviceTree, tickedCount } from './serviceTree'
@@ -185,6 +186,9 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
             {seesRates && (
               <Tabs.Tab value="commission">{t('staff.people.profile.commission')}</Tabs.Tab>
             )}
+            {seesRates && (
+              <Tabs.Tab value="agreement">{t('staff.people.profile.agreement')}</Tabs.Tab>
+            )}
           </Tabs.List>
 
           <Tabs.Panel value="details" pt="md">
@@ -269,6 +273,11 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
           {seesRates && (
             <Tabs.Panel value="commission" pt="md">
               <CommissionRates person={person} categories={categories.data ?? []} tree={tree} />
+            </Tabs.Panel>
+          )}
+          {seesRates && (
+            <Tabs.Panel value="agreement" pt="md">
+              <PayAgreements person={person} />
             </Tabs.Panel>
           )}
         </Tabs>
