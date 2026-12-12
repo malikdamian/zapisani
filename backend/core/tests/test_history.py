@@ -14,6 +14,9 @@ from tests_support.models import Note, NoteCategory
 pytestmark = pytest.mark.django_db
 
 
+STAFF_FLAGS = "Edycja własnego grafiku, Zarządzanie klientami, Zapisywanie i zmiana własnych wizyt"
+
+
 def history(client, membership):
     return client.get(reverse("membership-history", kwargs={"pk": membership.pk}))
 
@@ -49,13 +52,15 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
             "Podgląd finansów, Zarządzanie finansami, Podgląd zarobków wszystkich osób, "
             "Podgląd grafików wszystkich osób, Edycja grafików wszystkich osób, "
             "Zarządzanie zespołem i uprawnieniami, "
-            "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych, Obsługa kasy",
+            "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych, Obsługa kasy, "
+            "Zapisywanie i zmiana wizyt wszystkich osób, Zapisywanie wizyt mimo ostrzeżeń, "
+            "Poprawianie zakończonych wizyt",
         ),
     }
     assert changes(entries[1]) == {
         "Użytkownik": (None, "ewa@example.com"),
         "Rola": (None, "Pracownik"),
-        "Nadane uprawnienia": (None, "Edycja własnego grafiku, Zarządzanie klientami"),
+        "Nadane uprawnienia": (None, STAFF_FLAGS),
     }
 
 
@@ -70,7 +75,7 @@ def test_permission_changes_show_the_flags_given_and_taken_away(
 
     assert changes(latest) == {
         "Nadane uprawnienia": (None, "Podgląd finansów"),
-        "Odebrane uprawnienia": (None, "Edycja własnego grafiku, Zarządzanie klientami"),
+        "Odebrane uprawnienia": (None, STAFF_FLAGS),
     }
 
 

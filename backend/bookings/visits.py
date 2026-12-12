@@ -1,0 +1,305 @@
+"""Saving visits and changing their status (CAL-1, DECISIONS.md "Appointment statuses")."""
+
+import datetime as dt
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass
+
+from django.db import IntegrityError, OperationalError, transaction
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from psycopg.errors import DeadlockDetected
+from rest_framework.exceptions import PermissionDenied, ValidationError
+
+from clients.models import Client
+from core.models import Membership, Perm
+
+from .models import (
+    ACTIVE_STATUSES,
+    CANCELLED_STATUSES,
+    Booking,
+    BookingItem,
+    BookingSource,
+    BookingStatus,
+    CancelReason,
+)
+from .rules import ItemRequest, Plan, plan_visit
+
+S = BookingStatus
+
+TRANSITIONS: dict[str, frozenset[str]] = {
+    S.SCHEDULED: frozenset(
+        {S.CONFIRMED, S.COMPLETED, S.CANCELLED_CLIENT, S.CANCELLED_SALON, S.NO_SHOW, S.DELETED}
+    ),
+    S.CONFIRMED: frozenset(
+        {S.COMPLETED, S.CANCELLED_CLIENT, S.CANCELLED_SALON, S.NO_SHOW, S.DELETED}
+    ),
+    S.COMPLETED: frozenset(),
+    S.CANCELLED_CLIENT: frozenset({S.SCHEDULED, S.DELETED}),
+    S.CANCELLED_SALON: frozenset({S.SCHEDULED, S.DELETED}),
+    S.NO_SHOW: frozenset(),
+    S.DELETED: frozenset(),
+}
+# Corrections of a finished visit or a no-show: only with ``correct_bookings``.
+CORRECTIONS: dict[str, frozenset[str]] = {
+    S.COMPLETED: frozenset(
+        {S.SCHEDULED, S.CONFIRMED, S.NO_SHOW, S.CANCELLED_CLIENT, S.CANCELLED_SALON}
+    ),
+    S.NO_SHOW: frozenset({S.COMPLETED, S.SCHEDULED}),
+}
+# A reason that names who cancelled fits only the matching status.
+REASON_STATUS = {CancelReason.CLIENT: S.CANCELLED_CLIENT, CancelReason.SALON: S.CANCELLED_SALON}
+EDITABLE_STATUSES = frozenset({S.SCHEDULED, S.CONFIRMED})
+
+
+class VersionConflict(Exception):
+    """The visit changed after the client read it (ADR 008): the API answers 409."""
+
+    def __init__(self, booking: Booking) -> None:
+        super().__init__(booking.pk)
+        self.booking = booking
+
+
+@dataclass
+class VisitData:
+    client: Client
+    items: Sequence[ItemRequest]
+    note: str = ""
+    source: str = BookingSource.STAFF
+
+
+@dataclass
+class VisitChanges:
+    """A PATCH: only the parts that were sent are not None."""
+
+    version: int
+    client: Client | None = None
+    items: Sequence[ItemRequest] | None = None
+    note: str | None = None
+
+
+def check_may_change(
+    membership: Membership, people: Iterable[int], starts: Iterable[dt.datetime]
+) -> None:
+    """Raises PermissionDenied unless the member may book or change visits of ``people``
+    starting at ``starts`` (both the old and the new times of a change)."""
+    if membership.has_perm(Perm.MANAGE_ALL_BOOKINGS):
+        return
+    own = getattr(membership, "staff_member", None)
+    if not membership.has_perm(Perm.MANAGE_OWN_BOOKINGS) or own is None or set(people) - {own.pk}:
+        raise PermissionDenied(_("You can change only your own visits."))
+    if any(start < timezone.now() for start in starts):
+        raise PermissionDenied(_("Only people who manage all visits can change past visits."))
+
+
+def _check_plan(plan: Plan, membership: Membership, accept_warnings: bool) -> None:
+    if plan.errors:
+        raise ValidationError({"items": plan.errors})
+    if not plan.warnings:
+        return
+    if not accept_warnings:
+        raise ValidationError({"warnings": [warning.message for warning in plan.warnings]})
+    if not membership.has_perm(Perm.OVERRIDE_BOOKING_RULES):
+        raise ValidationError(
+            {"accept_warnings": [_("You cannot save a visit despite the warnings.")]}
+        )
+
+
+def _write_items(booking: Booking, plan: Plan) -> None:
+    """Puts the planned services on the visit, reusing its rows in order."""
+    existing = list(booking.items.order_by("position", "pk"))
+    for position, planned in enumerate(plan.items):
+        item = existing[position] if position < len(existing) else BookingItem(booking=booking)
+        request = planned.request
+        if item.pk is None or item.service_id != request.service.pk:
+            # The price is copied once, so a later price list change does not alter the visit.
+            item.price = request.service.price
+            item.price_max = request.service.price_max
+        item.tenant = booking.tenant
+        item.position = position
+        item.service = request.service
+        item.staff_member = request.staff_member
+        item.resource = planned.resource
+        item.starts_at = request.starts_at
+        item.ends_at = planned.ends_at
+        item.duration_minutes = planned.duration_minutes
+        item.is_active = booking.is_active
+        item.save()
+    for item in existing[len(plan.items) :]:
+        item.delete()
+
+
+def _current_requests(booking: Booking) -> list[ItemRequest]:
+    return [
+        ItemRequest(
+            item.service, item.staff_member, item.starts_at, item.duration_minutes, item.resource
+        )
+        for item in booking.items.select_related("service", "staff_member", "resource")
+    ]
+
+
+def _save_or_explain(
+    booking: Booking, requests: Sequence[ItemRequest], save: Callable[[], None]
+) -> None:
+    """Runs ``save``; when the database refuses a taken slot (ADR 003), says which one.
+
+    Two people may book the same slot at once: both pass the check, and the second write
+    waits for the first and then breaks the EXCLUDE constraint.
+    """
+    existed = booking.pk is not None
+    for attempt in range(2):
+        try:
+            with transaction.atomic():
+                save()
+            return
+        except OperationalError as error:
+            # Both writes may wait for each other on the EXCLUDE check, and Postgres stops one.
+            # Saving again waits for the other one and then fails like any taken slot.
+            if attempt or not isinstance(error.__cause__, DeadlockDetected):
+                raise
+            if not existed:
+                booking.pk = None
+                booking._state.adding = True
+        except IntegrityError as error:
+            if "bookings_item_" not in str(error):
+                raise
+            if not existed:
+                booking.pk = None
+            plan = plan_visit(booking.tenant, requests, booking if existed else None)
+            raise ValidationError(
+                {"items": plan.errors or [_("This time has just been booked by someone else.")]}
+            ) from error
+
+
+def create_visit(membership: Membership, data: VisitData, accept_warnings: bool = False) -> Booking:
+    check_may_change(
+        membership,
+        [request.staff_member.pk for request in data.items],
+        [request.starts_at for request in data.items],
+    )
+    plan = plan_visit(membership.tenant, data.items)
+    _check_plan(plan, membership, accept_warnings)
+    booking = Booking(
+        tenant=membership.tenant,
+        client=data.client,
+        note=data.note,
+        source=data.source,
+        created_by=membership.user,
+        overridden_rules=plan.warning_codes,
+    )
+
+    def save() -> None:
+        booking.save()
+        _write_items(booking, plan)
+
+    _save_or_explain(booking, data.items, save)
+    return booking
+
+
+def _lock(booking: Booking, version: int) -> Booking:
+    """The visit locked for the change; VersionConflict when someone changed it meanwhile."""
+    locked = Booking.objects.select_for_update().get(pk=booking.pk)
+    if locked.version != version:
+        raise VersionConflict(locked)
+    return locked
+
+
+def update_visit(
+    membership: Membership,
+    booking: Booking,
+    changes: VisitChanges,
+    accept_warnings: bool = False,
+) -> Booking:
+    with transaction.atomic():
+        booking = _lock(booking, changes.version)
+        current = _current_requests(booking)
+        if booking.status == S.DELETED:
+            raise ValidationError({"status": [_("A deleted visit cannot be changed.")]})
+        moving = changes.items is not None or changes.client is not None
+        if moving and booking.status not in EDITABLE_STATUSES:
+            raise ValidationError(
+                {"status": [_("Only planned visits can be moved. Restore the visit first.")]}
+            )
+        new = list(changes.items) if changes.items is not None else []
+        check_may_change(
+            membership,
+            [request.staff_member.pk for request in [*current, *new]],
+            [request.starts_at for request in [*current, *new]],
+        )
+        plan: Plan | None = None
+        if changes.items is not None:
+            plan = plan_visit(booking.tenant, changes.items, booking)
+            _check_plan(plan, membership, accept_warnings)
+            booking.overridden_rules = plan.warning_codes
+        if changes.client is not None:
+            booking.client = changes.client
+        if changes.note is not None:
+            booking.note = changes.note
+        booking.version += 1
+
+        def save() -> None:
+            booking.save()
+            if plan is not None:
+                _write_items(booking, plan)
+
+        _save_or_explain(booking, new or current, save)
+    return booking
+
+
+def change_status(
+    membership: Membership,
+    booking: Booking,
+    version: int,
+    status: str,
+    reason: str = "",
+    note: str = "",
+) -> Booking:
+    with transaction.atomic():
+        booking = _lock(booking, version)
+        old = booking.status
+        if status == old:
+            return booking
+        if status in CORRECTIONS.get(old, frozenset()):
+            if not membership.has_perm(Perm.CORRECT_BOOKINGS):
+                raise PermissionDenied(_("Only people who correct visits can change this one."))
+        elif status not in TRANSITIONS[old]:
+            raise ValidationError(
+                {
+                    "status": [
+                        _("A visit with the status “%(old)s” cannot become “%(new)s”.")
+                        % {"old": S(old).label, "new": S(status).label}
+                    ]
+                }
+            )
+        if status == S.DELETED and not membership.has_perm(Perm.DELETE_BOOKINGS):
+            raise PermissionDenied(_("Only the owner can delete a visit."))
+        current = _current_requests(booking)
+        check_may_change(
+            membership,
+            [request.staff_member.pk for request in current],
+            [request.starts_at for request in current],
+        )
+        if status in CANCELLED_STATUSES:
+            if not reason:
+                raise ValidationError({"cancel_reason": [_("Choose why the visit is cancelled.")]})
+            if REASON_STATUS.get(CancelReason(reason), status) != status:
+                raise ValidationError(
+                    {"cancel_reason": [_("This reason does not fit the status.")]}
+                )
+            booking.cancel_reason, booking.cancel_note = reason, note
+        elif old in CANCELLED_STATUSES:
+            booking.cancel_reason, booking.cancel_note = "", ""
+        booking.status = status
+        booking.status_changed_at = timezone.now()
+        booking.status_changed_by = membership.user
+        booking.version += 1
+        active = status in ACTIVE_STATUSES
+
+        def save() -> None:
+            booking.save()
+            for item in booking.items.all():
+                if item.is_active != active:
+                    item.is_active = active
+                    item.save()
+
+        _save_or_explain(booking, current, save)
+    return booking

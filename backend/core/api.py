@@ -6,6 +6,7 @@ Every endpoint for a TenantScopedModel uses both:
 ``core/tests/test_tenant_isolation.py`` finds such endpoints and tests them automatically.
 """
 
+from collections.abc import Mapping
 from typing import Any
 
 from django.db.models import QuerySet
@@ -53,18 +54,32 @@ class TenantScopedModelSerializer[M: TenantScopedModel](serializers.ModelSeriali
     def get_fields(self) -> dict[str, Field[Any, Any, Any, Any]]:
         fields = super().get_fields()
         fields.pop("tenant", None)
-        tenant = request_tenant(self.context.get("request"))
-        for field in fields.values():
-            relation = field.child_relation if isinstance(field, ManyRelatedField) else field
-            if not isinstance(relation, RelatedField) or relation.queryset is None:
-                continue
-            if issubclass(relation.queryset.model, TenantScopedModel):
-                relation.queryset = (
-                    relation.queryset.filter(tenant=tenant)
-                    if tenant is not None
-                    else relation.queryset.none()
-                )
-        return fields
+        return _scoped(fields, self.context)
+
+
+class TenantScopedSerializer[T](serializers.Serializer[T]):
+    """A plain serializer (e.g. for an action's input) whose related fields accept only records
+    of the request's tenant, like ``TenantScopedModelSerializer``."""
+
+    def get_fields(self) -> dict[str, Field[Any, Any, Any, Any]]:
+        return _scoped(super().get_fields(), self.context)
+
+
+def _scoped(
+    fields: dict[str, Field[Any, Any, Any, Any]], context: Mapping[str, Any]
+) -> dict[str, Field[Any, Any, Any, Any]]:
+    tenant = request_tenant(context.get("request"))
+    for field in fields.values():
+        relation = field.child_relation if isinstance(field, ManyRelatedField) else field
+        if not isinstance(relation, RelatedField) or relation.queryset is None:
+            continue
+        if issubclass(relation.queryset.model, TenantScopedModel):
+            relation.queryset = (
+                relation.queryset.filter(tenant=tenant)
+                if tenant is not None
+                else relation.queryset.none()
+            )
+    return fields
 
 
 class PartialUpdateMixin[M: TenantScopedModel](GenericAPIView[M]):

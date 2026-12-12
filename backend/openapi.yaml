@@ -139,6 +139,322 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/bookings/:
+    get:
+      operationId: bookings_list
+      description: Visits (CAL-1). The calendar reads ``calendar/``; the plain list
+        is for a client's card.
+      parameters:
+      - in: query
+        name: client
+        schema:
+          type: number
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: status
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - cancelled_client
+            - cancelled_salon
+            - completed
+            - confirmed
+            - deleted
+            - no_show
+            - scheduled
+        description: |-
+          * `scheduled` - Scheduled
+          * `confirmed` - Confirmed
+          * `completed` - Completed
+          * `cancelled_client` - Cancelled by the client
+          * `cancelled_salon` - Cancelled by the salon
+          * `no_show` - Did not come
+          * `deleted` - Deleted
+        explode: true
+        style: form
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedBookingList'
+          description: ''
+    post:
+      operationId: bookings_create
+      description: |-
+        Books a visit. Rules 1-2 give errors under ``items``; rules 3-4 give ``warnings``
+        unless ``accept_warnings`` is set (with ``override_booking_rules``).
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VisitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VisitRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/bookings/{id}/:
+    get:
+      operationId: bookings_retrieve
+      description: Visits (CAL-1). The calendar reads ``calendar/``; the plain list
+        is for a client's card.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this visit.
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+    patch:
+      operationId: bookings_partial_update
+      description: Changes the visit. 409 with the current visit when it changed after
+        ``version``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this visit.
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVisitChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVisitChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVisitChangeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/bookings/{id}/history/:
+    get:
+      operationId: bookings_history_list
+      description: Visits (CAL-1). The calendar reads ``calendar/``; the plain list
+        is for a client's card.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this visit.
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/bookings/{id}/status/:
+    post:
+      operationId: bookings_status_create
+      description: Changes the status as DECISIONS.md "Appointment statuses" allows.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this visit.
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StatusChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StatusChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StatusChangeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/bookings/calendar/:
+    get:
+      operationId: bookings_calendar_list
+      description: |-
+        Visits with a service between ``start`` and ``end`` (not deleted), or with
+        ``changed_since`` every visit changed since then (ADR 008).
+      parameters:
+      - in: query
+        name: changed_since
+        schema:
+          type: string
+          format: date-time
+        description: Only visits changed after this moment, on any day and with any
+          status (also deleted), so a calendar can drop a visit that moved away. Without
+          it, start and end are needed.
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Last day, included.
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: First day (salon time).
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/bookings/check/:
+    post:
+      operationId: bookings_check_create
+      description: |-
+        What saving would say, without saving: ends, chosen stations, errors and warnings.
+        The visit form calls it while the person fills it in.
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Plan'
+          description: ''
+  /api/bookings/free-slots/:
+    get:
+      operationId: bookings_free_slots_list
+      description: Start times when the person is free for the service that day, every
+        5 minutes.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        required: true
+      - in: query
+        name: duration_minutes
+        schema:
+          type: integer
+          maximum: 600
+          minimum: 5
+      - in: query
+        name: service
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FreeSlot'
+          description: ''
   /api/clients/:
     get:
       operationId: clients_list
@@ -4613,6 +4929,230 @@ components:
     BlankEnum:
       enum:
       - ''
+    Booking:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        client:
+          type: integer
+          readOnly: true
+        client_info:
+          allOf:
+          - $ref: '#/components/schemas/BookingClient'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BookingStatusEnum'
+          readOnly: true
+        cancel_reason:
+          allOf:
+          - $ref: '#/components/schemas/CancelReasonEnum'
+          readOnly: true
+        cancel_note:
+          type: string
+          readOnly: true
+        status_changed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        status_changed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        note:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/BookingSourceEnum'
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        overridden_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingWarningEnum'
+          readOnly: true
+          description: Warnings the visit was saved despite.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingItem'
+          readOnly: true
+      required:
+      - cancel_note
+      - cancel_reason
+      - client
+      - client_info
+      - created_at
+      - created_by
+      - id
+      - items
+      - note
+      - overridden_rules
+      - source
+      - status
+      - status_changed_at
+      - status_changed_by
+      - updated_at
+      - version
+    BookingClient:
+      type: object
+      description: What a calendar tile shows about the client.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 16
+        alert:
+          type: string
+          title: Important information
+      required:
+      - first_name
+      - id
+    BookingItem:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        position:
+          type: integer
+          readOnly: true
+        service:
+          type: integer
+          readOnly: true
+        staff_member:
+          type: integer
+          readOnly: true
+        resource:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Station
+        starts_at:
+          type: string
+          format: date-time
+          readOnly: true
+        ends_at:
+          type: string
+          format: date-time
+          readOnly: true
+        duration_minutes:
+          type: integer
+          readOnly: true
+          title: Duration (min)
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          title: Highest price
+      required:
+      - duration_minutes
+      - ends_at
+      - id
+      - position
+      - price
+      - price_max
+      - resource
+      - service
+      - staff_member
+      - starts_at
+    BookingSourceEnum:
+      enum:
+      - staff
+      - online
+      type: string
+      description: |-
+        * `staff` - Booked in the salon
+        * `online` - Booked online
+    BookingStatusEnum:
+      enum:
+      - scheduled
+      - confirmed
+      - completed
+      - cancelled_client
+      - cancelled_salon
+      - no_show
+      - deleted
+      type: string
+      description: |-
+        * `scheduled` - Scheduled
+        * `confirmed` - Confirmed
+        * `completed` - Completed
+        * `cancelled_client` - Cancelled by the client
+        * `cancelled_salon` - Cancelled by the salon
+        * `no_show` - Did not come
+        * `deleted` - Deleted
+    BookingWarningEnum:
+      enum:
+      - closed
+      - outside_opening_hours
+      - time_off
+      - no_shift
+      - outside_shift
+      - not_assigned
+      type: string
+      description: |-
+        * `closed` - salon closed
+        * `outside_opening_hours` - outside opening hours
+        * `time_off` - time off
+        * `no_shift` - not working that day
+        * `outside_shift` - outside the schedule
+        * `not_assigned` - service not assigned to the person
+    CancelReasonEnum:
+      enum:
+      - client
+      - salon
+      - rescheduled
+      - other
+      type: string
+      description: |-
+        * `client` - Cancelled by the client
+        * `salon` - Cancelled by the salon
+        * `rescheduled` - Moved to another time
+        * `other` - Other reason
     CashDayClose:
       type: object
       description: |-
@@ -5051,6 +5591,22 @@ components:
           description: The category the services move to, for `move`.
       required:
       - services
+    CheckRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemInputRequest'
+        booking:
+          type: integer
+          nullable: true
+          description: The visit being changed, so it does not clash with itself.
+      required:
+      - items
     Client:
       type: object
       description: |-
@@ -6506,6 +7062,14 @@ components:
       - count
       - gross_total
       - vat_total
+    FreeSlot:
+      type: object
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+      required:
+      - starts_at
     FrequencyEnum:
       enum:
       - monthly
@@ -6689,6 +7253,33 @@ components:
       required:
       - email
       - role
+    ItemInputRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        service:
+          type: integer
+        staff_member:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 5
+          nullable: true
+          description: 'Empty: the length of the service.'
+        resource:
+          type: integer
+          nullable: true
+          description: 'Empty: chosen automatically, the person''s own unit first.'
+      required:
+      - service
+      - staff_member
+      - starts_at
     LoginRequest:
       type: object
       properties:
@@ -6912,6 +7503,29 @@ components:
       required:
       - id
       - weekday
+    PaginatedBookingList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Booking'
     PaginatedClientList:
       type: object
       required:
@@ -7592,6 +8206,27 @@ components:
           minimum: 1
           description: Number of active stations (1 when a type is added). A higher
             number adds stations, a lower one archives the last ones.
+    PatchedVisitChangeRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        version:
+          type: integer
+          description: The version the change started from; 409 when the visit changed
+            meanwhile.
+        client:
+          type: integer
+        note:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemInputRequest'
+        accept_warnings:
+          type: boolean
+          default: false
     PaymentMethodEnum:
       enum:
       - cash
@@ -7618,6 +8253,11 @@ components:
       - export_data
       - cash_desk
       - manage_clients
+      - manage_own_bookings
+      - manage_all_bookings
+      - override_booking_rules
+      - correct_bookings
+      - delete_bookings
       type: string
       description: |-
         * `view_finance` - View finance
@@ -7632,6 +8272,52 @@ components:
         * `export_data` - Export data
         * `cash_desk` - Use the cash desk
         * `manage_clients` - Manage clients
+        * `manage_own_bookings` - Book and change own visits
+        * `manage_all_bookings` - Book and change everyone's visits
+        * `override_booking_rules` - Save visits despite warnings
+        * `correct_bookings` - Correct finished visits
+        * `delete_bookings` - Delete visits made by mistake
+    Plan:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlannedItem'
+        conflicts:
+          type: array
+          items:
+            type: string
+          description: 'Rules 1-2: the visit cannot be saved.'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/Warning'
+          description: 'Rules 3-4: saving needs accept_warnings and override_booking_rules.'
+      required:
+      - conflicts
+      - items
+      - warnings
+    PlannedItem:
+      type: object
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+        resource:
+          type: integer
+          nullable: true
+          description: The chosen station unit.
+      required:
+      - duration_minutes
+      - ends_at
+      - resource
+      - starts_at
     PriceImportPreview:
       type: object
       properties:
@@ -8946,6 +9632,25 @@ components:
           maxLength: 200
       required:
       - name
+    StatusChangeRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+        status:
+          $ref: '#/components/schemas/BookingStatusEnum'
+        cancel_reason:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/CancelReasonEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        cancel_note:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - status
+      - version
     SupplierSuggestion:
       type: object
       properties:
@@ -9127,6 +9832,42 @@ components:
         * `23` - 23%
         * `8` - 8%
         * `other` - Other
+    VisitRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        client:
+          type: integer
+        note:
+          type: string
+          default: ''
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemInputRequest'
+        accept_warnings:
+          type: boolean
+          default: false
+          description: Save despite the warnings (needs override_booking_rules).
+      required:
+      - client
+      - items
+    Warning:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/BookingWarningEnum'
+        message:
+          type: string
+        item:
+          type: integer
+          description: Index of the service in the request.
+      required:
+      - code
+      - item
+      - message
     WeekdayEnum:
       enum:
       - 0

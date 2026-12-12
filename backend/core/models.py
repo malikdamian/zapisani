@@ -183,17 +183,30 @@ class Perm(models.TextChoices):
     EXPORT_DATA = "export_data", _("Export data")
     CASH_DESK = "cash_desk", _("Use the cash desk")
     MANAGE_CLIENTS = "manage_clients", _("Manage clients")
+    MANAGE_OWN_BOOKINGS = "manage_own_bookings", _("Book and change own visits")
+    MANAGE_ALL_BOOKINGS = "manage_all_bookings", _("Book and change everyone's visits")
+    OVERRIDE_BOOKING_RULES = "override_booking_rules", _("Save visits despite warnings")
+    CORRECT_BOOKINGS = "correct_bookings", _("Correct finished visits")
+    DELETE_BOOKINGS = "delete_bookings", _("Delete visits made by mistake")
 
 
 # Defaults per role. A person's flags can differ through Membership.permission_overrides.
 ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
     Role.OWNER: frozenset(Perm),
-    Role.MANAGER: frozenset(Perm),
+    # Deleting a visit made by mistake is for the owner (DECISIONS.md "Appointment statuses").
+    Role.MANAGER: frozenset(Perm) - {Perm.DELETE_BOOKINGS},
     # Reception books visits for everyone, so it sees who works when.
     Role.RECEPTION: frozenset(
-        {Perm.EDIT_OWN_SCHEDULE, Perm.VIEW_ALL_SCHEDULES, Perm.CASH_DESK, Perm.MANAGE_CLIENTS}
+        {
+            Perm.EDIT_OWN_SCHEDULE,
+            Perm.VIEW_ALL_SCHEDULES,
+            Perm.CASH_DESK,
+            Perm.MANAGE_CLIENTS,
+            Perm.MANAGE_OWN_BOOKINGS,
+            Perm.MANAGE_ALL_BOOKINGS,
+        }
     ),
-    Role.STAFF: frozenset({Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS}),
+    Role.STAFF: frozenset({Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS, Perm.MANAGE_OWN_BOOKINGS}),
 }
 
 

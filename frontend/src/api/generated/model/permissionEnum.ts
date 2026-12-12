@@ -18,6 +18,11 @@
  * * `export_data` - Export data
  * * `cash_desk` - Use the cash desk
  * * `manage_clients` - Manage clients
+ * * `manage_own_bookings` - Book and change own visits
+ * * `manage_all_bookings` - Book and change everyone's visits
+ * * `override_booking_rules` - Save visits despite warnings
+ * * `correct_bookings` - Correct finished visits
+ * * `delete_bookings` - Delete visits made by mistake
  */
 export type PermissionEnum = (typeof PermissionEnum)[keyof typeof PermissionEnum]
 
@@ -34,4 +39,9 @@ export const PermissionEnum = {
   export_data: 'export_data',
   cash_desk: 'cash_desk',
   manage_clients: 'manage_clients',
+  manage_own_bookings: 'manage_own_bookings',
+  manage_all_bookings: 'manage_all_bookings',
+  override_booking_rules: 'override_booking_rules',
+  correct_bookings: 'correct_bookings',
+  delete_bookings: 'delete_bookings',
 } as const

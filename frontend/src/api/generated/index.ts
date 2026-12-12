@@ -1,4 +1,5 @@
 export * from './auth/auth'
+export * from './bookings/bookings'
 export * from './clients/clients'
 export * from './finance/finance'
 export * from './health/health'
