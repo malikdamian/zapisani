@@ -231,6 +231,13 @@ export const router = createBrowserRouter([
                   { index: true, element: <ComingSoonPage moduleKey={module.key} /> },
                 ],
               })),
+              {
+                path: '/my-earnings',
+                lazy: {
+                  Component: async () =>
+                    (await import('./pages/payroll/MyEarningsPage')).MyEarningsPage,
+                },
+              },
               { path: '*', element: <Navigate to="/" replace /> },
             ],
           },

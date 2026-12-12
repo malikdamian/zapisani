@@ -55,6 +55,11 @@ export function UserMenu() {
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Label>{me.email}</Menu.Label>
+          {me.staff_member != null && (
+            <Menu.Item onClick={() => void navigate('/my-earnings')}>
+              {t('payroll.mine.menu')}
+            </Menu.Item>
+          )}
           <Menu.Item onClick={profile.open}>{t('profile.menu')}</Menu.Item>
           <Menu.Item color="red" onClick={() => logout.mutate()} disabled={logout.isPending}>
             {t('shell.logout')}

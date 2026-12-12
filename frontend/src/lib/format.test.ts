@@ -4,6 +4,7 @@ import {
   formatDate,
   formatDateTime,
   formatDay,
+  formatDayMonth,
   formatDayOfMonth,
   formatDayRange,
   formatDuration,
@@ -46,6 +47,10 @@ describe('formatMoney', () => {
 describe('dates', () => {
   // 23:30 UTC on 4 December is already 5 December in Warsaw.
   const lateEvening = '2026-12-04T23:30:00Z'
+
+  it('shows a day of a list within a year', () => {
+    expect(formatDayMonth('2026-12-04')).toBe('4.12')
+  })
 
   it('shows dates in the Warsaw time zone', () => {
     expect(formatDate(lateEvening)).toBe('05.12.2026')
