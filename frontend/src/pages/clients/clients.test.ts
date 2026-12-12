@@ -20,11 +20,18 @@ const tag = (id: number, name: string) => ({ id, name, color: '#E9ECEF', is_arch
 
 describe('filters', () => {
   it('round-trips through the address', () => {
-    const filters = { search: 'lucja', tags: [3, 5], withAlert: true, archived: true, page: 2 }
+    const filters = {
+      search: 'lucja',
+      tags: [3, 5],
+      withAlert: true,
+      archived: true,
+      page: 2,
+      order: '-last_visit_at' as const,
+    }
 
     expect(parseFilters(filtersToSearchParams(filters))).toEqual(filters)
     expect(filtersToSearchParams(filters).toString()).toBe(
-      'search=lucja&tag=3&tag=5&alert=1&archived=1&page=2',
+      'search=lucja&tag=3&tag=5&alert=1&archived=1&page=2&order=-last_visit_at',
     )
   })
 
@@ -35,7 +42,19 @@ describe('filters', () => {
       withAlert: false,
       archived: false,
       page: 1,
+      order: 'name',
     })
+  })
+
+  it('sorts by name unless a known order is asked for', () => {
+    expect(parseFilters(new URLSearchParams('order=phone')).order).toBe('name')
+    expect(apiParams(parseFilters(new URLSearchParams('order=-name'))).ordering).toEqual([
+      '-last_name',
+      '-first_name',
+    ])
+    expect(apiParams(parseFilters(new URLSearchParams('order=last_visit_at'))).ordering).toEqual([
+      'last_visit_at',
+    ])
   })
 
   it('asks the API only for the filters in use', () => {
