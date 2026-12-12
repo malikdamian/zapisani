@@ -227,7 +227,9 @@ export function PayAgreements({ person }: { person: StaffMember }) {
                 {showSteps ? t('payroll.calculation.hide') : t('payroll.calculation.show')}
               </Button>
               <Collapse expanded={showSteps}>
-                <PaySteps pay={calculation.data} />
+                <PaySteps
+                  pay={{ ...calculation.data, contract: calculation.data.agreement.contract_type }}
+                />
               </Collapse>
               <Text size="xs" c="dimmed">
                 {t('payroll.calculation.note')}

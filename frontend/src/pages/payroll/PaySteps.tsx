@@ -1,12 +1,22 @@
 import { Group, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { MonthPay } from '../../api/generated/model'
+import type { ContractTypeEnum, PayStep } from '../../api/generated/model'
 import { formatMoney } from '../../lib/format'
 import { splitSteps, stepAmount, stepDetail, TOTAL_STEPS } from './pay'
 
+/** A month's pay figures, from a person's calculation or a payroll entry. */
+export type PayFigures = {
+  steps: readonly PayStep[]
+  gross: string
+  base_salary: string
+  commission: string
+  net: string
+  contract: ContractTypeEnum | null
+}
+
 /** A month's pay step by step: what the person pays from the gross, then what the salon adds. */
-export function PaySteps({ pay }: { pay: MonthPay }) {
+export function PaySteps({ pay }: { pay: PayFigures }) {
   const { t } = useTranslation()
   const { person, salon } = splitSteps(pay.steps)
   const commission = Number(pay.commission) > 0
@@ -28,9 +38,11 @@ export function PaySteps({ pay }: { pay: MonthPay }) {
       {person.length === 0 ? (
         <>
           <Text size="sm" c="dimmed">
-            {pay.agreement.contract_type === 'b2b'
+            {pay.contract === 'b2b'
               ? t('payroll.calculation.b2b')
-              : t('payroll.calculation.student')}
+              : pay.contract === null
+                ? t('payroll.calculation.noContractPay')
+                : t('payroll.calculation.student')}
           </Text>
           <Line label={t('payroll.steps.net')} amount={formatMoney(pay.net)} bold />
         </>

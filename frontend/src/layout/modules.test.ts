@@ -25,6 +25,12 @@ describe('visibleModules', () => {
     },
   )
 
+  it('shows pay only with both finance and earnings', () => {
+    expect(keys(['view_finance'])).not.toContain('payroll')
+    expect(keys(['view_all_earnings'])).not.toContain('payroll')
+    expect(keys(['view_finance', 'view_all_earnings'])).toContain('payroll')
+  })
+
   it.each<PermissionEnum>(['view_finance', 'cash_desk'])('shows finance with %s', (permission) => {
     expect(keys([permission])).toContain('finance')
   })

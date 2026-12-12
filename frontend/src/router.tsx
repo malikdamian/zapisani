@@ -142,6 +142,14 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       },
     },
   ],
+  payroll: [
+    {
+      index: true,
+      lazy: {
+        Component: async () => (await import('./pages/payroll/PayrollPage')).PayrollPage,
+      },
+    },
+  ],
   vouchers: [
     {
       index: true,
@@ -215,7 +223,7 @@ export const router = createBrowserRouter([
               ...modules.map((module) => ({
                 path: module.path,
                 element: (
-                  <RequirePermission anyOf={module.anyOf}>
+                  <RequirePermission anyOf={module.anyOf} allOf={module.allOf}>
                     <Outlet />
                   </RequirePermission>
                 ),
