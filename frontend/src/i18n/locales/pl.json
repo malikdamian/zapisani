@@ -395,6 +395,7 @@
   },
   "calendar": {
     "today": "Dziś",
+    "newVisit": "Nowa wizyta",
     "previousDay": "Poprzedni dzień",
     "nextDay": "Następny dzień",
     "previousWeek": "Poprzedni tydzień",
@@ -423,6 +424,38 @@
       "completed": "Zakończona",
       "cancelled": "Odwołana lub nie przyszła"
     }
+  },
+  "visit": {
+    "title": "Nowa wizyta",
+    "client": "Klientka",
+    "clientSearch": "Nazwisko lub telefon",
+    "change": "Zmień",
+    "alert": "Ważna informacja:",
+    "newClient": "Nowa klientka",
+    "newClientWithPhone": "Nowa klientka z numerem {{phone}}",
+    "smsConsent": "Zgoda na przypomnienia SMS",
+    "marketingConsent": "Zgoda na marketing",
+    "service": "Usługa",
+    "serviceSearch": "Usługa lub kategoria, np. pedi",
+    "allServices": "Wszystkie usługi",
+    "noServices": "Brak usług.",
+    "person": "Osoba",
+    "day": "Dzień",
+    "time": "Godzina",
+    "duration": "Czas (min)",
+    "until": "do {{time}}",
+    "station": "Stanowisko",
+    "noStation": "nie wymaga stanowiska",
+    "stationAutomatic": "Automatycznie",
+    "stationAuto": "{{name}}{{own}}, wybrane automatycznie",
+    "stationChosen": "{{name}}{{own}}",
+    "ownStation": " (jej stanowisko)",
+    "changeStation": "zmień",
+    "note": "Notatka do wizyty (widzi cały zespół)",
+    "cannotSave": "Nie da się zapisać:",
+    "override": "Zapisz mimo to (zapisze się w historii wizyty)",
+    "save": "Zapisz wizytę",
+    "saved": "Zapisano wizytę: {{client}}, {{when}}."
   },
   "clients": {
     "add": "Dodaj klientkę",
@@ -545,7 +578,8 @@
       "changeConsent": "Zmiana zgody",
       "consentSource": "Gdzie klientka wyraziła zgodę",
       "consentSaved": "Zapisano zgodę.",
-      "merge": "Połącz z duplikatem"
+      "merge": "Połącz z duplikatem",
+      "book": "Umów wizytę"
     },
     "duplicates": {
       "button": "Duplikaty ({{count}})",

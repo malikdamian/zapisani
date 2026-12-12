@@ -13,6 +13,7 @@ import {
   Text,
   Title,
 } from '@mantine/core'
+import { IconPlus } from '@tabler/icons-react'
 import { DatePicker } from '@mantine/dates'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
@@ -44,7 +45,9 @@ import {
 } from './calendar'
 import classes from './CalendarPage.module.css'
 import { CalendarToolbar } from './CalendarToolbar'
+import { type VisitDraft, VisitModal } from './VisitModal'
 import { VisitTile } from './VisitTile'
+import { canBook } from './visitForm'
 
 const localizer = dayjsLocalizer(dayjs)
 const NO_COLOR = '#E9ECEF'
@@ -71,6 +74,8 @@ export function CalendarPage() {
   const me = useCurrentUser()
   const [date, setDate] = useState(() => new Date())
   const [prefs, setPrefs] = useState(() => loadPrefs(me.id))
+  const [draft, setDraft] = useState<VisitDraft | null>(null)
+  const bookable = canBook(me)
   const updatePrefs = (changes: Partial<CalendarPrefs>) =>
     setPrefs((current) => {
       const next = { ...current, ...changes }
@@ -127,9 +132,19 @@ export function CalendarPage() {
 
   return (
     <Stack>
-      <Title order={1} size="h2">
-        {t('modules.calendar')}
-      </Title>
+      <Group justify="space-between">
+        <Title order={1} size="h2">
+          {t('modules.calendar')}
+        </Title>
+        {bookable && (
+          <Button
+            leftSection={<IconPlus size={16} />}
+            onClick={() => setDraft({ staffMember: prefs.view === 'week' ? person : undefined })}
+          >
+            {t('calendar.newVisit')}
+          </Button>
+        )}
+      </Group>
       <CalendarToolbar
         date={date}
         onDate={setDate}
@@ -183,6 +198,18 @@ export function CalendarPage() {
               toolbar={false}
               events={events}
               resources={prefs.view === 'day' ? columns : undefined}
+              selectable={bookable}
+              onSelectSlot={(slot) =>
+                setDraft({
+                  start: slot.start,
+                  staffMember:
+                    typeof slot.resourceId === 'number'
+                      ? slot.resourceId
+                      : prefs.view === 'week'
+                        ? person
+                        : undefined,
+                })
+              }
               resourceIdAccessor="id"
               resourceTitleAccessor="name"
               titleAccessor={(event) => clientName(event.booking.client_info)}
@@ -226,6 +253,12 @@ export function CalendarPage() {
           </Paper>
         </Stack>
       </Group>
+      <VisitModal
+        opened={draft !== null}
+        draft={draft ?? {}}
+        onClose={() => setDraft(null)}
+        onSaved={(booking) => setDate(new Date(booking.items[0].starts_at))}
+      />
     </Stack>
   )
 }
