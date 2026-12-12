@@ -5,13 +5,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ClientImportIssue } from './clientImportIssue'
+import type { ClientImportKindEnum } from './clientImportKindEnum'
 import type { ClientImportRowConsents } from './clientImportRowConsents'
-import type { ClientImportRowKindEnum } from './clientImportRowKindEnum'
 
 export interface ClientImportRow {
   /** The row number in the file. */
   number: number
-  kind: ClientImportRowKindEnum
+  kind: ClientImportKindEnum
   issues: ClientImportIssue[]
   /** The name as written in the file. */
   source_name: string

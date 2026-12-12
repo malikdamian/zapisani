@@ -12,10 +12,9 @@
  * * `check` - to check
  * * `new` - new
  */
-export type ClientImportRowKindEnum =
-  (typeof ClientImportRowKindEnum)[keyof typeof ClientImportRowKindEnum]
+export type ClientImportKindEnum = (typeof ClientImportKindEnum)[keyof typeof ClientImportKindEnum]
 
-export const ClientImportRowKindEnum = {
+export const ClientImportKindEnum = {
   skipped: 'skipped',
   update: 'update',
   same_phone: 'same_phone',

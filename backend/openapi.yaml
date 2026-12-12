@@ -5185,7 +5185,7 @@ components:
       type: object
       properties:
         code:
-          $ref: '#/components/schemas/CodeEnum'
+          $ref: '#/components/schemas/ClientImportIssueEnum'
         row:
           type: integer
           nullable: true
@@ -5197,6 +5197,56 @@ components:
       - code
       - name
       - row
+    ClientImportIssueEnum:
+      enum:
+      - no_name
+      - duplicate_code
+      - name_one_word
+      - name_many_words
+      - no_contact
+      - invalid_phone
+      - placeholder_phone
+      - invalid_email
+      - invalid_birthday
+      - invalid_discount
+      - invalid_date
+      - same_phone
+      - referrer_found
+      - referrer_as_text
+      - staff_as_text
+      - next_visit
+      type: string
+      description: |-
+        * `no_name` - no name
+        * `duplicate_code` - the same code as an earlier row
+        * `name_one_word` - only one word in the name
+        * `name_many_words` - more than three words in the name
+        * `no_contact` - no phone and no e-mail
+        * `invalid_phone` - invalid phone
+        * `placeholder_phone` - 123123123 means no phone
+        * `invalid_email` - invalid e-mail
+        * `invalid_birthday` - invalid birthday
+        * `invalid_discount` - invalid discount
+        * `invalid_date` - invalid date
+        * `same_phone` - same phone
+        * `referrer_found` - referrer found
+        * `referrer_as_text` - referrer kept as text
+        * `staff_as_text` - last staff member kept as text
+        * `next_visit` - next visit
+    ClientImportKindEnum:
+      enum:
+      - skipped
+      - update
+      - same_phone
+      - check
+      - new
+      type: string
+      description: |-
+        * `skipped` - skipped
+        * `update` - update
+        * `same_phone` - same phone
+        * `check` - to check
+        * `new` - new
     ClientImportPreview:
       type: object
       properties:
@@ -5247,7 +5297,7 @@ components:
           type: integer
           description: The row number in the file.
         kind:
-          $ref: '#/components/schemas/ClientImportRowKindEnum'
+          $ref: '#/components/schemas/ClientImportKindEnum'
         issues:
           type: array
           items:
@@ -5303,20 +5353,6 @@ components:
       - source_name
       - source_phone
       - tags
-    ClientImportRowKindEnum:
-      enum:
-      - skipped
-      - update
-      - same_phone
-      - check
-      - new
-      type: string
-      description: |-
-        * `skipped` - skipped
-        * `update` - update
-        * `same_phone` - same phone
-        * `check` - to check
-        * `new` - new
     ClientImportUploadRequest:
       type: object
       properties:
@@ -5594,42 +5630,6 @@ components:
           title: Archived
       required:
       - date
-    CodeEnum:
-      enum:
-      - no_name
-      - duplicate_code
-      - name_one_word
-      - name_many_words
-      - no_contact
-      - invalid_phone
-      - placeholder_phone
-      - invalid_email
-      - invalid_birthday
-      - invalid_discount
-      - invalid_date
-      - same_phone
-      - referrer_found
-      - referrer_as_text
-      - staff_as_text
-      - next_visit
-      type: string
-      description: |-
-        * `no_name` - no name
-        * `duplicate_code` - the same code as an earlier row
-        * `name_one_word` - only one word in the name
-        * `name_many_words` - more than three words in the name
-        * `no_contact` - no phone and no e-mail
-        * `invalid_phone` - invalid phone
-        * `placeholder_phone` - 123123123 means no phone
-        * `invalid_email` - invalid e-mail
-        * `invalid_birthday` - invalid birthday
-        * `invalid_discount` - invalid discount
-        * `invalid_date` - invalid date
-        * `same_phone` - same phone
-        * `referrer_found` - referrer found
-        * `referrer_as_text` - referrer kept as text
-        * `staff_as_text` - last staff member kept as text
-        * `next_visit` - next visit
     CommissionRate:
       type: object
       description: |-

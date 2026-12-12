@@ -4,10 +4,10 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
-import type { CodeEnum } from './codeEnum'
+import type { ClientImportIssueEnum } from './clientImportIssueEnum'
 
 export interface ClientImportIssue {
-  code: CodeEnum
+  code: ClientImportIssueEnum
   /**
    * The earlier row with the same phone, for same_phone.
    * @nullable

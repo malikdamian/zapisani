@@ -143,6 +143,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
           settingsTabs.team,
           async () => (await import('./pages/settings/team/TeamPage')).TeamPage,
         ),
+        tabRoute(
+          settingsTabs.import,
+          async () => (await import('./pages/clients/import/ClientImportPage')).ClientImportPage,
+        ),
       ],
     },
   ],

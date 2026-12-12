@@ -23,9 +23,10 @@
  * * `staff_as_text` - last staff member kept as text
  * * `next_visit` - next visit
  */
-export type CodeEnum = (typeof CodeEnum)[keyof typeof CodeEnum]
+export type ClientImportIssueEnum =
+  (typeof ClientImportIssueEnum)[keyof typeof ClientImportIssueEnum]
 
-export const CodeEnum = {
+export const ClientImportIssueEnum = {
   no_name: 'no_name',
   duplicate_code: 'duplicate_code',
   name_one_word: 'name_one_word',

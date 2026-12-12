@@ -34,7 +34,7 @@ export function readCookie(name: string, cookies: string = document.cookie): str
   return undefined
 }
 
-async function csrfToken(): Promise<string | undefined> {
+export async function csrfToken(): Promise<string | undefined> {
   if (!readCookie(CSRF_COOKIE)) {
     // Django sets the cookie in this response.
     await fetch('/api/auth/csrf/', { credentials: 'same-origin' })
