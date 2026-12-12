@@ -3305,6 +3305,220 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/payroll/agreements/:
+    get:
+      operationId: payroll_agreements_list
+      description: |-
+        The people's contracts by date. Rows are added from a date and never removed, so past
+        months keep their contract.
+      parameters:
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+        description: Only this person's contracts.
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayAgreement'
+          description: ''
+    post:
+      operationId: payroll_agreements_create
+      description: |-
+        Sets a contract from a date. A row of the same person and date is changed (200)
+        instead of added (201).
+      tags:
+      - payroll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayAgreementRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayAgreementRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayAgreementRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayAgreement'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayAgreement'
+          description: ''
+  /api/payroll/agreements/calculation/:
+    get:
+      operationId: payroll_agreements_calculation_retrieve
+      description: |-
+        A person's pay for a month with every step: the contract valid on its first day,
+        the commission of its visits and the year's rates. 404 without a contract.
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+          format: date
+        description: Any day of the month; this month.
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+        required: true
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonthPay'
+          description: ''
+  /api/payroll/rates/:
+    get:
+      operationId: payroll_rates_list
+      description: The rates of each year, newest first. The list always has the current
+        year.
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayrollRates'
+          description: ''
+    post:
+      operationId: payroll_rates_create
+      description: 'Adds a year: the previous year''s rates with what the law changed
+        that year.'
+      tags:
+      - payroll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewYearRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NewYearRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NewYearRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRates'
+          description: ''
+  /api/payroll/rates/{id}/:
+    get:
+      operationId: payroll_rates_retrieve
+      description: The rates of each year, newest first. The list always has the current
+        year.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payroll rates.
+        required: true
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRates'
+          description: ''
+    patch:
+      operationId: payroll_rates_partial_update
+      description: The rates of each year, newest first. The list always has the current
+        year.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payroll rates.
+        required: true
+      tags:
+      - payroll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollRatesRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollRatesRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollRatesRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollRates'
+          description: ''
+  /api/payroll/rates/{id}/history/:
+    get:
+      operationId: payroll_rates_history_list
+      description: The rates of each year, newest first. The list always has the current
+        year.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payroll rates.
+        required: true
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
   /api/sales/:
     get:
       operationId: sales_list
@@ -7228,6 +7442,16 @@ components:
         * `reception` - At the reception
         * `form` - Form
         * `online` - Online
+    ContractTypeEnum:
+      enum:
+      - employment
+      - mandate
+      - b2b
+      type: string
+      description: |-
+        * `employment` - Employment contract
+        * `mandate` - Contract of mandate
+        * `b2b` - B2B
     CopyMonthRequest:
       type: object
       description: Limits the ``staff_member`` field of a plain serializer to the
@@ -8293,6 +8517,139 @@ components:
       required:
       - other
       - take
+    MonthPay:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+        agreement:
+          $ref: '#/components/schemas/PayAgreement'
+        base_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Commission of the month's visits.
+        gross:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        pension_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        disability_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        sickness_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        social_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        health:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        costs:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tax_base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The tax advance.
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        pension_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        disability_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        accident_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        labour_fund:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        fgsp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        employer_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Gross plus the employer's contributions.
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayStep'
+      required:
+      - accident_employer
+      - agreement
+      - base_salary
+      - commission
+      - cost
+      - costs
+      - disability_employee
+      - disability_employer
+      - employer_total
+      - fgsp
+      - gross
+      - health
+      - labour_fund
+      - month
+      - net
+      - pension_employee
+      - pension_employer
+      - sickness_employee
+      - social_employee
+      - steps
+      - tax
+      - tax_base
     MoveDirectionEnum:
       enum:
       - up
@@ -8308,6 +8665,15 @@ components:
           $ref: '#/components/schemas/MoveDirectionEnum'
       required:
       - direction
+    NewYearRequest:
+      type: object
+      properties:
+        year:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+      required:
+      - year
     NextVisit:
       type: object
       properties:
@@ -8916,6 +9282,93 @@ components:
         is_closed:
           type: boolean
           title: Closed
+    PatchedPayrollRatesRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        pension_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Pension, employee (%)
+        pension_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Pension, employer (%)
+        disability_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Disability, employee (%)
+        disability_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Disability, employer (%)
+        sickness_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Sickness (%)
+        accident_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Accident (%)
+        health:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Health insurance (%)
+        labour_fund:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Labour Fund (%)
+        fgsp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: FGŚP (%)
+        tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Tax rate (%)
+        high_tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Higher tax rate (%)
+        tax_threshold:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Higher rate from (yearly income)
+        tax_reduction:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Monthly tax reduction
+        employment_costs:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Monthly costs of earning income
+        mandate_costs:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Mandate costs of earning income (%)
+        minimum_wage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
     PatchedRecurringExpenseRequest:
       type: object
       description: |-
@@ -9266,6 +9719,143 @@ components:
           type: string
           title: For whom
           maxLength: 200
+    PayAgreement:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        staff_member:
+          type: integer
+          title: Person
+        contract_type:
+          allOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          title: Contract
+        gross_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+        student_under_26:
+          type: boolean
+          description: A contract of mandate only.
+        sickness_insurance:
+          type: boolean
+          description: A contract of mandate only.
+      required:
+      - contract_type
+      - id
+      - staff_member
+      - valid_from
+    PayAgreementRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        staff_member:
+          type: integer
+          title: Person
+        contract_type:
+          allOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          title: Contract
+        gross_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        valid_from:
+          type: string
+          format: date
+        student_under_26:
+          type: boolean
+          description: A contract of mandate only.
+        sickness_insurance:
+          type: boolean
+          description: A contract of mandate only.
+      required:
+      - contract_type
+      - staff_member
+      - valid_from
+    PayStep:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/PayStepEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        base:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Percent of the base.
+      required:
+      - amount
+      - base
+      - key
+      - rate
+    PayStepEnum:
+      enum:
+      - pension_employee
+      - disability_employee
+      - sickness_employee
+      - social_employee
+      - health
+      - costs
+      - tax_base
+      - tax
+      - high_tax
+      - tax_reduction
+      - tax_advance
+      - net
+      - pension_employer
+      - disability_employer
+      - accident_employer
+      - labour_fund
+      - fgsp
+      - employer_total
+      - cost
+      type: string
+      description: |-
+        * `pension_employee` - pension_employee
+        * `disability_employee` - disability_employee
+        * `sickness_employee` - sickness_employee
+        * `social_employee` - social_employee
+        * `health` - health
+        * `costs` - costs
+        * `tax_base` - tax_base
+        * `tax` - tax
+        * `high_tax` - high_tax
+        * `tax_reduction` - tax_reduction
+        * `tax_advance` - tax_advance
+        * `net` - net
+        * `pension_employer` - pension_employer
+        * `disability_employer` - disability_employer
+        * `accident_employer` - accident_employer
+        * `labour_fund` - labour_fund
+        * `fgsp` - fgsp
+        * `employer_total` - employer_total
+        * `cost` - cost
     PaymentMethodEnum:
       enum:
       - cash
@@ -9278,6 +9868,102 @@ components:
         * `card` - Card
         * `transfer` - Bank transfer
         * `blik` - BLIK
+    PayrollRates:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        year:
+          type: integer
+          readOnly: true
+        pension_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Pension, employee (%)
+        pension_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Pension, employer (%)
+        disability_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Disability, employee (%)
+        disability_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Disability, employer (%)
+        sickness_employee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Sickness (%)
+        accident_employer:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Accident (%)
+        health:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Health insurance (%)
+        labour_fund:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Labour Fund (%)
+        fgsp:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: FGŚP (%)
+        tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Tax rate (%)
+        high_tax_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Higher tax rate (%)
+        tax_threshold:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Higher rate from (yearly income)
+        tax_reduction:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Monthly tax reduction
+        employment_costs:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Monthly costs of earning income
+        mandate_costs:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Mandate costs of earning income (%)
+        minimum_wage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - id
+      - year
     PermissionEnum:
       enum:
       - view_finance

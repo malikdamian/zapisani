@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "clients",
     "bookings",
     "sales",
+    "payroll",
 ]
 
 MIDDLEWARE = [
@@ -158,6 +159,7 @@ SPECTACULAR_SETTINGS = {
         "VoucherStatusEnum": "sales.models.VoucherStatus",
         "VoucherStatusFilterEnum": "sales.vouchers_api.STATUS_FILTERS",
         "VoucherEventEnum": "sales.vouchers_api.VoucherEvent",
+        "PayStepEnum": "payroll.api.PAY_STEP_CHOICES",
     },
 }
 

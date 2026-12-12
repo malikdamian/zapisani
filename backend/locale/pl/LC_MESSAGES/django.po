@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 20:55+0100\n"
+"POT-Creation-Date: 2026-12-12 21:11+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -1556,6 +1556,132 @@ msgstr "Koszty razem"
 msgid "What is left"
 msgstr "Zostaje"
 
+#: payroll/api.py:155 scheduling/shifts_api.py:193
+#: scheduling/time_off_api.py:145 staff/commission_api.py:93
+msgid "Enter a number."
+msgstr "Podaj liczbę."
+
+#: payroll/api.py:191
+msgid "This person has no contract on the month's first day."
+msgstr "Ta osoba nie ma umowy w pierwszym dniu miesiąca."
+
+#: payroll/api.py:234
+msgid "This year already has rates."
+msgstr "Ten rok ma już stawki."
+
+#: payroll/models.py:18
+msgid "Employment contract"
+msgstr "Umowa o pracę"
+
+#: payroll/models.py:19
+msgid "Contract of mandate"
+msgstr "Umowa zlecenie"
+
+#: payroll/models.py:20
+msgid "B2B"
+msgstr "B2B"
+
+#: payroll/models.py:31 scheduling/models.py:92 scheduling/models.py:136
+#: staff/models.py:138
+msgid "person"
+msgstr "osoba"
+
+#: payroll/models.py:34 payroll/models.py:53
+msgid "contract"
+msgstr "umowa"
+
+#: payroll/models.py:40
+msgid "gross salary"
+msgstr "wynagrodzenie brutto"
+
+#: payroll/models.py:46 staff/models.py:166
+msgid "valid from"
+msgstr "obowiązuje od"
+
+#: payroll/models.py:48
+msgid "student under 26"
+msgstr "student do 26 lat"
+
+#: payroll/models.py:50
+msgid "sickness insurance"
+msgstr "ubezpieczenie chorobowe"
+
+#: payroll/models.py:54
+msgid "contracts"
+msgstr "umowy"
+
+#: payroll/models.py:96
+msgid "year"
+msgstr "rok"
+
+#: payroll/models.py:97
+msgid "pension, employee (%)"
+msgstr "emerytalne, pracownik (%)"
+
+#: payroll/models.py:98
+msgid "pension, employer (%)"
+msgstr "emerytalne, pracodawca (%)"
+
+#: payroll/models.py:99
+msgid "disability, employee (%)"
+msgstr "rentowe, pracownik (%)"
+
+#: payroll/models.py:100
+msgid "disability, employer (%)"
+msgstr "rentowe, pracodawca (%)"
+
+#: payroll/models.py:101
+msgid "sickness (%)"
+msgstr "chorobowe (%)"
+
+#: payroll/models.py:103
+msgid "accident (%)"
+msgstr "wypadkowe (%)"
+
+#: payroll/models.py:104
+msgid "health insurance (%)"
+msgstr "zdrowotne (%)"
+
+#: payroll/models.py:105
+msgid "Labour Fund (%)"
+msgstr "Fundusz Pracy (%)"
+
+#: payroll/models.py:106
+msgid "FGŚP (%)"
+msgstr "FGŚP (%)"
+
+#: payroll/models.py:107
+msgid "tax rate (%)"
+msgstr "stawka podatku (%)"
+
+#: payroll/models.py:108
+msgid "higher tax rate (%)"
+msgstr "wyższa stawka podatku (%)"
+
+#: payroll/models.py:109
+msgid "higher rate from (yearly income)"
+msgstr "wyższa stawka od (dochód roczny)"
+
+#: payroll/models.py:110
+msgid "monthly tax reduction"
+msgstr "miesięczna kwota zmniejszająca podatek"
+
+#: payroll/models.py:111
+msgid "monthly costs of earning income"
+msgstr "miesięczne koszty uzyskania przychodu"
+
+#: payroll/models.py:112
+msgid "mandate costs of earning income (%)"
+msgstr "koszty uzyskania przychodu zlecenia (%)"
+
+#: payroll/models.py:113
+msgid "minimum wage"
+msgstr "płaca minimalna"
+
+#: payroll/models.py:116 payroll/models.py:117
+msgid "payroll rates"
+msgstr "stawki płacowe"
+
 #: sales/bulk.py:109
 msgid "The visit changed meanwhile. Refresh the list."
 msgstr "Wizyta zmieniła się w międzyczasie. Odśwież listę."
@@ -2041,10 +2167,6 @@ msgstr "urlop wymaga akceptacji"
 msgid "schedule settings"
 msgstr "ustawienia grafiku"
 
-#: scheduling/models.py:92 scheduling/models.py:136 staff/models.py:138
-msgid "person"
-msgstr "osoba"
-
 #: scheduling/models.py:95
 msgid "start"
 msgstr "początek"
@@ -2153,11 +2275,6 @@ msgstr "Ten tydzień nie należy do tego miesiąca."
 #: scheduling/shifts_api.py:157 scheduling/shifts_api.py:224
 msgid "You can change only your own schedule."
 msgstr "Możesz zmieniać tylko swój grafik."
-
-#: scheduling/shifts_api.py:193 scheduling/time_off_api.py:145
-#: staff/commission_api.py:93
-msgid "Enter a number."
-msgstr "Podaj liczbę."
 
 #: scheduling/shifts_api.py:217
 msgid "You cannot change the schedule."
@@ -2475,10 +2592,6 @@ msgstr "własne stanowiska"
 #: staff/models.py:159
 msgid "rate (%)"
 msgstr "stawka (%)"
-
-#: staff/models.py:166
-msgid "valid from"
-msgstr "obowiązuje od"
 
 #
 #: staff/models.py:169
