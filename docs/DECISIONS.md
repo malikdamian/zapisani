@@ -183,6 +183,13 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
   chosen automatically (the person's own unit first) and can be changed to another free one.
 - Rules 1–2 are checked per BookingItem and only for active items (scheduled, confirmed, completed);
   cancelled, no-show and deleted items free the slot (see ADR 003).
+- Only scheduled and confirmed visits can be moved; a cancelled one is restored first. Saving
+  over rules 3–4 stores which warnings were accepted, so the visit history shows them.
+- Times are computed in UTC, so a visit over a daylight-saving change lasts its real length.
+- API: `calendar/` lists the visits of a date range (at most 42 days) or, with `changed_since`,
+  every visit changed since then on any day and with any status, so a calendar can drop a visit
+  that moved away (ADR 008). `check/` answers what saving would say without saving, for the form;
+  `free-slots/` gives the start times when a person is free for a service on a day.
 
 ## Appointment statuses
 | Status | Allowed transitions | Counts toward revenue/commission |
@@ -194,7 +201,11 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 | no_show | completed, scheduled (correction by owner/manager only) | no |
 | deleted | – (hidden) | no |
 
-- A reason is required when a booking is cancelled.
+- A reason is required when a booking is cancelled. "Cancelled by the client" fits only
+  `cancelled_client` and "cancelled by the salon" only `cancelled_salon`; the other reasons fit
+  both. Restoring a visit clears the reason.
+- Corrections (from `completed` or `no_show`) need `correct_bookings` (owner and manager by
+  default); `deleted` needs `delete_bookings` (the owner).
 - `deleted` is only for bookings created by mistake; only the owner can set it. It is a soft delete,
   kept in history. A completed booking cannot be deleted.
 - `no_show` raises the no-show counter on the client card; a correction lowers it again.
@@ -237,8 +248,10 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`,
   `view_all_schedules`, `edit_all_schedules`, `manage_staff`, `manage_services`, `manage_settings`,
   `export_data`, `cash_desk`, `manage_clients`, `manage_own_bookings`, `manage_all_bookings`,
-  `override_booking_rules`. Modules add their own flags when they are built.
-- Defaults: owner and manager have all flags; reception `edit_own_schedule`, `view_all_schedules`
+  `override_booking_rules`, `correct_bookings`, `delete_bookings`. Modules add their own flags
+  when they are built.
+- Defaults: the owner has all flags, the manager all but `delete_bookings` (deleting a visit made
+  by mistake is for the owner); reception `edit_own_schedule`, `view_all_schedules`
   (it books visits for everyone), `cash_desk`, `manage_clients`, `manage_own_bookings` and
   `manage_all_bookings`; staff `edit_own_schedule`, `manage_clients` and `manage_own_bookings`
   (no finance access, only their own earnings).

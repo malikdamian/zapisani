@@ -15,6 +15,16 @@ export const PERMISSION_GROUPS = [
     permissions: ['manage_clients'],
   },
   {
+    key: 'bookings',
+    permissions: [
+      'manage_own_bookings',
+      'manage_all_bookings',
+      'override_booking_rules',
+      'correct_bookings',
+      'delete_bookings',
+    ],
+  },
+  {
     key: 'salon',
     permissions: ['manage_staff', 'manage_services', 'manage_settings', 'export_data'],
   },

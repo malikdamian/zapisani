@@ -891,6 +891,7 @@
       "finance": "Finanse",
       "schedule": "Grafik",
       "clients": "Klienci",
+      "bookings": "Wizyty",
       "salon": "Salon"
     },
     "cash_desk": {
@@ -940,6 +941,26 @@
     "manage_clients": {
       "label": "Klienci",
       "description": "Dodawanie i zmiana klientów, tagi, zgody i archiwizacja."
+    },
+    "manage_own_bookings": {
+      "label": "Własne wizyty",
+      "description": "Zapisywanie, przenoszenie i odwoływanie swoich przyszłych wizyt."
+    },
+    "manage_all_bookings": {
+      "label": "Wizyty wszystkich",
+      "description": "Zapisywanie i zmiana wizyt całego zespołu, także minionych."
+    },
+    "override_booking_rules": {
+      "label": "Zapis mimo ostrzeżeń",
+      "description": "Wizyta poza grafikiem, w dzień wolny lub u osoby, która nie wykonuje usługi. Zapisuje się w historii wizyty."
+    },
+    "correct_bookings": {
+      "label": "Poprawianie wizyt",
+      "description": "Zmiana statusu zakończonej wizyty lub nieobecności klientki."
+    },
+    "delete_bookings": {
+      "label": "Usuwanie wizyt",
+      "description": "Usunięcie wizyty dodanej przez pomyłkę. Zostaje w historii."
     }
   },
   "history": {

@@ -1,0 +1,494 @@
+import datetime as dt
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from django.db.models import F, Min, QuerySet
+from django.utils.translation import gettext_lazy as _
+from django_filters import rest_framework as filters
+from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema
+from rest_framework import mixins, serializers, status, viewsets
+from rest_framework.decorators import action
+from rest_framework.pagination import PageNumberPagination
+from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from clients.models import Client
+from core.api import (
+    HistoryEntrySerializer,
+    TenantScopedModelSerializer,
+    TenantScopedSerializer,
+    TenantScopedViewSetMixin,
+)
+from core.history import HistoryEntry, entries_from_rows, history_entries
+from core.models import Perm
+from core.permissions import current_membership
+from core.tenancy import request_membership
+from services.models import Resource, Service
+from staff.models import StaffMember
+
+from . import rules
+from .models import (
+    Booking,
+    BookingItem,
+    BookingStatus,
+    BookingWarning,
+    CancelReason,
+)
+from .rules import DURATION_STEP, MAX_DURATION, ItemRequest, plan_visit
+from .visits import (
+    VersionConflict,
+    VisitChanges,
+    VisitData,
+    change_status,
+    create_visit,
+    update_visit,
+)
+
+# The longest range the calendar asks for at once: a week now, a month in step 3b.
+MAX_RANGE_DAYS = 42
+# History rows saved this close together by one person are one change of the visit.
+SAME_CHANGE = dt.timedelta(seconds=2)
+
+
+class CanBook(BasePermission):
+    """Everyone sees the calendar; booking needs ``manage_own_bookings`` or
+    ``manage_all_bookings`` (which visits exactly is checked in ``visits.check_may_change``)."""
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        if request.method in SAFE_METHODS:
+            return True
+        membership = request_membership(request)
+        return membership is not None and (
+            membership.has_perm(Perm.MANAGE_OWN_BOOKINGS)
+            or membership.has_perm(Perm.MANAGE_ALL_BOOKINGS)
+        )
+
+
+# --- Output ------------------------------------------------------------------------------------
+
+
+class BookingClientSerializer(serializers.ModelSerializer[Client]):
+    """What a calendar tile shows about the client."""
+
+    class Meta:
+        model = Client
+        fields = ["id", "first_name", "last_name", "phone", "alert"]
+
+
+class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
+    class Meta:
+        model = BookingItem
+        fields = [
+            "id",
+            "position",
+            "service",
+            "staff_member",
+            "resource",
+            "starts_at",
+            "ends_at",
+            "duration_minutes",
+            "price",
+            "price_max",
+        ]
+        read_only_fields = fields
+
+
+class BookingSerializer(TenantScopedModelSerializer[Booking]):
+    client_info = BookingClientSerializer(source="client", read_only=True)
+    items = BookingItemSerializer(many=True, read_only=True)
+    overridden_rules = serializers.ListField(
+        child=serializers.ChoiceField(choices=BookingWarning.choices),
+        source="overridden_rule_codes",
+        read_only=True,
+        help_text="Warnings the visit was saved despite.",
+    )
+
+    class Meta:
+        model = Booking
+        fields = [
+            "id",
+            "client",
+            "client_info",
+            "status",
+            "cancel_reason",
+            "cancel_note",
+            "status_changed_at",
+            "status_changed_by",
+            "note",
+            "source",
+            "created_by",
+            "created_at",
+            "updated_at",
+            "version",
+            "overridden_rules",
+            "items",
+        ]
+        read_only_fields = fields
+
+
+class PlannedItemSerializer(serializers.Serializer[None]):
+    starts_at = serializers.DateTimeField()
+    ends_at = serializers.DateTimeField()
+    duration_minutes = serializers.IntegerField()
+    resource = serializers.IntegerField(allow_null=True, help_text="The chosen station unit.")
+
+
+class WarningSerializer(serializers.Serializer[None]):
+    code = serializers.ChoiceField(choices=BookingWarning.choices)
+    message = serializers.CharField()
+    item = serializers.IntegerField(help_text="Index of the service in the request.")
+
+
+class PlanSerializer(serializers.Serializer[dict[str, Any]]):
+    items = PlannedItemSerializer(many=True)
+    conflicts = serializers.ListField(
+        child=serializers.CharField(), help_text="Rules 1-2: the visit cannot be saved."
+    )
+    warnings = WarningSerializer(
+        many=True, help_text="Rules 3-4: saving needs accept_warnings and override_booking_rules."
+    )
+
+
+class FreeSlotSerializer(serializers.Serializer[dict[str, Any]]):
+    starts_at = serializers.DateTimeField()
+
+
+# --- Input -------------------------------------------------------------------------------------
+
+
+class ItemInputSerializer(TenantScopedSerializer[None]):
+    service = serializers.PrimaryKeyRelatedField(queryset=Service.objects.all())
+    staff_member = serializers.PrimaryKeyRelatedField(queryset=StaffMember.objects.all())
+    starts_at = serializers.DateTimeField()
+    duration_minutes = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=DURATION_STEP,
+        max_value=MAX_DURATION,
+        help_text="Empty: the length of the service.",
+    )
+    resource = serializers.PrimaryKeyRelatedField(
+        queryset=Resource.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="Empty: chosen automatically, the person's own unit first.",
+    )
+
+
+def item_requests(items: list[dict[str, Any]]) -> list[ItemRequest]:
+    return [
+        ItemRequest(
+            item["service"],
+            item["staff_member"],
+            item["starts_at"],
+            item.get("duration_minutes"),
+            item.get("resource"),
+        )
+        for item in items
+    ]
+
+
+class VisitSerializer(TenantScopedSerializer[None]):
+    client = serializers.PrimaryKeyRelatedField(queryset=Client.objects.all())
+    note = serializers.CharField(required=False, allow_blank=True, default="")
+    items = ItemInputSerializer(many=True, allow_empty=False)
+    accept_warnings = serializers.BooleanField(
+        default=False, help_text="Save despite the warnings (needs override_booking_rules)."
+    )
+
+
+class VisitChangeSerializer(TenantScopedSerializer[None]):
+    version = serializers.IntegerField(
+        help_text="The version the change started from; 409 when the visit changed meanwhile."
+    )
+    client = serializers.PrimaryKeyRelatedField(queryset=Client.objects.all(), required=False)
+    note = serializers.CharField(required=False, allow_blank=True)
+    items = ItemInputSerializer(many=True, required=False, allow_empty=False)
+    accept_warnings = serializers.BooleanField(default=False)
+
+
+class StatusChangeSerializer(serializers.Serializer[None]):
+    version = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=BookingStatus.choices)
+    cancel_reason = serializers.ChoiceField(
+        choices=CancelReason.choices, required=False, allow_blank=True, default=""
+    )
+    cancel_note = serializers.CharField(
+        required=False, allow_blank=True, default="", max_length=500
+    )
+
+
+class CheckSerializer(TenantScopedSerializer[None]):
+    items = ItemInputSerializer(many=True, allow_empty=False)
+    booking = serializers.PrimaryKeyRelatedField(
+        queryset=Booking.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="The visit being changed, so it does not clash with itself.",
+    )
+
+
+class CalendarQuerySerializer(serializers.Serializer[None]):
+    start = serializers.DateField(required=False, help_text="First day (salon time).")
+    end = serializers.DateField(required=False, help_text="Last day, included.")
+    changed_since = serializers.DateTimeField(
+        required=False,
+        help_text="Only visits changed after this moment, on any day and with any status "
+        "(also deleted), so a calendar can drop a visit that moved away. Without it, "
+        "start and end are needed.",
+    )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if "changed_since" in attrs:
+            return attrs
+        start, end = attrs.get("start"), attrs.get("end")
+        if start is None or end is None:
+            raise serializers.ValidationError(_("Give the first and the last day."))
+        if not 0 <= (end - start).days < MAX_RANGE_DAYS:
+            raise serializers.ValidationError(
+                _("Choose at most %(days)d days.") % {"days": MAX_RANGE_DAYS}
+            )
+        return attrs
+
+
+class FreeSlotsQuerySerializer(TenantScopedSerializer[None]):
+    staff_member = serializers.PrimaryKeyRelatedField(queryset=StaffMember.objects.all())
+    service = serializers.PrimaryKeyRelatedField(queryset=Service.objects.all())
+    date = serializers.DateField()
+    duration_minutes = serializers.IntegerField(
+        required=False, min_value=DURATION_STEP, max_value=MAX_DURATION
+    )
+
+
+# --- Views -------------------------------------------------------------------------------------
+
+
+class BookingFilter(filters.FilterSet):  # type: ignore[misc]
+    client = filters.NumberFilter(field_name="client_id")
+    status = filters.MultipleChoiceFilter(choices=BookingStatus.choices)
+
+    class Meta:
+        model = Booking
+        fields = ["client", "status"]
+
+
+class BookingPagination(PageNumberPagination):
+    page_size = 50
+
+
+def visit_history(booking: Booking) -> list[HistoryEntry]:
+    """Changes of the visit and of its services as one list, newest first.
+
+    One save writes a row for the visit and one for each service; rows saved together by one
+    person become one entry.
+    """
+    entries = [(entry, ("visit", booking.pk)) for entry in history_entries(booking)]
+    rows = BookingItem.history.filter(booking_id=booking.pk)
+    for item_id in set(rows.values_list("id", flat=True)):
+        for entry in entries_from_rows(BookingItem, rows.filter(id=item_id)):
+            # Service rows live in another table; negative ids keep the entry ids unique.
+            entry.id = -entry.id
+            entries.append((entry, ("item", item_id)))
+    merged: list[tuple[HistoryEntry, set[tuple[str, int]]]] = []
+    for entry, record in sorted(entries, key=lambda pair: pair[0].date):
+        if merged:
+            last, records = merged[-1]
+            # One save writes each record once, so a second row of a record is a new change.
+            if (
+                record not in records
+                and last.user == entry.user
+                and entry.date - last.date < SAME_CHANGE
+            ):
+                last.changes += entry.changes
+                records.add(record)
+                continue
+        merged.append((entry, {record}))
+    return [entry for entry, _records in merged[::-1]]
+
+
+class BookingViewSet(
+    TenantScopedViewSetMixin[Booking],
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet[Booking],
+):
+    """Visits (CAL-1). The calendar reads ``calendar/``; the plain list is for a client's card."""
+
+    queryset = Booking.objects.select_related("client").prefetch_related("items")
+    serializer_class = BookingSerializer
+    permission_classes = [IsAuthenticated, CanBook]
+    pagination_class = BookingPagination
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = BookingFilter
+
+    def get_queryset(self) -> QuerySet[Booking]:
+        bookings = super().get_queryset()
+        if self.action == "list":
+            bookings = (
+                bookings.exclude(status=BookingStatus.DELETED)
+                .annotate(first_start=Min("items__starts_at"))
+                .order_by(F("first_start").desc(nulls_last=True), "-pk")
+            )
+        return bookings
+
+    def _fresh(self, booking: Booking) -> Response:
+        return Response(self.get_serializer(self.get_queryset().get(pk=booking.pk)).data)
+
+    def _conflict(self, conflict: VersionConflict) -> Response:
+        response = self._fresh(conflict.booking)
+        response.status_code = status.HTTP_409_CONFLICT
+        return response
+
+    @extend_schema(request=VisitSerializer, responses={201: BookingSerializer})
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Books a visit. Rules 1-2 give errors under ``items``; rules 3-4 give ``warnings``
+        unless ``accept_warnings`` is set (with ``override_booking_rules``)."""
+        data = VisitSerializer(data=request.data, context=self.get_serializer_context())
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        booking = create_visit(
+            current_membership(request),
+            VisitData(values["client"], item_requests(values["items"]), values["note"]),
+            values["accept_warnings"],
+        )
+        response = self._fresh(booking)
+        response.status_code = status.HTTP_201_CREATED
+        return response
+
+    @extend_schema(
+        request=VisitChangeSerializer, responses={200: BookingSerializer, 409: BookingSerializer}
+    )
+    def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Changes the visit. 409 with the current visit when it changed after ``version``."""
+        booking = self.get_object()
+        data = VisitChangeSerializer(data=request.data, context=self.get_serializer_context())
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        changes = VisitChanges(
+            version=values["version"],
+            client=values.get("client"),
+            items=item_requests(values["items"]) if "items" in values else None,
+            note=values.get("note"),
+        )
+        try:
+            booking = update_visit(
+                current_membership(request), booking, changes, values["accept_warnings"]
+            )
+        except VersionConflict as conflict:
+            return self._conflict(conflict)
+        return self._fresh(booking)
+
+    @extend_schema(
+        request=StatusChangeSerializer, responses={200: BookingSerializer, 409: BookingSerializer}
+    )
+    @action(detail=True, methods=["post"], url_path="status")
+    def set_status(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Changes the status as DECISIONS.md "Appointment statuses" allows."""
+        booking = self.get_object()
+        data = StatusChangeSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        try:
+            booking = change_status(
+                current_membership(request),
+                booking,
+                values["version"],
+                values["status"],
+                values["cancel_reason"],
+                values["cancel_note"],
+            )
+        except VersionConflict as conflict:
+            return self._conflict(conflict)
+        return self._fresh(booking)
+
+    @extend_schema(request=None, responses=HistoryEntrySerializer(many=True), filters=False)
+    @action(detail=True, methods=["get"], pagination_class=None)
+    def history(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        entries = visit_history(self.get_object())
+        return Response([HistoryEntrySerializer(entry).data for entry in entries])
+
+    @extend_schema(
+        parameters=[CalendarQuerySerializer],
+        responses=BookingSerializer(many=True),
+        filters=False,
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def calendar(self, request: Request) -> Response:
+        """Visits with a service between ``start`` and ``end`` (not deleted), or with
+        ``changed_since`` every visit changed since then (ADR 008)."""
+        query = CalendarQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        values = query.validated_data
+        tenant = current_membership(request).tenant
+        bookings = Booking.objects.for_tenant(tenant)
+        if "changed_since" in values:
+            bookings = bookings.filter(updated_at__gt=values["changed_since"])
+        else:
+            zone = ZoneInfo(tenant.time_zone)
+            first = dt.datetime.combine(values["start"], dt.time(), zone)
+            last = dt.datetime.combine(values["end"] + dt.timedelta(days=1), dt.time(), zone)
+            in_range = BookingItem.objects.filter(starts_at__lt=last, ends_at__gt=first)
+            bookings = bookings.exclude(status=BookingStatus.DELETED).filter(
+                pk__in=in_range.values("booking_id")
+            )
+        bookings = bookings.select_related("client").prefetch_related("items").order_by("pk")
+        return Response(self.get_serializer(bookings, many=True).data)
+
+    @extend_schema(request=CheckSerializer, responses=PlanSerializer)
+    @action(detail=False, methods=["post"])
+    def check(self, request: Request) -> Response:
+        """What saving would say, without saving: ends, chosen stations, errors and warnings.
+        The visit form calls it while the person fills it in."""
+        data = CheckSerializer(data=request.data, context=self.get_serializer_context())
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        plan = plan_visit(
+            current_membership(request).tenant,
+            item_requests(values["items"]),
+            values.get("booking"),
+        )
+        result = {
+            "items": [
+                {
+                    "starts_at": item.request.starts_at,
+                    "ends_at": item.ends_at,
+                    "duration_minutes": item.duration_minutes,
+                    "resource": item.resource.pk if item.resource else None,
+                }
+                for item in plan.items
+            ],
+            "conflicts": plan.errors,
+            "warnings": [vars(warning) for warning in plan.warnings],
+        }
+        return Response(PlanSerializer(result).data)
+
+    @extend_schema(
+        parameters=[FreeSlotsQuerySerializer],
+        responses=FreeSlotSerializer(many=True),
+        filters=False,
+    )
+    @action(detail=False, methods=["get"], url_path="free-slots", pagination_class=None)
+    def free_slots(self, request: Request) -> Response:
+        """Start times when the person is free for the service that day, every 5 minutes."""
+        query = FreeSlotsQuerySerializer(
+            data=request.query_params, context=self.get_serializer_context()
+        )
+        query.is_valid(raise_exception=True)
+        values = query.validated_data
+        service = values["service"]
+        duration = values.get("duration_minutes") or service.duration_minutes
+        if not duration:
+            raise serializers.ValidationError(
+                {"duration_minutes": [_("Enter the length of the visit.")]}
+            )
+        slots = rules.free_slots(
+            current_membership(request).tenant,
+            values["staff_member"],
+            service,
+            values["date"],
+            duration,
+        )
+        return Response([FreeSlotSerializer({"starts_at": slot}).data for slot in slots])

@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.postgres",
     "rest_framework",
     "drf_spectacular",
     "simple_history",
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     "services",
     "scheduling",
     "clients",
+    "bookings",
 ]
 
 MIDDLEWARE = [
@@ -145,6 +147,10 @@ SPECTACULAR_SETTINGS = {
         "ClientImportIssueEnum": "clients.bm_import.ClientImportIssue",
         "DuplicateReasonEnum": "clients.merge.DuplicateReason",
         "MergeFieldGroupEnum": "clients.merge.MERGE_FIELD_CHOICES",
+        "BookingStatusEnum": "bookings.models.BookingStatus",
+        "BookingWarningEnum": "bookings.models.BookingWarning",
+        "CancelReasonEnum": "bookings.models.CancelReason",
+        "BookingSourceEnum": "bookings.models.BookingSource",
     },
 }
 

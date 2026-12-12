@@ -54,10 +54,16 @@ class HistoryEntry:
 
 def history_entries(record: TenantScopedModel) -> list[HistoryEntry]:
     """The record's history, newest first. Saves that changed nothing visible are left out."""
-    model = type(record)
+    return entries_from_rows(type(record), record.history.all())
+
+
+def entries_from_rows(
+    model: type[TenantScopedModel], rows: models.QuerySet[Any]
+) -> list[HistoryEntry]:
+    """``history_entries`` for the history rows of one record, e.g. of a deleted one."""
     entries: list[HistoryEntry] = []
     previous = None
-    for row in record.history.select_related("history_user").order_by("history_date", "pk"):
+    for row in rows.select_related("history_user").order_by("history_date", "pk"):
         current = row.instance
         action = HISTORY_TYPES[row.history_type]
         changes = describe_changes(

@@ -9,7 +9,8 @@ from core.permissions import HasPerm
 EVERYTHING = set(Perm)
 DEFAULTS = {
     Role.OWNER: EVERYTHING,
-    Role.MANAGER: EVERYTHING,
+    # Deleting a visit made by mistake is for the owner.
+    Role.MANAGER: EVERYTHING - {Perm.DELETE_BOOKINGS},
     # No finance access and only their own earnings (W03); the front desk runs the cash desk.
     # Everyone adds and edits clients (step 2 spec).
     Role.RECEPTION: {
@@ -17,8 +18,10 @@ DEFAULTS = {
         Perm.VIEW_ALL_SCHEDULES,
         Perm.CASH_DESK,
         Perm.MANAGE_CLIENTS,
+        Perm.MANAGE_OWN_BOOKINGS,
+        Perm.MANAGE_ALL_BOOKINGS,
     },
-    Role.STAFF: {Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS},
+    Role.STAFF: {Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS, Perm.MANAGE_OWN_BOOKINGS},
 }
 
 
@@ -33,7 +36,11 @@ def test_overrides_change_single_permissions():
         role=Role.STAFF, permission_overrides={"view_finance": True, "edit_own_schedule": False}
     )
 
-    assert membership.permissions == [Perm.VIEW_FINANCE, Perm.MANAGE_CLIENTS]
+    assert membership.permissions == [
+        Perm.VIEW_FINANCE,
+        Perm.MANAGE_CLIENTS,
+        Perm.MANAGE_OWN_BOOKINGS,
+    ]
 
 
 def test_owner_always_has_every_permission():
@@ -45,13 +52,17 @@ def test_owner_always_has_every_permission():
 def test_overrides_of_removed_flags_are_ignored():
     membership = Membership(role=Role.STAFF, permission_overrides={"old_flag": True})
 
-    assert membership.permissions == [Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_CLIENTS]
+    assert membership.permissions == [
+        Perm.EDIT_OWN_SCHEDULE,
+        Perm.MANAGE_CLIENTS,
+        Perm.MANAGE_OWN_BOOKINGS,
+    ]
 
 
 def test_set_permissions_stores_only_changes_from_the_role_defaults():
     membership = Membership(role=Role.MANAGER)
 
-    membership.set_permissions(EVERYTHING - {Perm.EXPORT_DATA})
+    membership.set_permissions(EVERYTHING - {Perm.EXPORT_DATA, Perm.DELETE_BOOKINGS})
 
     assert membership.permission_overrides == {"export_data": False}
 
