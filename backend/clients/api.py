@@ -9,7 +9,7 @@ from collections import defaultdict
 from typing import Any, cast
 
 from django.db import transaction
-from django.db.models import QuerySet, TextChoices
+from django.db.models import QuerySet, TextChoices, prefetch_related_objects
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
@@ -40,6 +40,14 @@ from core.tenancy import request_tenant
 from .consents import record_consents
 from .exports import client_csv
 from .filters import ClientFilter
+from .merge import (
+    FIELD_GROUPS,
+    DuplicateReason,
+    Suggestion,
+    dismiss,
+    duplicate_suggestions,
+    merge_clients,
+)
 from .models import (
     Client,
     ClientConsent,
@@ -338,6 +346,54 @@ def same_phone_clients(tenant: Tenant, clients: list[Client]) -> dict[str, list[
     return found
 
 
+class TenantClientsSerializer(serializers.Serializer[None]):
+    """Client fields limited to the request's business."""
+
+    client_fields: tuple[str, ...] = ()
+
+    def get_fields(self) -> dict[str, Field[Any, Any, Any, Any]]:
+        fields = super().get_fields()
+        tenant = request_tenant(self.context.get("request"))
+        for name in self.client_fields:
+            relation = fields[name]
+            assert isinstance(relation, serializers.PrimaryKeyRelatedField)
+            relation.queryset = (
+                Client.objects.for_tenant(tenant) if tenant is not None else Client.objects.none()
+            )
+        return fields
+
+
+class DuplicatePairSerializer(serializers.Serializer[Suggestion]):
+    reason = serializers.ChoiceField(choices=DuplicateReason.choices)
+    first = ClientSerializer()
+    second = ClientSerializer()
+
+
+class DismissDuplicateSerializer(TenantClientsSerializer):
+    client_fields = ("first", "second")
+
+    first = serializers.PrimaryKeyRelatedField(queryset=Client.objects.none())
+    second = serializers.PrimaryKeyRelatedField(queryset=Client.objects.none())
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs["first"].pk == attrs["second"].pk:
+            raise serializers.ValidationError({"second": _("Choose another client.")})
+        return attrs
+
+
+class MergeSerializer(TenantClientsSerializer):
+    client_fields = ("other",)
+
+    other = serializers.PrimaryKeyRelatedField(
+        queryset=Client.objects.none(), help_text="The client merged into this one and archived."
+    )
+    take = serializers.ListField(
+        child=serializers.ChoiceField(choices=list(FIELD_GROUPS)),
+        allow_empty=True,
+        help_text="Groups of fields whose values come from the other client.",
+    )
+
+
 class ClientPagination(PageNumberPagination):
     page_size = 50
     page_size_query_param = "page_size"
@@ -437,6 +493,45 @@ class ClientViewSet(
                         client.is_archived = archived
                         client.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(responses=DuplicatePairSerializer(many=True), filters=False)
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def duplicates(self, request: Request) -> Response:
+        """Pairs of active clients that may be one person: the same phone, or the same name and
+        a similar phone. Pairs marked as different people are left out."""
+        tenant = current_membership(request).tenant
+        suggestions = duplicate_suggestions(tenant)
+        clients = [client for item in suggestions for client in (item.first, item.second)]
+        prefetch_related_objects(clients, "referred_by", "tags", "consents__recorded_by")
+        same_phone = same_phone_clients(tenant, clients)
+        context = {**self.get_serializer_context(), "same_phone": same_phone}
+        return Response(
+            [DuplicatePairSerializer(item, context=context).data for item in suggestions]
+        )
+
+    @extend_schema(request=DismissDuplicateSerializer, responses={204: None})
+    @action(detail=False, methods=["post"], url_path="duplicates/dismiss")
+    def dismiss_duplicate(self, request: Request) -> Response:
+        """Marks two clients as different people, so they are not suggested again."""
+        data = DismissDuplicateSerializer(data=request.data, context={"request": request})
+        data.is_valid(raise_exception=True)
+        dismiss(
+            current_membership(request).tenant,
+            data.validated_data["first"],
+            data.validated_data["second"],
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(request=MergeSerializer, responses=ClientSerializer)
+    @action(detail=True, methods=["post"])
+    def merge(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Merges the other client into this one. The other one is archived with
+        ``merged_into``; tags and consents are combined, the chosen values come over."""
+        client = self.get_object()
+        data = MergeSerializer(data=request.data, context={"request": request})
+        data.is_valid(raise_exception=True)
+        merge_clients(client, data.validated_data["other"], data.validated_data["take"])
+        return Response(self.get_serializer(self.get_queryset().get(pk=client.pk)).data)
 
     @extend_schema(responses={(200, "text/csv"): OpenApiTypes.BINARY}, filters=True)
     @action(

@@ -5,18 +5,21 @@ from typing import Any
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.db.models.functions import Lower
 from django.utils import timezone
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
+from core.history import Change
 from core.models import OrderedModel, TenantScopedModel, User
 from staff.models import StaffMember, hex_color
 
 from .text import search_text
 
 TAG_COLOR = "#E9ECEF"
+# The change reason saved with the client that another one was merged into.
+MERGED_FROM = "merged_from"
 percent = [MinValueValidator(Decimal(0)), MaxValueValidator(Decimal(100))]
 
 
@@ -202,6 +205,15 @@ class Client(TenantScopedModel):
             kwargs["update_fields"] = {*kwargs["update_fields"], "search_text"}
         super().save(*args, **kwargs)
 
+    @classmethod
+    def history_reason_changes(cls, reason: str) -> list[Change]:
+        """The merge in the history of the client that stayed (see ``merge.merge_clients``)."""
+        kind, _separator, pk = reason.partition(":")
+        if kind != MERGED_FROM or not pk.isdigit():
+            return []
+        other = cls.objects.filter(pk=int(pk)).first()
+        return [Change(MERGED_FROM, gettext("Merged with"), None, str(other or f"#{pk}"))]
+
     @property
     def current_consents(self) -> list[ClientConsent]:
         """The newest answer for each channel and purpose; an unsaved "no" where none exists.
@@ -276,3 +288,30 @@ class ClientConsent(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.client} {self.channel} {self.purpose}: {self.granted}"
+
+
+class ClientNotDuplicate(TenantScopedModel):
+    """Two clients someone marked as different people, e.g. a mother and daughter with one phone.
+
+    The pair is stored with the lower id first, so it is stored once.
+    """
+
+    first = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="+", verbose_name=_("client")
+    )
+    second = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="+", verbose_name=_("other client")
+    )
+
+    class Meta:
+        verbose_name = _("not a duplicate")
+        verbose_name_plural = _("not duplicates")
+        constraints = [
+            models.UniqueConstraint(fields=["first", "second"], name="clients_not_duplicate_once"),
+            models.CheckConstraint(
+                condition=Q(first__lt=F("second")), name="clients_not_duplicate_ordered"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.first} / {self.second}"

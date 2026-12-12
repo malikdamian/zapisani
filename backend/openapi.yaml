@@ -356,6 +356,42 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/clients/{id}/merge/:
+    post:
+      operationId: clients_merge_create
+      description: |-
+        Merges the other client into this one. The other one is archived with
+        ``merged_into``; tags and consents are combined, the chosen values come over.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MergeRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
   /api/clients/bulk/:
     post:
       operationId: clients_bulk_create
@@ -374,6 +410,49 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/ClientBulkRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/clients/duplicates/:
+    get:
+      operationId: clients_duplicates_list
+      description: |-
+        Pairs of active clients that may be one person: the same phone, or the same name and
+        a similar phone. Pairs marked as different people are left out.
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DuplicatePair'
+          description: ''
+  /api/clients/duplicates/dismiss/:
+    post:
+      operationId: clients_duplicates_dismiss_create
+      description: Marks two clients as different people, so they are not suggested
+        again.
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DismissDuplicateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DismissDuplicateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DismissDuplicateRequest'
         required: true
       security:
       - cookieAuth: []
@@ -6037,6 +6116,30 @@ components:
       - start
       - totals
       - until
+    DismissDuplicateRequest:
+      type: object
+      description: Client fields limited to the request's business.
+      properties:
+        first:
+          type: integer
+        second:
+          type: integer
+      required:
+      - first
+      - second
+    DuplicatePair:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        first:
+          $ref: '#/components/schemas/Client'
+        second:
+          $ref: '#/components/schemas/Client'
+      required:
+      - first
+      - reason
+      - second
     Expense:
       type: object
       description: |-
@@ -6682,6 +6785,21 @@ components:
         * `invited` - Invited
         * `active` - Active
         * `inactive` - Inactive
+    MergeRequest:
+      type: object
+      description: Client fields limited to the request's business.
+      properties:
+        other:
+          type: integer
+          description: The client merged into this one and archived.
+        take:
+          type: array
+          items:
+            $ref: '#/components/schemas/TakeEnum'
+          description: Groups of fields whose values come from the other client.
+      required:
+      - other
+      - take
     MoveDirectionEnum:
       enum:
       - up
@@ -7636,6 +7754,14 @@ components:
           description: 'The Beautymanago price list: XLSX, CSV or TSV.'
       required:
       - file
+    ReasonEnum:
+      enum:
+      - same_phone
+      - same_name
+      type: string
+      description: |-
+        * `same_phone` - same phone
+        * `same_name` - same name and a similar phone
     ReceiptUploadRequest:
       type: object
       properties:
@@ -8804,6 +8930,40 @@ components:
       - name
       - payment_method
       - vat_rate
+    TakeEnum:
+      enum:
+      - first_name
+      - last_name
+      - phone
+      - email
+      - extra_contact
+      - gender
+      - birthday
+      - address
+      - alert
+      - notes
+      - referral_source
+      - referred_by
+      - discounts
+      - external_id
+      - legacy
+      type: string
+      description: |-
+        * `first_name` - first_name
+        * `last_name` - last_name
+        * `phone` - phone
+        * `email` - email
+        * `extra_contact` - extra_contact
+        * `gender` - gender
+        * `birthday` - birthday
+        * `address` - address
+        * `alert` - alert
+        * `notes` - notes
+        * `referral_source` - referral_source
+        * `referred_by` - referred_by
+        * `discounts` - discounts
+        * `external_id` - external_id
+        * `legacy` - legacy
     TenantSummary:
       type: object
       properties:

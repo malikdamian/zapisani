@@ -83,6 +83,11 @@ class TenantScopedModel(TimeStampedModel):
     def history_custom_changes(cls, old: Self | None, new: Self) -> list[Change]:
         return []
 
+    @classmethod
+    def history_reason_changes(cls, reason: str) -> list[Change]:
+        """Lines for a reason stored with a save (``record._change_reason``), e.g. a merge."""
+        return []
+
 
 class OrderedModel(TenantScopedModel):
     """Items people put in order by hand and archive instead of deleting (see ``ordering.py``)."""
