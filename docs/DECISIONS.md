@@ -360,3 +360,6 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Step 3a builds one service per visit in the screens; the model supports several (step 3b
   adds the screens, drag and drop, internal blocks and bulk closing).
 - Variant B (timeline with rows for staff and stations) rejected: react-big-calendar has no resource timeline.
+- The calendar reads its columns and shading from `scheduling/calendar/`: opening hours, everyone's
+  shifts and approved absences of a date range (the kind only for `edit_all_schedules` and the
+  person herself).
