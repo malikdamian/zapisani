@@ -22,6 +22,7 @@ import dayjs from 'dayjs'
 import { useState } from 'react'
 import { Calendar, dayjsLocalizer, type ResourceHeaderProps } from 'react-big-calendar'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import { useBookingsCalendarList } from '../../api/generated/bookings/bookings'
 import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
@@ -77,10 +78,14 @@ type PersonColumn = {
 export function CalendarPage() {
   const { t } = useTranslation()
   const me = useCurrentUser()
-  const [date, setDate] = useState(() => new Date())
+  // A link may open a day and a visit: /calendar?date=2026-12-12&visit=42.
+  const [params] = useSearchParams()
+  const [date, setDate] = useState(() => linkedDate(params.get('date')))
   const [prefs, setPrefs] = useState(() => loadPrefs(me.id))
   const [draft, setDraft] = useState<VisitDraft | null>(null)
-  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(
+    () => Number(params.get('visit')) || null,
+  )
   const wide = useMediaQuery('(min-width: 75em)')
   const bookable = canBook(me)
   const updatePrefs = (changes: Partial<CalendarPrefs>) =>
@@ -357,4 +362,9 @@ function PersonHeader({ resource }: ResourceHeaderProps<PersonColumn>) {
       </Box>
     </Group>
   )
+}
+
+function linkedDate(value: string | null): Date {
+  const day = value ? dayjs(value) : null
+  return day?.isValid() ? day.toDate() : new Date()
 }

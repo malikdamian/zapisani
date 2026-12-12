@@ -45,6 +45,7 @@ import { staffName } from '../calendar/calendar'
 import { visitWhen } from '../calendar/visitActions'
 import { clientName } from '../clients/clients'
 import { formatCode, normaliseCode } from '../vouchers/vouchers'
+import { ClientPicker, type PickedClient } from './ClientPicker'
 import {
   centsOf,
   changeCents,
@@ -141,6 +142,7 @@ function CheckoutForm({
   const [warnings, setWarnings] = useState<string[]>([])
   const [accept, setAccept] = useState(false)
   const [voucherCode, setVoucherCode] = useState('')
+  const [buyer, setBuyer] = useState<PickedClient | null>(null)
   const [voucherQuery] = useDebouncedValue(normaliseCode(voucherCode), 300)
   const paysWithVoucher = payment.method === 'voucher'
   const lookup = useVouchersLookupRetrieve(
@@ -214,6 +216,7 @@ function CheckoutForm({
           payment: paying,
           receivedBy,
           booking: draft ? { id: draft.booking, version: draft.version } : undefined,
+          client: buyer?.id ?? null,
           acceptWarnings: accept,
         }),
       },
@@ -270,6 +273,8 @@ function CheckoutForm({
           )}
         </Stack>
       )}
+
+      {!booking && <ClientPicker label={t('sales.client')} value={buyer} onChange={setBuyer} />}
 
       <Paper withBorder radius="md">
         <Grid columns={COLUMNS} gap="xs" px="sm" py={6} visibleFrom="sm">

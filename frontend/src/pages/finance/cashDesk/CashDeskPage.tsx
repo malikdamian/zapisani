@@ -14,7 +14,13 @@ import {
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import { notifications } from '@mantine/notifications'
-import { IconLock, IconPaperclip, IconPlus, IconReceipt } from '@tabler/icons-react'
+import {
+  IconLock,
+  IconPaperclip,
+  IconPlus,
+  IconReceipt,
+  IconShoppingBag,
+} from '@tabler/icons-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -29,6 +35,8 @@ import type { CashDeskDay, CashDeskExpense, CashDeskPayment } from '../../../api
 import { useCurrentUser } from '../../../auth/useMe'
 import { MoreButton } from '../../../components/MoreButton'
 import { formatLongDate, formatMoney, formatTime } from '../../../lib/format'
+import { CheckoutModal } from '../../sales/CheckoutModal'
+import { SaleLink } from '../../sales/SaleLink'
 import { today } from '../recurring/schedule'
 import { CashExpenseModal } from './CashExpenseModal'
 import { CloseDayModal } from './CloseDayModal'
@@ -52,6 +60,7 @@ export function CashDeskPage() {
   const options = useFinanceCashDeskFormOptionsRetrieve()
   const [editing, setEditing] = useState<Editing>()
   const [closing, setClosing] = useState(false)
+  const [selling, setSelling] = useState(false)
   const refresh = useRefreshCashDesk()
   const removed = {
     onSuccess: () => {
@@ -113,7 +122,11 @@ export function CashDeskPage() {
 
       {editable && (
         <Group justify="space-between" gap="xs">
-          <SimpleGrid cols={2} spacing="xs" w={{ base: '100%', sm: 'fit-content' }}>
+          <SimpleGrid
+            cols={{ base: 2, sm: 3 }}
+            spacing="xs"
+            w={{ base: '100%', sm: 'fit-content' }}
+          >
             <Button
               size="md"
               leftSection={<IconPlus size={16} />}
@@ -128,6 +141,14 @@ export function CashDeskPage() {
               onClick={() => setEditing({ kind: 'expense' })}
             >
               {t('finance.cashDesk.addExpense')}
+            </Button>
+            <Button
+              size="md"
+              variant="light"
+              leftSection={<IconShoppingBag size={16} />}
+              onClick={() => setSelling(true)}
+            >
+              {t('sales.newSale')}
             </Button>
           </SimpleGrid>
           <Button
@@ -168,6 +189,7 @@ export function CashDeskPage() {
                   time={payment.created_at}
                   title={payment.source_name}
                   details={[payment.note, payment.staff_member_name]}
+                  link={payment.sale_info && <SaleLink sale={payment.sale_info} />}
                   amount={payment.gross_amount}
                   badge={
                     payment.payment_method
@@ -175,7 +197,8 @@ export function CashDeskPage() {
                       : t('finance.cashDesk.payments.noMethod')
                   }
                   menu={
-                    editable && (
+                    editable &&
+                    !payment.sale_info && (
                       <EntryMenu
                         name={payment.source_name}
                         onEdit={() => setEditing({ kind: 'payment', entry: payment })}
@@ -232,6 +255,8 @@ export function CashDeskPage() {
           {canPickDay && <ClosesHistory day={data.date} onPick={setDay} />}
         </>
       )}
+
+      <CheckoutModal opened={selling} onClose={() => setSelling(false)} />
 
       {options.data && (
         <>
@@ -382,9 +407,20 @@ type EntryRowProps = {
   badge?: string
   icon?: ReactNode
   menu: ReactNode
+  link?: ReactNode
 }
 
-function EntryRow({ divider, time, title, details, amount, badge, icon, menu }: EntryRowProps) {
+function EntryRow({
+  divider,
+  time,
+  title,
+  details,
+  amount,
+  badge,
+  icon,
+  menu,
+  link,
+}: EntryRowProps) {
   const subtitle = details.filter(Boolean).join(' · ')
   return (
     <Group
@@ -409,6 +445,7 @@ function EntryRow({ divider, time, title, details, amount, badge, icon, menu }: 
               {subtitle}
             </Text>
           )}
+          {link}
         </Stack>
       </Group>
       <Group gap="xs" wrap="nowrap">
