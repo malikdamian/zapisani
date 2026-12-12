@@ -18,6 +18,8 @@ export type AppModule = {
   path: string
   /** A person needs at least one of these permissions; without the list everyone may open it. */
   anyOf?: PermissionEnum[]
+  /** A person needs every one of these permissions. */
+  allOf?: PermissionEnum[]
   /** Built and usable; the others show in the menu as "wkrótce" and cannot be opened from it. */
   ready?: boolean
 }
@@ -29,7 +31,12 @@ export const modules: AppModule[] = [
   { key: 'services', path: '/services', ready: true },
   { key: 'staff', path: '/staff', ready: true },
   { key: 'stations', path: '/stations', ready: true },
-  { key: 'payroll', path: '/payroll' },
+  {
+    key: 'payroll',
+    path: '/payroll',
+    allOf: ['view_finance', 'view_all_earnings'],
+    ready: true,
+  },
   { key: 'finance', path: '/finance', anyOf: ['view_finance', 'cash_desk'], ready: true },
   { key: 'vouchers', path: '/vouchers', anyOf: ['cash_desk', 'view_finance'], ready: true },
   { key: 'messages', path: '/messages' },
@@ -67,5 +74,8 @@ export function hasAnyPermission(
 }
 
 export function visibleModules(permissions: readonly PermissionEnum[]): AppModule[] {
-  return modules.filter((module) => hasAnyPermission(permissions, module.anyOf))
+  return modules.filter(
+    (module) =>
+      hasAnyPermission(permissions, module.anyOf) && hasAllPermissions(permissions, module.allOf),
+  )
 }

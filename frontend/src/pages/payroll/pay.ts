@@ -1,4 +1,10 @@
-import type { PayAgreement, PayStep, PayStepEnum } from '../../api/generated/model'
+import type {
+  ContractTypeEnum,
+  PayAgreement,
+  PayrollEntry,
+  PayStep,
+  PayStepEnum,
+} from '../../api/generated/model'
 import { formatMoney, formatRate } from '../../lib/format'
 
 /** Pay (PAY-1): how a month's calculation reads, and which contract applies when. */
@@ -49,4 +55,9 @@ export function agreementOn<T extends Pick<PayAgreement, 'valid_from'>>(
   return [...rows]
     .filter((row) => row.valid_from <= day)
     .sort((first, second) => second.valid_from.localeCompare(first.valid_from))[0]
+}
+
+/** A payroll entry's contract type; empty without a contract on the month's first day. */
+export function entryContract(entry: Pick<PayrollEntry, 'contract_type'>): ContractTypeEnum | null {
+  return (entry.contract_type ?? null) as ContractTypeEnum | null
 }

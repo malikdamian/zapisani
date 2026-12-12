@@ -80,7 +80,7 @@ export function StaffCostsPage() {
     historyState.open()
   }
   const amount = (row: StaffCostRow, field: AmountField, withLabel = false) =>
-    canEdit ? (
+    canEdit && !row.cost?.from_payroll ? (
       <AmountInput
         label={
           withLabel
@@ -269,6 +269,11 @@ function PersonName({ row }: { row: StaffCostRow }) {
       <Text size="sm" fw={500} c={dimmed ? 'dimmed' : undefined}>
         {fullName(person)}
       </Text>
+      {row.cost?.from_payroll && (
+        <Badge variant="light" color="teal" size="sm">
+          {t('finance.staffCosts.fromPayroll')}
+        </Badge>
+      )}
       {!person.is_active && (
         <Badge variant="light" color="gray" size="sm">
           {t('finance.staffCosts.inactive')}
