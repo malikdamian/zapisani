@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Booking, Me } from '../../api/generated/model'
-import { cancelStatus, mayChange, visitActions, visitWhen } from './visitActions'
+import type { Booking, BookingSale, Me } from '../../api/generated/model'
+import { cancelStatus, mayChange, mayClose, visitActions, visitWhen } from './visitActions'
 
 const NOW = new Date('2027-03-15T09:00:00+01:00')
+const PAST = '2027-03-14T10:00:00+01:00'
 
-const booking = (status: Booking['status'], staff = 2, start = '2027-03-15T10:00:00+01:00') =>
+const booking = (
+  status: Booking['status'],
+  staff = 2,
+  start = '2027-03-15T10:00:00+01:00',
+  sale: BookingSale | null = null,
+) =>
   ({
     id: 1,
     status,
+    sale,
     items: [
       {
         staff_member: staff,
@@ -23,13 +30,21 @@ const me = (permissions: Me['permissions'], staff_member: number | null = 2) =>
   ({ permissions, staff_member }) as Me
 
 const OWNER = me([
+  'cash_desk',
   'manage_own_bookings',
   'manage_all_bookings',
   'correct_bookings',
   'delete_bookings',
 ])
-const RECEPTION = me(['manage_own_bookings', 'manage_all_bookings'])
-const STAFF = me(['manage_own_bookings'])
+const RECEPTION = me(['cash_desk', 'manage_own_bookings', 'manage_all_bookings'])
+const STAFF = me(['cash_desk', 'manage_own_bookings'])
+const SALE = {
+  id: 9,
+  date: '2027-03-15',
+  total: '120.00',
+  received_by_name: null,
+  payments: [],
+} as BookingSale
 
 describe('mayChange', () => {
   it('lets staff change only their own visits that have not started', () => {
@@ -41,17 +56,26 @@ describe('mayChange', () => {
   })
 })
 
+describe('mayClose', () => {
+  it('needs the cash desk and lets staff close their own visits, also past ones', () => {
+    expect(mayClose(booking('confirmed', 2, PAST), STAFF)).toBe(true)
+    expect(mayClose(booking('confirmed', 3), STAFF)).toBe(false)
+    expect(mayClose(booking('confirmed', 3), RECEPTION)).toBe(true)
+    expect(mayClose(booking('confirmed'), me(['manage_all_bookings']))).toBe(false)
+  })
+})
+
 describe('visitActions', () => {
   it('follows the allowed status changes', () => {
     expect(visitActions(booking('scheduled'), RECEPTION, NOW)).toEqual([
       'confirm',
-      'complete',
+      'checkout',
       'noShow',
       'cancel',
       'edit',
     ])
     expect(visitActions(booking('confirmed'), OWNER, NOW)).toEqual([
-      'complete',
+      'checkout',
       'noShow',
       'cancel',
       'edit',
@@ -61,10 +85,19 @@ describe('visitActions', () => {
     expect(visitActions(booking('deleted'), OWNER, NOW)).toEqual([])
   })
 
+  it('lets staff close their own past visit, but not change it', () => {
+    expect(visitActions(booking('confirmed', 2, PAST), STAFF, NOW)).toEqual(['checkout'])
+  })
+
   it('offers corrections of finished visits only with correct_bookings', () => {
     expect(visitActions(booking('completed'), RECEPTION, NOW)).toEqual([])
     expect(visitActions(booking('completed'), OWNER, NOW)).toEqual(['reopen', 'noShow'])
-    expect(visitActions(booking('no_show'), OWNER, NOW)).toEqual(['complete', 'reopen'])
+    expect(visitActions(booking('no_show'), OWNER, NOW)).toEqual(['reopen'])
+  })
+
+  it('changes a closed visit only by correcting its checkout', () => {
+    expect(visitActions(booking('completed', 2, PAST, SALE), OWNER, NOW)).toEqual(['correctSale'])
+    expect(visitActions(booking('completed', 2, PAST, SALE), RECEPTION, NOW)).toEqual([])
   })
 })
 
@@ -77,6 +110,6 @@ describe('cancelStatus', () => {
 
 describe('visitWhen', () => {
   it('reads like the panel header of the mockup', () => {
-    expect(visitWhen(booking('scheduled'))).toBe('Pn 15.03, 10:00–11:30 (1\u00a0h 30\u00a0min)')
+    expect(visitWhen(booking('scheduled'))).toBe('Pn 15.03, 10:00–11:30 (1 h 30 min)')
   })
 })

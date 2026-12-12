@@ -143,6 +143,17 @@
       "requiresApproval": "Urlop wymaga akceptacji",
       "requiresApprovalHint": "Gdy to wyłączysz, wniosek o urlop zostanie od razu zaakceptowany, a osoby układające grafik dostaną e-mail.",
       "saved": "Zapisano."
+    },
+    "checkout": {
+      "title": "Rozliczenia",
+      "description": "Jak aplikacja liczy prowizję, rozlicza wizyty zbiorczo i wystawia vouchery.",
+      "freeItemsEarnCommission": "Prowizja od usług gratis",
+      "freeItemsEarnCommissionHint": "Gdy to włączysz, usługa gratis daje prowizję od ceny z cennika.",
+      "bulkPaymentMethod": "Forma płatności przy rozliczaniu zbiorczym",
+      "bulkPaymentMethodHint": "Podpowiadana w zakładce Do rozliczenia; można ją zmienić przy każdej wizycie.",
+      "voucherValidity": "Ważność nowego vouchera (miesiące)",
+      "voucherValidityHint": "Przy sprzedaży można ją zmienić dla jednego vouchera.",
+      "saved": "Zapisano."
     }
   },
   "team": {
@@ -489,6 +500,12 @@
     "deleteQuestion": "Usunąć wizytę dodaną przez pomyłkę? Zostanie w historii zmian.",
     "changed": "Zmieniono status: {{status}}.",
     "changedMeanwhile": "Ktoś w międzyczasie zmienił tę wizytę. Pokazuję aktualną wersję.",
+    "closed": "Rozliczona",
+    "receivedBy": "Przyjęła: {{name}}",
+    "correctTitle": "Popraw rozliczenie",
+    "correctHint": "Rozliczenie zostanie unieważnione, jego przychód zarchiwizowany, a wizytę rozliczysz od nowa.",
+    "correctReason": "Powód poprawki",
+    "correctConfirm": "Unieważnij i rozlicz ponownie",
     "reasons": {
       "client": "Odwołała klientka",
       "salon": "Odwołał salon",
@@ -503,14 +520,67 @@
     },
     "actions": {
       "confirm": "Potwierdź",
-      "complete": "Zakończona",
+      "checkout": "Rozlicz",
       "noShow": "Nie przyszła",
       "cancel": "Odwołaj",
       "edit": "Edytuj",
       "restore": "Przywróć wizytę",
       "reopen": "Cofnij do zaplanowanej",
-      "delete": "Usuń"
+      "delete": "Usuń",
+      "correctSale": "Popraw rozliczenie"
     }
+  },
+  "checkout": {
+    "title": "Rozlicz wizytę",
+    "frontDeskTitle": "Nowa sprzedaż",
+    "loadFailed": "Nie udało się wczytać wizyty do rozliczenia.",
+    "saved": "Rozliczono: {{total}}.",
+    "changedMeanwhile": "Ktoś w międzyczasie zmienił tę wizytę. Zamknij okno i otwórz rozliczenie jeszcze raz.",
+    "columns": {
+      "item": "Pozycja",
+      "person": "Osoba",
+      "listPrice": "Cennik",
+      "discount": "Rabat",
+      "price": "Do zapłaty",
+      "free": "Gratis"
+    },
+    "empty": "Dodaj usługę albo produkt.",
+    "fromVisit": "usługa z wizyty · VAT {{vat}}%",
+    "addedService": "dodana usługa · VAT {{vat}}%",
+    "product": "produkt",
+    "range": "cennik {{min}}–{{max}}",
+    "outsideRange": "Cena poza zakresem z cennika.",
+    "chooseService": "Wybierz usługę",
+    "productName": "Nazwa produktu",
+    "purchaseCost": "Koszt zakupu (opcjonalnie)",
+    "freeLabel": "gratis",
+    "removeLine": "Usuń pozycję",
+    "addService": "Usługa",
+    "addProduct": "Produkt",
+    "clientDiscount": "Rabat klientki: {{text}}",
+    "discountOnServices": "{{pct}}% na usługi",
+    "discountOnProducts": "{{pct}}% na produkty",
+    "discountTotal": "Razem rabaty: {{amount}}",
+    "total": "Do zapłaty: {{amount}}",
+    "payment": "Płatność",
+    "methods": {
+      "cash": "Gotówka",
+      "card": "Karta",
+      "blik": "BLIK",
+      "transfer": "Przelew",
+      "voucher": "Voucher"
+    },
+    "split": "Podziel na dwie formy",
+    "oneMethod": "Jedna forma",
+    "secondMethod": "Druga forma płatności",
+    "rest": "reszta kwoty",
+    "cashReceived": "Otrzymano gotówką",
+    "change": "Reszta do wydania:",
+    "acceptWarnings": "Rozlicz mimo to",
+    "incomplete": "Wpisz cenę przy usługach z zakresem i uzupełnij dodane pozycje.",
+    "receivedBy": "Kto przyjął",
+    "revenueHint": "Przychód trafi do Finansów i do dzisiejszej Kasy.",
+    "save": "Rozlicz {{amount}}"
   },
   "quickSearch": {
     "label": "Szybkie wyszukiwanie klientki",
