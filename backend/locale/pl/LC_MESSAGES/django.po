@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 21:31+0100\n"
+"POT-Creation-Date: 2026-12-12 21:44+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -1583,6 +1583,10 @@ msgid ""
 msgstr ""
 "Wynagrodzenia za ten miesiąc są zatwierdzone. Otwórz je ponownie w module "
 "Wynagrodzenia, aby zmienić sprzedaż z tego miesiąca."
+
+#: payroll/mine_api.py:85
+msgid "Your account is not linked to a person in Zespół."
+msgstr "Twoje konto nie jest połączone z osobą w Zespole."
 
 #: payroll/models.py:20
 msgid "Employment contract"
