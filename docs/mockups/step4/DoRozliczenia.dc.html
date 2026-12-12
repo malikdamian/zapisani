@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Do rozliczenia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 900px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">AM Salon</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="DoRozliczenia.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="Wynagrodzenia.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="Vouchery.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="Raporty.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Kalendarz</h1>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e4df"><a href="#" style="padding: 10px 16px; color: #1d1d1b">Dzień</a><a href="DoRozliczenia.dc.html" style="padding: 10px 16px; color: #1d1d1b; border-bottom: 2px solid #0f5f57; font-weight: 500">Do rozliczenia (9)</a></div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<div style="color: #5f5f5a; flex: 1 1 400px">Wizyty, które już się odbyły, ale nie są rozliczone. Zaznacz kilka i rozlicz jednym kliknięciem; wizytę z rabatem, voucherem albo dwiema formami płatności rozlicz osobno.</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{people}}" as="p" hint-placeholder-count="5"><button onClick="{{p.pick}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{p.border}}; background: {{p.bg}}; cursor: pointer; display: flex; gap: 6px; align-items: center"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{p.color}}"></span>{{p.l}}</button></sc-for></div>
+<div style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff">do 11.12.2026</div>
+</div>
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: #0f5f57; color: #fff; border-radius: 10px; padding: 10px 16px">
+<strong>Zaznaczone: {{selCount}} · {{selSum}}</strong><span style="flex: 1"></span>
+<sc-if value="{{missing}}" hint-placeholder-val="{{ false }}"><span style="background: #fdecc8; color: #7a4a06; border-radius: 6px; padding: 3px 8px; font-size: 13px">Wpisz cenę przy usługach z zakresem</span></sc-if>
+<button onClick="{{closeSel}}" style="height: 34px; padding: 0 14px; border-radius: 8px; border: 0; background: #fff; color: #0f5f57; font-weight: 700; cursor: pointer">Rozlicz zaznaczone</button>
+<button onClick="{{noShowSel}}" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #ffffff66; background: transparent; color: #fff; font-weight: 600; cursor: pointer">Nie przyszła</button>
+</div>
+</sc-if>
+<sc-if value="{{done}}" hint-placeholder-val="{{ false }}"><div style="background: #dcfce7; color: #166534; border-radius: 8px; padding: 10px 14px">{{done}}</div></sc-if>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 10px; overflow-x: auto">
+<table style="width: 100%; border-collapse: collapse; min-width: 980px">
+<thead><tr style="text-align: left; font-size: 12px; color: #5f5f5a; background: #fafaf7"><th style="padding: 10px 16px; width: 24px"><input type="checkbox" aria-label="Zaznacz wszystkie" checked="{{allSel}}" onChange="{{toggleAll}}"></th><th style="padding: 10px 8px; font-weight: 500">Termin</th><th style="padding: 10px 8px; font-weight: 500">Klientka</th><th style="padding: 10px 8px; font-weight: 500">Usługa</th><th style="padding: 10px 8px; font-weight: 500">Osoba</th><th style="padding: 10px 8px; font-weight: 500; text-align: right">Cena</th><th style="padding: 10px 8px; font-weight: 500">Płatność</th><th style="padding: 10px 16px; font-weight: 500"></th></tr></thead>
+<tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr style="border-top: 1px solid #efefea; background: {{r.bg}}">
+<td style="padding: 8px 16px"><input type="checkbox" aria-label="Zaznacz" checked="{{r.sel}}" onChange="{{r.toggle}}"></td>
+<td style="padding: 8px; white-space: nowrap; color: {{r.dateFg}}">{{r.when}}</td>
+<td style="padding: 8px; font-weight: 600">{{r.client}}</td>
+<td style="padding: 8px">{{r.service}}</td>
+<td style="padding: 8px"><span style="display: inline-flex; gap: 6px; align-items: center"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{r.color}}"></span>{{r.person}}</span></td>
+<td style="padding: 8px; text-align: right"><input aria-label="Cena" value="{{r.price}}" placeholder="{{r.range}}" onChange="{{r.onPrice}}" style="width: 96px; height: 32px; box-sizing: border-box; text-align: right; border: 1px solid {{r.priceBorder}}; border-radius: 8px; padding: 0 8px"></td>
+<td style="padding: 8px"><select aria-label="Forma płatności" style="height: 32px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 6px; background: #fff"><option>Karta</option><option>Gotówka</option><option>BLIK</option></select></td>
+<td style="padding: 8px 16px; text-align: right"><a href="Rozliczenie.dc.html" style="font-weight: 600">Rozlicz…</a></td>
+</tr></sc-for></tbody></table>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 24px 16px; color: #5f5f5a">Wszystko rozliczone.</div></sc-if>
+</div>
+<div style="font-size: 12px; color: #5f5f5a">Rozliczenie zbiorcze zapisuje cenę z cennika bez rabatu i jedną formę płatności na wizytę. Przychód trafia do Finansów i Kasy z datą wizyty.</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { who: 'all', sel: {}, gone: {}, price: {}, done: '' }; }
+  renderVals() {
+    const st = this.state;
+    const zl = (n) => n.toFixed(2).replace('.', ',') + ' zł';
+    const P = { 'Anna M.': '#f6d7a7', 'Basia N.': '#f4c7c3', 'Celina K.': '#c9e7b8', 'Dorota W.': '#bcd4f6' };
+    const V = [
+      ['v1', 'Śr 9.12, 17:00', 'Natalia Sowa', 'Pedicure hybrydowy', 'Celina K.', 170, null, true],
+      ['v2', 'Czw 10.12, 15:00', 'Iwona Pawlak', 'RF twarz', 'Anna M.', 250, null, true],
+      ['v3', 'Pt 11.12, 8:00', 'Iwona Pawlak', 'Manicure hybrydowy', 'Basia N.', 140, null],
+      ['v4', 'Pt 11.12, 8:30', 'Marta Kowalczyk', 'Henna brwi', 'Dorota W.', 60, null],
+      ['v5', 'Pt 11.12, 9:00', 'Karolina Mazur', 'RF twarz', 'Anna M.', 250, null],
+      ['v6', 'Pt 11.12, 9:30', 'Natalia Sowa', 'Makijaż dzienny', 'Dorota W.', 150, null],
+      ['v7', 'Pt 11.12, 10:30', 'Joanna Wrona', 'Konsultacja kosmetologiczna', 'Anna M.', 100, null],
+      ['v8', 'Pt 11.12, 11:00', 'Magdalena Wilk', 'Pedicure hybrydowy', 'Celina K.', 170, null],
+      ['v9', 'Pt 11.12, 12:00', 'Agnieszka Bąk', 'Powiększanie ust 1 ml', 'Anna M.', 900, 1100]
+    ];
+    const vis = V.filter((v) => !st.gone[v[0]] && (st.who === 'all' || v[4] === st.who));
+    const priceOf = (v) => st.price[v[0]] !== undefined ? Number(String(st.price[v[0]]).replace(',', '.')) || 0 : (v[6] ? 0 : v[5]);
+    const sel = vis.filter((v) => st.sel[v[0]]);
+    const missing = sel.some((v) => !priceOf(v));
+    const people = [['all', 'Wszystkie', '#0f5f57']].concat(Object.keys(P).map((k) => [k, k, P[k]]));
+    const close = (label) => () => { if (label === 'r' && missing) return; const g = { ...st.gone }; sel.forEach((v) => { g[v[0]] = true; }); this.setState({ gone: g, sel: {}, done: (label === 'r' ? 'Rozliczono ' : 'Oznaczono jako nieobecne: ') + sel.length + (label === 'r' ? ' wizyt na ' + zl(sel.reduce((a, v) => a + priceOf(v), 0)) + '.' : '.') }); };
+    return {
+      people: people.map(([k, l, c]) => ({ l, color: c, border: st.who === k ? '#0f5f57' : '#d6d6d0', bg: st.who === k ? '#cfe6e1' : '#fff', pick: () => this.setState({ who: k }) })),
+      rows: vis.map((v) => ({ when: v[1], client: v[2], service: v[3], person: v[4], color: P[v[4]], dateFg: v[7] ? '#9a3412' : '#1d1d1b', range: v[6] ? zl(v[5]).replace(',00 zł', '') + '–' + zl(v[6]).replace(',00 zł', '') : '', price: st.price[v[0]] !== undefined ? st.price[v[0]] : (v[6] ? '' : String(v[5])), priceBorder: v[6] && !priceOf(v) ? '#e0a800' : '#d6d6d0', sel: !!st.sel[v[0]], bg: st.sel[v[0]] ? '#f0f7f5' : '#fff', toggle: () => this.setState({ sel: { ...st.sel, [v[0]]: !st.sel[v[0]] }, done: '' }), onPrice: (e) => this.setState({ price: { ...st.price, [v[0]]: e.target.value } }) })),
+      hasSel: sel.length > 0, selCount: String(sel.length), selSum: zl(sel.reduce((a, v) => a + priceOf(v), 0)), missing,
+      allSel: vis.length > 0 && vis.every((v) => st.sel[v[0]]), toggleAll: () => { const all = vis.every((v) => st.sel[v[0]]); const n = {}; if (!all) vis.forEach((v) => { n[v[0]] = true; }); this.setState({ sel: n, done: '' }); },
+      closeSel: close('r'), noShowSel: close('n'), done: st.done, empty: vis.length === 0
+    };
+  }
+}
+</script>
+</body>
+</html>

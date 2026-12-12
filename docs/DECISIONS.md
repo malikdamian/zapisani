@@ -63,8 +63,9 @@
 - People who work in the salon (`StaffMember`, `staff` app) are not accounts (`Membership`): a person
   may work without an account; an account can be linked to one person. Managed with `manage_staff`
   in Pracownicy i grafik > Osoby; deactivated, never deleted.
-- Revenue entered manually at first; later calculated from appointments (manual entries stay for
-  the months before). An entry: source, gross amount (no VAT; VAT comes with checkout, where each
+- Revenue entered manually at first; from step 4 checkout writes it (ADR 009): closing a visit
+  or a front-desk sale creates linked, read-only revenue entries. Manual entries stay for the
+  months before and for income outside the till (e.g. trainings). An entry: source, gross amount (no VAT; VAT comes with checkout, where each
   service has its rate), one day or a whole month (saved on its first day), optional payment
   method and note, author. Archived instead of deleted. The opening months from the Excel sheet
   are entered as whole-month entries; there is no import. Przychody shows the month's totals per
@@ -213,12 +214,35 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Cancel reasons: cancelled by the client, cancelled by the salon, rescheduled, other; an
   optional note. "Did not come" is the `no_show` status, "made by mistake" is `deleted`.
 - A cancelled visit can be restored to `scheduled`.
-- Until checkout exists (step 4) a visit is set to `completed` without a payment. From step 4 on,
-  completing goes through checkout.
+- A visit is completed through checkout ("Rozlicz", see Payments); voiding the sale returns it to
+  `confirmed`.
 
 ## Payments (checkout)
-- Methods: cash, card, BLIK, voucher, free.
+- Methods: cash, card, BLIK, bank transfer, voucher; "free" (gratis) is a flag on an item that sets
+  its price to 0, not a payment method.
 - One payment can be split between two methods (e.g. part voucher, part card).
+- A sale (`Sale`) holds items (`SaleItem`: service, product or voucher sold; person; list price,
+  discount, final gross price, VAT rate copied, free flag, purchase cost for products, commission
+  rate and amount stored at save time) and payments (`SalePayment`: method, amount, voucher, cash
+  received). A visit has at most one active sale; a front-desk sale has none.
+- "Rozlicz" in the visit panel replaces "Zakończona": saving the sale completes the visit. The
+  client's discounts from her card are filled in and can be removed. A price range asks for the
+  final price; a price outside the range gives a warning.
+- Revenue (ADR 009): one entry per revenue source and payment method, linked to the sale and
+  read-only in Finance. Services go to Zabiegi, products to Sprzedaż kosmetyków (with the
+  purchase cost), vouchers sold to Sprzedaż voucherów. A payment covering items of several
+  sources is split in proportion to their prices. Voucher payments and free items create no
+  revenue. Revenue sources get a `system_key` (treatments, products, vouchers); system sources
+  can be renamed, not archived.
+- A sale on a day closed in Kasa is refused. `correct_bookings` voids a sale with a reason: its
+  revenue entries are archived, voucher balances restored, a voucher sold in it voided (only if
+  unused), the visit returns to `confirmed`. A sale in a month with approved payroll cannot be
+  voided until the month is reopened.
+- Do rozliczenia (W62): past visits still scheduled or confirmed, filtered by person and dates;
+  ticked visits are closed at once, each with its list price (a range must be typed) and one
+  payment method (default card), or marked as no-show.
+- The app is not a fiscal cash register: receipts are still printed on the salon's own device.
+  VAT per item is kept for the accountant's summaries only.
 
 ## Pay
 - Fixed monthly gross salary and/or percentage commission; both can be combined.
@@ -233,15 +257,42 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
   `manage_staff` and `view_all_earnings`.
 - Service paid with a voucher: commission YES (on the service value). Free service: commission NO by default
   (salon setting).
+- Commission is stored on each sale item when the sale is saved and counted in the month of the
+  visit. Products earn no commission (for now).
 - The app may calculate ZUS and tax, with manual correction. The results feed staff costs in Finance.
 - Contracts: employment contract (umowa o pracę), contract of mandate (umowa zlecenie) and B2B are
   all supported. ZUS and tax depend on the contract type; with B2B the person pays them.
-- Owner and manager see all earnings; staff see only their own.
+- `PayAgreement`: person, contract type, fixed gross salary, valid from; for a mandate also
+  "student under 26" and "sickness insurance". The row valid on the month's first day applies.
+- `PayrollRates` per year (ZUS parts, health insurance, tax rate and reduction, costs of earning
+  income, Labour Fund, FGŚP), edited by the owner in Ustawienia; seeded values are checked with
+  the salon's accountant. The app never sends anything to ZUS or the tax office.
+- Calculated pay is meant to be the salon's working figure for costs, income and margin, not only a
+  draft: corrections go into the same entry, so Finance and reports always show the corrected amount.
+- Payroll month (`PayrollMonth`, `PayrollEntry` per person): draft, then approved. Every calculated
+  amount can be corrected with a note. A month can be approved once all its visits are closed or
+  cancelled. Approving writes one staff cost per person: net pay split between base and
+  commission in proportion to their gross amounts, ZUS = all ZUS parts plus health insurance,
+  tax = the tax advance; their sum is the cost to the salon. A typed-in staff cost for that month
+  is replaced after a confirmation. Reopening unlocks the month and its sales.
+- Owner and manager see all earnings; staff see only their own ("Moje zarobki": the current month
+  so far and approved months, with the list of services).
 
 ## Vouchers
 - Code, monetary value or a specific service, expiry date, balance, buyer.
 - Revenue is recognised on the day of sale; redemption reduces the balance and does not double-count revenue.
   Partial payment with a voucher is allowed.
+- `Voucher`: code (8 characters without look-alikes, unique per business; can be typed for paper
+  vouchers), kind (amount or service), value, service, balance, valid until,
+  buyer (client, optional), recipient name, status (active, used, expired, voided), the sale that
+  sold it. Uses are `SalePayment` rows with method voucher.
+- Validity: a new voucher gets the business default (Ustawienia, 12 months), which can be changed
+  for each voucher when it is sold and extended later (`manage_finance`).
+- A service voucher pays its service's price once (another service of the same or lower price
+  with a warning), so a later price rise does not cost the client.
+- Expired vouchers cannot be used; `manage_finance` extends or voids them and enters paper
+  vouchers sold before the switch-over (no sale, no revenue).
+- Selling and using vouchers needs `cash_desk`.
 
 ## Roles and permissions
 - Roles: owner, manager, reception, staff. The role gives default permission flags; the owner (or anyone
@@ -254,8 +305,9 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Defaults: the owner has all flags, the manager all but `delete_bookings` (deleting a visit made
   by mistake is for the owner); reception `edit_own_schedule`, `view_all_schedules`
   (it books visits for everyone), `cash_desk`, `manage_clients`, `manage_own_bookings` and
-  `manage_all_bookings`; staff `edit_own_schedule`, `manage_clients` and `manage_own_bookings`
-  (no finance access, only their own earnings).
+  `manage_all_bookings`; staff `edit_own_schedule`, `manage_clients`, `manage_own_bookings` and
+  `cash_desk` (they close their own visits; `cash_desk` opens only today's Kasa, never Finance;
+  no finance access, only their own earnings). A data migration gives existing staff `cash_desk`.
 - Everyone in the salon sees all clients and the whole calendar; the flags decide who may change
   them. Visits in the past can be changed only with `manage_all_bookings`.
 - The calendar shows every person's working hours to everyone, because staff book and cover for
@@ -310,8 +362,9 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Clients are archived, never deleted from the screens. Merging duplicates keeps one client,
   moves visits, combines tags and consents (newest consent wins) and archives the other with
   `merged_into`. Anonymisation on request (RODO) is an owner action built later.
-- No-show count and spend are calculated from visits, not stored. Until checkout exists (step 4),
-  spend is the sum of the prices of completed visits.
+- No-show count and spend are calculated from visits, not stored. Spend is the sum of the final
+  prices of her active sales (vouchers she bought included); before step 4 it was the sum of the
+  prices of completed visits.
 - The client list is paged (50 per page). The CSV export (`export_data`) follows the list filters
   or the selected clients and leaves out the alert and notes, which may hold health information.
 
