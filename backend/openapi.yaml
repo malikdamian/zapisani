@@ -534,9 +534,13 @@ paths:
             - -created_at
             - -first_name
             - -last_name
+            - -last_visit_at
+            - -next_visit_at
             - created_at
             - first_name
             - last_name
+            - last_visit_at
+            - next_visit_at
         description: |-
           Ordering
 
@@ -546,6 +550,10 @@ paths:
           * `-first_name` - First name (descending)
           * `created_at` - Created at
           * `-created_at` - Created at (descending)
+          * `last_visit_at` - Last visit at
+          * `-last_visit_at` - Last visit at (descending)
+          * `next_visit_at` - Next visit at
+          * `-next_visit_at` - Next visit at (descending)
         explode: false
         style: form
       - name: page
@@ -857,9 +865,13 @@ paths:
             - -created_at
             - -first_name
             - -last_name
+            - -last_visit_at
+            - -next_visit_at
             - created_at
             - first_name
             - last_name
+            - last_visit_at
+            - next_visit_at
         description: |-
           Ordering
 
@@ -869,6 +881,10 @@ paths:
           * `-first_name` - First name (descending)
           * `created_at` - Created at
           * `-created_at` - Created at (descending)
+          * `last_visit_at` - Last visit at
+          * `-last_visit_at` - Last visit at (descending)
+          * `next_visit_at` - Next visit at
+          * `-next_visit_at` - Next visit at (descending)
         explode: false
         style: form
       - in: query
@@ -7117,6 +7133,19 @@ components:
           readOnly: true
           title: Beautymanago code
           description: The client code in Beautymanago.
+        last_visit_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: The latest completed visit, or the Beautymanago date when it
+            is later.
+        next_visit_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: The earliest scheduled or confirmed visit.
         legacy_last_visit_at:
           type: string
           format: date-time
@@ -7157,10 +7186,12 @@ components:
       - external_id
       - first_name
       - id
+      - last_visit_at
       - legacy_last_staff
       - legacy_last_staff_text
       - legacy_last_visit_at
       - merged_into
+      - next_visit_at
       - referred_by_client
       - same_phone
     ClientBulkActionEnum:

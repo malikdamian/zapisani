@@ -20,6 +20,10 @@ export type ClientsListParams = {
    * * `-first_name` - First name (descending)
    * * `created_at` - Created at
    * * `-created_at` - Created at (descending)
+   * * `last_visit_at` - Last visit at
+   * * `-last_visit_at` - Last visit at (descending)
+   * * `next_visit_at` - Next visit at
+   * * `-next_visit_at` - Next visit at (descending)
    */
   ordering?: ClientsListOrderingItem[]
   /** A page number within the paginated result set. */
