@@ -25,4 +25,6 @@ export interface StaffCost {
   other?: string
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   readonly total: string
+  /** Written by an approved payroll month: change it in Wynagrodzenia. */
+  readonly from_payroll: boolean
 }

@@ -3393,6 +3393,239 @@ paths:
               schema:
                 $ref: '#/components/schemas/MonthPay'
           description: ''
+  /api/payroll/entries/{id}/:
+    get:
+      operationId: payroll_entries_retrieve
+      description: One person's pay in a month. ``PATCH`` corrects amounts of a draft,
+        with a note.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pay.
+        required: true
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollEntry'
+          description: ''
+    patch:
+      operationId: payroll_entries_partial_update
+      description: One person's pay in a month. ``PATCH`` corrects amounts of a draft,
+        with a note.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pay.
+        required: true
+      tags:
+      - payroll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollEntryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollEntryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPayrollEntryRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollEntry'
+          description: ''
+  /api/payroll/entries/{id}/history/:
+    get:
+      operationId: payroll_entries_history_list
+      description: One person's pay in a month. ``PATCH`` corrects amounts of a draft,
+        with a note.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pay.
+        required: true
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/payroll/entries/{id}/services/:
+    get:
+      operationId: payroll_entries_services_list
+      description: The person's services of the month with their commission.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this pay.
+        required: true
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayrollService'
+          description: ''
+  /api/payroll/months/:
+    get:
+      operationId: payroll_months_list
+      description: |-
+        Payroll months, newest first. A draft is recalculated each time it is read, so it
+        always follows the month's sales and contracts.
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PayrollMonth'
+          description: ''
+  /api/payroll/months/{id}/:
+    get:
+      operationId: payroll_months_retrieve
+      description: |-
+        Payroll months, newest first. A draft is recalculated each time it is read, so it
+        always follows the month's sales and contracts.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payroll month.
+        required: true
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollMonthDetail'
+          description: ''
+  /api/payroll/months/{id}/approve/:
+    post:
+      operationId: payroll_months_approve_create
+      description: |-
+        Writes the staff costs in Finance and locks the month's sales. 400 while visits of
+        the month are open; 409 lists typed-in staff costs until ``replace_costs`` is sent.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payroll month.
+        required: true
+      tags:
+      - payroll
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApproveRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollMonthDetail'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CostsToReplace'
+          description: ''
+  /api/payroll/months/{id}/reopen/:
+    post:
+      operationId: payroll_months_reopen_create
+      description: 'Back to a draft: the month''s sales can change again.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this payroll month.
+        required: true
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollMonthDetail'
+          description: ''
+  /api/payroll/months/for-month/:
+    get:
+      operationId: payroll_months_for_month_retrieve
+      description: The month's pay, started as a draft the first time it is opened.
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+          format: date
+        description: Any day of the month; this month.
+      tags:
+      - payroll
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayrollMonthDetail'
+          description: ''
   /api/payroll/rates/:
     get:
       operationId: payroll_rates_list
@@ -5722,6 +5955,13 @@ components:
       - kind
       - last_day
       - staff_member
+    ApproveRequest:
+      type: object
+      properties:
+        replace_costs:
+          type: boolean
+          default: false
+          description: Replace staff costs typed in for the month.
     ArchivedCategoryServicesEnum:
       enum:
       - archive
@@ -7500,6 +7740,18 @@ components:
       required:
       - month
       - week_start
+    CostsToReplace:
+      type: object
+      properties:
+        detail:
+          type: string
+        people:
+          type: array
+          items:
+            type: string
+      required:
+      - detail
+      - people
     DashboardCategory:
       type: object
       properties:
@@ -8717,6 +8969,26 @@ components:
           type: string
           format: date
           description: The due date when not sent.
+    OpenVisit:
+      type: object
+      properties:
+        id:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+        client_name:
+          type: string
+        staff:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - client_name
+      - id
+      - staff
+      - starts_at
     OpeningHours:
       type: object
       description: |-
@@ -9282,6 +9554,38 @@ components:
         is_closed:
           type: boolean
           title: Closed
+    PatchedPayrollEntryRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        zus_correction:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Replaces the calculated ZUS; empty keeps the calculation.
+        tax_correction:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Replaces the calculated tax advance; empty keeps the calculation.
+        net_correction:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Replaces the calculated net pay; empty keeps the calculation.
+        correction_note:
+          type: string
     PatchedPayrollRatesRequest:
       type: object
       description: |-
@@ -9856,6 +10160,20 @@ components:
         * `fgsp` - fgsp
         * `employer_total` - employer_total
         * `cost` - cost
+    PayStepRequest:
+      type: object
+      properties:
+        key:
+          $ref: '#/components/schemas/PayStepEnum'
+        rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+          description: Percent of the base.
+      required:
+      - key
+      - rate
     PaymentMethodEnum:
       enum:
       - cash
@@ -9868,6 +10186,236 @@ components:
         * `card` - Card
         * `transfer` - Bank transfer
         * `blik` - BLIK
+    PayrollEntry:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        staff_member:
+          type: integer
+          readOnly: true
+          title: Person
+        staff_member_name:
+          type: string
+          readOnly: true
+        color:
+          type: string
+          readOnly: true
+          nullable: true
+        contract_type:
+          readOnly: true
+          nullable: true
+          description: |-
+            Empty without a contract on the month's first day.
+
+            * `employment` - Employment contract
+            * `mandate` - Contract of mandate
+            * `b2b` - B2B
+          oneOf:
+          - $ref: '#/components/schemas/ContractTypeEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        student_under_26:
+          type: boolean
+          readOnly: true
+          nullable: true
+        services_count:
+          type: integer
+          readOnly: true
+          title: Services
+        services_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Value of services
+        base_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Gross salary
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        gross:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        zus:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: All ZUS and health insurance, corrected.
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The tax advance, corrected.
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: Net pay, corrected.
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          description: 'Net pay, ZUS, tax and other: what Finance counts.'
+        calculated_zus:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        calculated_tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        calculated_net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        zus_correction:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Replaces the calculated ZUS; empty keeps the calculation.
+        tax_correction:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Replaces the calculated tax advance; empty keeps the calculation.
+        net_correction:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Replaces the calculated net pay; empty keeps the calculation.
+        correction_note:
+          type: string
+        is_corrected:
+          type: boolean
+          readOnly: true
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayStep'
+          readOnly: true
+      required:
+      - base_salary
+      - calculated_net
+      - calculated_tax
+      - calculated_zus
+      - color
+      - commission
+      - contract_type
+      - cost
+      - gross
+      - id
+      - is_corrected
+      - net
+      - services_count
+      - services_value
+      - staff_member
+      - staff_member_name
+      - steps
+      - student_under_26
+      - tax
+      - zus
+    PayrollMonth:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        month:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PayrollStatusEnum'
+          readOnly: true
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+      required:
+      - approved_at
+      - id
+      - month
+      - status
+    PayrollMonthDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        month:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/PayrollStatusEnum'
+        approved_at:
+          type: string
+          format: date-time
+          nullable: true
+        approved_by:
+          allOf:
+          - $ref: '#/components/schemas/HistoryUser'
+          nullable: true
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/PayrollEntry'
+        totals:
+          $ref: '#/components/schemas/PayrollTotals'
+        open_visits:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpenVisit'
+          description: 'Visits still open: approving needs them closed or cancelled.'
+        costs_to_replace:
+          type: array
+          items:
+            type: string
+          description: People with staff costs typed in for the month; approving replaces
+            them.
+      required:
+      - approved_at
+      - approved_by
+      - costs_to_replace
+      - entries
+      - id
+      - month
+      - open_visits
+      - status
+      - totals
     PayrollRates:
       type: object
       description: |-
@@ -9964,6 +10512,110 @@ components:
       required:
       - id
       - year
+    PayrollService:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        is_free:
+          type: boolean
+        commission_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        commission_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        booking:
+          type: integer
+          nullable: true
+      required:
+      - booking
+      - commission_amount
+      - commission_rate
+      - date
+      - is_free
+      - name
+      - price
+    PayrollStatusEnum:
+      enum:
+      - draft
+      - approved
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `approved` - Approved
+    PayrollTotals:
+      type: object
+      properties:
+        services_count:
+          type: integer
+        services_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        base_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        commission:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        gross:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        zus:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        tax:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        net:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - base_salary
+      - commission
+      - cost
+      - gross
+      - net
+      - other
+      - services_count
+      - services_value
+      - tax
+      - zus
     PermissionEnum:
       enum:
       - view_finance
@@ -11506,7 +12158,12 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           readOnly: true
+        from_payroll:
+          type: boolean
+          readOnly: true
+          description: 'Written by an approved payroll month: change it in Wynagrodzenia.'
       required:
+      - from_payroll
       - id
       - month
       - staff_member

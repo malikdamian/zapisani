@@ -13,6 +13,7 @@ const cost: StaffCost = {
   tax: '0.00',
   other: '0.00',
   total: '5500.50',
+  from_payroll: false,
 }
 
 describe('amountOf', () => {

@@ -160,6 +160,7 @@ SPECTACULAR_SETTINGS = {
         "VoucherStatusFilterEnum": "sales.vouchers_api.STATUS_FILTERS",
         "VoucherEventEnum": "sales.vouchers_api.VoucherEvent",
         "PayStepEnum": "payroll.api.PAY_STEP_CHOICES",
+        "PayrollStatusEnum": "payroll.models.PayrollStatus",
     },
 }
 
