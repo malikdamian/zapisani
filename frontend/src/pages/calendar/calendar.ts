@@ -304,3 +304,14 @@ export function dayAgenda(
     (first, second) => first.start.getTime() - second.start.getTime(),
   )
 }
+
+/** The phone's person picker: the first name, or the full name when first names repeat. */
+export function pickerName(
+  person: Pick<StaffMember, 'id' | 'first_name' | 'last_name'>,
+  people: readonly Pick<StaffMember, 'id' | 'first_name'>[],
+): string {
+  const same = people.some(
+    (other) => other.id !== person.id && other.first_name === person.first_name,
+  )
+  return same ? staffName(person) : person.first_name
+}

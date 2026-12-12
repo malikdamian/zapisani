@@ -30,7 +30,8 @@ import { CategoryNameModal } from './CategoryNameModal'
 import { GroupNameModal } from './GroupNameModal'
 import { CategoryHistoryDrawer, GroupHistoryDrawer } from './HistoryDrawers'
 import { ItemControls } from '../../../components/ordering/ItemControls'
-import controls from '../../../components/ordering/ItemControls.module.css'
+import { ReorderButton } from '../../../components/ordering/ReorderButton'
+import { ReorderContext } from '../../../components/ordering/reorder'
 import { archiveAction, type MenuAction } from '../../../components/ordering/menu'
 import { canMove, visibleItems } from '../../../components/ordering/ordering'
 import { RevenueSourcesSection } from './RevenueSourcesSection'
@@ -58,6 +59,7 @@ export function ExpenseCategoriesPage() {
   const groups = useFinanceExpenseGroupsList()
   const refresh = useRefreshExpenseGroups()
   const [showArchived, setShowArchived] = useState(false)
+  const [reordering, setReordering] = useState(false)
   // The dialog stays set while it closes, so its content does not vanish mid-animation.
   const [dialog, setDialog] = useState<Dialog>()
   const [dialogOpened, dialogState] = useDisclosure()
@@ -106,80 +108,85 @@ export function ExpenseCategoriesPage() {
   }
 
   return (
-    <Stack gap="xl">
-      <Group justify="space-between">
-        <Text c="dimmed">{t('finance.categories.description')}</Text>
-        <Switch
-          label={t('finance.categories.showArchived')}
-          checked={showArchived}
-          onChange={(event) => setShowArchived(event.currentTarget.checked)}
-        />
-      </Group>
-
-      <RevenueSourcesSection showArchived={showArchived} canManage={canManage} />
-
-      <Stack gap="sm">
+    <ReorderContext value={reordering}>
+      <Stack gap="xl">
         <Group justify="space-between">
-          <Title order={2} size="h4">
-            {t('finance.categories.expensesTitle')}
-          </Title>
-          {canManage && (
-            <Button variant="default" onClick={() => actions.open({ kind: 'group' })}>
-              {t('finance.categories.addGroup')}
-            </Button>
-          )}
+          <Text c="dimmed">{t('finance.categories.description')}</Text>
+          <Group gap="md">
+            {canManage && <ReorderButton on={reordering} onChange={setReordering} />}
+            <Switch
+              label={t('finance.categories.showArchived')}
+              checked={showArchived}
+              onChange={(event) => setShowArchived(event.currentTarget.checked)}
+            />
+          </Group>
         </Group>
 
-        {groups.isPending && (
-          <Center p="xl">
-            <Loader />
-          </Center>
-        )}
-        {groups.isError && (
-          <Alert color="red">
-            <Group justify="space-between">
-              {t('finance.categories.loadFailed')}
-              <Button variant="white" color="red" size="xs" onClick={() => void groups.refetch()}>
-                {t('common.retry')}
-              </Button>
-            </Group>
-          </Alert>
-        )}
-        {groups.data &&
-          visibleItems(groups.data, showArchived).map((group) => (
-            <GroupCard
-              key={group.id}
-              group={group}
-              groups={groups.data}
-              showArchived={showArchived}
-              canManage={canManage}
-              actions={actions}
-            />
-          ))}
-      </Stack>
+        <RevenueSourcesSection showArchived={showArchived} canManage={canManage} />
 
-      <GroupNameModal
-        opened={dialogOpened && dialog?.kind === 'group'}
-        group={dialog?.kind === 'group' ? dialog.group : undefined}
-        onClose={dialogState.close}
-      />
-      <CategoryNameModal
-        opened={dialogOpened && dialog?.kind === 'category'}
-        group={dialog?.kind === 'category' ? dialog.group : undefined}
-        category={dialog?.kind === 'category' ? dialog.category : undefined}
-        onClose={dialogState.close}
-      />
-      <GroupHistoryDrawer
-        opened={dialogOpened && dialog?.kind === 'groupHistory'}
-        item={dialog?.kind === 'groupHistory' ? dialog.group : undefined}
-        onClose={dialogState.close}
-      />
-      <CategoryHistoryDrawer
-        opened={dialogOpened && dialog?.kind === 'categoryHistory'}
-        item={dialog?.kind === 'categoryHistory' ? dialog.category : undefined}
-        onClose={dialogState.close}
-      />
-    </Stack>
+        <Stack gap="sm">
+          <Group justify="space-between">
+            <Title order={2} size="h4">
+              {t('finance.categories.expensesTitle')}
+            </Title>
+            {canManage && (
+              <Button variant="default" onClick={() => actions.open({ kind: 'group' })}>
+                {t('finance.categories.addGroup')}
+              </Button>
+            )}
+          </Group>
+
+          {groups.isPending && (
+            <Center p="xl">
+              <Loader />
+            </Center>
+          )}
+          {groups.isError && (
+            <Alert color="red">
+              <Group justify="space-between">
+                {t('finance.categories.loadFailed')}
+                <Button variant="white" color="red" size="xs" onClick={() => void groups.refetch()}>
+                  {t('common.retry')}
+                </Button>
+              </Group>
+            </Alert>
+          )}
+          {groups.data &&
+            visibleItems(groups.data, showArchived).map((group) => (
+              <GroupCard
+                key={group.id}
+                group={group}
+                groups={groups.data}
+                showArchived={showArchived}
+                canManage={canManage}
+                actions={actions}
+              />
+            ))}
+        </Stack>
+
+        <GroupNameModal
+          opened={dialogOpened && dialog?.kind === 'group'}
+          group={dialog?.kind === 'group' ? dialog.group : undefined}
+          onClose={dialogState.close}
+        />
+        <CategoryNameModal
+          opened={dialogOpened && dialog?.kind === 'category'}
+          group={dialog?.kind === 'category' ? dialog.group : undefined}
+          category={dialog?.kind === 'category' ? dialog.category : undefined}
+          onClose={dialogState.close}
+        />
+        <GroupHistoryDrawer
+          opened={dialogOpened && dialog?.kind === 'groupHistory'}
+          item={dialog?.kind === 'groupHistory' ? dialog.group : undefined}
+          onClose={dialogState.close}
+        />
+        <CategoryHistoryDrawer
+          opened={dialogOpened && dialog?.kind === 'categoryHistory'}
+          item={dialog?.kind === 'categoryHistory' ? dialog.category : undefined}
+          onClose={dialogState.close}
+        />
+      </Stack>
+    </ReorderContext>
   )
 }
 
@@ -222,7 +229,7 @@ function GroupCard({ group, groups, showArchived, canManage, actions }: GroupCar
 
   return (
     <Paper withBorder p="md">
-      <Group justify="space-between" wrap="nowrap" className={controls.row}>
+      <Group justify="space-between" wrap="nowrap">
         <Group gap="xs">
           <Text fw={600} size="lg" c={group.is_archived ? 'dimmed' : undefined}>
             {group.name}
@@ -324,7 +331,7 @@ function CategoryRow({ category, categories, group, editable, actions }: Categor
       justify="space-between"
       wrap="nowrap"
       py={6}
-      className={controls.row}
+
       style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
     >
       <Group gap="xs">

@@ -35,9 +35,10 @@ import { useStationsTypesList } from '../../../api/generated/stations/stations'
 import { useCurrentUser } from '../../../auth/useMe'
 import { MainAction } from '../../../components/MainAction'
 import { ItemControls } from '../../../components/ordering/ItemControls'
-import controls from '../../../components/ordering/ItemControls.module.css'
 import { archiveAction, type MenuAction } from '../../../components/ordering/menu'
 import { canMove } from '../../../components/ordering/ordering'
+import { ReorderButton } from '../../../components/ordering/ReorderButton'
+import { ReorderContext } from '../../../components/ordering/reorder'
 import { formatDuration, formatPrice } from '../../../lib/format'
 import { ArchiveCategoryModal } from './ArchiveCategoryModal'
 import { CategoryNameModal } from './CategoryNameModal'
@@ -72,6 +73,7 @@ export function PriceListPage() {
   const refresh = useRefreshPriceList()
   const [search, setSearch] = useState('')
   const [showArchived, setShowArchived] = useState(false)
+  const [reordering, setReordering] = useState(false)
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set())
   // The dialog stays set while it closes, so its content does not vanish mid-animation.
   const [dialog, setDialog] = useState<Dialog>()
@@ -128,106 +130,114 @@ export function PriceListPage() {
   const searching = search.trim() !== ''
 
   return (
-    <Stack>
-      <Group justify="space-between" align="flex-end">
-        <TextInput
-          aria-label={t('services.search')}
-          placeholder={t('services.search')}
-          leftSection={<IconSearch size={16} />}
-          value={search}
-          onChange={(event) => setSearch(event.currentTarget.value)}
-          style={{ flex: '1 1 16rem', maxWidth: '24rem' }}
-        />
-        <Group>
-          <Switch
-            label={t('services.showArchived')}
-            checked={showArchived}
-            onChange={(event) => setShowArchived(event.currentTarget.checked)}
+    <ReorderContext value={reordering}>
+      <Stack>
+        <Group justify="space-between" align="flex-end">
+          <TextInput
+            aria-label={t('services.search')}
+            placeholder={t('services.search')}
+            leftSection={<IconSearch size={16} />}
+            value={search}
+            onChange={(event) => setSearch(event.currentTarget.value)}
+            style={{ flex: '1 1 16rem', maxWidth: '24rem' }}
           />
-          {canManage && (
-            <>
-              <Button variant="default" onClick={() => open({ kind: 'category' })}>
-                {t('services.addCategory')}
-              </Button>
-              <MainAction onClick={() => open({ kind: 'service' })} disabled={all.length === 0}>
-                {t('services.addService')}
-              </MainAction>
-            </>
-          )}
-        </Group>
-      </Group>
-
-      {categories.isPending && (
-        <Center p="xl">
-          <Loader />
-        </Center>
-      )}
-      {categories.isError && (
-        <Alert color="red">
-          <Group justify="space-between">
-            {t('services.loadFailed')}
-            <Button variant="white" color="red" size="xs" onClick={() => void categories.refetch()}>
-              {t('common.retry')}
-            </Button>
+          <Group>
+            <Switch
+              label={t('services.showArchived')}
+              checked={showArchived}
+              onChange={(event) => setShowArchived(event.currentTarget.checked)}
+            />
+            {canManage && (
+              <>
+                <ReorderButton on={reordering} onChange={setReordering} />
+                <Button variant="default" onClick={() => open({ kind: 'category' })}>
+                  {t('services.addCategory')}
+                </Button>
+                <MainAction onClick={() => open({ kind: 'service' })} disabled={all.length === 0}>
+                  {t('services.addService')}
+                </MainAction>
+              </>
+            )}
           </Group>
-        </Alert>
-      )}
-      {categories.data && shown.length === 0 && (
-        <Paper withBorder p="xl">
-          <Text c="dimmed">
-            {searching
-              ? t('services.noMatches', { search: search.trim() })
-              : canManage
-                ? t('services.empty')
-                : t('services.emptyReadOnly')}
-          </Text>
-        </Paper>
-      )}
-      {shown.map(({ category, services }) => (
-        <CategorySection
-          key={category.id}
-          category={category}
-          services={services}
-          categories={all}
-          stationNames={stationNames}
-          staffCounts={peopleCounts}
-          expanded={searching || !collapsed.has(category.id)}
-          onToggle={() => toggle(category)}
-          canManage={canManage}
-          actions={actions}
-        />
-      ))}
+        </Group>
 
-      <CategoryNameModal
-        opened={dialogOpened && dialog?.kind === 'category'}
-        category={dialog?.kind === 'category' ? dialog.category : undefined}
-        onClose={dialogState.close}
-      />
-      <ArchiveCategoryModal
-        opened={dialogOpened && dialog?.kind === 'archiveCategory'}
-        category={dialog?.kind === 'archiveCategory' ? dialog.category : undefined}
-        categories={all}
-        onClose={dialogState.close}
-      />
-      <ServiceModal
-        opened={dialogOpened && dialog?.kind === 'service'}
-        service={dialog?.kind === 'service' ? dialog.service : undefined}
-        category={dialog?.kind === 'service' ? dialog.category : undefined}
-        categories={all}
-        stationTypes={types}
-        onClose={dialogState.close}
-      />
-      <CategoryHistoryDrawer
-        opened={dialogOpened && dialog?.kind === 'categoryHistory'}
-        item={dialog?.kind === 'categoryHistory' ? dialog.category : undefined}
-        onClose={dialogState.close}
-      />
-      <ServiceHistoryDrawer
-        opened={dialogOpened && dialog?.kind === 'serviceHistory'}
-        item={dialog?.kind === 'serviceHistory' ? dialog.service : undefined}
-        onClose={dialogState.close}
-      />
-    </Stack>
+        {categories.isPending && (
+          <Center p="xl">
+            <Loader />
+          </Center>
+        )}
+        {categories.isError && (
+          <Alert color="red">
+            <Group justify="space-between">
+              {t('services.loadFailed')}
+              <Button
+                variant="white"
+                color="red"
+                size="xs"
+                onClick={() => void categories.refetch()}
+              >
+                {t('common.retry')}
+              </Button>
+            </Group>
+          </Alert>
+        )}
+        {categories.data && shown.length === 0 && (
+          <Paper withBorder p="xl">
+            <Text c="dimmed">
+              {searching
+                ? t('services.noMatches', { search: search.trim() })
+                : canManage
+                  ? t('services.empty')
+                  : t('services.emptyReadOnly')}
+            </Text>
+          </Paper>
+        )}
+        {shown.map(({ category, services }) => (
+          <CategorySection
+            key={category.id}
+            category={category}
+            services={services}
+            categories={all}
+            stationNames={stationNames}
+            staffCounts={peopleCounts}
+            expanded={searching || !collapsed.has(category.id)}
+            onToggle={() => toggle(category)}
+            canManage={canManage}
+            actions={actions}
+          />
+        ))}
+
+        <CategoryNameModal
+          opened={dialogOpened && dialog?.kind === 'category'}
+          category={dialog?.kind === 'category' ? dialog.category : undefined}
+          onClose={dialogState.close}
+        />
+        <ArchiveCategoryModal
+          opened={dialogOpened && dialog?.kind === 'archiveCategory'}
+          category={dialog?.kind === 'archiveCategory' ? dialog.category : undefined}
+          categories={all}
+          onClose={dialogState.close}
+        />
+        <ServiceModal
+          opened={dialogOpened && dialog?.kind === 'service'}
+          service={dialog?.kind === 'service' ? dialog.service : undefined}
+          category={dialog?.kind === 'service' ? dialog.category : undefined}
+          categories={all}
+          stationTypes={types}
+          onClose={dialogState.close}
+        />
+        <CategoryHistoryDrawer
+          opened={dialogOpened && dialog?.kind === 'categoryHistory'}
+          item={dialog?.kind === 'categoryHistory' ? dialog.category : undefined}
+          onClose={dialogState.close}
+        />
+        <ServiceHistoryDrawer
+          opened={dialogOpened && dialog?.kind === 'serviceHistory'}
+          item={dialog?.kind === 'serviceHistory' ? dialog.service : undefined}
+          onClose={dialogState.close}
+        />
+      </Stack>
+    </ReorderContext>
   )
 }
 
@@ -283,7 +293,7 @@ function CategorySection({
 
   return (
     <Paper withBorder p="md">
-      <Group justify="space-between" wrap="nowrap" className={controls.row}>
+      <Group justify="space-between" wrap="nowrap">
         <Group gap="xs" wrap="nowrap">
           <ActionIcon
             variant="subtle"
@@ -442,7 +452,7 @@ function ServiceTableRow(props: RowProps) {
   const station = service.resource_type ? stationNames.get(service.resource_type) : undefined
 
   return (
-    <Table.Tr className={controls.row} onClick={edit} style={edit && { cursor: 'pointer' }}>
+    <Table.Tr onClick={edit} style={edit && { cursor: 'pointer' }}>
       <Table.Td>
         <ServiceName service={service} />
         {service.description && (
@@ -499,7 +509,7 @@ function ServiceCardRow(props: RowProps) {
       onClick={edit}
       style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
     >
-      <Stack gap={0}>
+      <Stack gap={0} style={{ minWidth: 0, flex: 1 }}>
         <ServiceName service={service} />
         <Group gap="xs">
           <Text size="xs" c="dimmed">
@@ -508,7 +518,12 @@ function ServiceCardRow(props: RowProps) {
           <StaffCount service={service} counts={props.staffCounts} size="xs" />
         </Group>
       </Stack>
-      <Group gap={4} wrap="nowrap" onClick={(event) => event.stopPropagation()}>
+      <Group
+        gap={4}
+        wrap="nowrap"
+        style={{ flexShrink: 0 }}
+        onClick={(event) => event.stopPropagation()}
+      >
         <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
           {formatPrice(service.price, service.price_max)}
         </Text>

@@ -1,15 +1,16 @@
 import { ActionIcon, Group, Menu } from '@mantine/core'
+import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { MoveDirectionEnum } from '../../api/generated/model'
 import type { MenuAction } from './menu'
 import { MoreButton } from '../MoreButton'
 import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
-import classes from './ItemControls.module.css'
+import { ReorderContext } from './reorder'
 
 export type Moves = { up: boolean; down: boolean; onMove: (direction: MoveDirectionEnum) => void }
 
-/** Buttons that move an item up or down, and its menu. Its row needs `classes.row`. */
+/** Buttons that move an item up or down (in "Zmień kolejność" mode), and its menu. */
 export function ItemControls({
   name,
   moves,
@@ -20,11 +21,12 @@ export function ItemControls({
   menu: MenuAction[]
 }) {
   const { t } = useTranslation()
+  const reordering = useContext(ReorderContext)
 
   return (
     <Group gap={4} wrap="nowrap">
-      {moves && (
-        <Group gap={4} wrap="nowrap" className={classes.moves}>
+      {moves && reordering && (
+        <Group gap={4} wrap="nowrap">
           <ActionIcon
             variant="subtle"
             color="gray"

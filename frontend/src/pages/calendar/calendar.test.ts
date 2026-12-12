@@ -14,6 +14,7 @@ import {
   viewRange,
   visitCount,
   visitEvents,
+  pickerName,
 } from './calendar'
 
 const MONDAY = '2027-03-15'
@@ -207,5 +208,18 @@ describe('dayAgenda', () => {
 
   it('has no free time on an absence', () => {
     expect(dayAgenda(schedule, [], 2, '2027-03-16')).toEqual([])
+  })
+})
+
+describe('pickerName', () => {
+  const people = [
+    { id: 1, first_name: 'Ania', last_name: 'Kowal' },
+    { id: 2, first_name: 'Ola', last_name: 'Nowak' },
+    { id: 3, first_name: 'Ania', last_name: 'Lis' },
+  ]
+
+  it('shows the first name, and the full name when first names repeat', () => {
+    expect(pickerName(people[1], people)).toBe('Ola')
+    expect(pickerName(people[0], people)).toBe('Ania Kowal')
   })
 })

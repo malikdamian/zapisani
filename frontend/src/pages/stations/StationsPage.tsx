@@ -25,8 +25,9 @@ import {
 } from '../../api/generated/stations/stations'
 import { useCurrentUser } from '../../auth/useMe'
 import { MainAction } from '../../components/MainAction'
+import { ReorderButton } from '../../components/ordering/ReorderButton'
+import { ReorderContext } from '../../components/ordering/reorder'
 import { ItemControls } from '../../components/ordering/ItemControls'
-import controls from '../../components/ordering/ItemControls.module.css'
 import { archiveAction, type MenuAction } from '../../components/ordering/menu'
 import { canMove, visibleItems } from '../../components/ordering/ordering'
 import { StationHistoryDrawer, StationTypeHistoryDrawer } from './HistoryDrawers'
@@ -54,6 +55,7 @@ export function StationsPage() {
   const types = useStationsTypesList()
   const refresh = useRefreshStationTypes()
   const [showArchived, setShowArchived] = useState(false)
+  const [reordering, setReordering] = useState(false)
   // The dialog stays set while it closes, so its content does not vanish mid-animation.
   const [dialog, setDialog] = useState<Dialog>()
   const [dialogOpened, dialogState] = useDisclosure()
@@ -85,81 +87,86 @@ export function StationsPage() {
   const hasArchived = all.some((stationType) => stationType.is_archived)
 
   return (
-    <Stack>
-      <Group justify="space-between" gap="sm">
-        <Title order={1} size="h2">
-          {t('modules.stations')}
-        </Title>
-        {canManage && (
-          <MainAction onClick={() => actions.open({ kind: 'type' })}>
-            {t('stations.addType')}
-          </MainAction>
-        )}
-      </Group>
-      <Group justify="space-between">
-        <Text c="dimmed">{t('stations.description')}</Text>
-        {hasArchived && (
-          <Switch
-            label={t('stations.showArchived')}
-            checked={showArchived}
-            onChange={(event) => setShowArchived(event.currentTarget.checked)}
-          />
-        )}
-      </Group>
+    <ReorderContext value={reordering}>
+      <Stack>
+        <Group justify="space-between" gap="sm">
+          <Title order={1} size="h2">
+            {t('modules.stations')}
+          </Title>
+          {canManage && (
+            <Group gap="xs">
+              <ReorderButton on={reordering} onChange={setReordering} />
+              <MainAction onClick={() => actions.open({ kind: 'type' })}>
+                {t('stations.addType')}
+              </MainAction>
+            </Group>
+          )}
+        </Group>
+        <Group justify="space-between">
+          <Text c="dimmed">{t('stations.description')}</Text>
+          {hasArchived && (
+            <Switch
+              label={t('stations.showArchived')}
+              checked={showArchived}
+              onChange={(event) => setShowArchived(event.currentTarget.checked)}
+            />
+          )}
+        </Group>
 
-      {types.isPending && (
-        <Center p="xl">
-          <Loader />
-        </Center>
-      )}
-      {types.isError && (
-        <Alert color="red">
-          <Group justify="space-between">
-            {t('stations.loadFailed')}
-            <Button variant="white" color="red" size="xs" onClick={() => void types.refetch()}>
-              {t('common.retry')}
-            </Button>
-          </Group>
-        </Alert>
-      )}
-      {types.data && shown.length === 0 && (
-        <Paper withBorder p="xl">
-          <Text c="dimmed">{canManage ? t('stations.empty') : t('stations.emptyReadOnly')}</Text>
-        </Paper>
-      )}
-      <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
-        {shown.map((stationType) => (
-          <StationTypeCard
-            key={stationType.id}
-            stationType={stationType}
-            types={all}
-            canManage={canManage}
-            actions={actions}
-          />
-        ))}
-      </SimpleGrid>
+        {types.isPending && (
+          <Center p="xl">
+            <Loader />
+          </Center>
+        )}
+        {types.isError && (
+          <Alert color="red">
+            <Group justify="space-between">
+              {t('stations.loadFailed')}
+              <Button variant="white" color="red" size="xs" onClick={() => void types.refetch()}>
+                {t('common.retry')}
+              </Button>
+            </Group>
+          </Alert>
+        )}
+        {types.data && shown.length === 0 && (
+          <Paper withBorder p="xl">
+            <Text c="dimmed">{canManage ? t('stations.empty') : t('stations.emptyReadOnly')}</Text>
+          </Paper>
+        )}
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
+          {shown.map((stationType) => (
+            <StationTypeCard
+              key={stationType.id}
+              stationType={stationType}
+              types={all}
+              canManage={canManage}
+              actions={actions}
+            />
+          ))}
+        </SimpleGrid>
 
-      <StationTypeModal
-        opened={dialogOpened && dialog?.kind === 'type'}
-        stationType={dialog?.kind === 'type' ? dialog.stationType : undefined}
-        onClose={dialogState.close}
-      />
-      <StationNameModal
-        opened={dialogOpened && dialog?.kind === 'station'}
-        station={dialog?.kind === 'station' ? dialog.station : undefined}
-        onClose={dialogState.close}
-      />
-      <StationTypeHistoryDrawer
-        opened={dialogOpened && dialog?.kind === 'typeHistory'}
-        item={dialog?.kind === 'typeHistory' ? dialog.stationType : undefined}
-        onClose={dialogState.close}
-      />
-      <StationHistoryDrawer
-        opened={dialogOpened && dialog?.kind === 'stationHistory'}
-        item={dialog?.kind === 'stationHistory' ? dialog.station : undefined}
-        onClose={dialogState.close}
-      />
-    </Stack>
+        <StationTypeModal
+          opened={dialogOpened && dialog?.kind === 'type'}
+          stationType={dialog?.kind === 'type' ? dialog.stationType : undefined}
+          onClose={dialogState.close}
+        />
+        <StationNameModal
+          opened={dialogOpened && dialog?.kind === 'station'}
+          station={dialog?.kind === 'station' ? dialog.station : undefined}
+          onClose={dialogState.close}
+        />
+        <StationTypeHistoryDrawer
+          opened={dialogOpened && dialog?.kind === 'typeHistory'}
+          item={dialog?.kind === 'typeHistory' ? dialog.stationType : undefined}
+          onClose={dialogState.close}
+        />
+        <StationHistoryDrawer
+          opened={dialogOpened && dialog?.kind === 'stationHistory'}
+          item={dialog?.kind === 'stationHistory' ? dialog.station : undefined}
+          onClose={dialogState.close}
+        />
+      </Stack>
+    </ReorderContext>
   )
 }
 
@@ -190,7 +197,7 @@ function StationTypeCard({ stationType, types, canManage, actions }: CardProps) 
 
   return (
     <Paper withBorder p="md">
-      <Group justify="space-between" wrap="nowrap" align="flex-start" className={controls.row}>
+      <Group justify="space-between" wrap="nowrap" align="flex-start">
         <Stack gap={2}>
           <Group gap="xs">
             <Text fw={600} size="lg" c={stationType.is_archived ? 'dimmed' : undefined}>
