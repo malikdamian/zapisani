@@ -6,6 +6,7 @@
  */
 import type { HistoryUser } from './historyUser'
 import type { RevenuePaymentMethod } from './revenuePaymentMethod'
+import type { RevenueSale } from './revenueSale'
 
 /**
  * Hides the ``tenant`` field and limits related fields to the request's tenant.
@@ -41,6 +42,7 @@ export interface Revenue {
    * @nullable
    */
   readonly sale: number | null
+  readonly sale_info: RevenueSale | null
   readonly created_by: HistoryUser | null
   readonly created_at: string
 }

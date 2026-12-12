@@ -40,7 +40,7 @@ from .models import (
     RevenueSource,
 )
 from .recurring import tenant_today
-from .revenue_api import refuse_sale_entry
+from .revenue_api import SALE_PREFETCH, SALE_RELATED, RevenueSaleSerializer, refuse_sale_entry
 
 CASH_DESK_PERMISSIONS: list[type[BasePermission]] = [IsAuthenticated, HasPerm(Perm.CASH_DESK)]
 ZERO = Decimal(0)
@@ -124,6 +124,7 @@ class CashDeskEntrySerializer[M: Revenue | Expense](CashDeskModelSerializer[M]):
 
 class CashDeskPaymentSerializer(CashDeskEntrySerializer[Revenue]):
     source_name = serializers.CharField(source="source.name", read_only=True)
+    sale_info = RevenueSaleSerializer(source="sale", read_only=True, allow_null=True)
 
     class Meta:
         model = Revenue
@@ -139,6 +140,7 @@ class CashDeskPaymentSerializer(CashDeskEntrySerializer[Revenue]):
             "note",
             "is_archived",
             "sale",
+            "sale_info",
             "created_at",
         ]
         read_only_fields = ["sale", "created_at"]
@@ -233,7 +235,11 @@ class CashDeskEntryViewSetMixin[M: Revenue | Expense](
 class CashDeskPaymentViewSet(CashDeskEntryViewSetMixin[Revenue], viewsets.GenericViewSet[Revenue]):
     """Payments for services and sales of the day: revenue entries of one day."""
 
-    queryset = Revenue.objects.filter(is_whole_month=False).select_related("source", "staff_member")
+    queryset = (
+        Revenue.objects.filter(is_whole_month=False)
+        .select_related("source", "staff_member", *SALE_RELATED)
+        .prefetch_related(*SALE_PREFETCH)
+    )
     serializer_class = CashDeskPaymentSerializer
 
 
@@ -471,7 +477,8 @@ class CashDeskViewSet(viewsets.ViewSet):
         payments = list(
             Revenue.objects.for_tenant(tenant)
             .filter(date=day, is_whole_month=False, is_archived=False)
-            .select_related("source", "staff_member")
+            .select_related("source", "staff_member", *SALE_RELATED)
+            .prefetch_related(*SALE_PREFETCH)
             .order_by("created_at", "pk")
         )
         expenses = list(
