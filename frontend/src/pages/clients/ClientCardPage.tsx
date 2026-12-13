@@ -4,8 +4,10 @@ import {
   Badge,
   Button,
   Center,
+  CopyButton,
   Group,
   Loader,
+  Menu,
   Paper,
   SimpleGrid,
   Stack,
@@ -20,8 +22,11 @@ import {
   IconArchive,
   IconArrowMerge,
   IconCalendarPlus,
+  IconCheck,
+  IconCopy,
   IconArrowLeft,
   IconPencil,
+  IconPhone,
   IconRestore,
 } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
@@ -37,6 +42,7 @@ import {
   useClientsTagsList,
 } from '../../api/generated/clients/clients'
 import type { Client, ClientTag } from '../../api/generated/model'
+import { MoreButton } from '../../components/MoreButton'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useCurrentUser } from '../../auth/useMe'
 import { HistoryTimeline } from '../../components/HistoryDrawer'
@@ -171,31 +177,41 @@ function ClientCard({ client }: { client: Client }) {
                   >
                     {t('clients.card.edit')}
                   </Button>
-                  {!client.merged_into && !client.is_archived && (
-                    <Button
-                      variant="default"
-                      leftSection={<IconArrowMerge size={16} />}
-                      onClick={mergeState.open}
-                    >
-                      {t('clients.card.merge')}
-                    </Button>
-                  )}
                   {!client.merged_into && (
-                    <Button
-                      variant="default"
-                      leftSection={
-                        client.is_archived ? <IconRestore size={16} /> : <IconArchive size={16} />
-                      }
-                      loading={archive.isPending}
-                      onClick={() =>
-                        archive.mutate({
-                          id: client.id,
-                          data: { is_archived: !client.is_archived },
-                        })
-                      }
-                    >
-                      {client.is_archived ? t('common.restore') : t('common.archive')}
-                    </Button>
+                    <Menu position="bottom-end" withinPortal>
+                      <Menu.Target>
+                        <MoreButton label={t('clients.card.menu', { name: clientName(client) })} />
+                      </Menu.Target>
+                      <Menu.Dropdown>
+                        {!client.is_archived && (
+                          <Menu.Item
+                            leftSection={<IconArrowMerge size={16} />}
+                            onClick={mergeState.open}
+                          >
+                            {t('clients.card.merge')}
+                          </Menu.Item>
+                        )}
+                        <Menu.Item
+                          color={client.is_archived ? undefined : 'red'}
+                          leftSection={
+                            client.is_archived ? (
+                              <IconRestore size={16} />
+                            ) : (
+                              <IconArchive size={16} />
+                            )
+                          }
+                          disabled={archive.isPending}
+                          onClick={() =>
+                            archive.mutate({
+                              id: client.id,
+                              data: { is_archived: !client.is_archived },
+                            })
+                          }
+                        >
+                          {client.is_archived ? t('common.restore') : t('common.archive')}
+                        </Menu.Item>
+                      </Menu.Dropdown>
+                    </Menu>
                   )}
                 </Group>
               )}
@@ -224,10 +240,10 @@ function ClientCard({ client }: { client: Client }) {
         </Stack>
       </Paper>
 
-      <Tabs defaultValue="data" keepMounted={false}>
+      <Tabs defaultValue="visits" keepMounted={false}>
         <Tabs.List>
-          <Tabs.Tab value="data">{t('clients.card.tabs.data')}</Tabs.Tab>
           <Tabs.Tab value="visits">{t('clients.card.tabs.visits')}</Tabs.Tab>
+          <Tabs.Tab value="data">{t('clients.card.tabs.data')}</Tabs.Tab>
           <Tabs.Tab value="history">{t('clients.card.tabs.history')}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="data" pt="md">
@@ -316,6 +332,13 @@ function DataSection({ client }: { client: Client }) {
     : formatDate(client.created_at)
 
   const rows: [string, ReactNode][] = [
+    [
+      t('clients.form.phone'),
+      client.phone && (
+        <Contact text={formatPhone(client.phone)} copy={client.phone} call={client.phone} />
+      ),
+    ],
+    [t('clients.form.email'), client.email && <Contact text={client.email} copy={client.email} />],
     [t('clients.card.birthday'), birthdayLabel(client)],
     [t('clients.form.gender'), client.gender ? t(`clients.genders.${client.gender}`) : ''],
     [t('clients.form.extraContact'), client.extra_contact],
@@ -357,5 +380,38 @@ function DataSection({ client }: { client: Client }) {
           ))}
       </Stack>
     </Paper>
+  )
+}
+
+/** A phone or e-mail with "Zadzwoń" (phones only) and "Kopiuj" (UI review C7). */
+function Contact({ text, copy, call }: { text: string; copy: string; call?: string }) {
+  const { t } = useTranslation()
+  return (
+    <Group gap="xs" wrap="wrap">
+      <Text>{text}</Text>
+      {call && (
+        <Button
+          component="a"
+          href={`tel:${call}`}
+          size="compact-sm"
+          variant="light"
+          leftSection={<IconPhone size={16} />}
+        >
+          {t('clients.card.call')}
+        </Button>
+      )}
+      <CopyButton value={copy}>
+        {({ copied, copy: copyValue }) => (
+          <Button
+            size="compact-sm"
+            variant="subtle"
+            leftSection={copied ? <IconCheck size={16} /> : <IconCopy size={16} />}
+            onClick={copyValue}
+          >
+            {copied ? t('clients.card.copied') : t('clients.card.copy')}
+          </Button>
+        )}
+      </CopyButton>
+    </Group>
   )
 }

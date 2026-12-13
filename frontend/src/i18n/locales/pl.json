@@ -957,6 +957,9 @@
   "clients": {
     "add": "Dodaj klientkę",
     "export": "Eksport CSV",
+    "importButton": "Importuj z Beautymanago",
+    "countTag": "{{number}} z tagiem {{tags}}",
+    "countTags": "{{number}} z tagami {{tags}}",
     "searchLabel": "Szukaj klientki",
     "searchPlaceholder": "Imię, nazwisko, telefon lub e-mail, np. 601 2 albo lucja",
     "searchHint": "Szukanie pomija wielkość liter i polskie znaki oraz działa na fragmencie numeru (np. ostatnie 4 cyfry).",
@@ -970,6 +973,7 @@
       "phone": "Telefon",
       "tags": "Tagi",
       "lastVisit": "Ostatnia wizyta",
+      "nextVisit": "Następna wizyta",
       "actions": "Akcje"
     },
     "alert": "Ważna informacja",
@@ -1077,10 +1081,16 @@
       "consentSource": "Gdzie klientka wyraziła zgodę",
       "consentSaved": "Zapisano zgodę.",
       "merge": "Połącz z duplikatem",
+      "menu": "Więcej działań: {{name}}",
+      "call": "Zadzwoń",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
       "book": "Umów wizytę"
     },
     "visits": {
       "none": "brak",
+      "upcoming": "Nadchodzące",
+      "history": "Historia",
       "when": "Termin",
       "empty": "Brak wizyt w Zapisani.",
       "loadFailed": "Nie udało się wczytać wizyt.",

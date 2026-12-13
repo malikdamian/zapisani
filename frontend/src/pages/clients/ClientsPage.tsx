@@ -1,7 +1,7 @@
 import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconCopy, IconDownload } from '@tabler/icons-react'
+import { IconCopy, IconDownload, IconUpload } from '@tabler/icons-react'
 import { keepPreviousData } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -44,6 +44,7 @@ export function ClientsPage() {
   const me = useCurrentUser()
   const canManage = me.permissions.includes('manage_clients')
   const canExport = me.permissions.includes('export_data')
+  const canImport = me.permissions.includes('manage_settings')
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = parseFilters(searchParams)
   const params = apiParams(filters)
@@ -108,6 +109,9 @@ export function ClientsPage() {
   const runBulk = (action: ClientBulkActionEnum, tag?: number) =>
     bulk.mutate({ data: { ids: selected.map((client) => client.id), action, tag } })
   const total = clients.data?.count ?? 0
+  const tagNames = filters.tags
+    .map((id) => tagsById.get(id)?.name)
+    .filter((name): name is string => Boolean(name))
   const empty = filters.search ? t('clients.notFound') : t('clients.empty')
 
   return (
@@ -125,6 +129,16 @@ export function ClientsPage() {
           >
             {t('clients.duplicates.button', { count: duplicates.data?.length ?? 0 })}
           </Button>
+          {canImport && (
+            <Button
+              component={Link}
+              to="/settings/import"
+              variant="default"
+              leftSection={<IconUpload size={16} />}
+            >
+              {t('clients.importButton')}
+            </Button>
+          )}
           {canExport && (
             <Button
               variant="default"
@@ -143,6 +157,12 @@ export function ClientsPage() {
       </Group>
 
       <ClientFiltersBar filters={filters} tags={tags.data ?? []} onChange={changeFilters} />
+
+      {clients.data && (
+        <Text size="sm" c="dimmed">
+          <ResultCount total={total} tagNames={tagNames} />
+        </Text>
+      )}
 
       {selected.length > 0 && (
         <ClientBulkBar
@@ -192,7 +212,7 @@ export function ClientsPage() {
       )}
 
       <Text size="xs" c="dimmed">
-        {t('clients.count', { count: total })} · {t('clients.searchHint')}
+        {t('clients.searchHint')}
       </Text>
 
       <ClientModal
@@ -213,5 +233,19 @@ export function ClientsPage() {
         history={history}
       />
     </Stack>
+  )
+}
+
+/** "61 klientek", or "3 z tagiem VIP" when tags are chosen (UI review C3). */
+function ResultCount({ total, tagNames }: { total: number; tagNames: string[] }) {
+  const { t } = useTranslation()
+  if (tagNames.length === 0) return <>{t('clients.count', { count: total })}</>
+  const tags = tagNames.join(', ')
+  return (
+    <>
+      {tagNames.length === 1
+        ? t('clients.countTag', { number: total, tags })
+        : t('clients.countTags', { number: total, tags })}
+    </>
   )
 }

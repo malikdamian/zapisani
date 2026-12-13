@@ -7,6 +7,7 @@ import {
   Pagination,
   Paper,
   SimpleGrid,
+  Stack,
   Table,
   Text,
 } from '@mantine/core'
@@ -14,11 +15,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useBookingsList, useBookingsSummaryRetrieve } from '../../api/generated/bookings/bookings'
-import type { Client } from '../../api/generated/model'
+import type { Booking, Client } from '../../api/generated/model'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { formatDate, formatDateTime, formatMoney, formatPrice } from '../../lib/format'
 import { staffName, statusColor } from '../calendar/calendar'
+import { splitVisits } from './clients'
 
 // The page size of the bookings list.
 const PAGE_SIZE = 50
@@ -50,20 +52,14 @@ export function ClientCounters({ client }: { client: Client }) {
   )
 }
 
-/** The "Wizyty" tab: the client's visits, the next ones first. */
+/** The "Wizyty" tab: the visits still ahead, soonest first, then the history, newest first. */
 export function ClientVisitsTab({ client }: { client: Client }) {
   const { t } = useTranslation()
   const [page, setPage] = useState(1)
   const visits = useBookingsList({ client: client.id, page })
-  const services = useServicesList()
-  const staff = useStaffMembersList()
-  const serviceName = (id: number) => services.data?.find((item) => item.id === id)?.name ?? '–'
-  const person = (id: number) => {
-    const found = staff.data?.find((item) => item.id === id)
-    return found ? staffName(found) : '–'
-  }
   const rows = visits.data?.results ?? []
   const pages = Math.ceil((visits.data?.count ?? 0) / PAGE_SIZE)
+  const { upcoming, history } = splitVisits(rows, new Date())
 
   return (
     <Paper withBorder p="md">
@@ -76,38 +72,14 @@ export function ClientVisitsTab({ client }: { client: Client }) {
       ) : rows.length === 0 ? (
         <Text c="dimmed">{t('clients.visits.empty')}</Text>
       ) : (
-        <Table.ScrollContainer minWidth={560}>
-          <Table verticalSpacing="xs">
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>{t('clients.visits.when')}</Table.Th>
-                <Table.Th>{t('visit.service')}</Table.Th>
-                <Table.Th>{t('visit.person')}</Table.Th>
-                <Table.Th>{t('visitPanel.status')}</Table.Th>
-                <Table.Th ta="right">{t('visitPanel.price')}</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {rows.flatMap((booking) =>
-                booking.items.map((item) => (
-                  <Table.Tr key={item.id}>
-                    <Table.Td>{formatDateTime(item.starts_at)}</Table.Td>
-                    <Table.Td>{serviceName(item.service)}</Table.Td>
-                    <Table.Td>{person(item.staff_member)}</Table.Td>
-                    <Table.Td>
-                      <Badge color={statusColor(booking.status)} variant="light">
-                        {booking.cancel_reason
-                          ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
-                          : t(`visitStatus.${booking.status}`)}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td ta="right">{formatPrice(item.price, item.price_max)}</Table.Td>
-                  </Table.Tr>
-                )),
-              )}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
+        <Stack gap="lg">
+          {upcoming.length > 0 && (
+            <VisitsTable title={t('clients.visits.upcoming')} bookings={upcoming} />
+          )}
+          {history.length > 0 && (
+            <VisitsTable title={t('clients.visits.history')} bookings={history} />
+          )}
+        </Stack>
       )}
       {pages > 1 && (
         <Group justify="center" mt="md">
@@ -123,5 +95,53 @@ export function ClientVisitsTab({ client }: { client: Client }) {
         </Text>
       )}
     </Paper>
+  )
+}
+
+function VisitsTable({ title, bookings }: { title: string; bookings: Booking[] }) {
+  const { t } = useTranslation()
+  const services = useServicesList()
+  const staff = useStaffMembersList()
+  const serviceName = (id: number) => services.data?.find((item) => item.id === id)?.name ?? '–'
+  const person = (id: number) => {
+    const found = staff.data?.find((item) => item.id === id)
+    return found ? staffName(found) : '–'
+  }
+  return (
+    <Stack gap="xs">
+      <Text fw={600}>{title}</Text>
+      <Table.ScrollContainer minWidth={560}>
+        <Table verticalSpacing="xs">
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{t('clients.visits.when')}</Table.Th>
+              <Table.Th>{t('visit.service')}</Table.Th>
+              <Table.Th>{t('visit.person')}</Table.Th>
+              <Table.Th>{t('visitPanel.status')}</Table.Th>
+              <Table.Th ta="right">{t('visitPanel.price')}</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
+          <Table.Tbody>
+            {bookings.flatMap((booking) =>
+              booking.items.map((item) => (
+                <Table.Tr key={item.id}>
+                  <Table.Td>{formatDateTime(item.starts_at)}</Table.Td>
+                  <Table.Td>{serviceName(item.service)}</Table.Td>
+                  <Table.Td>{person(item.staff_member)}</Table.Td>
+                  <Table.Td>
+                    <Badge color={statusColor(booking.status)} variant="light">
+                      {booking.cancel_reason
+                        ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
+                        : t(`visitStatus.${booking.status}`)}
+                    </Badge>
+                  </Table.Td>
+                  <Table.Td ta="right">{formatPrice(item.price, item.price_max)}</Table.Td>
+                </Table.Tr>
+              )),
+            )}
+          </Table.Tbody>
+        </Table>
+      </Table.ScrollContainer>
+    </Stack>
   )
 }
