@@ -318,11 +318,6 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
           error={errors.description?.message}
         />
         <Checkbox
-          label={t('services.form.online')}
-          description={t('services.form.laterPhase')}
-          {...form.register('is_online_bookable')}
-        />
-        <Checkbox
           label={t('services.form.consent')}
           description={t('services.form.laterPhase')}
           {...form.register('requires_consent')}

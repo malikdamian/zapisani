@@ -1,5 +1,5 @@
 .cell {
-  min-width: 44px;
+  min-width: 30px;
   height: 44px;
   padding: 0 !important;
   text-align: center;
@@ -50,4 +50,15 @@
 /* A day off of someone else whose kind the user may not see. */
 .cell[data-kind-hidden] {
   background: var(--mantine-color-gray-light);
+}
+
+/* The names stay in view while the month scrolls sideways on narrower screens. */
+.name {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 140px;
+  max-width: 140px;
+  background-color: var(--mantine-color-body);
+  box-shadow: inset -1px 0 0 var(--mantine-color-default-border);
 }

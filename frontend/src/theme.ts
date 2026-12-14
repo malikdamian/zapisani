@@ -1,8 +1,11 @@
 import {
   createTheme,
+  Drawer,
+  Modal,
   NavLink,
   type CSSVariablesResolver,
   type MantineColorsTuple,
+  rem,
 } from '@mantine/core'
 
 // Shades around the prototype's teal #0f5f59 (index 7).
@@ -30,6 +33,8 @@ export const theme = createTheme({
   defaultRadius: 'md',
   components: {
     NavLink: NavLink.extend({ styles: { root: { borderRadius: 'var(--mantine-radius-md)' } } }),
+    Modal: Modal.extend({ styles: { title: { fontWeight: 700, fontSize: rem(18) } } }),
+    Drawer: Drawer.extend({ styles: { title: { fontWeight: 700, fontSize: rem(18) } } }),
   },
 })
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Service, ServiceCategory } from '../../../api/generated/model'
-import { searchKey, shownCategories, staffCounts } from './priceList'
+import { searchKey, serviceStaff, shownCategories } from './priceList'
 
 let nextId = 1
 
@@ -60,16 +60,16 @@ describe('shownCategories', () => {
   })
 })
 
-describe('staffCounts', () => {
-  it('counts active people only', () => {
-    const counts = staffCounts([
-      { is_active: true, services: [1, 2] },
-      { is_active: true, services: [2] },
-      { is_active: false, services: [1] },
+describe('serviceStaff', () => {
+  it('lists the active people of each service', () => {
+    const names = serviceStaff([
+      { first_name: 'Ania', last_name: 'Kowal', is_active: true, services: [1, 2] },
+      { first_name: 'Ola', is_active: true, services: [2] },
+      { first_name: 'Ewa', is_active: false, services: [1] },
     ])
-    expect([...counts]).toEqual([
-      [1, 1],
-      [2, 2],
+    expect([...names]).toEqual([
+      [1, ['Ania Kowal']],
+      [2, ['Ania Kowal', 'Ola']],
     ])
   })
 })

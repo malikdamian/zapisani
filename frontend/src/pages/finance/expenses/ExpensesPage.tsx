@@ -166,6 +166,7 @@ export function ExpensesPage() {
           selected={selected}
           onSelectedChange={setSelected}
           actions={actions}
+          withVat={Number(summary.data?.vat_total ?? 0) > 0}
         />
       )}
 

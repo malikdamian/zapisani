@@ -40,7 +40,13 @@ import { useServicesCategoriesList, useServicesList } from '../../api/generated/
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useStationsUnitsList } from '../../api/generated/stations/stations'
 import { useCurrentUser } from '../../auth/useMe'
-import { formatDateTime, formatDuration, formatPhone, formatPrice } from '../../lib/format'
+import {
+  APP_TIME_ZONE,
+  formatDateTime,
+  formatDuration,
+  formatPhone,
+  formatPrice,
+} from '../../lib/format'
 import { clientName } from '../clients/clients'
 import { personDay, staffName } from './calendar'
 import {
@@ -156,7 +162,11 @@ function VisitForm({
   const [picked, setPerson] = useState<number | null>(
     first?.staff_member ?? draft.staffMember ?? null,
   )
-  const [day, setDay] = useState(dayjs(start ?? draft.day).format('YYYY-MM-DD'))
+  const [day, setDay] = useState(
+    start
+      ? dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
+      : dayjs(draft.day).format('YYYY-MM-DD'),
+  )
   // A clicked column, else the logged-in person if she works that day, else the first one working.
   const schedule = useSchedulingCalendarRetrieve({ start: day, end: day })
   const works = (id: number) => personDay(schedule.data, id, day).hours.length > 0
@@ -164,7 +174,9 @@ function VisitForm({
     picked !== null && people.some((item) => item.id === picked)
       ? picked
       : defaultPerson(people, me, works)
-  const [time, setTime] = useState<string | null>(start ? dayjs(start).format('HH:mm') : null)
+  const [time, setTime] = useState<string | null>(
+    start ? dayjs(start).tz(APP_TIME_ZONE).format('HH:mm') : null,
+  )
   const [minutes, setMinutes] = useState<number | null>(first?.duration_minutes ?? null)
   const [resource, setResource] = useState<number | null>(first?.resource ?? null)
   const [choosingStation, setChoosingStation] = useState(false)

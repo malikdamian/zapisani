@@ -1,9 +1,21 @@
-import { ActionIcon, Button, Group, SegmentedControl, Select, Switch, Text } from '@mantine/core'
-import { IconChevronLeft, IconChevronRight } from '@tabler/icons-react'
+import {
+  ActionIcon,
+  Box,
+  Button,
+  ColorSwatch,
+  Group,
+  Popover,
+  SegmentedControl,
+  Select,
+  Stack,
+  Switch,
+  Text,
+} from '@mantine/core'
+import { IconChevronLeft, IconChevronRight, IconHelp } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import type { StaffMember } from '../../api/generated/model'
-import { formatDayRange, formatLongDay } from '../../lib/format'
+import { formatDayRange, formatDayTitle } from '../../lib/format'
 import {
   type CalendarPrefs,
   type CalendarView,
@@ -11,8 +23,16 @@ import {
   staffName,
   STATUS_FILTERS,
   type StatusFilter,
+  toCalendarTime,
   viewRange,
 } from './calendar'
+
+const LEGEND = [
+  ['scheduled', 'blue'],
+  ['confirmed', 'green'],
+  ['completed', 'gray'],
+  ['cancelled', 'red'],
+] as const
 
 type Props = {
   date: Date
@@ -22,15 +42,16 @@ type Props = {
   people: readonly StaffMember[]
   /** The person of the week view. */
   person: number | undefined
+  bookable: boolean
 }
 
-export function CalendarToolbar({ date, onDate, prefs, onPrefs, people, person }: Props) {
+export function CalendarToolbar(props: Props) {
+  const { date, onDate, prefs, onPrefs, people, person, bookable } = props
   const { t } = useTranslation()
   const [first, last] = viewRange(date, prefs.view)
-  const day = formatLongDay(first)
-  const title =
-    prefs.view === 'day' ? day.charAt(0).toUpperCase() + day.slice(1) : formatDayRange(first, last)
+  const title = prefs.view === 'day' ? formatDayTitle(first) : formatDayRange(first, last)
   const step = prefs.view === 'day' ? 'Day' : 'Week'
+  const shown = people.find((item) => item.id === person)
 
   return (
     <Group justify="space-between" gap="sm">
@@ -43,7 +64,7 @@ export function CalendarToolbar({ date, onDate, prefs, onPrefs, people, person }
         >
           <IconChevronLeft size={16} />
         </ActionIcon>
-        <Button variant="default" onClick={() => onDate(new Date())}>
+        <Button variant="default" onClick={() => onDate(toCalendarTime(new Date()))}>
           {t('calendar.today')}
         </Button>
         <ActionIcon
@@ -57,16 +78,6 @@ export function CalendarToolbar({ date, onDate, prefs, onPrefs, people, person }
         <Text fw={600} ml="xs">
           {title}
         </Text>
-      </Group>
-      <Group gap="sm">
-        <SegmentedControl
-          value={prefs.view}
-          onChange={(value) => onPrefs({ view: value as CalendarView })}
-          data={[
-            { value: 'day', label: t('calendar.day') },
-            { value: 'week', label: t('calendar.week') },
-          ]}
-        />
         {prefs.view === 'week' && (
           <Select
             aria-label={t('calendar.person')}
@@ -77,9 +88,30 @@ export function CalendarToolbar({ date, onDate, prefs, onPrefs, people, person }
             value={person === undefined ? null : String(person)}
             onChange={(value) => value && onPrefs({ person: Number(value) })}
             allowDeselect={false}
-            w={180}
+            leftSection={
+              shown && <ColorSwatch color={shown.color ?? '#E9ECEF'} size={14} withShadow={false} />
+            }
+            styles={{
+              input: {
+                fontWeight: 600,
+                borderColor: 'var(--mantine-color-brand-7)',
+                borderWidth: 2,
+              },
+            }}
+            ml="sm"
+            w={220}
           />
         )}
+      </Group>
+      <Group gap="sm">
+        <SegmentedControl
+          value={prefs.view}
+          onChange={(value) => onPrefs({ view: value as CalendarView })}
+          data={[
+            { value: 'day', label: t('calendar.day') },
+            { value: 'week', label: t('calendar.week') },
+          ]}
+        />
         <SegmentedControl
           value={prefs.filter}
           onChange={(value) => onPrefs({ filter: value as StatusFilter })}
@@ -95,6 +127,29 @@ export function CalendarToolbar({ date, onDate, prefs, onPrefs, people, person }
             onChange={(event) => onPrefs({ showEveryone: event.currentTarget.checked })}
           />
         )}
+        <Popover position="bottom-end" width={280} withArrow shadow="md">
+          <Popover.Target>
+            <ActionIcon variant="default" size="lg" aria-label={t('calendar.legend.open')}>
+              <IconHelp size={16} />
+            </ActionIcon>
+          </Popover.Target>
+          <Popover.Dropdown>
+            <Text size="sm" fw={600} mb="xs">
+              {t('calendar.legend.title')}
+            </Text>
+            <Stack gap={6}>
+              {LEGEND.map(([status, color]) => (
+                <Group key={status} gap="xs" wrap="nowrap">
+                  <Box w={12} h={12} bg={`${color}.6`} style={{ borderRadius: 3, flex: 'none' }} />
+                  <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
+                </Group>
+              ))}
+            </Stack>
+            <Text size="xs" c="dimmed" mt="sm">
+              {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
+            </Text>
+          </Popover.Dropdown>
+        </Popover>
       </Group>
     </Group>
   )

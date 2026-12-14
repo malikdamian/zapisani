@@ -91,6 +91,12 @@ export function formatLongDay(value: string): string {
   return dayjs(value).format('dddd, D MMMM YYYY')
 }
 
+/** "2026-12-12" → "Sobota, 12 grudnia 2026", a day as a page title. */
+export function formatDayTitle(value: string): string {
+  const day = formatLongDay(value)
+  return day.charAt(0).toUpperCase() + day.slice(1)
+}
+
 // 2024-01-01 was a Monday, the weekday 0 of the backend.
 const FIRST_MONDAY = '2024-01-01'
 
@@ -112,6 +118,16 @@ export function formatShortDay(value: string): string {
 /** 04.12.2026 14:30 */
 export function formatDateTime(value: DateInput): string {
   return inAppTimeZone(value).format('DD.MM.YYYY HH:mm')
+}
+
+/** "9:00–10:30", a visit's time in the calendar. */
+export function formatTimeRange(start: DateInput, end: DateInput): string {
+  return `${formatHour(start)}–${formatHour(end)}`
+}
+
+/** 9:00 */
+export function formatHour(value: DateInput): string {
+  return inAppTimeZone(value).format('H:mm')
 }
 
 /** 14:30 */

@@ -14,10 +14,11 @@ import {
   Table,
   Text,
   TextInput,
+  Tooltip,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconChevronDown, IconChevronRight, IconSearch, IconWorld } from '@tabler/icons-react'
+import { IconChevronDown, IconChevronRight, IconSearch } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -43,7 +44,7 @@ import { formatDuration, formatPrice } from '../../../lib/format'
 import { ArchiveCategoryModal } from './ArchiveCategoryModal'
 import { CategoryNameModal } from './CategoryNameModal'
 import { CategoryHistoryDrawer, ServiceHistoryDrawer } from './HistoryDrawers'
-import { shownCategories, staffCounts } from './priceList'
+import { serviceStaff, shownCategories } from './priceList'
 import { useRefreshPriceList } from './queries'
 import { ServiceModal } from './ServiceModal'
 
@@ -126,7 +127,7 @@ export function PriceListPage() {
   const types = stationTypes.data ?? []
   const stationNames = new Map(types.map((type) => [type.id, type.name]))
   // Undefined until the people load, so no service is flagged too early.
-  const peopleCounts = staff.data ? staffCounts(staff.data) : undefined
+  const peopleNames = staff.data ? serviceStaff(staff.data) : undefined
   const searching = search.trim() !== ''
 
   return (
@@ -199,7 +200,7 @@ export function PriceListPage() {
             services={services}
             categories={all}
             stationNames={stationNames}
-            staffCounts={peopleCounts}
+            staffNames={peopleNames}
             expanded={searching || !collapsed.has(category.id)}
             onToggle={() => toggle(category)}
             canManage={canManage}
@@ -246,7 +247,7 @@ type SectionProps = {
   services: Service[]
   categories: ServiceCategory[]
   stationNames: Map<number, string>
-  staffCounts: Map<number, number> | undefined
+  staffNames: Map<number, string[]> | undefined
   expanded: boolean
   onToggle: () => void
   canManage: boolean
@@ -258,7 +259,7 @@ function CategorySection({
   services,
   categories,
   stationNames,
-  staffCounts,
+  staffNames,
   expanded,
   onToggle,
   canManage,
@@ -289,7 +290,7 @@ function CategorySection({
       onClick: () => actions.open({ kind: 'categoryHistory', category }),
     },
   ]
-  const serviceRow = { stationNames, staffCounts, canManage, actions, services: category.services }
+  const serviceRow = { stationNames, staffNames, canManage, actions, services: category.services }
 
   return (
     <Paper withBorder p="md">
@@ -341,16 +342,17 @@ function CategorySection({
         ) : (
           <>
             <Box visibleFrom="sm" mt="xs">
-              <Table verticalSpacing={6} highlightOnHover={canManage}>
+              <Table verticalSpacing={6} highlightOnHover={canManage} layout="fixed">
                 <Table.Thead>
                   <Table.Tr>
                     <Table.Th>{t('services.columns.name')}</Table.Th>
-                    <Table.Th>{t('services.columns.duration')}</Table.Th>
-                    <Table.Th ta="right">{t('services.columns.price')}</Table.Th>
-                    <Table.Th>{t('services.columns.station')}</Table.Th>
-                    <Table.Th>{t('services.columns.staff')}</Table.Th>
-                    <Table.Th>{t('services.columns.online')}</Table.Th>
-                    <Table.Th />
+                    <Table.Th w={110}>{t('services.columns.duration')}</Table.Th>
+                    <Table.Th w={130} ta="right">
+                      {t('services.columns.price')}
+                    </Table.Th>
+                    <Table.Th w={160}>{t('services.columns.station')}</Table.Th>
+                    <Table.Th w={110}>{t('services.columns.staff')}</Table.Th>
+                    <Table.Th w={120} />
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -376,7 +378,7 @@ type RowProps = {
   service: Service
   services: readonly Service[]
   stationNames: Map<number, string>
-  staffCounts: Map<number, number> | undefined
+  staffNames: Map<number, string[]> | undefined
   canManage: boolean
   actions: Actions
 }
@@ -425,20 +427,22 @@ function ServiceName({ service }: { service: Service }) {
 /** How many people perform the service; a service nobody performs is flagged. */
 function StaffCount({
   service,
-  counts,
+  names,
   size = 'sm',
 }: {
   service: Service
-  counts: Map<number, number> | undefined
+  names: Map<number, string[]> | undefined
   size?: 'xs' | 'sm'
 }) {
   const { t } = useTranslation()
-  if (!counts || service.is_archived) return null
-  const count = counts.get(service.id) ?? 0
-  return count ? (
-    <Text span size={size} c="dimmed">
-      {t('services.staffCount', { count })}
-    </Text>
+  if (!names || service.is_archived) return null
+  const people = names.get(service.id) ?? []
+  return people.length ? (
+    <Tooltip label={people.join(', ')} multiline maw={260} openDelay={200}>
+      <Text span size={size} style={{ textDecoration: 'underline dotted', cursor: 'help' }}>
+        {t('services.staffCount', { count: people.length })}
+      </Text>
+    </Tooltip>
   ) : (
     <Badge color="yellow" variant="light" size={size}>
       {t('services.nobody')}
@@ -475,12 +479,7 @@ function ServiceTableRow(props: RowProps) {
       </Table.Td>
       <Table.Td>{station ?? ''}</Table.Td>
       <Table.Td>
-        <StaffCount service={service} counts={props.staffCounts} />
-      </Table.Td>
-      <Table.Td>
-        {service.is_online_bookable && (
-          <IconWorld size={14} aria-label={t('services.columns.online')} />
-        )}
+        <StaffCount service={service} names={props.staffNames} />
       </Table.Td>
       {/* The row opens the service on click; its buttons must not. */}
       <Table.Td onClick={(event) => event.stopPropagation()}>
@@ -515,7 +514,7 @@ function ServiceCardRow(props: RowProps) {
           <Text size="xs" c="dimmed">
             {details.join(' · ')}
           </Text>
-          <StaffCount service={service} counts={props.staffCounts} size="xs" />
+          <StaffCount service={service} names={props.staffNames} size="xs" />
         </Group>
       </Stack>
       <Group

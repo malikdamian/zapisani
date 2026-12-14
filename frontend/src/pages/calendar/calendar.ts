@@ -10,6 +10,7 @@ import type {
   TimeOffKindEnum,
   StaffMember,
 } from '../../api/generated/model'
+import { APP_TIME_ZONE } from '../../lib/format'
 
 export type CalendarView = 'day' | 'week'
 export const STATUS_FILTERS = ['active', 'all', 'completed', 'cancelled'] as const
@@ -213,8 +214,8 @@ export function visitEvents(
         .filter((item) => person === undefined || item.staff_member === person)
         .map((item) => ({
           id: item.id,
-          start: new Date(item.starts_at),
-          end: new Date(item.ends_at),
+          start: toCalendarTime(item.starts_at),
+          end: toCalendarTime(item.ends_at),
           resourceId: item.staff_member,
           booking,
           item,
@@ -237,15 +238,28 @@ export type CalendarEvent = VisitEvent & {
   color: string
 }
 
-/** Tile colours: the person's colour with a bar in the status colour (mockup "Kalendarz"). */
+/** Tile colours: the person's colour with a bar in the status colour (mockup "Kalendarz");
+ * completed visits are dimmed and cancelled ones pale red, so the status shows without a legend. */
 export function tileStyle(event: CalendarEvent): CSSProperties {
-  const active = isActive(event.booking.status)
+  const status = event.booking.status
+  const active = isActive(status)
   return {
     backgroundColor: active ? event.color : 'var(--mantine-color-red-0)',
-    borderLeft: `4px solid var(--mantine-color-${statusColor(event.booking.status)}-6)`,
+    borderLeft: `4px solid var(--mantine-color-${statusColor(status)}-6)`,
     color: 'var(--mantine-color-text)',
-    opacity: active ? 1 : 0.75,
+    opacity: status === 'completed' ? 0.55 : active ? 1 : 0.75,
   }
+}
+
+/** The salon's wall time as a local Date. react-big-calendar draws in the browser's time zone,
+ * which may differ from the salon's. */
+export function toCalendarTime(value: string | Date): Date {
+  return new Date(dayjs(value).tz(APP_TIME_ZONE).format('YYYY-MM-DDTHH:mm:ss'))
+}
+
+/** The real moment of a calendar slot, the reverse of `toCalendarTime`. */
+export function fromCalendarTime(value: Date): Date {
+  return dayjs.tz(dayjs(value).format('YYYY-MM-DDTHH:mm:ss'), APP_TIME_ZONE).toDate()
 }
 
 export function staffName(person: Pick<StaffMember, 'first_name' | 'last_name'>): string {
@@ -280,7 +294,7 @@ export function dayAgenda(
           end: new Date(item.ends_at),
         })),
     )
-    .filter((entry) => dayjs(entry.start).format('YYYY-MM-DD') === day)
+    .filter((entry) => dayjs(entry.start).tz(APP_TIME_ZONE).format('YYYY-MM-DD') === day)
   const busy = visits
     .filter((entry) => entry.kind === 'visit' && isActive(entry.booking.status))
     .sort((first, second) => first.start.getTime() - second.start.getTime())
@@ -289,8 +303,8 @@ export function dayAgenda(
     for (const shift of (schedule?.shifts ?? []).filter(
       (entry) => entry.staff_member === person && entry.date === day,
     )) {
-      let from = dayjs(`${day}T${shift.start_time}`).toDate()
-      const until = dayjs(`${day}T${shift.end_time}`).toDate()
+      let from = dayjs.tz(`${day}T${shift.start_time}`, APP_TIME_ZONE).toDate()
+      const until = dayjs.tz(`${day}T${shift.end_time}`, APP_TIME_ZONE).toDate()
       for (const entry of [...busy, { start: until, end: until }]) {
         const gapEnd = entry.start < until ? entry.start : until
         if (gapEnd.getTime() - from.getTime() >= MIN_GAP_MINUTES * 60_000) {
