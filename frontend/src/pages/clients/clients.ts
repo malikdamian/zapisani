@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 
 import type {
+  Booking,
   Client,
   ClientsExportRetrieveParams,
   ClientsListOrderingItem,
@@ -149,4 +150,24 @@ export function monthOptions(): { value: string; label: string }[] {
 export function exportParams(filters: ClientFilters): ClientsExportRetrieveParams {
   const { search, tag, has_alert, is_archived } = apiParams(filters)
   return { search, tag, has_alert, is_archived }
+}
+
+/** The card's visits (UI review C5): open visits still ahead, soonest first; the rest newest
+ * first. */
+export function splitVisits(
+  bookings: readonly Booking[],
+  now: Date,
+): { upcoming: Booking[]; history: Booking[] } {
+  const start = (booking: Booking) => booking.items[0]?.starts_at ?? ''
+  const ahead = (booking: Booking) =>
+    (booking.status === 'scheduled' || booking.status === 'confirmed') &&
+    new Date(start(booking)) >= now
+  return {
+    upcoming: bookings
+      .filter(ahead)
+      .sort((first, second) => start(first).localeCompare(start(second))),
+    history: bookings
+      .filter((booking) => !ahead(booking))
+      .sort((first, second) => start(second).localeCompare(start(first))),
+  }
 }

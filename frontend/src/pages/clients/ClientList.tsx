@@ -22,7 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { Client, ClientTag } from '../../api/generated/model'
 import { MoreButton } from '../../components/MoreButton'
-import { formatDate, formatPhone } from '../../lib/format'
+import { formatDate, formatDateTime, formatPhone } from '../../lib/format'
 import { CLIENT_ORDERS, type ClientOrder, clientName } from './clients'
 
 export type ClientActions = {
@@ -106,6 +106,7 @@ function Phone({ client }: { client: Client }) {
 }
 
 function Tags({ client, tags }: { client: Client; tags: Map<number, ClientTag> }) {
+  if (!client.tags?.length) return null
   return (
     <Group gap={4}>
       {(client.tags ?? []).map((id) => {
@@ -237,6 +238,7 @@ function ClientTable({
                 </Text>
                 <ArchivedBadge client={client} />
               </Group>
+              <Tags client={client} tags={tags} />
               <Alert client={client} />
             </Stack>
           ),
@@ -247,17 +249,20 @@ function ClientTable({
           render: (client) => <Phone client={client} />,
         },
         {
-          accessor: 'tags',
-          title: t('clients.columns.tags'),
-          render: (client) => <Tags client={client} tags={tags} />,
-        },
-        {
           accessor: 'last_visit_at',
           sortable: true,
           title: t('clients.columns.lastVisit'),
           noWrap: true,
           visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.md})`,
           render: (client) => (client.last_visit_at ? formatDate(client.last_visit_at) : '–'),
+        },
+        {
+          accessor: 'next_visit_at',
+          sortable: true,
+          title: t('clients.columns.nextVisit'),
+          noWrap: true,
+          visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.md})`,
+          render: (client) => (client.next_visit_at ? formatDateTime(client.next_visit_at) : '–'),
         },
         {
           accessor: 'actions',

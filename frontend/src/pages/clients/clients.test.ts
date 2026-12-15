@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import '../../lib/format'
-import type { Client, ClientTag } from '../../api/generated/model'
+import type { Booking, Client, ClientTag } from '../../api/generated/model'
 import {
   apiParams,
   birthdayLabel,
@@ -13,6 +13,7 @@ import {
   monthOptions,
   parseFilters,
   resolveTags,
+  splitVisits,
 } from './clients'
 
 const client = (fields: Partial<Client> = {}) => ({ first_name: 'Zofia', ...fields }) as Client
@@ -157,5 +158,27 @@ describe('exportParams', () => {
       has_alert: undefined,
       is_archived: false,
     })
+  })
+})
+
+describe('splitVisits', () => {
+  const visit = (id: number, status: string, start: string) =>
+    ({ id, status, items: [{ starts_at: start }] }) as unknown as Booking
+  const now = new Date('2026-12-12T12:00:00+01:00')
+
+  it('puts open visits ahead first, soonest first, and the rest newest first', () => {
+    const { upcoming, history } = splitVisits(
+      [
+        visit(1, 'scheduled', '2027-01-10T10:00:00+01:00'),
+        visit(2, 'confirmed', '2026-12-20T10:00:00+01:00'),
+        visit(3, 'cancelled_client', '2026-12-22T10:00:00+01:00'),
+        visit(4, 'completed', '2026-11-02T10:00:00+01:00'),
+        visit(5, 'scheduled', '2026-12-01T10:00:00+01:00'),
+      ],
+      now,
+    )
+
+    expect(upcoming.map((booking) => booking.id)).toEqual([2, 1])
+    expect(history.map((booking) => booking.id)).toEqual([3, 5, 4])
   })
 })

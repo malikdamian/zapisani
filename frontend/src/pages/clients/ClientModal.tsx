@@ -258,6 +258,8 @@ function ClientForm({ client, tags, readOnly, onDone, onCancel, onOpenClient }: 
   const sources = useClientsSourcesList()
 
   const phone = useWatch({ control: form.control, name: 'phone' })
+  // The important note looks like a warning only once it says something (UI review C8).
+  const alertText = useWatch({ control: form.control, name: 'alert' })
   const [phoneToCheck] = useDebouncedValue(phone.replace(/\D/g, '').length >= 9 ? phone : '', 400)
   const samePhone = useClientsList(
     { phone: phoneToCheck, is_archived: false, page_size: 5 },
@@ -376,7 +378,11 @@ function ClientForm({ client, tags, readOnly, onDone, onCancel, onOpenClient }: 
             maxRows={4}
             {...form.register('alert')}
             error={errors.alert?.message}
-            styles={{ input: { borderColor: 'var(--mantine-color-orange-4)' } }}
+            styles={
+              alertText?.trim()
+                ? { input: { borderColor: 'var(--mantine-color-orange-4)' } }
+                : undefined
+            }
           />
 
           <Controller
