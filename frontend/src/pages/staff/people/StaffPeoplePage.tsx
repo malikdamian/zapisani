@@ -17,6 +17,7 @@ import { IconArrowDown, IconArrowUp } from '@tabler/icons-react'
 import { DataTable } from 'mantine-datatable'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import type { StaffMember } from '../../../api/generated/model'
 import {
@@ -27,7 +28,6 @@ import {
 } from '../../../api/generated/staff/staff'
 import { useTeamMembershipsList } from '../../../api/generated/team/team'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
-import { accountLabel } from './accounts'
 import { useRefreshStaff } from './queries'
 import { StaffMemberModal } from './StaffMemberModal'
 import { MoreButton } from '../../../components/MoreButton'
@@ -63,6 +63,28 @@ export function StaffPeoplePage() {
   const open = (next: Dialog) => {
     setDialog(next)
     dialogState.open()
+  }
+  // Ustawienia › Zespół links to a person's profile with ?person=<id>.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const linkedId = Number(searchParams.get('person'))
+  const linkedPerson = people.data?.find((person) => person.id === linkedId)
+  const current: Dialog | undefined = linkedPerson
+    ? { kind: 'person', person: linkedPerson }
+    : dialog
+  const currentOpened = linkedPerson !== undefined || dialogOpened
+  const close = () => {
+    if (linkedPerson) {
+      // Kept as the dialog, so the form stays filled while it closes.
+      setDialog({ kind: 'person', person: linkedPerson })
+      setSearchParams(
+        (params) => {
+          params.delete('person')
+          return params
+        },
+        { replace: true },
+      )
+    }
+    dialogState.close()
   }
   const setActive = useStaffMembersPartialUpdate({
     mutation: {
@@ -120,6 +142,11 @@ export function StaffPeoplePage() {
                 <Group gap="xs" wrap="nowrap">
                   <ColorSwatch color={person.color ?? 'transparent'} size={14} />
                   <Text size="sm">{fullName(person)}</Text>
+                  {!person.is_active && (
+                    <Badge variant="light" color="gray" size="sm">
+                      {t('staff.people.status.inactive')}
+                    </Badge>
+                  )}
                   {person.takes_bookings === false && (
                     <Badge variant="light" color="gray" size="sm">
                       {t('staff.people.noBookings')}
@@ -140,30 +167,29 @@ export function StaffPeoplePage() {
             },
             {
               accessor: 'membership',
-              title: t('staff.people.columns.account'),
+              title: t('staff.people.columns.role'),
               visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.sm})`,
               render: (person) => {
                 const account = person.membership ? accountsById.get(person.membership) : undefined
-                return account ? (
-                  <Text size="sm">{accountLabel(account)}</Text>
-                ) : (
-                  <Text size="sm" c="dimmed">
-                    {t('staff.people.noAccount')}
+                if (!account) {
+                  return (
+                    <Text size="sm" c="dimmed">
+                      {t('staff.people.noAccount')}
+                    </Text>
+                  )
+                }
+                return (
+                  <Text size="sm" title={account.email}>
+                    {t(`roles.${account.role}`)}
+                    {account.status !== 'active' && (
+                      <Text span size="sm" c="dimmed">
+                        {' · '}
+                        {t(`staff.people.accountStatus.${account.status}`)}
+                      </Text>
+                    )}
                   </Text>
                 )
               },
-            },
-            {
-              accessor: 'is_active',
-              title: t('staff.people.columns.status'),
-              render: (person) =>
-                person.is_active ? (
-                  <Badge variant="light">{t('staff.people.status.active')}</Badge>
-                ) : (
-                  <Badge variant="light" color="gray">
-                    {t('staff.people.status.inactive')}
-                  </Badge>
-                ),
             },
             {
               accessor: 'actions',
@@ -220,16 +246,16 @@ export function StaffPeoplePage() {
       )}
 
       <StaffMemberModal
-        opened={dialogOpened && dialog?.kind === 'person'}
-        person={dialog?.kind === 'person' ? dialog.person : undefined}
+        opened={currentOpened && current?.kind === 'person'}
+        person={current?.kind === 'person' ? current.person : undefined}
         people={people.data ?? []}
         accounts={accounts.data ?? []}
-        onClose={dialogState.close}
+        onClose={close}
       />
       <StaffMemberHistoryDrawer
-        opened={dialogOpened && dialog?.kind === 'history'}
-        person={dialog?.kind === 'history' ? dialog.person : undefined}
-        onClose={dialogState.close}
+        opened={currentOpened && current?.kind === 'history'}
+        person={current?.kind === 'history' ? current.person : undefined}
+        onClose={close}
       />
     </Stack>
   )

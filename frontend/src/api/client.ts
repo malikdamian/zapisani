@@ -72,17 +72,25 @@ export type ApiErrorMessages = {
   fields: Record<string, string>
 }
 
-/** Reads the messages from a DRF error body. The backend translates them already. */
+/** Reads the messages from a DRF error body. The backend translates them already.
+ * Errors of a nested object come under dotted keys, e.g. `invitation.email`. */
 export function apiErrorMessages(error: unknown): ApiErrorMessages {
   const result: ApiErrorMessages = { fields: {} }
   if (!(error instanceof ApiError) || typeof error.data !== 'object' || error.data === null) {
     return result
   }
-  for (const [key, value] of Object.entries(error.data)) {
-    const text = Array.isArray(value) ? value.join(' ') : typeof value === 'string' ? value : ''
-    if (!text) continue
-    if (key === 'detail' || key === 'non_field_errors') result.message = text
-    else result.fields[key] = text
+  const read = (data: object, prefix: string) => {
+    for (const [key, value] of Object.entries(data)) {
+      if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
+        read(value as object, `${prefix}${key}.`)
+        continue
+      }
+      const text = Array.isArray(value) ? value.join(' ') : typeof value === 'string' ? value : ''
+      if (!text) continue
+      if (!prefix && (key === 'detail' || key === 'non_field_errors')) result.message = text
+      else result.fields[`${prefix}${key}`] = text
+    }
   }
+  read(error.data, '')
   return result
 }

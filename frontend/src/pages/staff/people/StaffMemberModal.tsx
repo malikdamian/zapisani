@@ -6,6 +6,7 @@ import {
   Group,
   Modal,
   Select,
+  SimpleGrid,
   Stack,
   Switch,
   Tabs,
@@ -20,7 +21,14 @@ import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
 import { apiErrorMessages } from '../../../api/client'
-import type { Membership, StaffMember, StationType } from '../../../api/generated/model'
+import {
+  InvitableRoleEnum,
+  type Membership,
+  type PatchedStaffMemberRequest,
+  type StaffMember,
+  type StaffMemberRequest,
+  type StationType,
+} from '../../../api/generated/model'
 import { useServicesCategoriesList } from '../../../api/generated/services/services'
 import {
   useStaffMembersCreate,
@@ -28,6 +36,8 @@ import {
 } from '../../../api/generated/staff/staff'
 import { useStationsTypesList } from '../../../api/generated/stations/stations'
 import { useCurrentUser } from '../../../auth/useMe'
+import { useRefreshTeam } from '../../settings/team/queries'
+import { RoleSelect } from '../../settings/team/RoleSelect'
 import { accountOptions } from './accounts'
 import { HEX_COLOR, PALETTE, readableWithDarkText } from './colors'
 import { CommissionRates } from './CommissionRates'
@@ -38,6 +48,13 @@ import { serviceTree, tickedCount } from './serviceTree'
 
 // The length of the name columns of StaffMember.
 const NAME_MAX_LENGTH = 100
+
+// Errors of the invitation, as apiErrorMessages names them, and the form fields they belong to.
+const INVITATION_FIELDS: Record<string, string> = {
+  invitation: 'invite_email',
+  'invitation.email': 'invite_email',
+  'invitation.role': 'invite_role',
+}
 
 type Props = {
   opened: boolean
@@ -82,6 +99,7 @@ type FormProps = Omit<Props, 'opened' | 'onClose'> & { onDone: () => void }
 function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
   const { t } = useTranslation()
   const refresh = useRefreshStaff()
+  const refreshTeam = useRefreshTeam()
   const me = useCurrentUser()
   // Rates need both flags (the backend checks them too); a new person gets them once saved.
   const seesRates =
@@ -102,19 +120,32 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
       .string()
       .trim()
       .max(NAME_MAX_LENGTH, t('validation.maxLength', { max: NAME_MAX_LENGTH }))
-    return z.object({
-      first_name: name.min(1, t('validation.required')),
-      last_name: name,
-      membership: z.string().nullable(),
-      color: z
-        .string()
-        .trim()
-        .refine(
-          (value) => value === '' || HEX_COLOR.test(value),
-          t('staff.people.form.colorInvalid'),
-        ),
-      takes_bookings: z.boolean(),
-    })
+    return z
+      .object({
+        first_name: name.min(1, t('validation.required')),
+        last_name: name,
+        membership: z.string().nullable(),
+        color: z
+          .string()
+          .trim()
+          .refine(
+            (value) => value === '' || HEX_COLOR.test(value),
+            t('staff.people.form.colorInvalid'),
+          ),
+        takes_bookings: z.boolean(),
+        invite: z.boolean(),
+        invite_email: z.string().trim(),
+        invite_role: z.enum(InvitableRoleEnum),
+      })
+      .superRefine((values, context) => {
+        if (values.invite && !z.email().safeParse(values.invite_email).success) {
+          context.addIssue({
+            code: 'custom',
+            path: ['invite_email'],
+            message: t('validation.email'),
+          })
+        }
+      })
   }, [t])
   type FormValues = z.infer<typeof schema>
   const form = useForm<FormValues>({
@@ -125,21 +156,39 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
       membership: person?.membership ? String(person.membership) : null,
       color: person?.color ?? '',
       takes_bookings: person?.takes_bookings ?? true,
+      invite: false,
+      invite_email: '',
+      invite_role: InvitableRoleEnum.staff as InvitableRoleEnum,
     },
   })
   const [formError, setFormError] = useState<string>()
+  // A person with an account changes it in the account field; the others can be invited.
+  const canInvite = !person?.membership && (person?.is_active ?? true)
+  const invite = useWatch({ control: form.control, name: 'invite' }) && canInvite
 
   const mutation = {
     meta: { errorHandledInline: true },
-    onSuccess: () => {
-      notifications.show({ color: 'green', message: t('staff.people.notifications.saved') })
+    onSuccess: (saved: StaffMember, { data }: { data?: PatchedStaffMemberRequest }) => {
+      const email = data?.invitation?.email
+      // An e-mail of an account already in the team links it instead of inviting again.
+      const linked = accounts.some((account) => account.id === saved.membership)
+      notifications.show({
+        color: 'green',
+        message: !email
+          ? t('staff.people.notifications.saved')
+          : linked
+            ? t('staff.people.notifications.linked', { email })
+            : t('staff.people.notifications.invited', { email }),
+      })
       void refresh()
+      if (email) void refreshTeam()
       onDone()
     },
     onError: (error: unknown) => {
       const messages = apiErrorMessages(error)
       const other: string[] = []
-      for (const [field, message] of Object.entries(messages.fields)) {
+      for (const [key, message] of Object.entries(messages.fields)) {
+        const field = INVITATION_FIELDS[key] ?? key
         if (field in form.getValues()) form.setError(field as keyof FormValues, { message })
         else other.push(message)
       }
@@ -155,10 +204,12 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
 
   const submit = (values: FormValues) => {
     setFormError(undefined)
-    const data = {
+    const data: StaffMemberRequest = {
       first_name: values.first_name,
       last_name: values.last_name,
-      membership: values.membership ? Number(values.membership) : null,
+      ...(invite
+        ? { invitation: { email: values.invite_email, role: values.invite_role } }
+        : { membership: values.membership ? Number(values.membership) : null }),
       // Empty for a new person: the backend gives the next colour of the palette.
       ...(values.color ? { color: values.color.toUpperCase() } : {}),
       takes_bookings: values.takes_bookings,
@@ -207,23 +258,65 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
                 {...form.register('last_name')}
                 error={errors.last_name?.message}
               />
-              <Controller
-                control={form.control}
-                name="membership"
-                render={({ field }) => (
-                  <Select
-                    label={t('staff.people.form.account')}
-                    description={t('staff.people.form.accountHint')}
-                    placeholder={t('staff.people.form.accountPlaceholder')}
-                    data={accountOptions(accounts, people, person)}
-                    value={field.value}
-                    onChange={field.onChange}
-                    searchable
-                    clearable
-                    error={errors.membership?.message}
+              {canInvite && (
+                <Controller
+                  control={form.control}
+                  name="invite"
+                  render={({ field }) => (
+                    <Switch
+                      label={t('staff.people.form.invite')}
+                      description={t('staff.people.form.inviteHint')}
+                      checked={field.value}
+                      onChange={(event) => field.onChange(event.currentTarget.checked)}
+                    />
+                  )}
+                />
+              )}
+              {invite && (
+                <SimpleGrid cols={{ base: 1, xs: 2 }}>
+                  <TextInput
+                    label={t('common.email')}
+                    type="email"
+                    autoComplete="off"
+                    withAsterisk
+                    {...form.register('invite_email')}
+                    error={errors.invite_email?.message}
                   />
-                )}
-              />
+                  <Controller
+                    control={form.control}
+                    name="invite_role"
+                    render={({ field }) => (
+                      <RoleSelect
+                        label={t('staff.people.form.role')}
+                        withAsterisk
+                        value={field.value}
+                        onChange={field.onChange}
+                        current={[]}
+                        error={errors.invite_role?.message}
+                      />
+                    )}
+                  />
+                </SimpleGrid>
+              )}
+              {!invite && (
+                <Controller
+                  control={form.control}
+                  name="membership"
+                  render={({ field }) => (
+                    <Select
+                      label={t('staff.people.form.account')}
+                      description={t('staff.people.form.accountHint')}
+                      placeholder={t('staff.people.form.accountPlaceholder')}
+                      data={accountOptions(accounts, people, person)}
+                      value={field.value}
+                      onChange={field.onChange}
+                      searchable
+                      clearable
+                      error={errors.membership?.message}
+                    />
+                  )}
+                />
+              )}
               <Controller
                 control={form.control}
                 name="color"

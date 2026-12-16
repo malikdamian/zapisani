@@ -41,12 +41,20 @@ export function canChangePermissions(
   return [...added, ...removed].every((permission) => actor.includes(permission))
 }
 
-export type MemberAction = 'edit' | 'resendInvitation' | 'deactivate' | 'activate' | 'history'
+export type MemberAction =
+  | 'staffProfile'
+  | 'edit'
+  | 'resendInvitation'
+  | 'deactivate'
+  | 'activate'
+  | 'history'
 
-/** Nobody changes the owner's account or their own, but everyone's history can be seen. */
+/** Nobody changes the owner's account or their own, but everyone's history can be seen.
+ * An account linked to a person also opens her staff profile. */
 export function memberActions(member: Membership, me: Me): MemberAction[] {
-  if (member.role === 'owner' || member.email === me.email) return ['history']
-  const actions: MemberAction[] = ['edit']
+  const profile: MemberAction[] = member.staff_member ? ['staffProfile'] : []
+  if (member.role === 'owner' || member.email === me.email) return [...profile, 'history']
+  const actions: MemberAction[] = [...profile, 'edit']
   if (member.status === 'invited') actions.push('resendInvitation')
   actions.push(member.is_active ? 'deactivate' : 'activate', 'history')
   return actions
