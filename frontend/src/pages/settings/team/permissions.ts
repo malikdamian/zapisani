@@ -42,12 +42,7 @@ export function canChangePermissions(
 }
 
 export type MemberAction =
-  | 'staffProfile'
-  | 'edit'
-  | 'resendInvitation'
-  | 'deactivate'
-  | 'activate'
-  | 'history'
+  'staffProfile' | 'edit' | 'resendInvitation' | 'deactivate' | 'activate' | 'history'
 
 /** Nobody changes the owner's account or their own, but everyone's history can be seen.
  * An account linked to a person also opens her staff profile. */
