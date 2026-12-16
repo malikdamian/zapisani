@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Booking, ScheduleCalendar, StaffMember } from '../../api/generated/model'
+import { formatTime } from '../../lib/format'
 import {
   dayAgenda,
+  fromCalendarTime,
   dayColumns,
   DEFAULT_PREFS,
   gridBounds,
@@ -13,6 +15,7 @@ import {
   savePrefs,
   viewRange,
   visitCount,
+  toCalendarTime,
   visitEvents,
   pickerName,
   startPerson,
@@ -173,21 +176,15 @@ describe('dayAgenda', () => {
         {
           id: id * 10,
           staff_member: staff,
-          starts_at: `${MONDAY}T${from}`,
-          ends_at: `${MONDAY}T${to}`,
+          starts_at: `${MONDAY}T${from}:00+01:00`,
+          ends_at: `${MONDAY}T${to}:00+01:00`,
           duration_minutes: 60,
         },
       ],
     }) as unknown as Booking
 
   const describeAgenda = (entries: ReturnType<typeof dayAgenda>) =>
-    entries.map((entry) =>
-      [
-        entry.kind,
-        entry.start.toTimeString().slice(0, 5),
-        entry.end.toTimeString().slice(0, 5),
-      ].join(' '),
-    )
+    entries.map((entry) => [entry.kind, formatTime(entry.start), formatTime(entry.end)].join(' '))
 
   it('lists her visits and the free time between them within her shifts', () => {
     const bookings = [
@@ -239,5 +236,20 @@ describe('startPerson', () => {
     expect(startPerson(ids, owner, 1, (id) => id === 2)).toBe(2)
     expect(startPerson(ids, owner, null, (id) => id === 1)).toBe(1)
     expect(startPerson(ids, owner, 3, () => false)).toBe(3)
+  })
+})
+
+describe('calendar time', () => {
+  it('draws visits at the salon time whatever the device time zone', () => {
+    const tile = toCalendarTime('2026-12-12T08:00:00Z')
+
+    expect([tile.getDate(), tile.getHours(), tile.getMinutes()]).toEqual([12, 9, 0])
+    expect(fromCalendarTime(tile).toISOString()).toBe('2026-12-12T08:00:00.000Z')
+  })
+
+  it('reads a clicked slot as the salon time', () => {
+    expect(fromCalendarTime(new Date(2027, 6, 1, 10, 30)).toISOString()).toBe(
+      '2027-07-01T08:30:00.000Z',
+    )
   })
 })

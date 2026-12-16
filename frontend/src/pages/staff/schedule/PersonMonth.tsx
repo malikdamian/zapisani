@@ -1,5 +1,5 @@
 import { Button, Group, Modal, Select, Stack, Text, UnstyledButton } from '@mantine/core'
-import { TimeInput } from '@mantine/dates'
+import { TimePicker } from '@mantine/dates'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -126,16 +126,8 @@ function DayForm({
         ))}
       </Group>
       <Group grow>
-        <TimeInput
-          label={t('staff.schedule.start')}
-          value={start}
-          onChange={(event) => setStart(event.currentTarget.value)}
-        />
-        <TimeInput
-          label={t('staff.schedule.end')}
-          value={end}
-          onChange={(event) => setEnd(event.currentTarget.value)}
-        />
+        <TimePicker label={t('staff.schedule.start')} value={start} onChange={setStart} />
+        <TimePicker label={t('staff.schedule.end')} value={end} onChange={setEnd} />
       </Group>
       <Group justify="space-between">
         <Button variant="light" color="red" onClick={() => apply({ kind: 'clear' })}>

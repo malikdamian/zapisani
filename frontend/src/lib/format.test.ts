@@ -5,6 +5,7 @@ import {
   formatDateTime,
   formatDay,
   formatDayMonth,
+  formatDayTitle,
   formatDayOfMonth,
   formatDayRange,
   formatDuration,
@@ -19,7 +20,9 @@ import {
   formatPhone,
   formatPrice,
   formatRate,
+  formatHour,
   formatTime,
+  formatTimeRange,
   formatShortDay,
   formatWeekday,
   formatWeekdayShort,
@@ -52,10 +55,16 @@ describe('dates', () => {
     expect(formatDayMonth('2026-12-04')).toBe('4.12')
   })
 
+  it('writes a day as a title with only the weekday capitalised', () => {
+    expect(formatDayTitle('2026-12-12')).toBe('Sobota, 12 grudnia 2026')
+  })
+
   it('shows dates in the Warsaw time zone', () => {
     expect(formatDate(lateEvening)).toBe('05.12.2026')
     expect(formatDateTime(lateEvening)).toBe('05.12.2026 00:30')
     expect(formatTime(lateEvening)).toBe('00:30')
+    expect(formatHour(lateEvening)).toBe('0:30')
+    expect(formatTimeRange('2026-12-04T08:00:00Z', '2026-12-04T09:30:00Z')).toBe('9:00–10:30')
   })
 
   it('writes long dates in Polish', () => {

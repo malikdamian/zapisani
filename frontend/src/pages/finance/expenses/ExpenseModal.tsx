@@ -504,7 +504,7 @@ function ExpenseForm({ expense, groups, defaults, readOnly, onDone }: FormProps)
               </Button>
               {!expense && (
                 <Button
-                  variant="light"
+                  variant="outline"
                   loading={saving === 'next'}
                   disabled={saving === 'close'}
                   onClick={form.handleSubmit((values) => submit(values, 'next'))}

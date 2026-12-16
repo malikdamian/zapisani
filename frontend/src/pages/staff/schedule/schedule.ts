@@ -32,13 +32,15 @@ export function toMinutes(time: string): number {
   return hours * 60 + minutes
 }
 
+/** "08:00:00" → "8", "16:30:00" → "16:30". */
+export function hourLabel(time: string): string {
+  const [hours, minutes] = time.split(':')
+  return minutes === '00' ? String(Number(hours)) : `${Number(hours)}:${minutes}`
+}
+
 /** "08:00:00", "16:30:00" → "8–16:30". */
 export function shiftLabel(start: string, end: string): string {
-  const short = (time: string) => {
-    const [hours, minutes] = time.split(':')
-    return minutes === '00' ? String(Number(hours)) : `${Number(hours)}:${minutes}`
-  }
-  return `${short(start)}–${short(end)}`
+  return `${hourLabel(start)}–${hourLabel(end)}`
 }
 
 export const cellKey = (person: number, date: string) => `${person}:${date}`

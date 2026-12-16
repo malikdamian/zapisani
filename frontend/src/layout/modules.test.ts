@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { PermissionEnum } from '../api/generated/model'
-import { hasAllPermissions, startPath, visibleModules } from './modules'
+import { hasAllPermissions, menuModules, startPath, visibleModules } from './modules'
 
 const keys = (permissions: PermissionEnum[]) => visibleModules(permissions).map(({ key }) => key)
 
@@ -49,5 +49,22 @@ describe('hasAllPermissions', () => {
     expect(hasAllPermissions(['view_finance', 'view_all_earnings'], ['view_finance'])).toBe(true)
     expect(hasAllPermissions(['view_finance'], ['view_finance', 'view_all_earnings'])).toBe(false)
     expect(hasAllPermissions([], undefined)).toBe(true)
+  })
+})
+
+describe('menuModules', () => {
+  const soon = (permissions: PermissionEnum[]) =>
+    menuModules(permissions).soon.map(({ key }) => key)
+
+  it('puts the modules still to come after the usable ones', () => {
+    const menu = menuModules(Object.values(PermissionEnum))
+
+    expect(menu.ready.every((module) => module.ready)).toBe(true)
+    expect(menu.soon.map(({ key }) => key)).toEqual(['messages'])
+  })
+
+  it('shows what is coming to reception but not to staff', () => {
+    expect(soon(['cash_desk', 'manage_clients', 'manage_all_bookings'])).toEqual(['messages'])
+    expect(soon(['cash_desk', 'manage_clients', 'manage_own_bookings'])).toEqual([])
   })
 })

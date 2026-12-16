@@ -35,6 +35,7 @@ import {
   type CalendarEvent,
   type CalendarPrefs,
   dayColumns,
+  fromCalendarTime,
   gridBounds,
   isOffTime,
   loadPrefs,
@@ -42,6 +43,7 @@ import {
   savePrefs,
   startPerson,
   staffName,
+  toCalendarTime,
   tileStyle,
   viewRange,
   visitCount,
@@ -59,12 +61,6 @@ import { bookablePeople, canBook } from './visitForm'
 
 const localizer = dayjsLocalizer(dayjs)
 const NO_COLOR = '#E9ECEF'
-const LEGEND = [
-  ['scheduled', 'blue'],
-  ['confirmed', 'green'],
-  ['completed', 'gray'],
-  ['cancelled', 'red'],
-] as const
 
 /** A column of the day view, with what its header shows. */
 type PersonColumn = {
@@ -202,9 +198,14 @@ export function CalendarPage() {
             onPrefs={updatePrefs}
             people={people}
             person={person}
+            bookable={bookable}
           />
           <Group align="flex-start" wrap="nowrap">
-            <Paper withBorder className={classes.calendar} style={{ flex: 1, minWidth: 0 }}>
+            <Paper
+              withBorder
+              className={`${classes.calendar} ${prefs.view === 'week' ? classes.week : ''}`}
+              style={{ flex: 1, minWidth: 0 }}
+            >
               {failed ? (
                 <Alert color="red" m="md">
                   <Group justify="space-between">
@@ -251,7 +252,7 @@ export function CalendarPage() {
                   selectable={bookable}
                   onSelectSlot={(slot) =>
                     setDraft({
-                      start: slot.start,
+                      start: fromCalendarTime(slot.start),
                       staffMember:
                         typeof slot.resourceId === 'number'
                           ? slot.resourceId
@@ -289,6 +290,8 @@ export function CalendarPage() {
                   })}
                   components={{ event: VisitTile, resourceHeader: PersonHeader }}
                   formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
+                  dayLayoutAlgorithm="no-overlap"
+                  getNow={() => toCalendarTime(new Date())}
                 />
               )}
             </Paper>
@@ -298,37 +301,14 @@ export function CalendarPage() {
                   {panel}
                 </Paper>
               ) : (
-                <>
-                  <Paper withBorder p="sm">
-                    <DatePicker
-                      key={dayjs(date).format('YYYY-MM')}
-                      value={dayjs(date).format('YYYY-MM-DD')}
-                      defaultDate={dayjs(date).format('YYYY-MM-DD')}
-                      onChange={(value) => value && setDate(dayjs(value).toDate())}
-                    />
-                  </Paper>
-                  <Paper withBorder p="sm">
-                    <Text size="sm" fw={600} mb="xs">
-                      {t('calendar.legend.title')}
-                    </Text>
-                    <Stack gap={6}>
-                      {LEGEND.map(([status, color]) => (
-                        <Group key={status} gap="xs" wrap="nowrap">
-                          <Box
-                            w={12}
-                            h={12}
-                            bg={`${color}.6`}
-                            style={{ borderRadius: 3, flex: 'none' }}
-                          />
-                          <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
-                        </Group>
-                      ))}
-                    </Stack>
-                    <Text size="xs" c="dimmed" mt="sm">
-                      {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
-                    </Text>
-                  </Paper>
-                </>
+                <Paper withBorder p="sm">
+                  <DatePicker
+                    key={dayjs(date).format('YYYY-MM')}
+                    value={dayjs(date).format('YYYY-MM-DD')}
+                    defaultDate={dayjs(date).format('YYYY-MM-DD')}
+                    onChange={(value) => value && setDate(dayjs(value).toDate())}
+                  />
+                </Paper>
               )}
             </Stack>
           </Group>
@@ -348,7 +328,7 @@ export function CalendarPage() {
         opened={draft !== null}
         draft={draft ?? {}}
         onClose={() => setDraft(null)}
-        onSaved={(booking) => setDate(new Date(booking.items[0].starts_at))}
+        onSaved={(booking) => setDate(toCalendarTime(booking.items[0].starts_at))}
       />
     </Stack>
   )
@@ -373,5 +353,5 @@ function PersonHeader({ resource }: ResourceHeaderProps<PersonColumn>) {
 
 function linkedDate(value: string | null): Date {
   const day = value ? dayjs(value) : null
-  return day?.isValid() ? day.toDate() : new Date()
+  return day?.isValid() ? day.toDate() : toCalendarTime(new Date())
 }

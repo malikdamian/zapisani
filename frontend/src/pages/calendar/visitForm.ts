@@ -26,9 +26,9 @@ export function timeOptions(): TimeOption[] {
   return options
 }
 
-/** "2027-03-15" and "09:30" as an ISO moment, in the device's time zone like the calendar. */
+/** "2027-03-15" and "09:30" in the salon as an ISO moment, whatever the device's time zone. */
 export function startsAt(day: string, time: string): string {
-  return dayjs(`${day}T${time}`).toISOString()
+  return dayjs.tz(`${day}T${time}`, APP_TIME_ZONE).toISOString()
 }
 
 /** "10:45" for a visit from 9:30 lasting 75 minutes. */

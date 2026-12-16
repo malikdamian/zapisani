@@ -8,7 +8,7 @@ import {
   UnstyledButton,
   VisuallyHidden,
 } from '@mantine/core'
-import { TimeInput } from '@mantine/dates'
+import { TimePicker } from '@mantine/dates'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -27,6 +27,7 @@ import {
   type Day,
   type Fill,
   fullName,
+  hourLabel,
   shiftLabel,
   type Times,
 } from './schedule'
@@ -47,6 +48,11 @@ export type ScheduleViewProps = {
 
 /** The month as people × days. Selected days get hours or are cleared together. */
 /** ``perDay`` (people at work each day) only when the user sees the whole team. */
+// A whole month fits a 1440 px screen next to the menu.
+const NAME_WIDTH = 140
+const HOURS_WIDTH = 64
+const DAY_WIDTH = 30
+
 export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<string, number> }) {
   const { days, people, opening, cells, daysOff, totals, perDay, canEdit } = props
   const { t } = useTranslation()
@@ -80,11 +86,11 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
           unselect={() => setSelected(new Set())}
         />
       )}
-      <Table.ScrollContainer minWidth={200 + days.length * 46}>
+      <Table.ScrollContainer minWidth={NAME_WIDTH + HOURS_WIDTH + days.length * DAY_WIDTH}>
         <Table withTableBorder withColumnBorders verticalSpacing={0} horizontalSpacing="xs">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{t('staff.schedule.person')}</Table.Th>
+              <Table.Th className={classes.name}>{t('staff.schedule.person')}</Table.Th>
               {days.map((day) => (
                 <Table.Th key={day.date} ta="center" px={0}>
                   <Text size="xs" c="dimmed">
@@ -106,7 +112,7 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
               const name = fullName(person)
               return (
                 <Table.Tr key={person.id} style={person.is_active ? undefined : { opacity: 0.6 }}>
-                  <Table.Td>
+                  <Table.Td className={classes.name}>
                     <UnstyledButton
                       disabled={!editable}
                       onClick={() => toggle(rowKeys, !rowSelected)}
@@ -130,7 +136,7 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
                     const labels = (
                       <>
                         {off && (
-                          <Text size="xs" fw={600} lh={1.2}>
+                          <Text fz={10} fw={600} lh={1.2}>
                             {kind
                               ? t(`staff.timeOff.short.${kind}`)
                               : t('staff.timeOff.short.hidden')}
@@ -139,12 +145,14 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
                         {shifts.map((shift) => (
                           <Text
                             key={shift.id}
-                            size="xs"
+                            fz={11}
                             lh={1.2}
                             td={off ? 'line-through' : undefined}
                             c={off ? 'dimmed' : undefined}
                           >
-                            {shiftLabel(shift.start_time, shift.end_time)}
+                            {hourLabel(shift.start_time)}
+                            <br />
+                            {hourLabel(shift.end_time)}
                           </Text>
                         ))}
                       </>
@@ -189,7 +197,7 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
           {perDay && (
             <Table.Tfoot>
               <Table.Tr>
-                <Table.Th>
+                <Table.Th className={classes.name}>
                   <Text size="xs" c="dimmed">
                     {t('staff.schedule.peopleAtWork')}
                   </Text>
@@ -251,17 +259,17 @@ function SelectionActions({ presets, saving, count, apply, unselect }: ActionsPr
           </Button>
         ))}
         <Group gap={4} wrap="nowrap">
-          <TimeInput
+          <TimePicker
             size="xs"
             value={start}
-            onChange={(event) => setStart(event.currentTarget.value)}
+            onChange={setStart}
             aria-label={t('staff.schedule.start')}
           />
           <Text size="sm">{t('salon.hours.separator')}</Text>
-          <TimeInput
+          <TimePicker
             size="xs"
             value={end}
-            onChange={(event) => setEnd(event.currentTarget.value)}
+            onChange={setEnd}
             aria-label={t('staff.schedule.end')}
           />
           <Button

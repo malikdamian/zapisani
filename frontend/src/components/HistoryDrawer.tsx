@@ -32,7 +32,7 @@ export function HistoryDrawer({ opened, onClose, subject, history }: Props) {
       position="right"
       title={
         <div>
-          <Text fw={600}>{t('history.title')}</Text>
+          <Text inherit>{t('history.title')}</Text>
           {subject && (
             <Text size="sm" c="dimmed">
               {subject}

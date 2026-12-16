@@ -246,7 +246,7 @@ function PaymentForm({ payment, options, date, onDone }: FormProps) {
           </Button>
           {!payment && (
             <Button
-              variant="light"
+              variant="outline"
               loading={saving === 'next'}
               disabled={saving === 'close'}
               onClick={form.handleSubmit((values) => submit(values, 'next'))}

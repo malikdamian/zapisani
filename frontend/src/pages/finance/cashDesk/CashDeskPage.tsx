@@ -34,7 +34,7 @@ import {
 import type { CashDeskDay, CashDeskExpense, CashDeskPayment } from '../../../api/generated/model'
 import { useCurrentUser } from '../../../auth/useMe'
 import { MoreButton } from '../../../components/MoreButton'
-import { formatLongDate, formatMoney, formatTime } from '../../../lib/format'
+import { formatDayTitle, formatMoney, formatTime } from '../../../lib/format'
 import { CheckoutModal } from '../../sales/CheckoutModal'
 import { SaleLink } from '../../sales/SaleLink'
 import { today } from '../recurring/schedule'
@@ -90,8 +90,8 @@ export function CashDeskPage() {
     <Stack gap="lg">
       <Group justify="space-between" align="flex-start">
         <Stack gap={4}>
-          <Title order={3} fz="h4" tt="capitalize">
-            {data && formatLongDate(`${data.date}T12:00:00Z`)}
+          <Title order={3} fz="h4">
+            {data && formatDayTitle(data.date)}
           </Title>
           <Text c="dimmed" size="sm" maw={620}>
             {t('finance.cashDesk.description')}
@@ -136,7 +136,7 @@ export function CashDeskPage() {
             </Button>
             <Button
               size="md"
-              variant="light"
+              variant="outline"
               leftSection={<IconReceipt size={16} />}
               onClick={() => setEditing({ kind: 'expense' })}
             >
@@ -144,7 +144,7 @@ export function CashDeskPage() {
             </Button>
             <Button
               size="md"
-              variant="light"
+              variant="outline"
               leftSection={<IconShoppingBag size={16} />}
               onClick={() => setSelling(true)}
             >

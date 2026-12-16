@@ -1,5 +1,5 @@
 import { Alert, Button, Group, Loader, Stack, Switch, Text } from '@mantine/core'
-import { TimeInput } from '@mantine/dates'
+import { TimePicker } from '@mantine/dates'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
@@ -86,16 +86,16 @@ function OpeningHoursForm({ rows }: { rows: OpeningHours[] }) {
               />
               {day.open ? (
                 <Group gap="xs" wrap="nowrap">
-                  <TimeInput
+                  <TimePicker
                     value={day.opensAt}
-                    onChange={(event) => change(day.id, { opensAt: event.currentTarget.value })}
+                    onChange={(value) => change(day.id, { opensAt: value })}
                     aria-label={t('salon.hours.opensAt', { day: weekday })}
                     error={Boolean(error)}
                   />
                   <Text c="dimmed">{t('salon.hours.separator')}</Text>
-                  <TimeInput
+                  <TimePicker
                     value={day.closesAt}
-                    onChange={(event) => change(day.id, { closesAt: event.currentTarget.value })}
+                    onChange={(value) => change(day.id, { closesAt: value })}
                     aria-label={t('salon.hours.closesAt', { day: weekday })}
                     error={Boolean(error)}
                   />
@@ -113,6 +113,11 @@ function OpeningHoursForm({ rows }: { rows: OpeningHours[] }) {
         )
       })}
       <Group justify="flex-end" mt="sm">
+        {changes.length > 0 && (
+          <Text size="sm" c="orange.8" mr="auto">
+            {t('common.unsaved')}
+          </Text>
+        )}
         <Button
           variant="default"
           disabled={!changes.length || saving}

@@ -39,7 +39,8 @@ export const modules: AppModule[] = [
   },
   { key: 'finance', path: '/finance', anyOf: ['view_finance', 'cash_desk'], ready: true },
   { key: 'vouchers', path: '/vouchers', anyOf: ['cash_desk', 'view_finance'], ready: true },
-  { key: 'messages', path: '/messages' },
+  // Not built yet; shown as "wkrótce" only to those who book for everyone, not to staff.
+  { key: 'messages', path: '/messages', anyOf: ['manage_all_bookings'] },
   { key: 'reports', path: '/reports', anyOf: ['view_finance'], ready: true },
   {
     key: 'settings',
@@ -78,4 +79,16 @@ export function visibleModules(permissions: readonly PermissionEnum[]): AppModul
     (module) =>
       hasAnyPermission(permissions, module.anyOf) && hasAllPermissions(permissions, module.allOf),
   )
+}
+
+/** The menu: usable modules first, then those still to come. */
+export function menuModules(permissions: readonly PermissionEnum[]): {
+  ready: AppModule[]
+  soon: AppModule[]
+} {
+  const visible = visibleModules(permissions)
+  return {
+    ready: visible.filter((module) => module.ready),
+    soon: visible.filter((module) => !module.ready),
+  }
 }

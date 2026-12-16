@@ -232,7 +232,7 @@ function ConsentHistoryDrawer({
       opened={opened}
       onClose={onClose}
       position="right"
-      title={<Text fw={600}>{t('clients.card.consentHistory')}</Text>}
+      title={t('clients.card.consentHistory')}
     >
       {history.isError ? (
         <Alert color="red">{t('history.loadFailed')}</Alert>

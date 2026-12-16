@@ -1,10 +1,10 @@
-import { AppShell, Badge, Burger, Group, NavLink, Text } from '@mantine/core'
+import { AppShell, Badge, Burger, Divider, Group, NavLink, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 
 import { useCurrentUser } from '../auth/useMe'
-import { startPath, visibleModules } from './modules'
+import { menuModules, startPath } from './modules'
 import { QuickSearch } from './QuickSearch'
 import { UserMenu } from './UserMenu'
 
@@ -19,6 +19,7 @@ export function AppLayout() {
   const me = useCurrentUser()
   const { pathname } = useLocation()
   const [menuOpened, menu] = useDisclosure()
+  const menuItems = menuModules(me.permissions)
 
   return (
     <AppShell
@@ -48,29 +49,29 @@ export function AppLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="sm">
-        {visibleModules(me.permissions).map((module) =>
-          module.ready ? (
-            <NavLink
-              key={module.key}
-              component={Link}
-              to={module.path}
-              label={t(`modules.${module.key}`)}
-              active={pathname.startsWith(module.path)}
-              onClick={menu.close}
-            />
-          ) : (
-            <NavLink
-              key={module.key}
-              label={t(`modules.${module.key}`)}
-              disabled
-              rightSection={
-                <Badge size="xs" variant="light" color="gray">
-                  {t('shell.soon')}
-                </Badge>
-              }
-            />
-          ),
-        )}
+        {menuItems.ready.map((module) => (
+          <NavLink
+            key={module.key}
+            component={Link}
+            to={module.path}
+            label={t(`modules.${module.key}`)}
+            active={pathname.startsWith(module.path)}
+            onClick={menu.close}
+          />
+        ))}
+        {menuItems.soon.length > 0 && <Divider my="sm" />}
+        {menuItems.soon.map((module) => (
+          <NavLink
+            key={module.key}
+            label={t(`modules.${module.key}`)}
+            disabled
+            rightSection={
+              <Badge size="xs" variant="light" color="gray">
+                {t('shell.soon')}
+              </Badge>
+            }
+          />
+        ))}
       </AppShell.Navbar>
 
       {/* On a phone the page's main button covers the bottom corner; the page can scroll past it. */}

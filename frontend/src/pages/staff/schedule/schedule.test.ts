@@ -7,6 +7,7 @@ import {
   canEdit,
   cellErrors,
   changeCells,
+  hourLabel,
   minutesByPerson,
   monthDays,
   monthOpening,
@@ -47,6 +48,7 @@ describe('addMonths', () => {
 describe('shiftLabel', () => {
   it('drops zero minutes', () => {
     expect(shiftLabel('08:00:00', '16:30:00')).toBe('8–16:30')
+    expect([hourLabel('09:00:00'), hourLabel('09:30:00')]).toEqual(['9', '9:30'])
   })
 })
 

@@ -14,6 +14,16 @@
   border-radius: var(--mantine-radius-sm);
 }
 
+/* Visits are never all-day, so the row under the column headers stays empty. */
+.calendar :global(.rbc-allday-cell) {
+  display: none;
+}
+
+/* An hour per group: in the narrow week columns a 20-minute visit still fits one line. */
+.week :global(.rbc-timeslot-group) {
+  min-height: 64px;
+}
+
 .calendar :global(.rbc-event-label) {
   display: none;
 }

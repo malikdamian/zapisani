@@ -34,7 +34,7 @@ describe('times', () => {
   })
 
   it('give the start as a moment and the end as a time', () => {
-    expect(new Date(startsAt('2027-03-15', '09:30')).getHours()).toBe(9)
+    expect(startsAt('2027-03-15', '09:30')).toBe('2027-03-15T08:30:00.000Z')
     expect(endLabel('2027-03-15', '09:30', 75)).toBe('10:45')
   })
 })

@@ -35,14 +35,20 @@ export function shownCategories(
     })
     .filter(({ services }) => !query || services.length > 0)
 }
-/** How many active people perform each service. */
-export function staffCounts(
-  people: readonly { is_active?: boolean; services?: number[] }[],
-): Map<number, number> {
-  const counts = new Map<number, number>()
+/** The active people who perform each service, by name. */
+export function serviceStaff(
+  people: readonly {
+    first_name: string
+    last_name?: string
+    is_active?: boolean
+    services?: number[]
+  }[],
+): Map<number, string[]> {
+  const names = new Map<number, string[]>()
   for (const person of people) {
     if (person.is_active === false) continue
-    for (const id of person.services ?? []) counts.set(id, (counts.get(id) ?? 0) + 1)
+    const name = [person.first_name, person.last_name].filter(Boolean).join(' ')
+    for (const id of person.services ?? []) names.set(id, [...(names.get(id) ?? []), name])
   }
-  return counts
+  return names
 }

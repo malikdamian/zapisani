@@ -99,7 +99,7 @@ export function ClosedDaysSection() {
             {t('salon.closedDays.add')}
           </Button>
           <Button
-            variant="light"
+            variant="outline"
             leftSection={<IconCalendarPlus size={16} />}
             loading={holidays.isPending}
             onClick={() => holidays.mutate({ data: { year } })}

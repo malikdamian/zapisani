@@ -25,6 +25,8 @@ type Props = {
   selected: Expense[]
   onSelectedChange: (expenses: Expense[]) => void
   actions: ExpenseActions
+  /** False when no cost in the period has VAT, so the column would show only dashes. */
+  withVat: boolean
 }
 
 /** A table on wider screens; cards on phones, without bulk selection. */
@@ -68,6 +70,7 @@ function ExpenseTable({
   selected,
   onSelectedChange,
   actions,
+  withVat,
 }: Props) {
   const { t } = useTranslation()
   const labels = useLabels(names)
@@ -139,6 +142,7 @@ function ExpenseTable({
         },
         {
           accessor: 'vat_amount',
+          hidden: !withVat,
           title: t('finance.expenses.columns.vat'),
           textAlign: 'right',
           noWrap: true,
