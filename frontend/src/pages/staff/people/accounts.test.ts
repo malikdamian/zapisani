@@ -12,6 +12,7 @@ const account = (id: number, extra: Partial<Membership> = {}): Membership => ({
   permissions: [],
   is_active: true,
   status: 'active',
+  staff_member: null,
   ...extra,
 })
 

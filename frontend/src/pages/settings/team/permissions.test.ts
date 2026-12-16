@@ -43,6 +43,7 @@ describe('memberActions', () => {
     permissions: ['edit_own_schedule'],
     is_active: true,
     status: 'active',
+    staff_member: null,
     ...changes,
   })
 

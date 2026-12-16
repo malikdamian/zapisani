@@ -15,6 +15,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from core import emails
 from core.api import (
     HistoryViewSetMixin,
     MoveSerializer,
@@ -22,8 +23,9 @@ from core.api import (
     TenantScopedModelSerializer,
     TenantScopedViewSetMixin,
 )
-from core.models import Membership, Perm
-from core.permissions import HasPerm
+from core.models import Membership, Perm, User
+from core.permissions import HasPerm, current_membership
+from core.team_api import INVITABLE_ROLES, add_to_team
 from scheduling.shifts import remove_future_shifts
 from services.models import Resource, Service
 
@@ -31,7 +33,24 @@ from . import profile
 from .models import StaffMember
 
 
+class StaffInvitationSerializer(serializers.Serializer[None]):
+    email = serializers.EmailField()
+    role = serializers.ChoiceField(choices=INVITABLE_ROLES)
+
+    def validate_email(self, value: str) -> str:
+        return User.objects.normalize_email(value)
+
+
 class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
+    invitation = StaffInvitationSerializer(
+        write_only=True,
+        required=False,
+        help_text=(
+            "Gives the person an account in the app: the new account is linked and gets an "
+            "invitation. The e-mail of an account already in the business links that account "
+            "and keeps its role."
+        ),
+    )
     services = serializers.PrimaryKeyRelatedField(
         many=True,
         queryset=Service.objects.all(),
@@ -58,6 +77,7 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
             "position",
             "services",
             "stations",
+            "invitation",
         ]
         read_only_fields = ["position"]
         extra_kwargs = {
@@ -102,27 +122,101 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
             raise serializers.ValidationError(_("Choose at most one own station of each type."))
         return stations
 
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        invitation = attrs.get("invitation")
+        if invitation is None:
+            return attrs
+        if attrs.get("membership") is not None:
+            raise serializers.ValidationError(
+                {"invitation": _("Choose an existing account or send an invitation, not both.")}
+            )
+        if "membership" not in attrs and self.instance and self.instance.membership_id:
+            raise serializers.ValidationError(
+                {"invitation": _("This person already has an account in the app.")}
+            )
+        tenant = current_membership(self.context["request"]).tenant
+        account = (
+            Membership.objects.for_tenant(tenant)
+            .filter(user__email=invitation["email"])
+            .select_related("user")
+            .first()
+        )
+        if account is not None:
+            # An account already in the business is linked, even before its invitation is
+            # accepted, so nobody gets a second invitation.
+            if not account.is_active:
+                raise serializers.ValidationError(
+                    {"invitation": {"email": [_("This account is deactivated.")]}}
+                )
+            linked = StaffMember.objects.filter(membership=account)
+            if self.instance is not None:
+                linked = linked.exclude(pk=self.instance.pk)
+            if linked.exists():
+                raise serializers.ValidationError(
+                    {
+                        "invitation": {
+                            "email": [_("This account is already linked to another person.")]
+                        }
+                    }
+                )
+        attrs["invitation"] = {**invitation, "account": account}
+        return attrs
+
     def create(self, validated_data: dict[str, Any]) -> StaffMember:
         services = validated_data.pop("services", None)
         stations = validated_data.pop("stations", None)
+        invitation = validated_data.pop("invitation", None)
         tenant = validated_data["tenant"]
         validated_data.setdefault("color", profile.next_color(tenant))
         validated_data["position"] = profile.next_position(tenant)
         with transaction.atomic():
+            invited = self._join_team(validated_data, invitation)
             member = super().create(validated_data)
             self._save_links(member, services, stations)
+        self._send_invitation(invited)
         return member
 
     def update(self, instance: StaffMember, validated_data: dict[str, Any]) -> StaffMember:
         services = validated_data.pop("services", None)
         stations = validated_data.pop("stations", None)
+        invitation = validated_data.pop("invitation", None)
         deactivated = instance.is_active and validated_data.get("is_active") is False
         with transaction.atomic():
+            invited = self._join_team(validated_data, invitation)
             member = super().update(instance, validated_data)
             self._save_links(member, services, stations)
             if deactivated:
                 remove_future_shifts(member)
+        self._send_invitation(invited)
         return member
+
+    def _join_team(
+        self, validated_data: dict[str, Any], invitation: dict[str, Any] | None
+    ) -> Membership | None:
+        """Links the invitation's account to the person; returns it when it is new."""
+        if invitation is None:
+            return None
+        account: Membership | None = invitation["account"]
+        if account is not None:
+            validated_data["membership"] = account
+            return None
+        names = {
+            field: validated_data.get(field, getattr(self.instance, field, ""))
+            for field in ("first_name", "last_name")
+        }
+        account = add_to_team(
+            current_membership(self.context["request"]),
+            invitation["email"],
+            invitation["role"],
+            **names,
+        )
+        validated_data["membership"] = account
+        return account
+
+    def _send_invitation(self, account: Membership | None) -> None:
+        if account is not None:
+            inviter = current_membership(self.context["request"]).user
+            emails.send_invitation(account, inviter=inviter)
 
     def _save_links(
         self,
