@@ -37,6 +37,9 @@ class MembershipSerializer(TenantScopedModelSerializer[Membership]):
         child=serializers.ChoiceField(choices=Perm.choices), read_only=True
     )
     status = serializers.SerializerMethodField()
+    staff_member = serializers.SerializerMethodField(
+        help_text="The staff profile linked to this account, if there is one."
+    )
 
     class Meta:
         model = Membership
@@ -49,6 +52,7 @@ class MembershipSerializer(TenantScopedModelSerializer[Membership]):
             "permissions",
             "is_active",
             "status",
+            "staff_member",
         ]
         read_only_fields = fields
 
@@ -59,6 +63,12 @@ class MembershipSerializer(TenantScopedModelSerializer[Membership]):
         if membership.user.has_usable_password():
             return MembershipStatus.ACTIVE
         return MembershipStatus.INVITED
+
+    @extend_schema_field(serializers.IntegerField(allow_null=True))
+    def get_staff_member(self, membership: Membership) -> int | None:
+        # Without a linked person the reverse one-to-one raises instead of returning None.
+        staff_member = getattr(membership, "staff_member", None)
+        return staff_member.pk if staff_member is not None else None
 
 
 class InvitationSerializer(serializers.Serializer[None]):
@@ -112,6 +122,20 @@ def ensure_can_change_permissions(actor: Membership, permissions: Iterable[str])
         raise PermissionDenied(_("You cannot change permissions that you do not have."))
 
 
+def add_to_team(
+    actor: Membership, email: str, role: str, first_name: str = "", last_name: str = ""
+) -> Membership:
+    """Gives the person an account in ``actor``'s business. The caller sends the invitation.
+
+    A user who already works for another business keeps their login and password.
+    """
+    ensure_can_change_permissions(actor, ROLE_PERMISSIONS[role])
+    user = User.objects.filter(email=email).first()
+    if user is None:
+        user = User.objects.create_user(email=email, first_name=first_name, last_name=last_name)
+    return Membership.objects.create(tenant=actor.tenant, user=user, role=role)
+
+
 class MembershipViewSet(
     TenantScopedViewSetMixin[Membership],
     HistoryViewSetMixin[Membership],
@@ -122,7 +146,7 @@ class MembershipViewSet(
 ):
     """``POST`` invites a person. Memberships are never deleted, only deactivated."""
 
-    queryset = Membership.objects.select_related("user", "tenant")
+    queryset = Membership.objects.select_related("user", "tenant", "staff_member")
     serializer_class = MembershipSerializer
     permission_classes = [IsAuthenticated, HasPerm(Perm.MANAGE_STAFF)]
 
@@ -140,17 +164,13 @@ class MembershipViewSet(
         invitation.is_valid(raise_exception=True)
         data = invitation.validated_data
         actor = current_membership(request)
-        ensure_can_change_permissions(actor, ROLE_PERMISSIONS[data["role"]])
         with transaction.atomic():
-            user = User.objects.filter(email=data["email"]).first()
-            if user is None:
-                user = User.objects.create_user(
-                    email=data["email"],
-                    first_name=data.get("first_name", ""),
-                    last_name=data.get("last_name", ""),
-                )
-            membership = Membership.objects.create(
-                tenant=actor.tenant, user=user, role=data["role"]
+            membership = add_to_team(
+                actor,
+                data["email"],
+                data["role"],
+                data.get("first_name", ""),
+                data.get("last_name", ""),
             )
         emails.send_invitation(membership, inviter=actor.user)
         return Response(self.get_serializer(membership).data, status=status.HTTP_201_CREATED)

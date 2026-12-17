@@ -7,6 +7,7 @@ from rest_framework.test import APIClient
 
 from core.models import Membership, Perm, Role
 from core.tokens import invitation_token_generator
+from staff.models import StaffMember
 
 from .helpers import DEFAULT_PASSWORD, random_password, set_password_link
 
@@ -50,6 +51,7 @@ def test_owner_invites_a_new_person(owner_client, tenant_a, mailoutbox):
         "permissions": ["edit_own_schedule", "cash_desk", "manage_clients", "manage_own_bookings"],
         "is_active": True,
         "status": "invited",
+        "staff_member": None,
     }
     user = User.objects.get(email="ewa@example.com")
     assert not user.has_usable_password()
@@ -383,3 +385,15 @@ def test_manager_cannot_take_away_permissions_they_do_not_have(
 def test_manager_cannot_invite_a_role_with_permissions_they_do_not_have(manager_without_finance):
     assert invite(manager_without_finance, role="manager").status_code == 403
     assert invite(manager_without_finance, role="staff").status_code == 201
+
+
+def test_the_team_shows_the_linked_staff_profile(owner_client, make_member, tenant_a):
+    account = Membership.objects.get(user=make_member(tenant_a, role=Role.STAFF))
+    person = StaffMember.objects.create(tenant=tenant_a, first_name="Ewa", membership=account)
+
+    team = owner_client.get(reverse("membership-list")).json()
+
+    assert {member["id"]: member["staff_member"] for member in team} == {
+        owner_client.user.memberships.get().pk: None,
+        account.pk: person.pk,
+    }

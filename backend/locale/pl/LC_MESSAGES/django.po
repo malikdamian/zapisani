@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 22:00+0100\n"
+"POT-Creation-Date: 2026-12-16 21:14+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -339,66 +339,66 @@ msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
 #
-#: clients/api.py:78 finance/revenue_api.py:59
+#: clients/api.py:79 finance/revenue_api.py:59
 msgid "A source with this name already exists."
 msgstr "Źródło o tej nazwie już istnieje."
 
-#: clients/api.py:120
+#: clients/api.py:121
 msgid "A tag with this name already exists."
 msgstr "Tag o tej nazwie już istnieje."
 
-#: clients/api.py:258
+#: clients/api.py:269
 msgid "Enter 9 digits or a number with the country code, e.g. +48 601 234 567."
 msgstr "Podaj 9 cyfr albo numer z kierunkowym kraju, np. +48 601 234 567."
 
-#: clients/api.py:267 clients/api.py:434
+#: clients/api.py:278 clients/api.py:445
 msgid "This tag is archived."
 msgstr "Ten tag jest zarchiwizowany."
 
-#: clients/api.py:273
+#: clients/api.py:284
 msgid "Each consent can be given once."
 msgstr "Każdą zgodę można podać tylko raz."
 
-#: clients/api.py:284
+#: clients/api.py:295
 msgid "Enter a phone number or an e-mail address."
 msgstr "Podaj numer telefonu lub adres e-mail."
 
-#: clients/api.py:293 finance/cash_desk_api.py:160 finance/revenue_api.py:163
+#: clients/api.py:304 finance/cash_desk_api.py:160 finance/revenue_api.py:163
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
-#: clients/api.py:296
+#: clients/api.py:307
 msgid "A client cannot refer herself."
 msgstr "Klientka nie może polecić samej siebie."
 
 #
-#: clients/api.py:299 clients/merge.py:121
+#: clients/api.py:310 clients/merge.py:121
 msgid "This client was merged into another one."
 msgstr "Ta klientka została połączona z inną."
 
-#: clients/api.py:307
+#: clients/api.py:318
 msgid "Enter both the day and the month of birth."
 msgstr "Podaj dzień i miesiąc urodzenia."
 
-#: clients/api.py:314
+#: clients/api.py:325
 msgid "This day does not exist."
 msgstr "Taki dzień nie istnieje."
 
 #
-#: clients/api.py:380 clients/merge.py:116
+#: clients/api.py:391 clients/merge.py:116
 msgid "Choose another client."
 msgstr "Wybierz inną klientkę."
 
 #
-#: clients/api.py:432
+#: clients/api.py:443
 msgid "Choose the tag."
 msgstr "Wybierz tag."
 
-#: clients/api.py:479
+#: clients/api.py:493
 msgid "Some of the clients do not exist."
 msgstr "Niektóre klientki nie istnieją."
 
-#: clients/api.py:482
+#: clients/api.py:496
 msgid "Merged clients cannot be restored."
 msgstr "Połączonych klientek nie można przywrócić."
 
@@ -970,23 +970,23 @@ msgstr "Nadane uprawnienia"
 msgid "Permissions taken away"
 msgstr "Odebrane uprawnienia"
 
-#: core/team_api.py:74
+#: core/team_api.py:84
 msgid "This person is already in the team."
 msgstr "Ta osoba jest już w zespole."
 
-#: core/team_api.py:112
+#: core/team_api.py:122
 msgid "You cannot change permissions that you do not have."
 msgstr "Nie możesz zmieniać uprawnień, których nie masz."
 
-#: core/team_api.py:132
+#: core/team_api.py:156
 msgid "The owner's account cannot be changed."
 msgstr "Nie można zmieniać konta właściciela."
 
-#: core/team_api.py:134
+#: core/team_api.py:158
 msgid "You cannot change your own account."
 msgstr "Nie możesz zmieniać własnego konta."
 
-#: core/team_api.py:184
+#: core/team_api.py:204
 msgid "Only pending invitations can be sent again."
 msgstr "Ponownie można wysłać tylko oczekujące zaproszenia."
 
@@ -2744,27 +2744,40 @@ msgstr ""
 msgid "A station type with this name already exists."
 msgstr "Typ stanowiska o tej nazwie już istnieje."
 
-#: staff/api.py:77
+#: staff/api.py:97
 msgid ""
 "Only active accounts of people who accepted the invitation can be linked."
 msgstr "Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
 
 #
-#: staff/api.py:84
+#: staff/api.py:104 staff/api.py:158
 msgid "This account is already linked to another person."
 msgstr "To konto jest już połączone z inną osobą."
 
-#: staff/api.py:94
+#: staff/api.py:114
 msgid "Archived services cannot be assigned."
 msgstr "Zarchiwizowanych usług nie można przypisać."
 
-#: staff/api.py:99
+#: staff/api.py:119
 msgid "Archived stations cannot be assigned."
 msgstr "Zarchiwizowanych stanowisk nie można przypisać."
 
-#: staff/api.py:102
+#: staff/api.py:122
 msgid "Choose at most one own station of each type."
 msgstr "Wybierz najwyżej jedno własne stanowisko każdego typu."
+
+#: staff/api.py:131
+msgid "Choose an existing account or send an invitation, not both."
+msgstr "Wybierz istniejące konto albo wyślij zaproszenie, nie oba naraz."
+
+#
+#: staff/api.py:135
+msgid "This person already has an account in the app."
+msgstr "Ta osoba ma już konto w aplikacji."
+
+#: staff/api.py:149
+msgid "This account is deactivated."
+msgstr "To konto jest nieaktywne."
 
 #: staff/commission_api.py:61
 msgid "Choose a category or a service, not both."

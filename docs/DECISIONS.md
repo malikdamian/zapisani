@@ -62,7 +62,11 @@
   later; typing them in stays possible.
 - People who work in the salon (`StaffMember`, `staff` app) are not accounts (`Membership`): a person
   may work without an account; an account can be linked to one person. Managed with `manage_staff`
-  in Pracownicy i grafik > Osoby; deactivated, never deleted.
+  in Pracownicy i grafik > Osoby; deactivated, never deleted. A new employee is added there, in
+  one form: "Zaproś do aplikacji" (e-mail and role) creates the account, links it and sends the
+  invitation; the e-mail of an account already in the business links that account instead of
+  inviting twice. Ustawienia > Zespół stays for roles, permissions and accounts without a person
+  (e.g. the accountant).
 - Revenue entered manually at first; from step 4 checkout writes it (ADR 009): closing a visit
   or a front-desk sale creates linked, read-only revenue entries. Manual entries stay for the
   months before and for income outside the till (e.g. trainings). An entry: source, gross amount (no VAT; VAT comes with checkout, where each

@@ -114,6 +114,138 @@ def test_an_account_of_another_business_cannot_be_linked(owner, make_member, ten
     assert "membership" in response.json()
 
 
+# --- Adding with an invitation ----------------------------------------------------------------
+
+
+def invitation(email="Ewa@Example.com", role="reception"):
+    return {"email": email, "role": role}
+
+
+def test_adding_with_an_invitation_creates_and_links_the_account(owner, tenant_a, mailoutbox):
+    response = owner.post(
+        reverse(MEMBERS),
+        {"first_name": "Ewa", "last_name": "Nowak", "invitation": invitation()},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    person = StaffMember.objects.get()
+    account = person.membership
+    assert account is not None
+    assert response.json()["membership"] == account.pk
+    assert "invitation" not in response.json()
+    assert (account.tenant, account.role, account.user.email) == (
+        tenant_a,
+        Role.RECEPTION,
+        "ewa@example.com",
+    )
+    assert (account.user.first_name, account.user.last_name) == ("Ewa", "Nowak")
+    assert not account.user.has_usable_password()
+    assert [mail.to for mail in mailoutbox] == [["ewa@example.com"]]
+
+
+@pytest.mark.parametrize("accepted", [True, False])
+def test_an_account_in_the_business_is_linked_without_a_second_invitation(
+    owner, make_member, tenant_a, mailoutbox, accepted
+):
+    user = make_member(tenant_a, role=Role.STAFF, email="ewa@example.com")
+    if not accepted:
+        user.set_unusable_password()
+        user.save()
+    account = Membership.objects.get(user=user)
+
+    response = owner.post(
+        reverse(MEMBERS),
+        {"first_name": "Ewa", "invitation": invitation(role="manager")},
+        format="json",
+    )
+
+    assert response.status_code == 201
+    assert StaffMember.objects.get().membership == account
+    account.refresh_from_db()
+    assert account.role == Role.STAFF
+    assert Membership.objects.filter(user=user).count() == 1
+    assert mailoutbox == []
+
+
+def test_a_person_without_an_account_is_invited_later(owner, tenant_a, mailoutbox):
+    person = StaffMember.objects.create(tenant=tenant_a, first_name="Ewa", last_name="Nowak")
+
+    response = owner.patch(detail(person), {"invitation": invitation()}, format="json")
+
+    assert response.status_code == 200
+    person.refresh_from_db()
+    assert person.membership is not None
+    assert person.membership.user.get_full_name() == "Ewa Nowak"
+    assert len(mailoutbox) == 1
+
+
+def test_a_user_of_another_business_gets_an_account_here(
+    owner, make_member, tenant_a, tenant_b, mailoutbox
+):
+    user = make_member(tenant_b, role=Role.MANAGER, email="ewa@example.com")
+
+    response = owner.post(
+        reverse(MEMBERS), {"first_name": "Ewa", "invitation": invitation()}, format="json"
+    )
+
+    assert response.status_code == 201
+    account = StaffMember.objects.get().membership
+    assert account is not None
+    assert (account.user, account.tenant) == (user, tenant_a)
+    assert user.has_usable_password()
+    assert len(mailoutbox) == 1
+
+
+@pytest.mark.parametrize("case", ["with_account", "has_account", "deactivated", "linked"])
+def test_an_invitation_that_cannot_be_used(owner, make_member, tenant_a, mailoutbox, case):
+    account = Membership.objects.get(
+        user=make_member(tenant_a, role=Role.STAFF, email="ewa@example.com")
+    )
+    person = StaffMember.objects.create(tenant=tenant_a, first_name="Ola")
+    data = {"invitation": invitation()}
+    if case == "with_account":
+        data["membership"] = account.pk
+    elif case == "has_account":
+        person.membership = account
+        person.save()
+        data["invitation"] = invitation(email="new@example.com")
+    elif case == "deactivated":
+        account.is_active = False
+        account.save()
+    else:
+        StaffMember.objects.create(tenant=tenant_a, first_name="Ewa", membership=account)
+
+    response = owner.patch(detail(person), data, format="json")
+
+    errors = {
+        "with_account": {
+            "invitation": ["Wybierz istniejące konto albo wyślij zaproszenie, nie oba naraz."]
+        },
+        "has_account": {"invitation": ["Ta osoba ma już konto w aplikacji."]},
+        "deactivated": {"invitation": {"email": ["To konto jest nieaktywne."]}},
+        "linked": {"invitation": {"email": ["To konto jest już połączone z inną osobą."]}},
+    }
+    assert (response.status_code, response.json()) == (400, errors[case])
+    assert Membership.objects.count() == 2
+    assert mailoutbox == []
+
+
+def test_an_invitation_gives_only_permissions_the_inviter_has(api_client_for, tenant_a, mailoutbox):
+    manager = api_client_for(tenant_a, role=Role.MANAGER, permissions=[Perm.MANAGE_STAFF])
+
+    response = manager.post(
+        reverse(MEMBERS),
+        {"first_name": "Ewa", "invitation": invitation(role="manager")},
+        format="json",
+    )
+
+    assert response.status_code == 403
+    assert not StaffMember.objects.exists()
+    assert Membership.objects.count() == 1
+    assert mailoutbox == []
+
+
 def test_a_person_is_deactivated_not_deleted(owner, tenant_a):
     person = StaffMember.objects.create(tenant=tenant_a, first_name="Ola")
 

@@ -23,4 +23,9 @@ export interface Membership {
   readonly permissions: readonly PermissionEnum[]
   readonly is_active: boolean
   readonly status: MembershipStatusEnum
+  /**
+   * The staff profile linked to this account, if there is one.
+   * @nullable
+   */
+  readonly staff_member: number | null
 }
