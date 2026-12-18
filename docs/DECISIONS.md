@@ -308,8 +308,8 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`,
   `view_all_schedules`, `edit_all_schedules`, `manage_staff`, `manage_services`, `manage_settings`,
   `export_data`, `cash_desk`, `manage_clients`, `manage_own_bookings`, `manage_all_bookings`,
-  `override_booking_rules`, `correct_bookings`, `delete_bookings`. Modules add their own flags
-  when they are built.
+  `override_booking_rules`, `correct_bookings`, `delete_bookings`, `manage_messaging` (step 5).
+  Modules add their own flags when they are built.
 - Defaults: the owner has all flags, the manager all but `delete_bookings` (deleting a visit made
   by mistake is for the owner); reception `edit_own_schedule`, `view_all_schedules`
   (it books visits for everyone), `cash_desk`, `manage_clients`, `manage_own_bookings` and
@@ -396,14 +396,44 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Import of visit history: Phase 2. Real export files never go to the repository.
 
 ## SMS / e-mail
-- SMSAPI (0.11–0.17 PLN per SMS), behind a provider interface. The sender name must be registered
-  with the provider.
-- Templates are sent without Polish diacritics by default (160 characters per SMS).
-- Reminder 24 h before the visit.
-- Post-visit message (e.g. Google review link): timing is configurable – right after checkout, some hours
-  after the visit, or off; it can be sent or skipped per visit.
-- Promotions only with marketing consent (SMS campaigns: Phase 2).
-- E-mail: Brevo (free tier, 300/day).
+- SMSAPI (0.11–0.17 PLN per SMS), behind a provider interface (ADR 005). The sender name must be
+  registered with the provider; until then a test sender. In development a console provider only
+  writes to the log. E-mail: Django's e-mail backend with Brevo SMTP (free tier, 300 a day).
+- Step 5 (ADR 011) sends: the reminder before a visit, the message after a visit (Google review
+  link), a moved-visit and a salon-cancellation message, and manual messages from a visit or a client.
+  Promotions only with marketing consent (campaigns: Phase 2). Booking confirmations are manual
+  (a template); automatic ones are a setting, off by default.
+- A message about a visit needs the client's notification consent for that channel and a usable
+  phone or e-mail (the Beautymanago placeholder `123123123` counts as none). Otherwise the message is
+  logged as skipped with the reason. `manage_messaging` can send a manual message without consent
+  after a confirmation.
+- Quiet hours (setting, default 21:00–8:00): a message due in the night waits until 8:00, unless the
+  visit starts before 10:00 that day; then it goes at 20:00 the evening before.
+- Reminder: one per visit (all services named), a set time before the start (default 24 h; also 2,
+  12, 48 h or the day before at 18:00); only scheduled and confirmed visits; none for a visit booked
+  less than 3 h before its start. Created when due, from the visit as it is then.
+- After the visit: off, right after checkout, or N hours after the end (default 2 h); only for
+  visits closed through checkout; at most once per client in 30 days (setting). Checkout has
+  "Wyślij podziękowanie" (ticked by default); the visit panel has "Wyślij teraz" and "Pomiń".
+- Moved visit: a message only if a reminder for the old time was already sent, 2 minutes after the
+  last change (so "Cofnij" sends nothing). Cancelled by the salon: "Powiadom klientkę", ticked by
+  default; client-side cancellations send nothing.
+- Channel per kind: SMS, e-mail, or SMS with e-mail when SMS is not possible (default for the
+  reminder).
+- Templates per kind and channel, with variables `{imie}`, `{data}`, `{godzina}`, `{usluga}`,
+  `{pracownica}`, `{salon}`, `{telefon_salonu}`, `{adres_salonu}`, `{link_opinii}`; an unknown
+  variable cannot be saved. Salon data for the variables lives in the messaging settings.
+- SMS go without Polish letters by default: the app replaces them before sending (so the counter
+  shows what is sent) and also sends SMSAPI `normalize=1`. The editor shows characters, SMS parts
+  and cost for a sample and for the longest case. E-mails keep Polish letters.
+- Every message is a row in the log with its status (scheduled, sending, sent, delivered, failed,
+  skipped, cancelled); failed provider calls retry 3 times. The log shows the month's SMS parts,
+  e-mails, estimated cost (price per part in the settings) and the SMSAPI balance.
+- Provider keys and the delivery-report secret live in the server environment, never in the app or
+  the repository.
+- Module "SMS i e-mail" (tabs Wiadomości, Szablony, Ustawienia) needs `manage_messaging` (owner and
+  manager by default). Anyone who can change a visit can send a manual message about it; anyone
+  who sees a visit sees its messages.
 
 ## Main calendar view
 - Variant A: staff in columns, built with react-big-calendar resources.

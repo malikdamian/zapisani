@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Wizyta: wiadomości</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 900px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="Wizyta.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery</a>
+<a href="Wiadomosci.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Wizyta: wiadomości</h1>
+
+
+<div style="display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; position: relative">
+<div style="flex: 1 1 560px; min-width: 0; background: #fff; border: 1px solid #e4e4df; border-radius: 12px; overflow: hidden">
+<div style="display: grid; grid-template-columns: 56px repeat(3, 1fr); border-bottom: 1px solid #e4e4df"><span></span><sc-for list="{{cols}}" as="c" hint-placeholder-count="3"><div style="padding: 10px; display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{c.color}}"></span><div><div style="font-weight: 600">{{c.name}}</div><div style="font-size: 12px; color: #5f5f5a">{{c.sub}}</div></div></div></sc-for></div>
+<div style="display: grid; grid-template-columns: 56px repeat(3, 1fr); position: relative; height: 560px">
+<div style="display: flex; flex-direction: column"><sc-for list="{{hours}}" as="h" hint-placeholder-count="7"><div style="height: 80px; font-size: 12px; color: #5f5f5a; padding: 4px 8px; box-sizing: border-box; border-bottom: 1px solid #f0f0ec">{{h}}</div></sc-for></div>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="3"><div style="position: relative; border-left: 1px solid #ecece7; background: repeating-linear-gradient(180deg, transparent 0 79px, #f0f0ec 79px 80px)"><sc-for list="{{c.tiles}}" as="t" hint-placeholder-count="2"><button onClick="{{t.open}}" style="position: absolute; left: 4px; right: 4px; top: {{t.top}}px; height: {{t.h}}px; border: {{t.border}}; border-left: 4px solid #3b82f6; border-radius: 6px; background: {{c.color}}; text-align: left; padding: 4px 8px; cursor: pointer; font-size: 12px; overflow: hidden"><div style="font-weight: 600">{{t.time}} {{t.client}}</div><div>{{t.service}}</div><div style="margin-top: 2px">{{t.icon}}</div></button></sc-for></div></sc-for>
+</div></div>
+<aside style="width: 380px; background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center"><strong style="font-size: 18px">{{v.client}}</strong><span style="flex: 1"></span><span style="padding: 3px 10px; border-radius: 999px; background: #e7f0fe; color: #1d4ed8; font-size: 12px; font-weight: 600">{{v.status}}</span></div>
+<div style="color: #5f5f5a">{{v.when}} · {{v.service}} · {{v.person}}</div>
+<div style="color: #5f5f5a">{{v.phone}} · {{v.consent}}</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button style="height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700">Rozlicz</button><button style="height: 32px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer">Edytuj</button><button style="height: 32px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer">Przenieś</button><button style="height: 32px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer">Odwołaj</button></div>
+<div style="border-top: 1px solid #ecece7; padding-top: 12px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center"><strong>Wiadomości</strong><span style="flex: 1"></span><button onClick="{{openSend}}" style="height: 32px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer">Wyślij SMS</button></div>
+<sc-for list="{{v.msgs}}" as="m" hint-placeholder-count="2"><div style="display: flex; gap: 10px; align-items: flex-start; background: #fafaf7; border-radius: 8px; padding: 8px 10px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{m.dot}}; margin-top: 6px"></span><div style="flex: 1"><div style="font-weight: 600">{{m.title}}</div><div style="font-size: 12px; color: #5f5f5a">{{m.sub}}</div><sc-if value="{{m.canAct}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px; margin-top: 6px"><button onClick="{{m.now}}" style="height: 28px; padding: 0 10px; border: 1px solid #0f5f57; color: #0f5f57; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer">Wyślij teraz</button><button onClick="{{m.skip}}" style="height: 28px; padding: 0 10px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; cursor: pointer">Pomiń</button></div></sc-if></div></div></sc-for>
+<sc-if value="{{v.noMsgs}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #5f5f5a">{{v.noMsgText}}</div></sc-if>
+</div>
+</aside>
+<sc-if value="{{sending}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: -24px -32px -48px -32px; background: #1d1d1b55; display: flex; align-items: flex-start; justify-content: center; padding-top: 60px">
+<div style="width: 560px; background: #fff; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px #0003">
+<div style="display: flex; align-items: center"><strong style="font-size: 18px">SMS do: {{v.client}}</strong><span style="flex: 1"></span><button onClick="{{closeSend}}" style="border: 0; background: none; font-size: 20px; cursor: pointer; color: #5f5f5a">×</button></div>
+<div style="font-size: 13px; color: #5f5f5a">{{v.phone}} · wizyta {{v.when}}</div>
+<div><div style="font-weight: 600; margin-bottom: 6px">Szablon</div><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{tpls}}" as="p" hint-placeholder-count="4"><button onClick="{{p.pick}}" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid {{p.border}}; background: {{p.bg}}; cursor: pointer">{{p.l}}</button></sc-for></div></div>
+<textarea aria-label="Treść SMS" value="{{msg}}" onInput="{{editMsg}}" style="min-height: 100px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 10px 12px; font-family: inherit; font-size: 14px; line-height: 1.5"></textarea>
+<div style="display: flex; gap: 10px; align-items: center"><span style="padding: 4px 10px; border-radius: 999px; background: {{cntBg}}; color: {{cntFg}}; font-weight: 600; font-size: 13px">{{cnt}}</span><span style="font-size: 12px; color: #5f5f5a">Wyślemy bez polskich znaków.</span></div>
+<div style="display: flex; gap: 10px; justify-content: flex-end"><button onClick="{{closeSend}}" style="height: 32px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; height: 36px">Anuluj</button><button onClick="{{doSend}}" style="height: 36px; padding: 0 16px; border: 0; background: #0f5f57; color: #fff; border-radius: 8px; font-weight: 700; cursor: pointer">Wyślij SMS</button></div>
+</div></div></sc-if>
+</div>
+<div style="font-size: 12px; color: #5f5f5a">Kliknij wizyty: Natalia (przypomnienie doręczone, podziękowanie zaplanowane), Karolina (brak zgody), Agnieszka (przeniesiona po przypomnieniu). „Wyślij SMS” otwiera okno wiadomości ręcznej.</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 'v1', sending: false, tpl: 'confirm', msg: null, done: {} }; }
+  renderVals() {
+
+const PL = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z', 'Ą': 'A', 'Ć': 'C', 'Ę': 'E', 'Ł': 'L', 'Ń': 'N', 'Ó': 'O', 'Ś': 'S', 'Ź': 'Z', 'Ż': 'Z', '„': '"', '”': '"', '–': '-' };
+const strip = (t) => t.split('').map((c) => PL[c] || c).join('');
+const gsm = (t) => /^[A-Za-z0-9 \n.,:;!?'"()@&%*+=\/<>#_$£¥èéùìòÇØøÅåÄÖÑÜ§äöñüà{}\[\]~|^€\\-]*$/.test(t);
+const parts = (t) => { const g = gsm(t); const n = t.length; if (g) return n <= 160 ? 1 : Math.ceil(n / 153); return n <= 70 ? 1 : Math.ceil(n / 67); };
+const VARS = { imie: 'Natalia', data: 'wt 22.12', godzina: '10:30', usluga: 'manicure hybrydowy', pracownica: 'Basia', salon: 'Salon Demo', telefon_salonu: '512 000 111', adres_salonu: 'ul. Lipowa 4, Poznań', link_opinii: 'g.page/r/CdEmO1x/review' };
+const LONG = { ...VARS, imie: 'Aleksandra', usluga: 'przedłużanie paznokci żelem i pedicure hybrydowy' };
+const render = (t, v) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+
+    const st = this.state;
+    const H = 80, T0 = 8 * 60, m = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+    const V = {
+      v1: { col: 0, from: '9:00', to: '10:30', client: 'Natalia Sowa', service: 'manicure hybrydowy', phone: '601 234 567', consent: 'zgoda SMS ✓', status: 'Potwierdzona', icon: '✓ SMS',
+        msgs: [['#16a34a', 'Przypomnienie SMS · doręczone', 'wysłane pon 21.12 o 9:00'], ['#3b82f6', 'Podziękowanie z linkiem do opinii', 'zaplanowane na 12:30 (2 h po wizycie, po rozliczeniu)', true]] },
+      v2: { col: 1, from: '10:00', to: '11:00', client: 'Karolina Mazur', service: 'oczyszczanie wodorowe', phone: '730 222 914', consent: 'brak zgody na SMS', status: 'Zaplanowana', icon: '⊘',
+        msgs: [['#f59e0b', 'Przypomnienie · pominięte', 'brak zgody na powiadomienia SMS i brak e-maila']] },
+      v3: { col: 2, from: '11:00', to: '12:00', client: 'Agnieszka Bąk', service: 'laminacja brwi', phone: '660 451 009', consent: 'zgoda SMS ✓', status: 'Zaplanowana', icon: '↻ SMS',
+        msgs: [['#16a34a', 'Przypomnienie SMS · doręczone', 'wysłane pon 21.12 o 11:00 (stary termin: wt 22.12 9:00)'], ['#3b82f6', 'Zmiana terminu · zaplanowana', 'wyjdzie 2 minuty po ostatniej zmianie (14:04)']] },
+      v4: { col: 0, from: '11:30', to: '13:00', client: 'Iwona Pawlak', service: 'przedłużanie paznokci żelem', phone: '512 888 103', consent: 'zgoda SMS ✓', status: 'Zaplanowana', icon: '⏱ SMS', msgs: [['#3b82f6', 'Przypomnienie SMS · zaplanowane', 'pon 21.12 o 11:30 (24 h przed)']] }
+    };
+    const P = [['Basia N.', '#f4c7c3', '8:00–16:00'], ['Anna M.', '#f6d7a7', '9:00–17:00'], ['Dorota W.', '#bcd4f6', '10:00–18:00']];
+    const v = V[st.sel];
+    const msgs = v.msgs.map((x, i) => { const key = st.sel + i; const d = st.done[key]; return { dot: d === 'now' ? '#94a3b8' : d === 'skip' ? '#cbd5e1' : x[0], title: d === 'now' ? x[1].replace('zaplanowane', '').trim() + ' · wysłane' : d === 'skip' ? x[1] + ' · pominięte' : x[1], sub: d === 'now' ? 'wysłane teraz ręcznie' : d === 'skip' ? 'pominięte ręcznie, nie wyjdzie' : x[2], canAct: !!x[3] && !d, now: () => this.setState({ done: { ...st.done, [key]: 'now' } }), skip: () => this.setState({ done: { ...st.done, [key]: 'skip' } }) }; });
+    if (st.done.manual === st.sel) msgs.push({ dot: '#94a3b8', title: 'SMS ręczny · wysłany', sub: 'teraz, wysłała Właścicielka', canAct: false, now: () => {}, skip: () => {} });
+    const TP = { confirm: '{imie}, potwierdzamy wizytę {data} o {godzina}: {usluga}. {salon}, {adres_salonu}', late: '{imie}, mamy chwilę opóźnienia, zapraszamy ok. 15 min później. Przepraszamy! {salon}', none: '' };
+    const vars = { ...VARS, imie: v.client.split(' ')[0], usluga: v.service, godzina: v.from };
+    const msg = st.msg !== null ? st.msg : render(TP[st.tpl], vars);
+    const s = strip(msg), n = parts(s);
+    return {
+      cols: P.map((p, ci) => ({ name: p[0], color: p[1], sub: p[2], tiles: Object.entries(V).filter(([, x]) => x.col === ci).map(([id, x]) => ({ top: (m(x.from) - T0) / 60 * H + 2, h: (m(x.to) - m(x.from)) / 60 * H - 4, time: x.from, client: x.client, service: x.service, icon: x.icon, border: st.sel === id ? '2px solid #0f5f57' : '1px solid transparent', open: () => this.setState({ sel: id, sending: false, msg: null }) })) })),
+      hours: ['8:00', '9:00', '10:00', '11:00', '12:00', '13:00', '14:00'],
+      v: { ...v, when: 'wt 22.12, ' + v.from + '–' + v.to, person: P[v.col][0], msgs, noMsgs: msgs.length === 0, noMsgText: 'Brak wiadomości.' },
+      sending: st.sending, openSend: () => this.setState({ sending: true, msg: null }), closeSend: () => this.setState({ sending: false }),
+      tpls: [['confirm', 'Potwierdzenie'], ['late', 'Opóźnienie'], ['none', 'Bez szablonu']].map((t) => ({ l: t[1], bg: st.tpl === t[0] ? '#cfe6e1' : '#fff', border: st.tpl === t[0] ? '#0f5f57' : '#d6d6d0', pick: () => this.setState({ tpl: t[0], msg: null }) })),
+      msg, editMsg: (e) => this.setState({ msg: e.target.value }),
+      cnt: s.length + ' znaków · ' + n + ' SMS', cntBg: n > 1 ? '#fff4e5' : '#e7f5ec', cntFg: n > 1 ? '#8a4b00' : '#166534',
+      doSend: () => this.setState({ sending: false, done: { ...st.done, manual: st.sel } })
+    };
+  }
+}
+</script>
+</body>
+</html>
