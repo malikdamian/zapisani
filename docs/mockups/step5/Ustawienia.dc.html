@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Ustawienia SMS</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 960px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="Wizyta.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery</a>
+<a href="Wiadomosci.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">SMS i e-mail</h1>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e4df"><a href="Wiadomosci.dc.html" style="padding: 10px 16px; color: #1d1d1b">Wiadomości</a><a href="Szablony.dc.html" style="padding: 10px 16px; color: #1d1d1b">Szablony</a><a href="Ustawienia.dc.html" style="padding: 10px 16px; color: #1d1d1b; border-bottom: 2px solid #0f5f57; font-weight: 500">Ustawienia</a></div>
+
+<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start">
+<div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px"><strong style="font-size: 16px">Przypomnienie przed wizytą</strong>
+<label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" checked="{{remOn}}" onChange="{{toggleRem}}"> Wysyłaj przypomnienia</label>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{offsets}}" as="o" hint-placeholder-count="5"><button onClick="{{o.pick}}" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid {{o.border}}; background: {{o.bg}}; cursor: pointer">{{o.l}}</button></sc-for></div>
+<div style="background: #eef6f4; border-radius: 8px; padding: 8px 12px; font-size: 13px">{{remExample}}</div>
+<div style="font-size: 12px; color: #5f5f5a">Wizyta umówiona mniej niż 3 h przed początkiem nie dostaje przypomnienia. Kanał: SMS, a gdy klientka nie ma zgody na SMS albo telefonu: e-mail.</div>
+</section>
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px"><strong style="font-size: 16px">Wiadomość po wizycie (prośba o opinię)</strong>
+<div style="display: flex; background: #ecece7; border-radius: 8px; padding: 3px; width: fit-content"><sc-for list="{{modes}}" as="m" hint-placeholder-count="3"><button onClick="{{m.pick}}" style="border: 0; padding: 6px 12px; border-radius: 6px; background: {{m.bg}}; font-weight: {{m.fw}}; cursor: pointer">{{m.l}}</button></sc-for></div>
+<sc-if value="{{isHours}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px; align-items: center">Wyślij <div style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box; width: 60px; justify-content: center">2</div> h po końcu wizyty</div></sc-if>
+<label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" checked> Nie częściej niż raz na <span style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box; width: 50px; height: 30px; justify-content: center">30</span> dni do tej samej klientki</label>
+<div style="font-size: 12px; color: #5f5f5a">{{afterNote}}</div>
+</section>
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px"><strong style="font-size: 16px">Wysyłka</strong>
+<label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" checked="{{strip}}" onChange="{{toggleStrip}}"> Wysyłaj SMS bez polskich znaków</label>
+<div style="font-size: 12px; color: {{stripFg}}">{{stripNote}}</div>
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">Godziny ciszy od <div style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box; width: 70px; justify-content: center">21:00</div> do <div style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box; width: 70px; justify-content: center">8:00</div></div>
+<div style="display: flex; gap: 10px; align-items: center">Cena jednej części SMS (do szacunku kosztów) <div style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box; width: 80px; justify-content: center">0,16 zł</div></div>
+</section>
+</div>
+<div style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px"><strong style="font-size: 16px">Dane w wiadomościach</strong>
+<div><div style="font-weight: 600; margin-bottom: 4px">Nazwa nadawcy SMS</div><div style="display: flex; gap: 8px; align-items: center"><div style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box; width: 160px; background: #f5f5f2">SALONDEMO</div><span style="padding: 3px 10px; border-radius: 999px; background: {{senderBg}}; color: {{senderFg}}; font-size: 12px; font-weight: 600">{{senderStatus}}</span></div><div style="font-size: 12px; color: #5f5f5a; margin-top: 4px">{{senderNote}}</div></div>
+<div><div style="font-weight: 600; margin-bottom: 4px">Telefon salonu <span style="font-weight: 400; color: #5f5f5a">{telefon_salonu}</span></div><div style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box">512 000 111</div></div>
+<div><div style="font-weight: 600; margin-bottom: 4px">Adres <span style="font-weight: 400; color: #5f5f5a">{adres_salonu}</span></div><div style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box">ul. Lipowa 4, Poznań</div></div>
+<div><div style="font-weight: 600; margin-bottom: 4px">Link do opinii Google <span style="font-weight: 400; color: #5f5f5a">{link_opinii}</span></div><div style="height: 36px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center; background: #fff; box-sizing: border-box">g.page/r/CdEmO1x/review</div><div style="font-size: 12px; color: #5f5f5a; margin-top: 4px">Krótki link z wizytówki Google (Poproś o opinie). Długi link z mapy może zająć drugą część SMS.</div></div>
+</section>
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px"><strong style="font-size: 16px">Połączenia</strong>
+<sc-for list="{{conns}}" as="c" hint-placeholder-count="2"><div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{c.dot}}"></span><div style="flex: 1"><div style="font-weight: 600">{{c.name}}</div><div style="font-size: 12px; color: #5f5f5a">{{c.sub}}</div></div><button onClick="{{c.test}}" style="height: 30px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer">{{c.btn}}</button></div></sc-for>
+<div style="font-size: 12px; color: #5f5f5a">Klucze SMSAPI i Brevo są w ustawieniach serwera, nie w aplikacji. Do czasu podłączenia wiadomości trafiają tylko do historii (tryb próbny).</div>
+</section>
+<div style="display: flex; justify-content: flex-end"><button style="height: 38px; padding: 0 18px; border: 0; background: #0f5f57; color: #fff; border-radius: 8px; font-weight: 700">Zapisz ustawienia</button></div>
+</div>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { rem: true, off: '24', mode: 'hours', strip: true, sender: 'pending', tested: {} }; }
+  renderVals() {
+    const st = this.state;
+    const O = [['2', '2 h przed'], ['12', '12 h przed'], ['24', '24 h przed'], ['48', '48 h przed'], ['18', 'dzień wcześniej o 18:00']];
+    const ex = { '2': 'pon 21.12 o 8:30', '12': 'pon 21.12 o 8:00 (nd 22:30 wypada w godzinach ciszy)', '24': 'nd 20.12 o 10:30', '48': 'sob 19.12 o 10:30', '18': 'nd 20.12 o 18:00' };
+    const M = [['off', 'Wyłączona'], ['checkout', 'Zaraz po rozliczeniu'], ['hours', 'Kilka godzin po wizycie']];
+    const C = [['sms', 'SMSAPI', 'Połączono · saldo 1 240 SMS', '#16a34a', 'Wyślij próbny SMS'], ['mail', 'E-mail (Brevo)', 'Połączono · nadawca kontakt@salondemo.pl', '#16a34a', 'Wyślij próbny e-mail']];
+    return {
+      remOn: st.rem, toggleRem: () => this.setState({ rem: !st.rem }),
+      offsets: O.map((o) => ({ l: o[1], bg: st.off === o[0] ? '#cfe6e1' : '#fff', border: st.off === o[0] ? '#0f5f57' : '#d6d6d0', pick: () => this.setState({ off: o[0] }) })),
+      remExample: st.rem ? 'Przykład: wizyta pon 21.12 o 10:30 → przypomnienie ' + ex[st.off] + '.' : 'Przypomnienia wyłączone: klientki nie dostaną SMS przed wizytą.',
+      modes: M.map((m) => ({ l: m[1], bg: st.mode === m[0] ? '#fff' : 'transparent', fw: st.mode === m[0] ? 700 : 400, pick: () => this.setState({ mode: m[0] }) })),
+      isHours: st.mode === 'hours',
+      afterNote: st.mode === 'off' ? 'Wyłączona. Przy wizycie nadal można wysłać ją ręcznie.' : 'Tylko po wizytach rozliczonych w kasie; nigdy po odwołanych i nieobecnych. Przy rozliczeniu można odznaczyć „Wyślij podziękowanie”, a w wizycie wysłać od razu albo pominąć.',
+      strip: st.strip, toggleStrip: () => this.setState({ strip: !st.strip }),
+      stripNote: st.strip ? 'SMS mieści 160 znaków. Przypomnienie z obecnego szablonu: 1 SMS.' : 'Z polskimi literami SMS mieści tylko 70 znaków: przypomnienie zajmie 2 SMS, koszt wzrośnie mniej więcej dwa razy.', stripFg: st.strip ? '#5f5f5a' : '#8a4b00',
+      senderStatus: st.sender === 'pending' ? 'w rejestracji' : 'aktywna', senderBg: st.sender === 'pending' ? '#fff4e5' : '#e7f5ec', senderFg: st.sender === 'pending' ? '#8a4b00' : '#166534',
+      senderNote: st.sender === 'pending' ? 'Rejestracja w SMSAPI trwa kilka dni roboczych. Do tego czasu SMS wychodzą z nadawcy testowego.' : 'Nazwę zmienia się przez ponowną rejestrację w SMSAPI.',
+      conns: C.map((c) => ({ name: c[1], sub: c[2], dot: c[3], btn: st.tested[c[0]] ? 'Wysłano ✓' : c[4], test: () => this.setState({ tested: { ...st.tested, [c[0]]: true }, sender: c[0] === 'sms' ? 'active' : st.sender }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
