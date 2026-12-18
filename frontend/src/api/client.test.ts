@@ -93,6 +93,14 @@ describe('apiErrorMessages', () => {
     })
   })
 
+  it('reads the errors of a nested object under dotted keys', () => {
+    const error = new ApiError(400, { invitation: { email: ['To konto jest nieaktywne.'] } })
+
+    expect(apiErrorMessages(error)).toEqual({
+      fields: { 'invitation.email': 'To konto jest nieaktywne.' },
+    })
+  })
+
   it('has no messages for network errors', () => {
     expect(apiErrorMessages(new TypeError('Failed to fetch'))).toEqual({ fields: {} })
   })

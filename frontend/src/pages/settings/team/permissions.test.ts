@@ -62,6 +62,19 @@ describe('memberActions', () => {
     expect(memberActions(member({}), me)).toEqual(['edit', 'deactivate', 'history'])
   })
 
+  it('opens the staff profile of a linked account first', () => {
+    expect(memberActions(member({ staff_member: 7 }), me)).toEqual([
+      'staffProfile',
+      'edit',
+      'deactivate',
+      'history',
+    ])
+    expect(memberActions(member({ role: 'owner', staff_member: 7 }), me)).toEqual([
+      'staffProfile',
+      'history',
+    ])
+  })
+
   it('offers activation for an inactive person', () => {
     expect(memberActions(member({ is_active: false, status: 'inactive' }), me)).toEqual([
       'edit',

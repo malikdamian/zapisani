@@ -160,7 +160,9 @@
     }
   },
   "team": {
-    "description": "Osoby z dostępem do aplikacji, ich role i uprawnienia.",
+    "description": "Konta w aplikacji, ich role i uprawnienia.",
+    "staffHint": "Osoby, które pracują w salonie, dodawaj w Pracownicy › Osoby: tam od razu zaprosisz je do aplikacji. Tutaj zaprosisz kogoś spoza grafiku, np. księgową.",
+    "openStaff": "Przejdź do Osób",
     "invite": "Zaproś osobę",
     "loadFailed": "Nie udało się wczytać zespołu.",
     "columns": {
@@ -176,6 +178,7 @@
     },
     "actions": {
       "menu": "Akcje: {{name}}",
+      "staffProfile": "Profil pracownika",
       "edit": "Zmień rolę i uprawnienia",
       "resendInvitation": "Wyślij zaproszenie ponownie",
       "deactivate": "Dezaktywuj konto",
@@ -328,8 +331,7 @@
       "columns": {
         "name": "Osoba",
         "services": "Usługi",
-        "account": "Konto w aplikacji",
-        "status": "Status",
+        "role": "Rola",
         "actions": "Akcje"
       },
       "profile": {
@@ -374,7 +376,6 @@
         "hideHistory": "Ukryj historię stawek"
       },
       "status": {
-        "active": "Aktywna",
         "inactive": "Nieaktywna"
       },
       "actions": {
@@ -390,6 +391,9 @@
         "editTitle": "Edytuj osobę",
         "firstName": "Imię",
         "lastName": "Nazwisko",
+        "invite": "Zaproś do aplikacji",
+        "inviteHint": "Utworzymy konto i wyślemy e-mail z linkiem do ustawienia hasła. Link jest ważny 7 dni.",
+        "role": "Rola w aplikacji",
         "account": "Konto w aplikacji",
         "accountPlaceholder": "Bez konta",
         "accountHint": "Wybierz, jeśli ta osoba loguje się do aplikacji. Widać tu konta osób, które przyjęły zaproszenie.",
@@ -404,7 +408,13 @@
       "notifications": {
         "saved": "Zapisano.",
         "deactivated": "Dezaktywowano: {{name}}.",
-        "activated": "Aktywowano: {{name}}."
+        "activated": "Aktywowano: {{name}}.",
+        "invited": "Zapisano. Wysłaliśmy zaproszenie na adres {{email}}.",
+        "linked": "Zapisano i połączono z kontem {{email}}, które już było w zespole. Jego rolę zmienisz w Ustawieniach › Zespół."
+      },
+      "accountStatus": {
+        "invited": "zaproszenie wysłane",
+        "inactive": "konto nieaktywne"
       }
     }
   },
@@ -1153,12 +1163,30 @@
       "fileSummary_many": "{{count}} wierszy · wczytano {{date}}",
       "fileSummary_other": "{{count}} wiersza · wczytano {{date}}",
       "cards": {
-        "all": { "label": "Wszystkie wiersze", "hint": "w pliku" },
-        "new": { "label": "Nowe", "hint": "zostaną dodane" },
-        "update": { "label": "Aktualizacje", "hint": "ten sam kod klienta" },
-        "same_phone": { "label": "Ten sam numer", "hint": "do połączenia później" },
-        "check": { "label": "Do sprawdzenia", "hint": "zaimportują się z uwagą" },
-        "skipped": { "label": "Pominięte", "hint": "nie zostaną zaimportowane" }
+        "all": {
+          "label": "Wszystkie wiersze",
+          "hint": "w pliku"
+        },
+        "new": {
+          "label": "Nowe",
+          "hint": "zostaną dodane"
+        },
+        "update": {
+          "label": "Aktualizacje",
+          "hint": "ten sam kod klienta"
+        },
+        "same_phone": {
+          "label": "Ten sam numer",
+          "hint": "do połączenia później"
+        },
+        "check": {
+          "label": "Do sprawdzenia",
+          "hint": "zaimportują się z uwagą"
+        },
+        "skipped": {
+          "label": "Pominięte",
+          "hint": "nie zostaną zaimportowane"
+        }
       },
       "columns": {
         "row": "Wiersz",
@@ -1708,9 +1736,9 @@
         "blik": "BLIK"
       },
       "vatRates": {
-        "none": "Bez VAT",
-        "23": "23%",
         "8": "8%",
+        "23": "23%",
+        "none": "Bez VAT",
         "other": "Inna"
       },
       "actions": {

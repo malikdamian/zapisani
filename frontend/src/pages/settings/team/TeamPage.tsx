@@ -1,5 +1,6 @@
 import {
   Alert,
+  Anchor,
   Badge,
   Button,
   Center,
@@ -16,6 +17,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useNavigate } from 'react-router'
 
 import type { Membership, MembershipStatusEnum } from '../../../api/generated/model'
 import {
@@ -46,6 +48,7 @@ export function TeamPage() {
   const me = useCurrentUser()
   const team = useTeamMembershipsList()
   const refreshTeam = useRefreshTeam()
+  const navigate = useNavigate()
   const [inviteOpened, invite] = useDisclosure()
   // The member stays set while a dialog closes, so its content does not vanish mid-animation.
   const [dialog, setDialog] = useState<Dialog>()
@@ -68,7 +71,8 @@ export function TeamPage() {
   })
 
   function run(action: MemberAction, member: Membership) {
-    if (action === 'activate') activate.mutate({ id: member.id })
+    if (action === 'staffProfile') void navigate(`/staff/people?person=${member.staff_member}`)
+    else if (action === 'activate') activate.mutate({ id: member.id })
     else if (action === 'resendInvitation') resendInvitation.mutate({ id: member.id })
     else {
       setDialog({ action, member })
@@ -78,9 +82,19 @@ export function TeamPage() {
 
   return (
     <Stack>
-      <Group justify="space-between">
-        <Text c="dimmed">{t('team.description')}</Text>
-        <Button onClick={invite.open}>{t('team.invite')}</Button>
+      <Group justify="space-between" align="flex-start">
+        <Stack gap={4} style={{ flex: 1 }}>
+          <Text c="dimmed">{t('team.description')}</Text>
+          <Text size="sm" c="dimmed">
+            {t('team.staffHint')}{' '}
+            <Anchor component={Link} to="/staff/people" size="sm">
+              {t('team.openStaff')}
+            </Anchor>
+          </Text>
+        </Stack>
+        <Button variant="outline" onClick={invite.open}>
+          {t('team.invite')}
+        </Button>
       </Group>
 
       {team.isPending && (
