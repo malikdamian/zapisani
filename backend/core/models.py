@@ -188,6 +188,7 @@ class Perm(models.TextChoices):
     OVERRIDE_BOOKING_RULES = "override_booking_rules", _("Save visits despite warnings")
     CORRECT_BOOKINGS = "correct_bookings", _("Correct finished visits")
     DELETE_BOOKINGS = "delete_bookings", _("Delete visits made by mistake")
+    MANAGE_MESSAGING = "manage_messaging", _("Manage SMS and e-mail messages")
 
 
 # Defaults per role. A person's flags can differ through Membership.permission_overrides.

@@ -37,6 +37,15 @@ def test_default_permissions_of_each_role(role, perm):
     assert Membership(role=role).has_perm(perm) == (perm in DEFAULTS[role])
 
 
+@pytest.mark.parametrize(
+    ("role", "allowed"),
+    [(Role.OWNER, True), (Role.MANAGER, True), (Role.RECEPTION, False), (Role.STAFF, False)],
+)
+def test_only_owner_and_manager_manage_messaging_by_default(role, allowed):
+    # DECISIONS.md "SMS / e-mail": the module needs `manage_messaging`.
+    assert Membership(role=role).has_perm(Perm.MANAGE_MESSAGING) is allowed
+
+
 def test_overrides_change_single_permissions():
     membership = Membership(
         role=Role.STAFF, permission_overrides={"view_finance": True, "edit_own_schedule": False}

@@ -57,7 +57,7 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
             "Zarządzanie zespołem i uprawnieniami, "
             "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych, "
             "Zapisywanie i zmiana wizyt wszystkich osób, Zapisywanie wizyt mimo ostrzeżeń, "
-            "Poprawianie zakończonych wizyt",
+            "Poprawianie zakończonych wizyt, Zarządzanie SMS i e-mailami",
         ),
     }
     assert changes(entries[1]) == {

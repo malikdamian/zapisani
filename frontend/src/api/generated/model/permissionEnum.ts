@@ -23,6 +23,7 @@
  * * `override_booking_rules` - Save visits despite warnings
  * * `correct_bookings` - Correct finished visits
  * * `delete_bookings` - Delete visits made by mistake
+ * * `manage_messaging` - Manage SMS and e-mail messages
  */
 export type PermissionEnum = (typeof PermissionEnum)[keyof typeof PermissionEnum]
 
@@ -44,4 +45,5 @@ export const PermissionEnum = {
   override_booking_rules: 'override_booking_rules',
   correct_bookings: 'correct_bookings',
   delete_bookings: 'delete_bookings',
+  manage_messaging: 'manage_messaging',
 } as const
