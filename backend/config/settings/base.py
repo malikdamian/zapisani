@@ -219,4 +219,8 @@ CELERY_BEAT_SCHEDULE: dict[str, Any] = {
         "task": "finance.tasks.create_due_recurring_expenses",
         "schedule": crontab(minute=5),
     },
+    "run-message-outbox": {
+        "task": "messaging.tasks.run_message_outbox",
+        "schedule": crontab(minute="*/5"),
+    },
 }

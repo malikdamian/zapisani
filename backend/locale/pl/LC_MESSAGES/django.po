@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 08:57+0100\n"
+"POT-Creation-Date: 2026-12-19 22:09+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -118,11 +118,11 @@ msgid "service not assigned to the person"
 msgstr "usługa nieprzypisana do osoby"
 
 #: bookings/models.py:63 clients/models.py:172 clients/models.py:267
-#: clients/models.py:300 messaging/models.py:191 sales/models.py:89
+#: clients/models.py:300 messaging/models.py:197 sales/models.py:89
 msgid "client"
 msgstr "klientka"
 
-#: bookings/models.py:66 finance/models.py:380 messaging/models.py:204
+#: bookings/models.py:66 finance/models.py:380 messaging/models.py:210
 #: payroll/models.py:143 scheduling/models.py:141
 msgid "status"
 msgstr "status"
@@ -164,7 +164,7 @@ msgstr "wersja"
 msgid "saved despite"
 msgstr "zapisano mimo"
 
-#: bookings/models.py:108 bookings/models.py:154 messaging/models.py:199
+#: bookings/models.py:108 bookings/models.py:154 messaging/models.py:205
 #: sales/models.py:81
 msgid "visit"
 msgstr "wizyta"
@@ -694,7 +694,7 @@ msgstr "klienci"
 msgid "Merged with"
 msgstr "Połączono z"
 
-#: clients/models.py:244 messaging/models.py:42 messaging/models.py:49
+#: clients/models.py:244 messaging/models.py:47 messaging/models.py:54
 msgid "E-mail"
 msgstr "E-mail"
 
@@ -722,7 +722,7 @@ msgstr "Formularz"
 msgid "Online"
 msgstr "Online"
 
-#: clients/models.py:269 messaging/models.py:153 messaging/models.py:202
+#: clients/models.py:269 messaging/models.py:159 messaging/models.py:208
 msgid "channel"
 msgstr "kanał"
 
@@ -1568,255 +1568,290 @@ msgstr "Koszty razem"
 msgid "What is left"
 msgstr "Zostaje"
 
-#: messaging/api.py:35
+#: messaging/api.py:39
 #, python-format
 msgid "Unknown variables: %(names)s. Use: %(variables)s."
 msgstr "Nieznane zmienne: %(names)s. Dostępne: %(variables)s."
 
-#: messaging/api.py:68
+#: messaging/api.py:72
 msgid ""
 "Use only letters without Polish characters, digits, spaces, dots and dashes."
-msgstr "Użyj tylko liter bez polskich znaków, cyfr, spacji, kropek i myślników."
+msgstr ""
+"Użyj tylko liter bez polskich znaków, cyfr, spacji, kropek i myślników."
 
-#: messaging/api.py:114
+#: messaging/api.py:118
 msgid "A template cannot be empty."
 msgstr "Szablon nie może być pusty."
 
-#: messaging/models.py:22
+#: messaging/models.py:24
 msgid "Reminder"
 msgstr "Przypomnienie"
 
-#: messaging/models.py:23
+#: messaging/models.py:25
 msgid "After the visit"
 msgstr "Po wizycie"
 
-#: messaging/models.py:24
+#: messaging/models.py:26
 msgid "Moved visit"
 msgstr "Zmiana terminu"
 
-#: messaging/models.py:25
+#: messaging/models.py:27
 msgid "Cancelled visit"
 msgstr "Odwołanie wizyty"
 
-#: messaging/models.py:26
+#: messaging/models.py:28
 msgid "Confirmation"
 msgstr "Potwierdzenie"
 
-#: messaging/models.py:27
+#: messaging/models.py:29
 msgid "Manual message"
 msgstr "Wiadomość ręczna"
 
-#: messaging/models.py:50
+#: messaging/models.py:55
 msgid "SMS, or e-mail when SMS is not possible"
 msgstr "SMS, a gdy się nie da – e-mail"
 
-#: messaging/models.py:54
+#: messaging/models.py:59
 msgid "2 hours before"
 msgstr "2 godziny przed"
 
-#: messaging/models.py:55
+#: messaging/models.py:60
 msgid "12 hours before"
 msgstr "12 godzin przed"
 
-#: messaging/models.py:56
+#: messaging/models.py:61
 msgid "24 hours before"
 msgstr "24 godziny przed"
 
-#: messaging/models.py:57
+#: messaging/models.py:62
 msgid "48 hours before"
 msgstr "48 godzin przed"
 
-#: messaging/models.py:58
+#: messaging/models.py:63
 msgid "The day before at 18:00"
 msgstr "Dzień wcześniej o 18:00"
 
-#: messaging/models.py:62
+#: messaging/models.py:67
 msgid "Off"
 msgstr "Wyłączone"
 
-#: messaging/models.py:63
+#: messaging/models.py:68
 msgid "Right after checkout"
 msgstr "Zaraz po rozliczeniu"
 
-#: messaging/models.py:64
+#: messaging/models.py:69
 msgid "Some hours after the visit"
 msgstr "Kilka godzin po wizycie"
 
-#: messaging/models.py:71
+#: messaging/models.py:75
+msgid "send reminders"
+msgstr "wysyłaj przypomnienia"
+
+#: messaging/models.py:77
 msgid "reminder timing"
 msgstr "termin przypomnienia"
 
-#: messaging/models.py:77
+#: messaging/models.py:83
 msgid "reminder channel"
 msgstr "kanał przypomnienia"
 
-#: messaging/models.py:83
+#: messaging/models.py:89
 msgid "message after the visit"
 msgstr "wiadomość po wizycie"
 
-#: messaging/models.py:89
+#: messaging/models.py:95
 msgid "hours after the visit"
 msgstr "godziny po wizycie"
 
-#: messaging/models.py:95
+#: messaging/models.py:101
 msgid "days between two messages after a visit to one client"
 msgstr "dni między dwiema wiadomościami po wizycie do jednej klientki"
 
-#: messaging/models.py:100
+#: messaging/models.py:106
 msgid "channel of the message after the visit"
 msgstr "kanał wiadomości po wizycie"
 
-#: messaging/models.py:106
+#: messaging/models.py:112
 msgid "channel of the moved-visit message"
 msgstr "kanał wiadomości o zmianie terminu"
 
-#: messaging/models.py:112
+#: messaging/models.py:118
 msgid "channel of the cancellation message"
 msgstr "kanał wiadomości o odwołaniu"
 
-#: messaging/models.py:118
+#: messaging/models.py:124
 msgid "confirm new visits automatically"
 msgstr "automatyczne potwierdzenia nowych wizyt"
 
-#: messaging/models.py:120
+#: messaging/models.py:126
 msgid "quiet hours from"
 msgstr "cisza nocna od"
 
-#: messaging/models.py:121
+#: messaging/models.py:127
 msgid "quiet hours until"
 msgstr "cisza nocna do"
 
-#: messaging/models.py:122
+#: messaging/models.py:128
 msgid "send SMS without Polish letters"
 msgstr "SMS bez polskich znaków"
 
-#: messaging/models.py:124
+#: messaging/models.py:130
 msgid "SMS sender name"
 msgstr "nazwa nadawcy SMS"
 
-#: messaging/models.py:126
+#: messaging/models.py:132
 msgid "price of one SMS part"
 msgstr "cena jednej części SMS"
 
-#: messaging/models.py:132
+#: messaging/models.py:138
 msgid "salon phone"
 msgstr "telefon salonu"
 
-#: messaging/models.py:133
+#: messaging/models.py:139
 msgid "salon address"
 msgstr "adres salonu"
 
-#: messaging/models.py:134
+#: messaging/models.py:140
 msgid "Google review link"
 msgstr "link do opinii Google"
 
-#: messaging/models.py:137 messaging/models.py:138
+#: messaging/models.py:143 messaging/models.py:144
 msgid "message settings"
 msgstr "ustawienia wiadomości"
 
-#: messaging/models.py:151 messaging/models.py:201 sales/models.py:158
+#: messaging/models.py:157 messaging/models.py:207 sales/models.py:158
 #: sales/models.py:333 scheduling/models.py:140
 msgid "kind"
 msgstr "rodzaj"
 
-#: messaging/models.py:154
+#: messaging/models.py:160
 msgid "enabled"
 msgstr "włączony"
 
-#: messaging/models.py:156 messaging/models.py:208
+#: messaging/models.py:162 messaging/models.py:214
 msgid "subject"
 msgstr "temat"
 
-#: messaging/models.py:157 messaging/models.py:209
+#: messaging/models.py:163 messaging/models.py:215
 msgid "text"
 msgstr "treść"
 
-#: messaging/models.py:160
+#: messaging/models.py:166
 msgid "message template"
 msgstr "szablon wiadomości"
 
-#: messaging/models.py:161
+#: messaging/models.py:167
 msgid "message templates"
 msgstr "szablony wiadomości"
 
-#: messaging/models.py:174
+#: messaging/models.py:180
 msgctxt "message status"
 msgid "Scheduled"
 msgstr "Zaplanowana"
 
-#: messaging/models.py:175
+#: messaging/models.py:181
 msgctxt "message status"
 msgid "Sending"
 msgstr "Wysyłana"
 
-#: messaging/models.py:176
+#: messaging/models.py:182
 msgctxt "message status"
 msgid "Sent"
 msgstr "Wysłana"
 
-#: messaging/models.py:177
+#: messaging/models.py:183
 msgctxt "message status"
 msgid "Delivered"
 msgstr "Doręczona"
 
-#: messaging/models.py:178
+#: messaging/models.py:184
 msgctxt "message status"
 msgid "Failed"
 msgstr "Nieudana"
 
-#: messaging/models.py:179
+#: messaging/models.py:185
 msgctxt "message status"
 msgid "Skipped"
 msgstr "Pominięta"
 
-#: messaging/models.py:180
+#: messaging/models.py:186
 msgctxt "message status"
 msgid "Cancelled"
 msgstr "Anulowana"
 
-#: messaging/models.py:207
+#: messaging/models.py:213
 msgid "recipient"
 msgstr "odbiorca"
 
-#: messaging/models.py:211
+#: messaging/models.py:217
 msgid "message key"
 msgstr "klucz wiadomości"
 
-#: messaging/models.py:213
+#: messaging/models.py:219
 msgid "provider's message id"
 msgstr "identyfikator u dostawcy"
 
-#: messaging/models.py:215
+#: messaging/models.py:221
 msgid "SMS parts"
 msgstr "części SMS"
 
-#: messaging/models.py:217
+#: messaging/models.py:223
 msgid "cost"
 msgstr "koszt"
 
-#: messaging/models.py:219
+#: messaging/models.py:225
 msgid "reason"
 msgstr "powód"
 
-#: messaging/models.py:220
+#
+#: messaging/models.py:227
+msgid "due at"
+msgstr "termin wysyłki"
+
+#: messaging/models.py:228
+msgid "attempts"
+msgstr "próby"
+
+#: messaging/models.py:230
+msgid "visit start"
+msgstr "początek wizyty"
+
+#: messaging/models.py:231
 msgid "sent at"
 msgstr "wysłana"
 
-#: messaging/models.py:221
+#: messaging/models.py:232
 msgid "delivered at"
 msgstr "doręczona"
 
-#: messaging/models.py:228
+#: messaging/models.py:239
 msgid "sent by"
 msgstr "wysłał(a)"
 
-#: messaging/models.py:234
+#: messaging/models.py:245
 msgid "message"
 msgstr "wiadomość"
 
-#: messaging/models.py:235
+#: messaging/models.py:246
 msgid "messages"
 msgstr "wiadomości"
+
+#: messaging/outbox.py:262
+msgid "Reminders are turned off."
+msgstr "Przypomnienia są wyłączone."
+
+#: messaging/outbox.py:264
+msgid "The visit was cancelled."
+msgstr "Wizyta została odwołana."
+
+#
+#: messaging/outbox.py:267
+msgid "The visit has already started."
+msgstr "Wizyta już się zaczęła."
+
+#: messaging/outbox.py:269
+msgid "The visit was moved."
+msgstr "Wizyta została przeniesiona."
 
 #: messaging/recipients.py:45
 msgid "No consent to SMS notifications."
