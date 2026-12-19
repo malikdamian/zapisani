@@ -45,6 +45,7 @@ class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]
     class Meta:
         model = MessagingSettings
         fields = [
+            "reminders_enabled",
             "reminder_timing",
             "reminder_channel",
             "after_visit_mode",

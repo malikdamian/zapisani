@@ -15,6 +15,7 @@ import type { ReminderTimingEnum } from './reminderTimingEnum'
  * such an id fails validation as "object does not exist".
  */
 export interface MessagingSettings {
+  reminders_enabled?: boolean
   reminder_timing?: ReminderTimingEnum
   reminder_channel?: MessageChannelChoiceEnum
   after_visit_mode?: AfterVisitModeEnum

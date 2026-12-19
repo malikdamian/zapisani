@@ -10,6 +10,8 @@ from typing import ClassVar
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
@@ -26,6 +28,9 @@ class MessageKind(models.TextChoices):
     CONFIRMATION = "confirmation", _("Confirmation")
     MANUAL = "manual", _("Manual message")
 
+
+# The kinds the outbox creates by itself, at most once per visit and channel.
+AUTOMATIC_KINDS = ("reminder", "after_visit")
 
 # The kinds a salon writes a template for; a manual message starts from one or from nothing.
 TEMPLATE_KINDS = (
@@ -67,6 +72,7 @@ class AfterVisitMode(models.TextChoices):
 class MessagingSettings(TenantScopedModel):
     """The salon's message settings (SMS i e-mail > Ustawienia); a business has at most one row."""
 
+    reminders_enabled = models.BooleanField(_("send reminders"), default=True)
     reminder_timing = models.CharField(
         _("reminder timing"),
         max_length=20,
@@ -217,6 +223,11 @@ class Message(TenantScopedModel):
     cost = models.DecimalField(_("cost"), max_digits=8, decimal_places=4, null=True, blank=True)
     # Why a message was skipped, or the provider's error.
     error = models.CharField(_("reason"), max_length=500, blank=True, default="")
+    # When the outbox sends it; a retry moves it later.
+    due_at = models.DateTimeField(_("due at"), default=timezone.now)
+    attempts = models.PositiveSmallIntegerField(_("attempts"), default=0)
+    # The start of the visit the text was written for: a moved visit makes the text wrong.
+    visit_starts_at = models.DateTimeField(_("visit start"), null=True, blank=True)
     sent_at = models.DateTimeField(_("sent at"), null=True, blank=True)
     delivered_at = models.DateTimeField(_("delivered at"), null=True, blank=True)
     created_by = models.ForeignKey(
@@ -228,13 +239,29 @@ class Message(TenantScopedModel):
         verbose_name=_("sent by"),
     )
 
-    history_hidden_fields: ClassVar[tuple[str, ...]] = ("idx",)
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("idx", "attempts")
 
     class Meta:
         verbose_name = _("message")
         verbose_name_plural = _("messages")
         ordering = ["-created_at", "-pk"]
-        indexes = [models.Index(fields=["tenant", "created_at"])]
+        indexes = [
+            models.Index(fields=["tenant", "created_at"]),
+            models.Index(
+                fields=["due_at"],
+                condition=Q(status="scheduled"),
+                name="messaging_message_due",
+            ),
+        ]
+        constraints = [
+            # ADR 011: one automatic message of a kind per visit and channel; a cancelled one
+            # (e.g. for the old time of a moved visit) makes room for a new one.
+            models.UniqueConstraint(
+                fields=["booking", "kind", "channel"],
+                condition=Q(kind__in=AUTOMATIC_KINDS) & ~Q(status="cancelled"),
+                name="messaging_one_automatic_message_per_visit",
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.get_kind_display()} → {self.recipient or '—'}"

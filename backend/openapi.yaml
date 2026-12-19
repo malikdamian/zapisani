@@ -9219,6 +9219,9 @@ components:
         A client therefore can neither choose the tenant nor link to another tenant's record:
         such an id fails validation as "object does not exist".
       properties:
+        reminders_enabled:
+          type: boolean
+          title: Send reminders
         reminder_timing:
           $ref: '#/components/schemas/ReminderTimingEnum'
         reminder_channel:
@@ -10240,6 +10243,9 @@ components:
         A client therefore can neither choose the tenant nor link to another tenant's record:
         such an id fails validation as "object does not exist".
       properties:
+        reminders_enabled:
+          type: boolean
+          title: Send reminders
         reminder_timing:
           $ref: '#/components/schemas/ReminderTimingEnum'
         reminder_channel:
