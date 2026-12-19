@@ -28,6 +28,10 @@ export const PERMISSION_GROUPS = [
     key: 'salon',
     permissions: ['manage_staff', 'manage_services', 'manage_settings', 'export_data'],
   },
+  {
+    key: 'messaging',
+    permissions: ['manage_messaging'],
+  },
 ] as const satisfies readonly { key: string; permissions: readonly PermissionEnum[] }[]
 
 /** The backend rule, so the form offers only changes it accepts. */

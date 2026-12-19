@@ -15,6 +15,9 @@ CELERY_TASK_ALWAYS_EAGER = True
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 MAILERS = {"default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"}}
 FRONTEND_URL = "http://app.test"
+SMS_PROVIDER = "fake"
+SMSAPI_TOKEN = ""
+SMSAPI_REPORT_SECRET = ""
 
 # Test-only models and endpoints for the tenancy tests (see tests_support/apps.py).
 INSTALLED_APPS = [*INSTALLED_APPS, "tests_support"]

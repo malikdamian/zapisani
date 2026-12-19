@@ -1502,7 +1502,8 @@
       "schedule": "Grafik",
       "clients": "Klienci",
       "bookings": "Wizyty",
-      "salon": "Salon"
+      "salon": "Salon",
+      "messaging": "SMS i e-mail"
     },
     "cash_desk": {
       "label": "Kasa",
@@ -1571,6 +1572,10 @@
     "delete_bookings": {
       "label": "Usuwanie wizyt",
       "description": "Usunięcie wizyty dodanej przez pomyłkę. Zostaje w historii."
+    },
+    "manage_messaging": {
+      "label": "Zarządzanie SMS i e-mailami",
+      "description": "Moduł SMS i e-mail: szablony, ustawienia i dziennik wiadomości. Wysyłka ręcznej wiadomości bez zgody klientki, po potwierdzeniu."
     }
   },
   "history": {

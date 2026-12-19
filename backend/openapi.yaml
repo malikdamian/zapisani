@@ -3321,6 +3321,176 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/messaging/settings/:
+    get:
+      operationId: messaging_settings_retrieve
+      description: The salon's message settings; ``messaging/settings/`` without an
+        id, one per business.
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagingSettings'
+          description: ''
+    patch:
+      operationId: messaging_settings_partial_update
+      description: The salon's message settings; ``messaging/settings/`` without an
+        id, one per business.
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMessagingSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMessagingSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMessagingSettingsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagingSettings'
+          description: ''
+  /api/messaging/templates/:
+    get:
+      operationId: messaging_templates_list
+      description: One template per kind and channel; they come with the business,
+        so none are added.
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MessageTemplate'
+          description: ''
+  /api/messaging/templates/{id}/:
+    get:
+      operationId: messaging_templates_retrieve
+      description: One template per kind and channel; they come with the business,
+        so none are added.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this message template.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageTemplate'
+          description: ''
+    patch:
+      operationId: messaging_templates_partial_update
+      description: One template per kind and channel; they come with the business,
+        so none are added.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this message template.
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageTemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageTemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageTemplateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageTemplate'
+          description: ''
+  /api/messaging/templates/{id}/history/:
+    get:
+      operationId: messaging_templates_history_list
+      description: One template per kind and channel; they come with the business,
+        so none are added.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this message template.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/messaging/templates/preview/:
+    post:
+      operationId: messaging_templates_preview_create
+      description: |-
+        A text as it is sent, with its length and cost: for a sample visit and the longest
+        case of this salon. The texts need not be saved.
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreviewInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreviewInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preview'
+          description: ''
   /api/payroll/agreements/:
     get:
       operationId: payroll_agreements_list
@@ -6140,6 +6310,16 @@ components:
       - kind
       - last_day
       - staff_member
+    AfterVisitModeEnum:
+      enum:
+      - 'off'
+      - after_checkout
+      - hours_after
+      type: string
+      description: |-
+        * `off` - Off
+        * `after_checkout` - Right after checkout
+        * `hours_after` - Some hours after the visit
     ApproveRequest:
       type: object
       properties:
@@ -8975,6 +9155,133 @@ components:
       required:
       - other
       - take
+    MessageChannelChoiceEnum:
+      enum:
+      - sms
+      - email
+      - sms_or_email
+      type: string
+      description: |-
+        * `sms` - SMS
+        * `email` - E-mail
+        * `sms_or_email` - SMS, or e-mail when SMS is not possible
+    MessageTemplate:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/MessageTemplateKindEnum'
+          readOnly: true
+        channel:
+          allOf:
+          - $ref: '#/components/schemas/ConsentChannelEnum'
+          readOnly: true
+        is_enabled:
+          type: boolean
+          title: Enabled
+        subject:
+          type: string
+          maxLength: 200
+        text:
+          type: string
+      required:
+      - channel
+      - id
+      - kind
+      - text
+    MessageTemplateKindEnum:
+      enum:
+      - reminder
+      - after_visit
+      - moved
+      - cancelled
+      - confirmation
+      type: string
+      description: |-
+        * `reminder` - Reminder
+        * `after_visit` - After the visit
+        * `moved` - Moved visit
+        * `cancelled` - Cancelled visit
+        * `confirmation` - Confirmation
+    MessagingSettings:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        reminder_timing:
+          $ref: '#/components/schemas/ReminderTimingEnum'
+        reminder_channel:
+          $ref: '#/components/schemas/MessageChannelChoiceEnum'
+        after_visit_mode:
+          allOf:
+          - $ref: '#/components/schemas/AfterVisitModeEnum'
+          title: Message after the visit
+        after_visit_hours:
+          type: integer
+          maximum: 72
+          minimum: 1
+          title: Hours after the visit
+        after_visit_min_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          title: Days between two messages after a visit to one client
+        after_visit_channel:
+          allOf:
+          - $ref: '#/components/schemas/MessageChannelChoiceEnum'
+          title: Channel of the message after the visit
+        moved_channel:
+          allOf:
+          - $ref: '#/components/schemas/MessageChannelChoiceEnum'
+          title: Channel of the moved-visit message
+        cancelled_channel:
+          allOf:
+          - $ref: '#/components/schemas/MessageChannelChoiceEnum'
+          title: Channel of the cancellation message
+        automatic_confirmations:
+          type: boolean
+          title: Confirm new visits automatically
+        quiet_hours_start:
+          type: string
+          format: time
+          title: Quiet hours from
+        quiet_hours_end:
+          type: string
+          format: time
+          title: Quiet hours until
+        strip_diacritics:
+          type: boolean
+          title: Send SMS without Polish letters
+        sms_sender:
+          type: string
+          title: SMS sender name
+          maxLength: 11
+        sms_part_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Price of one SMS part
+        salon_phone:
+          type: string
+          maxLength: 30
+        salon_address:
+          type: string
+          maxLength: 200
+        review_link:
+          type: string
+          title: Google review link
+          maxLength: 200
     MethodRow:
       type: object
       properties:
@@ -9908,6 +10215,94 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PermissionEnum'
+    PatchedMessageTemplateRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        is_enabled:
+          type: boolean
+          title: Enabled
+        subject:
+          type: string
+          maxLength: 200
+        text:
+          type: string
+          minLength: 1
+    PatchedMessagingSettingsRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        reminder_timing:
+          $ref: '#/components/schemas/ReminderTimingEnum'
+        reminder_channel:
+          $ref: '#/components/schemas/MessageChannelChoiceEnum'
+        after_visit_mode:
+          allOf:
+          - $ref: '#/components/schemas/AfterVisitModeEnum'
+          title: Message after the visit
+        after_visit_hours:
+          type: integer
+          maximum: 72
+          minimum: 1
+          title: Hours after the visit
+        after_visit_min_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          title: Days between two messages after a visit to one client
+        after_visit_channel:
+          allOf:
+          - $ref: '#/components/schemas/MessageChannelChoiceEnum'
+          title: Channel of the message after the visit
+        moved_channel:
+          allOf:
+          - $ref: '#/components/schemas/MessageChannelChoiceEnum'
+          title: Channel of the moved-visit message
+        cancelled_channel:
+          allOf:
+          - $ref: '#/components/schemas/MessageChannelChoiceEnum'
+          title: Channel of the cancellation message
+        automatic_confirmations:
+          type: boolean
+          title: Confirm new visits automatically
+        quiet_hours_start:
+          type: string
+          format: time
+          title: Quiet hours from
+        quiet_hours_end:
+          type: string
+          format: time
+          title: Quiet hours until
+        strip_diacritics:
+          type: boolean
+          title: Send SMS without Polish letters
+        sms_sender:
+          type: string
+          title: SMS sender name
+          maxLength: 11
+        sms_part_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Price of one SMS part
+        salon_phone:
+          type: string
+          maxLength: 30
+        salon_address:
+          type: string
+          maxLength: 200
+        review_link:
+          type: string
+          title: Google review link
+          maxLength: 200
     PatchedOpeningHoursRequest:
       type: object
       description: |-
@@ -11082,6 +11477,7 @@ components:
       - override_booking_rules
       - correct_bookings
       - delete_bookings
+      - manage_messaging
       type: string
       description: |-
         * `view_finance` - View finance
@@ -11101,6 +11497,7 @@ components:
         * `override_booking_rules` - Save visits despite warnings
         * `correct_bookings` - Correct finished visits
         * `delete_bookings` - Delete visits made by mistake
+        * `manage_messaging` - Manage SMS and e-mail messages
     PersonRow:
       type: object
       properties:
@@ -11185,6 +11582,33 @@ components:
       - ends_at
       - resource
       - starts_at
+    Preview:
+      type: object
+      properties:
+        sample:
+          allOf:
+          - $ref: '#/components/schemas/Rendered'
+          description: The text for a sample visit.
+        longest:
+          allOf:
+          - $ref: '#/components/schemas/Rendered'
+          description: 'The longest text in this salon: its longest names and services.'
+      required:
+      - longest
+      - sample
+    PreviewInputRequest:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        subject:
+          type: string
+          default: ''
+        text:
+          type: string
+      required:
+      - channel
+      - text
     PriceImportPreview:
       type: object
       properties:
@@ -11589,6 +12013,37 @@ components:
       - gross_amount
       - name
       - payment_method
+    ReminderTimingEnum:
+      enum:
+      - 2h
+      - 12h
+      - 24h
+      - 48h
+      - day_before_18
+      type: string
+      description: |-
+        * `2h` - 2 hours before
+        * `12h` - 12 hours before
+        * `24h` - 24 hours before
+        * `48h` - 48 hours before
+        * `day_before_18` - The day before at 18:00
+    Rendered:
+      type: object
+      properties:
+        subject:
+          type: string
+        text:
+          type: string
+          description: 'As it is sent: an SMS without Polish letters if set.'
+        sms:
+          allOf:
+          - $ref: '#/components/schemas/SmsCount'
+          nullable: true
+          description: Empty for an e-mail.
+      required:
+      - sms
+      - subject
+      - text
     ReportPeriodEnum:
       enum:
       - month
@@ -12686,6 +13141,28 @@ components:
       required:
       - end_time
       - start_time
+    SmsCount:
+      type: object
+      properties:
+        characters:
+          type: integer
+        parts:
+          type: integer
+        unicode_characters:
+          type: array
+          items:
+            type: string
+          description: Characters outside GSM-7 that make every part 70 / 67 characters
+            long.
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - characters
+      - cost
+      - parts
+      - unicode_characters
     StaffCost:
       type: object
       description: The person and the month of an entry do not change; a new entry

@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "sales",
     "payroll",
     "reports",
+    "messaging",
 ]
 
 MIDDLEWARE = [
@@ -156,6 +157,7 @@ SPECTACULAR_SETTINGS = {
         "BookingSourceEnum": "bookings.models.BookingSource",
         "SaleMethodEnum": "sales.models.SaleMethod",
         "SaleItemKindEnum": "sales.models.SaleItemKind",
+        "MessageChannelChoiceEnum": "messaging.models.ChannelChoice",
         "VoucherKindEnum": "sales.models.VoucherKind",
         "VoucherStatusEnum": "sales.models.VoucherStatus",
         "VoucherStatusFilterEnum": "sales.vouchers_api.STATUS_FILTERS",
@@ -201,6 +203,12 @@ MAILERS = {
         },
     }
 }
+
+# SMS (ADR 005): "console" prints messages and sends nothing until SMSAPI is set up.
+SMS_PROVIDER = env("SMS_PROVIDER", default="console")
+SMSAPI_TOKEN = env("SMSAPI_TOKEN", default="")
+# Part of the delivery-report URL given to SMSAPI; without it no reports are asked for.
+SMSAPI_REPORT_SECRET = env("SMSAPI_REPORT_SECRET", default="")
 
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
 CELERY_TIMEZONE = TIME_ZONE
