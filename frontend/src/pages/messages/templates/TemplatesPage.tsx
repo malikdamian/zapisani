@@ -436,7 +436,7 @@ function PhonePreview({ channel, preview, settings }: PhoneProps) {
           <Text ta="center" size="xs" fw={600} c="dimmed">
             {channel === 'sms'
               ? settings.sms_sender || t('messaging.templates.testSender')
-              : t('messaging.templates.emailSender')}
+              : settings.email_sender}
           </Text>
           {channel === 'email' && sample?.subject && (
             <Paper radius="md" p="xs">

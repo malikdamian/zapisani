@@ -139,6 +139,12 @@ class MessagingSettings(TenantScopedModel):
     salon_phone = models.CharField(_("salon phone"), max_length=30, blank=True, default="")
     salon_address = models.CharField(_("salon address"), max_length=200, blank=True, default="")
     review_link = models.CharField(_("Google review link"), max_length=200, blank=True, default="")
+    # E-mails go from the server's address (DEFAULT_FROM_EMAIL, verified with Brevo) under the
+    # salon's name; replies go to the salon.
+    email_sender_name = models.CharField(
+        _("e-mail sender name"), max_length=100, blank=True, default=""
+    )
+    email_reply_to = models.EmailField(_("reply-to address"), blank=True, default="")
 
     class Meta:
         verbose_name = _("message settings")

@@ -37,7 +37,7 @@ def test_status_in_test_mode(owner):
             "sender_status": "",
             "error": "",
         },
-        "email": {"mode": "test", "sender": "Zapisani <no-reply@localhost>"},
+        "email": {"mode": "test", "sender": "Salon A <no-reply@localhost>", "reply_to": ""},
     }
 
 

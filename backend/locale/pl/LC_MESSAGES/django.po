@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 23:55+0100\n"
+"POT-Creation-Date: 2026-12-20 00:17+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -118,11 +118,11 @@ msgid "service not assigned to the person"
 msgstr "usługa nieprzypisana do osoby"
 
 #: bookings/models.py:63 clients/models.py:172 clients/models.py:267
-#: clients/models.py:300 messaging/models.py:196 sales/models.py:89
+#: clients/models.py:300 messaging/models.py:202 sales/models.py:89
 msgid "client"
 msgstr "klientka"
 
-#: bookings/models.py:66 finance/models.py:380 messaging/models.py:209
+#: bookings/models.py:66 finance/models.py:380 messaging/models.py:215
 #: payroll/models.py:143 scheduling/models.py:141
 msgid "status"
 msgstr "status"
@@ -164,7 +164,7 @@ msgstr "wersja"
 msgid "saved despite"
 msgstr "zapisano mimo"
 
-#: bookings/models.py:108 bookings/models.py:154 messaging/models.py:204
+#: bookings/models.py:108 bookings/models.py:154 messaging/models.py:210
 #: sales/models.py:81
 msgid "visit"
 msgstr "wizyta"
@@ -722,7 +722,7 @@ msgstr "Formularz"
 msgid "Online"
 msgstr "Online"
 
-#: clients/models.py:269 messaging/models.py:158 messaging/models.py:207
+#: clients/models.py:269 messaging/models.py:164 messaging/models.py:213
 msgid "channel"
 msgstr "kanał"
 
@@ -1598,25 +1598,25 @@ msgstr "Rozliczenie zostało unieważnione."
 msgid "Unknown variables: %(names)s. Use: %(variables)s."
 msgstr "Nieznane zmienne: %(names)s. Dostępne: %(variables)s."
 
-#: messaging/api.py:86
+#: messaging/api.py:96
 msgid ""
 "Use only letters without Polish characters, digits, spaces, dots and dashes."
 msgstr ""
 "Użyj tylko liter bez polskich znaków, cyfr, spacji, kropek i myślników."
 
-#: messaging/api.py:132
+#: messaging/api.py:142
 msgid "A template cannot be empty."
 msgstr "Szablon nie może być pusty."
 
-#: messaging/api.py:316
+#: messaging/api.py:331
 msgid "Enter a phone number."
 msgstr "Podaj numer telefonu."
 
-#: messaging/api.py:327
+#: messaging/api.py:342
 msgid "SMSAPI did not send the SMS. Try again later."
 msgstr "SMSAPI nie wysłało SMS. Spróbuj ponownie później."
 
-#: messaging/api.py:329
+#: messaging/api.py:344
 #, python-format
 msgid ""
 "SMSAPI did not send the SMS (error %(code)d). Check the number, the sender "
@@ -1624,28 +1624,28 @@ msgid ""
 msgstr ""
 "SMSAPI nie wysłało SMS (błąd %(code)d). Sprawdź numer, nazwę nadawcy i saldo."
 
-#: messaging/api.py:368
+#: messaging/api.py:383
 msgid "Test message"
 msgstr "Wiadomość próbna"
 
-#: messaging/api.py:377
+#: messaging/api.py:392
 msgid "The e-mail was not sent. Check the e-mail settings of the server."
 msgstr "Nie udało się wysłać e-maila. Sprawdź ustawienia e-maila na serwerze."
 
-#: messaging/log_api.py:158
+#: messaging/log_api.py:170
 msgid "Only a planned message can be cancelled."
 msgstr "Anulować można tylko zaplanowaną wiadomość."
 
-#: messaging/log_api.py:161
+#: messaging/log_api.py:173
 #, python-format
 msgid "Cancelled by %(name)s."
 msgstr "Anulowane przez: %(name)s."
 
-#: messaging/log_api.py:174
+#: messaging/log_api.py:186
 msgid "Only a failed or planned message can be sent now."
 msgstr "Teraz można wysłać tylko wiadomość nieudaną albo zaplanowaną."
 
-#: messaging/log_api.py:278
+#: messaging/log_api.py:290
 msgid "Give the month as YYYY-MM."
 msgstr "Podaj miesiąc w formacie RRRR-MM."
 
@@ -1793,163 +1793,171 @@ msgstr "adres salonu"
 msgid "Google review link"
 msgstr "link do opinii Google"
 
-#: messaging/models.py:144 messaging/models.py:145
+#: messaging/models.py:145
+msgid "e-mail sender name"
+msgstr "nazwa nadawcy e-maili"
+
+#: messaging/models.py:147
+msgid "reply-to address"
+msgstr "adres do odpowiedzi"
+
+#: messaging/models.py:150 messaging/models.py:151
 msgid "message settings"
 msgstr "ustawienia wiadomości"
 
-#: messaging/models.py:157 messaging/models.py:206 sales/models.py:158
+#: messaging/models.py:163 messaging/models.py:212 sales/models.py:158
 #: sales/models.py:333 scheduling/models.py:140
 msgid "kind"
 msgstr "rodzaj"
 
-#: messaging/models.py:159
+#: messaging/models.py:165
 msgid "enabled"
 msgstr "włączony"
 
-#: messaging/models.py:161 messaging/models.py:213
+#: messaging/models.py:167 messaging/models.py:219
 msgid "subject"
 msgstr "temat"
 
-#: messaging/models.py:162 messaging/models.py:214
+#: messaging/models.py:168 messaging/models.py:220
 msgid "text"
 msgstr "treść"
 
-#: messaging/models.py:165
+#: messaging/models.py:171
 msgid "message template"
 msgstr "szablon wiadomości"
 
-#: messaging/models.py:166
+#: messaging/models.py:172
 msgid "message templates"
 msgstr "szablony wiadomości"
 
-#: messaging/models.py:179
+#: messaging/models.py:185
 msgctxt "message status"
 msgid "Scheduled"
 msgstr "Zaplanowana"
 
-#: messaging/models.py:180
+#: messaging/models.py:186
 msgctxt "message status"
 msgid "Sending"
 msgstr "Wysyłana"
 
-#: messaging/models.py:181
+#: messaging/models.py:187
 msgctxt "message status"
 msgid "Sent"
 msgstr "Wysłana"
 
-#: messaging/models.py:182
+#: messaging/models.py:188
 msgctxt "message status"
 msgid "Delivered"
 msgstr "Doręczona"
 
-#: messaging/models.py:183
+#: messaging/models.py:189
 msgctxt "message status"
 msgid "Failed"
 msgstr "Nieudana"
 
-#: messaging/models.py:184
+#: messaging/models.py:190
 msgctxt "message status"
 msgid "Skipped"
 msgstr "Pominięta"
 
-#: messaging/models.py:185
+#: messaging/models.py:191
 msgctxt "message status"
 msgid "Cancelled"
 msgstr "Anulowana"
 
-#: messaging/models.py:212
+#: messaging/models.py:218
 msgid "recipient"
 msgstr "odbiorca"
 
-#: messaging/models.py:216
+#: messaging/models.py:222
 msgid "message key"
 msgstr "klucz wiadomości"
 
-#: messaging/models.py:218
+#: messaging/models.py:224
 msgid "provider's message id"
 msgstr "identyfikator u dostawcy"
 
-#: messaging/models.py:220
+#: messaging/models.py:226
 msgid "SMS parts"
 msgstr "części SMS"
 
-#: messaging/models.py:222
+#: messaging/models.py:228
 msgid "cost"
 msgstr "koszt"
 
-#: messaging/models.py:224
+#: messaging/models.py:230
 msgid "reason"
 msgstr "powód"
 
 #
-#: messaging/models.py:226
+#: messaging/models.py:232
 msgid "due at"
 msgstr "termin wysyłki"
 
-#: messaging/models.py:227
+#: messaging/models.py:233
 msgid "attempts"
 msgstr "próby"
 
-#: messaging/models.py:229
+#: messaging/models.py:235
 msgid "visit start"
 msgstr "początek wizyty"
 
-#: messaging/models.py:230
+#: messaging/models.py:236
 msgid "sent at"
 msgstr "wysłana"
 
-#: messaging/models.py:231
+#: messaging/models.py:237
 msgid "delivered at"
 msgstr "doręczona"
 
-#: messaging/models.py:234
+#: messaging/models.py:240
 msgid "sent without consent"
 msgstr "wysłana bez zgody"
 
-#: messaging/models.py:241
+#: messaging/models.py:247
 msgid "sent by"
 msgstr "wysłał(a)"
 
-#: messaging/models.py:247
+#: messaging/models.py:253
 msgid "message"
 msgstr "wiadomość"
 
-#: messaging/models.py:248
+#: messaging/models.py:254
 msgid "messages"
 msgstr "wiadomości"
 
-#: messaging/outbox.py:273
+#: messaging/outbox.py:274
 msgid "Reminders are turned off."
 msgstr "Przypomnienia są wyłączone."
 
-#: messaging/outbox.py:275 messaging/outbox.py:289
+#: messaging/outbox.py:276 messaging/outbox.py:290
 #: messaging/visit_changes.py:75
 msgid "The visit was cancelled."
 msgstr "Wizyta została odwołana."
 
 #
-#: messaging/outbox.py:278
+#: messaging/outbox.py:279
 msgid "The visit has already started."
 msgstr "Wizyta już się zaczęła."
 
-#: messaging/outbox.py:280
+#: messaging/outbox.py:281
 msgid "The visit was moved."
 msgstr "Wizyta została przeniesiona."
 
 #
-#: messaging/outbox.py:286
+#: messaging/outbox.py:287
 msgid "The visit is not closed any more."
 msgstr "Wizyta nie jest już rozliczona."
 
-#: messaging/outbox.py:291 messaging/visit_changes.py:58
+#: messaging/outbox.py:292 messaging/visit_changes.py:58
 msgid "The visit was changed again."
 msgstr "Wizyta została zmieniona ponownie."
 
-#: messaging/outbox.py:294
+#: messaging/outbox.py:295
 msgid "The visit was restored."
 msgstr "Wizyta została przywrócona."
 
-#: messaging/providers.py:125
+#: messaging/providers.py:129
 msgid "SMSAPI did not answer."
 msgstr "SMSAPI nie odpowiada."
 
@@ -1973,11 +1981,11 @@ msgstr "Brak adresu e-mail."
 msgid "Choose the client or the visit."
 msgstr "Wybierz klientkę albo wizytę."
 
-#: messaging/visits_api.py:108
+#: messaging/visits_api.py:111
 msgid "This visit has no message after the visit to skip."
 msgstr "Ta wizyta nie ma wiadomości po wizycie do pominięcia."
 
-#: messaging/visits_api.py:110
+#: messaging/visits_api.py:113
 msgid "Skipped by hand."
 msgstr "Pominięte ręcznie."
 

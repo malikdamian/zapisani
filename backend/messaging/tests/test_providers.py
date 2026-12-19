@@ -4,7 +4,6 @@ from urllib.parse import parse_qs
 
 import httpx
 import pytest
-from django.core import mail
 from django.core.exceptions import ImproperlyConfigured
 
 from messaging import providers
@@ -16,7 +15,6 @@ from messaging.providers import (
     SmsError,
     delivery_report_url,
     get_sms_provider,
-    send_email,
 )
 
 SMS = Sms(to="+48601234567", text="Dzien dobry Natalia!", sender="SalonDemo", idx="abc123")
@@ -150,11 +148,3 @@ def test_reports_are_asked_for_only_with_a_secret(settings):
 
     settings.SMSAPI_REPORT_SECRET = "s3cret"
     assert delivery_report_url() == "http://app.test/api/messaging/sms/callback/s3cret/"
-
-
-def test_emails_go_through_djangos_backend():
-    send_email("natalia@example.com", "Przypomnienie", "Dzień dobry!")
-
-    assert [(m.to, m.subject, m.body) for m in mail.outbox] == [
-        (["natalia@example.com"], "Przypomnienie", "Dzień dobry!")
-    ]

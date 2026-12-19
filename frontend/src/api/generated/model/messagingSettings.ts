@@ -46,4 +46,9 @@ export interface MessagingSettings {
   salon_address?: string
   /** @maxLength 200 */
   review_link?: string
+  /** @maxLength 100 */
+  email_sender_name?: string
+  email_reply_to?: string
+  /** The From of e-mails: the sender name (or the salon's) on the server's address. */
+  readonly email_sender: string
 }
