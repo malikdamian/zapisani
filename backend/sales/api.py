@@ -203,6 +203,9 @@ class DraftSerializer(serializers.Serializer[Any]):
     received_by = serializers.IntegerField(
         source="received_by.pk", allow_null=True, help_text="The person of the account, if any."
     )
+    send_after_visit = serializers.BooleanField(
+        help_text='Show "Wyślij podziękowanie", ticked: the salon sends a message after visits.'
+    )
 
 
 class SalesSettingsSerializer(TenantScopedModelSerializer[SalesSettings]):
@@ -324,6 +327,11 @@ class SaleInputSerializer(TenantScopedSerializer[None]):
     accept_warnings = serializers.BooleanField(
         required=False, default=False, help_text="Save although a price is outside its range."
     )
+    send_after_visit = serializers.BooleanField(
+        required=False,
+        default=True,
+        help_text='"Wyślij podziękowanie": false stops the message after this visit.',
+    )
 
 
 class VoidSerializer(serializers.Serializer[None]):
@@ -414,6 +422,7 @@ def sale_input(values: dict[str, Any]) -> SaleInput:
         version=values.get("version"),
         client=values.get("client"),
         note=values["note"],
+        send_after_visit=values["send_after_visit"],
     )
 
 

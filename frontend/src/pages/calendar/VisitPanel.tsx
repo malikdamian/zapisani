@@ -43,6 +43,7 @@ import { formatMoney, formatPhone, formatPrice } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor } from './calendar'
+import { VisitMessages } from './VisitMessages'
 import {
   ACTION_STATUS,
   actionLayout,
@@ -343,6 +344,8 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
       )}
 
       {error && <Alert color="red">{error}</Alert>}
+
+      <VisitMessages booking={booking} />
 
       <CheckoutModal
         opened={checkoutOpened}

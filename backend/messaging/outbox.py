@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from bookings.models import Booking, BookingStatus
+from sales.models import Sale
 
 from .models import (
     Channel,
@@ -77,6 +78,21 @@ def in_quiet_hours(moment: dt.datetime, settings: MessagingSettings, zone: ZoneI
     return local >= start or local < end
 
 
+def after_quiet_hours(
+    moment: dt.datetime, settings: MessagingSettings, zone: ZoneInfo
+) -> dt.datetime:
+    """``moment``, or the end of the quiet hours it falls in."""
+    if not in_quiet_hours(moment, settings, zone):
+        return moment
+    local = moment.astimezone(zone)
+    morning_day = (
+        local.date()
+        if local.time() < settings.quiet_hours_end
+        else local.date() + dt.timedelta(days=1)
+    )
+    return dt.datetime.combine(morning_day, settings.quiet_hours_end, tzinfo=zone)
+
+
 def send_time(
     due: dt.datetime, visit_start: dt.datetime, settings: MessagingSettings, zone: ZoneInfo
 ) -> dt.datetime:
@@ -85,15 +101,10 @@ def send_time(
     In quiet hours it waits for their end, unless the visit starts before 10:00 that morning:
     then it goes the evening before, an hour before the quiet hours begin (20:00 by default).
     """
-    if not in_quiet_hours(due, settings, zone):
+    morning = after_quiet_hours(due, settings, zone)
+    if morning == due:
         return due
-    local = due.astimezone(zone)
-    morning_day = (
-        local.date()
-        if local.time() < settings.quiet_hours_end
-        else local.date() + dt.timedelta(days=1)
-    )
-    morning = dt.datetime.combine(morning_day, settings.quiet_hours_end, tzinfo=zone)
+    morning_day = morning.astimezone(zone).date()
     visit = visit_start.astimezone(zone)
     if visit.date() == morning_day and visit.time() < max(EARLY_VISIT, settings.quiet_hours_end):
         evening = dt.datetime.combine(
@@ -267,6 +278,12 @@ def check_before_sending(message: Message, now: dt.datetime) -> tuple[str, str] 
             return MessageStatus.CANCELLED, _("The visit has already started.")
         if start != message.visit_starts_at:
             return MessageStatus.CANCELLED, _("The visit was moved.")
+    if booking is not None and message.kind == MessageKind.AFTER_VISIT:
+        closed = booking.status == BookingStatus.COMPLETED and (
+            Sale.objects.filter(booking=booking, is_voided=False).exists()
+        )
+        if not closed:
+            return MessageStatus.CANCELLED, _("The visit is not closed any more.")
     recipient = recipient_for(message.client, message.channel)
     if isinstance(recipient, Skip):
         return MessageStatus.SKIPPED, recipient.reason
@@ -344,5 +361,10 @@ def send_due_messages(now: dt.datetime | None = None, provider: SmsProvider | No
 
 
 def run_outbox(now: dt.datetime | None = None) -> tuple[int, int]:
+    """Creates the due automatic messages and sends every due row: (created, sent)."""
+    # Imported here: the after-visit module builds on this one.
+    from .after_visit import create_due_after_visit_messages
+
     now = now or timezone.now()
-    return create_due_reminders(now), send_due_messages(now)
+    created = create_due_reminders(now) + create_due_after_visit_messages(now)
+    return created, send_due_messages(now)

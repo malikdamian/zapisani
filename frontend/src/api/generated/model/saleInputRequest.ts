@@ -34,4 +34,6 @@ export interface SaleInputRequest {
   note?: string
   /** Save although a price is outside its range. */
   accept_warnings?: boolean
+  /** "Wyślij podziękowanie": false stops the message after this visit. */
+  send_after_visit?: boolean
 }

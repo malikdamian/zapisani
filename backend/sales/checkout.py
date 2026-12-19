@@ -19,6 +19,7 @@ from clients.models import Client
 from core.models import Membership, Perm, Tenant
 from finance.cash_desk_api import active_closes
 from finance.recurring import add_months, tenant_today
+from messaging.after_visit import cancel_after_visit, checkout_offers_thanks, skip_after_visit
 from payroll.locks import check_pay_open
 from services.models import Service, ServiceVatRate
 from staff.commission import commission_rate
@@ -88,6 +89,8 @@ class SaleInput:
     version: int | None = None
     client: Client | None = None
     note: str = ""
+    # "Wyślij podziękowanie": unticked, the visit gets no message after the visit.
+    send_after_visit: bool = True
 
 
 @dataclass
@@ -99,6 +102,7 @@ class Draft:
     service_discount_pct: Decimal
     product_discount_pct: Decimal
     received_by: StaffMember | None
+    send_after_visit: bool  # whether to show "Wyślij podziękowanie" (ticked)
 
 
 @dataclass
@@ -151,6 +155,7 @@ def draft(membership: Membership, booking: Booking) -> Draft:
         service_discount_pct=client.service_discount_pct,
         product_discount_pct=client.product_discount_pct,
         received_by=own_staff_member(membership),
+        send_after_visit=checkout_offers_thanks(booking),
     )
 
 
@@ -498,6 +503,8 @@ def create_sale(
                 voucher=used,
             )
         write_revenue(sale)
+        if booking is not None and not data.send_after_visit and checkout_offers_thanks(booking):
+            skip_after_visit(booking, membership.user, _("Unticked at checkout."))
     return sale
 
 
@@ -534,4 +541,5 @@ def void_sale(membership: Membership, sale: Sale, reason: str) -> Sale:
         sale.save()
         if sale.booking is not None:
             reopen_after_void(sale.booking, membership.user)
+            cancel_after_visit(sale.booking)
     return sale

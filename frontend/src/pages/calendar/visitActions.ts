@@ -54,6 +54,14 @@ export function mayChange(booking: Booking, me: Me, now = new Date()): boolean {
   return own && start !== null && start >= now
 }
 
+/** Sending or skipping a visit's message: the right to the visit's people, at any time (the API
+ * checks the same; a message changes nothing of the visit). */
+export function mayMessage(booking: Booking, me: Me): boolean {
+  if (me.permissions.includes('manage_all_bookings')) return true
+  if (!me.permissions.includes('manage_own_bookings') || me.staff_member === null) return false
+  return booking.items.every((item) => item.staff_member === me.staff_member)
+}
+
 /** Closing needs cash_desk and the right to the visit's people; a past visit may be closed. */
 export function mayClose(booking: Booking, me: Me): boolean {
   if (!me.permissions.includes('cash_desk')) return false
