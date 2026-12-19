@@ -1,5 +1,6 @@
 """SMS i e-mail > Szablony and Ustawienia (DECISIONS.md "SMS / e-mail"): ``manage_messaging``."""
 
+import logging
 from smtplib import SMTPException
 from typing import Any
 
@@ -316,6 +317,20 @@ class TestMessageInputSerializer(serializers.Serializer[None]):
         return attrs
 
 
+logger = logging.getLogger(__name__)
+
+
+def sms_failed(code: int | None) -> str:
+    """What the person sees when a test SMS fails. The provider's own text stays in the log:
+    it can name internals and is in English."""
+    if code is None:
+        return _("SMSAPI did not send the SMS. Try again later.")
+    return _(
+        "SMSAPI did not send the SMS (error %(code)d). Check the number, the sender name and the "
+        "balance."
+    ) % {"code": int(code)}
+
+
 class TestMessageSerializer(serializers.Serializer[dict[str, Any]]):
     to = serializers.CharField()
     text = serializers.CharField()
@@ -346,7 +361,8 @@ class MessagingTestView(APIView):
             try:
                 get_sms_provider().send(sms)
             except SmsError as error:
-                raise serializers.ValidationError({"detail": str(error)}) from None
+                logger.warning("A test SMS failed: %s", error)
+                raise serializers.ValidationError({"detail": sms_failed(error.code)}) from None
             sent = {"to": sms.to, "text": sms.text}
         else:
             subject = render(given["subject"], values) or _("Test message")
@@ -354,6 +370,13 @@ class MessagingTestView(APIView):
             try:
                 send_email(membership.user.email, subject, body)
             except (OSError, SMTPException) as error:
-                raise serializers.ValidationError({"detail": str(error)}) from None
+                logger.warning("A test e-mail failed: %s", error)
+                raise serializers.ValidationError(
+                    {
+                        "detail": _(
+                            "The e-mail was not sent. Check the e-mail settings of the server."
+                        )
+                    }
+                ) from None
             sent = {"to": membership.user.email, "text": body}
         return Response(TestMessageSerializer(sent).data)

@@ -4,6 +4,7 @@
 ready, ``console`` (prints, sends nothing) in development and until then, ``fake`` in tests.
 """
 
+import logging
 import sys
 from dataclasses import dataclass
 from decimal import Decimal
@@ -14,8 +15,11 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.core.mail import send_mail
 from django.urls import reverse
+from django.utils.translation import gettext as _
 
 from .sms_text import count_sms
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -116,7 +120,9 @@ class SmsApiProvider:
                     http.get(f"{self.API}/sms/sendernames/{sender}").json() if sender else {}
                 )
         except (httpx.HTTPError, ValueError) as error:
-            return SmsAccount(connected=False, error=f"SMSAPI: {error}")
+            # The details stay in the log; the page only says the account did not answer.
+            logger.warning("SMSAPI account check failed: %s", error)
+            return SmsAccount(connected=False, error=_("SMSAPI did not answer."))
         if not isinstance(profile, dict) or "points" not in profile:
             message = profile.get("message", "") if isinstance(profile, dict) else ""
             return SmsAccount(connected=False, error=f"SMSAPI: {message}".strip())

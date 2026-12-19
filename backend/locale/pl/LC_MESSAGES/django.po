@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 22:47+0100\n"
+"POT-Creation-Date: 2026-12-19 23:05+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -1568,28 +1568,43 @@ msgstr "Koszty razem"
 msgid "What is left"
 msgstr "Zostaje"
 
-#: messaging/api.py:51
+#: messaging/api.py:52
 #, python-format
 msgid "Unknown variables: %(names)s. Use: %(variables)s."
 msgstr "Nieznane zmienne: %(names)s. Dostępne: %(variables)s."
 
-#: messaging/api.py:85
+#: messaging/api.py:86
 msgid ""
 "Use only letters without Polish characters, digits, spaces, dots and dashes."
 msgstr ""
 "Użyj tylko liter bez polskich znaków, cyfr, spacji, kropek i myślników."
 
-#: messaging/api.py:131
+#: messaging/api.py:132
 msgid "A template cannot be empty."
 msgstr "Szablon nie może być pusty."
 
-#: messaging/api.py:315
+#: messaging/api.py:316
 msgid "Enter a phone number."
 msgstr "Podaj numer telefonu."
 
-#: messaging/api.py:352
+#: messaging/api.py:327
+msgid "SMSAPI did not send the SMS. Try again later."
+msgstr "SMSAPI nie wysłało SMS. Spróbuj ponownie później."
+
+#: messaging/api.py:329
+#, python-format
+msgid ""
+"SMSAPI did not send the SMS (error %(code)d). Check the number, the sender "
+"name and the balance."
+msgstr "SMSAPI nie wysłało SMS (błąd %(code)d). Sprawdź numer, nazwę nadawcy i saldo."
+
+#: messaging/api.py:368
 msgid "Test message"
 msgstr "Wiadomość próbna"
+
+#: messaging/api.py:375
+msgid "The e-mail was not sent. Check the e-mail settings of the server."
+msgstr "Nie udało się wysłać e-maila. Sprawdź ustawienia e-maila na serwerze."
 
 #: messaging/models.py:24
 msgid "Reminder"
@@ -1860,6 +1875,10 @@ msgstr "Wizyta już się zaczęła."
 #: messaging/outbox.py:269
 msgid "The visit was moved."
 msgstr "Wizyta została przeniesiona."
+
+#: messaging/providers.py:125
+msgid "SMSAPI did not answer."
+msgstr "SMSAPI nie odpowiada."
 
 #: messaging/recipients.py:45
 msgid "No consent to SMS notifications."
@@ -3149,6 +3168,3 @@ msgstr "stawka prowizji"
 #: staff/models.py:170
 msgid "commission rates"
 msgstr "stawki prowizji"
-
-#~ msgid "Paying with a voucher comes with the Vouchers module."
-#~ msgstr "Płatność voucherem będzie dostępna z modułem Vouchery."

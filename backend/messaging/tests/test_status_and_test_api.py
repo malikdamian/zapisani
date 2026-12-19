@@ -6,7 +6,7 @@ from django.core import mail
 from django.urls import reverse
 
 from core.models import Role
-from messaging import providers
+from messaging import api, providers
 from messaging.providers import SmsAccount, SmsApiProvider, SmsError
 
 STATUS_URL = reverse("messaging-status")
@@ -99,14 +99,16 @@ def test_a_test_sms_needs_a_phone(owner, phone):
 
 def test_a_provider_error_is_shown(owner, monkeypatch):
     def fail(self, sms):
-        raise SmsError("SMSAPI error 14: Invalid sender")
+        raise SmsError("SMSAPI error 14: Invalid sender", code=14, permanent=True)
 
     monkeypatch.setattr(providers.FakeSmsProvider, "send", fail)
 
     response = owner.post(TEST_URL, {"channel": "sms", "phone": "601234567"}, format="json")
 
     assert response.status_code == 400
-    assert response.json()["detail"] == "SMSAPI error 14: Invalid sender"
+    assert response.json()["detail"] == (
+        "SMSAPI nie wysłało SMS (błąd 14). Sprawdź numer, nazwę nadawcy i saldo."
+    )
 
 
 def test_a_test_email_goes_to_the_persons_own_address(owner):
@@ -160,3 +162,40 @@ def test_smsapi_account_with_a_wrong_token():
     )
 
     assert provider.account("") == SmsAccount(False, error="SMSAPI: Authorization failed")
+
+
+def test_smsapi_account_that_does_not_answer_keeps_the_details_in_the_log(caplog):
+    def handle(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectTimeout("timed out at 10.0.0.1")
+
+    provider = SmsApiProvider("token-1", transport=httpx.MockTransport(handle))
+
+    assert provider.account("") == SmsAccount(False, error="SMSAPI nie odpowiada.")
+    assert "timed out at 10.0.0.1" in caplog.text
+
+
+def test_a_provider_error_without_a_code(owner, monkeypatch, caplog):
+    def fail(self, sms):
+        raise SmsError("SMSAPI: connection reset by 10.0.0.1")
+
+    monkeypatch.setattr(providers.FakeSmsProvider, "send", fail)
+
+    response = owner.post(TEST_URL, {"channel": "sms", "phone": "601234567"}, format="json")
+
+    assert response.json() == {"detail": "SMSAPI nie wysłało SMS. Spróbuj ponownie później."}
+    assert "connection reset by 10.0.0.1" in caplog.text
+
+
+def test_a_failed_test_email_keeps_the_details_in_the_log(owner, monkeypatch, caplog):
+    def fail(*args, **kwargs):
+        raise OSError("Connection refused: smtp-relay.example:587")
+
+    monkeypatch.setattr(api, "send_email", fail)
+
+    response = owner.post(TEST_URL, {"channel": "email", "text": "Cześć"}, format="json")
+
+    assert response.status_code == 400
+    assert response.json() == {
+        "detail": "Nie udało się wysłać e-maila. Sprawdź ustawienia e-maila na serwerze."
+    }
+    assert "smtp-relay.example" in caplog.text
