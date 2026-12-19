@@ -140,7 +140,8 @@ def choose_channel(booking: Booking, kind: str, rule: str) -> Choice | None:
         recipient = recipient_for(booking.client, channel)
         if isinstance(recipient, Recipient):
             return Choice(channel, recipient)
-        reasons.append(recipient.reason)
+        # "SMS: Brak numeru telefonu. E-mail: Brak adresu e-mail.": the log says what was tried.
+        reasons.append(f"{Channel(channel).label}: {recipient.reason}")
     if not channels:
         return None
     return Choice(channels[0], Skip(" ".join(reasons)))
@@ -334,7 +335,9 @@ def send_message(message: Message, provider: SmsProvider, now: dt.datetime) -> N
             message.parts = sent.parts or message.parts
             message.cost = sent.cost
         else:
-            send_email(message.recipient, message.subject, message.text)
+            send_email(
+                message.recipient, message.subject, message.text, messaging_settings(message.tenant)
+            )
     except SmsError as error:
         if error.code == SMSAPI_DUPLICATE_IDX:
             # It went out on an earlier try whose answer was lost.

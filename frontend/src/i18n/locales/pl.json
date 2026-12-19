@@ -2189,7 +2189,6 @@
       "saved": "Szablon zapisany.",
       "previewTitle": "Podgląd z przykładową wizytą",
       "testSender": "nadawca testowy",
-      "emailSender": "e-mail od salonu",
       "previewFailed": "Nie udało się policzyć długości wiadomości."
     },
     "settings": {
@@ -2239,7 +2238,11 @@
         "reviewLinkLong_one": "Link ma {{count}} znak: SMS z nim może zająć dwie części.",
         "reviewLinkLong_few": "Link ma {{count}} znaki: SMS z nim może zająć dwie części.",
         "reviewLinkLong_many": "Link ma {{count}} znaków: SMS z nim może zająć dwie części.",
-        "reviewLinkLong_other": "Link ma {{count}} znaku: SMS z nim może zająć dwie części."
+        "reviewLinkLong_other": "Link ma {{count}} znaku: SMS z nim może zająć dwie części.",
+        "emailSenderName": "Nazwa nadawcy e-maili",
+        "emailSenderNameHint": "Puste pole: nazwa salonu. Klientki zobaczą nadawcę: {{sender}}",
+        "emailReplyTo": "Adres do odpowiedzi",
+        "emailReplyToHint": "Na ten adres trafią odpowiedzi klientek na e-maile, np. kontakt@salon.pl."
       }
     },
     "connections": {

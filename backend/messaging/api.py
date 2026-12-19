@@ -26,7 +26,7 @@ from core.models import Perm
 from core.permissions import HasPerm, current_membership
 
 from .models import Channel, MessageTemplate, MessagingSettings
-from .providers import Sms, SmsError, get_sms_provider, send_email
+from .providers import Sms, SmsError, email_sender, get_sms_provider, send_email
 from .rendering import (
     VARIABLES,
     email_body,
@@ -55,6 +55,10 @@ def check_variables(*texts: str) -> None:
 
 
 class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]):
+    email_sender = serializers.SerializerMethodField(
+        help_text="The From of e-mails: the sender name (or the salon's) on the server's address."
+    )
+
     class Meta:
         model = MessagingSettings
         fields = [
@@ -76,7 +80,13 @@ class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]
             "salon_phone",
             "salon_address",
             "review_link",
+            "email_sender_name",
+            "email_reply_to",
+            "email_sender",
         ]
+
+    def get_email_sender(self, settings: MessagingSettings) -> str:
+        return email_sender(settings)
 
     def validate_sms_sender(self, value: str) -> str:
         # SMSAPI accepts registered names of letters, digits and a few signs, at most 11.
@@ -259,6 +269,7 @@ class SmsStatusSerializer(serializers.Serializer[dict[str, Any]]):
 class EmailStatusSerializer(serializers.Serializer[dict[str, Any]]):
     mode = serializers.ChoiceField(choices=[("smtp", "SMTP"), ("test", "Test")])
     sender = serializers.CharField()
+    reply_to = serializers.CharField(allow_blank=True)
 
 
 class ConnectionStatusSerializer(serializers.Serializer[dict[str, Any]]):
@@ -287,7 +298,8 @@ class MessagingStatusView(APIView):
             },
             "email": {
                 "mode": "smtp" if email_backend.endswith("smtp.EmailBackend") else "test",
-                "sender": django_settings.DEFAULT_FROM_EMAIL,
+                "sender": email_sender(settings),
+                "reply_to": settings.email_reply_to,
             },
         }
         return Response(ConnectionStatusSerializer(status).data)
@@ -371,7 +383,7 @@ class MessagingTestView(APIView):
             subject = render(given["subject"], values) or _("Test message")
             body = email_body(text, values)
             try:
-                send_email(membership.user.email, subject, body)
+                send_email(membership.user.email, subject, body, settings)
             except (OSError, SMTPException) as error:
                 logger.warning("A test e-mail failed: %s", error)
                 raise serializers.ValidationError(

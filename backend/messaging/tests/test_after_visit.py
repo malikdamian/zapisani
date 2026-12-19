@@ -156,7 +156,7 @@ def test_no_consent_is_logged_as_skipped(owner, salon):
     [message] = thanks()
     assert (message.status, message.error) == (
         MessageStatus.SKIPPED,
-        "Brak zgody na powiadomienia SMS.",
+        "SMS: Brak zgody na powiadomienia SMS.",
     )
 
 
@@ -299,7 +299,7 @@ def test_the_panel_says_why_a_thank_you_will_be_skipped(owner, salon):
     data = planned(booking, now=END + dt.timedelta(minutes=10))
     assert data is not None
 
-    assert data.problem == "Brak zgody na powiadomienia SMS."
+    assert data.problem == "SMS: Brak zgody na powiadomienia SMS."
 
 
 def test_skipping_in_the_panel_stops_the_thank_you(owner, salon, zofia):
@@ -351,7 +351,7 @@ def test_send_now_needs_consent_and_a_closed_visit(owner, salon):
     open_visit = visit(salon, start=at(13))
 
     assert act(owner, no_consent, send=True).json() == {
-        "detail": "Brak zgody na powiadomienia SMS."
+        "detail": "SMS: Brak zgody na powiadomienia SMS."
     }
     assert act(owner, open_visit, send=True).json() == {
         "detail": "Wiadomość po wizycie dostaje tylko rozliczona wizyta."

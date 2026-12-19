@@ -227,7 +227,9 @@ def test_a_client_who_cannot_get_it_is_logged_once_with_the_reasons(salon):
 
     (reminder,) = reminders()
     assert (reminder.status, reminder.channel) == (MessageStatus.SKIPPED, "sms")
-    assert reminder.error == "Brak zgody na powiadomienia SMS. Brak zgody na powiadomienia e-mail."
+    assert reminder.error == (
+        "SMS: Brak zgody na powiadomienia SMS. E-mail: Brak zgody na powiadomienia e-mail."
+    )
 
 
 def test_reminders_by_sms_only_skip_clients_without_sms(salon, zofia):
@@ -240,7 +242,7 @@ def test_reminders_by_sms_only_skip_clients_without_sms(salon, zofia):
 
     create_due_reminders(warsaw(SUNDAY + dt.timedelta(days=1), 10))
 
-    assert reminders()[0].error == "Brak numeru telefonu."
+    assert reminders()[0].error == "SMS: Brak numeru telefonu."
 
 
 def test_inactive_businesses_send_nothing(salon, zofia):

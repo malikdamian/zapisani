@@ -9,4 +9,5 @@ import type { EmailStatusModeEnum } from './emailStatusModeEnum'
 export interface EmailStatus {
   mode: EmailStatusModeEnum
   sender: string
+  reply_to: string
 }

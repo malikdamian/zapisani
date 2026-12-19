@@ -8881,8 +8881,11 @@ components:
           $ref: '#/components/schemas/EmailStatusModeEnum'
         sender:
           type: string
+        reply_to:
+          type: string
       required:
       - mode
+      - reply_to
       - sender
     EmailStatusModeEnum:
       enum:
@@ -9913,6 +9916,25 @@ components:
           type: string
           title: Google review link
           maxLength: 200
+        email_sender_name:
+          type: string
+          title: E-mail sender name
+          maxLength: 100
+        email_reply_to:
+          title: Reply-to address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        email_sender:
+          type: string
+          readOnly: true
+          description: 'The From of e-mails: the sender name (or the salon''s) on
+            the server''s address.'
+      required:
+      - email_sender
     MessagingSummary:
       type: object
       properties:
@@ -11014,6 +11036,18 @@ components:
           type: string
           title: Google review link
           maxLength: 200
+        email_sender_name:
+          type: string
+          title: E-mail sender name
+          maxLength: 100
+        email_reply_to:
+          title: Reply-to address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
     PatchedOpeningHoursRequest:
       type: object
       description: |-

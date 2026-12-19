@@ -46,4 +46,7 @@ export interface PatchedMessagingSettingsRequest {
   salon_address?: string
   /** @maxLength 200 */
   review_link?: string
+  /** @maxLength 100 */
+  email_sender_name?: string
+  email_reply_to?: string
 }

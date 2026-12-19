@@ -168,7 +168,7 @@ def test_the_change_message_follows_its_channel_setting(owner, salon, zofia):
     assert (message.channel, message.status, message.error) == (
         "email",
         MessageStatus.SKIPPED,
-        "Brak zgody na powiadomienia e-mail.",
+        "E-mail: Brak zgody na powiadomienia e-mail.",
     )
 
 

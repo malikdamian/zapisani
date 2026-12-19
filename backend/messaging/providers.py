@@ -8,15 +8,19 @@ import logging
 import sys
 from dataclasses import dataclass
 from decimal import Decimal
+from email.headerregistry import Address
+from email.utils import parseaddr
 from typing import Any, Protocol
 
 import httpx
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from .models import MessagingSettings
 from .sms_text import count_sms
 
 logger = logging.getLogger(__name__)
@@ -243,6 +247,25 @@ def get_sms_provider() -> SmsProvider:
     raise ImproperlyConfigured(f"Unknown SMS_PROVIDER {name!r}.")
 
 
-def send_email(to: str, subject: str, body: str) -> None:
-    """Through ``MAILERS`` (Brevo SMTP in production, Mailpit or the console in development)."""
-    send_mail(subject, body, None, [to])
+def email_sender(salon: MessagingSettings) -> str:
+    """ "Salon Demo <no-reply@zapisani.pl>": the salon's name on the server's address."""
+    name = salon.email_sender_name or salon.tenant.name
+    return str(Address(display_name=name, addr_spec=parseaddr(settings.DEFAULT_FROM_EMAIL)[1]))
+
+
+def send_email(to: str, subject: str, body: str, salon: MessagingSettings) -> None:
+    """Through ``MAILERS`` (Brevo SMTP in production, Mailpit or the console in development):
+    the text as it is, and the same in a simple HTML layout with the salon's name."""
+    html = render_to_string(
+        "emails/salon_message.html",
+        {"salon": salon.email_sender_name or salon.tenant.name, "text": body},
+    )
+    email = EmailMultiAlternatives(
+        subject,
+        body,
+        email_sender(salon),
+        [to],
+        reply_to=[salon.email_reply_to] if salon.email_reply_to else None,
+    )
+    email.attach_alternative(html, "text/html")
+    email.send()

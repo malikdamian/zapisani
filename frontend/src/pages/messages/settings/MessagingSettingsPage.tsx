@@ -325,6 +325,24 @@ function SalonDataCard({ draft, set, errors }: SalonDataProps) {
         onChange={(event) => set({ salon_address: event.currentTarget.value })}
       />
       <TextInput
+        label={t('messaging.settings.data.emailSenderName')}
+        description={t('messaging.settings.data.emailSenderNameHint', {
+          sender: draft.email_sender,
+        })}
+        maxLength={100}
+        value={draft.email_sender_name}
+        error={errors.email_sender_name}
+        onChange={(event) => set({ email_sender_name: event.currentTarget.value })}
+      />
+      <TextInput
+        type="email"
+        label={t('messaging.settings.data.emailReplyTo')}
+        description={t('messaging.settings.data.emailReplyToHint')}
+        value={draft.email_reply_to}
+        error={errors.email_reply_to}
+        onChange={(event) => set({ email_reply_to: event.currentTarget.value })}
+      />
+      <TextInput
         label={label(t('messaging.settings.data.reviewLink'), 'link_opinii')}
         description={t('messaging.settings.data.reviewLinkHint')}
         value={draft.review_link}
