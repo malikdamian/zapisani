@@ -2114,6 +2114,7 @@
   "messaging": {
     "loadFailed": "Nie udało się wczytać ustawień wiadomości.",
     "tabs": {
+      "log": "Wiadomości",
       "templates": "Szablony",
       "settings": "Ustawienia"
     },
@@ -2325,5 +2326,78 @@
     "loadFailed": "Nie udało się wczytać wiadomości klientki.",
     "consents": "Zgody na powiadomienia:",
     "none": "Klientka nie dostała jeszcze żadnej wiadomości."
+  },
+  "messageLog": {
+    "ranges": {
+      "today": "Dziś",
+      "two": "Dziś i jutro"
+    },
+    "statuses": {
+      "all": "Wszystkie",
+      "scheduled": "Zaplanowane",
+      "went": "Wysłane",
+      "failed": "Niewysłane",
+      "skipped": "Pominięte",
+      "cancelled": "Anulowane"
+    },
+    "kind": "Rodzaj",
+    "allKinds": "Wszystkie rodzaje",
+    "channel": "Kanał",
+    "allChannels": "SMS i e-mail",
+    "search": "Szukaj klientki",
+    "loadFailed": "Nie udało się wczytać wiadomości.",
+    "empty": "Brak wiadomości dla tych filtrów.",
+    "columns": {
+      "when": "Kiedy",
+      "client": "Klientka",
+      "kind": "Rodzaj",
+      "channel": "Kanał",
+      "text": "Treść",
+      "status": "Status"
+    },
+    "days": {
+      "yesterday": "wczoraj",
+      "today": "dziś",
+      "tomorrow": "jutro"
+    },
+    "cards": {
+      "sms": "SMS w tym miesiącu",
+      "smsDetail_one": "{{count}} część · ok. {{cost}}",
+      "smsDetail_few": "{{count}} części · ok. {{cost}}",
+      "smsDetail_many": "{{count}} części · ok. {{cost}}",
+      "smsDetail_other": "{{count}} części · ok. {{cost}}",
+      "emails": "E-maile w tym miesiącu",
+      "emailsDetail": "Brevo · limit 300 dziennie",
+      "balanceLabel": "Saldo SMSAPI",
+      "balanceSms_one": "{{count}} SMS",
+      "balanceSms_few": "{{count}} SMS",
+      "balanceSms_many": "{{count}} SMS",
+      "balanceSms_other": "{{count}} SMS",
+      "balance": "saldo {{amount}}",
+      "noBalance": "SMSAPI nie odpowiada",
+      "testMode": "Tryb testowy",
+      "testModeHint": "SMS trafiają tylko do logu serwera",
+      "attention": "Wymaga uwagi",
+      "attentionDetail": "niewysłane dziś"
+    },
+    "lowBalance_one": "Na koncie SMSAPI zostało już tylko na ok. {{count}} SMS. Doładuj konto, żeby przypomnienia nie przestały wychodzić.",
+    "lowBalance_few": "Na koncie SMSAPI zostało już tylko na ok. {{count}} SMS. Doładuj konto, żeby przypomnienia nie przestały wychodzić.",
+    "lowBalance_many": "Na koncie SMSAPI zostało już tylko na ok. {{count}} SMS. Doładuj konto, żeby przypomnienia nie przestały wychodzić.",
+    "lowBalance_other": "Na koncie SMSAPI zostało już tylko na ok. {{count}} SMS. Doładuj konto, żeby przypomnienia nie przestały wychodzić.",
+    "parts_one": "{{count}} SMS",
+    "parts_few": "{{count}} SMS",
+    "parts_many": "{{count}} SMS",
+    "parts_other": "{{count}} SMS",
+    "sentBy": "wysłała: {{name}}",
+    "withoutConsent": "wysłana bez zgody",
+    "actions": {
+      "cancel": "Anuluj",
+      "sendNow": "Wyślij teraz",
+      "resend": "Wyślij ponownie"
+    },
+    "openVisit": "Otwórz wizytę",
+    "cancelled": "Wiadomość anulowana.",
+    "sent": "Wiadomość wysłana.",
+    "notSent": "Wiadomość {{status}}: {{reason}}"
   }
 }

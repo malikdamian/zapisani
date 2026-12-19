@@ -7,12 +7,14 @@ from .api import (
     MessagingStatusView,
     MessagingTestView,
 )
+from .log_api import MessageViewSet, MessagingSummaryView
 from .reports import DeliveryReportView
 from .send_api import ClientMessagesView, SendPreviewView, SendView
 from .visits_api import AfterVisitActionView, VisitMessagesView
 
 router = SimpleRouter()
 router.register("messaging/templates", MessageTemplateViewSet, basename="message-template")
+router.register("messaging/messages", MessageViewSet, basename="message")
 
 urlpatterns = [
     path(
@@ -21,6 +23,7 @@ urlpatterns = [
         name="messaging-settings",
     ),
     path("messaging/status/", MessagingStatusView.as_view(), name="messaging-status"),
+    path("messaging/summary/", MessagingSummaryView.as_view(), name="messaging-summary"),
     path("messaging/test/", MessagingTestView.as_view(), name="messaging-test"),
     path("messaging/send/", SendView.as_view(), name="messaging-send"),
     path("messaging/send/preview/", SendPreviewView.as_view(), name="messaging-send-preview"),

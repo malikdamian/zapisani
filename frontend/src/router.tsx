@@ -166,6 +166,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       children: [
         { index: true, element: <MessagesIndex /> },
         tabRoute(
+          messagesTabs.log,
+          async () => (await import('./pages/messages/log/MessageLogPage')).MessageLogPage,
+        ),
+        tabRoute(
           messagesTabs.templates,
           async () => (await import('./pages/messages/templates/TemplatesPage')).TemplatesPage,
         ),

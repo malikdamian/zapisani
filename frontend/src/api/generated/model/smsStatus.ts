@@ -4,7 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
-import type { SmsStatusModeEnum } from './smsStatusModeEnum'
+import type { SmsModeEnum } from './smsModeEnum'
 import type { SmsStatusSenderStatus } from './smsStatusSenderStatus'
 
 export interface SmsStatus {
@@ -14,7 +14,7 @@ export interface SmsStatus {
    * * `smsapi` - SMSAPI
    * * `test` - Test
    */
-  mode: SmsStatusModeEnum
+  mode: SmsModeEnum
   connected: boolean
   /**
    * SMSAPI points (PLN).

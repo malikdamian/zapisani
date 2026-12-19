@@ -147,6 +147,7 @@ SPECTACULAR_SETTINGS = {
         "MessageKindEnum": "messaging.models.MessageKind",
         "MessageStatusEnum": "messaging.models.MessageStatus",
         "MessageTemplateKindEnum": "messaging.models.TEMPLATE_KIND_CHOICES",
+        "SmsModeEnum": "messaging.api.SMS_MODES",
         "ConsentPurposeEnum": "clients.models.ConsentPurpose",
         "ConsentSourceEnum": "clients.models.ConsentSource",
         "ClientBulkActionEnum": "clients.api.ClientBulkAction",

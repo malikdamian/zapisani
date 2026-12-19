@@ -15,13 +15,16 @@ from rest_framework.views import APIView
 
 from bookings.models import Booking, BookingStatus
 from bookings.visits import check_may_change
+from core.api import TenantScopedModelSerializer
 from core.permissions import current_membership
 
 from .after_visit import after_visit_messages, planned, send_after_visit_now, skip_after_visit
 from .models import Message, MessageStatus
 
 
-class VisitMessageSerializer(serializers.ModelSerializer[Message]):
+class VisitMessageSerializer(TenantScopedModelSerializer[Message]):
+    """A message as the visit panel and the client card show it."""
+
     class Meta:
         model = Message
         fields = [
