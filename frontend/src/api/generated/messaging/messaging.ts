@@ -22,7 +22,9 @@ import type {
 
 import type {
   AfterVisitActionRequest,
+  ClientMessages,
   ConnectionStatus,
+  DraftRequest,
   HistoryEntry,
   MessageTemplate,
   MessagingSettings,
@@ -30,8 +32,11 @@ import type {
   PatchedMessagingSettingsRequest,
   Preview,
   PreviewInputRequest,
+  SendPreview,
+  SendPreviewInputRequest,
   TestMessage,
   TestMessageInputRequest,
+  VisitMessage,
   VisitMessages,
 } from '../model'
 
@@ -90,6 +95,316 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
+export const getMessagingClientsRetrieveUrl = (clientId: number) => {
+  return `/api/messaging/clients/${clientId}/`
+}
+
+/**
+ * A client's messages, newest first, and her consents to notifications.
+ */
+export const messagingClientsRetrieve = async (
+  clientId: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ClientMessages> => {
+  return apiFetch<ClientMessages>(getMessagingClientsRetrieveUrl(clientId), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingClientsRetrieveQueryKey = (clientId: number) => {
+  return [`/api/messaging/clients/${clientId}/`] as const
+}
+
+export const getMessagingClientsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingClientsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingClientsRetrieveQueryKey(clientId)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingClientsRetrieve>>> = ({
+    signal,
+  }) => messagingClientsRetrieve(clientId, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: clientId !== null && clientId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type MessagingClientsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingClientsRetrieve>>
+>
+export type MessagingClientsRetrieveQueryError = ErrorType<unknown>
+
+/** A client's messages, newest first, and her consents to notifications. */
+export function useMessagingClientsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingClientsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingClientsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingClientsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** A client's messages, newest first, and her consents to notifications. */
+export function useMessagingClientsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingClientsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingClientsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingClientsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** A client's messages, newest first, and her consents to notifications. */
+export function useMessagingClientsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingClientsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** A client's messages, newest first, and her consents to notifications. */
+export function useMessagingClientsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingClientsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingClientsRetrieveQueryOptions(clientId, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingSendCreateUrl = () => {
+  return `/api/messaging/send/`
+}
+
+/**
+ * Sends a manual message now. The answer is the message with its status: sent, or
+ * scheduled again when the provider did not answer (it retries).
+ */
+export const messagingSendCreate = async (
+  draftRequest: DraftRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<VisitMessage> => {
+  return apiFetch<VisitMessage>(getMessagingSendCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(draftRequest),
+  })
+}
+
+export const getMessagingSendCreateMutationKey = () => ['messagingSendCreate'] as const
+
+export const getMessagingSendCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingSendCreate>>,
+    TError,
+    MessagingSendCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingSendCreate>>,
+  TError,
+  MessagingSendCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingSendCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingSendCreate>>,
+    MessagingSendCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return messagingSendCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingSendCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingSendCreate>>
+>
+export type MessagingSendCreateMutationBody = DraftRequest
+export type MessagingSendCreateMutationError = ErrorType<unknown>
+export type MessagingSendCreateMutationVariables = { data: DraftRequest }
+
+/**
+ * Sends a manual message now. The answer is the message with its status: sent, or
+ * scheduled again when the provider did not answer (it retries).
+ */
+export const useMessagingSendCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingSendCreate>>,
+      TError,
+      MessagingSendCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingSendCreate>>,
+  TError,
+  MessagingSendCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingSendCreateMutationOptions(options), queryClient)
+}
+export const getMessagingSendPreviewCreateUrl = () => {
+  return `/api/messaging/send/preview/`
+}
+
+/**
+ * The editor of a manual message: a template filled in, the counter and who gets it.
+ */
+export const messagingSendPreviewCreate = async (
+  sendPreviewInputRequest: SendPreviewInputRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SendPreview> => {
+  return apiFetch<SendPreview>(getMessagingSendPreviewCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(sendPreviewInputRequest),
+  })
+}
+
+export const getMessagingSendPreviewCreateMutationKey = () =>
+  ['messagingSendPreviewCreate'] as const
+
+export const getMessagingSendPreviewCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingSendPreviewCreate>>,
+    TError,
+    MessagingSendPreviewCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingSendPreviewCreate>>,
+  TError,
+  MessagingSendPreviewCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingSendPreviewCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingSendPreviewCreate>>,
+    MessagingSendPreviewCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return messagingSendPreviewCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingSendPreviewCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingSendPreviewCreate>>
+>
+export type MessagingSendPreviewCreateMutationBody = SendPreviewInputRequest
+export type MessagingSendPreviewCreateMutationError = ErrorType<unknown>
+export type MessagingSendPreviewCreateMutationVariables = { data: SendPreviewInputRequest }
+
+/** The editor of a manual message: a template filled in, the counter and who gets it. */
+export const useMessagingSendPreviewCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingSendPreviewCreate>>,
+      TError,
+      MessagingSendPreviewCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingSendPreviewCreate>>,
+  TError,
+  MessagingSendPreviewCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingSendPreviewCreateMutationOptions(options), queryClient)
+}
 export const getMessagingSettingsRetrieveUrl = () => {
   return `/api/messaging/settings/`
 }
@@ -1236,7 +1551,7 @@ export const getMessagingVisitsAfterVisitCreateUrl = (bookingId: number) => {
 }
 
 /**
- * "Wyślij teraz" or "Pomiń" for the message after a closed visit.
+ * The buttons "Wyślij teraz" and "Pomiń" for the message after a closed visit.
  */
 export const messagingVisitsAfterVisitCreate = async (
   bookingId: number,
@@ -1300,7 +1615,7 @@ export type MessagingVisitsAfterVisitCreateMutationVariables = {
   data: AfterVisitActionRequest
 }
 
-/** "Wyślij teraz" or "Pomiń" for the message after a closed visit. */
+/** The buttons "Wyślij teraz" and "Pomiń" for the message after a closed visit. */
 export const useMessagingVisitsAfterVisitCreate = <TError = ErrorType<unknown>, TContext = unknown>(
   options?: {
     mutation?: UseMutationOptions<

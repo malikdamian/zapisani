@@ -8,6 +8,7 @@ from .api import (
     MessagingTestView,
 )
 from .reports import DeliveryReportView
+from .send_api import ClientMessagesView, SendPreviewView, SendView
 from .visits_api import AfterVisitActionView, VisitMessagesView
 
 router = SimpleRouter()
@@ -21,6 +22,13 @@ urlpatterns = [
     ),
     path("messaging/status/", MessagingStatusView.as_view(), name="messaging-status"),
     path("messaging/test/", MessagingTestView.as_view(), name="messaging-test"),
+    path("messaging/send/", SendView.as_view(), name="messaging-send"),
+    path("messaging/send/preview/", SendPreviewView.as_view(), name="messaging-send-preview"),
+    path(
+        "messaging/clients/<int:client_id>/",
+        ClientMessagesView.as_view(),
+        name="messaging-client",
+    ),
     path(
         "messaging/visits/<int:booking_id>/",
         VisitMessagesView.as_view(),

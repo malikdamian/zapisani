@@ -12,6 +12,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from clients.models import Client
 from core.models import Membership, Perm, User
+from messaging.visit_changes import after_move, after_salon_cancel
 
 from .models import (
     ACTIVE_STATUSES,
@@ -241,6 +242,10 @@ def update_visit(
                 _write_items(booking, plan)
 
         _save_or_explain(booking, new or current, save)
+        if plan is not None:
+            old_start = min((request.starts_at for request in current), default=None)
+            if old_start != min(request.starts_at for request in new):
+                after_move(booking, membership.user)
     return booking
 
 
@@ -251,7 +256,9 @@ def change_status(
     status: str,
     reason: str = "",
     note: str = "",
+    notify_client: bool = False,
 ) -> Booking:
+    """``notify_client`` ("Powiadom klientkę") sends a message when the salon cancels."""
     with transaction.atomic():
         booking = _lock(booking, version)
         old = booking.status
@@ -294,6 +301,8 @@ def change_status(
         elif old in CANCELLED_STATUSES:
             booking.cancel_reason, booking.cancel_note = "", ""
         _save_or_explain(booking, current, lambda: _write_status(booking, status, membership.user))
+        if status == S.CANCELLED_SALON and notify_client:
+            after_salon_cancel(booking, membership.user)
     return booking
 
 

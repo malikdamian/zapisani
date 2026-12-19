@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 23:19+0100\n"
+"POT-Creation-Date: 2026-12-19 23:38+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -16,16 +16,16 @@ msgstr ""
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
-#: bookings/api.py:291
+#: bookings/api.py:296
 msgid "Give the first and the last day."
 msgstr "Podaj pierwszy i ostatni dzień."
 
-#: bookings/api.py:294 scheduling/calendar_api.py:38
+#: bookings/api.py:299 scheduling/calendar_api.py:38
 #, python-format
 msgid "Choose at most %(days)d days."
 msgstr "Wybierz najwyżej %(days)d dni."
 
-#: bookings/api.py:591 bookings/rules.py:97
+#: bookings/api.py:597 bookings/rules.py:97
 msgid "Enter the length of the visit."
 msgstr "Podaj czas trwania wizyty."
 
@@ -281,61 +281,61 @@ msgstr "%(person)s pracuje tego dnia %(span)s. Wizyta wychodzi poza grafik."
 msgid "%(person)s does not do %(service)s."
 msgstr "%(person)s nie wykonuje usługi %(service)s."
 
-#: bookings/visits.py:88
+#: bookings/visits.py:89
 msgid "You can change only your own visits."
 msgstr "Możesz zmieniać tylko swoje wizyty."
 
-#: bookings/visits.py:90
+#: bookings/visits.py:91
 msgid "Only people who manage all visits can change past visits."
 msgstr ""
 "Minione wizyty może zmieniać tylko osoba, która zarządza wszystkimi wizytami."
 
-#: bookings/visits.py:102
+#: bookings/visits.py:103
 msgid "You cannot save a visit despite the warnings."
 msgstr "Nie możesz zapisać wizyty mimo ostrzeżeń."
 
-#: bookings/visits.py:168
+#: bookings/visits.py:169
 msgid "This time has just been booked by someone else."
 msgstr "Ktoś właśnie zajął ten termin."
 
-#: bookings/visits.py:215
+#: bookings/visits.py:216
 msgid "A deleted visit cannot be changed."
 msgstr "Usuniętej wizyty nie można zmienić."
 
-#: bookings/visits.py:219
+#: bookings/visits.py:220
 msgid "Only planned visits can be moved. Restore the visit first."
 msgstr "Przenieść można tylko zaplanowaną wizytę. Najpierw ją przywróć."
 
-#: bookings/visits.py:261
+#: bookings/visits.py:268
 msgid "A visit is completed by closing it (Rozlicz)."
 msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
 
-#: bookings/visits.py:264
+#: bookings/visits.py:271
 msgid "Correct the checkout first: voiding it reopens the visit."
 msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
 
-#: bookings/visits.py:268
+#: bookings/visits.py:275
 msgid "Only people who correct visits can change this one."
 msgstr "Tę wizytę może zmienić tylko osoba, która poprawia zakończone wizyty."
 
-#: bookings/visits.py:273
+#: bookings/visits.py:280
 #, python-format
 msgid "A visit with the status “%(old)s” cannot become “%(new)s”."
 msgstr "Wizyty o statusie „%(old)s” nie można zmienić na „%(new)s”."
 
-#: bookings/visits.py:279
+#: bookings/visits.py:286
 msgid "Only the owner can delete a visit."
 msgstr "Wizytę może usunąć tylko właściciel."
 
-#: bookings/visits.py:288
+#: bookings/visits.py:295
 msgid "Choose why the visit is cancelled."
 msgstr "Wybierz powód odwołania."
 
-#: bookings/visits.py:291
+#: bookings/visits.py:298
 msgid "This reason does not fit the status."
 msgstr "Ten powód nie pasuje do statusu."
 
-#: bookings/visits.py:318
+#: bookings/visits.py:327
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
@@ -1632,6 +1632,18 @@ msgstr "Wiadomość próbna"
 msgid "The e-mail was not sent. Check the e-mail settings of the server."
 msgstr "Nie udało się wysłać e-maila. Sprawdź ustawienia e-maila na serwerze."
 
+#: messaging/manual.py:51
+msgid "You cannot send messages to clients."
+msgstr "Nie możesz wysyłać wiadomości do klientów."
+
+#: messaging/manual.py:111
+msgid "Only people who manage messages can send without consent."
+msgstr "Bez zgody może wysłać tylko osoba zarządzająca wiadomościami."
+
+#: messaging/manual.py:113
+msgid "Write the message."
+msgstr "Wpisz treść wiadomości."
+
 #: messaging/models.py:24
 msgid "Reminder"
 msgstr "Przypomnienie"
@@ -1873,15 +1885,19 @@ msgstr "wysłana"
 msgid "delivered at"
 msgstr "doręczona"
 
-#: messaging/models.py:239
+#: messaging/models.py:235
+msgid "sent without consent"
+msgstr "wysłana bez zgody"
+
+#: messaging/models.py:242
 msgid "sent by"
 msgstr "wysłał(a)"
 
-#: messaging/models.py:245
+#: messaging/models.py:248
 msgid "message"
 msgstr "wiadomość"
 
-#: messaging/models.py:246
+#: messaging/models.py:249
 msgid "messages"
 msgstr "wiadomości"
 
@@ -1889,7 +1905,8 @@ msgstr "wiadomości"
 msgid "Reminders are turned off."
 msgstr "Przypomnienia są wyłączone."
 
-#: messaging/outbox.py:275
+#: messaging/outbox.py:275 messaging/outbox.py:289
+#: messaging/visit_changes.py:72
 msgid "The visit was cancelled."
 msgstr "Wizyta została odwołana."
 
@@ -1906,6 +1923,14 @@ msgstr "Wizyta została przeniesiona."
 #: messaging/outbox.py:286
 msgid "The visit is not closed any more."
 msgstr "Wizyta nie jest już rozliczona."
+
+#: messaging/outbox.py:291 messaging/visit_changes.py:53
+msgid "The visit was changed again."
+msgstr "Wizyta została zmieniona ponownie."
+
+#: messaging/outbox.py:294
+msgid "The visit was restored."
+msgstr "Wizyta została przywrócona."
 
 #: messaging/providers.py:125
 msgid "SMSAPI did not answer."
@@ -1927,11 +1952,15 @@ msgstr "Brak numeru telefonu."
 msgid "No e-mail address."
 msgstr "Brak adresu e-mail."
 
-#: messaging/visits_api.py:106
+#: messaging/send_api.py:54
+msgid "Choose the client or the visit."
+msgstr "Wybierz klientkę albo wizytę."
+
+#: messaging/visits_api.py:108
 msgid "This visit has no message after the visit to skip."
 msgstr "Ta wizyta nie ma wiadomości po wizycie do pominięcia."
 
-#: messaging/visits_api.py:108
+#: messaging/visits_api.py:110
 msgid "Skipped by hand."
 msgstr "Pominięte ręcznie."
 

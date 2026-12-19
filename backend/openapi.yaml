@@ -3321,6 +3321,84 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/messaging/clients/{client_id}/:
+    get:
+      operationId: messaging_clients_retrieve
+      description: A client's messages, newest first, and her consents to notifications.
+      parameters:
+      - in: path
+        name: client_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientMessages'
+          description: ''
+  /api/messaging/send/:
+    post:
+      operationId: messaging_send_create
+      description: |-
+        Sends a manual message now. The answer is the message with its status: sent, or
+        scheduled again when the provider did not answer (it retries).
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DraftRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DraftRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitMessage'
+          description: ''
+  /api/messaging/send/preview/:
+    post:
+      operationId: messaging_send_preview_create
+      description: 'The editor of a manual message: a template filled in, the counter
+        and who gets it.'
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendPreviewInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SendPreviewInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SendPreviewInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SendPreview'
+          description: ''
   /api/messaging/settings/:
     get:
       operationId: messaging_settings_retrieve
@@ -3561,7 +3639,8 @@ paths:
   /api/messaging/visits/{booking_id}/after-visit/:
     post:
       operationId: messaging_visits_after_visit_create
-      description: '"Wyślij teraz" or "Pomiń" for the message after a closed visit.'
+      description: The buttons "Wyślij teraz" and "Pomiń" for the message after a
+        closed visit.
       parameters:
       - in: path
         name: booking_id
@@ -7711,6 +7790,20 @@ components:
           description: 'The Beautymanago client export: XLSX, CSV or TSV.'
       required:
       - file
+    ClientMessages:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisitMessage'
+        consents:
+          allOf:
+          - $ref: '#/components/schemas/Consents'
+          description: Her current consents to notifications.
+      required:
+      - consents
+      - messages
     ClientRef:
       type: object
       properties:
@@ -8180,6 +8273,16 @@ components:
         * `reception` - At the reception
         * `form` - Form
         * `online` - Online
+    Consents:
+      type: object
+      properties:
+        sms:
+          type: boolean
+        email:
+          type: boolean
+      required:
+      - email
+      - sms
     ContractTypeEnum:
       enum:
       - employment
@@ -8522,6 +8625,36 @@ components:
       - staff_member
       - staff_member_name
       - vat_rate
+    DraftRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        booking:
+          type: integer
+          nullable: true
+          description: The visit the message is about; its client gets it.
+        client:
+          type: integer
+          nullable: true
+          description: 'Without a visit: who gets it.'
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        subject:
+          type: string
+          default: ''
+          maxLength: 200
+        text:
+          type: string
+          default: ''
+        ignore_consent:
+          type: boolean
+          default: false
+          description: Send without the client's consent (manage_messaging, after
+            a confirmation).
+      required:
+      - channel
     DuplicatePair:
       type: object
       properties:
@@ -9306,6 +9439,40 @@ components:
         * `sms` - SMS
         * `email` - E-mail
         * `sms_or_email` - SMS, or e-mail when SMS is not possible
+    MessageKindEnum:
+      enum:
+      - reminder
+      - after_visit
+      - moved
+      - cancelled
+      - confirmation
+      - manual
+      type: string
+      description: |-
+        * `reminder` - Reminder
+        * `after_visit` - After the visit
+        * `moved` - Moved visit
+        * `cancelled` - Cancelled visit
+        * `confirmation` - Confirmation
+        * `manual` - Manual message
+    MessageStatusEnum:
+      enum:
+      - scheduled
+      - sending
+      - sent
+      - delivered
+      - failed
+      - skipped
+      - cancelled
+      type: string
+      description: |-
+        * `scheduled` - Scheduled
+        * `sending` - Sending
+        * `sent` - Sent
+        * `delivered` - Delivered
+        * `failed` - Failed
+        * `skipped` - Skipped
+        * `cancelled` - Cancelled
     MessageTemplate:
       type: object
       description: |-
@@ -13012,6 +13179,83 @@ components:
       properties:
         time_off_requires_approval:
           type: boolean
+    SendPreview:
+      type: object
+      properties:
+        subject:
+          type: string
+          description: 'For the editor: the template''s, or as sent.'
+        text:
+          type: string
+          description: 'For the editor: the template''s, or as sent.'
+        sent_text:
+          type: string
+          description: 'What goes out: Polish letters replaced in SMS.'
+        sms:
+          allOf:
+          - $ref: '#/components/schemas/SmsCount'
+          nullable: true
+        to:
+          type: string
+          description: The phone or e-mail; empty when there is none.
+        problem:
+          type: string
+          description: Why it cannot go as it is; empty when it can.
+        consent_missing:
+          type: boolean
+          description: 'Only the consent is missing: manage_messaging may send it
+            anyway.'
+      required:
+      - consent_missing
+      - problem
+      - sent_text
+      - sms
+      - subject
+      - text
+      - to
+    SendPreviewInputRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        booking:
+          type: integer
+          nullable: true
+          description: The visit the message is about; its client gets it.
+        client:
+          type: integer
+          nullable: true
+          description: 'Without a visit: who gets it.'
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        subject:
+          type: string
+          default: ''
+          maxLength: 200
+        text:
+          type: string
+          default: ''
+        ignore_consent:
+          type: boolean
+          default: false
+          description: Send without the client's consent (manage_messaging, after
+            a confirmation).
+        template:
+          default: ''
+          description: |-
+            Start from this template: its text, filled in, replaces ``text``.
+
+            * `reminder` - Reminder
+            * `after_visit` - After the visit
+            * `moved` - Moved visit
+            * `cancelled` - Cancelled visit
+            * `confirmation` - Confirmation
+          oneOf:
+          - $ref: '#/components/schemas/MessageTemplateKindEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+      required:
+      - channel
     SenderStatusEnum:
       enum:
       - active
@@ -13857,6 +14101,11 @@ components:
           type: string
           default: ''
           maxLength: 500
+        notify_client:
+          type: boolean
+          default: false
+          description: '"Powiadom klientkę": a message when the salon cancels a visit
+            that is ahead.'
       required:
       - status
       - version
@@ -14076,7 +14325,7 @@ components:
           readOnly: true
         kind:
           allOf:
-          - $ref: '#/components/schemas/VisitMessageKindEnum'
+          - $ref: '#/components/schemas/MessageKindEnum'
           readOnly: true
         channel:
           allOf:
@@ -14084,7 +14333,7 @@ components:
           readOnly: true
         status:
           allOf:
-          - $ref: '#/components/schemas/VisitMessageStatusEnum'
+          - $ref: '#/components/schemas/MessageStatusEnum'
           readOnly: true
         recipient:
           type: string
@@ -14136,40 +14385,6 @@ components:
       - status
       - subject
       - text
-    VisitMessageKindEnum:
-      enum:
-      - reminder
-      - after_visit
-      - moved
-      - cancelled
-      - confirmation
-      - manual
-      type: string
-      description: |-
-        * `reminder` - Reminder
-        * `after_visit` - After the visit
-        * `moved` - Moved visit
-        * `cancelled` - Cancelled visit
-        * `confirmation` - Confirmation
-        * `manual` - Manual message
-    VisitMessageStatusEnum:
-      enum:
-      - scheduled
-      - sending
-      - sent
-      - delivered
-      - failed
-      - skipped
-      - cancelled
-      type: string
-      description: |-
-        * `scheduled` - Scheduled
-        * `sending` - Sending
-        * `sent` - Sent
-        * `delivered` - Delivered
-        * `failed` - Failed
-        * `skipped` - Skipped
-        * `cancelled` - Cancelled
     VisitMessages:
       type: object
       properties:

@@ -40,6 +40,7 @@ TEMPLATE_KINDS = (
     MessageKind.CANCELLED,
     MessageKind.CONFIRMATION,
 )
+TEMPLATE_KIND_CHOICES = [(kind.value, kind.label) for kind in TEMPLATE_KINDS]
 
 
 class Channel(models.TextChoices):
@@ -153,9 +154,7 @@ class MessagingSettings(TenantScopedModel):
 class MessageTemplate(TenantScopedModel):
     """The text of one kind of message for one channel (SMS i e-mail > Szablony)."""
 
-    kind = models.CharField(
-        _("kind"), max_length=20, choices=[(kind.value, kind.label) for kind in TEMPLATE_KINDS]
-    )
+    kind = models.CharField(_("kind"), max_length=20, choices=TEMPLATE_KIND_CHOICES)
     channel = models.CharField(_("channel"), max_length=10, choices=Channel.choices)
     is_enabled = models.BooleanField(_("enabled"), default=True)
     # E-mail only.
@@ -230,6 +229,9 @@ class Message(TenantScopedModel):
     visit_starts_at = models.DateTimeField(_("visit start"), null=True, blank=True)
     sent_at = models.DateTimeField(_("sent at"), null=True, blank=True)
     delivered_at = models.DateTimeField(_("delivered at"), null=True, blank=True)
+    # A manual message sent without the client's consent, confirmed by someone with
+    # manage_messaging (DECISIONS.md "SMS / e-mail").
+    consent_overridden = models.BooleanField(_("sent without consent"), default=False)
     created_by = models.ForeignKey(
         User,
         on_delete=models.PROTECT,

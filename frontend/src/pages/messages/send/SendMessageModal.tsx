@@ -1,0 +1,234 @@
+import {
+  Alert,
+  Badge,
+  Button,
+  Checkbox,
+  Chip,
+  Group,
+  Modal,
+  Stack,
+  Text,
+  Textarea,
+  TextInput,
+} from '@mantine/core'
+import { useDebouncedValue } from '@mantine/hooks'
+import { notifications } from '@mantine/notifications'
+import { useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { apiErrorMessages } from '../../../api/client'
+import {
+  useMessagingSendCreate,
+  useMessagingSendPreviewCreate,
+} from '../../../api/generated/messaging/messaging'
+import type { SendPreview } from '../../../api/generated/model'
+import { useCurrentUser } from '../../../auth/useMe'
+import { formatMoney, formatPhone } from '../../../lib/format'
+import { TEMPLATE_KINDS, type TemplateKind } from '../messaging'
+
+type Channel = 'sms' | 'email'
+type Choice = TemplateKind | 'none'
+
+type Props = {
+  opened: boolean
+  onClose: () => void
+  channel: Channel
+  /** Who gets it: the visit's client, or the client of the card. */
+  clientName: string
+  bookingId?: number
+  clientId?: number
+}
+
+/** "Wyślij SMS" / "Wyślij e-mail": a manual message from a visit or a client card. */
+export function SendMessageModal(props: Props) {
+  const { t } = useTranslation()
+  return (
+    <Modal
+      opened={props.opened}
+      onClose={props.onClose}
+      size="lg"
+      title={t(`sendMessage.title.${props.channel}`, { name: props.clientName })}
+    >
+      {/* A new form each time it opens, so an old text never comes back. */}
+      {props.opened && <SendForm {...props} />}
+    </Modal>
+  )
+}
+
+function SendForm({ onClose, channel, bookingId, clientId }: Props) {
+  const { t } = useTranslation()
+  const me = useCurrentUser()
+  const queryClient = useQueryClient()
+  const [choice, setChoice] = useState<Choice>(bookingId ? 'confirmation' : 'none')
+  const [subject, setSubject] = useState('')
+  const [text, setText] = useState('')
+  const [ignoreConsent, setIgnoreConsent] = useState(false)
+  const [preview, setPreview] = useState<SendPreview>()
+  const [error, setError] = useState<string>()
+  const target = { booking: bookingId ?? null, client: clientId ?? null, channel }
+  const inline = { mutation: { meta: { errorHandledInline: true } } }
+  // Two calls: TanStack runs the callbacks of a mutate() only for the latest call of a hook.
+  const { mutate: fillTemplate } = useMessagingSendPreviewCreate(inline)
+  const { mutate } = useMessagingSendPreviewCreate(inline)
+  const send = useMessagingSendCreate(inline)
+
+  // A template fills the editor; the person can change the text afterwards.
+  useEffect(() => {
+    if (choice === 'none') return
+    fillTemplate(
+      { data: { ...target, template: choice } },
+      {
+        onSuccess: (result) => {
+          setSubject(result.subject)
+          setText(result.text)
+        },
+      },
+    )
+    // Only a new choice of template fills the editor again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [choice])
+
+  const [typed] = useDebouncedValue(JSON.stringify([subject, text]), 300)
+  useEffect(() => {
+    const [typedSubject, typedText] = JSON.parse(typed) as [string, string]
+    mutate(
+      { data: { ...target, subject: typedSubject, text: typedText } },
+      {
+        onSuccess: (result) => {
+          setPreview(result)
+          setError(undefined)
+        },
+        onError: (problem) => {
+          const found = apiErrorMessages(problem)
+          setPreview(undefined)
+          setError(found.fields.text ?? found.message ?? t('errors.generic'))
+        },
+      },
+    )
+    // The target is fixed while the window is open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [typed, mutate, t])
+
+  const canIgnore = Boolean(preview?.consent_missing && me.permissions.includes('manage_messaging'))
+  const blocked = Boolean(preview?.problem) && !(canIgnore && ignoreConsent)
+
+  const submit = () => {
+    setError(undefined)
+    send.mutate(
+      { data: { ...target, subject, text, ignore_consent: canIgnore && ignoreConsent } },
+      {
+        onSuccess: (message) => {
+          void queryClient.invalidateQueries({
+            predicate: (query) => String(query.queryKey[0]).startsWith('/api/messaging/'),
+          })
+          notifications.show({
+            color: message.status === 'sent' ? 'green' : 'orange',
+            message:
+              message.status === 'sent'
+                ? t('sendMessage.sent', {
+                    to: channel === 'sms' ? formatPhone(message.recipient) : message.recipient,
+                  })
+                : t('sendMessage.retrying'),
+          })
+          onClose()
+        },
+        onError: (problem) => {
+          const found = apiErrorMessages(problem)
+          setError(
+            found.fields.text ??
+              found.message ??
+              Object.values(found.fields)[0] ??
+              t('errors.generic'),
+          )
+        },
+      },
+    )
+  }
+
+  return (
+    <Stack gap="sm">
+      {preview?.to && (
+        <Text size="sm" c="dimmed">
+          {channel === 'sms' ? formatPhone(preview.to) : preview.to}
+        </Text>
+      )}
+      <Stack gap={6}>
+        <Text size="sm" fw={600}>
+          {t('sendMessage.template')}
+        </Text>
+        <Chip.Group value={choice} onChange={(value) => setChoice(value as Choice)}>
+          <Group gap={6}>
+            {[...TEMPLATE_KINDS, 'none' as const].map((kind) => (
+              <Chip key={kind} value={kind} size="sm">
+                {kind === 'none' ? t('sendMessage.noTemplate') : t(`messaging.kinds.${kind}`)}
+              </Chip>
+            ))}
+          </Group>
+        </Chip.Group>
+      </Stack>
+      {channel === 'email' && (
+        <TextInput
+          label={t('messaging.templates.subject')}
+          value={subject}
+          onChange={(event) => setSubject(event.currentTarget.value)}
+        />
+      )}
+      <Textarea
+        label={t('messaging.templates.text')}
+        autosize
+        minRows={4}
+        value={text}
+        onChange={(event) => setText(event.currentTarget.value)}
+      />
+      {channel === 'sms' && preview?.sms && (
+        <Group gap="sm">
+          <Badge
+            size="lg"
+            variant="light"
+            color={preview.sms.parts > 1 ? 'orange' : 'green'}
+            tt="none"
+          >
+            {t('messaging.templates.count', {
+              characters: preview.sms.characters,
+              parts: preview.sms.parts,
+              cost: formatMoney(preview.sms.cost),
+            })}
+          </Badge>
+          {preview.sent_text !== text && (
+            <Text size="xs" c="dimmed">
+              {t('sendMessage.stripped')}
+            </Text>
+          )}
+        </Group>
+      )}
+      {preview?.problem && (
+        <Alert color={canIgnore ? 'orange' : 'red'} variant="light">
+          <Stack gap={6}>
+            <Text size="sm">{preview.problem}</Text>
+            {canIgnore && (
+              <Checkbox
+                label={t('sendMessage.ignoreConsent')}
+                checked={ignoreConsent}
+                onChange={(event) => setIgnoreConsent(event.currentTarget.checked)}
+              />
+            )}
+          </Stack>
+        </Alert>
+      )}
+      {error && <Alert color="red">{error}</Alert>}
+      <Group justify="flex-end" gap="xs">
+        <Button variant="default" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+        <Button
+          onClick={submit}
+          loading={send.isPending}
+          disabled={!text.trim() || blocked || Boolean(error)}
+        >
+          {t(`sendMessage.send.${channel}`)}
+        </Button>
+      </Group>
+    </Stack>
+  )
+}

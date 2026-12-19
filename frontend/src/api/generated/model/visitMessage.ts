@@ -5,14 +5,14 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ConsentChannelEnum } from './consentChannelEnum'
-import type { VisitMessageKindEnum } from './visitMessageKindEnum'
-import type { VisitMessageStatusEnum } from './visitMessageStatusEnum'
+import type { MessageKindEnum } from './messageKindEnum'
+import type { MessageStatusEnum } from './messageStatusEnum'
 
 export interface VisitMessage {
   readonly id: number
-  readonly kind: VisitMessageKindEnum
+  readonly kind: MessageKindEnum
   readonly channel: ConsentChannelEnum
-  readonly status: VisitMessageStatusEnum
+  readonly status: MessageStatusEnum
   readonly recipient: string
   readonly subject: string
   readonly text: string

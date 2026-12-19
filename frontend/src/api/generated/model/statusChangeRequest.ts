@@ -13,4 +13,6 @@ export interface StatusChangeRequest {
   cancel_reason?: (typeof StatusChangeRequestCancelReason)[keyof typeof StatusChangeRequestCancelReason]
   /** @maxLength 500 */
   cancel_note?: string
+  /** "Powiadom klientkę": a message when the salon cancels a visit that is ahead. */
+  notify_client?: boolean
 }

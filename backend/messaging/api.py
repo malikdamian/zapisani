@@ -35,7 +35,7 @@ from .rendering import (
     sample_values,
     unknown_variables,
 )
-from .sms_text import count_sms, sms_text
+from .sms_text import SmsCount, count_sms, sms_text
 from .templates import create_default_templates, messaging_settings
 
 MESSAGING_PERMISSIONS: list[type[BasePermission]] = [
@@ -180,16 +180,16 @@ def rendered(
     if channel != Channel.SMS:
         return {"subject": render(subject, values), "text": email_body(text, values), "sms": None}
     sent = sms_text(body, settings.strip_diacritics)
-    count = count_sms(sent)
+    return {"subject": "", "text": sent, "sms": sms_count_data(count_sms(sent), settings)}
+
+
+def sms_count_data(count: SmsCount, settings: MessagingSettings) -> dict[str, Any]:
+    """For ``SmsCountSerializer``: the count with its estimated cost."""
     return {
-        "subject": "",
-        "text": sent,
-        "sms": {
-            "characters": count.characters,
-            "parts": count.parts,
-            "unicode_characters": list(count.unicode_characters),
-            "cost": count.parts * settings.sms_part_price,
-        },
+        "characters": count.characters,
+        "parts": count.parts,
+        "unicode_characters": list(count.unicode_characters),
+        "cost": count.parts * settings.sms_part_price,
     }
 
 

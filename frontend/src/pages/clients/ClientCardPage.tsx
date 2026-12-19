@@ -53,6 +53,7 @@ import { canBook } from '../calendar/visitForm'
 import { ClientCounters, ClientVisitsTab } from './ClientVisits'
 import { MergeModal } from './MergeModal'
 import { birthdayLabel, clientName } from './clients'
+import { ClientMessages } from './ClientMessages'
 import { ConsentsSection } from './ConsentsSection'
 import { useRefreshClients } from './queries'
 
@@ -243,6 +244,7 @@ function ClientCard({ client }: { client: Client }) {
       <Tabs defaultValue="visits" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="visits">{t('clients.card.tabs.visits')}</Tabs.Tab>
+          <Tabs.Tab value="messages">{t('clients.card.tabs.messages')}</Tabs.Tab>
           <Tabs.Tab value="data">{t('clients.card.tabs.data')}</Tabs.Tab>
           <Tabs.Tab value="history">{t('clients.card.tabs.history')}</Tabs.Tab>
         </Tabs.List>
@@ -254,6 +256,9 @@ function ClientCard({ client }: { client: Client }) {
         </Tabs.Panel>
         <Tabs.Panel value="visits" pt="md">
           <ClientVisitsTab client={client} />
+        </Tabs.Panel>
+        <Tabs.Panel value="messages" pt="md">
+          <ClientMessages client={client} />
         </Tabs.Panel>
         <Tabs.Panel value="history" pt="md">
           <Paper withBorder p="lg">
