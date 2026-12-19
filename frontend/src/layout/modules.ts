@@ -39,8 +39,7 @@ export const modules: AppModule[] = [
   },
   { key: 'finance', path: '/finance', anyOf: ['view_finance', 'cash_desk'], ready: true },
   { key: 'vouchers', path: '/vouchers', anyOf: ['cash_desk', 'view_finance'], ready: true },
-  // Not built yet; shown as "wkrótce" only to those who book for everyone, not to staff.
-  { key: 'messages', path: '/messages', anyOf: ['manage_all_bookings'] },
+  { key: 'messages', path: '/messages', anyOf: ['manage_messaging'], ready: true },
   { key: 'reports', path: '/reports', anyOf: ['view_finance'], ready: true },
   {
     key: 'settings',

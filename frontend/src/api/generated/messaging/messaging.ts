@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  ConnectionStatus,
   HistoryEntry,
   MessageTemplate,
   MessagingSettings,
@@ -28,6 +29,8 @@ import type {
   PatchedMessagingSettingsRequest,
   Preview,
   PreviewInputRequest,
+  TestMessage,
+  TestMessageInputRequest,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -298,6 +301,132 @@ export const useMessagingSettingsPartialUpdate = <TError = ErrorType<unknown>, T
 > => {
   return useMutation(getMessagingSettingsPartialUpdateMutationOptions(options), queryClient)
 }
+export const getMessagingStatusRetrieveUrl = () => {
+  return `/api/messaging/status/`
+}
+
+/**
+ * SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up.
+ */
+export const messagingStatusRetrieve = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ConnectionStatus> => {
+  return apiFetch<ConnectionStatus>(getMessagingStatusRetrieveUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingStatusRetrieveQueryKey = () => {
+  return [`/api/messaging/status/`] as const
+}
+
+export const getMessagingStatusRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingStatusRetrieveQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingStatusRetrieve>>> = ({
+    signal,
+  }) => messagingStatusRetrieve({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MessagingStatusRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingStatusRetrieve>>
+>
+export type MessagingStatusRetrieveQueryError = ErrorType<unknown>
+
+/** SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up. */
+export function useMessagingStatusRetrieve<
+  TData = Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingStatusRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up. */
+export function useMessagingStatusRetrieve<
+  TData = Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingStatusRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up. */
+export function useMessagingStatusRetrieve<
+  TData = Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up. */
+export function useMessagingStatusRetrieve<
+  TData = Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingStatusRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getMessagingTemplatesListUrl = () => {
   return `/api/messaging/templates/`
 }
@@ -874,4 +1003,92 @@ export const useMessagingTemplatesPreviewCreate = <TError = ErrorType<unknown>, 
   TContext
 > => {
   return useMutation(getMessagingTemplatesPreviewCreateMutationOptions(options), queryClient)
+}
+export const getMessagingTestCreateUrl = () => {
+  return `/api/messaging/test/`
+}
+
+/**
+ * Sends a test message with the sample visit, now: an SMS to the given number, an e-mail to
+ * the person's own address. It is not logged: it is about no client.
+ */
+export const messagingTestCreate = async (
+  testMessageInputRequest: TestMessageInputRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TestMessage> => {
+  return apiFetch<TestMessage>(getMessagingTestCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(testMessageInputRequest),
+  })
+}
+
+export const getMessagingTestCreateMutationKey = () => ['messagingTestCreate'] as const
+
+export const getMessagingTestCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingTestCreate>>,
+    TError,
+    MessagingTestCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingTestCreate>>,
+  TError,
+  MessagingTestCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingTestCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingTestCreate>>,
+    MessagingTestCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return messagingTestCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingTestCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingTestCreate>>
+>
+export type MessagingTestCreateMutationBody = TestMessageInputRequest
+export type MessagingTestCreateMutationError = ErrorType<unknown>
+export type MessagingTestCreateMutationVariables = { data: TestMessageInputRequest }
+
+/**
+ * Sends a test message with the sample visit, now: an SMS to the given number, an e-mail to
+ * the person's own address. It is not logged: it is about no client.
+ */
+export const useMessagingTestCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingTestCreate>>,
+      TError,
+      MessagingTestCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingTestCreate>>,
+  TError,
+  MessagingTestCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingTestCreateMutationOptions(options), queryClient)
 }

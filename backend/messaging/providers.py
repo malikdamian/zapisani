@@ -47,15 +47,32 @@ class SmsError(Exception):
 class Writer(Protocol):
     def write(self, text: str, /) -> object: ...
 
+    def flush(self) -> object: ...
+
+
+@dataclass(frozen=True)
+class SmsAccount:
+    """What the provider says about the account; ``None`` where it cannot tell."""
+
+    connected: bool
+    # SMSAPI's points: PLN on a prepaid account.
+    balance: Decimal | None = None
+    # "active", "pending" (registered, not approved yet), "missing" or "" without a name.
+    sender_status: str = ""
+    error: str = ""
+
 
 class SmsProvider(Protocol):
     def send(self, sms: Sms) -> SentSms: ...
+
+    def account(self, sender: str) -> SmsAccount: ...
 
 
 class SmsApiProvider:
     """SMSAPI.pl (https://www.smsapi.pl/docs, "Wysyłka SMS" and "Kody błędów")."""
 
-    URL = "https://api.smsapi.pl/sms.do"
+    API = "https://api.smsapi.pl"
+    URL = f"{API}/sms.do"
     TIMEOUT = 10.0
     # Errors about the message itself: invalid text or number, sender, blacklists.
     PERMANENT_ERRORS = frozenset({11, 12, 13, 14, 33, 57, 59})
@@ -89,6 +106,36 @@ class SmsApiProvider:
         if self.notify_url:
             data["notify_url"] = self.notify_url
         return data
+
+    def account(self, sender: str) -> SmsAccount:
+        """The balance ("Profil" in the docs) and the sender name's status ("Pola nadawcy")."""
+        try:
+            with self.client() as http:
+                profile = http.get(f"{self.API}/profile").json()
+                status: Any = (
+                    http.get(f"{self.API}/sms/sendernames/{sender}").json() if sender else {}
+                )
+        except (httpx.HTTPError, ValueError) as error:
+            return SmsAccount(connected=False, error=f"SMSAPI: {error}")
+        if not isinstance(profile, dict) or "points" not in profile:
+            message = profile.get("message", "") if isinstance(profile, dict) else ""
+            return SmsAccount(connected=False, error=f"SMSAPI: {message}".strip())
+        sender_status = ""
+        if sender:
+            state = status.get("status") if isinstance(status, dict) else None
+            sender_status = {"ACTIVE": "active", "INACTIVE": "pending"}.get(str(state), "missing")
+        return SmsAccount(
+            connected=True,
+            balance=Decimal(str(profile["points"])),
+            sender_status=sender_status,
+        )
+
+    def client(self) -> httpx.Client:
+        return httpx.Client(
+            transport=self.transport,
+            timeout=self.TIMEOUT,
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
 
     def send(self, sms: Sms) -> SentSms:
         try:
@@ -137,7 +184,12 @@ class ConsoleSmsProvider:
             f"--- SMS to {sms.to} from {sms.sender or '(test sender)'}: "
             f"{count.characters} characters, {count.parts} part(s)\n{sms.text}\n---\n"
         )
+        # Printed at once, also when the output goes to a file.
+        self.stream.flush()
         return SentSms(provider_id=f"console-{sms.idx[:24]}", parts=count.parts, cost=None)
+
+    def account(self, sender: str) -> SmsAccount:
+        return SmsAccount(connected=False)
 
 
 # Messages FakeSmsProvider "sent", like django.core.mail.outbox; tests clear it.
@@ -157,6 +209,9 @@ class FakeSmsProvider:
         return SentSms(
             provider_id=f"fake-{len(outbox)}", parts=count_sms(sms.text).parts, cost=None
         )
+
+    def account(self, sender: str) -> SmsAccount:
+        return SmsAccount(connected=False)
 
 
 def delivery_report_url() -> str:

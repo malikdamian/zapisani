@@ -11,6 +11,8 @@ import type { ModuleTab } from './layout/moduleTabs'
 import { ComingSoonPage } from './pages/ComingSoonPage'
 import { FinanceIndex, FinanceLayout } from './pages/finance/FinanceLayout'
 import { financeTabs } from './pages/finance/tabs'
+import { MessagesIndex, MessagesLayout } from './pages/messages/MessagesLayout'
+import { messagesTabs } from './pages/messages/tabs'
 import { ServicesIndex, ServicesLayout } from './pages/services/ServicesLayout'
 import { servicesTabs } from './pages/services/tabs'
 import { SettingsIndex, SettingsLayout } from './pages/settings/SettingsLayout'
@@ -156,6 +158,23 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       lazy: {
         Component: async () => (await import('./pages/reports/ReportsPage')).ReportsPage,
       },
+    },
+  ],
+  messages: [
+    {
+      element: <MessagesLayout />,
+      children: [
+        { index: true, element: <MessagesIndex /> },
+        tabRoute(
+          messagesTabs.templates,
+          async () => (await import('./pages/messages/templates/TemplatesPage')).TemplatesPage,
+        ),
+        tabRoute(
+          messagesTabs.settings,
+          async () =>
+            (await import('./pages/messages/settings/MessagingSettingsPage')).MessagingSettingsPage,
+        ),
+      ],
     },
   ],
   vouchers: [

@@ -3363,6 +3363,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/MessagingSettings'
           description: ''
+  /api/messaging/status/:
+    get:
+      operationId: messaging_status_retrieve
+      description: 'SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail
+        are set up.'
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionStatus'
+          description: ''
   /api/messaging/templates/:
     get:
       operationId: messaging_templates_list
@@ -3490,6 +3506,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Preview'
+          description: ''
+  /api/messaging/test/:
+    post:
+      operationId: messaging_test_create
+      description: |-
+        Sends a test message with the sample visit, now: an SMS to the given number, an e-mail to
+        the person's own address. It is not logged: it is about no client.
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestMessageInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TestMessageInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TestMessageInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestMessage'
           description: ''
   /api/payroll/agreements/:
     get:
@@ -7963,6 +8008,16 @@ components:
       - end
       - start
       - until
+    ConnectionStatus:
+      type: object
+      properties:
+        sms:
+          $ref: '#/components/schemas/SmsStatus'
+        email:
+          $ref: '#/components/schemas/EmailStatus'
+      required:
+      - email
+      - sms
     Consent:
       type: object
       description: |-
@@ -8420,6 +8475,24 @@ components:
       description: |-
         * `same_phone` - same phone
         * `same_name` - same name and a similar phone
+    EmailStatus:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/EmailStatusModeEnum'
+        sender:
+          type: string
+      required:
+      - mode
+      - sender
+    EmailStatusModeEnum:
+      enum:
+      - smtp
+      - test
+      type: string
+      description: |-
+        * `smtp` - SMTP
+        * `test` - Test
     Expense:
       type: object
       description: |-
@@ -12849,6 +12922,17 @@ components:
       properties:
         time_off_requires_approval:
           type: boolean
+    SenderStatusEnum:
+      enum:
+      - active
+      - pending
+      - missing
+      type: string
+      description: |-
+        * `` - No name
+        * `active` - Active
+        * `pending` - Pending
+        * `missing` - Missing
     Service:
       type: object
       description: |-
@@ -13169,6 +13253,48 @@ components:
       - cost
       - parts
       - unicode_characters
+    SmsStatus:
+      type: object
+      properties:
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/SmsStatusModeEnum'
+          description: |-
+            test: messages are only logged (console provider).
+
+            * `smsapi` - SMSAPI
+            * `test` - Test
+        connected:
+          type: boolean
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: SMSAPI points (PLN).
+        sender:
+          type: string
+        sender_status:
+          oneOf:
+          - $ref: '#/components/schemas/SenderStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        error:
+          type: string
+      required:
+      - balance
+      - connected
+      - error
+      - mode
+      - sender
+      - sender_status
+    SmsStatusModeEnum:
+      enum:
+      - smsapi
+      - test
+      type: string
+      description: |-
+        * `smsapi` - SMSAPI
+        * `test` - Test
     StaffCost:
       type: object
       description: The person and the month of an entry do not change; a new entry
@@ -13675,6 +13801,33 @@ components:
       - id
       - name
       - slug
+    TestMessage:
+      type: object
+      properties:
+        to:
+          type: string
+        text:
+          type: string
+      required:
+      - text
+      - to
+    TestMessageInputRequest:
+      type: object
+      properties:
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        subject:
+          type: string
+          default: ''
+        text:
+          type: string
+          default: ''
+        phone:
+          type: string
+          default: ''
+          description: 'For an SMS: where it goes.'
+      required:
+      - channel
     TimeOff:
       type: object
       description: |-

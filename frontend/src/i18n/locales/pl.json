@@ -2105,5 +2105,162 @@
     "title": "Coś poszło nie tak",
     "generic": "Coś poszło nie tak. Spróbuj ponownie.",
     "loadFailed": "Nie udało się połączyć z serwerem."
+  },
+  "messaging": {
+    "loadFailed": "Nie udało się wczytać ustawień wiadomości.",
+    "tabs": {
+      "templates": "Szablony",
+      "settings": "Ustawienia"
+    },
+    "kinds": {
+      "reminder": "Przypomnienie",
+      "after_visit": "Po wizycie",
+      "moved": "Zmiana terminu",
+      "cancelled": "Odwołanie",
+      "confirmation": "Potwierdzenie"
+    },
+    "channels": {
+      "sms": "SMS",
+      "email": "E-mail",
+      "sms_or_email": "SMS, a gdy się nie da: e-mail"
+    },
+    "timings": {
+      "2h": "2 h przed",
+      "12h": "12 h przed",
+      "24h": "24 h przed",
+      "48h": "48 h przed",
+      "day_before_18": "dzień wcześniej o 18:00"
+    },
+    "afterModes": {
+      "off": "Wyłączona",
+      "after_checkout": "Zaraz po rozliczeniu",
+      "hours_after": "Kilka godzin po wizycie"
+    },
+    "when": {
+      "reminder": "{{timing}} · {{channel}}",
+      "afterHours_one": "{{count}} h po wizycie, po rozliczeniu",
+      "afterHours_few": "{{count}} h po wizycie, po rozliczeniu",
+      "afterHours_many": "{{count}} h po wizycie, po rozliczeniu",
+      "afterHours_other": "{{count}} h po wizycie, po rozliczeniu",
+      "after_off": "wyłączona, tylko ręcznie z wizyty",
+      "after_after_checkout": "zaraz po rozliczeniu wizyty",
+      "after_hours_after": "kilka godzin po wizycie, po rozliczeniu",
+      "moved": "po przeniesieniu, jeśli było przypomnienie",
+      "cancelled": "gdy salon odwołuje wizytę",
+      "confirmation": "tylko ręcznie z wizyty",
+      "reminderTimings": {
+        "2h": "2 h przed wizytą",
+        "12h": "12 h przed wizytą",
+        "24h": "24 h przed wizytą",
+        "48h": "48 h przed wizytą",
+        "day_before_18": "dzień przed wizytą o 18:00"
+      }
+    },
+    "senderStatus": {
+      "active": "aktywna",
+      "pending": "w rejestracji",
+      "missing": "nie zgłoszona"
+    },
+    "templates": {
+      "enabled": "Włączony",
+      "when": "Kiedy: {{when}}. Godziny ciszy {{from}}–{{until}}.",
+      "subject": "Temat",
+      "text": "Treść",
+      "insert": "Wstaw:",
+      "count": "{{characters}} znaków · {{parts}} SMS · ok. {{cost}}",
+      "longestCount": "Najdłuższy przypadek (długie imię i dwie usługi): {{characters}} znaków · {{parts}} SMS",
+      "strip": "Wysyłaj bez polskich znaków (ustawienie salonu)",
+      "unicode": "Znaki spoza alfabetu SMS: {{characters}}. Przez nie SMS mieści tylko 70 znaków.",
+      "polishLetters_one": "Polskie litery: SMS mieści tylko 70 znaków, więc ta wiadomość kosztuje {{count}} SMS.",
+      "polishLetters_few": "Polskie litery: SMS mieści tylko 70 znaków, więc ta wiadomość kosztuje {{count}} SMS.",
+      "polishLetters_many": "Polskie litery: SMS mieści tylko 70 znaków, więc ta wiadomość kosztuje {{count}} SMS.",
+      "polishLetters_other": "Polskie litery: SMS mieści tylko 70 znaków, więc ta wiadomość kosztuje {{count}} SMS.",
+      "longest_one": "W najdłuższym przypadku wiadomość zajmie {{count}} SMS. Skróć tekst albo zostaw tak, jeśli to rzadkie.",
+      "longest_few": "W najdłuższym przypadku wiadomość zajmie {{count}} SMS. Skróć tekst albo zostaw tak, jeśli to rzadkie.",
+      "longest_many": "W najdłuższym przypadku wiadomość zajmie {{count}} SMS. Skróć tekst albo zostaw tak, jeśli to rzadkie.",
+      "longest_other": "W najdłuższym przypadku wiadomość zajmie {{count}} SMS. Skróć tekst albo zostaw tak, jeśli to rzadkie.",
+      "save": "Zapisz szablon",
+      "saved": "Szablon zapisany.",
+      "previewTitle": "Podgląd z przykładową wizytą",
+      "testSender": "nadawca testowy",
+      "emailSender": "e-mail od salonu",
+      "previewFailed": "Nie udało się policzyć długości wiadomości."
+    },
+    "settings": {
+      "save": "Zapisz ustawienia",
+      "saved": "Ustawienia wiadomości zapisane.",
+      "reminder": {
+        "title": "Przypomnienie przed wizytą",
+        "enabled": "Wysyłaj przypomnienia",
+        "example": "Przykład: wizyta {{visit}} → przypomnienie {{reminder}}.",
+        "exampleQuiet": "Przykład: wizyta {{visit}} → przypomnienie {{reminder}} ({{due}} wypada w godzinach ciszy).",
+        "off": "Przypomnienia wyłączone: klientki nie dostaną wiadomości przed wizytą.",
+        "rules": "Wizyta umówiona mniej niż 3 h przed początkiem nie dostaje przypomnienia.",
+        "channel": {
+          "sms": "Kanał: SMS.",
+          "email": "Kanał: e-mail.",
+          "sms_or_email": "Kanał: SMS, a gdy klientka nie ma zgody na SMS albo telefonu: e-mail."
+        }
+      },
+      "after": {
+        "title": "Wiadomość po wizycie (prośba o opinię)",
+        "hours": "Wyślij po końcu wizyty",
+        "limit": "Nie częściej niż raz na",
+        "limitDays": "Liczba dni",
+        "days": "dni",
+        "note": "Tylko po wizytach rozliczonych w kasie; nigdy po odwołanych i nieobecnych. Przy rozliczeniu można odznaczyć „Wyślij podziękowanie”, a w wizycie wysłać od razu albo pominąć.",
+        "offNote": "Wyłączona. Przy wizycie nadal można wysłać ją ręcznie."
+      },
+      "sending": {
+        "title": "Wysyłka",
+        "strip": "Wysyłaj SMS bez polskich znaków",
+        "stripOn": "SMS mieści 160 znaków.",
+        "stripOff": "Z polskimi literami SMS mieści tylko 70 znaków: wiadomości zajmą więcej części, koszt wzrośnie mniej więcej dwa razy.",
+        "quietFrom": "Godziny ciszy od",
+        "quietUntil": "do",
+        "price": "Cena jednej części SMS",
+        "priceHint": "Do szacunku kosztów."
+      },
+      "data": {
+        "title": "Dane w wiadomościach",
+        "sender": "Nazwa nadawcy SMS",
+        "senderHint": "Rejestracja w SMSAPI trwa kilka dni roboczych. Do tego czasu SMS wychodzą z nadawcy testowego.",
+        "senderActiveHint": "Nazwę zmienia się przez ponowną rejestrację w SMSAPI.",
+        "phone": "Telefon salonu",
+        "address": "Adres",
+        "reviewLink": "Link do opinii Google",
+        "reviewLinkHint": "Krótki link z wizytówki Google (Poproś o opinie). Długi link z mapy może zająć drugą część SMS.",
+        "reviewLinkLong_one": "Link ma {{count}} znak: SMS z nim może zająć dwie części.",
+        "reviewLinkLong_few": "Link ma {{count}} znaki: SMS z nim może zająć dwie części.",
+        "reviewLinkLong_many": "Link ma {{count}} znaków: SMS z nim może zająć dwie części.",
+        "reviewLinkLong_other": "Link ma {{count}} znaku: SMS z nim może zająć dwie części."
+      }
+    },
+    "connections": {
+      "title": "Połączenia",
+      "smsTest": "Tryb próbny: SMS trafiają tylko do historii.",
+      "smsFailed": "Brak połączenia: {{error}}",
+      "testSms": "Wyślij próbny SMS",
+      "email": "E-mail",
+      "emailConnected": "Połączono · nadawca {{sender}}",
+      "emailTest": "Tryb próbny: e-maile trafiają tylko do logu serwera.",
+      "testEmail": "Wyślij próbny e-mail",
+      "note": "Klucze SMSAPI i Brevo są w ustawieniach serwera, nie w aplikacji. Do czasu podłączenia wiadomości trafiają tylko do historii (tryb próbny).",
+      "smsConnected_one": "Połączono · saldo {{balance}} (ok. {{count}} SMS)",
+      "smsConnected_few": "Połączono · saldo {{balance}} (ok. {{count}} SMS)",
+      "smsConnected_many": "Połączono · saldo {{balance}} (ok. {{count}} SMS)",
+      "smsConnected_other": "Połączono · saldo {{balance}} (ok. {{count}} SMS)"
+    },
+    "test": {
+      "titleSms": "Wyślij próbny SMS",
+      "titleEmail": "Wyślij próbny e-mail",
+      "phone": "Twój numer telefonu",
+      "phoneHint": "Na ten numer przyjdzie SMS z przykładową wizytą.",
+      "emailTo": "E-mail z przykładową wizytą przyjdzie na Twój adres: {{email}}.",
+      "costNote": "Próbny SMS kosztuje jak zwykły i nie trafia do historii wiadomości.",
+      "sampleNote": "Próbny e-mail nie trafia do historii wiadomości.",
+      "send": "Wyślij",
+      "sent": "Wysłano na {{to}}."
+    }
   }
 }

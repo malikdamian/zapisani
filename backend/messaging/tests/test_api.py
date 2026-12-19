@@ -172,7 +172,7 @@ def test_preview_of_an_email_keeps_polish_letters(owner):
 
     assert response.json()["sample"] == {
         "subject": "Wizyta wt 22.12",
-        "text": "Cześć Natalia",
+        "text": "Cześć Natalia\n\n—\nSalon A",
         "sms": None,
     }
 

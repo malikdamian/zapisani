@@ -1,7 +1,9 @@
 """SMS i e-mail > Szablony and Ustawienia (DECISIONS.md "SMS / e-mail"): ``manage_messaging``."""
 
+from smtplib import SMTPException
 from typing import Any
 
+from django.conf import settings as django_settings
 from django.db.models import QuerySet
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
@@ -10,7 +12,9 @@ from rest_framework.decorators import action
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
+from clients.text import normalise_phone
 from core.api import (
     HistoryViewSetMixin,
     PartialUpdateMixin,
@@ -21,7 +25,15 @@ from core.models import Perm
 from core.permissions import HasPerm, current_membership
 
 from .models import Channel, MessageTemplate, MessagingSettings
-from .rendering import VARIABLES, longest_values, render, sample_values, unknown_variables
+from .providers import Sms, SmsError, get_sms_provider, send_email
+from .rendering import (
+    VARIABLES,
+    email_body,
+    longest_values,
+    render,
+    sample_values,
+    unknown_variables,
+)
 from .sms_text import count_sms, sms_text
 from .templates import create_default_templates, messaging_settings
 
@@ -165,7 +177,7 @@ def rendered(
 ) -> dict[str, Any]:
     body = render(text, values)
     if channel != Channel.SMS:
-        return {"subject": render(subject, values), "text": body, "sms": None}
+        return {"subject": render(subject, values), "text": email_body(text, values), "sms": None}
     sent = sms_text(body, settings.strip_diacritics)
     count = count_sms(sent)
     return {
@@ -216,3 +228,132 @@ class MessageTemplateViewSet(
             "longest": rendered(settings, *texts, longest_values(tenant, settings)),
         }
         return Response(PreviewSerializer(preview).data)
+
+
+class SmsStatusSerializer(serializers.Serializer[dict[str, Any]]):
+    mode = serializers.ChoiceField(
+        choices=[("smsapi", "SMSAPI"), ("test", "Test")],
+        help_text="test: messages are only logged (console provider).",
+    )
+    connected = serializers.BooleanField()
+    balance = serializers.DecimalField(
+        max_digits=12, decimal_places=2, allow_null=True, help_text="SMSAPI points (PLN)."
+    )
+    sender = serializers.CharField(allow_blank=True)
+    sender_status = serializers.ChoiceField(
+        choices=[
+            ("", "No name"),
+            ("active", "Active"),
+            ("pending", "Pending"),
+            ("missing", "Missing"),
+        ],
+        allow_blank=True,
+    )
+    error = serializers.CharField(allow_blank=True)
+
+
+class EmailStatusSerializer(serializers.Serializer[dict[str, Any]]):
+    mode = serializers.ChoiceField(choices=[("smtp", "SMTP"), ("test", "Test")])
+    sender = serializers.CharField()
+
+
+class ConnectionStatusSerializer(serializers.Serializer[dict[str, Any]]):
+    sms = SmsStatusSerializer()
+    email = EmailStatusSerializer()
+
+
+class MessagingStatusView(APIView):
+    """SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up."""
+
+    permission_classes = MESSAGING_PERMISSIONS
+
+    @extend_schema(responses=ConnectionStatusSerializer)
+    def get(self, request: Request) -> Response:
+        settings = messaging_settings(current_membership(request).tenant)
+        account = get_sms_provider().account(settings.sms_sender)
+        email_backend = str(django_settings.MAILERS["default"]["BACKEND"])
+        status = {
+            "sms": {
+                "mode": "smsapi" if django_settings.SMS_PROVIDER == "smsapi" else "test",
+                "connected": account.connected,
+                "balance": account.balance,
+                "sender": settings.sms_sender,
+                "sender_status": account.sender_status,
+                "error": account.error,
+            },
+            "email": {
+                "mode": "smtp" if email_backend.endswith("smtp.EmailBackend") else "test",
+                "sender": django_settings.DEFAULT_FROM_EMAIL,
+            },
+        }
+        return Response(ConnectionStatusSerializer(status).data)
+
+
+# Used when the test comes from Ustawienia, without a template.
+TEST_TEXT = "Wiadomość próbna z Zapisani. {salon}"
+
+
+class TestMessageInputSerializer(serializers.Serializer[None]):
+    channel = serializers.ChoiceField(choices=Channel.choices)
+    subject = serializers.CharField(required=False, allow_blank=True, default="")
+    text = serializers.CharField(required=False, allow_blank=True, default="")
+    phone = serializers.CharField(
+        required=False, allow_blank=True, default="", help_text="For an SMS: where it goes."
+    )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        try:
+            check_variables(attrs["subject"], attrs["text"])
+        except serializers.ValidationError as error:
+            raise serializers.ValidationError({"text": error.detail}) from None
+        if attrs["channel"] == Channel.SMS:
+            try:
+                attrs["phone"] = normalise_phone(attrs["phone"])
+            except ValueError:
+                attrs["phone"] = ""
+            if not attrs["phone"]:
+                raise serializers.ValidationError({"phone": _("Enter a phone number.")})
+        return attrs
+
+
+class TestMessageSerializer(serializers.Serializer[dict[str, Any]]):
+    to = serializers.CharField()
+    text = serializers.CharField()
+
+
+class MessagingTestView(APIView):
+    """Sends a test message with the sample visit, now: an SMS to the given number, an e-mail to
+    the person's own address. It is not logged: it is about no client."""
+
+    permission_classes = MESSAGING_PERMISSIONS
+
+    @extend_schema(request=TestMessageInputSerializer, responses=TestMessageSerializer)
+    def post(self, request: Request) -> Response:
+        data = TestMessageInputSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        given = data.validated_data
+        membership = current_membership(request)
+        tenant = membership.tenant
+        settings = messaging_settings(tenant)
+        values = sample_values(tenant, settings)
+        text = given["text"] or TEST_TEXT
+        if given["channel"] == Channel.SMS:
+            sms = Sms(
+                to=given["phone"],
+                text=sms_text(render(text, values), settings.strip_diacritics),
+                sender=settings.sms_sender,
+            )
+            try:
+                get_sms_provider().send(sms)
+            except SmsError as error:
+                raise serializers.ValidationError({"detail": str(error)}) from None
+            sent = {"to": sms.to, "text": sms.text}
+        else:
+            subject = render(given["subject"], values) or _("Test message")
+            body = email_body(text, values)
+            try:
+                send_email(membership.user.email, subject, body)
+            except (OSError, SMTPException) as error:
+                raise serializers.ValidationError({"detail": str(error)}) from None
+            sent = {"to": membership.user.email, "text": body}
+        return Response(TestMessageSerializer(sent).data)

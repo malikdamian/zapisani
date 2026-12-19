@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 22:09+0100\n"
+"POT-Creation-Date: 2026-12-19 22:47+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -1568,20 +1568,28 @@ msgstr "Koszty razem"
 msgid "What is left"
 msgstr "Zostaje"
 
-#: messaging/api.py:39
+#: messaging/api.py:51
 #, python-format
 msgid "Unknown variables: %(names)s. Use: %(variables)s."
 msgstr "Nieznane zmienne: %(names)s. Dostępne: %(variables)s."
 
-#: messaging/api.py:72
+#: messaging/api.py:85
 msgid ""
 "Use only letters without Polish characters, digits, spaces, dots and dashes."
 msgstr ""
 "Użyj tylko liter bez polskich znaków, cyfr, spacji, kropek i myślników."
 
-#: messaging/api.py:118
+#: messaging/api.py:131
 msgid "A template cannot be empty."
 msgstr "Szablon nie może być pusty."
+
+#: messaging/api.py:315
+msgid "Enter a phone number."
+msgstr "Podaj numer telefonu."
+
+#: messaging/api.py:352
+msgid "Test message"
+msgstr "Wiadomość próbna"
 
 #: messaging/models.py:24
 msgid "Reminder"

@@ -1,0 +1,121 @@
+import dayjs, { type Dayjs } from 'dayjs'
+
+import type {
+  MessageTemplate,
+  MessagingSettings,
+  ReminderTimingEnum,
+} from '../../api/generated/model'
+
+/** The template variables, in the order the editor offers them. */
+export const VARIABLES = [
+  'imie',
+  'data',
+  'godzina',
+  'usluga',
+  'pracownica',
+  'salon',
+  'telefon_salonu',
+  'adres_salonu',
+  'link_opinii',
+] as const
+
+export const TEMPLATE_KINDS = [
+  'reminder',
+  'after_visit',
+  'moved',
+  'cancelled',
+  'confirmation',
+] as const
+export type TemplateKind = (typeof TEMPLATE_KINDS)[number]
+
+export const REMINDER_TIMINGS: ReminderTimingEnum[] = ['2h', '12h', '24h', '48h', 'day_before_18']
+
+// The day names of the messages themselves (backend messaging/rendering.py), not dayjs's.
+const WEEKDAYS = ['nd', 'pon', 'wt', 'śr', 'czw', 'pt', 'sob']
+
+/** "pon 21.12 o 10:30", as a message writes a visit's time. */
+export function messageTime(moment: Dayjs): string {
+  return `${WEEKDAYS[moment.day()]} ${moment.format('DD.MM')} o ${moment.format('H:mm')}`
+}
+
+/** "21:00:00" → minutes after midnight. */
+function minutes(time: string): number {
+  const [hours, mins] = time.split(':').map(Number)
+  return hours * 60 + mins
+}
+
+function at(day: Dayjs, time: string): Dayjs {
+  return day.startOf('day').add(minutes(time), 'minute')
+}
+
+export type QuietHours = { start: string; end: string }
+
+function inQuietHours(moment: Dayjs, quiet: QuietHours): boolean {
+  const start = minutes(quiet.start)
+  const end = minutes(quiet.end)
+  const now = moment.hour() * 60 + moment.minute()
+  if (start === end) return false
+  if (start < end) return now >= start && now < end
+  return now >= start || now < end
+}
+
+const EARLY_VISIT = 10 * 60
+
+/** When a message due at ``due`` goes: the rule of the backend's outbox (``send_time``). */
+export function sendTime(due: Dayjs, visit: Dayjs, quiet: QuietHours): Dayjs {
+  if (!inQuietHours(due, quiet)) return due
+  const end = minutes(quiet.end)
+  const dueMinutes = due.hour() * 60 + due.minute()
+  const morningDay = dueMinutes < end ? due.startOf('day') : due.startOf('day').add(1, 'day')
+  const visitMinutes = visit.hour() * 60 + visit.minute()
+  if (visit.isSame(morningDay, 'day') && visitMinutes < Math.max(EARLY_VISIT, end)) {
+    return at(morningDay.subtract(1, 'day'), quiet.start).subtract(1, 'hour')
+  }
+  return at(morningDay, quiet.end)
+}
+
+const REMINDER_HOURS: Record<Exclude<ReminderTimingEnum, 'day_before_18'>, number> = {
+  '2h': 2,
+  '12h': 12,
+  '24h': 24,
+  '48h': 48,
+}
+
+export function reminderDue(visit: Dayjs, timing: ReminderTimingEnum): Dayjs {
+  if (timing === 'day_before_18') return at(visit.subtract(1, 'day'), '18:00')
+  return visit.subtract(REMINDER_HOURS[timing], 'hour')
+}
+
+export type ReminderExample = { visit: Dayjs; reminder: Dayjs; due: Dayjs; moved: boolean }
+
+/** The worked example of Ustawienia: a Monday visit at 10:30 and when its reminder goes. */
+export function reminderExample(
+  timing: ReminderTimingEnum,
+  quiet: QuietHours,
+  today: Dayjs = dayjs(),
+): ReminderExample {
+  const monday = today.startOf('day').add(((8 - today.day()) % 7) + 7, 'day')
+  const visit = at(monday, '10:30')
+  const due = reminderDue(visit, timing)
+  const reminder = sendTime(due, visit, quiet)
+  return { visit, reminder, due, moved: !reminder.isSame(due) }
+}
+
+/** Puts ``{variable}`` where the cursor is, with a space before it when needed. */
+export function insertVariable(
+  text: string,
+  variable: string,
+  start: number,
+  end: number = start,
+): { text: string; cursor: number } {
+  const before = text.slice(0, start)
+  const token = `${before && !/\s$/.test(before) ? ' ' : ''}{${variable}}`
+  return { text: before + token + text.slice(end), cursor: start + token.length }
+}
+
+/** A review link this long may push an SMS into a second part. */
+export const LONG_REVIEW_LINK = 40
+
+/** The API always sends every field; the generated types mark those with a default optional. */
+export type Settings = Required<MessagingSettings>
+export type Template = Required<MessageTemplate>
