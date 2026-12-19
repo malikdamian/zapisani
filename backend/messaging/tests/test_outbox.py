@@ -386,7 +386,7 @@ def test_an_unexpected_error_does_not_stop_the_other_messages(salon, zofia, monk
     create_due_reminders(DUE)
     calls = []
 
-    class Flaky:
+    class Flaky(FakeSmsProvider):
         def send(self, sms):
             calls.append(sms)
             if len(calls) == 1:

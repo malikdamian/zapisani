@@ -53,18 +53,15 @@ describe('hasAllPermissions', () => {
 })
 
 describe('menuModules', () => {
-  const soon = (permissions: PermissionEnum[]) =>
-    menuModules(permissions).soon.map(({ key }) => key)
+  const ready = (permissions: PermissionEnum[]) =>
+    menuModules(permissions).ready.map(({ key }) => key)
 
-  it('puts the modules still to come after the usable ones', () => {
-    const menu = menuModules(Object.values(PermissionEnum))
-
-    expect(menu.ready.every((module) => module.ready)).toBe(true)
-    expect(menu.soon.map(({ key }) => key)).toEqual(['messages'])
+  it('has no modules still to come', () => {
+    expect(menuModules(Object.values(PermissionEnum)).soon).toEqual([])
   })
 
-  it('shows what is coming to reception but not to staff', () => {
-    expect(soon(['cash_desk', 'manage_clients', 'manage_all_bookings'])).toEqual(['messages'])
-    expect(soon(['cash_desk', 'manage_clients', 'manage_own_bookings'])).toEqual([])
+  it('shows SMS i e-mail only to those who manage messages', () => {
+    expect(ready(['manage_messaging'])).toContain('messages')
+    expect(ready(['cash_desk', 'manage_clients', 'manage_all_bookings'])).not.toContain('messages')
   })
 })
