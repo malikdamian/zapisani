@@ -1,0 +1,264 @@
+"""The message after a visit (DECISIONS.md "SMS / e-mail", MSG-4): a thank-you with the review link.
+
+Only a visit closed through checkout gets one: right after the checkout, or some hours after the
+end of the visit, never in the quiet hours, and at most once per client in the set number of days.
+The beat task creates the row when it is due (ADR 011). Unticking "Wyślij podziękowanie" at
+checkout or "Pomiń" in the visit panel writes a skipped row instead, so the beat task never
+creates one; "Wyślij teraz" writes a row due now.
+"""
+
+import datetime as dt
+from dataclasses import dataclass
+from zoneinfo import ZoneInfo
+
+from django.db.models import Exists, Max, Min, OuterRef, QuerySet
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from rest_framework.exceptions import ValidationError
+
+from bookings.models import Booking, BookingStatus
+from core.models import User
+from sales.models import Sale
+
+from .models import AfterVisitMode, Message, MessageKind, MessageStatus, MessagingSettings
+from .outbox import Choice, after_quiet_hours, choose_channel, create_message, fill_text
+from .recipients import Skip
+from .rendering import visit_values
+from .templates import messaging_settings, template_for
+
+# A visit closed later than this after its end (e.g. closing past visits in bulk) gets no
+# thank-you: it would come as a surprise.
+LATE_CHECKOUT = dt.timedelta(hours=24)
+# Sales to look at: the latest time a thank-you is planned is 72 hours after the checkout, plus
+# the quiet hours.
+LOOK_BACK = dt.timedelta(days=4)
+# A thank-you that could not go for so long (the app was down) is not sent any more.
+TOO_LATE = dt.timedelta(hours=24)
+# What counts for "at most once in N days": messages that went or will go.
+GIVEN = (
+    MessageStatus.SCHEDULED,
+    MessageStatus.SENDING,
+    MessageStatus.SENT,
+    MessageStatus.DELIVERED,
+)
+
+
+def active_sale(booking: Booking) -> Sale | None:
+    return Sale.objects.filter(booking=booking, is_voided=False).first()
+
+
+def after_visit_messages(booking: Booking) -> QuerySet[Message]:
+    return Message.objects.filter(booking=booking, kind=MessageKind.AFTER_VISIT).exclude(
+        status=MessageStatus.CANCELLED
+    )
+
+
+def visit_times(booking: Booking) -> tuple[dt.datetime | None, dt.datetime | None]:
+    times = booking.items.aggregate(start=Min("starts_at"), end=Max("ends_at"))
+    return times["start"], times["end"]
+
+
+def planned_time(
+    end: dt.datetime, checkout_at: dt.datetime, settings: MessagingSettings, zone: ZoneInfo
+) -> dt.datetime | None:
+    """When the thank-you for a visit closed at ``checkout_at`` goes; ``None`` when it does not."""
+    if settings.after_visit_mode == AfterVisitMode.OFF or checkout_at > end + LATE_CHECKOUT:
+        return None
+    due = checkout_at
+    if settings.after_visit_mode == AfterVisitMode.HOURS_AFTER:
+        due = max(end + dt.timedelta(hours=settings.after_visit_hours), checkout_at)
+    return after_quiet_hours(due, settings, zone)
+
+
+def recent_thanks(booking: Booking, settings: MessagingSettings, now: dt.datetime) -> bool:
+    """Whether the client already got a thank-you in the set number of days."""
+    if not settings.after_visit_min_days:
+        return False
+    return (
+        Message.objects.filter(
+            client=booking.client,
+            kind=MessageKind.AFTER_VISIT,
+            status__in=GIVEN,
+            due_at__gte=now - dt.timedelta(days=settings.after_visit_min_days),
+        )
+        .exclude(booking=booking)
+        .exists()
+    )
+
+
+def limit_reason(settings: MessagingSettings) -> str:
+    return _("The client got a message after a visit in the last %(days)d days.") % {
+        "days": settings.after_visit_min_days
+    }
+
+
+def candidates(now: dt.datetime) -> QuerySet[Sale]:
+    has_message = Message.objects.filter(
+        booking=OuterRef("booking"), kind=MessageKind.AFTER_VISIT
+    ).exclude(status=MessageStatus.CANCELLED)
+    return (
+        Sale.objects.filter(
+            tenant__is_active=True,
+            is_voided=False,
+            booking__status=BookingStatus.COMPLETED,
+            created_at__gte=now - LOOK_BACK,
+        )
+        .exclude(Exists(has_message))
+        .annotate(start=Min("booking__items__starts_at"), end=Max("booking__items__ends_at"))
+        .select_related("booking__tenant", "booking__client")
+        .order_by("created_at", "pk")
+    )
+
+
+def create_due_after_visit_messages(now: dt.datetime | None = None) -> int:
+    """Creates the thank-you messages whose time has come; returns how many."""
+    now = now or timezone.now()
+    created = 0
+    settings_of: dict[int, MessagingSettings] = {}
+    for sale in candidates(now):
+        booking = sale.booking
+        assert booking is not None
+        settings = settings_of.get(sale.tenant_id) or messaging_settings(booking.tenant)
+        settings_of[sale.tenant_id] = settings
+        start: dt.datetime | None = sale.start  # type: ignore[attr-defined]
+        end: dt.datetime | None = sale.end  # type: ignore[attr-defined]
+        if start is None or end is None:
+            continue
+        due = planned_time(end, sale.created_at, settings, ZoneInfo(booking.tenant.time_zone))
+        if due is None or due > now or now - due > TOO_LATE:
+            continue
+        choice = choose_channel(booking, MessageKind.AFTER_VISIT, settings.after_visit_channel)
+        if choice is None:
+            continue
+        if recent_thanks(booking, settings, now):
+            choice = Choice(choice.channel, Skip(limit_reason(settings)))
+        if create_message(booking, MessageKind.AFTER_VISIT, choice, now, start, settings):
+            created += 1
+    return created
+
+
+# --- The visit panel and checkout --------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Planned:
+    """The thank-you a closed visit will get, or may get by hand."""
+
+    due_at: dt.datetime | None  # None: not planned (the mode is off), only "Wyślij teraz"
+    channel: str
+    problem: str  # why it will be skipped, e.g. no consent; empty when it will go
+
+
+def planned(booking: Booking, now: dt.datetime | None = None) -> Planned | None:
+    """The thank-you the panel offers: ``None`` when the visit is not closed or has one already."""
+    now = now or timezone.now()
+    sale = active_sale(booking)
+    if (
+        booking.status != BookingStatus.COMPLETED
+        or sale is None
+        or after_visit_messages(booking).exists()
+    ):
+        return None
+    settings = messaging_settings(booking.tenant)
+    choice = choose_channel(booking, MessageKind.AFTER_VISIT, settings.after_visit_channel)
+    if choice is None:
+        return None
+    _start, end = visit_times(booking)
+    due = None
+    if end is not None:
+        due = planned_time(end, sale.created_at, settings, ZoneInfo(booking.tenant.time_zone))
+        if due is not None and now - due > TOO_LATE:
+            due = None
+    problem = choice.recipient.reason if isinstance(choice.recipient, Skip) else ""
+    if not problem and due is not None and recent_thanks(booking, settings, now):
+        problem = limit_reason(settings)
+    return Planned(due_at=due, channel=choice.channel, problem=problem)
+
+
+def _closed(booking: Booking) -> None:
+    if booking.status != BookingStatus.COMPLETED or active_sale(booking) is None:
+        raise ValidationError({"detail": _("Only a closed visit gets a message after the visit.")})
+
+
+def skip_after_visit(booking: Booking, user: User, reason: str) -> Message | None:
+    """Stops the thank-you of a visit: the planned one, or the one the beat task would create."""
+    message = after_visit_messages(booking).first()
+    if message is not None:
+        if message.status != MessageStatus.SCHEDULED:
+            raise ValidationError({"detail": _("This message cannot be skipped any more.")})
+        message.status, message.error = MessageStatus.SKIPPED, reason
+        message.save()
+        return message
+    settings = messaging_settings(booking.tenant)
+    choice = choose_channel(booking, MessageKind.AFTER_VISIT, settings.after_visit_channel)
+    if choice is None:
+        return None
+    start, _end = visit_times(booking)
+    message = create_message(
+        booking,
+        MessageKind.AFTER_VISIT,
+        Choice(choice.channel, Skip(reason)),
+        timezone.now(),
+        start or timezone.now(),
+        settings,
+    )
+    if message is not None:
+        message.created_by = user
+        message.save()
+    return message
+
+
+def send_after_visit_now(booking: Booking, user: User) -> Message:
+    """ "Wyślij teraz": the thank-you goes with the next run of the outbox, whatever the mode and
+    the limit of days say. It still needs consent and a contact, checked again before sending."""
+    _closed(booking)
+    now = timezone.now()
+    settings = messaging_settings(booking.tenant)
+    message = after_visit_messages(booking).first()
+    if message is not None and message.status not in (
+        MessageStatus.SCHEDULED,
+        MessageStatus.SKIPPED,
+    ):
+        raise ValidationError({"detail": _("This visit already got a message after the visit.")})
+    choice = choose_channel(booking, MessageKind.AFTER_VISIT, settings.after_visit_channel)
+    if choice is None:
+        raise ValidationError({"detail": _("The template of the message after a visit is off.")})
+    if isinstance(choice.recipient, Skip):
+        raise ValidationError({"detail": choice.recipient.reason})
+    if message is None:
+        start, _end = visit_times(booking)
+        created = create_message(
+            booking, MessageKind.AFTER_VISIT, choice, now, start or now, settings
+        )
+        if created is None:
+            raise ValidationError(
+                {"detail": _("This visit already got a message after the visit.")}
+            )
+        message = created
+    elif message.channel != choice.channel:
+        message.channel = choice.channel
+        template = template_for(booking.tenant, MessageKind.AFTER_VISIT, choice.channel)
+        values = visit_values(booking, settings)
+        fill_text(message, template.subject, template.text, values, settings)
+    message.status, message.error, message.due_at = MessageStatus.SCHEDULED, "", now
+    message.recipient = choice.recipient.address
+    message.created_by = user
+    message.save()
+    return message
+
+
+def cancel_after_visit(booking: Booking) -> None:
+    """A voided sale: the thank-you that has not gone yet is cancelled, so closing the visit again
+    plans a new one. One that went stays, and the visit gets no second."""
+    after_visit_messages(booking).filter(
+        status__in=(MessageStatus.SCHEDULED, MessageStatus.SKIPPED)
+    ).update(status=MessageStatus.CANCELLED, error=_("The sale was voided."))
+
+
+def checkout_offers_thanks(booking: Booking) -> bool:
+    """Whether checkout shows "Wyślij podziękowanie" (ticked): the mode and the template are on."""
+    settings = messaging_settings(booking.tenant)
+    if settings.after_visit_mode == AfterVisitMode.OFF:
+        return False
+    choice = choose_channel(booking, MessageKind.AFTER_VISIT, settings.after_visit_channel)
+    return choice is not None

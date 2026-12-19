@@ -625,7 +625,9 @@
     "incomplete": "Wpisz cenę przy usługach z zakresem i uzupełnij dodane pozycje.",
     "receivedBy": "Kto przyjął",
     "revenueHint": "Przychód trafi do Finansów i do dzisiejszej Kasy.",
-    "save": "Rozlicz {{amount}}"
+    "save": "Rozlicz {{amount}}",
+    "sendThanks": "Wyślij podziękowanie",
+    "sendThanksHint": "Wiadomość z linkiem do opinii Google, o czasie z ustawień SMS i e-mail. Można ją też wysłać albo pominąć później w wizycie."
   },
   "sales": {
     "clientSearch": "Szukaj klientki po nazwisku lub telefonie",
@@ -2261,6 +2263,39 @@
       "sampleNote": "Próbny e-mail nie trafia do historii wiadomości.",
       "send": "Wyślij",
       "sent": "Wysłano na {{to}}."
+    }
+  },
+  "visitMessages": {
+    "title": "Wiadomości",
+    "loadFailed": "Nie udało się wczytać wiadomości wizyty.",
+    "none": "Brak wiadomości.",
+    "thanks": "Podziękowanie z linkiem do opinii",
+    "planned": "zaplanowane na {{when}}",
+    "willSkip": "Nie wyjdzie: {{reason}}",
+    "notAutomatic": "Wiadomość po wizycie jest wyłączona w ustawieniach; można wysłać ją ręcznie.",
+    "at": "wyjdzie {{when}}",
+    "sentAt": "wysłane {{when}}",
+    "deliveredAt": "doręczone {{when}}",
+    "sendNow": "Wyślij teraz",
+    "skip": "Pomiń",
+    "sendNowDone": "Podziękowanie wyjdzie w ciągu kilku minut.",
+    "skipDone": "Podziękowanie pominięte.",
+    "kinds": {
+      "reminder": "Przypomnienie",
+      "after_visit": "Podziękowanie",
+      "moved": "Zmiana terminu",
+      "cancelled": "Odwołanie",
+      "confirmation": "Potwierdzenie",
+      "manual": "Wiadomość"
+    },
+    "statuses": {
+      "scheduled": "zaplanowane",
+      "sending": "wysyłane",
+      "sent": "wysłane",
+      "delivered": "doręczone",
+      "failed": "niewysłane",
+      "skipped": "pominięte",
+      "cancelled": "anulowane"
     }
   }
 }

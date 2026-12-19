@@ -3536,6 +3536,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/TestMessage'
           description: ''
+  /api/messaging/visits/{booking_id}/:
+    get:
+      operationId: messaging_visits_retrieve
+      description: The visit's messages, oldest first, and the message after the visit
+        still to come.
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitMessages'
+          description: ''
+  /api/messaging/visits/{booking_id}/after-visit/:
+    post:
+      operationId: messaging_visits_after_visit_create
+      description: '"Wyślij teraz" or "Pomiń" for the message after a closed visit.'
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AfterVisitActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AfterVisitActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AfterVisitActionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitMessages'
+          description: ''
   /api/payroll/agreements/:
     get:
       operationId: payroll_agreements_list
@@ -6355,6 +6410,14 @@ components:
       - kind
       - last_day
       - staff_member
+    AfterVisitActionRequest:
+      type: object
+      properties:
+        send:
+          type: boolean
+          description: 'True: "Wyślij teraz"; false: "Pomiń".'
+      required:
+      - send
     AfterVisitModeEnum:
       enum:
       - 'off'
@@ -8393,12 +8456,17 @@ components:
           type: integer
           nullable: true
           description: The person of the account, if any.
+        send_after_visit:
+          type: boolean
+          description: 'Show "Wyślij podziękowanie", ticked: the salon sends a message
+            after visits.'
       required:
       - booking
       - client
       - items
       - product_discount_pct
       - received_by
+      - send_after_visit
       - service_discount_pct
       - version
     DraftClient:
@@ -11641,6 +11709,23 @@ components:
       - conflicts
       - items
       - warnings
+    Planned:
+      type: object
+      properties:
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Empty: not planned (the mode is off), only sent by hand.'
+        channel:
+          type: string
+        problem:
+          type: string
+          description: Why it will be skipped; empty when it will go.
+      required:
+      - channel
+      - due_at
+      - problem
     PlannedItem:
       type: object
       properties:
@@ -12601,6 +12686,11 @@ components:
           type: boolean
           default: false
           description: Save although a price is outside its range.
+        send_after_visit:
+          type: boolean
+          default: true
+          description: '"Wyślij podziękowanie": false stops the message after this
+            visit.'
       required:
       - items
     SaleItem:
@@ -13978,6 +14068,124 @@ components:
         * `23` - 23%
         * `8` - 8%
         * `other` - Other
+    VisitMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/VisitMessageKindEnum'
+          readOnly: true
+        channel:
+          allOf:
+          - $ref: '#/components/schemas/ConsentChannelEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/VisitMessageStatusEnum'
+          readOnly: true
+        recipient:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        parts:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: SMS parts
+        error:
+          type: string
+          readOnly: true
+          title: Reason
+        due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        delivered_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - channel
+      - created_at
+      - delivered_at
+      - due_at
+      - error
+      - id
+      - kind
+      - parts
+      - recipient
+      - sent_at
+      - status
+      - subject
+      - text
+    VisitMessageKindEnum:
+      enum:
+      - reminder
+      - after_visit
+      - moved
+      - cancelled
+      - confirmation
+      - manual
+      type: string
+      description: |-
+        * `reminder` - Reminder
+        * `after_visit` - After the visit
+        * `moved` - Moved visit
+        * `cancelled` - Cancelled visit
+        * `confirmation` - Confirmation
+        * `manual` - Manual message
+    VisitMessageStatusEnum:
+      enum:
+      - scheduled
+      - sending
+      - sent
+      - delivered
+      - failed
+      - skipped
+      - cancelled
+      type: string
+      description: |-
+        * `scheduled` - Scheduled
+        * `sending` - Sending
+        * `sent` - Sent
+        * `delivered` - Delivered
+        * `failed` - Failed
+        * `skipped` - Skipped
+        * `cancelled` - Cancelled
+    VisitMessages:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisitMessage'
+        after_visit:
+          allOf:
+          - $ref: '#/components/schemas/Planned'
+          nullable: true
+          description: The message after the visit that is not created yet, for a
+            closed visit.
+      required:
+      - after_visit
+      - messages
     VisitRequest:
       type: object
       description: |-

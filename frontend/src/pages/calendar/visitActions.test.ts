@@ -6,6 +6,7 @@ import {
   cancelStatus,
   mayChange,
   mayClose,
+  mayMessage,
   visitActions,
   visitWhen,
 } from './visitActions'
@@ -69,6 +70,15 @@ describe('mayClose', () => {
     expect(mayClose(booking('confirmed', 3), STAFF)).toBe(false)
     expect(mayClose(booking('confirmed', 3), RECEPTION)).toBe(true)
     expect(mayClose(booking('confirmed'), me(['manage_all_bookings']))).toBe(false)
+  })
+})
+
+describe('mayMessage', () => {
+  it('needs the right to the visit, but not a future one', () => {
+    expect(mayMessage(booking('completed', 2, PAST), STAFF)).toBe(true)
+    expect(mayMessage(booking('completed', 3, PAST), STAFF)).toBe(false)
+    expect(mayMessage(booking('completed', 3, PAST), RECEPTION)).toBe(true)
+    expect(mayMessage(booking('completed', 2, PAST), me(['cash_desk']))).toBe(false)
   })
 })
 

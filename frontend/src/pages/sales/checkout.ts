@@ -218,6 +218,8 @@ type SaleRequestInput = {
   booking?: { id: number; version: number }
   client?: number | null
   acceptWarnings: boolean
+  /** "Wyślij podziękowanie"; only for a visit. */
+  sendAfterVisit?: boolean
 }
 
 export function saleRequest(input: SaleRequestInput): SaleInputRequest {
@@ -257,6 +259,7 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
     items,
     payments,
     accept_warnings: input.acceptWarnings,
+    ...(input.booking && input.sendAfterVisit === false ? { send_after_visit: false } : {}),
   }
 }
 

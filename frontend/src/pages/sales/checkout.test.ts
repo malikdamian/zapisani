@@ -48,6 +48,7 @@ const draft: Draft = {
   service_discount_pct: '10.00',
   product_discount_pct: '5.00',
   received_by: null,
+  send_after_visit: false,
 }
 const off: ClientDiscount = { on: false, servicePct: 10, productPct: 5 }
 const on: ClientDiscount = { ...off, on: true }
@@ -240,6 +241,25 @@ describe('vouchers', () => {
     expect(body.payments).toEqual([
       { method: 'card', amount: '240.00', cash_received: null, voucher_code: undefined },
     ])
+  })
+
+  it('sends "Wyślij podziękowanie" only when it is unticked for a visit', () => {
+    const base = {
+      lines: [manicure],
+      discount: off,
+      payment: card,
+      receivedBy: null,
+      acceptWarnings: false,
+    }
+    const visit = { id: 7, version: 3 }
+
+    expect(saleRequest({ ...base, booking: visit, sendAfterVisit: false })).toMatchObject({
+      send_after_visit: false,
+    })
+    expect(saleRequest({ ...base, booking: visit, sendAfterVisit: true })).not.toHaveProperty(
+      'send_after_visit',
+    )
+    expect(saleRequest({ ...base, sendAfterVisit: false })).not.toHaveProperty('send_after_visit')
   })
 
   it('sends the code of the voucher that pays', () => {

@@ -141,6 +141,8 @@ function CheckoutForm({
   const [errors, setErrors] = useState<string[]>([])
   const [warnings, setWarnings] = useState<string[]>([])
   const [accept, setAccept] = useState(false)
+  // Shown only when the salon sends a message after visits; ticked by default.
+  const [sendThanks, setSendThanks] = useState(true)
   const [voucherCode, setVoucherCode] = useState('')
   const [buyer, setBuyer] = useState<PickedClient | null>(null)
   const [voucherQuery] = useDebouncedValue(normaliseCode(voucherCode), 300)
@@ -218,6 +220,7 @@ function CheckoutForm({
           booking: draft ? { id: draft.booking, version: draft.version } : undefined,
           client: buyer?.id ?? null,
           acceptWarnings: accept,
+          sendAfterVisit: draft?.send_after_visit ? sendThanks : undefined,
         }),
       },
       {
@@ -470,6 +473,14 @@ function CheckoutForm({
           label={t('checkout.acceptWarnings')}
           checked={accept}
           onChange={(event) => setAccept(event.currentTarget.checked)}
+        />
+      )}
+      {draft?.send_after_visit && (
+        <Checkbox
+          label={t('checkout.sendThanks')}
+          description={t('checkout.sendThanksHint')}
+          checked={sendThanks}
+          onChange={(event) => setSendThanks(event.currentTarget.checked)}
         />
       )}
       {errors.map((message) => (

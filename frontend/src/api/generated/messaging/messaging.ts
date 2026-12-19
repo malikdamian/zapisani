@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  AfterVisitActionRequest,
   ConnectionStatus,
   HistoryEntry,
   MessageTemplate,
@@ -31,6 +32,7 @@ import type {
   PreviewInputRequest,
   TestMessage,
   TestMessageInputRequest,
+  VisitMessages,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -1091,4 +1093,230 @@ export const useMessagingTestCreate = <TError = ErrorType<unknown>, TContext = u
   TContext
 > => {
   return useMutation(getMessagingTestCreateMutationOptions(options), queryClient)
+}
+export const getMessagingVisitsRetrieveUrl = (bookingId: number) => {
+  return `/api/messaging/visits/${bookingId}/`
+}
+
+/**
+ * The visit's messages, oldest first, and the message after the visit still to come.
+ */
+export const messagingVisitsRetrieve = async (
+  bookingId: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<VisitMessages> => {
+  return apiFetch<VisitMessages>(getMessagingVisitsRetrieveUrl(bookingId), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingVisitsRetrieveQueryKey = (bookingId: number) => {
+  return [`/api/messaging/visits/${bookingId}/`] as const
+}
+
+export const getMessagingVisitsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  bookingId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingVisitsRetrieveQueryKey(bookingId)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingVisitsRetrieve>>> = ({
+    signal,
+  }) => messagingVisitsRetrieve(bookingId, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: bookingId !== null && bookingId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type MessagingVisitsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingVisitsRetrieve>>
+>
+export type MessagingVisitsRetrieveQueryError = ErrorType<unknown>
+
+/** The visit's messages, oldest first, and the message after the visit still to come. */
+export function useMessagingVisitsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  bookingId: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingVisitsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The visit's messages, oldest first, and the message after the visit still to come. */
+export function useMessagingVisitsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  bookingId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingVisitsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The visit's messages, oldest first, and the message after the visit still to come. */
+export function useMessagingVisitsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  bookingId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The visit's messages, oldest first, and the message after the visit still to come. */
+export function useMessagingVisitsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  bookingId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingVisitsRetrieveQueryOptions(bookingId, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingVisitsAfterVisitCreateUrl = (bookingId: number) => {
+  return `/api/messaging/visits/${bookingId}/after-visit/`
+}
+
+/**
+ * "Wyślij teraz" or "Pomiń" for the message after a closed visit.
+ */
+export const messagingVisitsAfterVisitCreate = async (
+  bookingId: number,
+  afterVisitActionRequest: AfterVisitActionRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<VisitMessages> => {
+  return apiFetch<VisitMessages>(getMessagingVisitsAfterVisitCreateUrl(bookingId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(afterVisitActionRequest),
+  })
+}
+
+export const getMessagingVisitsAfterVisitCreateMutationKey = () =>
+  ['messagingVisitsAfterVisitCreate'] as const
+
+export const getMessagingVisitsAfterVisitCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingVisitsAfterVisitCreate>>,
+    TError,
+    MessagingVisitsAfterVisitCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingVisitsAfterVisitCreate>>,
+  TError,
+  MessagingVisitsAfterVisitCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingVisitsAfterVisitCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingVisitsAfterVisitCreate>>,
+    MessagingVisitsAfterVisitCreateMutationVariables
+  > = (props) => {
+    const { bookingId, data } = props ?? {}
+
+    return messagingVisitsAfterVisitCreate(bookingId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingVisitsAfterVisitCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingVisitsAfterVisitCreate>>
+>
+export type MessagingVisitsAfterVisitCreateMutationBody = AfterVisitActionRequest
+export type MessagingVisitsAfterVisitCreateMutationError = ErrorType<unknown>
+export type MessagingVisitsAfterVisitCreateMutationVariables = {
+  bookingId: number
+  data: AfterVisitActionRequest
+}
+
+/** "Wyślij teraz" or "Pomiń" for the message after a closed visit. */
+export const useMessagingVisitsAfterVisitCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingVisitsAfterVisitCreate>>,
+      TError,
+      MessagingVisitsAfterVisitCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingVisitsAfterVisitCreate>>,
+  TError,
+  MessagingVisitsAfterVisitCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingVisitsAfterVisitCreateMutationOptions(options), queryClient)
 }
