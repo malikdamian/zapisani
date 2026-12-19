@@ -21,7 +21,14 @@ from core.models import User
 from sales.models import Sale
 
 from .models import AfterVisitMode, Message, MessageKind, MessageStatus, MessagingSettings
-from .outbox import Choice, after_quiet_hours, choose_channel, create_message, fill_text
+from .outbox import (
+    Choice,
+    after_quiet_hours,
+    cancel_all,
+    choose_channel,
+    create_message,
+    fill_text,
+)
 from .recipients import Skip
 from .rendering import visit_values
 from .templates import messaging_settings, template_for
@@ -209,7 +216,7 @@ def skip_after_visit(booking: Booking, user: User, reason: str) -> Message | Non
 
 
 def send_after_visit_now(booking: Booking, user: User) -> Message:
-    """ "Wyślij teraz": the thank-you goes with the next run of the outbox, whatever the mode and
+    """For "Wyślij teraz": the thank-you goes with the next run of the outbox, whatever the mode and
     the limit of days say. It still needs consent and a contact, checked again before sending."""
     _closed(booking)
     now = timezone.now()
@@ -250,9 +257,10 @@ def send_after_visit_now(booking: Booking, user: User) -> Message:
 def cancel_after_visit(booking: Booking) -> None:
     """A voided sale: the thank-you that has not gone yet is cancelled, so closing the visit again
     plans a new one. One that went stays, and the visit gets no second."""
-    after_visit_messages(booking).filter(
+    waiting = after_visit_messages(booking).filter(
         status__in=(MessageStatus.SCHEDULED, MessageStatus.SKIPPED)
-    ).update(status=MessageStatus.CANCELLED, error=_("The sale was voided."))
+    )
+    cancel_all(waiting, _("The sale was voided."))
 
 
 def checkout_offers_thanks(booking: Booking) -> bool:

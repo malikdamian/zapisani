@@ -90,7 +90,7 @@ class AfterVisitActionView(VisitMessagesView):
 
     @extend_schema(request=AfterVisitActionSerializer, responses=VisitMessagesSerializer)
     def post(self, request: Request, booking_id: int) -> Response:
-        """ "Wyślij teraz" or "Pomiń" for the message after a closed visit."""
+        """The buttons "Wyślij teraz" and "Pomiń" for the message after a closed visit."""
         data = AfterVisitActionSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         membership = current_membership(request)

@@ -3,6 +3,7 @@ import {
   Anchor,
   Badge,
   Button,
+  Checkbox,
   CloseButton,
   Group,
   Menu,
@@ -51,6 +52,7 @@ import {
   cancelStatus,
   type VisitAction,
   visitActions,
+  visitStart,
   visitWhen,
 } from './visitActions'
 
@@ -75,6 +77,8 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
   const [voidReason, setVoidReason] = useState('')
   const [reason, setReason] = useState<CancelReasonEnum | null>(null)
   const [note, setNote] = useState('')
+  // "Powiadom klientkę": ticked by default when the salon cancels (DECISIONS.md).
+  const [notify, setNotify] = useState(true)
   const [error, setError] = useState<string>()
   const [historyOpened, historyState] = useDisclosure()
   const history = useBookingsHistoryList(booking.id, { query: { enabled: historyOpened } })
@@ -98,6 +102,7 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
           status: next,
           cancel_reason: cancelReason,
           cancel_note: cancelReason ? note : '',
+          notify_client: next === 'cancelled_salon' && notify,
         },
       },
       {
@@ -270,6 +275,14 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
             value={note}
             onChange={(event) => setNote(event.currentTarget.value)}
           />
+          {reason === 'salon' && isAhead(booking) && (
+            <Checkbox
+              label={t('visitPanel.notifyClient')}
+              description={t('visitPanel.notifyClientHint')}
+              checked={notify}
+              onChange={(event) => setNotify(event.currentTarget.checked)}
+            />
+          )}
           <Group gap="xs">
             <Button
               size="xs"
@@ -361,6 +374,11 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
       />
     </Stack>
   )
+}
+
+function isAhead(booking: Booking): boolean {
+  const start = visitStart(booking)
+  return start !== null && start > new Date()
 }
 
 function statusOf(action: VisitAction): BookingStatusEnum | undefined {

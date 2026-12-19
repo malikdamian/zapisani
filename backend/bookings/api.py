@@ -261,6 +261,11 @@ class StatusChangeSerializer(serializers.Serializer[None]):
     cancel_note = serializers.CharField(
         required=False, allow_blank=True, default="", max_length=500
     )
+    notify_client = serializers.BooleanField(
+        required=False,
+        default=False,
+        help_text='"Powiadom klientkę": a message when the salon cancels a visit that is ahead.',
+    )
 
 
 class CheckSerializer(TenantScopedSerializer[None]):
@@ -470,6 +475,7 @@ class BookingViewSet(
                 values["status"],
                 values["cancel_reason"],
                 values["cancel_note"],
+                values["notify_client"],
             )
         except VersionConflict as conflict:
             return self._conflict(conflict)

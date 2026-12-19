@@ -1,8 +1,8 @@
-import { Alert, Badge, Button, Group, Paper, Skeleton, Stack, Text } from '@mantine/core'
+import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { type ReactNode, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { apiErrorMessages } from '../../api/client'
@@ -11,20 +11,14 @@ import {
   useMessagingVisitsAfterVisitCreate,
   useMessagingVisitsRetrieve,
 } from '../../api/generated/messaging/messaging'
-import type { Booking, VisitMessage, VisitMessageStatusEnum } from '../../api/generated/model'
+import type { Booking } from '../../api/generated/model'
 import { useCurrentUser } from '../../auth/useMe'
+import { clientName } from '../clients/clients'
+import { MESSAGE_COLORS, useMessageLabels } from '../messages/messageLabels'
+import { MessageRow } from '../messages/MessageRow'
 import { messageTime } from '../messages/messaging'
+import { SendMessageModal } from '../messages/send/SendMessageModal'
 import { mayMessage } from './visitActions'
-
-const STATUS_COLORS: Record<VisitMessageStatusEnum, string> = {
-  scheduled: 'blue',
-  sending: 'blue',
-  sent: 'teal',
-  delivered: 'green',
-  failed: 'red',
-  skipped: 'orange',
-  cancelled: 'gray',
-}
 
 /** The visit panel's "Wiadomości": what the client got about this visit and the thank-you. */
 export function VisitMessages({ booking }: { booking: Booking }) {
@@ -32,6 +26,8 @@ export function VisitMessages({ booking }: { booking: Booking }) {
   const me = useCurrentUser()
   const queryClient = useQueryClient()
   const [error, setError] = useState<string>()
+  const [sending, setSending] = useState<'sms' | 'email' | null>(null)
+  const labels = useMessageLabels()
   const messages = useMessagingVisitsRetrieve(booking.id)
   const act = useMessagingVisitsAfterVisitCreate({
     mutation: { meta: { errorHandledInline: true } },
@@ -47,17 +43,6 @@ export function VisitMessages({ booking }: { booking: Booking }) {
   if (!messages.data) return <Skeleton h={60} />
   const { messages: rows, after_visit: planned } = messages.data
   const canAct = mayMessage(booking, me)
-  const when = (moment: string) => messageTime(dayjs(moment))
-  const rowDetail = (row: VisitMessage): string => {
-    if (row.status === 'scheduled') return t('visitMessages.at', { when: when(row.due_at) })
-    if (row.status === 'delivered' && row.delivered_at) {
-      return t('visitMessages.deliveredAt', { when: when(row.delivered_at) })
-    }
-    if ((row.status === 'sent' || row.status === 'delivered') && row.sent_at) {
-      return t('visitMessages.sentAt', { when: when(row.sent_at) })
-    }
-    return row.error || when(row.created_at)
-  }
 
   const run = (send: boolean) => {
     setError(undefined)
@@ -106,13 +91,25 @@ export function VisitMessages({ booking }: { booking: Booking }) {
 
   return (
     <Stack gap={8} pt="sm" style={{ borderTop: '1px solid var(--mantine-color-gray-3)' }}>
-      <Text fw={600}>{t('visitMessages.title')}</Text>
+      <Group justify="space-between" gap="xs">
+        <Text fw={600}>{t('visitMessages.title')}</Text>
+        {canAct && (
+          <Group gap={6}>
+            <Button size="compact-sm" variant="default" onClick={() => setSending('sms')}>
+              {t('sendMessage.open.sms')}
+            </Button>
+            <Button size="compact-sm" variant="default" onClick={() => setSending('email')}>
+              {t('sendMessage.open.email')}
+            </Button>
+          </Group>
+        )}
+      </Group>
       {rows.map((row) => (
-        <Row
+        <MessageRow
           key={row.id}
-          color={STATUS_COLORS[row.status]}
-          title={`${t(`visitMessages.kinds.${row.kind}`)} ${t(`messaging.channels.${row.channel}`)} · ${t(`visitMessages.statuses.${row.status}`)}`}
-          detail={rowDetail(row)}
+          color={MESSAGE_COLORS[row.status]}
+          title={labels.title(row)}
+          detail={labels.detail(row)}
         >
           {row.kind === 'after_visit' &&
             // A skipped one can still go by hand (the API says when it cannot, e.g. no consent);
@@ -122,10 +119,10 @@ export function VisitMessages({ booking }: { booking: Booking }) {
                 (row.status === 'scheduled' && dayjs(row.due_at).isAfter(dayjs())),
               row.status === 'scheduled',
             )}
-        </Row>
+        </MessageRow>
       ))}
       {planned && (
-        <Row
+        <MessageRow
           color={planned.problem ? 'orange' : 'blue'}
           title={t('visitMessages.thanks')}
           detail={
@@ -137,7 +134,7 @@ export function VisitMessages({ booking }: { booking: Booking }) {
           }
         >
           {actions(!planned.problem, Boolean(planned.due_at))}
-        </Row>
+        </MessageRow>
       )}
       {rows.length === 0 && !planned && (
         <Text size="sm" c="dimmed">
@@ -145,27 +142,13 @@ export function VisitMessages({ booking }: { booking: Booking }) {
         </Text>
       )}
       {error && <Alert color="red">{error}</Alert>}
+      <SendMessageModal
+        opened={sending !== null}
+        onClose={() => setSending(null)}
+        channel={sending ?? 'sms'}
+        clientName={clientName(booking.client_info)}
+        bookingId={booking.id}
+      />
     </Stack>
-  )
-}
-
-type RowProps = { color: string; title: string; detail: string; children?: ReactNode }
-
-function Row({ color, title, detail, children }: RowProps) {
-  return (
-    <Paper bg="gray.0" radius="md" px="sm" py={8}>
-      <Group gap="sm" align="flex-start" wrap="nowrap">
-        <Badge circle size="xs" color={color} mt={6} />
-        <Stack gap={0} style={{ flex: 1 }}>
-          <Text size="sm" fw={600}>
-            {title}
-          </Text>
-          <Text size="xs" c="dimmed">
-            {detail}
-          </Text>
-          {children}
-        </Stack>
-      </Group>
-    </Paper>
   )
 }

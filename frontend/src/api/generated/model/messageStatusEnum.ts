@@ -14,10 +14,9 @@
  * * `skipped` - Skipped
  * * `cancelled` - Cancelled
  */
-export type VisitMessageStatusEnum =
-  (typeof VisitMessageStatusEnum)[keyof typeof VisitMessageStatusEnum]
+export type MessageStatusEnum = (typeof MessageStatusEnum)[keyof typeof MessageStatusEnum]
 
-export const VisitMessageStatusEnum = {
+export const MessageStatusEnum = {
   scheduled: 'scheduled',
   sending: 'sending',
   sent: 'sent',

@@ -13,9 +13,9 @@
  * * `confirmation` - Confirmation
  * * `manual` - Manual message
  */
-export type VisitMessageKindEnum = (typeof VisitMessageKindEnum)[keyof typeof VisitMessageKindEnum]
+export type MessageKindEnum = (typeof MessageKindEnum)[keyof typeof MessageKindEnum]
 
-export const VisitMessageKindEnum = {
+export const MessageKindEnum = {
   reminder: 'reminder',
   after_visit: 'after_visit',
   moved: 'moved',

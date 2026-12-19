@@ -556,7 +556,9 @@
       "reopen": "Cofnij do zaplanowanej",
       "delete": "Usuń",
       "correctSale": "Popraw rozliczenie"
-    }
+    },
+    "notifyClient": "Powiadom klientkę",
+    "notifyClientHint": "Wiadomość o odwołaniu, kanałem z ustawień SMS i e-mail."
   },
   "checkout": {
     "title": "Rozlicz wizytę",
@@ -1077,7 +1079,8 @@
       "tabs": {
         "data": "Dane i zgody",
         "visits": "Wizyty",
-        "history": "Historia zmian"
+        "history": "Historia zmian",
+        "messages": "Wiadomości"
       },
       "data": "Dane",
       "birthday": "Urodziny",
@@ -2297,5 +2300,30 @@
       "skipped": "pominięte",
       "cancelled": "anulowane"
     }
+  },
+  "sendMessage": {
+    "title": {
+      "sms": "SMS do: {{name}}",
+      "email": "E-mail do: {{name}}"
+    },
+    "open": {
+      "sms": "Wyślij SMS",
+      "email": "Wyślij e-mail"
+    },
+    "send": {
+      "sms": "Wyślij SMS",
+      "email": "Wyślij e-mail"
+    },
+    "template": "Szablon",
+    "noTemplate": "Bez szablonu",
+    "stripped": "Wyślemy bez polskich znaków.",
+    "ignoreConsent": "Wyślij mimo braku zgody (np. klientka poprosiła o tę wiadomość)",
+    "sent": "Wysłano na {{to}}.",
+    "retrying": "Dostawca nie odpowiada: wiadomość wyjdzie przy kolejnej próbie."
+  },
+  "clientMessages": {
+    "loadFailed": "Nie udało się wczytać wiadomości klientki.",
+    "consents": "Zgody na powiadomienia:",
+    "none": "Klientka nie dostała jeszcze żadnej wiadomości."
   }
 }

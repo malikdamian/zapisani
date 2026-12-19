@@ -284,7 +284,17 @@ def check_before_sending(message: Message, now: dt.datetime) -> tuple[str, str] 
         )
         if not closed:
             return MessageStatus.CANCELLED, _("The visit is not closed any more.")
-    recipient = recipient_for(message.client, message.channel)
+    if booking is not None and message.kind == MessageKind.MOVED:
+        if booking.status not in VISIT_STATUSES_FOR_REMINDERS:
+            return MessageStatus.CANCELLED, _("The visit was cancelled.")
+        if visit_start(booking) != message.visit_starts_at:
+            return MessageStatus.CANCELLED, _("The visit was changed again.")
+    restored = booking is not None and booking.status != BookingStatus.CANCELLED_SALON
+    if message.kind == MessageKind.CANCELLED and restored:
+        return MessageStatus.CANCELLED, _("The visit was restored.")
+    recipient = recipient_for(
+        message.client, message.channel, ignore_consent=message.consent_overridden
+    )
     if isinstance(recipient, Skip):
         return MessageStatus.SKIPPED, recipient.reason
     message.recipient = recipient.address
@@ -295,6 +305,12 @@ def finish(message: Message, status: str, error: str = "") -> None:
     message.status = status
     message.error = error[:500]
     message.save()
+
+
+def cancel_all(messages: QuerySet[Message], reason: str) -> None:
+    """Cancels the rows one by one, so each change is in their history."""
+    for message in messages.select_for_update():
+        finish(message, MessageStatus.CANCELLED, reason)
 
 
 def send_message(message: Message, provider: SmsProvider, now: dt.datetime) -> None:
