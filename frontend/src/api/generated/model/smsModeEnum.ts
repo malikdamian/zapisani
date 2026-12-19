@@ -9,9 +9,9 @@
  * * `smsapi` - SMSAPI
  * * `test` - Test
  */
-export type SmsStatusModeEnum = (typeof SmsStatusModeEnum)[keyof typeof SmsStatusModeEnum]
+export type SmsModeEnum = (typeof SmsModeEnum)[keyof typeof SmsModeEnum]
 
-export const SmsStatusModeEnum = {
+export const SmsModeEnum = {
   smsapi: 'smsapi',
   test: 'test',
 } as const

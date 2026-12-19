@@ -8,6 +8,9 @@ import type { ConsentChannelEnum } from './consentChannelEnum'
 import type { MessageKindEnum } from './messageKindEnum'
 import type { MessageStatusEnum } from './messageStatusEnum'
 
+/**
+ * A message as the visit panel and the client card show it.
+ */
 export interface VisitMessage {
   readonly id: number
   readonly kind: MessageKindEnum

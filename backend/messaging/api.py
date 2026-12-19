@@ -231,9 +231,12 @@ class MessageTemplateViewSet(
         return Response(PreviewSerializer(preview).data)
 
 
+SMS_MODES = [("smsapi", "SMSAPI"), ("test", "Test")]
+
+
 class SmsStatusSerializer(serializers.Serializer[dict[str, Any]]):
     mode = serializers.ChoiceField(
-        choices=[("smsapi", "SMSAPI"), ("test", "Test")],
+        choices=SMS_MODES,
         help_text="test: messages are only logged (console provider).",
     )
     connected = serializers.BooleanField()

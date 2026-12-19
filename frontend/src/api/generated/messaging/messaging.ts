@@ -26,8 +26,13 @@ import type {
   ConnectionStatus,
   DraftRequest,
   HistoryEntry,
+  LogMessage,
   MessageTemplate,
+  MessagingMessagesListParams,
   MessagingSettings,
+  MessagingSummary,
+  MessagingSummaryRetrieveParams,
+  PaginatedLogMessageList,
   PatchedMessageTemplateRequest,
   PatchedMessagingSettingsRequest,
   Preview,
@@ -232,6 +237,467 @@ export function useMessagingClientsRetrieve<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getMessagingMessagesListUrl = (params?: MessagingMessagesListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    const explodeParameters = ['kind', 'status']
+
+    if (Array.isArray(value) && explodeParameters.includes(key)) {
+      value.forEach((v) => {
+        normalizedParams.append(key, v === null ? 'null' : String(v))
+      })
+      return
+    }
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/messaging/messages/?${stringifiedParams}`
+    : `/api/messaging/messages/`
+}
+
+/**
+ * Every message in time order. A failed one can be sent again and a planned one cancelled.
+ */
+export const messagingMessagesList = async (
+  params?: MessagingMessagesListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PaginatedLogMessageList> => {
+  return apiFetch<PaginatedLogMessageList>(getMessagingMessagesListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingMessagesListQueryKey = (params?: MessagingMessagesListParams) => {
+  return [`/api/messaging/messages/`, ...(params ? [params] : [])] as const
+}
+
+export const getMessagingMessagesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: MessagingMessagesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingMessagesListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingMessagesList>>> = ({ signal }) =>
+    messagingMessagesList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof messagingMessagesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MessagingMessagesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingMessagesList>>
+>
+export type MessagingMessagesListQueryError = ErrorType<unknown>
+
+/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+export function useMessagingMessagesList<
+  TData = Awaited<ReturnType<typeof messagingMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | MessagingMessagesListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingMessagesList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingMessagesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+export function useMessagingMessagesList<
+  TData = Awaited<ReturnType<typeof messagingMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: MessagingMessagesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingMessagesList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingMessagesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+export function useMessagingMessagesList<
+  TData = Awaited<ReturnType<typeof messagingMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: MessagingMessagesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+export function useMessagingMessagesList<
+  TData = Awaited<ReturnType<typeof messagingMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: MessagingMessagesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingMessagesListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingMessagesRetrieveUrl = (id: number) => {
+  return `/api/messaging/messages/${id}/`
+}
+
+/**
+ * Every message in time order. A failed one can be sent again and a planned one cancelled.
+ */
+export const messagingMessagesRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LogMessage> => {
+  return apiFetch<LogMessage>(getMessagingMessagesRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingMessagesRetrieveQueryKey = (id: number) => {
+  return [`/api/messaging/messages/${id}/`] as const
+}
+
+export const getMessagingMessagesRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingMessagesRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingMessagesRetrieve>>> = ({
+    signal,
+  }) => messagingMessagesRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type MessagingMessagesRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingMessagesRetrieve>>
+>
+export type MessagingMessagesRetrieveQueryError = ErrorType<unknown>
+
+/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+export function useMessagingMessagesRetrieve<
+  TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingMessagesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+export function useMessagingMessagesRetrieve<
+  TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingMessagesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+export function useMessagingMessagesRetrieve<
+  TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+export function useMessagingMessagesRetrieve<
+  TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingMessagesRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingMessagesCancelCreateUrl = (id: number) => {
+  return `/api/messaging/messages/${id}/cancel/`
+}
+
+/**
+ * Stops a planned message. One that is being sent or went cannot be stopped.
+ */
+export const messagingMessagesCancelCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LogMessage> => {
+  return apiFetch<LogMessage>(getMessagingMessagesCancelCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getMessagingMessagesCancelCreateMutationKey = () =>
+  ['messagingMessagesCancelCreate'] as const
+
+export const getMessagingMessagesCancelCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingMessagesCancelCreate>>,
+    TError,
+    MessagingMessagesCancelCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingMessagesCancelCreate>>,
+  TError,
+  MessagingMessagesCancelCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingMessagesCancelCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingMessagesCancelCreate>>,
+    MessagingMessagesCancelCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return messagingMessagesCancelCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingMessagesCancelCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingMessagesCancelCreate>>
+>
+
+export type MessagingMessagesCancelCreateMutationError = ErrorType<unknown>
+export type MessagingMessagesCancelCreateMutationVariables = { id: number }
+
+/** Stops a planned message. One that is being sent or went cannot be stopped. */
+export const useMessagingMessagesCancelCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingMessagesCancelCreate>>,
+      TError,
+      MessagingMessagesCancelCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingMessagesCancelCreate>>,
+  TError,
+  MessagingMessagesCancelCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingMessagesCancelCreateMutationOptions(options), queryClient)
+}
+export const getMessagingMessagesResendCreateUrl = (id: number) => {
+  return `/api/messaging/messages/${id}/resend/`
+}
+
+/**
+ * Sends a failed message again, or a planned one now. It is checked again first: a
+ * phone fixed on the client card is used, and one for a cancelled visit does not go.
+ */
+export const messagingMessagesResendCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LogMessage> => {
+  return apiFetch<LogMessage>(getMessagingMessagesResendCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getMessagingMessagesResendCreateMutationKey = () =>
+  ['messagingMessagesResendCreate'] as const
+
+export const getMessagingMessagesResendCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingMessagesResendCreate>>,
+    TError,
+    MessagingMessagesResendCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingMessagesResendCreate>>,
+  TError,
+  MessagingMessagesResendCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingMessagesResendCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingMessagesResendCreate>>,
+    MessagingMessagesResendCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return messagingMessagesResendCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingMessagesResendCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingMessagesResendCreate>>
+>
+
+export type MessagingMessagesResendCreateMutationError = ErrorType<unknown>
+export type MessagingMessagesResendCreateMutationVariables = { id: number }
+
+/**
+ * Sends a failed message again, or a planned one now. It is checked again first: a
+ * phone fixed on the client card is used, and one for a cancelled visit does not go.
+ */
+export const useMessagingMessagesResendCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingMessagesResendCreate>>,
+      TError,
+      MessagingMessagesResendCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingMessagesResendCreate>>,
+  TError,
+  MessagingMessagesResendCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingMessagesResendCreateMutationOptions(options), queryClient)
+}
 export const getMessagingSendCreateUrl = () => {
   return `/api/messaging/send/`
 }
@@ -736,6 +1202,152 @@ export function useMessagingStatusRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getMessagingStatusRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingSummaryRetrieveUrl = (params?: MessagingSummaryRetrieveParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/messaging/summary/?${stringifiedParams}`
+    : `/api/messaging/summary/`
+}
+
+/**
+ * The cards above the log: this month's SMS and e-mails, the cost and the SMSAPI balance.
+ */
+export const messagingSummaryRetrieve = async (
+  params?: MessagingSummaryRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<MessagingSummary> => {
+  return apiFetch<MessagingSummary>(getMessagingSummaryRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingSummaryRetrieveQueryKey = (params?: MessagingSummaryRetrieveParams) => {
+  return [`/api/messaging/summary/`, ...(params ? [params] : [])] as const
+}
+
+export const getMessagingSummaryRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: MessagingSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingSummaryRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingSummaryRetrieve>>> = ({
+    signal,
+  }) => messagingSummaryRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MessagingSummaryRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingSummaryRetrieve>>
+>
+export type MessagingSummaryRetrieveQueryError = ErrorType<unknown>
+
+/** The cards above the log: this month's SMS and e-mails, the cost and the SMSAPI balance. */
+export function useMessagingSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | MessagingSummaryRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The cards above the log: this month's SMS and e-mails, the cost and the SMSAPI balance. */
+export function useMessagingSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: MessagingSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The cards above the log: this month's SMS and e-mails, the cost and the SMSAPI balance. */
+export function useMessagingSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: MessagingSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The cards above the log: this month's SMS and e-mails, the cost and the SMSAPI balance. */
+export function useMessagingSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: MessagingSummaryRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

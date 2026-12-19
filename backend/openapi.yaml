@@ -3342,6 +3342,182 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClientMessages'
           description: ''
+  /api/messaging/messages/:
+    get:
+      operationId: messaging_messages_list
+      description: Every message in time order. A failed one can be sent again and
+        a planned one cancelled.
+      parameters:
+      - in: query
+        name: channel
+        schema:
+          type: string
+          enum:
+          - email
+          - sms
+        description: |-
+          * `sms` - SMS
+          * `email` - E-mail
+      - in: query
+        name: client
+        schema:
+          type: integer
+      - in: query
+        name: date_from
+        schema:
+          type: string
+          format: date
+        description: From this day (salon time)
+      - in: query
+        name: date_to
+        schema:
+          type: string
+          format: date
+        description: Until this day, inclusive
+      - in: query
+        name: kind
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - after_visit
+            - cancelled
+            - confirmation
+            - manual
+            - moved
+            - reminder
+        description: |-
+          * `reminder` - Reminder
+          * `after_visit` - After the visit
+          * `moved` - Moved visit
+          * `cancelled` - Cancelled visit
+          * `confirmation` - Confirmation
+          * `manual` - Manual message
+        explode: true
+        style: form
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Words of the client's name or e-mail, or digits of her phone
+      - in: query
+        name: status
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - cancelled
+            - delivered
+            - failed
+            - scheduled
+            - sending
+            - sent
+            - skipped
+        description: |-
+          * `scheduled` - Scheduled
+          * `sending` - Sending
+          * `sent` - Sent
+          * `delivered` - Delivered
+          * `failed` - Failed
+          * `skipped` - Skipped
+          * `cancelled` - Cancelled
+        explode: true
+        style: form
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLogMessageList'
+          description: ''
+  /api/messaging/messages/{id}/:
+    get:
+      operationId: messaging_messages_retrieve
+      description: Every message in time order. A failed one can be sent again and
+        a planned one cancelled.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this message.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogMessage'
+          description: ''
+  /api/messaging/messages/{id}/cancel/:
+    post:
+      operationId: messaging_messages_cancel_create
+      description: Stops a planned message. One that is being sent or went cannot
+        be stopped.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this message.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogMessage'
+          description: ''
+  /api/messaging/messages/{id}/resend/:
+    post:
+      operationId: messaging_messages_resend_create
+      description: |-
+        Sends a failed message again, or a planned one now. It is checked again first: a
+        phone fixed on the client card is used, and one for a cancelled visit does not go.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this message.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogMessage'
+          description: ''
   /api/messaging/send/:
     post:
       operationId: messaging_send_create
@@ -3456,6 +3632,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConnectionStatus'
+          description: ''
+  /api/messaging/summary/:
+    get:
+      operationId: messaging_summary_retrieve
+      description: 'The cards above the log: this month''s SMS and e-mails, the cost
+        and the SMSAPI balance.'
+      parameters:
+      - in: query
+        name: month
+        schema:
+          type: string
+        description: YYYY-MM; this month when left out.
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessagingSummary'
           description: ''
   /api/messaging/templates/:
     get:
@@ -9270,6 +9468,128 @@ components:
       - service
       - staff_member
       - starts_at
+    LogClient:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        first_name:
+          type: string
+          readOnly: true
+        last_name:
+          type: string
+          readOnly: true
+      required:
+      - first_name
+      - id
+      - last_name
+    LogMessage:
+      type: object
+      description: A row of the log, with the client and a link to the visit.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/MessageKindEnum'
+          readOnly: true
+        channel:
+          allOf:
+          - $ref: '#/components/schemas/ConsentChannelEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MessageStatusEnum'
+          readOnly: true
+          default: scheduled
+        recipient:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        parts:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: SMS parts
+        error:
+          type: string
+          readOnly: true
+          title: Reason
+        due_at:
+          type: string
+          format: date-time
+          readOnly: true
+        sent_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        delivered_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        at:
+          type: string
+          format: date-time
+          readOnly: true
+        client:
+          allOf:
+          - $ref: '#/components/schemas/LogClient'
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Visit
+        visit_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          description: When the visit starts, for its link.
+        attempts:
+          type: integer
+          readOnly: true
+        consent_overridden:
+          type: boolean
+          readOnly: true
+          title: Sent without consent
+        sent_by:
+          type: string
+          readOnly: true
+      required:
+      - at
+      - attempts
+      - booking
+      - channel
+      - client
+      - consent_overridden
+      - created_at
+      - delivered_at
+      - due_at
+      - error
+      - id
+      - kind
+      - parts
+      - recipient
+      - sent_at
+      - sent_by
+      - status
+      - subject
+      - text
+      - visit_at
     LoginRequest:
       type: object
       properties:
@@ -9593,6 +9913,60 @@ components:
           type: string
           title: Google review link
           maxLength: 200
+    MessagingSummary:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+          description: The first day of the month.
+        sms:
+          type: integer
+          description: SMS that went this month.
+        sms_parts:
+          type: integer
+        sms_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: Estimated from the price per part in the settings.
+        emails:
+          type: integer
+          description: E-mails that went this month.
+        failed_today:
+          type: integer
+        sms_mode:
+          allOf:
+          - $ref: '#/components/schemas/SmsModeEnum'
+          description: |-
+            test: messages are only logged (console provider).
+
+            * `smsapi` - SMSAPI
+            * `test` - Test
+        balance:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: SMSAPI points (PLN); null when SMSAPI did not answer.
+        balance_sms:
+          type: integer
+          nullable: true
+          description: About how many one-part SMS the balance pays for.
+        balance_low:
+          type: boolean
+          description: Under 100 SMS.
+      required:
+      - balance
+      - balance_low
+      - balance_sms
+      - emails
+      - failed_today
+      - month
+      - sms
+      - sms_cost
+      - sms_mode
+      - sms_parts
     MethodRow:
       type: object
       properties:
@@ -10055,6 +10429,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Client'
+    PaginatedLogMessageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LogMessage'
     PaperVoucher:
       type: object
       description: 'A paper voucher sold before the switch-over: no sale, so no revenue.'
@@ -13587,12 +13984,20 @@ components:
       - cost
       - parts
       - unicode_characters
+    SmsModeEnum:
+      enum:
+      - smsapi
+      - test
+      type: string
+      description: |-
+        * `smsapi` - SMSAPI
+        * `test` - Test
     SmsStatus:
       type: object
       properties:
         mode:
           allOf:
-          - $ref: '#/components/schemas/SmsStatusModeEnum'
+          - $ref: '#/components/schemas/SmsModeEnum'
           description: |-
             test: messages are only logged (console provider).
 
@@ -13621,14 +14026,6 @@ components:
       - mode
       - sender
       - sender_status
-    SmsStatusModeEnum:
-      enum:
-      - smsapi
-      - test
-      type: string
-      description: |-
-        * `smsapi` - SMSAPI
-        * `test` - Test
     StaffCost:
       type: object
       description: The person and the month of an entry do not change; a new entry
@@ -14319,6 +14716,7 @@ components:
         * `other` - Other
     VisitMessage:
       type: object
+      description: A message as the visit panel and the client card show it.
       properties:
         id:
           type: integer
