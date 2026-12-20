@@ -9,10 +9,11 @@ import type {
 } from '../../api/generated/model'
 import { APP_TIME_ZONE } from '../../lib/format'
 
-/** The visit form offers start times every 5 minutes (DECISIONS.md "Main calendar view"). */
+/** The visit form offers start times every 5 minutes (DECISIONS.md "Main calendar view"), at any
+ * time of the day: one outside the opening hours gets the rule 3 warning (#170). */
 const TIME_STEP = 5
-const FIRST_TIME = 6 * 60
-const LAST_TIME = 22 * 60
+const FIRST_TIME = 0
+const LAST_TIME = 24 * 60
 
 export type TimeOption = { value: string; label: string }
 

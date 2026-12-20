@@ -28,9 +28,10 @@ describe('times', () => {
   it('come every 5 minutes', () => {
     const options = timeOptions()
 
-    expect(options[0]).toEqual({ value: '06:00', label: '6:00' })
-    expect(options[1].value).toBe('06:05')
-    expect(options.at(-1)?.label).toBe('21:55')
+    expect(options[0]).toEqual({ value: '00:00', label: '0:00' })
+    expect(options[1].value).toBe('00:05')
+    expect(options.find((option) => option.value === '20:00')?.label).toBe('20:00')
+    expect(options.at(-1)?.label).toBe('23:55')
   })
 
   it('give the start as a moment and the end as a time', () => {

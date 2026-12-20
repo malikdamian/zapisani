@@ -440,13 +440,17 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Day view by default; the user can switch to week (one person) and the app remembers the view
   and the status filter per person, but always opens on today. Month view: step 3b.
 - Day view: one column per person working that day (a switch shows everyone) with her colour and
-  hours; the grid runs from the earliest opening to the latest closing; time outside the shift,
-  approved time off and closed days are shaded; a line marks the current time.
+  hours; the grid runs from the earliest to the latest of the opening hours, shifts and visits of
+  the days shown, in whole hours (a normal day 8:00–19:00; a 20:00–22:00 visit before Christmas
+  makes its day run until 22:00); time outside the opening hours or the shift, approved time off
+  and closed days are shaded; a line marks the current time.
 - Tile: background in the person's colour, a bar in the status colour (blue scheduled, green
   confirmed, grey completed, red cancelled or no-show); text time, client, service, phone and an
   alert icon. Status filter: active (default), all, completed, cancelled.
-- New visit: start times in 5-minute steps (15 when clicking the grid); duration from the
-  service, can be changed; a new client can be added inside the form.
+- New visit: start times in 5-minute steps at any time of the day (15 when clicking the grid);
+  outside the opening hours or the shift it gets the rule 3 warning and needs
+  `override_booking_rules`; duration from the service, can be changed; a new client can be added
+  inside the form.
 - Phone: one person per day, swipe between days, tap to add or open.
 - Several devices (about 5) see changes within 15 seconds without reloading (ADR 008). Two edits of
   the same visit: the older one is rejected (409) and the current visit is shown.
