@@ -20,7 +20,7 @@ import { useMediaQuery } from '@mantine/hooks'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { useState } from 'react'
-import { Calendar, dayjsLocalizer, type ResourceHeaderProps } from 'react-big-calendar'
+import { Calendar, type ResourceHeaderProps } from 'react-big-calendar'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
@@ -36,6 +36,7 @@ import {
   type CalendarPrefs,
   dayColumns,
   fromCalendarTime,
+  calendarLocalizer,
   gridBounds,
   isOffTime,
   loadPrefs,
@@ -59,7 +60,6 @@ import { VisitPanel } from './VisitPanel'
 import { VisitTile } from './VisitTile'
 import { bookablePeople, canBook } from './visitForm'
 
-const localizer = dayjsLocalizer(dayjs)
 const NO_COLOR = '#E9ECEF'
 
 /** A column of the day view, with what its header shows. */
@@ -152,7 +152,7 @@ export function CalendarPage() {
       visits: visitCount(visits, item.id),
     }
   })
-  const [min, max] = gridBounds(schedule.data, date)
+  const [min, max] = gridBounds(schedule.data, date, events)
   const failed = schedule.isError || bookings.isError || staff.isError
   const loading = schedule.isPending || bookings.isPending || staff.isPending
 
@@ -239,7 +239,7 @@ export function CalendarPage() {
                 </Center>
               ) : (
                 <Calendar<CalendarEvent, PersonColumn>
-                  localizer={localizer}
+                  localizer={calendarLocalizer}
                   culture="pl"
                   date={date}
                   onNavigate={setDate}

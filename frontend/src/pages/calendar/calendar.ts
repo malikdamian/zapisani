@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { dayjsLocalizer } from 'react-big-calendar'
 import type { CSSProperties } from 'react'
 
 import type {
@@ -103,21 +104,59 @@ export function shiftDate(date: Date, view: CalendarView, steps: number): Date {
     .toDate()
 }
 
-function atTime(date: Date, time: string): Date {
+export const calendarLocalizer = dayjsLocalizer(dayjs)
+// The dayjs localizer parses merged times through dayjs.tz, which reads them as UTC and moves the
+// grid by the UTC offset (#170). Calendar times are local wall-clock dates, so merge locally.
+calendarLocalizer.merge = (date, time) =>
+  date && time
+    ? dayjs(date)
+        .startOf('day')
+        .hour(time.getHours())
+        .minute(time.getMinutes())
+        .second(0)
+        .millisecond(0)
+        .toDate()
+    : null
+
+const DAY_MINUTES = 24 * 60
+
+/** "08:30:00" → minutes after midnight. */
+function minutesOf(time: string): number {
   const [hours, minutes] = time.split(':').map(Number)
-  return dayjs(date).startOf('day').hour(hours).minute(minutes).toDate()
+  return hours * 60 + minutes
 }
 
-/** The grid runs from the earliest opening to the latest closing of the days shown. */
-export function gridBounds(schedule: ScheduleCalendar | undefined, date: Date): [Date, Date] {
+/** Minutes after midnight of a calendar time; an end at midnight is the end of the day. */
+function eventMinutes(start: Date, moment: Date): number {
+  return dayjs(moment).diff(dayjs(start).startOf('day'), 'minute')
+}
+
+/** The grid runs from the earliest to the latest of the opening hours, shifts and visits of the
+ * days shown, whole hours (DECISIONS.md "Main calendar view"): a 20:00–22:00 visit before
+ * Christmas makes its day run until 22:00, a normal day stays within the opening hours. */
+export function gridBounds(
+  schedule: ScheduleCalendar | undefined,
+  date: Date,
+  events: readonly { start: Date; end: Date }[] = [],
+): [Date, Date] {
   const open = (schedule?.days ?? []).filter((day) => day.opens_at && day.closes_at)
-  const opens = open.map((day) => day.opens_at as string).sort()[0] ?? DEFAULT_HOURS[0]
-  const closes =
-    open
-      .map((day) => day.closes_at as string)
-      .sort()
-      .at(-1) ?? DEFAULT_HOURS[1]
-  return [atTime(date, opens), atTime(date, closes)]
+  const starts = [
+    ...open.map((day) => minutesOf(day.opens_at as string)),
+    ...(schedule?.shifts ?? []).map((shift) => minutesOf(shift.start_time)),
+    ...events.map((event) => eventMinutes(event.start, event.start)),
+  ]
+  const ends = [
+    ...open.map((day) => minutesOf(day.closes_at as string)),
+    ...(schedule?.shifts ?? []).map((shift) => minutesOf(shift.end_time)),
+    ...events.map((event) => eventMinutes(event.start, event.end)),
+  ]
+  const first = starts.length ? Math.min(...starts) : minutesOf(DEFAULT_HOURS[0])
+  const last = ends.length ? Math.max(...ends) : minutesOf(DEFAULT_HOURS[1])
+  const day = dayjs(date).startOf('day')
+  // react-big-calendar needs both ends on the same day: a day that runs until midnight ends at
+  // 23:59.
+  const end = Math.min(Math.ceil(last / 60) * 60, DAY_MINUTES - 1)
+  return [day.add(Math.floor(first / 60) * 60, 'minute').toDate(), day.add(end, 'minute').toDate()]
 }
 
 export type PersonDay = {

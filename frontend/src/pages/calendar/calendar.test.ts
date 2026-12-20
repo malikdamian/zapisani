@@ -104,9 +104,48 @@ describe('gridBounds', () => {
   })
 
   it('falls back to 8-19 when the salon is closed', () => {
-    const [min, max] = gridBounds({ ...schedule, days: [schedule.days[2]] }, at('12:00'))
+    const [min, max] = gridBounds(
+      { ...schedule, days: [schedule.days[2]], shifts: [] },
+      at('12:00'),
+    )
 
     expect([min.getHours(), max.getHours()]).toEqual([8, 19])
+  })
+
+  const hours = ([min, max]: [Date, Date]) => [
+    `${min.getHours()}:${String(min.getMinutes()).padStart(2, '0')}`,
+    `${max.getHours()}:${String(max.getMinutes()).padStart(2, '0')}`,
+  ]
+  const normalDay: ScheduleCalendar = { ...schedule, days: [schedule.days[0]], shifts: [] }
+
+  it('grows for a visit after closing', () => {
+    const late = { start: at('20:00'), end: at('22:00') }
+
+    expect(hours(gridBounds(normalDay, at('12:00'), [late]))).toEqual(['8:00', '22:00'])
+    expect(hours(gridBounds(normalDay, at('12:00'), []))).toEqual(['8:00', '19:00'])
+  })
+
+  it('grows for a shift or visit before opening, in whole hours', () => {
+    const early = { ...normalDay, shifts: [{ ...schedule.shifts[0], start_time: '07:30:00' }] }
+    const visit = { start: at('06:45'), end: at('07:30') }
+
+    expect(hours(gridBounds(early, at('12:00')))).toEqual(['7:00', '19:00'])
+    expect(hours(gridBounds(normalDay, at('12:00'), [visit]))).toEqual(['6:00', '19:00'])
+  })
+
+  it('rounds the opening hours out to whole hours', () => {
+    const halfHours: ScheduleCalendar = {
+      ...normalDay,
+      days: [{ ...schedule.days[0], opens_at: '08:30:00', closes_at: '19:30:00' }],
+    }
+
+    expect(hours(gridBounds(halfHours, at('12:00')))).toEqual(['8:00', '20:00'])
+  })
+
+  it('ends at 23:59 for a visit until midnight', () => {
+    const night = { start: at('22:00'), end: new Date('2027-03-16T00:00:00') }
+
+    expect(hours(gridBounds(normalDay, at('12:00'), [night]))).toEqual(['8:00', '23:59'])
   })
 })
 
