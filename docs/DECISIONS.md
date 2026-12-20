@@ -137,7 +137,8 @@
 Tenant, User, StaffMember (optional 1:1 with User), Client, ClientTag, ClientConsent, ClientSource,
 ServiceCategory, Service, StaffService,
 ResourceType, Resource, StaffStation, OpeningHours, ClosedDay, WorkShift, TimeOff, CommissionRate,
-Booking + BookingItem (a visit with several services), Voucher, MessageTemplate, MessageLog.
+Booking + BookingItem (a visit with several services), BlockKind, CalendarBlock,
+CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 
 ### Stations and rooms
 - Stations/rooms are resources separate from staff, grouped by type (ResourceType = a pool).
@@ -173,13 +174,16 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
   are unticked.
 
 ### Bookings
-- Multi-service visit: one Booking with several sequential BookingItems, each with its own time, staff member,
-  station and commission; one SMS reminder and one checkout for the client.
-- Internal calendar blocks (e.g. team meeting, breaks): can repeat; no client and no revenue.
+- Multi-service visit: one Booking with several BookingItems, each with its own time, staff member,
+  station and commission; one client, one note, one status, one SMS reminder and one checkout.
+  Items of a visit are ordered by `starts_at` and `position` follows it. Items usually run one
+  after another; parallel items (manicure and pedicure at once by two people) are allowed when the
+  user sets the start by hand. Each person and station keeps its own conflict rules.
 - Conflict rules when saving a booking:
   1. A staff member never has two visits at the same time (Postgres EXCLUDE USING gist on a tstzrange).
   2. A specific station cannot be double-booked (EXCLUDE); the system picks a free station of the required type.
-  3. Must fall within working hours and not on approved time off.
+  3. Must fall within working hours, not on approved time off and not over a calendar block
+     (warning `blocked`).
   4. The staff member must be assigned to the service.
   5. People with `override_booking_rules` (owner and manager by default) can knowingly override
      rules 3–4; the override is recorded in the visit history. Rules 1–2 are database constraints
@@ -195,6 +199,32 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
   every visit changed since then on any day and with any status, so a calendar can drop a visit
   that moved away (ADR 008). `check/` answers what saving would say without saving, for the form;
   `free-slots/` gives the start times when a person is free for a service on a day.
+- Changing the items of a visit (more services, drag and drop, "Przenieś") goes through the
+  normal change endpoint with `version`; there is no separate move endpoint.
+- "Umów ponownie" (visit details, client card): opens Nowa wizyta with the same client, services
+  and people, and chips "za 2 / 3 / 4 / 6 tyg." that set the day; the same hour if it is free,
+  otherwise the free starts of that day. Nothing is saved until "Zapisz wizytę".
+
+### Calendar blocks
+- An internal time block (W75): kind, title (the kind's name by default), colour, start and end or
+  all day, the people it is for (one, several, or the whole team including people added later),
+  an optional note and an optional repeat. No client, price, revenue or commission; never in Do
+  rozliczenia, reports or payroll. It replaces the fake price list entries of Beautymanago.
+- Kinds are a short list in Ustawienia → Salon ("Rodzaje blokad", `manage_settings`): name,
+  colour, default length. Seeded: Przerwa (30 min), Zebranie zespołu (60 min), Szkolenie, Inne.
+- Repeat: none, every working day of the person, weekly on chosen weekdays, monthly on a day
+  number or on the n-th or last weekday; until a date or without an end. Stored as a rule with
+  exceptions and computed on read (ADR 010). Editing or deleting a repeating block asks "Tylko
+  ten", "Ten i następne" or "Wszystkie"; dragging one occurrence makes it an exception.
+- A block is a warning (`blocked`, rule 3 family), not a database constraint: people with
+  `override_booking_rules` can save a visit over it, others cannot. `free-slots/` and the free-start
+  chips skip blocked time.
+- A block does not change the schedule: the meeting is work time (time off takes time out).
+- Blocks for other people or the whole team need `edit_all_schedules`; with `edit_own_schedule` a
+  person adds blocks for herself only (e.g. her break). No new permission flags.
+- API: `scheduling/block-kinds/`, `scheduling/blocks/` (change and delete take
+  `scope=this|following|all` and `occurrence_start`); `scheduling/calendar/` also returns the
+  block occurrences of the range, and `changed_since` covers blocks.
 
 ## Appointment statuses
 | Status | Allowed transitions | Counts toward revenue/commission |
@@ -438,7 +468,12 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 ## Main calendar view
 - Variant A: staff in columns, built with react-big-calendar resources.
 - Day view by default; the user can switch to week (one person) and the app remembers the view
-  and the status filter per person, but always opens on today. Month view: step 3b.
+  and the status filter per person, but always opens on today.
+- Month view (desktop only, third option next to Dzień / Tydzień): each day lists the people
+  working with their visit counts, closed days, time off and whole-team blocks; with one person
+  chosen, her hours, visit count and free time ("8–16 · 5 wiz. · wolne 1 h 30"). Clicking a day
+  opens its day view; no single visit tiles. The phone has no month view (week strip and date
+  picker).
 - Day view: one column per person working that day (a switch shows everyone) with her colour and
   hours; the grid runs from the earliest to the latest of the opening hours, shifts and visits of
   the days shown, in whole hours (a normal day 8:00–19:00; a 20:00–22:00 visit before Christmas
@@ -454,8 +489,31 @@ Booking + BookingItem (a visit with several services), Voucher, MessageTemplate,
 - Phone: one person per day, swipe between days, tap to add or open.
 - Several devices (about 5) see changes within 15 seconds without reloading (ADR 008). Two edits of
   the same visit: the older one is rejected (409) and the current visit is shown.
-- Step 3a builds one service per visit in the screens; the model supports several (step 3b
-  adds the screens, drag and drop, internal blocks and bulk closing).
+- Several services: each item is its own tile in its person's column, with a chain mark and
+  "1/2", "2/2"; hover highlights the other tiles of the visit. Any tile opens the whole visit; the
+  details panel lists every service (time, person, station, price) and the total. On the phone an
+  item in another person's column shows under the tile ("+ pedicure 10:30 u Marty"). Do
+  rozliczenia, the client card and SMS name all services.
+- Nowa wizyta / Edytuj wizytę: one row per service (service, person, start, duration, station,
+  price) and "+ Dodaj usługę". A new row starts when the row above ends, with the same person if
+  she does the service, otherwise the first free person who does. Changing a row moves the rows
+  below only if they were back to back. Rows can be removed and reordered; warnings show at their
+  row; the footer shows the whole visit ("9:00–11:45 · 2 usługi · 300 zł"). Free-start chips are
+  for the first row.
+- Drag and drop (desktop day and week view, react-big-calendar `withDragAndDrop`): up or down
+  changes the start (5-minute steps), another column changes the person, the bottom edge changes
+  the length. The target shows the new time and turns red where rules 1–2 forbid it. A plain move
+  saves at once, with a toast "Przeniesiono: … · Cofnij" for 10 seconds. A dialog appears only for
+  warnings of rules 3–4 ("Zapisz mimo to" with `override_booking_rules`) or a visit with several
+  services ("Przesuń całą wizytę", the default, keeping the gaps, or "Tylko tę usługę"; moving to
+  another person moves only that item). A grab cursor, a handle on hover and a one-time hint
+  "Wizyty można przeciągać" make it easy to notice. Only scheduled and confirmed visits drag, and
+  only for people who may change the visit (`manage_own_bookings` only within her own column).
+  A 409 puts the tile back with "Wizyta zmieniła się na innym urządzeniu".
+- Phone: no dragging; the visit details have "Przenieś", the edit form opened on the date and
+  time with free starts for the whole visit.
+- Blocks show as hatched tiles in the block's colour in every column they cover, under visits;
+  on the phone as a grey row. They do not count in the visit count of the header.
 - Variant B (timeline with rows for staff and stations) rejected: react-big-calendar has no resource timeline.
 - The calendar reads its columns and shading from `scheduling/calendar/`: opening hours, everyone's
   shifts and approved absences of a date range (the kind only for `edit_all_schedules` and the
