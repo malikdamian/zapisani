@@ -91,6 +91,11 @@ export function formatLongDay(value: string): string {
   return dayjs(value).format('dddd, D MMMM YYYY')
 }
 
+/** "2027-12-31" → "31 grudnia 2027", a day without a time inside a sentence. */
+export function formatDayInText(value: string): string {
+  return dayjs(value).format('D MMMM YYYY')
+}
+
 /** "2026-12-12" → "Sobota, 12 grudnia 2026", a day as a page title. */
 export function formatDayTitle(value: string): string {
   const day = formatLongDay(value)

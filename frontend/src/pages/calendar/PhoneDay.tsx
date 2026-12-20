@@ -12,13 +12,18 @@ import {
   UnstyledButton,
   getDefaultZIndex,
 } from '@mantine/core'
-import { IconAlertTriangle, IconLink, IconPlus } from '@tabler/icons-react'
+import { IconAlertTriangle, IconLink, IconPlus, IconRepeat } from '@tabler/icons-react'
 import dayjs from 'dayjs'
 import { type TouchEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { Booking, ScheduleCalendar, StaffMember } from '../../api/generated/model'
-import { formatTime } from '../../lib/format'
+import type {
+  BlockOccurrence,
+  Booking,
+  ScheduleCalendar,
+  StaffMember,
+} from '../../api/generated/model'
+import { formatTime, formatTimeRange } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import {
   dayAgenda,
@@ -45,6 +50,8 @@ type Props = {
   onPerson: (person: number) => void
   schedule: ScheduleCalendar | undefined
   bookings: readonly Booking[]
+  /** The person's block occurrences of the day. */
+  blocks: readonly BlockOccurrence[]
   serviceName: (id: number) => string
   onOpen: (booking: Booking) => void
   /** Absent when the user may not book for this person. */
@@ -53,7 +60,8 @@ type Props = {
 
 /** The calendar on a phone (CAL-5): one person's day as a list (mockup "KalendarzTelefon"). */
 export function PhoneDay(props: Props) {
-  const { date, onDate, people, person, onPerson, schedule, bookings, onOpen, onBook } = props
+  const { date, onDate, people, person, onPerson, schedule, bookings, blocks, onOpen, onBook } =
+    props
   const { t } = useTranslation()
   const touch = useRef<{ x: number; y: number } | null>(null)
   const day = dayjs(date).format('YYYY-MM-DD')
@@ -63,7 +71,7 @@ export function PhoneDay(props: Props) {
   const color = chosen?.color ?? NO_COLOR
   const salon = schedule?.days.find((entry) => entry.date === day)
   const own = person === undefined ? undefined : personDay(schedule, person, day)
-  const agenda = person === undefined ? [] : dayAgenda(schedule, bookings, person, day)
+  const agenda = person === undefined ? [] : dayAgenda(schedule, bookings, person, day, blocks)
   const label = dayjs(date).format('dd D MMMM')
   const status = !salon?.opens_at
     ? salon?.closed_day || t('calendar.phone.closed')
@@ -143,6 +151,31 @@ export function PhoneDay(props: Props) {
 
       <Stack gap={6} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} mih={240} pb={72}>
         {agenda.map((entry) => {
+          if (entry.kind === 'block') {
+            const { block } = entry
+            return (
+              <Group
+                key={`block-${block.block}-${block.original_start}`}
+                gap="xs"
+                wrap="nowrap"
+                p="xs"
+                style={{
+                  background:
+                    'repeating-linear-gradient(135deg, var(--mantine-color-gray-1) 0 6px, var(--mantine-color-gray-2) 6px 12px)',
+                  border: `1px dashed ${block.color}`,
+                  borderRadius: 8,
+                }}
+              >
+                <Text size="sm" fw={700} style={{ flex: 'none' }}>
+                  {block.all_day ? t('blocks.allDay') : formatTimeRange(entry.start, entry.end)}
+                </Text>
+                <Text size="sm">{block.title}</Text>
+                {block.rrule && (
+                  <IconRepeat size={14} aria-label={t('blocks.repeats')} style={{ flex: 'none' }} />
+                )}
+              </Group>
+            )
+          }
           if (entry.kind === 'free') {
             const text = t('calendar.phone.free', { end: formatTime(entry.end) })
             const content = (

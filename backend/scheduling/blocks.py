@@ -23,11 +23,12 @@ from staff.models import StaffMember
 from .models import BlockKind, CalendarBlock, CalendarBlockException
 
 # The seeded kinds of a new business (DECISIONS.md "Calendar blocks"): name, colour, minutes.
+# The colours of the mockup "Blokada": soft, so visits stay the strongest colour in a column.
 DEFAULT_KINDS: list[tuple[str, str, int | None]] = [
-    ("Przerwa", "#868E96", 30),
-    ("Zebranie zespołu", "#7950F2", 60),
-    ("Szkolenie", "#1C7ED6", None),
-    ("Inne", "#495057", None),
+    ("Przerwa", "#C8B6E2", 30),
+    ("Zebranie zespołu", "#9AA7B8", 60),
+    ("Szkolenie", "#F2C48D", None),
+    ("Inne", "#CBD5E1", None),
 ]
 
 WEEKDAYS = {
@@ -264,12 +265,11 @@ def block_kinds(tenant: Tenant) -> QuerySet[BlockKind]:
     """The business's kinds, seeded the first time (DECISIONS.md "Calendar blocks")."""
     kinds = BlockKind.objects.for_tenant(tenant)
     if not kinds.exists():
-        BlockKind.objects.bulk_create(
-            BlockKind(
+        # One by one, so the change history records them (bulk_create skips it).
+        for index, (name, color, minutes) in enumerate(DEFAULT_KINDS):
+            BlockKind.objects.create(
                 tenant=tenant, name=name, color=color, default_minutes=minutes, position=index
             )
-            for index, (name, color, minutes) in enumerate(DEFAULT_KINDS)
-        )
     return kinds
 
 

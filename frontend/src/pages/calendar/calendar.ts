@@ -3,6 +3,7 @@ import { dayjsLocalizer } from 'react-big-calendar'
 import type { CSSProperties } from 'react'
 
 import type {
+  BlockOccurrence,
   Booking,
   BookingItem,
   BookingStatusEnum,
@@ -313,14 +314,16 @@ const MIN_GAP_MINUTES = 15
 export type AgendaEntry =
   | { kind: 'visit'; booking: Booking; item: BookingItem; start: Date; end: Date }
   | { kind: 'free'; start: Date; end: Date }
+  | { kind: 'block'; block: BlockOccurrence; start: Date; end: Date }
 
-/** A person's day on the phone: her visits in order, and the free time in her shifts between
- * the active ones (mockup "KalendarzTelefon"). */
+/** A person's day on the phone: her visits and blocks in order, and the free time in her shifts
+ * between the active ones (mockup "KalendarzTelefon"). */
 export function dayAgenda(
   schedule: ScheduleCalendar | undefined,
   bookings: readonly Booking[],
   person: number,
   day: string,
+  blocks: readonly BlockOccurrence[] = [],
 ): AgendaEntry[] {
   const visits: AgendaEntry[] = bookings
     .filter((booking) => booking.status !== 'deleted')
@@ -336,9 +339,16 @@ export function dayAgenda(
         })),
     )
     .filter((entry) => dayjs(entry.start).tz(APP_TIME_ZONE).format('YYYY-MM-DD') === day)
-  const busy = visits
-    .filter((entry) => entry.kind === 'visit' && isActive(entry.booking.status))
-    .sort((first, second) => first.start.getTime() - second.start.getTime())
+  const blocked: AgendaEntry[] = blocks.map((block) => ({
+    kind: 'block' as const,
+    block,
+    start: new Date(block.starts_at),
+    end: new Date(block.ends_at),
+  }))
+  const busy = [
+    ...visits.filter((entry) => entry.kind === 'visit' && isActive(entry.booking.status)),
+    ...blocked,
+  ].sort((first, second) => first.start.getTime() - second.start.getTime())
   const free: AgendaEntry[] = []
   if (!personDay(schedule, person, day).absent) {
     for (const shift of (schedule?.shifts ?? []).filter(
@@ -356,7 +366,7 @@ export function dayAgenda(
       }
     }
   }
-  return [...visits, ...free].sort(
+  return [...visits, ...blocked, ...free].sort(
     (first, second) => first.start.getTime() - second.start.getTime(),
   )
 }
