@@ -6,8 +6,10 @@
  */
 
 export type SchedulingCalendarRetrieveParams = {
+  /** Only ``changed_blocks``: the blocks changed after this moment, on any day (also deleted ones), so a calendar knows to read its range again (ADR 008). Without it, start and end are needed. */
+  changed_since?: string
   /** Last day, included. */
-  end: string
+  end?: string
   /** First day. */
-  start: string
+  start?: string
 }

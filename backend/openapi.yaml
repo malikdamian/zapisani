@@ -4785,27 +4785,287 @@ paths:
                 items:
                   $ref: '#/components/schemas/Booking'
           description: ''
+  /api/scheduling/block-kinds/:
+    get:
+      operationId: scheduling_block_kinds_list
+      description: Kinds of calendar blocks ("Rodzaje blokad"), archived ones too,
+        in their order.
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BlockKind'
+          description: ''
+    post:
+      operationId: scheduling_block_kinds_create
+      description: Kinds of calendar blocks ("Rodzaje blokad"), archived ones too,
+        in their order.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockKindRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BlockKindRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BlockKindRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockKind'
+          description: ''
+  /api/scheduling/block-kinds/{id}/:
+    patch:
+      operationId: scheduling_block_kinds_partial_update
+      description: Kinds of calendar blocks ("Rodzaje blokad"), archived ones too,
+        in their order.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this block kind.
+        required: true
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBlockKindRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBlockKindRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBlockKindRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlockKind'
+          description: ''
+    delete:
+      operationId: scheduling_block_kinds_destroy
+      description: Deletes a kind no block uses; a used kind is archived instead (PATCH).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this block kind.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/scheduling/blocks/:
+    get:
+      operationId: scheduling_blocks_list
+      description: |-
+        Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+        occurrences of a range.
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CalendarBlock'
+          description: ''
+    post:
+      operationId: scheduling_blocks_create
+      description: |-
+        Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+        occurrences of a range.
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarBlockRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CalendarBlockRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CalendarBlockRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarBlock'
+          description: ''
+  /api/scheduling/blocks/{id}/:
+    get:
+      operationId: scheduling_blocks_retrieve
+      description: |-
+        Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+        occurrences of a range.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this calendar block.
+        required: true
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarBlock'
+          description: ''
+    patch:
+      operationId: scheduling_blocks_partial_update
+      description: |-
+        Changes the block; for a repeating one, ``scope`` says which occurrences. The times
+        sent are those of the occurrence. Answers with the block that holds the change (a new
+        one for "following", or for "this" when more than the time changes).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this calendar block.
+        required: true
+      - in: query
+        name: occurrence_start
+        schema:
+          type: string
+          format: date-time
+        description: The original start of the occurrence, for scope this and following.
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - all
+          - following
+          - this
+        description: 'For a repeating block: only this occurrence, it and the following
+          ones, or all (the default).'
+      tags:
+      - scheduling
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCalendarBlockRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCalendarBlockRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCalendarBlockRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalendarBlock'
+          description: ''
+    delete:
+      operationId: scheduling_blocks_destroy
+      description: |-
+        Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+        occurrences of a range.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this calendar block.
+        required: true
+      - in: query
+        name: occurrence_start
+        schema:
+          type: string
+          format: date-time
+        description: The original start of the occurrence, for scope this and following.
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - all
+          - following
+          - this
+        description: 'For a repeating block: only this occurrence, it and the following
+          ones, or all (the default).'
+      tags:
+      - scheduling
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/scheduling/calendar/:
     get:
       operationId: scheduling_calendar_retrieve
       description: |-
-        Opening hours, everyone's shifts and approved absences of the days, for the
-        calendar's columns and shading.
+        Opening hours, everyone's shifts, approved absences and block occurrences of the
+        days, for the calendar's columns and shading; with ``changed_since`` only the blocks
+        changed since then.
       parameters:
+      - in: query
+        name: changed_since
+        schema:
+          type: string
+          format: date-time
+        description: 'Only ``changed_blocks``: the blocks changed after this moment,
+          on any day (also deleted ones), so a calendar knows to read its range again
+          (ADR 008). Without it, start and end are needed.'
       - in: query
         name: end
         schema:
           type: string
           format: date
         description: Last day, included.
-        required: true
       - in: query
         name: start
         schema:
           type: string
           format: date
         description: First day.
-        required: true
       tags:
       - scheduling
       security:
@@ -6723,6 +6983,125 @@ components:
     BlankEnum:
       enum:
       - ''
+    BlockKind:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 60
+        color:
+          type: string
+          title: Colour
+          maxLength: 7
+        default_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          title: Default length (minutes)
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - id
+      - name
+    BlockKindRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        color:
+          type: string
+          minLength: 1
+          title: Colour
+          maxLength: 7
+        default_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          title: Default length (minutes)
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - name
+    BlockOccurrence:
+      type: object
+      properties:
+        block:
+          type: integer
+          description: The block; change it at scheduling/blocks/.
+        original_start:
+          type: string
+          format: date-time
+          description: Names the occurrence in changes with scope this or following.
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        all_day:
+          type: boolean
+        title:
+          type: string
+        note:
+          type: string
+        kind:
+          type: integer
+        color:
+          type: string
+        whole_team:
+          type: boolean
+        staff_members:
+          type: array
+          items:
+            type: integer
+          description: Empty for the whole team.
+        rrule:
+          type: string
+          description: Empty when the block does not repeat.
+        moved:
+          type: boolean
+          description: This occurrence was moved on its own.
+      required:
+      - all_day
+      - block
+      - color
+      - ends_at
+      - kind
+      - moved
+      - note
+      - original_start
+      - rrule
+      - staff_members
+      - starts_at
+      - title
+      - whole_team
     Booking:
       type: object
       description: |-
@@ -6972,6 +7351,7 @@ components:
       - no_shift
       - outside_shift
       - not_assigned
+      - blocked
       type: string
       description: |-
         * `closed` - salon closed
@@ -6980,6 +7360,7 @@ components:
         * `no_shift` - not working that day
         * `outside_shift` - outside the schedule
         * `not_assigned` - service not assigned to the person
+        * `blocked` - calendar block
     BulkDone:
       type: object
       properties:
@@ -7062,6 +7443,112 @@ components:
       required:
       - booking
       - version
+    CalendarBlock:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          type: integer
+        title:
+          type: string
+          description: 'Empty: the kind''s name.'
+          maxLength: 100
+        note:
+          type: string
+          maxLength: 500
+        starts_at:
+          type: string
+          format: date-time
+          title: Start
+          description: The first occurrence; for all day any time of the day.
+        ends_at:
+          type: string
+          format: date-time
+          title: End
+        all_day:
+          type: boolean
+        staff_members:
+          type: array
+          items:
+            type: integer
+            title: People
+          title: People
+        whole_team:
+          type: boolean
+        rrule:
+          type: string
+          description: 'Empty for once, or an RRULE of ADR 010: FREQ=DAILY; FREQ=WEEKLY;BYDAY=MO,TH;
+            FREQ=MONTHLY;BYMONTHDAY=1 or FREQ=MONTHLY;BYDAY=-1MO; with an optional
+            UNTIL=YYYYMMDD.'
+          maxLength: 200
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - ends_at
+      - id
+      - kind
+      - starts_at
+      - updated_at
+    CalendarBlockRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        kind:
+          type: integer
+        title:
+          type: string
+          description: 'Empty: the kind''s name.'
+          maxLength: 100
+        note:
+          type: string
+          maxLength: 500
+        starts_at:
+          type: string
+          format: date-time
+          title: Start
+          description: The first occurrence; for all day any time of the day.
+        ends_at:
+          type: string
+          format: date-time
+          title: End
+        all_day:
+          type: boolean
+        staff_members:
+          type: array
+          items:
+            type: integer
+            title: People
+          title: People
+        whole_team:
+          type: boolean
+        rrule:
+          type: string
+          description: 'Empty for once, or an RRULE of ADR 010: FREQ=DAILY; FREQ=WEEKLY;BYDAY=MO,TH;
+            FREQ=MONTHLY;BYMONTHDAY=1 or FREQ=MONTHLY;BYDAY=-1MO; with an optional
+            UNTIL=YYYYMMDD.'
+          maxLength: 200
+      required:
+      - ends_at
+      - kind
+      - starts_at
     CalendarDay:
       type: object
       properties:
@@ -7567,6 +8054,17 @@ components:
           description: The category the services move to, for `move`.
       required:
       - services
+    ChangedBlock:
+      type: object
+      properties:
+        id:
+          type: integer
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - updated_at
     CheckRequest:
       type: object
       description: |-
@@ -10624,6 +11122,78 @@ components:
       description: |-
         * `pending` - Pending
         * `skipped` - Skipped
+    PatchedBlockKindRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        color:
+          type: string
+          minLength: 1
+          title: Colour
+          maxLength: 7
+        default_minutes:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+          title: Default length (minutes)
+        position:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        is_archived:
+          type: boolean
+          title: Archived
+    PatchedCalendarBlockRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        kind:
+          type: integer
+        title:
+          type: string
+          description: 'Empty: the kind''s name.'
+          maxLength: 100
+        note:
+          type: string
+          maxLength: 500
+        starts_at:
+          type: string
+          format: date-time
+          title: Start
+          description: The first occurrence; for all day any time of the day.
+        ends_at:
+          type: string
+          format: date-time
+          title: End
+        all_day:
+          type: boolean
+        staff_members:
+          type: array
+          items:
+            type: integer
+            title: People
+          title: People
+        whole_team:
+          type: boolean
+        rrule:
+          type: string
+          description: 'Empty for once, or an RRULE of ADR 010: FREQ=DAILY; FREQ=WEEKLY;BYDAY=MO,TH;
+            FREQ=MONTHLY;BYMONTHDAY=1 or FREQ=MONTHLY;BYDAY=-1MO; with an optional
+            UNTIL=YYYYMMDD.'
+          maxLength: 200
     PatchedCashDeskExpenseRequest:
       type: object
       description: |-
@@ -13619,8 +14189,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Absence'
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/BlockOccurrence'
+        changed_blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChangedBlock'
+          description: Only with changed_since; empty otherwise.
       required:
       - absences
+      - blocks
+      - changed_blocks
       - days
       - shifts
     ScheduleSettings:

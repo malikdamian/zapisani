@@ -174,3 +174,109 @@ class TimeOff(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.staff_member} {self.first_day}-{self.last_day}"
+
+
+class BlockKind(TenantScopedModel):
+    """A kind of calendar block, e.g. a break or the team meeting (W75). Seeded in ``blocks.py``."""
+
+    name = models.CharField(_("name"), max_length=60)
+    color = models.CharField(_("colour"), max_length=7, default="#868E96")
+    default_minutes = models.PositiveSmallIntegerField(
+        _("default length (minutes)"), null=True, blank=True
+    )
+    position = models.PositiveSmallIntegerField(_("position"), default=0)
+    is_archived = models.BooleanField(_("archived"), default=False)
+
+    class Meta:
+        verbose_name = _("block kind")
+        verbose_name_plural = _("block kinds")
+        ordering = ["position", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["tenant", "name"], name="block_kind_name_unique")
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class CalendarBlock(TenantScopedModel):
+    """Time in the calendar without a client: a meeting, a break, a training (W75).
+
+    A repeating block keeps its first occurrence and a rule; occurrences are computed when a
+    range is read, and single ones are changed by ``CalendarBlockException`` (ADR 010).
+    """
+
+    kind = models.ForeignKey(
+        BlockKind, on_delete=models.PROTECT, related_name="blocks", verbose_name=_("kind")
+    )
+    title = models.CharField(_("title"), max_length=100)
+    note = models.CharField(_("note"), max_length=500, blank=True, default="")
+    # The first occurrence. An all-day block runs from midnight to midnight in the salon.
+    starts_at = models.DateTimeField(_("start"))
+    ends_at = models.DateTimeField(_("end"))
+    all_day = models.BooleanField(_("all day"), default=False)
+    staff_members = models.ManyToManyField(
+        "staff.StaffMember", blank=True, related_name="+", verbose_name=_("people")
+    )
+    # Everyone, also people added later; then ``staff_members`` is empty.
+    whole_team = models.BooleanField(_("whole team"), default=False)
+    # An RFC 5545 RRULE of the subset in ADR 010, e.g. "FREQ=MONTHLY;BYDAY=-1MO"; empty: once.
+    rrule = models.CharField(_("repeat"), max_length=200, blank=True, default="")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("created by"),
+    )
+    is_archived = models.BooleanField(_("archived"), default=False)
+
+    history_hidden_fields = ("created_by",)
+
+    class Meta:
+        verbose_name = _("calendar block")
+        verbose_name_plural = _("calendar blocks")
+        ordering = ["starts_at", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(starts_at__lt=F("ends_at")), name="block_starts_before_end"
+            )
+        ]
+        indexes = [models.Index(fields=["tenant", "starts_at"])]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class CalendarBlockException(TenantScopedModel):
+    """One occurrence of a repeating block that was cancelled or moved ("Tylko ten")."""
+
+    block = models.ForeignKey(
+        CalendarBlock,
+        on_delete=models.CASCADE,
+        related_name="exceptions",
+        verbose_name=_("block"),
+    )
+    original_start = models.DateTimeField(_("original start"))
+    cancelled = models.BooleanField(_("cancelled"), default=False)
+    starts_at = models.DateTimeField(_("new start"), null=True, blank=True)
+    ends_at = models.DateTimeField(_("new end"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("block exception")
+        verbose_name_plural = _("block exceptions")
+        ordering = ["original_start", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["block", "original_start"], name="block_exception_once"
+            ),
+            models.CheckConstraint(
+                condition=Q(cancelled=True)
+                | Q(starts_at__isnull=False, ends_at__isnull=False, starts_at__lt=F("ends_at")),
+                name="block_exception_cancelled_or_moved",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.block} {self.original_start:%Y-%m-%d %H:%M}"

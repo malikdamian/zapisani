@@ -225,6 +225,14 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - API: `scheduling/block-kinds/`, `scheduling/blocks/` (change and delete take
   `scope=this|following|all` and `occurrence_start`); `scheduling/calendar/` also returns the
   block occurrences of the range, and `changed_since` covers blocks.
+- A block lasts at most a day (longer absences are time off); an all-day block runs from midnight
+  to midnight in the salon. Kinds are seeded the first time a salon reads them; a kind that
+  blocks use is archived, not deleted.
+- "Tylko ten" that changes only the time writes an exception; one that also changes the title,
+  kind, note or people cancels the occurrence and creates a single block in its place.
+  "Wszystkie" with new times moves the whole series by the same change and drops single changes.
+- `scheduling/calendar/?changed_since=` answers only `changed_blocks` (id and change time, deleted
+  ones too), so an open calendar knows to read its range again (ADR 008).
 
 ## Appointment statuses
 | Status | Allowed transitions | Counts toward revenue/commission |

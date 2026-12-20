@@ -15,6 +15,8 @@ const opening = (day: string): ScheduleCalendar => ({
   days: [{ date: day, opens_at: '08:00:00', closes_at: '19:00:00', closed_day: null }],
   shifts: [],
   absences: [],
+  blocks: [],
+  changed_blocks: [],
 })
 
 describe('the grid hours', () => {

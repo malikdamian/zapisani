@@ -5,11 +5,16 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Absence } from './absence'
+import type { BlockOccurrence } from './blockOccurrence'
 import type { CalendarDay } from './calendarDay'
 import type { CalendarShift } from './calendarShift'
+import type { ChangedBlock } from './changedBlock'
 
 export interface ScheduleCalendar {
   days: CalendarDay[]
   shifts: CalendarShift[]
   absences: Absence[]
+  blocks: BlockOccurrence[]
+  /** Only with changed_since; empty otherwise. */
+  changed_blocks: ChangedBlock[]
 }
