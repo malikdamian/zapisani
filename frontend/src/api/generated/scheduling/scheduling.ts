@@ -22,6 +22,10 @@ import type {
 
 import type {
   Absence,
+  BlockKind,
+  BlockKindRequest,
+  CalendarBlock,
+  CalendarBlockRequest,
   ClosedDay,
   ClosedDayRequest,
   CopyMonthRequest,
@@ -30,11 +34,15 @@ import type {
   HistoryEntry,
   HolidaysRequest,
   OpeningHours,
+  PatchedBlockKindRequest,
+  PatchedCalendarBlockRequest,
   PatchedClosedDayRequest,
   PatchedOpeningHoursRequest,
   PatchedScheduleSettingsRequest,
   ScheduleCalendar,
   ScheduleSettings,
+  SchedulingBlocksDestroyParams,
+  SchedulingBlocksPartialUpdateParams,
   SchedulingCalendarRetrieveParams,
   SchedulingShiftsListParams,
   SchedulingTimeOffAbsencesListParams,
@@ -100,7 +108,984 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
-export const getSchedulingCalendarRetrieveUrl = (params: SchedulingCalendarRetrieveParams) => {
+export const getSchedulingBlockKindsListUrl = () => {
+  return `/api/scheduling/block-kinds/`
+}
+
+/**
+ * Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order.
+ */
+export const schedulingBlockKindsList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<BlockKind[]> => {
+  return apiFetch<BlockKind[]>(getSchedulingBlockKindsListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSchedulingBlockKindsListQueryKey = () => {
+  return [`/api/scheduling/block-kinds/`] as const
+}
+
+export const getSchedulingBlockKindsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSchedulingBlockKindsListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulingBlockKindsList>>> = ({
+    signal,
+  }) => schedulingBlockKindsList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SchedulingBlockKindsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlockKindsList>>
+>
+export type SchedulingBlockKindsListQueryError = ErrorType<unknown>
+
+/** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
+export function useSchedulingBlockKindsList<
+  TData = Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingBlockKindsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
+export function useSchedulingBlockKindsList<
+  TData = Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingBlockKindsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
+export function useSchedulingBlockKindsList<
+  TData = Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
+export function useSchedulingBlockKindsList<
+  TData = Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSchedulingBlockKindsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getSchedulingBlockKindsCreateUrl = () => {
+  return `/api/scheduling/block-kinds/`
+}
+
+/**
+ * Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order.
+ */
+export const schedulingBlockKindsCreate = async (
+  blockKindRequest: BlockKindRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<BlockKind> => {
+  return apiFetch<BlockKind>(getSchedulingBlockKindsCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(blockKindRequest),
+  })
+}
+
+export const getSchedulingBlockKindsCreateMutationKey = () =>
+  ['schedulingBlockKindsCreate'] as const
+
+export const getSchedulingBlockKindsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingBlockKindsCreate>>,
+    TError,
+    SchedulingBlockKindsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingBlockKindsCreate>>,
+  TError,
+  SchedulingBlockKindsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingBlockKindsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingBlockKindsCreate>>,
+    SchedulingBlockKindsCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return schedulingBlockKindsCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingBlockKindsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlockKindsCreate>>
+>
+export type SchedulingBlockKindsCreateMutationBody = BlockKindRequest
+export type SchedulingBlockKindsCreateMutationError = ErrorType<unknown>
+export type SchedulingBlockKindsCreateMutationVariables = { data: BlockKindRequest }
+
+/** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
+export const useSchedulingBlockKindsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingBlockKindsCreate>>,
+      TError,
+      SchedulingBlockKindsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingBlockKindsCreate>>,
+  TError,
+  SchedulingBlockKindsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingBlockKindsCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingBlockKindsPartialUpdateUrl = (id: number) => {
+  return `/api/scheduling/block-kinds/${id}/`
+}
+
+/**
+ * Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order.
+ */
+export const schedulingBlockKindsPartialUpdate = async (
+  id: number,
+  patchedBlockKindRequest?: PatchedBlockKindRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<BlockKind> => {
+  return apiFetch<BlockKind>(getSchedulingBlockKindsPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedBlockKindRequest),
+  })
+}
+
+export const getSchedulingBlockKindsPartialUpdateMutationKey = () =>
+  ['schedulingBlockKindsPartialUpdate'] as const
+
+export const getSchedulingBlockKindsPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingBlockKindsPartialUpdate>>,
+    TError,
+    SchedulingBlockKindsPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingBlockKindsPartialUpdate>>,
+  TError,
+  SchedulingBlockKindsPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingBlockKindsPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingBlockKindsPartialUpdate>>,
+    SchedulingBlockKindsPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return schedulingBlockKindsPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingBlockKindsPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlockKindsPartialUpdate>>
+>
+export type SchedulingBlockKindsPartialUpdateMutationBody = PatchedBlockKindRequest | undefined
+export type SchedulingBlockKindsPartialUpdateMutationError = ErrorType<unknown>
+export type SchedulingBlockKindsPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedBlockKindRequest
+}
+
+/** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
+export const useSchedulingBlockKindsPartialUpdate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingBlockKindsPartialUpdate>>,
+      TError,
+      SchedulingBlockKindsPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingBlockKindsPartialUpdate>>,
+  TError,
+  SchedulingBlockKindsPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingBlockKindsPartialUpdateMutationOptions(options), queryClient)
+}
+export const getSchedulingBlockKindsDestroyUrl = (id: number) => {
+  return `/api/scheduling/block-kinds/${id}/`
+}
+
+/**
+ * Deletes a kind no block uses; a used kind is archived instead (PATCH).
+ */
+export const schedulingBlockKindsDestroy = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getSchedulingBlockKindsDestroyUrl(id), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export const getSchedulingBlockKindsDestroyMutationKey = () =>
+  ['schedulingBlockKindsDestroy'] as const
+
+export const getSchedulingBlockKindsDestroyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingBlockKindsDestroy>>,
+    TError,
+    SchedulingBlockKindsDestroyMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingBlockKindsDestroy>>,
+  TError,
+  SchedulingBlockKindsDestroyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingBlockKindsDestroyMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingBlockKindsDestroy>>,
+    SchedulingBlockKindsDestroyMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return schedulingBlockKindsDestroy(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingBlockKindsDestroyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlockKindsDestroy>>
+>
+
+export type SchedulingBlockKindsDestroyMutationError = ErrorType<unknown>
+export type SchedulingBlockKindsDestroyMutationVariables = { id: number }
+
+/** Deletes a kind no block uses; a used kind is archived instead (PATCH). */
+export const useSchedulingBlockKindsDestroy = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingBlockKindsDestroy>>,
+      TError,
+      SchedulingBlockKindsDestroyMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingBlockKindsDestroy>>,
+  TError,
+  SchedulingBlockKindsDestroyMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingBlockKindsDestroyMutationOptions(options), queryClient)
+}
+export const getSchedulingBlocksListUrl = () => {
+  return `/api/scheduling/blocks/`
+}
+
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export const schedulingBlocksList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CalendarBlock[]> => {
+  return apiFetch<CalendarBlock[]>(getSchedulingBlocksListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSchedulingBlocksListQueryKey = () => {
+  return [`/api/scheduling/blocks/`] as const
+}
+
+export const getSchedulingBlocksListQueryOptions = <
+  TData = Awaited<ReturnType<typeof schedulingBlocksList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksList>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSchedulingBlocksListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulingBlocksList>>> = ({ signal }) =>
+    schedulingBlocksList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof schedulingBlocksList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SchedulingBlocksListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlocksList>>
+>
+export type SchedulingBlocksListQueryError = ErrorType<unknown>
+
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export function useSchedulingBlocksList<
+  TData = Awaited<ReturnType<typeof schedulingBlocksList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingBlocksList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingBlocksList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export function useSchedulingBlocksList<
+  TData = Awaited<ReturnType<typeof schedulingBlocksList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingBlocksList>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingBlocksList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export function useSchedulingBlocksList<
+  TData = Awaited<ReturnType<typeof schedulingBlocksList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export function useSchedulingBlocksList<
+  TData = Awaited<ReturnType<typeof schedulingBlocksList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSchedulingBlocksListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getSchedulingBlocksCreateUrl = () => {
+  return `/api/scheduling/blocks/`
+}
+
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export const schedulingBlocksCreate = async (
+  calendarBlockRequest: CalendarBlockRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CalendarBlock> => {
+  return apiFetch<CalendarBlock>(getSchedulingBlocksCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(calendarBlockRequest),
+  })
+}
+
+export const getSchedulingBlocksCreateMutationKey = () => ['schedulingBlocksCreate'] as const
+
+export const getSchedulingBlocksCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingBlocksCreate>>,
+    TError,
+    SchedulingBlocksCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingBlocksCreate>>,
+  TError,
+  SchedulingBlocksCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingBlocksCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingBlocksCreate>>,
+    SchedulingBlocksCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return schedulingBlocksCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingBlocksCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlocksCreate>>
+>
+export type SchedulingBlocksCreateMutationBody = CalendarBlockRequest
+export type SchedulingBlocksCreateMutationError = ErrorType<unknown>
+export type SchedulingBlocksCreateMutationVariables = { data: CalendarBlockRequest }
+
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export const useSchedulingBlocksCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingBlocksCreate>>,
+      TError,
+      SchedulingBlocksCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingBlocksCreate>>,
+  TError,
+  SchedulingBlocksCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingBlocksCreateMutationOptions(options), queryClient)
+}
+export const getSchedulingBlocksRetrieveUrl = (id: number) => {
+  return `/api/scheduling/blocks/${id}/`
+}
+
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export const schedulingBlocksRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CalendarBlock> => {
+  return apiFetch<CalendarBlock>(getSchedulingBlocksRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSchedulingBlocksRetrieveQueryKey = (id: number) => {
+  return [`/api/scheduling/blocks/${id}/`] as const
+}
+
+export const getSchedulingBlocksRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSchedulingBlocksRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof schedulingBlocksRetrieve>>> = ({
+    signal,
+  }) => schedulingBlocksRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type SchedulingBlocksRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlocksRetrieve>>
+>
+export type SchedulingBlocksRetrieveQueryError = ErrorType<unknown>
+
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export function useSchedulingBlocksRetrieve<
+  TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingBlocksRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export function useSchedulingBlocksRetrieve<
+  TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof schedulingBlocksRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export function useSchedulingBlocksRetrieve<
+  TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export function useSchedulingBlocksRetrieve<
+  TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSchedulingBlocksRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getSchedulingBlocksPartialUpdateUrl = (
+  id: number,
+  params?: SchedulingBlocksPartialUpdateParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/scheduling/blocks/${id}/?${stringifiedParams}`
+    : `/api/scheduling/blocks/${id}/`
+}
+
+/**
+ * Changes the block; for a repeating one, ``scope`` says which occurrences. The times
+ * sent are those of the occurrence. Answers with the block that holds the change (a new
+ * one for "following", or for "this" when more than the time changes).
+ */
+export const schedulingBlocksPartialUpdate = async (
+  id: number,
+  patchedCalendarBlockRequest?: PatchedCalendarBlockRequest,
+  params?: SchedulingBlocksPartialUpdateParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CalendarBlock> => {
+  return apiFetch<CalendarBlock>(getSchedulingBlocksPartialUpdateUrl(id, params), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedCalendarBlockRequest),
+  })
+}
+
+export const getSchedulingBlocksPartialUpdateMutationKey = () =>
+  ['schedulingBlocksPartialUpdate'] as const
+
+export const getSchedulingBlocksPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingBlocksPartialUpdate>>,
+    TError,
+    SchedulingBlocksPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingBlocksPartialUpdate>>,
+  TError,
+  SchedulingBlocksPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingBlocksPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingBlocksPartialUpdate>>,
+    SchedulingBlocksPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data, params } = props ?? {}
+
+    return schedulingBlocksPartialUpdate(id, data, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingBlocksPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlocksPartialUpdate>>
+>
+export type SchedulingBlocksPartialUpdateMutationBody = PatchedCalendarBlockRequest | undefined
+export type SchedulingBlocksPartialUpdateMutationError = ErrorType<unknown>
+export type SchedulingBlocksPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedCalendarBlockRequest
+  params?: SchedulingBlocksPartialUpdateParams
+}
+
+/**
+ * Changes the block; for a repeating one, ``scope`` says which occurrences. The times
+ * sent are those of the occurrence. Answers with the block that holds the change (a new
+ * one for "following", or for "this" when more than the time changes).
+ */
+export const useSchedulingBlocksPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingBlocksPartialUpdate>>,
+      TError,
+      SchedulingBlocksPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingBlocksPartialUpdate>>,
+  TError,
+  SchedulingBlocksPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingBlocksPartialUpdateMutationOptions(options), queryClient)
+}
+export const getSchedulingBlocksDestroyUrl = (
+  id: number,
+  params?: SchedulingBlocksDestroyParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/scheduling/blocks/${id}/?${stringifiedParams}`
+    : `/api/scheduling/blocks/${id}/`
+}
+
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export const schedulingBlocksDestroy = async (
+  id: number,
+  params?: SchedulingBlocksDestroyParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getSchedulingBlocksDestroyUrl(id, params), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export const getSchedulingBlocksDestroyMutationKey = () => ['schedulingBlocksDestroy'] as const
+
+export const getSchedulingBlocksDestroyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof schedulingBlocksDestroy>>,
+    TError,
+    SchedulingBlocksDestroyMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof schedulingBlocksDestroy>>,
+  TError,
+  SchedulingBlocksDestroyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSchedulingBlocksDestroyMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof schedulingBlocksDestroy>>,
+    SchedulingBlocksDestroyMutationVariables
+  > = (props) => {
+    const { id, params } = props ?? {}
+
+    return schedulingBlocksDestroy(id, params, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SchedulingBlocksDestroyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof schedulingBlocksDestroy>>
+>
+
+export type SchedulingBlocksDestroyMutationError = ErrorType<unknown>
+export type SchedulingBlocksDestroyMutationVariables = {
+  id: number
+  params?: SchedulingBlocksDestroyParams
+}
+
+/**
+ * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
+ * occurrences of a range.
+ */
+export const useSchedulingBlocksDestroy = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof schedulingBlocksDestroy>>,
+      TError,
+      SchedulingBlocksDestroyMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof schedulingBlocksDestroy>>,
+  TError,
+  SchedulingBlocksDestroyMutationVariables,
+  TContext
+> => {
+  return useMutation(getSchedulingBlocksDestroyMutationOptions(options), queryClient)
+}
+export const getSchedulingCalendarRetrieveUrl = (params?: SchedulingCalendarRetrieveParams) => {
   const normalizedParams = new URLSearchParams()
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -117,11 +1102,12 @@ export const getSchedulingCalendarRetrieveUrl = (params: SchedulingCalendarRetri
 }
 
 /**
- * Opening hours, everyone's shifts and approved absences of the days, for the
- * calendar's columns and shading.
+ * Opening hours, everyone's shifts, approved absences and block occurrences of the
+ * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
+ * changed since then.
  */
 export const schedulingCalendarRetrieve = async (
-  params: SchedulingCalendarRetrieveParams,
+  params?: SchedulingCalendarRetrieveParams,
   options?: Parameters<typeof apiFetch>[1],
 ): Promise<ScheduleCalendar> => {
   return apiFetch<ScheduleCalendar>(getSchedulingCalendarRetrieveUrl(params), {
@@ -140,7 +1126,7 @@ export const getSchedulingCalendarRetrieveQueryOptions = <
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  params: SchedulingCalendarRetrieveParams,
+  params?: SchedulingCalendarRetrieveParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
@@ -169,14 +1155,15 @@ export type SchedulingCalendarRetrieveQueryResult = NonNullable<
 export type SchedulingCalendarRetrieveQueryError = ErrorType<unknown>
 
 /**
- * Opening hours, everyone's shifts and approved absences of the days, for the
- * calendar's columns and shading.
+ * Opening hours, everyone's shifts, approved absences and block occurrences of the
+ * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
+ * changed since then.
  */
 export function useSchedulingCalendarRetrieve<
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  params: SchedulingCalendarRetrieveParams,
+  params: undefined | SchedulingCalendarRetrieveParams,
   options: {
     query: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
@@ -194,14 +1181,15 @@ export function useSchedulingCalendarRetrieve<
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Opening hours, everyone's shifts and approved absences of the days, for the
- * calendar's columns and shading.
+ * Opening hours, everyone's shifts, approved absences and block occurrences of the
+ * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
+ * changed since then.
  */
 export function useSchedulingCalendarRetrieve<
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  params: SchedulingCalendarRetrieveParams,
+  params?: SchedulingCalendarRetrieveParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
@@ -219,14 +1207,15 @@ export function useSchedulingCalendarRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Opening hours, everyone's shifts and approved absences of the days, for the
- * calendar's columns and shading.
+ * Opening hours, everyone's shifts, approved absences and block occurrences of the
+ * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
+ * changed since then.
  */
 export function useSchedulingCalendarRetrieve<
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  params: SchedulingCalendarRetrieveParams,
+  params?: SchedulingCalendarRetrieveParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>
@@ -236,14 +1225,15 @@ export function useSchedulingCalendarRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Opening hours, everyone's shifts and approved absences of the days, for the
- * calendar's columns and shading.
+ * Opening hours, everyone's shifts, approved absences and block occurrences of the
+ * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
+ * changed since then.
  */
 export function useSchedulingCalendarRetrieve<
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
   TError = ErrorType<unknown>,
 >(
-  params: SchedulingCalendarRetrieveParams,
+  params?: SchedulingCalendarRetrieveParams,
   options?: {
     query?: Partial<
       UseQueryOptions<Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError, TData>

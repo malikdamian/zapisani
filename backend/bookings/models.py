@@ -54,6 +54,7 @@ class BookingWarning(models.TextChoices):
     NO_SHIFT = "no_shift", _("not working that day")
     OUTSIDE_SHIFT = "outside_shift", _("outside the schedule")
     NOT_ASSIGNED = "not_assigned", _("service not assigned to the person")
+    BLOCKED = "blocked", _("calendar block")
 
 
 class Booking(TenantScopedModel):

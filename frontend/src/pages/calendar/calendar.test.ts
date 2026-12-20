@@ -42,6 +42,8 @@ const schedule: ScheduleCalendar = {
     { staff_member: 2, date: MONDAY, start_time: '11:00:00', end_time: '19:00:00' },
   ],
   absences: [{ staff_member: 2, first_day: '2027-03-16', last_day: '2027-03-18', kind: null }],
+  blocks: [],
+  changed_blocks: [],
 }
 
 const person = (id: number, fields: Partial<StaffMember> = {}) =>

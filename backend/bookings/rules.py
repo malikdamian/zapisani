@@ -14,6 +14,7 @@ from django.db.models import Q, QuerySet
 from django.utils.translation import gettext as _
 
 from core.models import Tenant
+from scheduling.blocks import person_blocks
 from scheduling.models import WorkShift
 from scheduling.opening import opening
 from scheduling.time_off import is_off
@@ -271,6 +272,20 @@ def warnings_for(
                     % {"person": person, "span": span},
                 )
             )
+    for block in person_blocks(tenant, person, start, end):
+        title = block.block.title
+        if block.block.all_day:
+            message = _("%(person)s has a block all day: %(title)s.") % {
+                "person": person,
+                "title": title,
+            }
+        else:
+            message = _("%(person)s has a block: %(title)s %(span)s.") % {
+                "person": person,
+                "title": title,
+                "span": _span(block.starts_at, block.ends_at, zone),
+            }
+        result.append((BookingWarning.BLOCKED, message))
     if not StaffService.objects.filter(staff_member=person, service=service).exists():
         result.append(
             (
@@ -299,7 +314,7 @@ def free_slots(
     tenant: Tenant, person: StaffMember, service: Service, date: dt.date, duration: int
 ) -> list[dt.datetime]:
     """Start times on ``date`` when the service fits: in the person's shifts, without her other
-    visits, with a free station when the service needs one. Every 5 minutes."""
+    visits and blocks, with a free station when the service needs one. Every 5 minutes."""
     zone = ZoneInfo(tenant.time_zone)
     if opening(tenant, date, date).hours_on(date) is None or is_off(person, date):
         return []
@@ -309,6 +324,10 @@ def free_slots(
     day_end = dt.datetime.combine(date + dt.timedelta(days=1), dt.time(), zone)
     items = active_items(tenant).filter(starts_at__lt=day_end, ends_at__gt=day_start)
     person_busy = [(item.starts_at, item.ends_at) for item in items.filter(staff_member=person)]
+    person_busy += [
+        (block.starts_at, block.ends_at)
+        for block in person_blocks(tenant, person, day_start, day_end)
+    ]
     units: list[int] = []
     unit_busy: dict[int, list[tuple[dt.datetime, dt.datetime]]] = {}
     if service.resource_type is not None:

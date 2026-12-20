@@ -7,6 +7,7 @@ An absence's kind is shown only to people who plan everyone's schedule and to th
 
 import datetime as dt
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
@@ -18,7 +19,8 @@ from rest_framework.views import APIView
 
 from core.permissions import current_membership
 
-from .models import ClosedDay, TimeOffStatus
+from .blocks import occurrences
+from .models import CalendarBlock, ClosedDay, TimeOffStatus
 from .opening import opening
 from .shifts import shifts_between
 from .time_off import between
@@ -29,10 +31,20 @@ MAX_DAYS = 42
 
 
 class ScheduleRangeSerializer(serializers.Serializer[None]):
-    start = serializers.DateField(help_text="First day.")
-    end = serializers.DateField(help_text="Last day, included.")
+    start = serializers.DateField(required=False, help_text="First day.")
+    end = serializers.DateField(required=False, help_text="Last day, included.")
+    changed_since = serializers.DateTimeField(
+        required=False,
+        help_text="Only ``changed_blocks``: the blocks changed after this moment, on any day "
+        "(also deleted ones), so a calendar knows to read its range again (ADR 008). Without "
+        "it, start and end are needed.",
+    )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if "changed_since" in attrs:
+            return attrs
+        if attrs.get("start") is None or attrs.get("end") is None:
+            raise serializers.ValidationError(_("Give the first and the last day."))
         if not 0 <= (attrs["end"] - attrs["start"]).days < MAX_DAYS:
             raise serializers.ValidationError(
                 _("Choose at most %(days)d days.") % {"days": MAX_DAYS}
@@ -56,10 +68,39 @@ class CalendarShiftSerializer(serializers.Serializer[Any]):
     end_time = serializers.TimeField()
 
 
+class BlockOccurrenceSerializer(serializers.Serializer[Any]):
+    block = serializers.IntegerField(help_text="The block; change it at scheduling/blocks/.")
+    original_start = serializers.DateTimeField(
+        help_text="Names the occurrence in changes with scope this or following."
+    )
+    starts_at = serializers.DateTimeField()
+    ends_at = serializers.DateTimeField()
+    all_day = serializers.BooleanField()
+    title = serializers.CharField()
+    note = serializers.CharField()
+    kind = serializers.IntegerField()
+    color = serializers.CharField()
+    whole_team = serializers.BooleanField()
+    staff_members = serializers.ListField(
+        child=serializers.IntegerField(), help_text="Empty for the whole team."
+    )
+    rrule = serializers.CharField(help_text="Empty when the block does not repeat.")
+    moved = serializers.BooleanField(help_text="This occurrence was moved on its own.")
+
+
+class ChangedBlockSerializer(serializers.Serializer[Any]):
+    id = serializers.IntegerField()
+    updated_at = serializers.DateTimeField()
+
+
 class ScheduleCalendarSerializer(serializers.Serializer[Any]):
     days = CalendarDaySerializer(many=True)
     shifts = CalendarShiftSerializer(many=True)
     absences = AbsenceSerializer(many=True)
+    blocks = BlockOccurrenceSerializer(many=True)
+    changed_blocks = ChangedBlockSerializer(
+        many=True, help_text="Only with changed_since; empty otherwise."
+    )
 
 
 class ScheduleCalendarView(APIView):
@@ -67,13 +108,26 @@ class ScheduleCalendarView(APIView):
 
     @extend_schema(parameters=[ScheduleRangeSerializer], responses=ScheduleCalendarSerializer)
     def get(self, request: Request) -> Response:
-        """Opening hours, everyone's shifts and approved absences of the days, for the
-        calendar's columns and shading."""
+        """Opening hours, everyone's shifts, approved absences and block occurrences of the
+        days, for the calendar's columns and shading; with ``changed_since`` only the blocks
+        changed since then."""
         query = ScheduleRangeSerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
-        first, last = query.validated_data["start"], query.validated_data["end"]
         membership = current_membership(request)
         tenant = membership.tenant
+        if "changed_since" in query.validated_data:
+            changed = CalendarBlock.objects.for_tenant(tenant).filter(
+                updated_at__gt=query.validated_data["changed_since"]
+            )
+            data: dict[str, Any] = {
+                "days": [],
+                "shifts": [],
+                "absences": [],
+                "blocks": [],
+                "changed_blocks": list(changed.order_by("updated_at").values("id", "updated_at")),
+            }
+            return Response(ScheduleCalendarSerializer(data).data)
+        first, last = query.validated_data["start"], query.validated_data["end"]
         hours = opening(tenant, first, last)
         closed_days = ClosedDay.objects.for_tenant(tenant).filter(
             date__range=(first, last), is_archived=False
@@ -105,9 +159,34 @@ class ScheduleCalendarView(APIView):
             }
             for row in rows.select_related("staff_member").order_by("first_day", "pk")
         ]
+        zone = ZoneInfo(tenant.time_zone)
+        blocks = [
+            {
+                "block": item.block.pk,
+                "original_start": item.original_start,
+                "starts_at": item.starts_at,
+                "ends_at": item.ends_at,
+                "all_day": item.block.all_day,
+                "title": item.block.title,
+                "note": item.block.note,
+                "kind": item.block.kind_id,
+                "color": item.block.kind.color,
+                "whole_team": item.block.whole_team,
+                "staff_members": sorted(item.people or ()),
+                "rrule": item.block.rrule,
+                "moved": item.moved,
+            }
+            for item in occurrences(
+                tenant,
+                dt.datetime.combine(first, dt.time(), zone),
+                dt.datetime.combine(last + dt.timedelta(days=1), dt.time(), zone),
+            )
+        ]
         data = {
             "days": days,
             "shifts": list(shifts.order_by("date", "start_time")),
             "absences": absences,
+            "blocks": blocks,
+            "changed_blocks": [],
         }
         return Response(ScheduleCalendarSerializer(data).data)

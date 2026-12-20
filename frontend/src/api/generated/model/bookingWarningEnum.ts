@@ -12,6 +12,7 @@
  * * `no_shift` - not working that day
  * * `outside_shift` - outside the schedule
  * * `not_assigned` - service not assigned to the person
+ * * `blocked` - calendar block
  */
 export type BookingWarningEnum = (typeof BookingWarningEnum)[keyof typeof BookingWarningEnum]
 
@@ -22,4 +23,5 @@ export const BookingWarningEnum = {
   no_shift: 'no_shift',
   outside_shift: 'outside_shift',
   not_assigned: 'not_assigned',
+  blocked: 'blocked',
 } as const
