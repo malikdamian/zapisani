@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import {
   Alert,
   Badge,
@@ -27,6 +28,10 @@ import {
   visitPrice,
   visitStart,
 } from '../calendar/calendar'
+import { useCurrentUser } from '../../auth/useMe'
+import { BookAgainMenu } from '../calendar/BookAgain'
+import { canBook } from '../calendar/visitForm'
+import { VisitModal } from '../calendar/VisitModal'
 import { splitVisits } from './clients'
 
 // The page size of the bookings list.
@@ -67,6 +72,11 @@ export function ClientVisitsTab({ client }: { client: Client }) {
   const rows = visits.data?.results ?? []
   const pages = Math.ceil((visits.data?.count ?? 0) / PAGE_SIZE)
   const { upcoming, history } = splitVisits(rows, new Date())
+  const me = useCurrentUser()
+  const [again, setAgain] = useState<{ booking: Booking; day: string } | null>(null)
+  const onAgain = canBook(me)
+    ? (booking: Booking, day: string) => setAgain({ booking, day })
+    : undefined
 
   return (
     <Paper withBorder p="md">
@@ -84,7 +94,7 @@ export function ClientVisitsTab({ client }: { client: Client }) {
             <VisitsTable title={t('clients.visits.upcoming')} bookings={upcoming} />
           )}
           {history.length > 0 && (
-            <VisitsTable title={t('clients.visits.history')} bookings={history} />
+            <VisitsTable title={t('clients.visits.history')} bookings={history} onAgain={onAgain} />
           )}
         </Stack>
       )}
@@ -93,6 +103,11 @@ export function ClientVisitsTab({ client }: { client: Client }) {
           <Pagination total={pages} value={page} onChange={setPage} />
         </Group>
       )}
+      <VisitModal
+        opened={again !== null}
+        draft={again ? { again: again.booking, day: dayjs(again.day).toDate() } : {}}
+        onClose={() => setAgain(null)}
+      />
       {client.legacy_last_visit_at && (
         <Text size="sm" c="dimmed" mt="md">
           {t('clients.visits.legacy', {
@@ -105,7 +120,16 @@ export function ClientVisitsTab({ client }: { client: Client }) {
   )
 }
 
-function VisitsTable({ title, bookings }: { title: string; bookings: Booking[] }) {
+function VisitsTable({
+  title,
+  bookings,
+  onAgain,
+}: {
+  title: string
+  bookings: Booking[]
+  /** "Umów ponownie" next to each past visit (CAL-11). */
+  onAgain?: (booking: Booking, day: string) => void
+}) {
   const { t } = useTranslation()
   const services = useServicesList()
   const staff = useStaffMembersList()
@@ -126,6 +150,7 @@ function VisitsTable({ title, bookings }: { title: string; bookings: Booking[] }
               <Table.Th>{t('visit.person')}</Table.Th>
               <Table.Th>{t('visitPanel.status')}</Table.Th>
               <Table.Th ta="right">{t('visitPanel.price')}</Table.Th>
+              {onAgain && <Table.Th aria-label={t('again.button')} />}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -145,6 +170,11 @@ function VisitsTable({ title, bookings }: { title: string; bookings: Booking[] }
                     </Badge>
                   </Table.Td>
                   <Table.Td ta="right">{formatPrice(price.price, price.priceMax)}</Table.Td>
+                  {onAgain && (
+                    <Table.Td ta="right">
+                      <BookAgainMenu booking={booking} onPick={onAgain} />
+                    </Table.Td>
+                  )}
                 </Table.Tr>
               )
             })}
