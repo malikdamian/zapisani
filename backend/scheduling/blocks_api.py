@@ -151,7 +151,7 @@ class CalendarBlockSerializer(TenantScopedModelSerializer[CalendarBlock]):
         try:
             return parse_rule(value).text()
         except RuleError as error:
-            raise serializers.ValidationError(str(error)) from error
+            raise serializers.ValidationError(error.message) from error
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         block = self.instance

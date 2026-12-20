@@ -45,7 +45,11 @@ POSITIONED_DAY = re.compile(r"^(-1|[1-4])(MO|TU|WE|TH|FR|SA|SU)$")
 
 
 class RuleError(ValueError):
-    """A repeat rule outside the subset of ADR 010."""
+    """A repeat rule outside the subset of ADR 010; ``message`` is meant for the user."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
 
 
 @dataclass(frozen=True)
