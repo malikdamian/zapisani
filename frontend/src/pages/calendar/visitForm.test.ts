@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Me, Service, ServiceCategory, StaffMember } from '../../api/generated/model'
+import type {
+  Me,
+  ScheduleCalendar,
+  Service,
+  ServiceCategory,
+  StaffMember,
+} from '../../api/generated/model'
 import {
+  addRow,
   bookablePeople,
   canBook,
+  changeRow,
   checkRequest,
+  choosePerson,
+  fromMinutes,
+  moveRowUp,
+  removeRow,
+  type ServiceRow,
+  toMinutes,
+  visitSummary,
+  worksBetween,
   endLabel,
   nameFromSearch,
   phoneFromSearch,
@@ -89,24 +105,141 @@ describe('booking permissions', () => {
   })
 })
 
-describe('checkRequest', () => {
-  const choice = {
-    service: service(10, 1, 'Manicure'),
+const row = (time: string | null, minutes: number | null, fields: Partial<ServiceRow> = {}) =>
+  ({
+    key: 0,
+    service: 10,
     person: 2,
-    day: '2027-03-15',
-    time: '10:00',
-    minutes: 60,
+    autoPerson: false,
+    time,
+    minutes,
     resource: null,
-  }
+    price: '100.00',
+    priceMax: null,
+    ...fields,
+  }) as ServiceRow
+const times = (rows: ServiceRow[]) => rows.map((item) => item.time)
 
-  it('waits until the service, person, time and length are chosen', () => {
-    expect(checkRequest({ ...choice, time: null })).toBeNull()
-    expect(checkRequest(choice)?.items[0]).toMatchObject({
-      service: 10,
-      staff_member: 2,
-      duration_minutes: 60,
-      resource: null,
+describe('checkRequest', () => {
+  it('waits until every row has its service, person, time and length', () => {
+    const rows = [row('10:00', 60), row('11:00', 90, { service: 11, person: 3 })]
+
+    expect(checkRequest('2027-03-15', [rows[0], row(null, 90)])).toBeNull()
+    expect(checkRequest('2027-03-15', rows)?.items).toEqual([
+      {
+        service: 10,
+        staff_member: 2,
+        starts_at: '2027-03-15T09:00:00.000Z',
+        duration_minutes: 60,
+        resource: null,
+      },
+      {
+        service: 11,
+        staff_member: 3,
+        starts_at: '2027-03-15T10:00:00.000Z',
+        duration_minutes: 90,
+        resource: null,
+      },
+    ])
+  })
+})
+
+describe('service rows', () => {
+  it('add a row that starts when the last one ends, with the same person', () => {
+    const rows = addRow([row('09:00', 90)], 7)
+
+    expect(rows[1]).toMatchObject({ key: 7, time: '10:30', person: 2, autoPerson: true })
+    expect(rows[1].service).toBeNull()
+  })
+
+  it('move the rows that follow back to back, but keep a gap the user set', () => {
+    const rows = [row('09:00', 60), row('10:00', 60), row('11:00', 30), row('12:00', 30)]
+
+    expect(times(changeRow(rows, 0, { minutes: 90 }))).toEqual(['09:00', '10:30', '11:30', '12:00'])
+    expect(times(changeRow(rows, 0, { time: '08:30' }))).toEqual([
+      '08:30',
+      '09:30',
+      '10:30',
+      '12:00',
+    ])
+    expect(times(changeRow(rows, 1, { time: '10:15' }))).toEqual([
+      '09:00',
+      '10:15',
+      '11:15',
+      '12:00',
+    ])
+  })
+
+  it('leave a parallel row where it is', () => {
+    const rows = [row('10:00', 60), row('10:00', 90, { person: 3 })]
+
+    expect(times(changeRow(rows, 0, { minutes: 30 }))).toEqual(['10:00', '10:00'])
+  })
+
+  it('pull the following rows up when a row is removed, and keep the last one', () => {
+    const rows = [row('09:00', 60), row('10:00', 30), row('10:30', 60)]
+
+    expect(times(removeRow(rows, 0))).toEqual(['09:00', '09:30'])
+    expect(removeRow([rows[0]], 0)).toHaveLength(1)
+  })
+
+  it('swap two rows back to back so they still follow each other', () => {
+    const rows = [row('09:00', 60, { key: 1 }), row('10:00', 30, { key: 2 }), row('10:30', 60)]
+
+    const moved = moveRowUp(rows, 1)
+
+    expect(moved.map((item) => item.key)).toEqual([2, 1, 0])
+    expect(times(moved)).toEqual(['09:00', '09:30', '10:30'])
+    expect(times(moveRowUp([row('09:00', 60), row('15:00', 30)], 1))).toEqual(['09:00', '15:00'])
+  })
+
+  it('sum the visit from the first start to the last end', () => {
+    const rows = [
+      row('09:00', 90, { price: '140.00' }),
+      row('10:30', 75, { price: '160.00', priceMax: '200.00' }),
+    ]
+
+    expect(visitSummary(rows)).toEqual({
+      from: '9:00',
+      to: '11:45',
+      count: 2,
+      price: '300.00',
+      priceMax: '340.00',
     })
+    expect(visitSummary([row('09:00', 60), row('10:00', null)])).toBeNull()
+    expect(fromMinutes(24 * 60 + 30)).toBe('23:55')
+    expect(toMinutes('10:15:00')).toBe(615)
+  })
+
+  it('choose the person above if she does the service, else the first free one who does', () => {
+    const people = [
+      { id: 1, services: [10] },
+      { id: 2, services: [10, 11] },
+      { id: 3, services: [11] },
+    ]
+    const works = () => true
+
+    expect(choosePerson(11, 2, people, 600, 660, works, [])).toBe(2)
+    expect(choosePerson(11, 1, people, 600, 660, works, [])).toBe(2)
+    expect(choosePerson(11, 1, people, 600, 660, works, [{ person: 2, from: 630, to: 700 }])).toBe(
+      3,
+    )
+    expect(choosePerson(11, 1, people, 600, 660, () => false, [])).toBe(2)
+    expect(choosePerson(12, 1, people, 600, 660, works, [])).toBe(1)
+  })
+})
+
+describe('worksBetween', () => {
+  const schedule = {
+    days: [],
+    shifts: [{ staff_member: 2, date: '2027-03-15', start_time: '09:00:00', end_time: '17:00:00' }],
+    absences: [],
+  } as unknown as ScheduleCalendar
+
+  it('needs a shift covering the whole service', () => {
+    expect(worksBetween(schedule, 2, '2027-03-15', 540, 600)).toBe(true)
+    expect(worksBetween(schedule, 2, '2027-03-15', 990, 1050)).toBe(false)
+    expect(worksBetween(schedule, 3, '2027-03-15', 540, 600)).toBe(false)
   })
 })
 

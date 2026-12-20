@@ -466,7 +466,16 @@
     }
   },
   "visit": {
-    "freeTimes": "Wolne:",
+    "freeTimes": "Wolne starty dla pierwszej usługi:",
+    "addService": "Dodaj usługę",
+    "addServiceHint": "zaczyna się, kiedy kończy poprzednia; godzinę można zmienić (np. dwie usługi naraz)",
+    "moveUp": "Przesuń usługę {{n}} wyżej",
+    "removeService": "Usuń usługę {{n}}",
+    "summary": "{{from}}–{{to}} · {{services}} · {{price}}",
+    "servicesCount_one": "{{count}} usługa",
+    "servicesCount_few": "{{count}} usługi",
+    "servicesCount_many": "{{count}} usług",
+    "servicesCount_other": "{{count}} usługi",
     "missing": "Brakuje: {{fields}}.",
     "missingFields": {
       "client": "klientki",
@@ -486,7 +495,6 @@
     "marketingConsent": "Zgoda na marketing",
     "service": "Usługa",
     "serviceSearch": "Usługa lub kategoria, np. pedi",
-    "allServices": "Wszystkie usługi",
     "noServices": "Brak usług.",
     "person": "Osoba",
     "day": "Dzień",

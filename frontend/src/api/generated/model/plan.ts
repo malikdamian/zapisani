@@ -4,13 +4,17 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { Conflict } from './conflict'
 import type { PlannedItem } from './plannedItem'
 import type { Warning } from './warning'
 
 export interface Plan {
+  /** The services that could be planned; one with a wrong length is left out. */
   items: PlannedItem[]
   /** Rules 1-2: the visit cannot be saved. */
   conflicts: string[]
+  /** The conflicts with the service each one belongs to. */
+  item_conflicts: Conflict[]
   /** Rules 3-4: saving needs accept_warnings and override_booking_rules. */
   warnings: Warning[]
 }

@@ -6,6 +6,8 @@
  */
 
 export interface PlannedItem {
+  /** Index of the service in the request. */
+  item: number
   starts_at: string
   ends_at: string
   duration_minutes: number

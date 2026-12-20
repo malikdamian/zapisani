@@ -8362,6 +8362,17 @@ components:
       - end
       - start
       - until
+    Conflict:
+      type: object
+      properties:
+        message:
+          type: string
+        item:
+          type: integer
+          description: Index of the service in the request.
+      required:
+      - item
+      - message
     ConnectionStatus:
       type: object
       properties:
@@ -12293,11 +12304,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PlannedItem'
+          description: The services that could be planned; one with a wrong length
+            is left out.
         conflicts:
           type: array
           items:
             type: string
           description: 'Rules 1-2: the visit cannot be saved.'
+        item_conflicts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Conflict'
+          description: The conflicts with the service each one belongs to.
         warnings:
           type: array
           items:
@@ -12305,6 +12323,7 @@ components:
           description: 'Rules 3-4: saving needs accept_warnings and override_booking_rules.'
       required:
       - conflicts
+      - item_conflicts
       - items
       - warnings
     Planned:
@@ -12327,6 +12346,9 @@ components:
     PlannedItem:
       type: object
       properties:
+        item:
+          type: integer
+          description: Index of the service in the request.
         starts_at:
           type: string
           format: date-time
@@ -12342,6 +12364,7 @@ components:
       required:
       - duration_minutes
       - ends_at
+      - item
       - resource
       - starts_at
     Preview:

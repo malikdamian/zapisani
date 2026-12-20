@@ -200,6 +200,7 @@ class BookingItem(TenantScopedModel):
                     ("staff_member", RangeOperators.EQUAL),
                 ],
                 condition=Q(is_active=True),
+                deferrable=models.Deferrable.IMMEDIATE,
             ),
             ExclusionConstraint(
                 name="bookings_item_resource_free",
@@ -208,6 +209,7 @@ class BookingItem(TenantScopedModel):
                     ("resource", RangeOperators.EQUAL),
                 ],
                 condition=Q(is_active=True, resource__isnull=False),
+                deferrable=models.Deferrable.IMMEDIATE,
             ),
         ]
 

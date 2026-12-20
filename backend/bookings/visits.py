@@ -4,7 +4,7 @@ import datetime as dt
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 
-from django.db import IntegrityError, OperationalError, transaction
+from django.db import IntegrityError, OperationalError, connection, transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from psycopg.errors import DeadlockDetected
@@ -49,6 +49,7 @@ CORRECTIONS: dict[str, frozenset[str]] = {
 # A reason that names who cancelled fits only the matching status.
 REASON_STATUS = {CancelReason.CLIENT: S.CANCELLED_CLIENT, CancelReason.SALON: S.CANCELLED_SALON}
 EDITABLE_STATUSES = frozenset({S.SCHEDULED, S.CONFIRMED})
+ITEM_CONSTRAINTS = "bookings_item_staff_free, bookings_item_resource_free"
 
 
 class VersionConflict(Exception):
@@ -105,10 +106,22 @@ def _check_plan(plan: Plan, membership: Membership, accept_warnings: bool) -> No
 
 
 def _write_items(booking: Booking, plan: Plan) -> None:
-    """Puts the planned services on the visit, reusing its rows in order."""
-    existing = list(booking.items.order_by("position", "pk"))
-    for position, planned in enumerate(plan.items):
-        item = existing[position] if position < len(existing) else BookingItem(booking=booking)
+    """Puts the planned services on the visit in the order of their starts, so ``position``
+    follows ``starts_at``. A row of the same service is reused first, so a reordered visit
+    keeps each service's copied price."""
+    unused = list(booking.items.order_by("position", "pk"))
+    ordered = sorted(plan.items, key=lambda planned: (planned.request.starts_at, planned.index))
+    matched: list[BookingItem | None] = []
+    for planned in ordered:
+        same = next((row for row in unused if row.service_id == planned.request.service.pk), None)
+        if same is not None:
+            unused.remove(same)
+        matched.append(same)
+    rows = [row or (unused.pop(0) if unused else BookingItem(booking=booking)) for row in matched]
+    with connection.cursor() as cursor:
+        # Two rows of the visit may swap their times: the slots are checked once all are written.
+        cursor.execute(f"SET CONSTRAINTS {ITEM_CONSTRAINTS} DEFERRED")
+    for position, (item, planned) in enumerate(zip(rows, ordered, strict=True)):
         request = planned.request
         if item.pk is None or item.service_id != request.service.pk:
             # The price is copied once, so a later price list change does not alter the visit.
@@ -124,8 +137,10 @@ def _write_items(booking: Booking, plan: Plan) -> None:
         item.duration_minutes = planned.duration_minutes
         item.is_active = booking.is_active
         item.save()
-    for item in existing[len(plan.items) :]:
+    for item in unused:
         item.delete()
+    with connection.cursor() as cursor:
+        cursor.execute(f"SET CONSTRAINTS {ITEM_CONSTRAINTS} IMMEDIATE")
 
 
 def _current_requests(booking: Booking) -> list[ItemRequest]:

@@ -172,6 +172,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
 
 
 class PlannedItemSerializer(serializers.Serializer[None]):
+    item = serializers.IntegerField(help_text="Index of the service in the request.")
     starts_at = serializers.DateTimeField()
     ends_at = serializers.DateTimeField()
     duration_minutes = serializers.IntegerField()
@@ -184,10 +185,21 @@ class WarningSerializer(serializers.Serializer[None]):
     item = serializers.IntegerField(help_text="Index of the service in the request.")
 
 
+class ConflictSerializer(serializers.Serializer[None]):
+    message = serializers.CharField()
+    item = serializers.IntegerField(help_text="Index of the service in the request.")
+
+
 class PlanSerializer(serializers.Serializer[dict[str, Any]]):
-    items = PlannedItemSerializer(many=True)
+    items = PlannedItemSerializer(
+        many=True,
+        help_text="The services that could be planned; one with a wrong length is left out.",
+    )
     conflicts = serializers.ListField(
         child=serializers.CharField(), help_text="Rules 1-2: the visit cannot be saved."
+    )
+    item_conflicts = ConflictSerializer(
+        many=True, help_text="The conflicts with the service each one belongs to."
     )
     warnings = WarningSerializer(
         many=True, help_text="Rules 3-4: saving needs accept_warnings and override_booking_rules."
@@ -565,6 +577,7 @@ class BookingViewSet(
         result = {
             "items": [
                 {
+                    "item": item.index,
                     "starts_at": item.request.starts_at,
                     "ends_at": item.ends_at,
                     "duration_minutes": item.duration_minutes,
@@ -573,6 +586,10 @@ class BookingViewSet(
                 for item in plan.items
             ],
             "conflicts": plan.errors,
+            "item_conflicts": [
+                {"message": message, "item": index}
+                for message, index in zip(plan.errors, plan.error_items, strict=True)
+            ],
             "warnings": [vars(warning) for warning in plan.warnings],
         }
         return Response(PlanSerializer(result).data)

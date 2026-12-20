@@ -44,6 +44,8 @@ class PlannedItem:
     ends_at: dt.datetime
     duration_minutes: int
     resource: Resource | None
+    # The index of the service in the request; an item with a wrong length is not planned.
+    index: int = 0
 
 
 @dataclass
@@ -57,6 +59,8 @@ class Warning:
 class Plan:
     items: list[PlannedItem] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
+    # The index of the requested service each error belongs to, in step with ``errors``.
+    error_items: list[int] = field(default_factory=list)
     warnings: list[Warning] = field(default_factory=list)
 
     @property
@@ -92,27 +96,39 @@ def plan_visit(
     plan = Plan()
     others = active_items(tenant, booking)
     for index, request in enumerate(requests):
-        duration = request.duration_minutes or request.service.duration_minutes
-        if not duration:
-            plan.errors.append(_("Enter the length of the visit."))
-            continue
-        if duration % DURATION_STEP or not 0 < duration <= MAX_DURATION:
-            plan.errors.append(_("Enter the length in steps of 5 minutes, up to 10 hours."))
-            continue
-        # In UTC: adding minutes to a local time is wrong on daylight-saving days.
-        start = request.starts_at.astimezone(dt.UTC)
-        end = start + dt.timedelta(minutes=duration)
-        earlier = plan.items
-        _check_person(plan, others, request, start, end, earlier, zone)
-        resource = _choose_resource(plan, tenant, others, request, start, end, earlier, zone)
-        plan.items.append(PlannedItem(request, end, duration, resource))
-        plan.warnings += [
-            Warning(code, message, index)
-            for code, message in warnings_for(
-                tenant, request.staff_member, request.service, start, end, zone
-            )
-        ]
+        _plan_item(plan, tenant, others, index, request, zone)
+        plan.error_items += [index] * (len(plan.errors) - len(plan.error_items))
     return plan
+
+
+def _plan_item(
+    plan: Plan,
+    tenant: Tenant,
+    others: QuerySet[BookingItem],
+    index: int,
+    request: ItemRequest,
+    zone: ZoneInfo,
+) -> None:
+    duration = request.duration_minutes or request.service.duration_minutes
+    if not duration:
+        plan.errors.append(_("Enter the length of the visit."))
+        return
+    if duration % DURATION_STEP or not 0 < duration <= MAX_DURATION:
+        plan.errors.append(_("Enter the length in steps of 5 minutes, up to 10 hours."))
+        return
+    # In UTC: adding minutes to a local time is wrong on daylight-saving days.
+    start = request.starts_at.astimezone(dt.UTC)
+    end = start + dt.timedelta(minutes=duration)
+    earlier = plan.items
+    _check_person(plan, others, request, start, end, earlier, zone)
+    resource = _choose_resource(plan, tenant, others, request, start, end, earlier, zone)
+    plan.items.append(PlannedItem(request, end, duration, resource, index))
+    plan.warnings += [
+        Warning(code, message, index)
+        for code, message in warnings_for(
+            tenant, request.staff_member, request.service, start, end, zone
+        )
+    ]
 
 
 def _check_person(
