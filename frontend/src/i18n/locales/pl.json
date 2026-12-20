@@ -467,8 +467,28 @@
       "hintBook": "Kliknij wizytę, żeby zobaczyć szczegóły. Kliknij puste pole, żeby umówić wizytę na tę godzinę i do tej osoby."
     }
   },
+  "move": {
+    "title": "Przenieś wizytę",
+    "target": "{{client}}: nowy termin {{when}}.",
+    "wholeVisit_one": "Przesuń całą wizytę ({{count}} usługa)",
+    "wholeVisit_few": "Przesuń całą wizytę ({{count}} usługi)",
+    "wholeVisit_many": "Przesuń całą wizytę ({{count}} usług)",
+    "wholeVisit_other": "Przesuń całą wizytę ({{count}} usługi)",
+    "onlyThis": "Tylko tę usługę",
+    "save": "Przenieś",
+    "noOverride": "Tylko właścicielka i menedżerka mogą zapisać wizytę mimo ostrzeżeń.",
+    "moved": "Przeniesiono: {{client}}, {{when}}",
+    "undo": "Cofnij",
+    "undone": "Cofnięto przeniesienie.",
+    "cannotMove": "Nie da się przenieść: {{reason}}",
+    "changedElsewhere": "Wizyta zmieniła się na innym urządzeniu. Pokazuję aktualny stan.",
+    "ownColumnOnly": "Możesz przenosić tylko swoje wizyty w swojej kolumnie.",
+    "hint": "Wizyty można przeciągać: w górę i w dół zmienia godzinę, do innej kolumny zmienia osobę, dolna krawędź zmienia czas trwania.",
+    "hintOk": "Rozumiem"
+  },
   "visit": {
     "freeTimes": "Wolne starty dla pierwszej usługi:",
+    "freeTimesVisit": "Wolne godziny dla całej wizyty:",
     "addService": "Dodaj usługę",
     "addServiceHint": "zaczyna się, kiedy kończy poprzednia; godzinę można zmienić (np. dwie usługi naraz)",
     "moveUp": "Przesuń usługę {{n}} wyżej",

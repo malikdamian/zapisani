@@ -98,6 +98,8 @@ export type VisitDraft = {
   booking?: Booking
   /** A client to add, e.g. with the number typed in the quick search. */
   newClient?: Partial<NewClient>
+  /** "Przenieś" on the phone: the visit's form with free starts for the whole visit. */
+  moving?: boolean
 }
 
 type Props = {
@@ -115,7 +117,7 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
     <Modal
       opened={opened}
       onClose={onClose}
-      title={t(draft.booking ? 'visit.editTitle' : 'visit.title')}
+      title={t(draft.moving ? 'move.title' : draft.booking ? 'visit.editTitle' : 'visit.title')}
       size="xl"
       fullScreen={isPhone}
     >
@@ -169,6 +171,14 @@ function firstRow(draft: VisitDraft): ServiceRow {
     price: null,
     priceMax: null,
   }
+}
+
+/** Minutes from the first row's start to the last end, or null while a row has no time. */
+function visitSpan(rows: readonly ServiceRow[]): number | null {
+  const ends = rows.map(rowEnd)
+  const first = rows[0]?.time
+  if (!first || ends.some((end) => end === null)) return null
+  return Math.max(...(ends as number[])) - toMinutes(first)
 }
 
 /** Minutes of ``day`` in the salon, or null for a moment on another day. */
@@ -272,14 +282,15 @@ function VisitForm({
   })
   const [triedSaving, setTriedSaving] = useState(false)
   // Opened from the button, not a slot: the nearest free starts of the first service.
-  const fromButton = !editing && !draft.start
+  // and when moving a visit, the free starts for all of it.
+  const fromButton = (!editing && !draft.start) || Boolean(draft.moving)
   const first = resolved[0]
   const slots = useBookingsFreeSlotsList(
     {
       staff_member: first.person ?? 0,
       service: first.service ?? 0,
       date: day,
-      duration_minutes: first.minutes ?? undefined,
+      duration_minutes: (draft.moving ? visitSpan(resolved) : first.minutes) ?? undefined,
     },
     {
       query: {
@@ -431,7 +442,7 @@ function VisitForm({
         {fromButton && suggestions.length > 0 && (
           <Group gap={6} pb={6}>
             <Text size="sm" c="dimmed">
-              {t('visit.freeTimes')}
+              {t(draft.moving ? 'visit.freeTimesVisit' : 'visit.freeTimes')}
             </Text>
             {suggestions.map((start) => (
               <Button
