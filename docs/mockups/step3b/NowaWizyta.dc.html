@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Nowa wizyta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 720px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">AM Salon</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="Kalendarz.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Stanowiska</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Nowa wizyta</h1>
+
+
+<div style="background: #00000033; margin: -8px -12px; padding: 24px; border-radius: 12px; display: flex; justify-content: center">
+<div style="background: #fff; border-radius: 12px; width: 760px; max-width: 100%; padding: 20px 22px; box-shadow: 0 10px 40px #0002; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center"><strong style="font-size: 18px">Nowa wizyta</strong><span style="flex: 1"></span><a href="Kalendarz.dc.html" style="color: #5f5f5a; font-size: 20px">×</a></div>
+<div><div style="font-weight: 600; margin-bottom: 4px">Klientka</div><div style="height: 38px; border: 1px solid #0f5f57; border-radius: 8px; display: flex; align-items: center; padding: 0 12px; gap: 8px"><strong>Natalia Sowa</strong><span style="color: #5f5f5a">512 845 220</span><span style="background: #fff4e5; color: #8a4b00; border-radius: 6px; padding: 1px 6px; font-size: 12px">! Uczulenie na lateks</span></div></div>
+<div style="display: flex; align-items: center; gap: 10px"><div style="font-weight: 600">Dzień</div><div style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; display: flex; align-items: center">Pon 28.12.2026</div><span style="color: #5f5f5a; font-size: 13px">Wolne starty dla pierwszej usługi:</span><sc-for list="{{chips}}" as="c" hint-placeholder-count="4"><button onClick="{{c.pick}}" style="height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; cursor: pointer">{{c.t}}</button></sc-for></div>
+<div style="border: 1px solid #e4e4df; border-radius: 10px; overflow: hidden">
+<div style="display: grid; grid-template-columns: 28px 1.6fr 1.1fr 70px 70px 1fr 80px 54px; gap: 8px; padding: 8px 10px; background: #fafaf7; font-size: 12px; color: #5f5f5a"><span></span><span>Usługa</span><span>Osoba</span><span>Start</span><span>Czas</span><span>Stanowisko</span><span style="text-align: right">Cena</span><span></span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="2"><div style="border-top: 1px solid #efefea; padding: 8px 10px">
+<div style="display: grid; grid-template-columns: 28px 1.6fr 1.1fr 70px 70px 1fr 80px 54px; gap: 8px; align-items: center">
+<span style="width: 22px; height: 22px; border-radius: 50%; background: #eef6f4; color: #0f5f57; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center">{{r.n}}</span>
+<select aria-label="Usługa" onChange="{{r.onService}}" style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 6px"><sc-for list="{{r.opts}}" as="o" hint-placeholder-count="5"><option value="{{o.v}}" selected="{{o.sel}}">{{o.v}}</option></sc-for></select>
+<div style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; display: flex; align-items: center; gap: 6px; padding: 0 8px"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{r.color}}"></span>{{r.person}}</div>
+<div style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; display: flex; align-items: center; justify-content: center">{{r.start}}</div>
+<div style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; display: flex; align-items: center; justify-content: center">{{r.dur}}</div>
+<div style="font-size: 13px; color: #5f5f5a">{{r.station}} <span style="color: #0f5f57">(auto)</span></div>
+<div style="text-align: right; font-weight: 600">{{r.price}}</div>
+<div style="display: flex; gap: 2px; justify-content: flex-end"><button aria-label="W górę" onClick="{{r.up}}" style="border: 0; background: transparent; cursor: pointer; color: #5f5f5a">↑</button><button aria-label="Usuń" onClick="{{r.remove}}" style="border: 0; background: transparent; cursor: pointer; color: #b91c1c">×</button></div>
+</div>
+<sc-if value="{{r.warn}}" hint-placeholder-val="{{ false }}"><div style="margin: 6px 0 0 36px; background: #fff7e6; color: #8a4b00; border-radius: 6px; padding: 5px 8px; font-size: 12px">⚠ {{r.warn}}</div></sc-if>
+</div></sc-for>
+<div style="border-top: 1px solid #efefea; padding: 8px 10px"><button onClick="{{add}}" style="border: 0; background: transparent; color: #0f5f57; font-weight: 700; cursor: pointer">+ Dodaj usługę</button><span style="color: #5f5f5a; font-size: 12px; margin-left: 8px">zaczyna się, kiedy kończy poprzednia; godzinę można zmienić (np. dwie usługi naraz)</span></div>
+</div>
+<div style="height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; display: flex; align-items: center; color: #8a8a84">Notatka do wizyty (widzi cały zespół)</div>
+<div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid #efefea; padding-top: 12px"><strong>{{summary}}</strong><span style="flex: 1"></span><a href="Kalendarz.dc.html" style="height: 36px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; display: flex; align-items: center; color: #1d1d1b; font-weight: 600">Anuluj</a><a href="Kalendarz.dc.html" style="height: 36px; padding: 0 16px; background: #0f5f57; color: #fff; border-radius: 8px; display: flex; align-items: center; font-weight: 700">Zapisz wizytę</a></div>
+</div></div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":720}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { start: '10:00', rows: ['Manicure hybrydowy', 'Pedicure hybrydowy'] }; }
+  renderVals() {
+    const st = this.state;
+    const S = { 'Manicure hybrydowy': [90, 140, 'Basia N.', '#f4c7c3', 'Manicure 1'], 'Pedicure hybrydowy': [90, 170, 'Celina K.', '#c9e7b8', 'Pedicure 2'], 'Henna brwi': [30, 60, 'Dorota W.', '#bcd4f6', 'Brwi i makijaż'], 'Zdjęcie hybrydy': [30, 40, 'Basia N.', '#f4c7c3', 'Manicure 1'], 'RF twarz': [60, 250, 'Anna M.', '#f6d7a7', 'Gabinet'] };
+    const toM = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+    const toS = (n) => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+    let t = toM(st.start); let total = 0;
+    const rows = st.rows.map((name, i) => {
+      const s = S[name]; const r = { n: String(i + 1), person: s[2], color: s[3], start: toS(t), dur: s[0] + ' min', station: s[4], price: s[1] + ' zł',
+        warn: name === 'Pedicure hybrydowy' && t >= toM('16:00') ? 'Celina K. kończy pracę o 17:00' : (name === 'RF twarz' ? 'Anna M. ma blokadę: Zebranie zespołu 9:00–10:00 (dotyczy tylko wizyt w tej godzinie)' : ''),
+        opts: Object.keys(S).map((v) => ({ v, sel: v === name })),
+        onService: (e) => { const n = st.rows.slice(); n[i] = e.target.value; this.setState({ rows: n }); },
+        remove: () => { if (st.rows.length > 1) this.setState({ rows: st.rows.filter((_, k) => k !== i) }); },
+        up: () => { if (i === 0) return; const n = st.rows.slice(); [n[i - 1], n[i]] = [n[i], n[i - 1]]; this.setState({ rows: n }); } };
+      t += s[0]; total += s[1]; return r; });
+    return {
+      rows, add: () => this.setState({ rows: st.rows.concat(['Henna brwi']) }),
+      chips: ['9:00', '10:00', '10:30', '13:00'].map((c) => ({ t: c, bg: st.start === c ? '#cfe6e1' : '#fff', border: st.start === c ? '#0f5f57' : '#d6d6d0', pick: () => this.setState({ start: c }) })),
+      summary: st.start + '–' + toS(t) + ' · ' + st.rows.length + (st.rows.length === 1 ? ' usługa' : st.rows.length < 5 ? ' usługi' : ' usług') + ' · ' + total + ' zł'
+    };
+  }
+}
+</script>
+</body>
+</html>
