@@ -166,3 +166,23 @@ describe('actionLayout', () => {
     })
   })
 })
+
+describe('visitWhen with parallel services', () => {
+  it('counts the time from the first start to the last end once', () => {
+    const one = booking('scheduled')
+    const visit = {
+      ...one,
+      items: [
+        ...one.items,
+        {
+          ...one.items[0],
+          staff_member: 3,
+          ends_at: '2027-03-15T12:00:00+01:00',
+          duration_minutes: 120,
+        },
+      ],
+    }
+
+    expect(visitWhen(visit)).toBe('Pn 15.03, 10:00\u201312:00 (2\u00a0h)')
+  })
+})

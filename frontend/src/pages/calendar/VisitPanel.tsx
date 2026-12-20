@@ -9,7 +9,6 @@ import {
   Menu,
   Paper,
   Radio,
-  SimpleGrid,
   Stack,
   Text,
   TextInput,
@@ -40,10 +39,10 @@ import { useStationsUnitsList } from '../../api/generated/stations/stations'
 import { useCurrentUser } from '../../auth/useMe'
 import { HistoryDrawer } from '../../components/HistoryDrawer'
 import { MoreButton } from '../../components/MoreButton'
-import { formatMoney, formatPhone, formatPrice } from '../../lib/format'
+import { formatMoney, formatPhone, formatPrice, formatTimeRange } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
-import { staffName, statusColor } from './calendar'
+import { staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { VisitMessages } from './VisitMessages'
 import {
   ACTION_STATUS,
@@ -85,7 +84,8 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
   const status = useBookingsStatusCreate({ mutation: { meta: { errorHandledInline: true } } })
   const voidSale = useSalesVoidCreate({ mutation: { meta: { errorHandledInline: true } } })
   const client = booking.client_info
-  const item = booking.items[0]
+  const items = visitItems(booking)
+  const total = visitPrice(booking)
   const layout = actionLayout(visitActions(booking, me), booking)
 
   const refresh = () =>
@@ -159,9 +159,6 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
     )
   }
 
-  const person = staff.data?.find((entry) => entry.id === item?.staff_member)
-  const service = services.data?.find((entry) => entry.id === item?.service)
-  const station = units.data?.find((entry) => entry.id === item?.resource)
   const statusLabel = booking.cancel_reason
     ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
     : t(`visitStatus.${booking.status}`)
@@ -193,19 +190,61 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
         </Alert>
       )}
 
-      <SimpleGrid cols={2} spacing="xs" verticalSpacing={6}>
-        <Detail label={t('visit.service')}>{service?.name ?? '–'}</Detail>
-        <Detail label={t('visit.person')}>{person ? staffName(person) : '–'}</Detail>
-        <Detail label={t('visit.station')}>{station?.name ?? '–'}</Detail>
-        <Detail label={t('visitPanel.price')}>
-          {item ? formatPrice(item.price, item.price_max) : '–'}
-        </Detail>
-        <Detail label={t('visitPanel.status')}>
-          <Badge color={statusColor(booking.status)} variant="light">
-            {statusLabel}
-          </Badge>
-        </Detail>
-      </SimpleGrid>
+      <Stack gap={8} pt={8} style={{ borderTop: '1px solid var(--mantine-color-gray-2)' }}>
+        {items.map((item) => {
+          const person = staff.data?.find((entry) => entry.id === item.staff_member)
+          const station = units.data?.find((entry) => entry.id === item.resource)
+          const service = services.data?.find((entry) => entry.id === item.service)
+          return (
+            <Group key={item.id} gap={8} wrap="nowrap" align="stretch">
+              <div
+                style={{
+                  width: 4,
+                  flex: 'none',
+                  borderRadius: 2,
+                  background: person?.color ?? 'var(--mantine-color-gray-3)',
+                }}
+              />
+              <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
+                <Text size="sm" fw={600}>
+                  {service?.name ?? '–'}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {[
+                    formatTimeRange(item.starts_at, item.ends_at),
+                    person ? staffName(person) : '',
+                    station?.name ?? '',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Text>
+              </Stack>
+              <Text size="sm" fw={600} style={{ flex: 'none' }}>
+                {formatPrice(item.price, item.price_max)}
+              </Text>
+            </Group>
+          )
+        })}
+      </Stack>
+      {items.length > 1 && (
+        <Group
+          justify="space-between"
+          pt={8}
+          style={{ borderTop: '1px solid var(--mantine-color-gray-2)' }}
+        >
+          <Text size="sm" fw={700}>
+            {t('visitPanel.total')}
+          </Text>
+          <Text size="sm" fw={700}>
+            {formatPrice(total.price, total.priceMax)}
+          </Text>
+        </Group>
+      )}
+      <Detail label={t('visitPanel.status')}>
+        <Badge color={statusColor(booking.status)} variant="light">
+          {statusLabel}
+        </Badge>
+      </Detail>
       {booking.note && <Detail label={t('visitPanel.note')}>{booking.note}</Detail>}
       {booking.cancel_note && (
         <Detail label={t('visitPanel.cancelNote')}>{booking.cancel_note}</Detail>

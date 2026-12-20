@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 
 import type { Booking, BookingStatusEnum, CancelReasonEnum, Me } from '../../api/generated/model'
 import { APP_TIME_ZONE, formatDuration, formatTime } from '../../lib/format'
+import { visitEnd } from './calendar'
 
 /** The buttons of the visit panel (mockup "Kalendarz"), as DECISIONS.md "Appointment statuses"
  * allows them. */
@@ -97,12 +98,13 @@ export function visitActions(booking: Booking, me: Me, now = new Date()): VisitA
 
 /** "Pn 15.03, 10:00–11:00 (1 h)". */
 export function visitWhen(booking: Booking): string {
-  const item = booking.items[0]
-  if (!item) return ''
-  const day = dayjs(item.starts_at).tz(APP_TIME_ZONE).format('dd DD.MM')
-  const end = booking.items.at(-1)?.ends_at ?? item.ends_at
-  const minutes = booking.items.reduce((total, part) => total + part.duration_minutes, 0)
-  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTime(item.starts_at)}–${formatTime(end)} (${formatDuration(minutes)})`
+  const start = visitStart(booking)
+  const end = visitEnd(booking)
+  if (!start || !end) return ''
+  const day = dayjs(start).tz(APP_TIME_ZONE).format('dd DD.MM')
+  // From the first start to the last end: parallel services do not add up.
+  const minutes = dayjs(end).diff(dayjs(start), 'minute')
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTime(start)}–${formatTime(end)} (${formatDuration(minutes)})`
 }
 
 /** How the panel shows its actions: one filled main action, the plain buttons beside it, and
@@ -121,7 +123,7 @@ export function actionLayout(
   booking: Booking,
   now = new Date(),
 ): ActionLayout {
-  const start = booking.items[0]?.starts_at
+  const start = visitStart(booking)
   const visitDay = start ? dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD') : ''
   const today = dayjs(now).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
   // Before the visit day the next step is confirming it; from that day on, closing it.

@@ -5,6 +5,13 @@ import { formatTime } from '../../lib/format'
 import {
   dayAgenda,
   fromCalendarTime,
+  itemPart,
+  serviceList,
+  visitEnd,
+  visitItems,
+  visitPeople,
+  visitPrice,
+  visitStart,
   dayColumns,
   DEFAULT_PREFS,
   gridBounds,
@@ -290,5 +297,74 @@ describe('calendar time', () => {
     expect(fromCalendarTime(new Date(2027, 6, 1, 10, 30)).toISOString()).toBe(
       '2027-07-01T08:30:00.000Z',
     )
+  })
+})
+
+describe('a visit with several services', () => {
+  const part = (
+    id: number,
+    service: number,
+    staff: number,
+    from: string,
+    to: string,
+    price = '100.00',
+    price_max: string | null = null,
+  ) => ({
+    id,
+    service,
+    staff_member: staff,
+    starts_at: `2027-03-15T${from}:00+01:00`,
+    ends_at: `2027-03-15T${to}:00+01:00`,
+    price,
+    price_max,
+  })
+  const visit = (items: ReturnType<typeof part>[]) => ({ items }) as unknown as Booking
+  const names: Record<number, string> = {
+    1: 'Manicure hybrydowy',
+    2: 'Pedicure hybrydowy',
+    3: 'RF twarz',
+  }
+
+  it('runs from its first start to its last end, also with parallel services', () => {
+    const booking = visit([part(2, 2, 7, '10:00', '12:30'), part(1, 1, 5, '10:00', '11:30')])
+
+    expect(visitItems(booking).map((item) => item.id)).toEqual([1, 2])
+    expect(formatTime(visitStart(booking) ?? '')).toBe('10:00')
+    expect(formatTime(visitEnd(booking) ?? '')).toBe('12:30')
+    expect(visitStart(visit([]))).toBeUndefined()
+  })
+
+  it('numbers its tiles and lists its services and people once', () => {
+    const booking = visit([
+      part(2, 2, 7, '11:30', '13:00'),
+      part(1, 1, 5, '10:00', '11:30'),
+      part(3, 3, 5, '13:00', '14:00'),
+    ])
+
+    expect(itemPart(booking, { id: 2 })).toEqual({ index: 2, count: 3 })
+    expect(itemPart(visit([part(1, 1, 5, '10:00', '11:00')]), { id: 1 })).toBeNull()
+    expect(serviceList(booking, (id) => names[id])).toBe(
+      'Manicure hybrydowy, pedicure hybrydowy, RF twarz',
+    )
+    expect(visitPeople(booking)).toEqual([5, 7])
+  })
+
+  it('sums its prices, as a range when a service has one', () => {
+    expect(
+      visitPrice(
+        visit([
+          part(1, 1, 5, '10:00', '11:30', '140.00'),
+          part(2, 2, 7, '11:30', '13:00', '170.00'),
+        ]),
+      ),
+    ).toEqual({ price: '310.00', priceMax: null })
+    expect(
+      visitPrice(
+        visit([
+          part(1, 1, 5, '10:00', '11:30', '140.00'),
+          part(2, 2, 7, '11:30', '13:00', '150.00', '200.00'),
+        ]),
+      ),
+    ).toEqual({ price: '290.00', priceMax: '340.00' })
   })
 })

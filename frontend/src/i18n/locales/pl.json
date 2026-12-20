@@ -420,6 +420,7 @@
   },
   "calendar": {
     "today": "Dziś",
+    "part": "Usługa {{index}} z {{count}} tej wizyty",
     "newVisit": "Nowa wizyta",
     "tabs": {
       "day": "Dzień",
@@ -447,6 +448,7 @@
     "nobodyWorksHint": "Włącz „Pokaż niepracujące”, żeby zobaczyć wszystkie osoby.",
     "loadFailed": "Nie udało się wczytać kalendarza.",
     "phone": {
+      "otherService": "+ {{service}} {{time}} · {{person}}",
       "shift": "grafik {{hours}}",
       "notWorking": "nie pracuje",
       "closed": "salon nieczynny",
@@ -527,6 +529,7 @@
   "visitPanel": {
     "more": "Więcej działań: {{name}}",
     "price": "Cena",
+    "total": "Razem",
     "status": "Status",
     "note": "Notatka",
     "cancelNote": "Notatka do odwołania",

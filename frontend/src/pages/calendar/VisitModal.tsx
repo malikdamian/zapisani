@@ -61,7 +61,7 @@ import {
   formatPrice,
 } from '../../lib/format'
 import { clientName } from '../clients/clients'
-import { isActive, staffName } from './calendar'
+import { isActive, staffName, visitStart } from './calendar'
 import {
   addRow,
   bookablePeople,
@@ -200,7 +200,7 @@ function VisitForm({
     draft.newClient ? { ...EMPTY_CLIENT, ...draft.newClient } : null,
   )
   const [day, setDay] = useState(() => {
-    const start = editing?.items[0]?.starts_at ?? draft.start
+    const start = (editing && visitStart(editing)) ?? draft.start
     return start
       ? dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
       : dayjs(draft.day).format('YYYY-MM-DD')
@@ -383,7 +383,7 @@ function VisitForm({
         color: 'green',
         message: t('visit.saved', {
           client: clientName(chosen),
-          when: formatDateTime(booking.items[0].starts_at),
+          when: formatDateTime(visitStart(booking) ?? ''),
         }),
       })
       onSaved(booking)
