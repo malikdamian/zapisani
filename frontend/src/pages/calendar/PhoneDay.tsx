@@ -12,7 +12,7 @@ import {
   UnstyledButton,
   getDefaultZIndex,
 } from '@mantine/core'
-import { IconAlertTriangle, IconPlus } from '@tabler/icons-react'
+import { IconAlertTriangle, IconLink, IconPlus } from '@tabler/icons-react'
 import dayjs from 'dayjs'
 import { type TouchEvent, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -23,11 +23,13 @@ import { clientName } from '../clients/clients'
 import {
   dayAgenda,
   isActive,
+  itemPart,
   personDay,
   shiftDate,
   pickerName,
   statusColor,
   viewRange,
+  visitItems,
 } from './calendar'
 import type { VisitDraft } from './VisitModal'
 
@@ -171,6 +173,11 @@ export function PhoneDay(props: Props) {
           const active = isActive(entry.booking.status)
           const crossed = active ? undefined : 'line-through'
           const client = entry.booking.client_info
+          const part = itemPart(entry.booking, entry.item)
+          // The visit's services in other people's columns, so she sees the whole visit.
+          const others = visitItems(entry.booking).filter(
+            (other) => other.id !== entry.item.id && other.staff_member !== person,
+          )
           return (
             <UnstyledButton key={entry.item.id} onClick={() => onOpen(entry.booking)}>
               <Paper
@@ -191,12 +198,34 @@ export function PhoneDay(props: Props) {
                     </Text>
                   </Stack>
                   <Stack gap={0} miw={0}>
-                    <Text size="sm" fw={600} td={crossed} truncate>
-                      {clientName(client)}
-                    </Text>
+                    <Group gap={6} wrap="nowrap">
+                      <Text size="sm" fw={600} td={crossed} truncate>
+                        {clientName(client)}
+                      </Text>
+                      {part && (
+                        <Group gap={2} wrap="nowrap" c="dimmed" style={{ flex: 'none' }}>
+                          <IconLink size={12} aria-hidden />
+                          <Text size="xs" aria-label={t('calendar.part', part)}>
+                            {part.index}/{part.count}
+                          </Text>
+                        </Group>
+                      )}
+                    </Group>
                     <Text size="sm" td={crossed} truncate>
                       {props.serviceName(entry.item.service)}
                     </Text>
+                    {others.map((other) => {
+                      const who = people.find((item) => item.id === other.staff_member)
+                      return (
+                        <Text key={other.id} size="xs" c="dimmed" td={crossed} truncate>
+                          {t('calendar.phone.otherService', {
+                            service: props.serviceName(other.service),
+                            time: formatTime(other.starts_at),
+                            person: who ? pickerName(who, people) : '–',
+                          })}
+                        </Text>
+                      )
+                    })}
                     {client.alert && (
                       <Group gap={4} wrap="nowrap">
                         <IconAlertTriangle

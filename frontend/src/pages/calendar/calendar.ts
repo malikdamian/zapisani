@@ -275,6 +275,8 @@ export type CalendarEvent = VisitEvent & {
   serviceName: string
   /** The person's colour, the tile's background. */
   color: string
+  /** The visit under the pointer, or null when it leaves. */
+  onHover?: (booking: number | null) => void
 }
 
 /** Tile colours: the person's colour with a bar in the status colour (mockup "Kalendarz");
@@ -383,4 +385,69 @@ export function startPerson(
   const known = (id: number | null): id is number => id !== null && ids.includes(id)
   for (const id of [lastChosen, own]) if (known(id) && works(id)) return id
   return ids.find(works) ?? (known(lastChosen) ? lastChosen : ids[0])
+}
+
+/** The services of a visit in the order of their starts (CAL-9). */
+export function visitItems(booking: Pick<Booking, 'items'>): BookingItem[] {
+  return [...booking.items].sort((first, second) =>
+    first.starts_at === second.starts_at
+      ? first.id - second.id
+      : new Date(first.starts_at).getTime() - new Date(second.starts_at).getTime(),
+  )
+}
+
+/** When the visit starts: its earliest service. */
+export function visitStart(booking: Pick<Booking, 'items'>): string | undefined {
+  return visitItems(booking)[0]?.starts_at
+}
+
+/** When the visit ends: its latest service, also for parallel services. */
+export function visitEnd(booking: Pick<Booking, 'items'>): string | undefined {
+  return booking.items.reduce<string | undefined>(
+    (latest, item) =>
+      latest === undefined || new Date(item.ends_at) > new Date(latest) ? item.ends_at : latest,
+    undefined,
+  )
+}
+
+/** "1/2" for a tile of a visit with several services, null for a visit with one. */
+export function itemPart(booking: Pick<Booking, 'items'>, item: Pick<BookingItem, 'id'>) {
+  if (booking.items.length < 2) return null
+  const index = visitItems(booking).findIndex((part) => part.id === item.id)
+  return { index: index + 1, count: booking.items.length }
+}
+
+/** The price of the whole visit; a range when one of its services has a range. */
+export function visitPrice(booking: Pick<Booking, 'items'>): {
+  price: string
+  priceMax: string | null
+} {
+  const cents = (value: string) => Math.round(Number(value) * 100)
+  const price = booking.items.reduce((sum, item) => sum + cents(item.price), 0)
+  const ranged = booking.items.some((item) => item.price_max)
+  const priceMax = booking.items.reduce((sum, item) => sum + cents(item.price_max ?? item.price), 0)
+  return {
+    price: (price / 100).toFixed(2),
+    priceMax: ranged ? (priceMax / 100).toFixed(2) : null,
+  }
+}
+
+/** "Manicure hybrydowy, pedicure hybrydowy": the services of a visit in one line. */
+export function serviceList(
+  booking: Pick<Booking, 'items'>,
+  name: (service: number) => string,
+): string {
+  return visitItems(booking)
+    .map((item, index) => {
+      const text = name(item.service)
+      // "RF twarz" keeps its capitals; "Pedicure" after a comma does not.
+      const acronym = text.charAt(1) !== text.charAt(1).toLocaleLowerCase('pl')
+      return index === 0 || acronym ? text : text.charAt(0).toLocaleLowerCase('pl') + text.slice(1)
+    })
+    .join(', ')
+}
+
+/** The people of a visit, each once, in the order of their services. */
+export function visitPeople(booking: Pick<Booking, 'items'>): number[] {
+  return [...new Set(visitItems(booking).map((item) => item.staff_member))]
 }

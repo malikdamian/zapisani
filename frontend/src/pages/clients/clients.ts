@@ -11,6 +11,7 @@ import type {
   ConsentPurposeEnum,
   ConsentRequest,
 } from '../../api/generated/model'
+import { visitStart } from '../calendar/calendar'
 
 export const PAGE_SIZE = 50
 
@@ -158,7 +159,7 @@ export function splitVisits(
   bookings: readonly Booking[],
   now: Date,
 ): { upcoming: Booking[]; history: Booking[] } {
-  const start = (booking: Booking) => booking.items[0]?.starts_at ?? ''
+  const start = (booking: Booking) => visitStart(booking) ?? ''
   const ahead = (booking: Booking) =>
     (booking.status === 'scheduled' || booking.status === 'confirmed') &&
     new Date(start(booking)) >= now

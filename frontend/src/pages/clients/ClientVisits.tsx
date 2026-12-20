@@ -19,7 +19,14 @@ import type { Booking, Client } from '../../api/generated/model'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { formatDate, formatDateTime, formatMoney, formatPrice } from '../../lib/format'
-import { staffName, statusColor } from '../calendar/calendar'
+import {
+  serviceList,
+  staffName,
+  statusColor,
+  visitPeople,
+  visitPrice,
+  visitStart,
+} from '../calendar/calendar'
 import { splitVisits } from './clients'
 
 // The page size of the bookings list.
@@ -122,12 +129,14 @@ function VisitsTable({ title, bookings }: { title: string; bookings: Booking[] }
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {bookings.flatMap((booking) =>
-              booking.items.map((item) => (
-                <Table.Tr key={item.id}>
-                  <Table.Td>{formatDateTime(item.starts_at)}</Table.Td>
-                  <Table.Td>{serviceName(item.service)}</Table.Td>
-                  <Table.Td>{person(item.staff_member)}</Table.Td>
+            {bookings.map((booking) => {
+              const start = visitStart(booking)
+              const price = visitPrice(booking)
+              return (
+                <Table.Tr key={booking.id}>
+                  <Table.Td>{start ? formatDateTime(start) : '–'}</Table.Td>
+                  <Table.Td>{serviceList(booking, serviceName)}</Table.Td>
+                  <Table.Td>{visitPeople(booking).map(person).join(', ')}</Table.Td>
                   <Table.Td>
                     <Badge color={statusColor(booking.status)} variant="light">
                       {booking.cancel_reason
@@ -135,10 +144,10 @@ function VisitsTable({ title, bookings }: { title: string; bookings: Booking[] }
                         : t(`visitStatus.${booking.status}`)}
                     </Badge>
                   </Table.Td>
-                  <Table.Td ta="right">{formatPrice(item.price, item.price_max)}</Table.Td>
+                  <Table.Td ta="right">{formatPrice(price.price, price.priceMax)}</Table.Td>
                 </Table.Tr>
-              )),
-            )}
+              )
+            })}
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>

@@ -49,6 +49,7 @@ import {
   viewRange,
   visitCount,
   visitEvents,
+  visitStart,
 } from './calendar'
 import classes from './CalendarPage.module.css'
 import { CalendarTabs } from './CalendarTabs'
@@ -84,6 +85,8 @@ export function CalendarPage() {
   const [selectedId, setSelectedId] = useState<number | null>(
     () => Number(params.get('visit')) || null,
   )
+  // Hovering one tile of a visit with several services highlights its other tiles.
+  const [hoveredId, setHoveredId] = useState<number | null>(null)
   const wide = useMediaQuery('(min-width: 75em)')
   const bookable = canBook(me)
   // The person picked since the page opened; until then whose day it starts on.
@@ -133,6 +136,7 @@ export function CalendarPage() {
     ...event,
     serviceName: serviceNames.get(event.item.service) ?? '',
     color: colors.get(event.resourceId) ?? NO_COLOR,
+    onHover: setHoveredId,
   }))
   const columns: PersonColumn[] = dayColumns(
     people,
@@ -286,6 +290,10 @@ export function CalendarPage() {
                         event.booking.id === selectedId
                           ? '2px solid var(--mantine-color-dark-6)'
                           : undefined,
+                      boxShadow:
+                        event.booking.id === hoveredId && event.booking.items.length > 1
+                          ? '0 0 0 2px var(--mantine-color-brand-5)'
+                          : undefined,
                     },
                   })}
                   components={{ event: VisitTile, resourceHeader: PersonHeader }}
@@ -328,7 +336,7 @@ export function CalendarPage() {
         opened={draft !== null}
         draft={draft ?? {}}
         onClose={() => setDraft(null)}
-        onSaved={(booking) => setDate(toCalendarTime(booking.items[0].starts_at))}
+        onSaved={(booking) => setDate(toCalendarTime(visitStart(booking) ?? new Date()))}
       />
     </Stack>
   )

@@ -35,7 +35,7 @@ import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { centsOf } from '../sales/checkout'
 import { todayInApp } from '../vouchers/vouchers'
-import { staffName } from './calendar'
+import { serviceList, staffName, visitPeople } from './calendar'
 import { CalendarTabs } from './CalendarTabs'
 import {
   bulkVisits,
@@ -237,9 +237,7 @@ export function ToClosePage() {
             title: t('toClose.columns.service'),
             render: (booking) => (
               <Stack gap={2}>
-                <Text size="sm">
-                  {booking.items.map((item) => serviceOf(item.service)).join(', ')}
-                </Text>
+                <Text size="sm">{serviceList(booking, serviceOf)}</Text>
                 {problems[booking.id]?.map((message) => (
                   <Text key={message} size="xs" c="red">
                     {message}
@@ -251,22 +249,27 @@ export function ToClosePage() {
           {
             accessor: 'person',
             title: t('toClose.columns.person'),
-            render: (booking) => {
-              const who = personOf(booking.items[0]?.staff_member ?? 0)
-              return (
-                <Group gap={6} wrap="nowrap">
-                  <ColorSwatch color={who?.color ?? 'transparent'} size={10} />
-                  <Text size="sm">{who ? staffName(who) : '–'}</Text>
-                </Group>
-              )
-            },
+            render: (booking) => (
+              <Stack gap={2}>
+                {visitPeople(booking).map((id) => {
+                  const who = personOf(id)
+                  return (
+                    <Group key={id} gap={6} wrap="nowrap">
+                      <ColorSwatch color={who?.color ?? 'transparent'} size={10} />
+                      <Text size="sm">{who ? staffName(who) : '–'}</Text>
+                    </Group>
+                  )
+                })}
+              </Stack>
+            ),
           },
           {
             accessor: 'price',
             title: t('toClose.columns.price'),
             textAlign: 'right',
             render: (booking) => {
-              const item = booking.items[0]
+              // A price is typed only for a visit of one service with a range.
+              const [item] = booking.items
               if (needsCheckout(booking) || !item) {
                 return (
                   <Text size="xs" c="dimmed">
