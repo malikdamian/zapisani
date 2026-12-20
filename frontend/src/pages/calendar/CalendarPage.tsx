@@ -14,15 +14,16 @@ import {
   Text,
   Title,
   Drawer,
+  Menu,
 } from '@mantine/core'
-import { IconPlus } from '@tabler/icons-react'
+import { IconLock, IconPlus } from '@tabler/icons-react'
 import { DatePicker } from '@mantine/dates'
 import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { useRef, useState } from 'react'
-import { Calendar, type ResourceHeaderProps } from 'react-big-calendar'
+import { Calendar, type EventProps, type ResourceHeaderProps } from 'react-big-calendar'
 import dragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
@@ -64,13 +65,35 @@ import { VisitPanel } from './VisitPanel'
 import { VisitTile } from './VisitTile'
 import { bookablePeople, canBook } from './visitForm'
 import { canDrag, mayDropOn, type Move, previewClash } from './move'
+import { type BlockDraft, BlockModal } from './BlockModal'
+import {
+  blockEvents,
+  type BlockEvent,
+  blockPeople,
+  blockStyle,
+  isBlockEvent,
+  mayChangeBlock,
+} from './blocks'
+import { BlockTile } from './BlockTile'
+import { useBlockMove } from './useBlockMove'
 import { useVisitMove } from './useVisitMove'
 
 const NO_COLOR = '#E9ECEF'
 // The addon is CommonJS: depending on the bundler its default export arrives wrapped once more.
 const withDragAndDrop =
   (dragAndDrop as unknown as { default?: typeof dragAndDrop }).default ?? dragAndDrop
-const DnDCalendar = withDragAndDrop<CalendarEvent, PersonColumn>(Calendar)
+/** A visit's tile or a block's tile. */
+type CalendarItem = CalendarEvent | BlockEvent
+const DnDCalendar = withDragAndDrop<CalendarItem, PersonColumn>(Calendar)
+
+function CalendarTile(props: EventProps<CalendarItem>) {
+  const { event } = props
+  return isBlockEvent(event) ? (
+    <BlockTile {...(props as EventProps<BlockEvent>)} />
+  ) : (
+    <VisitTile {...(props as EventProps<CalendarEvent>)} />
+  )
+}
 
 /** The quarter an hour a click on the grid starts at: the grid has 5-minute slots for moving. */
 function quarter(slot: Date): Date {
@@ -107,6 +130,20 @@ export function CalendarPage() {
   const [dragging, setDragging] = useState<number | null>(null)
   const dragTarget = useRef<number | null>(null)
   const { begin: beginMove, dialog: moveDialog } = useVisitMove()
+  const moveBlock = useBlockMove()
+  const blocking = blockPeople(me) !== 'none'
+  const [blockDraft, setBlockDraft] = useState<BlockDraft | null>(null)
+  // A click on the grid of someone who can add blocks asks: a visit or a block.
+  const [slotMenu, setSlotMenu] = useState<{
+    x: number
+    y: number
+    start: Date
+    person?: number
+  } | null>(null)
+  const movable = (event: CalendarItem) =>
+    isBlockEvent(event)
+      ? !event.block.all_day && mayChangeBlock(event.block, me)
+      : canDrag(event.booking, me)
   const hintKey = `zapisani.dragHint.${me.id}`
   const [dragHint, setDragHint] = useState(() => !localStorage.getItem(hintKey))
   const wide = useMediaQuery('(min-width: 75em)')
@@ -179,7 +216,14 @@ export function CalendarPage() {
       visits: visitCount(visits, item.id),
     }
   })
-  const [min, max] = gridBounds(schedule.data, date, events)
+  const shownPeople =
+    prefs.view === 'day' ? columns.map((item) => item.id) : person !== undefined ? [person] : []
+  const timedBlocks = blockEvents(schedule.data, shownPeople).filter(
+    (event) => !event.block.all_day,
+  )
+  const [min, max] = gridBounds(schedule.data, date, [...events, ...timedBlocks])
+  const blocks = blockEvents(schedule.data, shownPeople, { min, max })
+  const items: CalendarItem[] = [...blocks, ...events]
 
   /** The person of the column under the pointer while a tile is dragged. */
   const track = (pointer: MouseEvent) => {
@@ -196,7 +240,7 @@ export function CalendarPage() {
     setDragging(null)
   }
   const drop = (
-    event: CalendarEvent,
+    event: CalendarItem,
     start: Date | string,
     end: Date | string,
     resourceId: unknown,
@@ -204,6 +248,14 @@ export function CalendarPage() {
   ) => {
     stopTracking()
     const target = typeof resourceId === 'number' ? resourceId : event.resourceId
+    if (isBlockEvent(event)) {
+      if (target !== event.resourceId) {
+        notifications.show({ message: t('blocks.moveInTimeOnly') })
+        return
+      }
+      void moveBlock(event, fromCalendarTime(new Date(start)), fromCalendarTime(new Date(end)))
+      return
+    }
     if (!mayDropOn(me, target)) {
       notifications.show({ color: 'red', message: t('move.ownColumnOnly') })
       return
@@ -231,16 +283,32 @@ export function CalendarPage() {
         <Title order={1} size="h2">
           {t('modules.calendar')}
         </Title>
-        {bookable && !phone && (
-          <Button
-            leftSection={<IconPlus size={16} />}
-            onClick={() =>
-              setDraft({ staffMember: prefs.view === 'week' ? person : undefined, day: date })
-            }
-          >
-            {t('calendar.newVisit')}
-          </Button>
-        )}
+        <Group gap="sm">
+          {blocking && !phone && (
+            <Button
+              variant="default"
+              leftSection={<IconLock size={16} />}
+              onClick={() =>
+                setBlockDraft({
+                  day: dayjs(date).format('YYYY-MM-DD'),
+                  person: prefs.view === 'week' ? person : undefined,
+                })
+              }
+            >
+              {t('blocks.add')}
+            </Button>
+          )}
+          {bookable && !phone && (
+            <Button
+              leftSection={<IconPlus size={16} />}
+              onClick={() =>
+                setDraft({ staffMember: prefs.view === 'week' ? person : undefined, day: date })
+              }
+            >
+              {t('calendar.newVisit')}
+            </Button>
+          )}
+        </Group>
       </Group>
       <CalendarTabs active="day" />
       {phone ? (
@@ -252,6 +320,9 @@ export function CalendarPage() {
           onPerson={(id) => updatePrefs({ person: id })}
           schedule={schedule.data}
           bookings={visits}
+          blocks={blockEvents(schedule.data, person !== undefined ? [person] : []).map(
+            (event) => event.block,
+          )}
           serviceName={(id) => serviceNames.get(id) ?? ''}
           onOpen={(booking) => setSelectedId(booking.id)}
           onBook={
@@ -325,9 +396,10 @@ export function CalendarPage() {
                 </Center>
               ) : (
                 <DnDCalendar
-                  draggableAccessor={(event) => canDrag(event.booking, me)}
-                  resizableAccessor={(event) => canDrag(event.booking, me)}
+                  draggableAccessor={movable}
+                  resizableAccessor={movable}
                   onDragStart={({ event }) => {
+                    if (isBlockEvent(event)) return
                     setDragging(event.id)
                     document.addEventListener('mousemove', track)
                     document.addEventListener('mouseup', stopTracking, { once: true })
@@ -346,23 +418,34 @@ export function CalendarPage() {
                   onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
                   views={['day', 'week']}
                   toolbar={false}
-                  events={events}
+                  events={items}
                   resources={prefs.view === 'day' ? columns : undefined}
-                  selectable={bookable}
-                  onSelectSlot={(slot) =>
-                    setDraft({
-                      start: fromCalendarTime(quarter(slot.start)),
-                      staffMember:
-                        typeof slot.resourceId === 'number'
-                          ? slot.resourceId
-                          : prefs.view === 'week'
-                            ? person
-                            : undefined,
+                  selectable={bookable || blocking}
+                  onSelectSlot={(slot) => {
+                    const target =
+                      typeof slot.resourceId === 'number'
+                        ? slot.resourceId
+                        : prefs.view === 'week'
+                          ? person
+                          : undefined
+                    const begin = fromCalendarTime(quarter(slot.start))
+                    if (!blocking) {
+                      setDraft({ start: begin, staffMember: target })
+                      return
+                    }
+                    const point = slot.box ?? slot.bounds
+                    setSlotMenu({
+                      x: point ? ('clientX' in point ? point.clientX : point.left) : 0,
+                      y: point ? ('clientY' in point ? point.clientY : point.top) : 0,
+                      start: begin,
+                      person: target,
                     })
-                  }
+                  }}
                   resourceIdAccessor="id"
                   resourceTitleAccessor="name"
-                  titleAccessor={(event) => clientName(event.booking.client_info)}
+                  titleAccessor={(event) =>
+                    isBlockEvent(event) ? event.title : clientName(event.booking.client_info)
+                  }
                   min={min}
                   max={max}
                   step={5}
@@ -377,8 +460,19 @@ export function CalendarPage() {
                       ? { className: classes.off }
                       : {}
                   }
-                  onSelectEvent={(event) => setSelectedId(event.booking.id)}
+                  onSelectEvent={(event) => {
+                    if (!isBlockEvent(event)) setSelectedId(event.booking.id)
+                    else if (mayChangeBlock(event.block, me)) {
+                      setBlockDraft({ occurrence: event.block })
+                    }
+                  }}
                   eventPropGetter={(event, start, end) => {
+                    if (isBlockEvent(event)) {
+                      return {
+                        className: mayChangeBlock(event.block, me) ? classes.movable : undefined,
+                        style: blockStyle(event),
+                      }
+                    }
                     // The drag preview: red where the person is busy or not allowed.
                     const target = dragTarget.current ?? event.resourceId
                     const moved =
@@ -414,7 +508,7 @@ export function CalendarPage() {
                       },
                     }
                   }}
-                  components={{ event: VisitTile, resourceHeader: PersonHeader }}
+                  components={{ event: CalendarTile, resourceHeader: PersonHeader }}
                   formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
                   dayLayoutAlgorithm="no-overlap"
                   getNow={() => toCalendarTime(new Date())}
@@ -457,6 +551,50 @@ export function CalendarPage() {
         onSaved={(booking) => setDate(toCalendarTime(visitStart(booking) ?? new Date()))}
       />
       {moveDialog}
+      <BlockModal draft={blockDraft} people={people} onClose={() => setBlockDraft(null)} />
+      <Menu
+        opened={slotMenu !== null}
+        onChange={(opened) => !opened && setSlotMenu(null)}
+        position="bottom-start"
+        withinPortal
+      >
+        <Menu.Target>
+          <div
+            style={{
+              position: 'fixed',
+              left: slotMenu?.x ?? 0,
+              top: slotMenu?.y ?? 0,
+              width: 1,
+              height: 1,
+            }}
+          />
+        </Menu.Target>
+        <Menu.Dropdown>
+          {bookable && (
+            <Menu.Item
+              leftSection={<IconPlus size={16} />}
+              onClick={() =>
+                slotMenu && setDraft({ start: slotMenu.start, staffMember: slotMenu.person })
+              }
+            >
+              {t('calendar.newVisit')}
+            </Menu.Item>
+          )}
+          <Menu.Item
+            leftSection={<IconLock size={16} />}
+            onClick={() =>
+              slotMenu &&
+              setBlockDraft({
+                day: dayjs(toCalendarTime(slotMenu.start)).format('YYYY-MM-DD'),
+                time: dayjs(toCalendarTime(slotMenu.start)).format('HH:mm'),
+                person: slotMenu.person,
+              })
+            }
+          >
+            {t('blocks.add')}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
     </Stack>
   )
 }

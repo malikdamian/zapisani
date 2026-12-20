@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 
 import { bookingsCalendarList } from '../../api/generated/bookings/bookings'
+import { schedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
 import type { Booking } from '../../api/generated/model'
 
 /** ADR 008: the open calendar asks for changes every 15 seconds and when the tab gets focus. */
@@ -55,6 +56,30 @@ export function useCalendarSync(loaded: readonly Booking[] | undefined) {
       }
       since.current = nextSince(changes, since.current)
       return changes.length
+    },
+    refetchInterval: POLL_MS,
+    refetchOnWindowFocus: 'always',
+    meta: { errorHandledInline: true },
+  })
+
+  // Blocks (BLK-2): any changed block reads the shown range's schedule again.
+  const blocksSince = useRef<string | null>(null)
+  useQuery({
+    queryKey: ['calendar-sync-blocks'],
+    queryFn: async ({ signal }) => {
+      blocksSince.current ??= new Date(Date.now() - CLOCK_MARGIN_MS).toISOString()
+      const { changed_blocks: changed } = await schedulingCalendarRetrieve(
+        { changed_since: blocksSince.current },
+        { signal },
+      )
+      if (changed.length > 0) {
+        await queryClient.invalidateQueries({
+          predicate: ({ queryKey }) => queryKey[0] === '/api/scheduling/calendar/',
+        })
+        const newest = Math.max(...changed.map((block) => new Date(block.updated_at).getTime()))
+        blocksSince.current = new Date(newest).toISOString()
+      }
+      return changed.length
     },
     refetchInterval: POLL_MS,
     refetchOnWindowFocus: 'always',

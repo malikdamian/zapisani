@@ -8,18 +8,21 @@ import {
   useSchedulingSettingsPartialUpdate,
   useSchedulingSettingsRetrieve,
 } from '../../../api/generated/scheduling/scheduling'
+import { BlockKindsSection } from './BlockKindsSection'
 import { CheckoutSection } from './CheckoutSection'
 import { ClosedDaysSection } from './ClosedDaysSection'
 import { OpeningHoursSection } from './OpeningHoursSection'
 import { PayrollRatesSection } from './PayrollRatesSection'
 import { LoadFailed, Section } from './Section'
 
-/** Ustawienia > Salon: opening hours, closed days, time off rules, checkout and payroll rates. */
+/** Ustawienia > Salon: opening hours, closed days, block kinds, time off rules, checkout and
+ * payroll rates. */
 export function SalonPage() {
   return (
     <Stack gap="lg">
       <OpeningHoursSection />
       <ClosedDaysSection />
+      <BlockKindsSection />
       <TimeOffSection />
       <CheckoutSection />
       <PayrollRatesSection />
