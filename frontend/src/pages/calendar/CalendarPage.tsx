@@ -1,4 +1,5 @@
 import 'react-big-calendar/lib/css/react-big-calendar.css'
+import 'react-big-calendar/lib/addons/dragAndDrop/styles.css'
 
 import {
   Alert,
@@ -17,10 +18,12 @@ import {
 import { IconPlus } from '@tabler/icons-react'
 import { DatePicker } from '@mantine/dates'
 import { useMediaQuery } from '@mantine/hooks'
+import { notifications } from '@mantine/notifications'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Calendar, type ResourceHeaderProps } from 'react-big-calendar'
+import dragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 
@@ -60,8 +63,21 @@ import { useCalendarSync } from './sync'
 import { VisitPanel } from './VisitPanel'
 import { VisitTile } from './VisitTile'
 import { bookablePeople, canBook } from './visitForm'
+import { canDrag, mayDropOn, type Move, previewClash } from './move'
+import { useVisitMove } from './useVisitMove'
 
 const NO_COLOR = '#E9ECEF'
+// The addon is CommonJS: depending on the bundler its default export arrives wrapped once more.
+const withDragAndDrop =
+  (dragAndDrop as unknown as { default?: typeof dragAndDrop }).default ?? dragAndDrop
+const DnDCalendar = withDragAndDrop<CalendarEvent, PersonColumn>(Calendar)
+
+/** The quarter an hour a click on the grid starts at: the grid has 5-minute slots for moving. */
+function quarter(slot: Date): Date {
+  const start = new Date(slot)
+  start.setMinutes(start.getMinutes() - (start.getMinutes() % 15), 0, 0)
+  return start
+}
 
 /** A column of the day view, with what its header shows. */
 type PersonColumn = {
@@ -87,6 +103,12 @@ export function CalendarPage() {
   )
   // Hovering one tile of a visit with several services highlights its other tiles.
   const [hoveredId, setHoveredId] = useState<number | null>(null)
+  // The tile being dragged and the column under the pointer, for the drag preview.
+  const [dragging, setDragging] = useState<number | null>(null)
+  const dragTarget = useRef<number | null>(null)
+  const { begin: beginMove, dialog: moveDialog } = useVisitMove()
+  const hintKey = `zapisani.dragHint.${me.id}`
+  const [dragHint, setDragHint] = useState(() => !localStorage.getItem(hintKey))
   const wide = useMediaQuery('(min-width: 75em)')
   const bookable = canBook(me)
   // The person picked since the page opened; until then whose day it starts on.
@@ -124,6 +146,7 @@ export function CalendarPage() {
       booking={selected}
       onClose={() => setSelectedId(null)}
       onEdit={(booking) => setDraft({ booking })}
+      onMove={phone ? (booking) => setDraft({ booking, moving: true }) : undefined}
     />
   )
   const colors = new Map(people.map((item) => [item.id, item.color ?? NO_COLOR]))
@@ -157,6 +180,48 @@ export function CalendarPage() {
     }
   })
   const [min, max] = gridBounds(schedule.data, date, events)
+
+  /** The person of the column under the pointer while a tile is dragged. */
+  const track = (pointer: MouseEvent) => {
+    const slot = document
+      .elementsFromPoint(pointer.clientX, pointer.clientY)
+      .find((element) => element.classList.contains('rbc-day-slot'))
+    const all = [...document.querySelectorAll('.rbc-time-content > .rbc-day-slot')]
+    const index = slot ? all.indexOf(slot) : -1
+    dragTarget.current = prefs.view === 'day' ? (columns[index]?.id ?? null) : (person ?? null)
+  }
+  const stopTracking = () => {
+    document.removeEventListener('mousemove', track)
+    dragTarget.current = null
+    setDragging(null)
+  }
+  const drop = (
+    event: CalendarEvent,
+    start: Date | string,
+    end: Date | string,
+    resourceId: unknown,
+    resize: boolean,
+  ) => {
+    stopTracking()
+    const target = typeof resourceId === 'number' ? resourceId : event.resourceId
+    if (!mayDropOn(me, target)) {
+      notifications.show({ color: 'red', message: t('move.ownColumnOnly') })
+      return
+    }
+    const move: Move = {
+      booking: event.booking,
+      item: event.item,
+      start: fromCalendarTime(new Date(start)),
+      end: fromCalendarTime(new Date(end)),
+      person: target,
+      resize,
+    }
+    const same =
+      move.start.getTime() === new Date(event.item.starts_at).getTime() &&
+      move.end.getTime() === new Date(event.item.ends_at).getTime() &&
+      target === event.resourceId
+    if (!same) void beginMove(move)
+  }
   const failed = schedule.isError || bookings.isError || staff.isError
   const loading = schedule.isPending || bookings.isPending || staff.isPending
 
@@ -204,6 +269,23 @@ export function CalendarPage() {
             person={person}
             bookable={bookable}
           />
+          {dragHint && bookable && (
+            <Alert color="brand" variant="light" py={8}>
+              <Group justify="space-between" wrap="nowrap">
+                <Text size="sm">{t('move.hint')}</Text>
+                <Button
+                  size="compact-sm"
+                  variant="subtle"
+                  onClick={() => {
+                    localStorage.setItem(hintKey, '1')
+                    setDragHint(false)
+                  }}
+                >
+                  {t('move.hintOk')}
+                </Button>
+              </Group>
+            </Alert>
+          )}
           <Group align="flex-start" wrap="nowrap">
             <Paper
               withBorder
@@ -242,7 +324,20 @@ export function CalendarPage() {
                   </Stack>
                 </Center>
               ) : (
-                <Calendar<CalendarEvent, PersonColumn>
+                <DnDCalendar
+                  draggableAccessor={(event) => canDrag(event.booking, me)}
+                  resizableAccessor={(event) => canDrag(event.booking, me)}
+                  onDragStart={({ event }) => {
+                    setDragging(event.id)
+                    document.addEventListener('mousemove', track)
+                    document.addEventListener('mouseup', stopTracking, { once: true })
+                  }}
+                  onEventDrop={({ event, start, end, resourceId }) =>
+                    drop(event, start, end, resourceId, false)
+                  }
+                  onEventResize={({ event, start, end }) =>
+                    drop(event, start, end, event.resourceId, true)
+                  }
                   localizer={calendarLocalizer}
                   culture="pl"
                   date={date}
@@ -256,7 +351,7 @@ export function CalendarPage() {
                   selectable={bookable}
                   onSelectSlot={(slot) =>
                     setDraft({
-                      start: fromCalendarTime(slot.start),
+                      start: fromCalendarTime(quarter(slot.start)),
                       staffMember:
                         typeof slot.resourceId === 'number'
                           ? slot.resourceId
@@ -270,8 +365,8 @@ export function CalendarPage() {
                   titleAccessor={(event) => clientName(event.booking.client_info)}
                   min={min}
                   max={max}
-                  step={15}
-                  timeslots={4}
+                  step={5}
+                  timeslots={12}
                   scrollToTime={min}
                   slotPropGetter={(slot, resourceId) =>
                     isOffTime(
@@ -283,19 +378,42 @@ export function CalendarPage() {
                       : {}
                   }
                   onSelectEvent={(event) => setSelectedId(event.booking.id)}
-                  eventPropGetter={(event) => ({
-                    style: {
-                      ...tileStyle(event),
-                      outline:
-                        event.booking.id === selectedId
-                          ? '2px solid var(--mantine-color-dark-6)'
-                          : undefined,
-                      boxShadow:
-                        event.booking.id === hoveredId && event.booking.items.length > 1
-                          ? '0 0 0 2px var(--mantine-color-brand-5)'
-                          : undefined,
-                    },
-                  })}
+                  eventPropGetter={(event, start, end) => {
+                    // The drag preview: red where the person is busy or not allowed.
+                    const target = dragTarget.current ?? event.resourceId
+                    const moved =
+                      event.id === dragging &&
+                      (start.getTime() !== toCalendarTime(event.item.starts_at).getTime() ||
+                        end.getTime() !== toCalendarTime(event.item.ends_at).getTime() ||
+                        target !== event.resourceId)
+                    const refused =
+                      moved &&
+                      (!mayDropOn(me, target) ||
+                        previewClash(
+                          events,
+                          event.booking.id,
+                          target,
+                          fromCalendarTime(start),
+                          fromCalendarTime(end),
+                        ))
+                    return {
+                      className: [
+                        canDrag(event.booking, me) ? classes.movable : '',
+                        refused ? classes.refused : '',
+                      ].join(' '),
+                      style: {
+                        ...tileStyle(event),
+                        outline:
+                          event.booking.id === selectedId
+                            ? '2px solid var(--mantine-color-dark-6)'
+                            : undefined,
+                        boxShadow:
+                          event.booking.id === hoveredId && event.booking.items.length > 1
+                            ? '0 0 0 2px var(--mantine-color-brand-5)'
+                            : undefined,
+                      },
+                    }
+                  }}
                   components={{ event: VisitTile, resourceHeader: PersonHeader }}
                   formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
                   dayLayoutAlgorithm="no-overlap"
@@ -338,6 +456,7 @@ export function CalendarPage() {
         onClose={() => setDraft(null)}
         onSaved={(booking) => setDate(toCalendarTime(visitStart(booking) ?? new Date()))}
       />
+      {moveDialog}
     </Stack>
   )
 }

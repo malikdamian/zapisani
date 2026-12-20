@@ -15,7 +15,7 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconCash, IconHistory } from '@tabler/icons-react'
+import { IconAlertTriangle, IconArrowsMove, IconCash, IconHistory } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -43,6 +43,7 @@ import { formatMoney, formatPhone, formatPrice, formatTimeRange } from '../../li
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor, visitItems, visitPrice } from './calendar'
+import { canDrag } from './move'
 import { VisitMessages } from './VisitMessages'
 import {
   ACTION_STATUS,
@@ -59,10 +60,12 @@ type Props = {
   booking: Booking
   onClose: () => void
   onEdit: (booking: Booking) => void
+  /** "Przenieś" on the phone, where tiles cannot be dragged (CAL-10). */
+  onMove?: (booking: Booking) => void
 }
 
 /** The visit panel (CAL-4): details, status changes and history (mockup "Kalendarz"). */
-export function VisitPanel({ booking, onClose, onEdit }: Props) {
+export function VisitPanel({ booking, onClose, onEdit, onMove }: Props) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const queryClient = useQueryClient()
@@ -252,6 +255,15 @@ export function VisitPanel({ booking, onClose, onEdit }: Props) {
 
       {booking.sale && <SaleSummary sale={booking.sale} />}
 
+      {!cancelling && !deleting && !correcting && onMove && canDrag(booking, me) && (
+        <Button
+          variant="light"
+          leftSection={<IconArrowsMove size={16} />}
+          onClick={() => onMove(booking)}
+        >
+          {t('move.title')}
+        </Button>
+      )}
       {!cancelling && !deleting && !correcting && (
         <Group gap="xs">
           {[layout.primary, ...layout.buttons].map(

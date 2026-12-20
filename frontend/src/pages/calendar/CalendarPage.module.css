@@ -47,3 +47,43 @@
   overflow: hidden;
   line-height: 1.25;
 }
+
+/* 5-minute slots for moving visits; only the quarters keep a line. */
+.calendar :global(.rbc-day-slot .rbc-time-slot:not(:nth-child(3n + 1))) {
+  border-top-color: transparent;
+}
+
+/* Visits that can be moved show it on hover (UI: "hard to notice" in Beautymanago). */
+.movable {
+  cursor: grab;
+}
+
+.movable:hover::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  width: 10px;
+  height: 6px;
+  border-top: 2px solid var(--mantine-color-gray-5);
+  border-bottom: 2px solid var(--mantine-color-gray-5);
+  opacity: 0.6;
+}
+
+/* The drag preview shows its new time. */
+.calendar :global(.rbc-addons-dnd-drag-preview .rbc-event-label) {
+  display: block;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+}
+
+/* Only the preview turns red: the original stays where it was, faded by the addon. */
+.calendar :global(.rbc-addons-dnd-drag-preview).refused {
+  background-color: var(--mantine-color-red-1) !important;
+  outline: 2px solid var(--mantine-color-red-6) !important;
+}
+
+/* The preview's own label shows the new time, so the tile's old time hides. */
+.calendar :global(.rbc-addons-dnd-drag-preview) .when {
+  display: none;
+}

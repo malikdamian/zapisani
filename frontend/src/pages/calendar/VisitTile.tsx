@@ -54,7 +54,7 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
       >
         {event.short ? (
           <Group gap={4} wrap="nowrap">
-            <Text size="xs" fw={700} style={{ flex: 'none' }}>
+            <Text size="xs" fw={700} style={{ flex: 'none' }} className={classes.when}>
               {formatHour(item.starts_at)}
             </Text>
             <Text size="xs" fw={500} truncate td={crossed}>
@@ -65,7 +65,7 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
           </Group>
         ) : (
           <>
-            <Group gap={6} wrap="nowrap">
+            <Group gap={6} wrap="nowrap" className={classes.when}>
               <Text size="xs" fw={700} td={crossed}>
                 {range}
               </Text>
