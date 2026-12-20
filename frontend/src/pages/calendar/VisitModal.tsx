@@ -1,18 +1,23 @@
 import {
+  ActionIcon,
   Alert,
   Anchor,
+  Badge,
   Button,
   Checkbox,
   ColorSwatch,
+  type ComboboxItem,
+  type ComboboxItemGroup,
+  Grid,
   Group,
   Loader,
   Modal,
   NumberInput,
+  type OptionsFilter,
   Paper,
   Select,
   SimpleGrid,
   Stack,
-  Switch,
   Text,
   TextInput,
   UnstyledButton,
@@ -20,21 +25,29 @@ import {
 import { DatePickerInput } from '@mantine/dates'
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconPlus, IconSearch } from '@tabler/icons-react'
+import { IconAlertTriangle, IconArrowUp, IconPlus, IconSearch, IconX } from '@tabler/icons-react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError, apiErrorMessages } from '../../api/client'
 import {
   bookingsCheckCreate,
+  useBookingsCalendarList,
   useBookingsCreate,
   useBookingsFreeSlotsList,
   useBookingsPartialUpdate,
 } from '../../api/generated/bookings/bookings'
 import { useClientsCreate, useClientsList } from '../../api/generated/clients/clients'
-import type { Booking, BookingClient, CheckRequest, Service } from '../../api/generated/model'
+import type {
+  Booking,
+  BookingClient,
+  CheckRequest,
+  Plan,
+  Service,
+  StaffMember,
+} from '../../api/generated/model'
 import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
 import { useServicesCategoriesList, useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
@@ -48,18 +61,30 @@ import {
   formatPrice,
 } from '../../lib/format'
 import { clientName } from '../clients/clients'
-import { personDay, staffName } from './calendar'
+import { isActive, staffName } from './calendar'
 import {
+  addRow,
   bookablePeople,
+  type BusySpan,
+  changeRow,
   checkRequest,
+  choosePerson,
   defaultPerson,
-  endLabel,
+  fold,
   missingFields,
+  moveRowUp,
   nameFromSearch,
   nearestStarts,
   phoneFromSearch,
+  removeRow,
+  rowEnd,
+  rowsOf,
   serviceGroups,
+  type ServiceRow,
   timeOptions,
+  toMinutes,
+  visitSummary,
+  worksBetween,
 } from './visitForm'
 
 /** What the form starts with: an empty slot gives the person and the time, a card the client,
@@ -82,7 +107,7 @@ type Props = {
   onSaved?: (booking: Booking) => void
 }
 
-/** "Nowa wizyta" (CAL-3), built from the mockup `NowaWizyta`. */
+/** "Nowa wizyta" with one or more services (CAL-3, CAL-8), built from the mockups `NowaWizyta`. */
 export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)')
@@ -91,7 +116,7 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
       opened={opened}
       onClose={onClose}
       title={t(draft.booking ? 'visit.editTitle' : 'visit.title')}
-      size="lg"
+      size="xl"
       fullScreen={isPhone}
     >
       {opened && (
@@ -132,6 +157,26 @@ const EMPTY_CLIENT: NewClient = {
   marketing: false,
 }
 
+function firstRow(draft: VisitDraft): ServiceRow {
+  return {
+    key: 0,
+    service: null,
+    person: draft.staffMember ?? null,
+    autoPerson: false,
+    time: draft.start ? dayjs(draft.start).tz(APP_TIME_ZONE).format('HH:mm') : null,
+    minutes: null,
+    resource: null,
+    price: null,
+    priceMax: null,
+  }
+}
+
+/** Minutes of ``day`` in the salon, or null for a moment on another day. */
+function minuteOfDay(moment: string, day: string): number | null {
+  const local = dayjs(moment).tz(APP_TIME_ZONE)
+  return local.format('YYYY-MM-DD') === day ? local.hour() * 60 + local.minute() : null
+}
+
 function VisitForm({
   draft,
   onCancel,
@@ -146,40 +191,39 @@ function VisitForm({
   const queryClient = useQueryClient()
   const staff = useStaffMembersList()
   const people = bookablePeople(staff.data ?? [], me)
-  const units = useStationsUnitsList()
-  const editing = draft.booking
-  const first = editing?.items[0]
-  const start = first ? new Date(first.starts_at) : draft.start
   const services = useServicesList()
+  const editing = draft.booking
   const [client, setClient] = useState<VisitClient | null>(
     editing?.client_info ?? draft.client ?? null,
   )
   const [newClient, setNewClient] = useState<NewClient | null>(
     draft.newClient ? { ...EMPTY_CLIENT, ...draft.newClient } : null,
   )
-  const [serviceId, setServiceId] = useState<number | null>(first?.service ?? null)
-  const service = services.data?.find((item) => item.id === serviceId) ?? null
-  const [picked, setPerson] = useState<number | null>(
-    first?.staff_member ?? draft.staffMember ?? null,
-  )
-  const [day, setDay] = useState(
-    start
+  const [day, setDay] = useState(() => {
+    const start = editing?.items[0]?.starts_at ?? draft.start
+    return start
       ? dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
-      : dayjs(draft.day).format('YYYY-MM-DD'),
+      : dayjs(draft.day).format('YYYY-MM-DD')
+  })
+  const [rows, setRows] = useState<ServiceRow[]>(() =>
+    editing ? rowsOf(editing) : [firstRow(draft)],
   )
-  // A clicked column, else the logged-in person if she works that day, else the first one working.
+  const nextKey = useRef(rows.length)
   const schedule = useSchedulingCalendarRetrieve({ start: day, end: day })
-  const works = (id: number) => personDay(schedule.data, id, day).hours.length > 0
-  const person =
-    picked !== null && people.some((item) => item.id === picked)
-      ? picked
-      : defaultPerson(people, me, works)
-  const [time, setTime] = useState<string | null>(
-    start ? dayjs(start).tz(APP_TIME_ZONE).format('HH:mm') : null,
-  )
-  const [minutes, setMinutes] = useState<number | null>(first?.duration_minutes ?? null)
-  const [resource, setResource] = useState<number | null>(first?.resource ?? null)
-  const [choosingStation, setChoosingStation] = useState(false)
+  const dayVisits = useBookingsCalendarList({ start: day, end: day })
+  const works = (id: number) =>
+    (schedule.data?.shifts ?? []).some((shift) => shift.staff_member === id && shift.date === day)
+  // Without a clicked column the first row goes to the logged-in person if she works that day,
+  // else to the first one working; a person the user may not book for is never kept.
+  const bookable = (id: number | null) => id !== null && people.some((item) => item.id === id)
+  const resolved = rows.map((row, index) => ({
+    ...row,
+    person: bookable(row.person)
+      ? row.person
+      : index === 0
+        ? defaultPerson(people, me, works)
+        : null,
+  }))
   const [note, setNote] = useState(editing?.note ?? '')
   const [override, setOverride] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
@@ -189,7 +233,7 @@ function VisitForm({
     mutation: { meta: { errorHandledInline: true } },
   })
 
-  const choice = checkRequest({ service, person, day, time, minutes, resource })
+  const choice = checkRequest(day, resolved)
   // A visit being moved must not clash with itself.
   const body = choice && editing ? { ...choice, booking: editing.id } : choice
   const [checked] = useDebouncedValue(body ? JSON.stringify(body) : '', 250)
@@ -201,17 +245,15 @@ function VisitForm({
     meta: { errorHandledInline: true },
   })
   const plan = body && check.data ? check.data : undefined
-  const conflicts = plan?.conflicts ?? []
+  const conflicts = plan?.item_conflicts ?? []
   const warnings = plan?.warnings ?? []
   const mayOverride = me.permissions.includes('override_booking_rules')
-  const planned = plan?.items[0]
-  const own = staff.data?.find((item) => item.id === person)?.stations ?? []
-  const typeUnits = (units.data ?? []).filter(
-    (unit) => unit.resource_type === service?.resource_type && !unit.is_archived,
-  )
-  const station = typeUnits.find((unit) => unit.id === (resource ?? planned?.resource))
 
   const resetCheck = () => setOverride(false)
+  const update = (next: ServiceRow[]) => {
+    setRows(next)
+    resetCheck()
+  }
   const newClientReady = newClient !== null && newClient.first_name.trim() && newClient.phone.trim()
   const ready =
     (client !== null || newClientReady) &&
@@ -224,23 +266,24 @@ function VisitForm({
   // Saving stays possible to click: a click says what is missing (UI review N1).
   const missing = missingFields({
     client: client !== null || Boolean(newClientReady),
-    service: service !== null,
-    person: person !== null,
-    time: time !== null,
+    service: resolved.every((row) => row.service !== null),
+    person: resolved.every((row) => row.person !== null),
+    time: resolved.every((row) => row.time !== null),
   })
   const [triedSaving, setTriedSaving] = useState(false)
-  // Opened from the button, not a slot: the nearest free starts of the chosen person.
+  // Opened from the button, not a slot: the nearest free starts of the first service.
   const fromButton = !editing && !draft.start
+  const first = resolved[0]
   const slots = useBookingsFreeSlotsList(
     {
-      staff_member: person ?? 0,
-      service: service?.id ?? 0,
+      staff_member: first.person ?? 0,
+      service: first.service ?? 0,
       date: day,
-      duration_minutes: minutes ?? undefined,
+      duration_minutes: first.minutes ?? undefined,
     },
     {
       query: {
-        enabled: fromButton && person !== null && service !== null,
+        enabled: fromButton && first.person !== null && first.service !== null,
         meta: { errorHandledInline: true },
       },
     },
@@ -249,6 +292,55 @@ function VisitForm({
     (slots.data ?? []).map((slot) => slot.starts_at),
     new Date(),
   )
+  const summary = visitSummary(resolved)
+
+  /** Other visits of the day and the rows above, for choosing a free person. */
+  const busyBefore = (index: number): BusySpan[] => {
+    const visits = (dayVisits.data ?? [])
+      .filter((booking) => booking.id !== editing?.id && isActive(booking.status))
+      .flatMap((booking) => booking.items)
+      .flatMap((item) => {
+        const from = minuteOfDay(item.starts_at, day)
+        const to = minuteOfDay(item.ends_at, day)
+        return from === null || to === null ? [] : [{ person: item.staff_member, from, to }]
+      })
+    const above = resolved.slice(0, index).flatMap((row) => {
+      const end = rowEnd(row)
+      return row.person === null || row.time === null || end === null
+        ? []
+        : [{ person: row.person, from: toMinutes(row.time), to: end }]
+    })
+    return [...visits, ...above]
+  }
+
+  const pickService = (index: number, service: Service | null) => {
+    const row = resolved[index]
+    const minutes = service?.duration_minutes ?? null
+    let person = row.person
+    if (service && row.autoPerson && row.time !== null) {
+      const from = toMinutes(row.time)
+      const to = from + (minutes ?? 0)
+      person = choosePerson(
+        service.id,
+        index > 0 ? resolved[index - 1].person : row.person,
+        people,
+        from,
+        to,
+        (id) => worksBetween(schedule.data, id, day, from, to),
+        busyBefore(index),
+      )
+    }
+    update(
+      changeRow(rows, index, {
+        service: service?.id ?? null,
+        minutes,
+        person,
+        resource: null,
+        price: service?.price ?? null,
+        priceMax: service?.price_max ?? null,
+      }),
+    )
+  }
 
   const save = async () => {
     if (!body) return
@@ -324,47 +416,8 @@ function VisitForm({
         newClient={newClient}
         onNewClient={setNewClient}
       />
-      <ServiceSection
-        service={service}
-        person={staff.data?.find((item) => item.id === person)}
-        onService={(picked) => {
-          setServiceId(picked?.id ?? null)
-          setMinutes(picked?.duration_minutes ?? null)
-          setResource(null)
-          setChoosingStation(false)
-          resetCheck()
-        }}
-      />
 
-      <Stack gap={6}>
-        <Text size="sm" fw={500}>
-          {t('visit.person')}
-        </Text>
-        <Group gap="xs">
-          {people.map((item) => {
-            const selected = item.id === person
-            const doesIt = !service || (item.services ?? []).includes(service.id)
-            return (
-              <Button
-                key={item.id}
-                variant={selected ? 'light' : 'default'}
-                leftSection={<ColorSwatch color={item.color ?? '#E9ECEF'} size={12} />}
-                style={{ opacity: doesIt || selected ? 1 : 0.45 }}
-                aria-pressed={selected}
-                onClick={() => {
-                  setPerson(item.id)
-                  setResource(null)
-                  resetCheck()
-                }}
-              >
-                {staffName(item)}
-              </Button>
-            )
-          })}
-        </Group>
-      </Stack>
-
-      <SimpleGrid cols={{ base: 2, sm: 4 }} style={{ alignItems: 'end' }}>
+      <Group gap="sm" align="flex-end">
         <DatePickerInput
           label={t('visit.day')}
           value={day}
@@ -373,97 +426,59 @@ function VisitForm({
             resetCheck()
           }}
           valueFormat="dd DD.MM.YYYY"
+          w={170}
         />
-        <Select
-          label={t('visit.time')}
-          data={TIMES}
-          value={time}
-          onChange={(value) => {
-            setTime(value)
-            resetCheck()
-          }}
-          searchable
-          maxDropdownHeight={240}
-        />
-        <NumberInput
-          label={t('visit.duration')}
-          value={minutes ?? ''}
-          onChange={(value) => {
-            setMinutes(typeof value === 'number' ? value : null)
-            resetCheck()
-          }}
-          min={5}
-          max={600}
-          step={5}
-        />
-        <Text size="sm" pb={8}>
-          {time && minutes ? t('visit.until', { time: endLabel(day, time, minutes) }) : ''}
-        </Text>
-      </SimpleGrid>
-      {fromButton && suggestions.length > 0 && (
-        <Group gap={6}>
-          <Text size="sm" c="dimmed">
-            {t('visit.freeTimes')}
-          </Text>
-          {suggestions.map((start) => (
-            <Button
-              key={start}
-              size="compact-sm"
-              variant={start === time ? 'light' : 'default'}
-              onClick={() => {
-                setTime(start)
-                resetCheck()
-              }}
-            >
-              {start}
-            </Button>
-          ))}
-        </Group>
-      )}
-
-      {service && (
-        <Group gap="xs">
-          <Text size="sm" c="dimmed">
-            {t('visit.station')}:
-          </Text>
-          {!service.resource_type ? (
-            <Text size="sm">{t('visit.noStation')}</Text>
-          ) : choosingStation ? (
-            <Select
-              aria-label={t('visit.station')}
-              data={typeUnits.map((unit) => ({ value: String(unit.id), label: unit.name }))}
-              value={resource === null ? null : String(resource)}
-              onChange={(value) => {
-                setResource(value ? Number(value) : null)
-                resetCheck()
-              }}
-              placeholder={t('visit.stationAutomatic')}
-              clearable
-              size="xs"
-              w={200}
-            />
-          ) : (
-            <>
-              <Text size="sm">
-                {station
-                  ? t(resource ? 'visit.stationChosen' : 'visit.stationAuto', {
-                      name: station.name,
-                      own: own.includes(station.id) ? t('visit.ownStation') : '',
-                    })
-                  : '–'}
-              </Text>
-              <Anchor
-                component="button"
-                type="button"
-                size="sm"
-                onClick={() => setChoosingStation(true)}
+        {fromButton && suggestions.length > 0 && (
+          <Group gap={6} pb={6}>
+            <Text size="sm" c="dimmed">
+              {t('visit.freeTimes')}
+            </Text>
+            {suggestions.map((start) => (
+              <Button
+                key={start}
+                size="compact-sm"
+                variant={start === first.time ? 'light' : 'default'}
+                onClick={() => update(changeRow(rows, 0, { time: start }))}
               >
-                {t('visit.changeStation')}
-              </Anchor>
-            </>
-          )}
+                {start}
+              </Button>
+            ))}
+          </Group>
+        )}
+      </Group>
+
+      <Stack gap="xs">
+        {resolved.map((row, index) => (
+          <ServiceRowFields
+            key={row.key}
+            row={row}
+            index={index}
+            count={resolved.length}
+            people={people}
+            services={services.data ?? []}
+            plan={plan}
+            onService={(service) => pickService(index, service)}
+            onChange={(changes) => update(changeRow(rows, index, changes))}
+            onMoveUp={() => update(moveRowUp(rows, index))}
+            onRemove={() => update(removeRow(rows, index))}
+          />
+        ))}
+        <Group gap="xs">
+          <Button
+            variant="subtle"
+            leftSection={<IconPlus size={16} />}
+            onClick={() => {
+              update(addRow(resolved, nextKey.current))
+              nextKey.current += 1
+            }}
+          >
+            {t('visit.addService')}
+          </Button>
+          <Text size="xs" c="dimmed">
+            {t('visit.addServiceHint')}
+          </Text>
         </Group>
-      )}
+      </Stack>
 
       <TextInput
         aria-label={t('visit.note')}
@@ -473,18 +488,6 @@ function VisitForm({
       />
 
       {body && check.isFetching && !plan && <Loader size="sm" />}
-      {conflicts.map((message) => (
-        <Alert key={message} color="red" variant="light">
-          <Text size="sm">
-            <strong>{t('visit.cannotSave')}</strong> {message}
-          </Text>
-        </Alert>
-      ))}
-      {warnings.map((warning) => (
-        <Alert key={warning.code + warning.message} color="yellow" variant="light">
-          <Text size="sm">{warning.message}</Text>
-        </Alert>
-      ))}
       {conflicts.length === 0 && warnings.length > 0 && mayOverride && (
         <Checkbox
           label={t('visit.override')}
@@ -507,20 +510,32 @@ function VisitForm({
           })}
         </Text>
       )}
-      <Group justify="flex-end">
-        <Button variant="default" onClick={onCancel}>
-          {t('common.cancel')}
-        </Button>
-        <Button
-          onClick={() => {
-            if (missing.length > 0) setTriedSaving(true)
-            else void save()
-          }}
-          disabled={missing.length === 0 && !ready}
-          loading={createClient.isPending || createBooking.isPending || updateBooking.isPending}
-        >
-          {t(editing ? 'visit.saveChanges' : 'visit.save')}
-        </Button>
+      <Group justify="space-between">
+        <Text fw={600}>
+          {summary
+            ? t('visit.summary', {
+                from: summary.from,
+                to: summary.to,
+                services: t('visit.servicesCount', { count: summary.count }),
+                price: formatPrice(summary.price, summary.priceMax),
+              })
+            : ''}
+        </Text>
+        <Group>
+          <Button variant="default" onClick={onCancel}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            onClick={() => {
+              if (missing.length > 0) setTriedSaving(true)
+              else void save()
+            }}
+            disabled={missing.length === 0 && !ready}
+            loading={createClient.isPending || createBooking.isPending || updateBooking.isPending}
+          >
+            {t(editing ? 'visit.saveChanges' : 'visit.save')}
+          </Button>
+        </Group>
       </Group>
     </Stack>
   )
@@ -691,103 +706,244 @@ function ClientSection({
   )
 }
 
-function ServiceSection({
-  service,
-  person,
+/** Search by the service's or its category's name, without Polish letters ("pedi", "zel"). */
+const serviceFilter: OptionsFilter = ({ options, search }) => {
+  const wanted = fold(search.trim())
+  if (!wanted) return options
+  return (options as ComboboxItemGroup<ComboboxItem>[])
+    .map((group) =>
+      fold(String(group.group)).includes(wanted)
+        ? group
+        : { ...group, items: group.items.filter((item) => fold(item.label).includes(wanted)) },
+    )
+    .filter((group) => group.items.length > 0)
+}
+
+function ServiceRowFields({
+  row,
+  index,
+  count,
+  people,
+  services,
+  plan,
   onService,
+  onChange,
+  onMoveUp,
+  onRemove,
 }: {
-  service: Service | null
-  person: { services?: number[] } | undefined
+  row: ServiceRow
+  index: number
+  count: number
+  people: readonly StaffMember[]
+  services: readonly Service[]
+  plan: Plan | undefined
   onService: (service: Service | null) => void
+  onChange: (changes: Partial<ServiceRow>) => void
+  onMoveUp: () => void
+  onRemove: () => void
 }) {
   const { t } = useTranslation()
+  const isPhone = useMediaQuery('(max-width: 48em)') ?? false
   const categories = useServicesCategoriesList()
-  const services = useServicesList()
-  const [search, setSearch] = useState('')
-  const [all, setAll] = useState(false)
-  const only = !all && person?.services?.length ? person.services : undefined
-  const groups = serviceGroups(categories.data ?? [], services.data ?? [], search, only)
-  const categoryName = (id: number) => categories.data?.find((item) => item.id === id)?.name ?? ''
+  const units = useStationsUnitsList()
+  const [choosingStation, setChoosingStation] = useState(false)
+  const service = services.find((item) => item.id === row.service) ?? null
+  const groups = serviceGroups(categories.data ?? [], services, '').map((group) => ({
+    group: group.category.name,
+    items: group.services.map((item) => ({ value: String(item.id), label: item.name })),
+  }))
+  const person = people.find((item) => item.id === row.person)
+  const planned = plan?.items.find((item) => item.item === index)
+  const conflicts = (plan?.item_conflicts ?? []).filter((item) => item.item === index)
+  const warnings = (plan?.warnings ?? []).filter((item) => item.item === index)
+  const typeUnits = (units.data ?? []).filter(
+    (unit) => unit.resource_type === service?.resource_type && !unit.is_archived,
+  )
+  const station = typeUnits.find((unit) => unit.id === (row.resource ?? planned?.resource))
+  const own = person?.stations ?? []
+  // Labels above the first row only, as a table header; on a phone every row has them.
+  const label = (text: string) => (index === 0 || isPhone ? text : undefined)
+  const end = rowEnd(row)
 
-  if (service) {
-    return (
-      <Stack gap={6}>
-        <Text size="sm" fw={500}>
-          {t('visit.service')}
-        </Text>
-        <Paper withBorder p="sm">
-          <Group justify="space-between" wrap="nowrap">
-            <div>
-              <Text fw={600}>{service.name}</Text>
-              <Text size="sm" c="dimmed">
+  return (
+    <Paper withBorder p="xs">
+      <Group align="flex-start" wrap="nowrap" gap="xs">
+        <Badge circle variant="light" mt={index === 0 || isPhone ? 30 : 8}>
+          {index + 1}
+        </Badge>
+        <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
+          <Grid gap="xs" align="flex-end">
+            <Grid.Col span={{ base: 12, sm: 4 }}>
+              <Select
+                label={label(t('visit.service'))}
+                aria-label={t('visit.service')}
+                placeholder={t('visit.serviceSearch')}
+                data={groups}
+                value={row.service === null ? null : String(row.service)}
+                onChange={(value) =>
+                  onService(services.find((item) => String(item.id) === value) ?? null)
+                }
+                filter={serviceFilter}
+                searchable
+                nothingFoundMessage={t('visit.noServices')}
+                maxDropdownHeight={280}
+              />
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, sm: 3 }}>
+              <Select
+                label={label(t('visit.person'))}
+                aria-label={t('visit.person')}
+                data={people.map((item) => ({ value: String(item.id), label: staffName(item) }))}
+                value={row.person === null ? null : String(row.person)}
+                onChange={(value) =>
+                  onChange({
+                    person: value ? Number(value) : null,
+                    autoPerson: false,
+                    resource: null,
+                  })
+                }
+                leftSection={
+                  person ? <ColorSwatch color={person.color ?? '#E9ECEF'} size={12} /> : null
+                }
+                renderOption={({ option }) => {
+                  const item = people.find((entry) => String(entry.id) === option.value)
+                  const doesIt = !service || (item?.services ?? []).includes(service.id)
+                  return (
+                    <Group gap={6} opacity={doesIt ? 1 : 0.5}>
+                      <ColorSwatch color={item?.color ?? '#E9ECEF'} size={12} />
+                      {option.label}
+                    </Group>
+                  )
+                }}
+              />
+            </Grid.Col>
+            <Grid.Col span={{ base: 6, sm: 2 }}>
+              <Select
+                label={label(t('visit.time'))}
+                aria-label={t('visit.time')}
+                data={TIMES}
+                value={row.time}
+                onChange={(value) => onChange({ time: value })}
+                searchable
+                maxDropdownHeight={240}
+              />
+            </Grid.Col>
+            <Grid.Col span={{ base: 6, sm: 2 }}>
+              <NumberInput
+                label={label(t('visit.duration'))}
+                aria-label={t('visit.duration')}
+                value={row.minutes ?? ''}
+                onChange={(value) =>
+                  onChange({ minutes: typeof value === 'number' ? value : null })
+                }
+                min={5}
+                max={600}
+                step={5}
+              />
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, sm: 1 }}>
+              <Group gap={2} justify="flex-end" wrap="nowrap" pb={4}>
+                {index > 0 && (
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    aria-label={t('visit.moveUp', { n: index + 1 })}
+                    onClick={onMoveUp}
+                  >
+                    <IconArrowUp size={16} />
+                  </ActionIcon>
+                )}
+                {count > 1 && (
+                  <ActionIcon
+                    variant="subtle"
+                    color="red"
+                    aria-label={t('visit.removeService', { n: index + 1 })}
+                    onClick={onRemove}
+                  >
+                    <IconX size={16} />
+                  </ActionIcon>
+                )}
+              </Group>
+            </Grid.Col>
+          </Grid>
+
+          {service && (
+            <Group justify="space-between" gap="xs">
+              <Group gap="xs">
+                <Text size="sm" c="dimmed">
+                  {row.time && end !== null
+                    ? t('visit.until', {
+                        time: `${Math.floor(end / 60)}:${String(end % 60).padStart(2, '0')}`,
+                      })
+                    : ''}
+                  {' · '}
+                  {t('visit.station')}:
+                </Text>
+                {!service.resource_type ? (
+                  <Text size="sm">{t('visit.noStation')}</Text>
+                ) : choosingStation ? (
+                  <Select
+                    aria-label={t('visit.station')}
+                    data={typeUnits.map((unit) => ({ value: String(unit.id), label: unit.name }))}
+                    value={row.resource === null ? null : String(row.resource)}
+                    onChange={(value) => onChange({ resource: value ? Number(value) : null })}
+                    placeholder={t('visit.stationAutomatic')}
+                    clearable
+                    size="xs"
+                    w={200}
+                  />
+                ) : (
+                  <>
+                    <Text size="sm">
+                      {station
+                        ? t(row.resource ? 'visit.stationChosen' : 'visit.stationAuto', {
+                            name: station.name,
+                            own: own.includes(station.id) ? t('visit.ownStation') : '',
+                          })
+                        : '–'}
+                    </Text>
+                    <Anchor
+                      component="button"
+                      type="button"
+                      size="sm"
+                      onClick={() => setChoosingStation(true)}
+                    >
+                      {t('visit.changeStation')}
+                    </Anchor>
+                  </>
+                )}
+              </Group>
+              <Text size="sm" fw={600}>
                 {[
-                  categoryName(service.category),
-                  service.duration_minutes ? formatDuration(service.duration_minutes) : '',
-                  formatPrice(service.price, service.price_max),
+                  row.minutes ? formatDuration(row.minutes) : '',
+                  row.price ? formatPrice(row.price, row.priceMax) : '',
                 ]
                   .filter(Boolean)
                   .join(' · ')}
               </Text>
-            </div>
-            <Button variant="default" size="xs" onClick={() => onService(null)}>
-              {t('visit.change')}
-            </Button>
-          </Group>
-        </Paper>
-      </Stack>
-    )
-  }
+            </Group>
+          )}
 
-  return (
-    <Stack gap={6}>
-      <Group justify="space-between" align="flex-end">
-        <TextInput
-          label={t('visit.service')}
-          placeholder={t('visit.serviceSearch')}
-          leftSection={<IconSearch size={16} />}
-          value={search}
-          onChange={(event) => setSearch(event.currentTarget.value)}
-          style={{ flex: 1 }}
-        />
-        {person?.services?.length ? (
-          <Switch
-            label={t('visit.allServices')}
-            checked={all}
-            onChange={(event) => setAll(event.currentTarget.checked)}
-            mb={8}
-          />
-        ) : null}
-      </Group>
-      <Paper withBorder mah={240} style={{ overflowY: 'auto' }}>
-        {groups.length === 0 ? (
-          <Text size="sm" c="dimmed" p="xs">
-            {t('visit.noServices')}
-          </Text>
-        ) : (
-          groups.map((group) => (
-            <Stack key={group.category.id} gap={0}>
-              <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="xs" pt="xs">
-                {group.category.name}
+          {conflicts.map((problem) => (
+            <Alert key={problem.message} color="red" variant="light" p={6}>
+              <Text size="sm">
+                <strong>{t('visit.cannotSave')}</strong> {problem.message}
               </Text>
-              {group.services.map((item) => (
-                <UnstyledButton key={item.id} px="xs" py={6} onClick={() => onService(item)}>
-                  <Group justify="space-between" wrap="nowrap">
-                    <Text size="sm">{item.name}</Text>
-                    <Text size="sm" c="dimmed" style={{ flex: 'none' }}>
-                      {[
-                        item.duration_minutes ? formatDuration(item.duration_minutes) : '',
-                        formatPrice(item.price, item.price_max),
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </Text>
-                  </Group>
-                </UnstyledButton>
-              ))}
-            </Stack>
-          ))
-        )}
-      </Paper>
-    </Stack>
+            </Alert>
+          ))}
+          {warnings.map((warning) => (
+            <Alert
+              key={warning.code + warning.message}
+              color="yellow"
+              variant="light"
+              p={6}
+              icon={<IconAlertTriangle size={16} />}
+            >
+              <Text size="sm">{warning.message}</Text>
+            </Alert>
+          ))}
+        </Stack>
+      </Group>
+    </Paper>
   )
 }
