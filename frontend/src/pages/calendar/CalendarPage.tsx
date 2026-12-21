@@ -184,6 +184,7 @@ export function CalendarPage() {
       onClose={() => setSelectedId(null)}
       onEdit={(booking) => setDraft({ booking })}
       onMove={phone ? (booking) => setDraft({ booking, moving: true }) : undefined}
+      onAgain={(booking, day) => setDraft({ again: booking, day: dayjs(day).toDate() })}
     />
   )
   const colors = new Map(people.map((item) => [item.id, item.color ?? NO_COLOR]))

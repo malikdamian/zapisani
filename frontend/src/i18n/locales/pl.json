@@ -506,6 +506,12 @@
     "hint": "Wizyty można przeciągać: w górę i w dół zmienia godzinę, do innej kolumny zmienia osobę, dolna krawędź zmienia czas trwania.",
     "hintOk": "Rozumiem"
   },
+  "again": {
+    "button": "Umów ponownie",
+    "chip": "za {{weeks}} tyg. · {{date}}",
+    "hint": "Otwiera nową wizytę z tymi samymi usługami i osobami.",
+    "from": "Jak wizyta z {{date}}: te same usługi, osoby i godzina. Nic nie zapisze się bez „Zapisz wizytę”."
+  },
   "blocks": {
     "add": "Dodaj blokadę",
     "newTitle": "Nowa blokada",

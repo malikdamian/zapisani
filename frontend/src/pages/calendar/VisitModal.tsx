@@ -55,6 +55,7 @@ import { useStationsUnitsList } from '../../api/generated/stations/stations'
 import { useCurrentUser } from '../../auth/useMe'
 import {
   APP_TIME_ZONE,
+  formatDate,
   formatDateTime,
   formatDuration,
   formatPhone,
@@ -79,6 +80,7 @@ import {
   removeRow,
   rowEnd,
   rowsOf,
+  againRows,
   serviceGroups,
   type ServiceRow,
   timeOptions,
@@ -100,6 +102,8 @@ export type VisitDraft = {
   newClient?: Partial<NewClient>
   /** "Przenieś" on the phone: the visit's form with free starts for the whole visit. */
   moving?: boolean
+  /** "Umów ponownie" (CAL-11): a new visit like this one, on ``day``. */
+  again?: Booking
 }
 
 type Props = {
@@ -204,7 +208,7 @@ function VisitForm({
   const services = useServicesList()
   const editing = draft.booking
   const [client, setClient] = useState<VisitClient | null>(
-    editing?.client_info ?? draft.client ?? null,
+    editing?.client_info ?? draft.again?.client_info ?? draft.client ?? null,
   )
   const [newClient, setNewClient] = useState<NewClient | null>(
     draft.newClient ? { ...EMPTY_CLIENT, ...draft.newClient } : null,
@@ -216,7 +220,11 @@ function VisitForm({
       : dayjs(draft.day).format('YYYY-MM-DD')
   })
   const [rows, setRows] = useState<ServiceRow[]>(() =>
-    editing ? rowsOf(editing) : [firstRow(draft)],
+    editing
+      ? rowsOf(editing)
+      : draft.again
+        ? againRows(draft.again, services.data ?? [])
+        : [firstRow(draft)],
   )
   const nextKey = useRef(rows.length)
   const schedule = useSchedulingCalendarRetrieve({ start: day, end: day })
@@ -282,19 +290,22 @@ function VisitForm({
   })
   const [triedSaving, setTriedSaving] = useState(false)
   // Opened from the button, not a slot: the nearest free starts of the first service.
-  // and when moving a visit, the free starts for all of it.
+  // and when moving or booking a visit again, the free starts for all of it.
   const fromButton = (!editing && !draft.start) || Boolean(draft.moving)
+  const wholeVisit = Boolean(draft.moving || draft.again)
+  // Booking again keeps the hour; the free starts show only when it is not free (CAL-11).
+  const showStarts = fromButton && (!draft.again || conflicts.length > 0 || warnings.length > 0)
   const first = resolved[0]
   const slots = useBookingsFreeSlotsList(
     {
       staff_member: first.person ?? 0,
       service: first.service ?? 0,
       date: day,
-      duration_minutes: (draft.moving ? visitSpan(resolved) : first.minutes) ?? undefined,
+      duration_minutes: (wholeVisit ? visitSpan(resolved) : first.minutes) ?? undefined,
     },
     {
       query: {
-        enabled: fromButton && first.person !== null && first.service !== null,
+        enabled: showStarts && first.person !== null && first.service !== null,
         meta: { errorHandledInline: true },
       },
     },
@@ -421,6 +432,11 @@ function VisitForm({
 
   return (
     <Stack>
+      {draft.again && (
+        <Text size="sm" c="dimmed">
+          {t('again.from', { date: formatDate(visitStart(draft.again) ?? '') })}
+        </Text>
+      )}
       <ClientSection
         client={client}
         onClient={setClient}
@@ -439,10 +455,10 @@ function VisitForm({
           valueFormat="dd DD.MM.YYYY"
           w={170}
         />
-        {fromButton && suggestions.length > 0 && (
+        {showStarts && suggestions.length > 0 && (
           <Group gap={6} pb={6}>
             <Text size="sm" c="dimmed">
-              {t(draft.moving ? 'visit.freeTimesVisit' : 'visit.freeTimes')}
+              {t(wholeVisit ? 'visit.freeTimesVisit' : 'visit.freeTimes')}
             </Text>
             {suggestions.map((start) => (
               <Button

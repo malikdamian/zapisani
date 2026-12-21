@@ -43,7 +43,9 @@ import { formatMoney, formatPhone, formatPrice, formatTimeRange } from '../../li
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor, visitItems, visitPrice } from './calendar'
+import { BookAgainButton } from './BookAgain'
 import { canDrag } from './move'
+import { canBook } from './visitForm'
 import { VisitMessages } from './VisitMessages'
 import {
   ACTION_STATUS,
@@ -62,10 +64,12 @@ type Props = {
   onEdit: (booking: Booking) => void
   /** "Przenieś" on the phone, where tiles cannot be dragged (CAL-10). */
   onMove?: (booking: Booking) => void
+  /** "Umów ponownie" (CAL-11): a new visit like this one on the chosen day (YYYY-MM-DD). */
+  onAgain?: (booking: Booking, day: string) => void
 }
 
 /** The visit panel (CAL-4): details, status changes and history (mockup "Kalendarz"). */
-export function VisitPanel({ booking, onClose, onEdit, onMove }: Props) {
+export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const queryClient = useQueryClient()
@@ -263,6 +267,9 @@ export function VisitPanel({ booking, onClose, onEdit, onMove }: Props) {
         >
           {t('move.title')}
         </Button>
+      )}
+      {!cancelling && !deleting && !correcting && onAgain && canBook(me) && (
+        <BookAgainButton booking={booking} onPick={onAgain} />
       )}
       {!cancelling && !deleting && !correcting && (
         <Group gap="xs">

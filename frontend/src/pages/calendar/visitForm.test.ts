@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type {
+  Booking,
   Me,
   ScheduleCalendar,
   Service,
@@ -9,6 +10,9 @@ import type {
 } from '../../api/generated/model'
 import {
   addRow,
+  AGAIN_WEEKS,
+  againDay,
+  againRows,
   bookablePeople,
   canBook,
   changeRow,
@@ -281,5 +285,57 @@ describe('nearestStarts', () => {
     const starts = ['09:00', '10:00', '10:05', '10:10'].map((time) => `2027-03-15T${time}:00+01:00`)
 
     expect(nearestStarts(starts, now, 2)).toEqual(['10:05', '10:10'])
+  })
+})
+
+describe('booking again', () => {
+  const visit = {
+    id: 7,
+    items: [
+      {
+        service: 2,
+        staff_member: 3,
+        starts_at: '2027-01-12T11:00:00Z',
+        duration_minutes: 30,
+        resource: null,
+        price: '50.00',
+      },
+      {
+        service: 1,
+        staff_member: 2,
+        starts_at: '2027-01-12T10:00:00Z',
+        duration_minutes: 60,
+        resource: 4,
+        price: '90.00',
+        price_max: '120.00',
+      },
+    ],
+  } as unknown as Booking
+
+  it('sets the day some weeks after the visit, never in the past', () => {
+    const soon = new Date('2027-01-13T09:00:00Z')
+
+    expect(AGAIN_WEEKS.map((weeks) => againDay(visit, weeks, soon))).toEqual([
+      '2027-01-26',
+      '2027-02-02',
+      '2027-02-09',
+      '2027-02-23',
+    ])
+    expect(againDay(visit, 2, new Date('2027-03-01T09:00:00Z'))).toBe('2027-03-15')
+  })
+
+  it('keeps the services, people, hours and resources at today prices', () => {
+    const rows = againRows(visit, [service(1, 1, 'Manicure', { price: '100.00' })])
+
+    expect(
+      rows.map((row) => [row.service, row.person, row.time, row.minutes, row.resource]),
+    ).toEqual([
+      [1, 2, '11:00', 60, 4],
+      [2, 3, '12:00', 30, null],
+    ])
+    expect(rows.map((row) => [row.price, row.priceMax])).toEqual([
+      ['100.00', null],
+      [null, null],
+    ])
   })
 })
