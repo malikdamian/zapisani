@@ -108,6 +108,13 @@ class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
 class BookingSalePaymentSerializer(serializers.Serializer[SalePayment]):
     method = serializers.ChoiceField(choices=SaleMethod.choices)
     amount = serializers.DecimalField(max_digits=10, decimal_places=2)
+    cash_received = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        allow_null=True,
+        help_text='What the client handed over in cash, for "otrzymano X · reszta Y".',
+    )
+    change = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
 
 
 class BookingSaleSerializer(serializers.Serializer[Sale]):

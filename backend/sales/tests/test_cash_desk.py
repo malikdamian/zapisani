@@ -37,6 +37,8 @@ def test_kasa_shows_sale_entries_with_the_client_and_what_was_sold(reception, sa
         "client_name": "Zofia Lis",
         "performed_on": "2027-03-15",
         "items": ["Manicure hybrydowy"],
+        "cash_received": None,
+        "cash_change": None,
     }
 
 
