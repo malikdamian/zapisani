@@ -12,7 +12,7 @@ from bookings.models import Booking, BookingStatus
 from bookings.visits import CORRECTIONS, TRANSITIONS
 from clients.models import Client
 from core.models import Membership, Perm, Role
-from scheduling.models import ClosedDay, TimeOff, TimeOffKind, TimeOffStatus
+from scheduling.models import ClosedDay, TimeOff, TimeOffKind, TimeOffStatus, WorkShift
 from services.models import Resource, ResourceType
 from staff.models import StaffMember, StaffService
 
@@ -222,6 +222,26 @@ def test_rules_3_and_4_are_warnings_the_owner_can_save_over(
     assert refused.json() == {"warnings": [message]}
     assert saved.status_code == 201
     assert saved.json()["overridden_rules"] == [code]
+
+
+def test_a_visit_may_end_and_start_exactly_at_the_shift_edges(owner, salon):
+    """The salon saw a warning at 11:30 against 11:31 (FIX-6): shifts are half-open ranges."""
+    WorkShift.objects.filter(staff_member=salon.ania).delete()
+    salon.shift(salon.ania, end=dt.time(11, 30))
+    salon.shift(salon.ania, start=dt.time(12, 30), end=dt.time(17))
+
+    def warnings(start):
+        item = {"service": salon.manicure.pk, "staff_member": salon.ania.pk}
+        body = {"items": [item | {"starts_at": start.isoformat()}]}
+        plan = owner.post(reverse("booking-check"), body, format="json").json()
+        return [warning["code"] for warning in plan["warnings"]]
+
+    assert warnings(at(10, 30)) == []
+    assert warnings(at(12, 30)) == []
+    assert warnings(at(10, 31)) == ["outside_shift"]
+    assert warnings(at(11, 30)) == ["outside_shift"]
+    assert book(owner, salon, start=at(10, 30)).status_code == 201
+    assert book(owner, salon, start=at(11, 30), accept=True).status_code == 201
 
 
 def test_saving_over_warnings_needs_override_booking_rules(api_client_for, tenant_a, salon):
