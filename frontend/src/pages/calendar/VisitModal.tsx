@@ -42,6 +42,7 @@ import type {
   Plan,
   Service,
   StaffMember,
+  WaitlistEntry,
 } from '../../api/generated/model'
 import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
 import { useServicesCategoriesList, useServicesList } from '../../api/generated/services/services'
@@ -86,6 +87,7 @@ import {
   visitSummary,
   worksBetween,
 } from './visitForm'
+import { readsVisits } from './refresh'
 import { ShiftDayModal, type ShiftTarget } from './ShiftDayModal'
 import { canEdit } from '../staff/schedule/schedule'
 import type { WaitlistDraft } from './waitlist/waitlist'
@@ -106,6 +108,8 @@ export type VisitDraft = {
   moving?: boolean
   /** "Umów ponownie" (CAL-11): a new visit like this one, on ``day``. */
   again?: Booking
+  /** The waitlist entry this visit answers (WL-3); saving it takes her off the list. */
+  waiting?: WaitlistEntry
 }
 
 type Props = {
@@ -151,17 +155,18 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
 }
 
 const TIMES = timeOptions()
-function firstRow(draft: VisitDraft): ServiceRow {
+function firstRow(draft: VisitDraft, services: readonly Service[]): ServiceRow {
+  const service = services.find((item) => item.id === draft.waiting?.service)
   return {
     key: 0,
-    service: null,
+    service: service?.id ?? null,
     person: draft.staffMember ?? null,
     autoPerson: false,
     time: draft.start ? dayjs(draft.start).tz(APP_TIME_ZONE).format('HH:mm') : null,
-    minutes: null,
+    minutes: draft.waiting?.duration_minutes ?? service?.duration_minutes ?? null,
     resource: null,
-    price: null,
-    priceMax: null,
+    price: service?.price ?? null,
+    priceMax: service?.price_max ?? null,
   }
 }
 
@@ -215,7 +220,7 @@ function VisitForm({
       ? rowsOf(editing)
       : draft.again
         ? againRows(draft.again, services.data ?? [])
-        : [firstRow(draft)],
+        : [firstRow(draft, services.data ?? [])],
   )
   const nextKey = useRef(rows.length)
   const schedule = useSchedulingCalendarRetrieve({ start: day, end: day })
@@ -373,18 +378,20 @@ function VisitForm({
       }
       if (!chosen) return
       const data = { client: chosen.id, note, items: body.items, accept_warnings: override }
+      // Another client chosen in the form does not take this one off the list.
+      const fromList = draft.waiting?.client === chosen.id ? draft.waiting : undefined
       const booking = editing
         ? await updateBooking.mutateAsync({
             id: editing.id,
             data: { ...data, version: editing.version },
           })
-        : await createBooking.mutateAsync({ data })
-      await queryClient.invalidateQueries({
-        predicate: (query) => String(query.queryKey[0]).startsWith('/api/bookings/'),
-      })
+        : await createBooking.mutateAsync({
+            data: fromList ? { ...data, waitlist_entry: fromList.id } : data,
+          })
+      await queryClient.invalidateQueries({ predicate: readsVisits })
       notifications.show({
         color: 'green',
-        message: t('visit.saved', {
+        message: t(fromList ? 'waitlist.booked' : 'visit.saved', {
           client: clientName(chosen),
           when: formatDateTime(visitStart(booking) ?? ''),
         }),
@@ -393,9 +400,7 @@ function VisitForm({
     } catch (problem) {
       if (problem instanceof ApiError && problem.status === 409) {
         setErrors([t('visitPanel.changedMeanwhile')])
-        void queryClient.invalidateQueries({
-          predicate: (query) => String(query.queryKey[0]).startsWith('/api/bookings/'),
-        })
+        void queryClient.invalidateQueries({ predicate: readsVisits })
         return
       }
       const messages = apiErrorMessages(problem)
@@ -405,9 +410,7 @@ function VisitForm({
       setErrors(found.length ? found : [t('errors.generic')])
       void check.refetch()
       // The slot may have just been taken on another device: show the calendar as it is now.
-      void queryClient.invalidateQueries({
-        predicate: (query) => String(query.queryKey[0]).startsWith('/api/bookings/'),
-      })
+      void queryClient.invalidateQueries({ predicate: readsVisits })
     }
   }
 
@@ -548,7 +551,7 @@ function VisitForm({
             : ''}
         </Text>
         <Group>
-          {!editing && (
+          {!editing && !draft.waiting && (
             <Button
               variant="subtle"
               onClick={() => {

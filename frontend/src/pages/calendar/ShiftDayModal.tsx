@@ -14,6 +14,7 @@ import {
 import type { ShiftCellRequest, StaffMember } from '../../api/generated/model'
 import { formatDayOfMonth } from '../../lib/format'
 import { staffName } from './calendar'
+import { readsVisits } from './refresh'
 import { cellErrors } from '../staff/schedule/schedule'
 
 export type ShiftTarget = { person: StaffMember; day: string }
@@ -97,10 +98,8 @@ function HoursForm({
           notifications.show({ color: 'green', message: t('staff.schedule.saved') })
           // The columns, the free starts and the booking warnings all read the schedule.
           void queryClient.invalidateQueries({
-            predicate: (query) => {
-              const key = String(query.queryKey[0])
-              return key.startsWith('/api/scheduling/') || key.startsWith('/api/bookings/')
-            },
+            predicate: (query) =>
+              readsVisits(query) || String(query.queryKey[0]).startsWith('/api/scheduling/'),
           })
           onDone()
         },

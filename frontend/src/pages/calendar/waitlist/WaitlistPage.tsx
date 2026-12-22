@@ -1,6 +1,7 @@
 import {
   Alert,
   Anchor,
+  Box,
   Button,
   Center,
   Chip,
@@ -32,6 +33,8 @@ import { clientName } from '../../clients/clients'
 import { staffName } from '../calendar'
 import { CalendarTabs } from '../CalendarTabs'
 import { canBook } from '../visitForm'
+import { type VisitDraft, VisitModal } from '../VisitModal'
+import { EntrySlots } from './EntrySlots'
 import { CALL_RESULTS, useWaitlistActions } from './useWaitlistActions'
 import { useWaitlistTexts } from './useWaitlistTexts'
 import { rangeText, shownEntries, type WaitlistDraft, type WaitlistFilters } from './waitlist'
@@ -55,6 +58,9 @@ function Waitlist() {
   const [filters, setFilters] = useState<WaitlistFilters>(NO_FILTERS)
   const [selected, setSelected] = useState<WaitlistEntry[]>([])
   const [draft, setDraft] = useState<WaitlistDraft | null>(null)
+  const [visit, setVisit] = useState<VisitDraft | null>(null)
+  // Whose free times are shown under her row.
+  const [checked, setChecked] = useState<number | null>(null)
   const all = entries.data ?? []
   const shown = shownEntries(all, filters)
   const expired = all.filter((entry) => entry.is_expired).length
@@ -154,7 +160,13 @@ function Waitlist() {
           {empty}
         </Paper>
       ) : isPhone ? (
-        <EntryCards entries={shown} onEdit={(entry) => setDraft({ entry })} />
+        <EntryCards
+          entries={shown}
+          checked={checked}
+          onCheck={setChecked}
+          onEdit={(entry) => setDraft({ entry })}
+          onBook={setVisit}
+        />
       ) : (
         <DataTable<WaitlistEntry>
           records={shown}
@@ -165,6 +177,18 @@ function Waitlist() {
           onSelectedRecordsChange={setSelected}
           selectionCheckboxProps={{ 'aria-label': t('waitlist.select') }}
           allRecordsSelectionCheckboxProps={{ 'aria-label': t('waitlist.selectAll') }}
+          rowExpansion={{
+            trigger: 'never',
+            expanded: {
+              recordIds: checked === null ? [] : [checked],
+              onRecordIdsChange: () => undefined,
+            },
+            content: ({ record }) => (
+              <Box p="sm">
+                <EntrySlots entry={record} onBook={setVisit} />
+              </Box>
+            ),
+          }}
           columns={[
             {
               accessor: 'client',
@@ -238,43 +262,66 @@ function Waitlist() {
               title: '',
               textAlign: 'right',
               render: (entry) => (
-                <Menu position="bottom-end" withinPortal>
-                  <Menu.Target>
-                    <MoreButton label={t('common.menu', { name: clientName(entry.client_info) })} />
-                  </Menu.Target>
-                  <Menu.Dropdown>
-                    {CALL_RESULTS.map((result) => (
-                      <Menu.Item key={result} onClick={() => actions.note(entry, result)}>
-                        {t(`waitlist.calls.${result}`)}
+                <Group gap={6} justify="flex-end" wrap="nowrap">
+                  {!entry.is_expired && (
+                    <Button
+                      size="xs"
+                      variant="default"
+                      aria-expanded={checked === entry.id}
+                      onClick={() => setChecked(checked === entry.id ? null : entry.id)}
+                    >
+                      {t('waitlist.slots.check')}
+                    </Button>
+                  )}
+                  <Menu position="bottom-end" withinPortal>
+                    <Menu.Target>
+                      <MoreButton
+                        label={t('common.menu', { name: clientName(entry.client_info) })}
+                      />
+                    </Menu.Target>
+                    <Menu.Dropdown>
+                      {CALL_RESULTS.map((result) => (
+                        <Menu.Item key={result} onClick={() => actions.note(entry, result)}>
+                          {t(`waitlist.calls.${result}`)}
+                        </Menu.Item>
+                      ))}
+                      <Menu.Divider />
+                      {entry.is_expired && (
+                        <Menu.Item onClick={() => actions.prolong(entry)}>
+                          {t('waitlist.prolong')}
+                        </Menu.Item>
+                      )}
+                      <Menu.Item onClick={() => setDraft({ entry })}>
+                        {t('waitlist.edit')}
                       </Menu.Item>
-                    ))}
-                    <Menu.Divider />
-                    {entry.is_expired && (
-                      <Menu.Item onClick={() => actions.prolong(entry)}>
-                        {t('waitlist.prolong')}
+                      <Menu.Item color="red" onClick={() => actions.remove(entry)}>
+                        {t('waitlist.remove')}
                       </Menu.Item>
-                    )}
-                    <Menu.Item onClick={() => setDraft({ entry })}>{t('waitlist.edit')}</Menu.Item>
-                    <Menu.Item color="red" onClick={() => actions.remove(entry)}>
-                      {t('waitlist.remove')}
-                    </Menu.Item>
-                  </Menu.Dropdown>
-                </Menu>
+                    </Menu.Dropdown>
+                  </Menu>
+                </Group>
               ),
             },
           ]}
         />
       )}
       <WaitlistModal draft={draft} onClose={() => setDraft(null)} />
+      <VisitModal opened={visit !== null} draft={visit ?? {}} onClose={() => setVisit(null)} />
     </Stack>
   )
 }
 
-type CardsProps = { entries: readonly WaitlistEntry[]; onEdit: (entry: WaitlistEntry) => void }
+type CardsProps = {
+  entries: readonly WaitlistEntry[]
+  checked: number | null
+  onCheck: (id: number | null) => void
+  onEdit: (entry: WaitlistEntry) => void
+  onBook: (draft: VisitDraft) => void
+}
 
 /** The list on a phone (mockup "TelefonOczekujace"): calling is the main action, the rest is in
  * a sheet with targets of 44 px and more. */
-function EntryCards({ entries, onEdit }: CardsProps) {
+function EntryCards({ entries, checked, onCheck, onEdit, onBook }: CardsProps) {
   const { t } = useTranslation()
   const texts = useWaitlistTexts()
   const actions = useWaitlistActions()
@@ -330,12 +377,24 @@ function EntryCards({ entries, onEdit }: CardsProps) {
                     {t('clients.noPhone')}
                   </Text>
                 )}
+                {!entry.is_expired && (
+                  <Button
+                    variant="default"
+                    h={44}
+                    flex={1}
+                    aria-expanded={checked === entry.id}
+                    onClick={() => onCheck(checked === entry.id ? null : entry.id)}
+                  >
+                    {t('waitlist.slots.short')}
+                  </Button>
+                )}
                 <MoreButton
                   label={t('common.menu', { name: clientName(entry.client_info) })}
                   onClick={() => setOpen(entry)}
                   style={{ width: 44, height: 44 }}
                 />
               </Group>
+              {checked === entry.id && <EntrySlots entry={entry} isPhone onBook={onBook} />}
             </Stack>
           </Paper>
         ))}
