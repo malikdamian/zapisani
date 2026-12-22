@@ -6,26 +6,21 @@ import {
   Button,
   Checkbox,
   ColorSwatch,
-  type ComboboxItem,
-  type ComboboxItemGroup,
   Grid,
   Group,
   Loader,
   Modal,
   NumberInput,
-  type OptionsFilter,
   Paper,
   Select,
-  SimpleGrid,
   Stack,
   Text,
   TextInput,
-  UnstyledButton,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconArrowUp, IconPlus, IconSearch, IconX } from '@tabler/icons-react'
+import { IconAlertTriangle, IconArrowUp, IconPlus, IconX } from '@tabler/icons-react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { useRef, useState } from 'react'
@@ -40,10 +35,8 @@ import {
   useBookingsFreeSlotsList,
   useBookingsPartialUpdate,
 } from '../../api/generated/bookings/bookings'
-import { useClientsCreate, useClientsList } from '../../api/generated/clients/clients'
 import type {
   Booking,
-  BookingClient,
   CheckRequest,
   LastService,
   Plan,
@@ -60,11 +53,13 @@ import {
   formatDate,
   formatDateTime,
   formatDuration,
-  formatPhone,
   formatPrice,
 } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import { isActive, staffName, visitStart } from './calendar'
+import { ClientSection } from './ClientSection'
+import { EMPTY_CLIENT, type NewClient, useSaveClient, type VisitClient } from './newClient'
+import { serviceFilter } from './serviceFilter'
 import {
   lastChanges,
   lastDay,
@@ -76,12 +71,9 @@ import {
   checkRequest,
   choosePerson,
   defaultPerson,
-  fold,
   missingFields,
   moveRowUp,
-  nameFromSearch,
   nearestStarts,
-  phoneFromSearch,
   removeRow,
   rowEnd,
   rowsOf,
@@ -96,6 +88,8 @@ import {
 } from './visitForm'
 import { ShiftDayModal, type ShiftTarget } from './ShiftDayModal'
 import { canEdit } from '../staff/schedule/schedule'
+import type { WaitlistDraft } from './waitlist/waitlist'
+import { WaitlistModal } from './waitlist/WaitlistModal'
 
 /** What the form starts with: an empty slot gives the person and the time, a card the client,
  * and a visit being edited everything. */
@@ -125,52 +119,38 @@ type Props = {
 export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)')
+  // "Dopisz do listy": the waitlist form takes over what was already chosen here (WL-2).
+  const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={t(draft.moving ? 'move.title' : draft.booking ? 'visit.editTitle' : 'visit.title')}
-      size="xl"
-      fullScreen={isPhone}
-    >
-      {opened && (
-        <VisitForm
-          draft={draft}
-          onCancel={onClose}
-          onSaved={(booking) => {
-            onClose()
-            onSaved?.(booking)
-          }}
-        />
-      )}
-    </Modal>
+    <>
+      <Modal
+        opened={opened}
+        onClose={onClose}
+        title={t(draft.moving ? 'move.title' : draft.booking ? 'visit.editTitle' : 'visit.title')}
+        size="xl"
+        fullScreen={isPhone}
+      >
+        {opened && (
+          <VisitForm
+            draft={draft}
+            onCancel={onClose}
+            onSaved={(booking) => {
+              onClose()
+              onSaved?.(booking)
+            }}
+            onWaitlist={(next) => {
+              onClose()
+              setWaitlist(next)
+            }}
+          />
+        )}
+      </Modal>
+      <WaitlistModal draft={waitlist} onClose={() => setWaitlist(null)} />
+    </>
   )
 }
 
-/** What the form needs of a client: a card's, a search result's or a visit's client. */
-type VisitClient = BookingClient
-
-type NewClient = {
-  first_name: string
-  last_name: string
-  phone: string
-  email: string
-  alert: string
-  sms: boolean
-  marketing: boolean
-}
-
 const TIMES = timeOptions()
-const EMPTY_CLIENT: NewClient = {
-  first_name: '',
-  last_name: '',
-  phone: '',
-  email: '',
-  alert: '',
-  sms: true,
-  marketing: false,
-}
-
 function firstRow(draft: VisitDraft): ServiceRow {
   return {
     key: 0,
@@ -203,10 +183,12 @@ function VisitForm({
   draft,
   onCancel,
   onSaved,
+  onWaitlist,
 }: {
   draft: VisitDraft
   onCancel: () => void
   onSaved: (booking: Booking) => void
+  onWaitlist: (draft: WaitlistDraft) => void
 }) {
   const { t } = useTranslation()
   const me = useCurrentUser()
@@ -258,7 +240,7 @@ function VisitForm({
     { client: client?.id ?? 0 },
     { query: { enabled: client !== null } },
   )
-  const createClient = useClientsCreate({ mutation: { meta: { errorHandledInline: true } } })
+  const saveClient = useSaveClient()
   const createBooking = useBookingsCreate({ mutation: { meta: { errorHandledInline: true } } })
   const updateBooking = useBookingsPartialUpdate({
     mutation: { meta: { errorHandledInline: true } },
@@ -384,25 +366,10 @@ function VisitForm({
     try {
       let chosen = client
       if (!chosen && newClient) {
-        chosen = await createClient.mutateAsync({
-          data: {
-            first_name: newClient.first_name.trim(),
-            last_name: newClient.last_name.trim(),
-            phone: newClient.phone.trim(),
-            email: newClient.email.trim(),
-            alert: newClient.alert.trim(),
-            consents: [
-              ...(newClient.sms ? [{ channel: 'sms', purpose: 'notifications' } as const] : []),
-              ...(newClient.marketing ? [{ channel: 'sms', purpose: 'marketing' } as const] : []),
-            ].map((kind) => ({ ...kind, granted: true, source: 'reception' as const })),
-          },
-        })
+        chosen = await saveClient.save(newClient)
         // A failed visit then keeps the client instead of adding her twice.
         setClient(chosen)
         setNewClient(null)
-        void queryClient.invalidateQueries({
-          predicate: (query) => String(query.queryKey[0]).startsWith('/api/clients/'),
-        })
       }
       if (!chosen) return
       const data = { client: chosen.id, note, items: body.items, accept_warnings: override }
@@ -581,6 +548,25 @@ function VisitForm({
             : ''}
         </Text>
         <Group>
+          {!editing && (
+            <Button
+              variant="subtle"
+              onClick={() => {
+                const [row] = resolved
+                const chosen = services.data?.find((item) => item.id === row.service)
+                onWaitlist({
+                  client,
+                  newClient,
+                  service: row.service,
+                  // The service's own length stays its own when the price list changes.
+                  minutes: row.minutes === chosen?.duration_minutes ? null : row.minutes,
+                  person: row.service === null ? null : row.person,
+                })
+              }}
+            >
+              {t('waitlist.fromVisit')}
+            </Button>
+          )}
           <Button variant="default" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
@@ -590,7 +576,7 @@ function VisitForm({
               else void save()
             }}
             disabled={missing.length === 0 && !ready}
-            loading={createClient.isPending || createBooking.isPending || updateBooking.isPending}
+            loading={saveClient.isPending || createBooking.isPending || updateBooking.isPending}
           >
             {t(editing ? 'visit.saveChanges' : 'visit.save')}
           </Button>
@@ -600,190 +586,7 @@ function VisitForm({
   )
 }
 
-function ClientSection({
-  client,
-  onClient,
-  newClient,
-  onNewClient,
-}: {
-  client: VisitClient | null
-  onClient: (client: VisitClient | null) => void
-  newClient: NewClient | null
-  onNewClient: (client: NewClient | null) => void
-}) {
-  const { t } = useTranslation()
-  const [search, setSearch] = useState('')
-  const [query] = useDebouncedValue(search.trim(), 250)
-  const found = useClientsList(
-    { search: query, is_archived: false, page_size: 5 },
-    { query: { enabled: !client && query.length >= 2 } },
-  )
-  const phone = phoneFromSearch(search)
-  const edit = (changes: Partial<NewClient>) =>
-    newClient && onNewClient({ ...newClient, ...changes })
-
-  if (client) {
-    return (
-      <Stack gap={6}>
-        <Text size="sm" fw={500}>
-          {t('visit.client')}
-        </Text>
-        <Paper withBorder p="sm">
-          <Group justify="space-between" wrap="nowrap">
-            <div>
-              <Text fw={600}>{clientName(client)}</Text>
-              <Text size="sm" c="dimmed">
-                {client.phone ? formatPhone(client.phone) : t('clients.noPhone')}
-              </Text>
-            </div>
-            <Button variant="default" size="xs" onClick={() => onClient(null)}>
-              {t('visit.change')}
-            </Button>
-          </Group>
-        </Paper>
-        {client.alert && (
-          <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
-            <Text size="sm">
-              <strong>{t('visit.alert')}</strong> {client.alert}
-            </Text>
-          </Alert>
-        )}
-      </Stack>
-    )
-  }
-
-  if (newClient) {
-    return (
-      <Stack gap={6}>
-        <Text size="sm" fw={500}>
-          {t('visit.newClient')}
-        </Text>
-        <Paper withBorder p="sm">
-          <Stack gap="xs">
-            <SimpleGrid cols={2}>
-              <TextInput
-                label={t('clients.form.firstName')}
-                value={newClient.first_name}
-                onChange={(event) => edit({ first_name: event.currentTarget.value })}
-                required
-                data-autofocus
-              />
-              <TextInput
-                label={t('clients.form.lastName')}
-                value={newClient.last_name}
-                onChange={(event) => edit({ last_name: event.currentTarget.value })}
-              />
-              <TextInput
-                label={t('clients.form.phone')}
-                value={newClient.phone}
-                onChange={(event) => edit({ phone: event.currentTarget.value })}
-                required
-              />
-              <TextInput
-                label={t('clients.form.email')}
-                value={newClient.email}
-                onChange={(event) => edit({ email: event.currentTarget.value })}
-              />
-            </SimpleGrid>
-            <TextInput
-              label={t('clients.form.alert')}
-              value={newClient.alert}
-              onChange={(event) => edit({ alert: event.currentTarget.value })}
-            />
-            <Group justify="space-between">
-              <Group gap="md">
-                <Checkbox
-                  label={t('visit.smsConsent')}
-                  checked={newClient.sms}
-                  onChange={(event) => edit({ sms: event.currentTarget.checked })}
-                />
-                <Checkbox
-                  label={t('visit.marketingConsent')}
-                  checked={newClient.marketing}
-                  onChange={(event) => edit({ marketing: event.currentTarget.checked })}
-                />
-              </Group>
-              <Button variant="default" size="xs" onClick={() => onNewClient(null)}>
-                {t('common.cancel')}
-              </Button>
-            </Group>
-          </Stack>
-        </Paper>
-      </Stack>
-    )
-  }
-
-  return (
-    <Stack gap={6}>
-      <TextInput
-        label={t('visit.client')}
-        placeholder={t('visit.clientSearch')}
-        leftSection={<IconSearch size={16} />}
-        value={search}
-        onChange={(event) => setSearch(event.currentTarget.value)}
-        data-autofocus
-      />
-      {query.length >= 2 && (
-        <Paper withBorder>
-          <Stack gap={0}>
-            {(found.data?.results ?? []).map((item) => (
-              <UnstyledButton key={item.id} p="xs" onClick={() => onClient(item)}>
-                <Group justify="space-between" wrap="nowrap">
-                  <Text size="sm" fw={500}>
-                    {clientName(item)}
-                  </Text>
-                  <Group gap="sm" wrap="nowrap">
-                    <Text size="sm" c="dimmed">
-                      {item.phone ? formatPhone(item.phone) : ''}
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      {t('visit.clientVisits', { count: item.visit_count })}
-                    </Text>
-                  </Group>
-                </Group>
-              </UnstyledButton>
-            ))}
-            <UnstyledButton
-              p="xs"
-              onClick={() =>
-                onNewClient({
-                  ...nameFromSearch(search),
-                  phone,
-                  email: '',
-                  alert: '',
-                  sms: true,
-                  marketing: false,
-                })
-              }
-            >
-              <Group gap={6}>
-                <IconPlus size={16} />
-                <Text size="sm" c="brand.7" fw={500}>
-                  {phone ? t('visit.newClientWithPhone', { phone }) : t('visit.newClient')}
-                </Text>
-              </Group>
-            </UnstyledButton>
-          </Stack>
-        </Paper>
-      )}
-    </Stack>
-  )
-}
-
 const SHIFT_WARNINGS: readonly string[] = ['no_shift', 'outside_shift']
-
-/** Search by the service's or its category's name, without Polish letters ("pedi", "zel"). */
-const serviceFilter: OptionsFilter = ({ options, search }) => {
-  const wanted = fold(search.trim())
-  if (!wanted) return options
-  return (options as ComboboxItemGroup<ComboboxItem>[])
-    .map((group) =>
-      fold(String(group.group)).includes(wanted)
-        ? group
-        : { ...group, items: group.items.filter((item) => fold(item.label).includes(wanted)) },
-    )
-    .filter((group) => group.items.length > 0)
-}
 
 function ServiceRowFields({
   row,
