@@ -107,6 +107,9 @@ class SendPreviewSerializer(serializers.Serializer[Any]):
     consent_missing = serializers.BooleanField(
         help_text="Only the consent is missing: manage_messaging may send it anyway."
     )
+    salon_phone_missing = serializers.BooleanField(
+        help_text="The text uses the salon's phone, but the settings have none. A warning only."
+    )
 
 
 def draft_of(values: dict[str, Any]) -> Draft:
@@ -149,6 +152,7 @@ class SendPreviewView(APIView):
                     "to": result.to,
                     "problem": result.problem,
                     "consent_missing": result.consent_missing,
+                    "salon_phone_missing": result.salon_phone_missing,
                 }
             ).data
         )

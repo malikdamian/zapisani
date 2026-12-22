@@ -224,6 +224,11 @@ function SendForm({ onClose, channel, bookingId, clientId, offer }: Props) {
           {t('sendMessage.notHeld')}
         </Text>
       )}
+      {preview?.salon_phone_missing && (
+        <Alert color="orange" variant="light">
+          <Text size="sm">{t('sendMessage.phoneMissing')}</Text>
+        </Alert>
+      )}
       {preview?.problem && (
         <Alert color={canIgnore ? 'orange' : 'red'} variant="light">
           <Stack gap={6}>
