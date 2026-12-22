@@ -11,7 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
 
 from django.db import models
-from django.db.models import Count, Q, QuerySet, Sum
+from django.db.models import Count, Max, Q, QuerySet, Sum
 from django.utils.translation import gettext_lazy as _
 
 from bookings.models import BookingItem, BookingStatus
@@ -52,6 +52,18 @@ def period_of(kind: str, day: dt.date) -> Period:
 
 def average(total: Decimal, count: int) -> Decimal:
     return (total / count).quantize(CENT, ROUND_HALF_UP) if count else ZERO
+
+
+def last_month(tenant: Tenant, by_visit: bool) -> dt.date | None:
+    """The first day of the latest month a report has data for (UX-5): services count on the
+    day of the visit (``by_visit``), payments on the day of the checkout."""
+    sales = Sale.objects.filter(tenant=tenant, is_voided=False)
+    if by_visit:
+        sales = sales.filter(items__kind=SaleItemKind.SERVICE)
+    latest: dt.date | None = sales.aggregate(latest=Max("performed_on" if by_visit else "date"))[
+        "latest"
+    ]
+    return latest.replace(day=1) if latest else None
 
 
 def service_items(tenant: Tenant, period: Period) -> QuerySet[SaleItem]:
