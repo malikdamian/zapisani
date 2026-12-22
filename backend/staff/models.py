@@ -96,7 +96,7 @@ class StaffService(TenantScopedModel):
 
 
 class StaffStation(TenantScopedModel):
-    """The person's own station of a type: her table. The calendar picks it first."""
+    """A station of the person's own: her table. The calendar picks a free one of hers first."""
 
     staff_member = models.ForeignKey(
         StaffMember,
@@ -104,7 +104,7 @@ class StaffStation(TenantScopedModel):
         related_name="station_links",
         verbose_name=_("staff member"),
     )
-    # The type of ``resource``, kept here so the database allows one own station per type.
+    # The type of ``resource``, copied to find her stations of a type without a join.
     resource_type = models.ForeignKey(
         ResourceType, on_delete=models.CASCADE, related_name="+", verbose_name=_("station type")
     )
@@ -117,7 +117,7 @@ class StaffStation(TenantScopedModel):
         verbose_name_plural = _("own stations")
         constraints = [
             models.UniqueConstraint(
-                fields=["staff_member", "resource_type"], name="unique_staff_member_station_type"
+                fields=["staff_member", "resource"], name="unique_staff_member_station"
             )
         ]
 

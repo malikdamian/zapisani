@@ -33,6 +33,6 @@ export interface StaffMember {
   readonly position: number
   /** The services the person performs. Saving sends the full list. */
   services?: number[]
-  /** The person's own stations, at most one of each type. */
+  /** The person's own stations; there may be several of one type. Saving sends the full list. */
   stations?: number[]
 }

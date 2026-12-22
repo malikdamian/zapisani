@@ -14,7 +14,7 @@ from clients.models import Client
 from core.models import Membership, Perm, Role
 from scheduling.models import ClosedDay, TimeOff, TimeOffKind, TimeOffStatus, WorkShift
 from services.models import Resource, ResourceType
-from staff.models import StaffMember, StaffService
+from staff.models import StaffMember, StaffService, StaffStation
 
 from .conftest import MONDAY, at
 
@@ -60,6 +60,32 @@ def time(value: str) -> dt.datetime:
 
 
 # --- Booking and choosing a station ------------------------------------------------------------
+
+
+def test_a_busy_own_station_gives_the_next_own_one_then_any_other(owner, salon):
+    """FIX-10: Ania has two tables of her own; table 1 is free, but nobody's."""
+    table_3, table_4 = (
+        Resource.objects.create(
+            tenant=salon.tenant, resource_type=salon.tables, name=f"Manicure {number}"
+        )
+        for number in (3, 4)
+    )
+    StaffStation.objects.create(
+        tenant=salon.tenant, staff_member=salon.ania, resource_type=salon.tables, resource=table_4
+    )
+
+    def station(start):
+        response = book(owner, salon, start=start)
+        assert response.status_code == 201, response.json()
+        return response.json()["items"][0]["resource"]
+
+    assert station(at(9)) == salon.table_2.pk
+    book(owner, salon, start=at(10), person=salon.ola, resource=salon.table_2.pk)
+    assert station(at(10)) == table_4.pk
+    book(owner, salon, start=at(11), person=salon.ola, resource=salon.table_2.pk)
+    table_4.is_archived = True
+    table_4.save()
+    assert station(at(11)) in {salon.table_1.pk, table_3.pk}
 
 
 def test_a_visit_gets_its_end_price_and_the_persons_own_table(owner, salon):

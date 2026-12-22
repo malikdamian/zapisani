@@ -150,20 +150,20 @@ def test_services_can_be_set_when_a_person_is_added(owner, nails):
 # --- Own stations --------------------------------------------------------------------------------
 
 
-def test_a_person_has_at_most_one_own_station_of_a_type(owner, ola, tables, tenant_a):
+def test_a_person_may_have_several_own_stations_of_a_type(owner, ola, tables, tenant_a):
     pedicure = ResourceType.objects.create(tenant=tenant_a, name="Pedicure")
     set_unit_count(pedicure, 1)
     seat = pedicure.units.get()
 
     two_tables = patch(owner, ola, {"stations": [tables[0].pk, tables[1].pk]})
-    saved = patch(owner, ola, {"stations": [tables[1].pk, seat.pk]})
+    kept = StaffStation.objects.get(resource=tables[1])
+    saved = patch(owner, ola, {"stations": [tables[1].pk, tables[1].pk, seat.pk]})
+    still = StaffStation.objects.get(resource=tables[1])
     changed = patch(owner, ola, {"stations": [tables[2].pk]})
 
-    assert (two_tables.status_code, two_tables.json()) == (
-        400,
-        {"stations": ["Wybierz najwyżej jedno własne stanowisko każdego typu."]},
-    )
+    assert two_tables.json()["stations"] == [tables[0].pk, tables[1].pk]
     assert saved.json()["stations"] == [tables[1].pk, seat.pk]
+    assert still.pk == kept.pk
     assert changed.json()["stations"] == [tables[2].pk]
     assert list(StaffStation.objects.values_list("resource_type", "resource")) == [
         (tables[2].resource_type_id, tables[2].pk)

@@ -12341,7 +12341,8 @@ components:
           type: array
           items:
             type: integer
-          description: The person's own stations, at most one of each type.
+          description: The person's own stations; there may be several of one type.
+            Saving sends the full list.
         invitation:
           allOf:
           - $ref: '#/components/schemas/StaffInvitationRequest'
@@ -15294,7 +15295,8 @@ components:
           type: array
           items:
             type: integer
-          description: The person's own stations, at most one of each type.
+          description: The person's own stations; there may be several of one type.
+            Saving sends the full list.
       required:
       - first_name
       - id
@@ -15340,7 +15342,8 @@ components:
           type: array
           items:
             type: integer
-          description: The person's own stations, at most one of each type.
+          description: The person's own stations; there may be several of one type.
+            Saving sends the full list.
         invitation:
           allOf:
           - $ref: '#/components/schemas/StaffInvitationRequest'

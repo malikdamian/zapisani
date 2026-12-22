@@ -36,7 +36,7 @@ export interface StaffMemberRequest {
   takes_bookings?: boolean
   /** The services the person performs. Saving sends the full list. */
   services?: number[]
-  /** The person's own stations, at most one of each type. */
+  /** The person's own stations; there may be several of one type. Saving sends the full list. */
   stations?: number[]
   /** Gives the person an account in the app: the new account is linked and gets an invitation. The e-mail of an account already in the business links that account and keeps its role. */
   invitation?: StaffInvitationRequest
