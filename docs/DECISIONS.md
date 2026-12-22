@@ -529,7 +529,7 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - Contacts are noted on the entry: offered, no answer, declined, thinking it over, with who and when.
 - "Umów" opens the usual visit form filled in; saving the visit and closing the entry is one
   transaction (`waitlist_entry` on `POST bookings/`), so two people cannot book the same entry.
-  Cancelling that visit does not put the client back; the panel offers "Dopisz do listy".
+  Cancelling that visit does not put the client back; the panel offers "Dopisz do oczekujących".
 - SMS "Zwolniony termin": a manual message with its own template and the offered time as
   variables; it needs the notification consent like any manual message. It holds nothing: the first
   client to call back gets the time. Automatic offers with a "TAK" reply and joining the list online
@@ -585,12 +585,19 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   she does the service, otherwise the first free person who does. Changing a row moves the rows
   below only if they were back to back. Rows can be removed and reordered; warnings show at their
   row; the footer shows the whole visit ("9:00–11:45 · 2 usługi · 300 zł") and stays at the
-  bottom of the dialog with "Zapisz wizytę". Free-start chips are for the first row. A row lists
+  bottom of the dialog with "Zapisz wizytę". A row lists
   only its person's services, with "Pokaż wszystkie usługi" for the rest (FIX-2). For a returning client a row
   shows her last completed visit with the service ("ostatnio: 200 zł · 75 min · 14.11"), and
   "Użyj" takes that price and length (UX-4); nothing is filled in on its own. The price is the
   one before discounts, and a free service does not count. Client search
   results show the number of completed visits, to tell two clients with one name apart.
+- Booking without dead ends (TEST-1). The form opened from the button has no person: the service
+  chooses her (a free one who does it), and a new hour may choose again until the user picks
+  someone. The service search also finds services of other people under their own heading, and
+  picking one changes the person. An hour can be typed ("9:00", "09:00", "930") and confirmed with
+  Enter or Tab. Free-start chips are for the whole visit, one an hour over the day. A day without a
+  free start says so and offers the next free day (14 days ahead), another person and the
+  waitlist. Saving with something missing marks it and goes to the first missing field.
 - Drag and drop (desktop day and week view, react-big-calendar `withDragAndDrop`): up or down
   changes the start (5-minute steps), another column changes the person, the bottom edge changes
   the length. The target shows the new time and turns red where rules 1–2 forbid it. A plain move

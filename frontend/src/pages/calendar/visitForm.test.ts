@@ -33,9 +33,10 @@ import {
   serviceGroups,
   startsAt,
   timeOptions,
-  defaultPerson,
+  freePerson,
+  matchesTime,
+  othersServices,
   missingFields,
-  nearestStarts,
 } from './visitForm'
 
 const me = (permissions: Me['permissions'], staff_member: number | null = 2) =>
@@ -59,6 +60,41 @@ describe('times', () => {
   it('give the start as a moment and the end as a time', () => {
     expect(startsAt('2027-03-15', '09:30')).toBe('2027-03-15T08:30:00.000Z')
     expect(endLabel('2027-03-15', '09:30', 75)).toBe('10:45')
+  })
+})
+
+describe('matchesTime', () => {
+  const first = (typed: string) =>
+    timeOptions().find((option) => matchesTime(option.label, typed))?.value
+
+  it.each([
+    ['9:00', '09:00'],
+    ['09:00', '09:00'],
+    ['17:45', '17:45'],
+    ['1745', '17:45'],
+    ['930', '09:30'],
+    ['9.30', '09:30'],
+    ['9', '09:00'],
+    ['12', '12:00'],
+    ['00:15', '00:15'],
+    ['25', undefined],
+  ])('%s and Enter choose %s', (typed, time) => {
+    expect(first(typed)).toBe(time)
+  })
+})
+
+describe('othersServices', () => {
+  const services = [
+    service(1, 1, 'Manicure'),
+    service(2, 1, 'Pedicure'),
+    service(3, 1, 'Pedicure stary', { is_archived: true }),
+    service(4, 1, 'Nikt tego nie robi'),
+  ]
+  const people = [{ services: [1] }, { services: [1, 2, 3] }]
+
+  it('are those that only other people do', () => {
+    expect(othersServices(services, people, [1]).map((item) => item.id)).toEqual([2])
+    expect(othersServices(services, people, undefined)).toEqual([])
   })
 })
 
@@ -217,6 +253,25 @@ describe('service rows', () => {
     expect(toMinutes('10:15:00')).toBe(615)
   })
 
+  it('start rows without a time when the one above ends', () => {
+    const rows = [row(null, 60), row(null, 30), row(null, 15)]
+
+    expect(times(changeRow(rows, 0, { time: '09:00' }))).toEqual(['09:00', '10:00', '10:30'])
+  })
+
+  it('keep the person at a new hour while she is free, else take the first free one', () => {
+    const people = [
+      { id: 1, services: [10] },
+      { id: 2, services: [10] },
+    ]
+    const busy = [{ person: 1, from: 600, to: 660 }]
+    const works = () => true
+
+    expect(freePerson(10, 1, people, 660, 720, works, busy)).toBe(1)
+    expect(freePerson(10, 1, people, 630, 690, works, busy)).toBe(2)
+    expect(freePerson(10, 1, people, 630, 690, () => false, busy)).toBe(1)
+  })
+
   it('choose the person above if she does the service, else the first free one who does', () => {
     const people = [
       { id: 1, services: [10] },
@@ -261,32 +316,11 @@ describe('a new client from the search', () => {
   })
 })
 
-describe('defaultPerson', () => {
-  const people = [{ id: 1 }, { id: 2 }, { id: 3 }]
-
-  it('starts with the logged-in person when she works, else the first one working', () => {
-    expect(defaultPerson(people, { staff_member: 2 }, (id) => id !== 1)).toBe(2)
-    expect(defaultPerson(people, { staff_member: 1 }, (id) => id === 3)).toBe(3)
-    expect(defaultPerson(people, { staff_member: null }, () => false)).toBeNull()
-    expect(defaultPerson([{ id: 5 }], { staff_member: null }, () => false)).toBe(5)
-  })
-})
-
 describe('missingFields', () => {
   it('lists what the form still needs, in its order', () => {
-    expect(missingFields({ client: false, service: true, person: true, time: false })).toEqual([
-      'client',
-      'time',
-    ])
-  })
-})
-
-describe('nearestStarts', () => {
-  it('keeps the next free starts in the salon time', () => {
-    const now = new Date('2027-03-15T10:02:00+01:00')
-    const starts = ['09:00', '10:00', '10:05', '10:10'].map((time) => `2027-03-15T${time}:00+01:00`)
-
-    expect(nearestStarts(starts, now, 2)).toEqual(['10:05', '10:10'])
+    expect(
+      missingFields({ client: false, service: true, person: true, time: false, minutes: true }),
+    ).toEqual(['client', 'time'])
   })
 })
 

@@ -61,7 +61,7 @@ const NOTE_LENGTH = 500
 
 type Props = { draft: WaitlistDraft | null; onClose: () => void; onSaved?: () => void }
 
-/** "Dopisz do listy oczekujących" (WL-2, mockup "Dopisz"), also for changing an entry. */
+/** "Dopisz do oczekujących" (WL-2, mockup "Dopisz"), also for changing an entry. */
 export function WaitlistModal({ draft, onClose, onSaved }: Props) {
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)')

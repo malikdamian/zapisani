@@ -88,7 +88,7 @@ export function visitDraft(
   }
 }
 
-/** "Dopisz do listy" on a cancelled visit: she waits for its first service. */
+/** "Dopisz do oczekujących" on a cancelled visit: she waits for its first service. */
 export function draftAfterCancelling(
   booking: Booking,
   services: readonly Service[],
