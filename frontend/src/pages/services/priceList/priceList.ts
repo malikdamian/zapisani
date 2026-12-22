@@ -1,4 +1,4 @@
-import type { Service, ServiceCategory } from '../../../api/generated/model'
+import type { Service, ServiceBulkRequest, ServiceCategory } from '../../../api/generated/model'
 
 /** Lower case without Polish marks, so "zel" finds "Żel" and "lak" finds "łak". */
 export function searchKey(text: string): string {
@@ -51,4 +51,47 @@ export function serviceStaff(
     for (const id of person.services ?? []) names.set(id, [...(names.get(id) ?? []), name])
   }
   return names
+}
+
+export const UNCHANGED = 'unchanged'
+export const NO_STATION = 'none'
+
+/** The dialog for many services: each field keeps its value unless another one is chosen. */
+export type BulkChoice = { vat: string; consent: string; station: string }
+
+/** Only the chosen fields, as the API wants them; null when nothing is chosen. */
+export function bulkChanges(choice: BulkChoice): Omit<ServiceBulkRequest, 'ids'> | null {
+  const changes: Omit<ServiceBulkRequest, 'ids'> = {}
+  if (choice.vat === '23' || choice.vat === '8') changes.vat_rate = choice.vat
+  if (choice.consent !== UNCHANGED) changes.requires_consent = choice.consent === 'yes'
+  if (choice.station !== UNCHANGED)
+    changes.resource_type = choice.station === NO_STATION ? null : Number(choice.station)
+  return Object.keys(changes).length ? changes : null
+}
+
+/** Ticks all of the ids, or unticks them when every one is ticked already. */
+export function toggleAll(
+  selected: ReadonlySet<number>,
+  ids: readonly number[],
+): ReadonlySet<number> {
+  const next = new Set(selected)
+  const all = ids.every((id) => selected.has(id))
+  for (const id of ids) {
+    if (all) next.delete(id)
+    else next.add(id)
+  }
+  return next
+}
+
+/** The ticked services that can be on the list: a tick stays while a search hides the row, but
+ * not on an archived service that is no longer shown. */
+export function selectedServices(
+  categories: readonly ServiceCategory[],
+  selected: ReadonlySet<number>,
+  showArchived: boolean,
+): Service[] {
+  return categories
+    .filter((category) => showArchived || !category.is_archived)
+    .flatMap((category) => category.services)
+    .filter((service) => selected.has(service.id) && (showArchived || !service.is_archived))
 }
