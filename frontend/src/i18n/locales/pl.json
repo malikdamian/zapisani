@@ -443,6 +443,12 @@
   },
   "calendar": {
     "today": "Dziś",
+    "pickDate": "{{date}}: wybierz inną datę",
+    "filter": {
+      "button": "Filtry",
+      "label": "Pokaż wizyty",
+      "active": "Filtry: {{filter}}"
+    },
     "shift": {
       "title": "Grafik: {{name}}, {{date}}",
       "hint": "Godziny pracy tego dnia. Zmiana trafia od razu do grafiku.",
@@ -515,7 +521,7 @@
     },
     "legend": {
       "title": "Statusy",
-      "open": "Statusy wizyt",
+      "open": "Pomoc: statusy i przesuwanie wizyt",
       "scheduled": "Zaplanowana",
       "confirmed": "Potwierdzona",
       "completed": "Zakończona (wyblakła)",
@@ -541,8 +547,7 @@
     "cannotMove": "Nie da się przenieść: {{reason}}",
     "changedElsewhere": "Wizyta zmieniła się na innym urządzeniu. Pokazuję aktualny stan.",
     "ownColumnOnly": "Możesz przenosić tylko swoje wizyty w swojej kolumnie.",
-    "hint": "Wizyty można przeciągać: w górę i w dół zmienia godzinę, do innej kolumny zmienia osobę, dolna krawędź zmienia czas trwania.",
-    "hintOk": "Rozumiem"
+    "hint": "Wizyty można przeciągać: w górę i w dół zmienia godzinę, do innej kolumny zmienia osobę, dolna krawędź zmienia czas trwania."
   },
   "again": {
     "button": "Umów ponownie",

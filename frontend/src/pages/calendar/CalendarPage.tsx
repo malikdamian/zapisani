@@ -62,7 +62,8 @@ import classes from './CalendarPage.module.css'
 import { canEdit } from '../staff/schedule/schedule'
 import { CalendarTabs } from './CalendarTabs'
 import { ShiftDayModal, type ShiftTarget } from './ShiftDayModal'
-import { CalendarToolbar } from './CalendarToolbar'
+import { CalendarLegend, CalendarToolbar } from './CalendarToolbar'
+import { useFillHeight } from './useFillHeight'
 import { type VisitDraft, VisitModal } from './VisitModal'
 import { PhoneDay } from './PhoneDay'
 import { useCalendarSync } from './sync'
@@ -157,8 +158,7 @@ export function CalendarPage() {
     isBlockEvent(event)
       ? !event.block.all_day && mayChangeBlock(event.block, me)
       : canDrag(event.booking, me)
-  const hintKey = `zapisani.dragHint.${me.id}`
-  const [dragHint, setDragHint] = useState(() => !localStorage.getItem(hintKey))
+  const { ref: gridRef, height: gridHeight } = useFillHeight()
   const wide = useMediaQuery('(min-width: 75em)')
   const bookable = canBook(me)
   // The person picked since the page opened; until then whose day it starts on.
@@ -298,27 +298,9 @@ export function CalendarPage() {
     <Stack gap="xs">
       <VisuallyHidden component="h1">{t('modules.calendar')}</VisuallyHidden>
       <Group justify="space-between" wrap="nowrap" gap="sm">
-        <Group gap="md" wrap="nowrap" style={{ minWidth: 0 }}>
-          <CalendarTabs active="day" />
-          {dragHint && bookable && !phone && view !== 'month' && (
-            <Group gap={4} wrap="nowrap" visibleFrom="md" style={{ minWidth: 0 }}>
-              <Text size="xs" c="dimmed" truncate>
-                {t('move.hint')}
-              </Text>
-              <Button
-                size="compact-xs"
-                variant="subtle"
-                onClick={() => {
-                  localStorage.setItem(hintKey, '1')
-                  setDragHint(false)
-                }}
-              >
-                {t('move.hintOk')}
-              </Button>
-            </Group>
-          )}
-        </Group>
-        <Group gap="sm" wrap="nowrap">
+        <CalendarTabs active="day" />
+        <Group gap="sm" wrap="nowrap" ml="auto">
+          {!phone && view !== 'month' && <CalendarLegend bookable={bookable} />}
           {blocking && !phone && (
             <Button
               variant="default"
@@ -372,7 +354,6 @@ export function CalendarPage() {
             onPrefs={updatePrefs}
             people={people}
             person={person}
-            bookable={bookable}
           />
           {view === 'month' ? (
             <MonthView
@@ -390,7 +371,7 @@ export function CalendarPage() {
             />
           ) : (
             <>
-              <Group align="flex-start" wrap="nowrap" gap="sm">
+              <Group ref={gridRef} h={gridHeight} align="stretch" wrap="nowrap" gap="sm">
                 <Paper
                   withBorder
                   className={`${classes.calendar} ${prefs.view === 'week' ? classes.week : ''}`}
@@ -573,7 +554,8 @@ export function CalendarPage() {
                   )}
                 </Paper>
                 {prefs.sidePanel && (
-                  <Stack w={300} visibleFrom="lg" style={{ flex: 'none' }}>
+                  // A long visit scrolls here, not the whole page.
+                  <Stack w={300} visibleFrom="lg" style={{ flex: 'none', overflowY: 'auto' }}>
                     {wide && panel ? (
                       <Paper withBorder p="sm">
                         {panel}

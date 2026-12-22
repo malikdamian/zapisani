@@ -495,9 +495,12 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - Day view by default; the user can switch to week (one person) and the app remembers the view,
   the status filter and the hidden people per user, but always opens on today. Switching the
   view changes only the person control; the other controls stay where they are.
-- The grid gets the most room (FIX-5): tabs, actions and the toolbar fit in two compact rows, the
-  shown day is large, and the month picker column and the main menu can be hidden (remembered per
-  person). The app name in the header opens the calendar and reloads its data.
+- The grid gets the most room (FIX-5, UX-1): tabs, actions and the toolbar fit in two compact
+  rows, also at 1366 px with the menu open, and the grid ends at the bottom of the window, so the
+  page does not scroll. The status filter is in "Filtry", which names a filter other than all;
+  the help for dragging is in the "?" legend. The shown day is large and opens a date picker, and
+  the month picker column and the main menu can be hidden (remembered per person). The month view
+  picks its person in a list, like the other views. The app name in the header opens the calendar and reloads its data.
 - A click on a person's column header (day view) opens that day's shift, for whoever may edit
   her schedule; a "no shift" or "outside the schedule" warning in the visit form offers the same
   editor (FIX-6). Shifts and visits are half-open ranges: a visit may end when the shift ends.
@@ -544,8 +547,8 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   saves at once, with a toast "Przeniesiono: … · Cofnij" for 10 seconds. A dialog appears only for
   warnings of rules 3–4 ("Zapisz mimo to" with `override_booking_rules`) or a visit with several
   services ("Przesuń całą wizytę", the default, keeping the gaps, or "Tylko tę usługę"; moving to
-  another person moves only that item). A grab cursor, a handle on hover and a one-time hint
-  "Wizyty można przeciągać" make it easy to notice. Only scheduled and confirmed visits drag, and
+  another person moves only that item). A grab cursor and a handle on hover make it easy to
+  notice, and the "?" legend explains it. Only scheduled and confirmed visits drag, and
   only for people who may change the visit (`manage_own_bookings` only within her own column).
   A 409 puts the tile back with "Wizyta zmieniła się na innym urządzeniu".
 - Phone: no dragging; the visit details have "Przenieś", the edit form opened on the date and

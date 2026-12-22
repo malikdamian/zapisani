@@ -15,10 +15,11 @@ export function CalendarTabs({ active }: { active: 'day' | 'toClose' }) {
   if (!shown) return null
   return (
     <Tabs
+      style={{ flex: 'none' }}
       value={active}
       onChange={(value) => void navigate(value === 'toClose' ? '/calendar/to-close' : '/calendar')}
     >
-      <Tabs.List>
+      <Tabs.List style={{ flexWrap: 'nowrap' }}>
         <Tabs.Tab value="day">{t('calendar.tabs.day')}</Tabs.Tab>
         <Tabs.Tab value="toClose">
           {t('calendar.tabs.toClose', { count: open.data?.length ?? 0 })}

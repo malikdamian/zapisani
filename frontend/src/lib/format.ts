@@ -96,6 +96,12 @@ export function formatDayInText(value: string): string {
   return dayjs(value).format('D MMMM YYYY')
 }
 
+/** A day title without the year of today: "Sobota, 12 grudnia", but "Piątek, 1 stycznia 2027". */
+export function formatDayHeading(value: string, today: string): string {
+  const title = formatDayTitle(value)
+  return dayjs(value).isSame(today, 'year') ? title.replace(/ \d{4}$/, '') : title
+}
+
 /** "2026-12-12" → "Sobota, 12 grudnia 2026", a day as a page title. */
 export function formatDayTitle(value: string): string {
   const day = formatLongDay(value)
