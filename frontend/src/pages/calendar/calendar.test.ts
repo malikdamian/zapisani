@@ -87,6 +87,7 @@ describe('prefs', () => {
       hidden: [2, 5],
       person: 3,
       monthPerson: 4,
+      sidePanel: false,
     }
     savePrefs(7, prefs, fake)
 

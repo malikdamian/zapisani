@@ -1,5 +1,18 @@
-import { AppShell, Badge, Burger, Divider, Group, NavLink, Text } from '@mantine/core'
+import {
+  ActionIcon,
+  AppShell,
+  Badge,
+  Burger,
+  Divider,
+  Group,
+  NavLink,
+  Text,
+  UnstyledButton,
+} from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand } from '@tabler/icons-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 
@@ -20,11 +33,23 @@ export function AppLayout() {
   const { pathname } = useLocation()
   const [menuOpened, menu] = useDisclosure()
   const menuItems = menuModules(me.permissions)
+  const queryClient = useQueryClient()
+  // Hidden on a laptop to give the calendar the full width (FIX-5); remembered per person.
+  const menuKey = `zapisani.menuHidden.${me.id}`
+  const [menuHidden, setMenuHidden] = useState(() => localStorage.getItem(menuKey) === '1')
+  const toggleMenu = () => {
+    localStorage.setItem(menuKey, menuHidden ? '0' : '1')
+    setMenuHidden(!menuHidden)
+  }
 
   return (
     <AppShell
       header={{ height: 60 }}
-      navbar={{ width: 230, breakpoint: 'sm', collapsed: { mobile: !menuOpened } }}
+      navbar={{
+        width: 230,
+        breakpoint: 'sm',
+        collapsed: { mobile: !menuOpened, desktop: menuHidden },
+      }}
       padding="lg"
     >
       <AppShell.Header>
@@ -37,9 +62,33 @@ export function AppLayout() {
               size="sm"
               aria-label={t('shell.toggleMenu')}
             />
-            <Text fw={700} size="lg">
-              {t('app.name')}
-            </Text>
+            <ActionIcon
+              variant="subtle"
+              color="gray"
+              visibleFrom="sm"
+              aria-label={t(menuHidden ? 'shell.showMenu' : 'shell.hideMenu')}
+              aria-pressed={!menuHidden}
+              onClick={toggleMenu}
+            >
+              {menuHidden ? (
+                <IconLayoutSidebarLeftExpand size={16} />
+              ) : (
+                <IconLayoutSidebarLeftCollapse size={16} />
+              )}
+            </ActionIcon>
+            <UnstyledButton
+              component={Link}
+              to={startPath(me.permissions)}
+              aria-label={t('shell.home')}
+              onClick={() => {
+                menu.close()
+                void queryClient.invalidateQueries()
+              }}
+            >
+              <Text fw={700} size="lg">
+                {t('app.name')}
+              </Text>
+            </UnstyledButton>
           </Group>
           <Group gap="sm" wrap="nowrap">
             <QuickSearch />
