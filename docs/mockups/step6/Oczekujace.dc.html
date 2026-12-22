@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Oczekujące</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 900px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="ZwolnionyTermin.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 20px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Kalendarz</h1>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e4df"><a href="ZwolnionyTermin.dc.html" style="padding: 10px 16px; color: #1d1d1b">Dzień</a><a href="#" style="padding: 10px 16px; color: #1d1d1b">Do rozliczenia (3)</a><a href="Oczekujace.dc.html" style="padding: 10px 16px; color: #1d1d1b; border-bottom: 2px solid #0f5f57; font-weight: 500">Oczekujące (5)</a></div>
+
+<div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="2"><button onClick="{{c.pick}}" style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; cursor: pointer; font-weight: 500">{{c.l}}</button></sc-for>
+<select aria-label="Usługa" onChange="{{setSvc}}" style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; background: #fff"><sc-for list="{{svcs}}" as="s" hint-placeholder-count="3"><option value="{{s}}">{{s}}</option></sc-for></select>
+<select aria-label="Pracownica" onChange="{{setWho}}" style="height: 34px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 10px; background: #fff"><sc-for list="{{whos}}" as="s" hint-placeholder-count="3"><option value="{{s}}">{{s}}</option></sc-for></select>
+<span style="flex: 1"></span>
+<a href="Dopisz.dc.html" style="box-sizing: border-box; height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; color: #fff">+ Dopisz klientkę</a>
+</div>
+<sc-if value="{{bulk}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 10px; align-items: center; background: #cfe6e1; border-radius: 8px; padding: 8px 14px"><strong>{{bulkText}}</strong><span style="flex: 1"></span><button onClick="{{bulkClose}}" style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b">Zdejmij z listy</button><button onClick="{{bulkClear}}" style="border: 0; background: none; cursor: pointer; color: #0f5f57; font-weight: 600">Odznacz</button></div></sc-if>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px">
+<div style="display: grid; grid-template-columns: 36px 1.3fr 1.4fr 1.5fr 1.2fr 220px; gap: 12px; padding: 10px 16px; font-size: 12px; color: #5f5f5a; border-bottom: 1px solid #e4e4df"><span></span><span>Klientka</span><span>Na co czeka</span><span>Kiedy jej pasuje</span><span>Ostatni kontakt</span><span></span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><div style="border-bottom: 1px solid #f0f0ec">
+<div style="display: grid; grid-template-columns: 36px 1.3fr 1.4fr 1.5fr 1.2fr 220px; gap: 12px; padding: 14px 16px; align-items: center">
+<input type="checkbox" aria-label="Zaznacz" checked="{{r.on}}" onChange="{{r.toggle}}" style="width: 18px; height: 18px">
+<div><a href="#" style="font-weight: 600">{{r.name}}</a><div style="font-size: 13px; color: #5f5f5a">{{r.phone}}</div></div>
+<div><div style="font-weight: 500">{{r.service}}</div><div style="font-size: 13px; color: #5f5f5a">{{r.who}}</div></div>
+<div><div>{{r.when}}</div><div style="font-size: 13px; color: #5f5f5a">{{r.range}}</div><sc-if value="{{r.note}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #5f5f5a; font-style: italic">{{r.note}}</div></sc-if></div>
+<div><div>{{r.contact}}</div><div style="font-size: 13px; color: #5f5f5a">{{r.waits}}</div></div>
+<div style="display: flex; gap: 6px; justify-content: flex-end; position: relative"><button onClick="{{r.check}}" style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b">Sprawdź terminy</button><button aria-label="Więcej" onClick="{{r.more}}" style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; padding: 0 10px">⋯</button>
+<sc-if value="{{r.menu}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 0; top: 40px; width: 230px; background: #fff; border: 1px solid #e4e4df; border-radius: 10px; box-shadow: 0 10px 30px #0002; padding: 6px; z-index: 5; display: flex; flex-direction: column"><sc-for list="{{r.items}}" as="i" hint-placeholder-count="4"><button onClick="{{i.go}}" style="border: 0; background: none; text-align: left; padding: 9px 10px; border-radius: 6px; cursor: pointer; color: {{i.color}}">{{i.l}}</button></sc-for></div></sc-if></div>
+</div>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div style="margin: 0 16px 14px 64px; background: #fafaf7; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 13px">{{r.slotTitle}}</strong><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{r.slots}}" as="s" hint-placeholder-count="3"><button style="height: 36px; padding: 0 14px; border: 1px solid #0f5f57; border-radius: 8px; background: #fff; color: #0f5f57; font-weight: 600; cursor: pointer">{{s}}</button></sc-for></div><span style="font-size: 12px; color: #5f5f5a">{{r.slotHelp}}</span></div></sc-if>
+</div></sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 36px; text-align: center; color: #5f5f5a"><strong style="color: #1d1d1b">Nikt nie czeka na termin</strong><div style="margin-top: 4px">Gdy klientka chce zajęty termin, dopisz ją tutaj zamiast do zeszytu.</div></div></sc-if>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+
+class Component extends DCLogic {
+  state = { tab: 'wait', svc: 'Wszystkie usługi', who: 'Wszystkie pracownice', open: 1, menu: 0, sel: [], gone: [], contact: {} };
+  renderVals() {
+    const st = this.state;
+    const D = [
+      { id: 1, name: 'Natalia Sowa', phone: '601 234 567', service: 'manicure hybrydowy', who: 'tylko Basia N.', when: 'pon–pt, po 15:00', range: '22.12–19.01', note: '', contact: 'jeszcze nie dzwoniono', waits: 'czeka 9 dni · dodała Basia N.', slots: ['śr 23.12 · 15:00 · Basia', 'pon 28.12 · 16:00 · Basia', 'wt 29.12 · 15:00 · Basia'] },
+      { id: 2, name: 'Karolina Mazur', phone: '730 222 914', service: 'oczyszczanie wodorowe', who: 'dowolna pracownica', when: 'dowolny dzień, 9:00–13:00', range: '22.12–15.01', note: 'może przyjść z dnia na dzień', contact: 'nie odebrała, pon 21.12 14:10', waits: 'czeka 6 dni · dodała Właścicielka', slots: ['śr 23.12 · 9:00 · Anna', 'śr 23.12 · 11:30 · Dorota'] },
+      { id: 3, name: 'Agnieszka Bąk', phone: '660 451 009', service: 'laminacja brwi', who: 'Anna M. lub Dorota W.', when: 'sob', range: '26.12–16.01', note: '', contact: 'zastanawia się, wt 22.12 9:40', waits: 'czeka 4 dni · dodała Anna M.', slots: [] },
+      { id: 4, name: 'Iwona Pawlak', phone: '512 888 103', service: 'pedicure hybrydowy', who: 'tylko Basia N.', when: 'śr i czw, po 14:00', range: '22.12–19.01', note: '', contact: 'jeszcze nie dzwoniono', waits: 'czeka 2 dni · dodała Basia N.', slots: ['śr 23.12 · 15:00 · Basia', 'śr 30.12 · 14:30 · Basia'] },
+      { id: 5, name: 'Olga Rudnik', phone: '698 310 440', service: 'manicure hybrydowy', who: 'dowolna pracownica', when: 'dowolny dzień i godzina', range: '22.12–31.12', note: 'przed sylwestrem', contact: 'wysłano SMS, wt 22.12 10:05', waits: 'czeka od dziś · dodała Dorota W.', slots: ['śr 23.12 · 12:15 · Dorota', 'śr 23.12 · 15:00 · Basia', 'pon 28.12 · 9:00 · Dorota'] },
+      { id: 6, old: true, name: 'Marta Zielna', phone: '505 118 220', service: 'laminacja brwi', who: 'dowolna pracownica', when: 'pt, po 16:00', range: '10.11–08.12', note: '', contact: 'odmówiła, śr 02.12 12:20', waits: 'termin minął 14 dni temu', slots: [] }
+    ];
+    const left = D.filter((d) => !st.gone.includes(d.id));
+    const wait = left.filter((d) => !d.old), old = left.filter((d) => d.old);
+    const shown = (st.tab === 'wait' ? wait : old).filter((d) => (st.svc === 'Wszystkie usługi' || d.service === st.svc) && (st.who === 'Wszystkie pracownice' || d.who.includes(st.who) || d.who === 'dowolna pracownica'));
+    const drop = (ids) => this.setState({ gone: [...st.gone, ...ids], sel: [], menu: 0 });
+    const chip = (k, l) => ({ l, bg: st.tab === k ? '#cfe6e1' : '#fff', border: st.tab === k ? '#0f5f57' : '#d6d6d0', pick: () => this.setState({ tab: k, sel: [], open: 0, menu: 0 }) });
+    const note = (id, t) => () => this.setState({ contact: { ...st.contact, [id]: t + ', teraz' }, menu: 0 });
+    return {
+      chips: [chip('wait', 'Czekają (' + wait.length + ')'), chip('old', 'Po terminie (' + old.length + ')')],
+      svcs: ['Wszystkie usługi', ...new Set(D.map((d) => d.service))], whos: ['Wszystkie pracownice', 'Basia N.', 'Anna M.', 'Dorota W.'],
+      setSvc: (e) => this.setState({ svc: e.target.value }), setWho: (e) => this.setState({ who: e.target.value }),
+      bulk: st.sel.length > 0, bulkText: 'Zaznaczone: ' + st.sel.length, bulkClose: () => drop(st.sel), bulkClear: () => this.setState({ sel: [] }),
+      empty: shown.length === 0,
+      rows: shown.map((d) => ({ ...d, contact: st.contact[d.id] || d.contact, on: st.sel.includes(d.id), open: st.open === d.id, menu: st.menu === d.id,
+        toggle: () => this.setState({ sel: st.sel.includes(d.id) ? st.sel.filter((x) => x !== d.id) : [...st.sel, d.id] }),
+        check: () => this.setState({ open: st.open === d.id ? 0 : d.id, menu: 0 }), more: () => this.setState({ menu: st.menu === d.id ? 0 : d.id }),
+        slotTitle: d.slots.length ? 'Najbliższe pasujące terminy' : 'Brak pasujących terminów w ciągu 14 dni',
+        slotHelp: d.slots.length ? 'Kliknij termin, aby otworzyć wypełniony formularz wizyty.' : 'Gdy coś się zwolni, podpowiemy to przy odwołanej lub przeniesionej wizycie.',
+        items: [
+          { l: 'Nie odebrała', color: '#1d1d1b', go: note(d.id, 'nie odebrała') }, { l: 'Zastanawia się', color: '#1d1d1b', go: note(d.id, 'zastanawia się') }, { l: 'Odmówiła terminu', color: '#1d1d1b', go: note(d.id, 'odmówiła') },
+          { l: d.old ? 'Przedłuż o 4 tygodnie' : 'Edytuj', color: '#1d1d1b', go: () => this.setState({ menu: 0 }) }, { l: 'Zdejmij z listy', color: '#b42318', go: () => drop([d.id]) }
+        ] }))
+    };
+  }
+}
+
+</script>
+</body>
+</html>

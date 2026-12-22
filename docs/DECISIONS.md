@@ -1,4 +1,4 @@
-# Decisions (as of 2026-12-11)
+# Decisions (as of 2026-12-22)
 
 ## Product
 - Working name: **Zapisani** (may change; do not hard-code it in models or the database).
@@ -6,8 +6,9 @@
 - Phases:
   1. **Stage 0** – foundation + Finance module.
   2. **Salon MVP** – used by staff, built in steps: (1) services, stations and team; (2) clients;
-     (3) calendar; (4) checkout and pay; (5) SMS; (6) switch-over from Beautymanago.
-  3. **Phase 2** – online booking via link, waitlist, packages (karnety), service add-ons, consent signing
+     (3) calendar; (4) checkout and pay; (5) SMS and e-mail; (6) waitlist, brought forward from
+     Phase 2 because it replaces a paper notebook. The switch-over from Beautymanago runs alongside.
+  3. **Phase 2** – online booking via link, packages (karnety), service add-ons, consent signing
      on a tablet, SMS campaigns, full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
@@ -502,6 +503,33 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - Module "SMS i e-mail" (tabs Wiadomości, Szablony, Ustawienia) needs `manage_messaging` (owner and
   manager by default). Anyone who can change a visit can send a manual message about it; anyone
   who sees a visit sees its messages.
+
+## Waitlist
+- Replaces the salon's paper notebook: a client who wants a taken time is written down, and the app
+  shows who is waiting when a time frees up. Third calendar tab, "Oczekujące (N)", for everyone
+  with `manage_own_bookings` or `manage_all_bookings` (also without `cash_desk`). No flag of its own:
+  they all see and change the whole list, and booking follows the usual rules.
+- Entry: client, one service, optional length, people (none = anyone), dates from–to (default today
+  and 4 weeks), weekdays and hours (none = any), a note (not for health information). Status
+  waiting, booked or closed. "Po terminie" is worked out from the last date, not stored; such
+  entries stay and can be prolonged. Merging clients moves their entries.
+- Match: a waiting entry fits a freed time when the date, weekday and person fit and `free_slots`
+  has a future start that overlaps the freed time, not before the client's "from" hour and ending by
+  her "to" hour. So shifts, blocks, stations and a free gap next to the freed time all count.
+- The hint "Na ten termin czekają N osób" is in the visit panel after a cancellation by the client and
+  after a move (for the old time), not after a cancellation by the salon. Nothing is stored: opening
+  the cancelled visit again computes it again. Longest waiting first; whoever declined this very
+  time goes last.
+- "Sprawdź terminy" on an entry: her first 5 matching starts in 14 days, at most one per person and
+  day.
+- Contacts are noted on the entry: offered, no answer, declined, thinking it over, with who and when.
+- "Umów" opens the usual visit form filled in; saving the visit and closing the entry is one
+  transaction (`waitlist_entry` on `POST bookings/`), so two people cannot book the same entry.
+  Cancelling that visit does not put the client back; the panel offers "Dopisz do listy".
+- SMS "Zwolniony termin": a manual message with its own template and the offered time as
+  variables; it needs the notification consent like any manual message. It holds nothing: the first
+  client to call back gets the time. Automatic offers with a "TAK" reply and joining the list online
+  come later.
 
 ## Main calendar view
 - Variant A: staff in columns, built with react-big-calendar resources.

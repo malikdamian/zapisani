@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Oczekujące na telefonie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 900px; margin: 0 auto; font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; font-size: 15px; position: relative; padding-bottom: 88px; box-sizing: border-box">
+<header style="height: 56px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 16px"><strong style="font-size: 18px">Zapisani</strong><span style="width: 34px; height: 34px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px">AM</span></header>
+<div style="display: flex; background: #fff; border-bottom: 1px solid #e4e4df; font-size: 14px; white-space: nowrap"><a href="#" style="padding: 12px 14px; color: #1d1d1b">Dzień</a><a href="#" style="padding: 12px 14px; color: #1d1d1b">Do rozliczenia (3)</a><a href="#" style="padding: 12px 14px; color: #1d1d1b; font-weight: 600; border-bottom: 2px solid #0f5f57">Oczekujące (3)</a></div>
+<main style="padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline"><strong style="font-size: 16px">{{r.name}}</strong><span style="flex: 1"></span><span style="font-size: 13px; color: #5f5f5a">{{r.waits}}</span></div>
+<div>{{r.service}} · {{r.who}}</div>
+<div style="color: #5f5f5a; font-size: 14px">{{r.when}}</div>
+<div style="font-size: 14px; color: #5f5f5a">{{r.contact}}</div>
+<div style="display: flex; gap: 8px"><a href="{{r.tel}}" style="flex: 1; height: 44px; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center">Zadzwoń</a><button onClick="{{r.check}}" style="flex: 1; height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; font-size: 15px; cursor: pointer; color: #1d1d1b">Terminy</button><button aria-label="Więcej" onClick="{{r.more}}" style="width: 44px; height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; cursor: pointer; color: #1d1d1b">⋯</button></div>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{r.slots}}" as="s" hint-placeholder-count="2"><button style="height: 44px; border: 1px solid #0f5f57; border-radius: 8px; background: #fff; color: #0f5f57; font-weight: 600; font-size: 15px; cursor: pointer">{{s}}</button></sc-for></div></sc-if>
+</div></sc-for>
+</main>
+<a href="#" style="position: absolute; right: 16px; bottom: 20px; height: 52px; padding: 0 20px; border-radius: 999px; background: #0f5f57; color: #fff; font-weight: 700; display: flex; align-items: center; box-shadow: 0 6px 18px #0003">+ Dopisz</a>
+<sc-if value="{{sheet}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: #1d1d1b55; display: flex; align-items: flex-end"><div style="width: 100%; background: #fff; border-radius: 16px 16px 0 0; padding: 18px 16px 24px; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 17px; margin-bottom: 6px">{{sheetName}}</strong><sc-for list="{{acts}}" as="a" hint-placeholder-count="6"><button onClick="{{a.go}}" style="height: 48px; border: 0; border-bottom: 1px solid #f0f0ec; background: none; text-align: left; font-size: 16px; cursor: pointer; color: {{a.color}}">{{a.l}}</button></sc-for></div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+
+class Component extends DCLogic {
+  state = { open: 1, sheet: 0, contact: {}, gone: [] };
+  renderVals() {
+    const st = this.state;
+    const D = [
+      { id: 1, name: 'Natalia Sowa', phone: '601234567', service: 'manicure hybrydowy', who: 'Basia', when: 'pon–pt, po 15:00, do 19.01', waits: '9 dni', contact: 'jeszcze nie dzwoniono', slots: ['śr 23.12 · 15:00 · Basia', 'pon 28.12 · 16:00 · Basia'] },
+      { id: 2, name: 'Karolina Mazur', phone: '730222914', service: 'oczyszczanie wodorowe', who: 'dowolna', when: 'dowolny dzień, 9:00–13:00, do 15.01', waits: '6 dni', contact: 'nie odebrała, pon 21.12 14:10', slots: ['śr 23.12 · 9:00 · Anna', 'śr 23.12 · 11:30 · Dorota'] },
+      { id: 3, name: 'Olga Rudnik', phone: '698310440', service: 'manicure hybrydowy', who: 'dowolna', when: 'dowolny dzień, do 31.12', waits: 'od dziś', contact: 'wysłano SMS, wt 22.12 10:05', slots: ['śr 23.12 · 12:15 · Dorota'] }
+    ];
+    const cur = D.find((d) => d.id === st.sheet), done = (t) => () => this.setState({ contact: { ...st.contact, [st.sheet]: t + ', teraz' }, sheet: 0 });
+    return {
+      rows: D.filter((d) => !st.gone.includes(d.id)).map((d) => ({ ...d, tel: 'tel:+48' + d.phone, contact: st.contact[d.id] || d.contact, open: st.open === d.id, check: () => this.setState({ open: st.open === d.id ? 0 : d.id }), more: () => this.setState({ sheet: d.id }) })),
+      sheet: !!cur, sheetName: cur ? cur.name : '',
+      acts: [{ l: 'Nie odebrała', color: '#1d1d1b', go: done('nie odebrała') }, { l: 'Zastanawia się', color: '#1d1d1b', go: done('zastanawia się') }, { l: 'Odmówiła terminu', color: '#1d1d1b', go: done('odmówiła') }, { l: 'Edytuj', color: '#1d1d1b', go: () => this.setState({ sheet: 0 }) }, { l: 'Zdejmij z listy', color: '#b42318', go: () => this.setState({ gone: [...st.gone, st.sheet], sheet: 0 }) }, { l: 'Anuluj', color: '#5f5f5a', go: () => this.setState({ sheet: 0 }) }]
+    };
+  }
+}
+</script>
+</body>
+</html>
