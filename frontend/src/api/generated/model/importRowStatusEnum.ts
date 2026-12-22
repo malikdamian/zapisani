@@ -8,6 +8,7 @@
 /**
  * * `new` - new
  * * `update` - update
+ * * `unchanged` - unchanged
  * * `duplicate` - duplicate
  * * `skipped` - skipped
  */
@@ -16,6 +17,7 @@ export type ImportRowStatusEnum = (typeof ImportRowStatusEnum)[keyof typeof Impo
 export const ImportRowStatusEnum = {
   new: 'new',
   update: 'update',
+  unchanged: 'unchanged',
   duplicate: 'duplicate',
   skipped: 'skipped',
 } as const

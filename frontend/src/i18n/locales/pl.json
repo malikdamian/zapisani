@@ -1578,7 +1578,8 @@
       },
       "status": {
         "new": "nowa",
-        "update": "aktualizacja",
+        "update": "zmieniona",
+        "unchanged": "bez zmian",
         "duplicate": "duplikat",
         "skipped": "pominięta"
       },

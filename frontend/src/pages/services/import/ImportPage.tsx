@@ -42,6 +42,7 @@ import {
 const STATUS_COLORS: Record<PriceImportRow['status'], string> = {
   new: 'green',
   update: 'blue',
+  unchanged: 'gray',
   duplicate: 'gray',
   skipped: 'gray',
 }

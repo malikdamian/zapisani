@@ -124,10 +124,9 @@ def preview(client, file=None):
     return response.json()["rows"]
 
 
-def chosen(rows):
-    return [
-        {name: row[name] for name in FIELDS} for row in rows if row["status"] in ("new", "update")
-    ]
+def chosen(rows, *statuses):
+    wanted = statuses or ("new", "update")
+    return [{name: row[name] for name in FIELDS} for row in rows if row["status"] in wanted]
 
 
 def run_import(client, rows):
@@ -175,6 +174,7 @@ def test_the_preview_marks_every_row(owner, cabinet):
         "is_online_bookable": True,
         "service": None,
         "duplicate_of": None,
+        "changes": [],
     }
     assert (rows["BM2"]["price"], rows["BM2"]["vat_rate"]) == ("99.50", "8")
     assert rows["BM3"]["duration_minutes"] is None
@@ -254,11 +254,12 @@ def test_a_second_import_changes_nothing(owner, cabinet):
     history = Service.history.count()
 
     rows = preview(owner)
-    report = run_import(owner, chosen(rows))
+    report = run_import(owner, chosen(rows, "unchanged"))
 
     assert {row["status"] for row in rows if row["external_id"] != "BM5"} - {"skipped"} == {
-        "update"
+        "unchanged"
     }
+    assert all(row["changes"] == [] for row in rows)
     assert report == {"created": 0, "updated": 0, "unchanged": 6, "categories_created": 0}
     assert Service.history.count() == history
 
@@ -274,7 +275,7 @@ def test_a_station_chosen_in_zapisani_stays_on_the_next_import(owner, cabinet):
     )
 
     rows = preview(owner)
-    report = run_import(owner, chosen(rows))
+    report = run_import(owner, chosen(rows, "unchanged"))
 
     assert rows[0]["resource_type"] == table.pk
     assert rows[0]["issues"] == []
@@ -287,11 +288,56 @@ def test_a_changed_row_updates_its_service_by_code(owner, cabinet):
     changed[0][2] = "Manicure hybrydowy z odżywką"
     changed[0][4] = "130"
 
-    report = run_import(owner, chosen(preview(owner, tsv(changed))))
+    rows = preview(owner, tsv(changed))
+    report = run_import(owner, chosen(rows, "update", "unchanged"))
 
+    assert (rows[0]["status"], rows[0]["changes"]) == (
+        "update",
+        [
+            {
+                "field": "name",
+                "before": "Manicure hybrydowy",
+                "after": "Manicure hybrydowy z odżywką",
+            },
+            {"field": "price", "before": "120.00", "after": "130.00"},
+        ],
+    )
     assert report == {"created": 0, "updated": 1, "unchanged": 5, "categories_created": 0}
     service = Service.objects.get(external_id="BM1")
     assert (service.name, service.price) == ("Manicure hybrydowy z odżywką", Decimal("130.00"))
+
+
+def test_edits_made_in_zapisani_show_as_changes_the_file_would_undo(owner, cabinet):
+    run_import(owner, chosen(preview(owner)))
+    service = Service.objects.get(external_id="BM4")
+    other = ServiceCategory.objects.create(tenant=cabinet.tenant, name="Konsultacje")
+    room = ResourceType.objects.create(tenant=cabinet.tenant, name="Pokój")
+    owner.patch(
+        reverse("service-detail", kwargs={"pk": service.pk}),
+        {
+            "category": other.pk,
+            "price_max": None,
+            "vat_rate": "8",
+            "is_online_bookable": True,
+            "resource_type": room.pk,
+        },
+        format="json",
+    )
+
+    row = next(row for row in preview(owner) if row["external_id"] == "BM4")
+
+    assert row["status"] == "update"
+    assert {change["field"]: (change["before"], change["after"]) for change in row["changes"]} == {
+        "price_max": (None, "250.00"),
+        "vat_rate": ("8", "23"),
+        "is_online_bookable": ("true", "false"),
+        "resource_type": ("Pokój", "Gabinet kosmetologiczny"),
+        "category": ("Konsultacje", "Twarz"),
+    }
+    # The preview lists exactly what the import saves.
+    assert run_import(owner, chosen([row]))["updated"] == 1
+    again = next(row for row in preview(owner) if row["external_id"] == "BM4")
+    assert (again["status"], again["changes"]) == ("unchanged", [])
 
 
 def test_a_service_added_by_hand_is_matched_by_category_and_name(owner, tenant_a):
