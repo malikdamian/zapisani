@@ -36,7 +36,7 @@ export function ModuleTabsLayout<K extends string>({ title, tabs, actions, tabSe
         </Title>
         {actions}
       </Group>
-      {tabs.length > 0 && (
+      {tabs.length > 1 && (
         <>
           {/* A phone has no room for the tabs in one row. */}
           <NativeSelect

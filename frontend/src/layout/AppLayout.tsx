@@ -1,24 +1,15 @@
-import {
-  ActionIcon,
-  AppShell,
-  Badge,
-  Burger,
-  Divider,
-  Group,
-  NavLink,
-  Text,
-  UnstyledButton,
-} from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { ActionIcon, AppShell, Burger, Group, Text, UnstyledButton } from '@mantine/core'
+import { useDisclosure, useMediaQuery } from '@mantine/hooks'
 import { IconLayoutSidebarLeftCollapse, IconLayoutSidebarLeftExpand } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, Outlet, useLocation } from 'react-router'
+import { Link, Navigate, Outlet } from 'react-router'
 
 import { useCurrentUser } from '../auth/useMe'
-import { menuModules, startPath } from './modules'
+import { startPath } from './modules'
 import { QuickSearch } from './QuickSearch'
+import { SideMenu } from './SideMenu'
 import { UserMenu } from './UserMenu'
 
 /** "/" opens the first module the person can use. */
@@ -30,25 +21,26 @@ export function StartPage() {
 export function AppLayout() {
   const { t } = useTranslation()
   const me = useCurrentUser()
-  const { pathname } = useLocation()
   const [menuOpened, menu] = useDisclosure()
-  const menuItems = menuModules(me.permissions)
   const queryClient = useQueryClient()
-  // Hidden on a laptop to give the calendar the full width (FIX-5); remembered per person.
+  // Folded to icons on a laptop to give the calendar more width (FIX-5, UX-2); remembered per
+  // person. A phone opens the whole menu.
   const menuKey = `zapisani.menuHidden.${me.id}`
   const [menuHidden, setMenuHidden] = useState(() => localStorage.getItem(menuKey) === '1')
   const toggleMenu = () => {
     localStorage.setItem(menuKey, menuHidden ? '0' : '1')
     setMenuHidden(!menuHidden)
   }
+  const isPhone = useMediaQuery('(max-width: 48em)') ?? false
+  const rail = menuHidden && !isPhone
 
   return (
     <AppShell
       header={{ height: 60 }}
       navbar={{
-        width: 230,
+        width: menuHidden ? 60 : 230,
         breakpoint: 'sm',
-        collapsed: { mobile: !menuOpened, desktop: menuHidden },
+        collapsed: { mobile: !menuOpened },
       }}
       padding="lg"
     >
@@ -97,30 +89,8 @@ export function AppLayout() {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p="sm">
-        {menuItems.ready.map((module) => (
-          <NavLink
-            key={module.key}
-            component={Link}
-            to={module.path}
-            label={t(`modules.${module.key}`)}
-            active={pathname.startsWith(module.path)}
-            onClick={menu.close}
-          />
-        ))}
-        {menuItems.soon.length > 0 && <Divider my="sm" />}
-        {menuItems.soon.map((module) => (
-          <NavLink
-            key={module.key}
-            label={t(`modules.${module.key}`)}
-            disabled
-            rightSection={
-              <Badge size="xs" variant="light" color="gray">
-                {t('shell.soon')}
-              </Badge>
-            }
-          />
-        ))}
+      <AppShell.Navbar p={rail ? 'xs' : 'sm'}>
+        <SideMenu rail={rail} onOpen={menu.close} />
       </AppShell.Navbar>
 
       {/* On a phone the page's main button covers the bottom corner; the page can scroll past it. */}

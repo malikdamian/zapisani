@@ -104,6 +104,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
           async () => (await import('./pages/services/priceList/PriceListPage')).PriceListPage,
         ),
         tabRoute(
+          servicesTabs.stations,
+          async () => (await import('./pages/stations/StationsPage')).StationsPage,
+        ),
+        tabRoute(
           servicesTabs.import,
           async () => (await import('./pages/services/import/ImportPage')).ImportPage,
         ),
@@ -189,14 +193,6 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       },
     },
   ],
-  stations: [
-    {
-      index: true,
-      lazy: {
-        Component: async () => (await import('./pages/stations/StationsPage')).StationsPage,
-      },
-    },
-  ],
   settings: [
     {
       element: <SettingsLayout />,
@@ -268,6 +264,11 @@ export const router = createBrowserRouter([
                   Component: async () =>
                     (await import('./pages/payroll/MyEarningsPage')).MyEarningsPage,
                 },
+              },
+              // Stanowiska was a module of its own before the menu was grouped (UX-2).
+              {
+                path: '/stations',
+                element: <Navigate to={servicesTabs.stations.path} replace />,
               },
               { path: '*', element: <Navigate to="/" replace /> },
             ],

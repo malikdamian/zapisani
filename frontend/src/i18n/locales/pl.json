@@ -50,8 +50,14 @@
   },
   "shell": {
     "toggleMenu": "Pokaż lub ukryj menu",
-    "hideMenu": "Ukryj menu",
-    "showMenu": "Pokaż menu",
+    "hideMenu": "Zwiń menu",
+    "showMenu": "Rozwiń menu",
+    "groups": {
+      "daily": "Na co dzień",
+      "salon": "Salon",
+      "money": "Pieniądze",
+      "settings": "Ustawienia"
+    },
     "home": "Zapisani: kalendarz, odśwież dane",
     "userMenu": "Menu użytkownika",
     "logout": "Wyloguj się",
@@ -71,7 +77,7 @@
     "clients": "Klienci",
     "services": "Usługi",
     "staff": "Pracownicy i grafik",
-    "stations": "Stanowiska",
+    "cashDesk": "Kasa",
     "payroll": "Wynagrodzenia",
     "finance": "Finanse",
     "vouchers": "Vouchery",
@@ -365,7 +371,7 @@
         "services_other": "Usługi ({{count}})",
         "stations": "Stanowiska",
         "noServices": "Cennik jest pusty. Najpierw dodaj usługi w module Usługi.",
-        "noStations": "Nie ma jeszcze stanowisk. Dodaj je w module Stanowiska.",
+        "noStations": "Nie ma jeszcze stanowisk. Dodaj je w module Usługi, w zakładce Stanowiska.",
         "stationsHint": "Własne stanowiska, np. jej stół do manicure. Może ich być kilka. Kalendarz najpierw wybierze wolne z nich, a gdy wszystkie będą zajęte, inne stanowisko tego typu.",
         "noOwnStation": "Bez własnego stanowiska",
         "commission": "Prowizje",
@@ -1566,6 +1572,7 @@
   "services": {
     "tabs": {
       "priceList": "Cennik",
+      "stations": "Stanowiska",
       "import": "Import"
     },
     "import": {

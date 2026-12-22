@@ -10,7 +10,6 @@ import {
   Stack,
   Switch,
   Text,
-  Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
@@ -90,27 +89,26 @@ export function StationsPage() {
     <ReorderContext value={reordering}>
       <Stack>
         <Group justify="space-between" gap="sm">
-          <Title order={1} size="h2">
-            {t('modules.stations')}
-          </Title>
-          {canManage && (
-            <Group gap="xs">
-              <ReorderButton on={reordering} onChange={setReordering} />
-              <MainAction onClick={() => actions.open({ kind: 'type' })}>
-                {t('stations.addType')}
-              </MainAction>
-            </Group>
-          )}
-        </Group>
-        <Group justify="space-between">
-          <Text c="dimmed">{t('stations.description')}</Text>
-          {hasArchived && (
-            <Switch
-              label={t('stations.showArchived')}
-              checked={showArchived}
-              onChange={(event) => setShowArchived(event.currentTarget.checked)}
-            />
-          )}
+          <Text c="dimmed" style={{ flex: '1 1 20rem' }}>
+            {t('stations.description')}
+          </Text>
+          <Group gap="sm">
+            {hasArchived && (
+              <Switch
+                label={t('stations.showArchived')}
+                checked={showArchived}
+                onChange={(event) => setShowArchived(event.currentTarget.checked)}
+              />
+            )}
+            {canManage && (
+              <>
+                <ReorderButton on={reordering} onChange={setReordering} />
+                <MainAction onClick={() => actions.open({ kind: 'type' })}>
+                  {t('stations.addType')}
+                </MainAction>
+              </>
+            )}
+          </Group>
         </Group>
 
         {types.isPending && (
