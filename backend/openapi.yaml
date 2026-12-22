@@ -10035,6 +10035,30 @@ components:
           minimum: 2000
       required:
       - year
+    ImportFieldEnum:
+      enum:
+      - name
+      - duration_minutes
+      - price
+      - price_max
+      - vat_rate
+      - description
+      - is_online_bookable
+      - external_id
+      - resource_type
+      - category
+      type: string
+      description: |-
+        * `name` - name
+        * `duration_minutes` - duration (min)
+        * `price` - price
+        * `price_max` - highest price
+        * `vat_rate` - VAT rate
+        * `description` - description
+        * `is_online_bookable` - available online
+        * `external_id` - external code
+        * `resource_type` - station type
+        * `category` - category
     ImportIssueEnum:
       enum:
       - not_a_service
@@ -10061,12 +10085,14 @@ components:
       enum:
       - new
       - update
+      - unchanged
       - duplicate
       - skipped
       type: string
       description: |-
         * `new` - new
         * `update` - update
+        * `unchanged` - unchanged
         * `duplicate` - duplicate
         * `skipped` - skipped
     InvitableRoleEnum:
@@ -13241,6 +13267,23 @@ components:
       required:
       - channel
       - text
+    PriceImportChange:
+      type: object
+      properties:
+        field:
+          $ref: '#/components/schemas/ImportFieldEnum'
+        before:
+          type: string
+          nullable: true
+          description: Null when empty.
+        after:
+          type: string
+          nullable: true
+          description: Null when empty.
+      required:
+      - after
+      - before
+      - field
     PriceImportPreview:
       type: object
       properties:
@@ -13325,13 +13368,19 @@ components:
         service:
           type: integer
           nullable: true
-          description: The service it updates.
+          description: The service it matches.
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/PriceImportChange'
+          description: What an update would change in the service.
         duplicate_of:
           type: integer
           nullable: true
           description: The number of the row it repeats.
       required:
       - category
+      - changes
       - description
       - dropped_note
       - duplicate_of

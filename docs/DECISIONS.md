@@ -173,8 +173,10 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   "rolki") or need attention (no station where one is expected, price 0). Duration 0 or empty
   becomes no duration; promotion notes are stale and dropped; packages are imported as normal
   services until karnety (Phase 2). The BM code is kept as `external_id`, so a second import
-  updates services instead of adding duplicates. One transaction. The column mapping is in the doc
-  "Import danych z Beautymanago – analiza i mapowanie".
+  finds its services instead of adding duplicates. The preview marks them "changed", with the
+  fields the file would overwrite, or "unchanged". Only new services are ticked by default
+  (FIX-9), so edits made in Zapisani stay; changed ones are ticked on purpose. One transaction.
+  The column mapping is in the doc "Import danych z Beautymanago – analiza i mapowanie".
 - People are assigned to services (`StaffService`) a whole category at a time, then exceptions
   are unticked.
 

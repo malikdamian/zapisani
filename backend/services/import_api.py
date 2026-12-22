@@ -22,6 +22,7 @@ from .price_import import (
     DURATION_STEP,
     MAX_DURATION,
     MAX_IMPORT_ROWS,
+    ImportField,
     ImportIssue,
     ImportReport,
     ImportRowStatus,
@@ -43,6 +44,12 @@ class PriceImportUploadSerializer(serializers.Serializer[None]):
     file = serializers.FileField(help_text="The Beautymanago price list: XLSX, CSV or TSV.")
 
 
+class PriceImportChangeSerializer(serializers.Serializer[None]):
+    field = serializers.ChoiceField(choices=ImportField.choices)
+    before = serializers.CharField(allow_null=True, help_text="Null when empty.")
+    after = serializers.CharField(allow_null=True, help_text="Null when empty.")
+
+
 class PriceImportRowSerializer(serializers.Serializer[None]):
     number = serializers.IntegerField(help_text="The row number in the file.")
     status = serializers.ChoiceField(choices=ImportRowStatus.choices)
@@ -61,7 +68,10 @@ class PriceImportRowSerializer(serializers.Serializer[None]):
     description = serializers.CharField()
     dropped_note = serializers.CharField(help_text="Stale promotion text left out of the note.")
     is_online_bookable = serializers.BooleanField()
-    service = serializers.IntegerField(allow_null=True, help_text="The service it updates.")
+    service = serializers.IntegerField(allow_null=True, help_text="The service it matches.")
+    changes = PriceImportChangeSerializer(
+        many=True, help_text="What an update would change in the service."
+    )
     duplicate_of = serializers.IntegerField(
         allow_null=True, help_text="The number of the row it repeats."
     )

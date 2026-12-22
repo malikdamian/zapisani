@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:14+0100\n"
+"POT-Creation-Date: 2026-12-22 15:24+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -209,15 +209,15 @@ msgstr "początek"
 msgid "ends at"
 msgstr "koniec"
 
-#: bookings/models.py:177
+#: bookings/models.py:177 services/price_import.py:84
 msgid "duration (min)"
 msgstr "czas (min)"
 
-#: bookings/models.py:179 services/models.py:114
+#: bookings/models.py:179 services/models.py:114 services/price_import.py:85
 msgid "price"
 msgstr "cena"
 
-#: bookings/models.py:181 services/models.py:117
+#: bookings/models.py:181 services/models.py:117 services/price_import.py:86
 msgid "highest price"
 msgstr "cena maksymalna"
 
@@ -426,7 +426,7 @@ msgstr "Niektóre klientki nie istnieją."
 msgid "Merged clients cannot be restored."
 msgstr "Połączonych klientek nie można przywrócić."
 
-#: clients/bm_import.py:100 services/price_import.py:64
+#: clients/bm_import.py:100 services/price_import.py:65
 msgid "skipped"
 msgstr "pominięta"
 
@@ -446,7 +446,7 @@ msgstr "do sprawdzenia"
 msgid "new"
 msgstr "nowa"
 
-#: clients/bm_import.py:108 services/price_import.py:69
+#: clients/bm_import.py:108 services/price_import.py:70
 msgid "no name"
 msgstr "brak nazwy"
 
@@ -506,7 +506,7 @@ msgstr "ostatni pracownik zapisany jako tekst"
 msgid "next visit"
 msgstr "następna wizyta"
 
-#: clients/bm_import.py:261 services/price_import.py:189
+#: clients/bm_import.py:261 services/price_import.py:215
 msgid "The file is empty."
 msgstr "Plik jest pusty."
 
@@ -514,7 +514,7 @@ msgstr "Plik jest pusty."
 msgid "The file has no \"Imię i nazwisko\" column. Is it the client export?"
 msgstr "Plik nie ma kolumny „Imię i nazwisko”. Czy to eksport klientów?"
 
-#: clients/bm_import.py:278 services/price_import.py:205
+#: clients/bm_import.py:278 services/price_import.py:231
 #, python-format
 msgid "The file has more than %(max)d rows."
 msgstr "Plik ma więcej niż %(max)d wierszy."
@@ -573,7 +573,7 @@ msgstr "to samo imię i nazwisko, podobny numer"
 #: finance/models.py:27 finance/models.py:64 finance/models.py:325
 #: finance/models.py:425 sales/models.py:175 scheduling/models.py:49
 #: scheduling/models.py:182 services/models.py:15 services/models.py:55
-#: services/models.py:83 services/models.py:109
+#: services/models.py:83 services/models.py:109 services/price_import.py:83
 msgid "name"
 msgstr "nazwa"
 
@@ -1218,7 +1218,7 @@ msgid "net amount"
 msgstr "kwota netto"
 
 #: finance/models.py:128 finance/models.py:336 sales/models.py:195
-#: services/models.py:120
+#: services/models.py:120 services/price_import.py:87
 msgid "VAT rate"
 msgstr "stawka VAT"
 
@@ -1246,7 +1246,7 @@ msgid "paid by"
 msgstr "kto zapłacił"
 
 #
-#: finance/models.py:150 services/models.py:133
+#: finance/models.py:150 services/models.py:133 services/price_import.py:88
 msgid "description"
 msgstr "opis"
 
@@ -2824,7 +2824,7 @@ msgstr "Podaj koniec powtarzania jako datę, np. UNTIL=20271231."
 msgid "Choose a colour like #7950F2."
 msgstr "Wybierz kolor w postaci #7950F2."
 
-#: scheduling/blocks_api.py:60 services/import_api.py:104
+#: scheduling/blocks_api.py:60 services/import_api.py:114
 #: services/services_api.py:76
 msgid "Enter the length in steps of 5 minutes."
 msgstr "Podaj czas w krokach co 5 minut."
@@ -3197,21 +3197,21 @@ msgid ""
 msgstr ""
 "Wolne, które już się zaczęło, może anulować tylko osoba planująca grafik."
 
-#: services/import_api.py:111 services/services_api.py:100
+#: services/import_api.py:121 services/services_api.py:100
 msgid "The highest price must be higher than the price."
 msgstr "Cena maksymalna musi być wyższa niż cena."
 
-#: services/import_api.py:125
+#: services/import_api.py:135
 msgid "Choose at least one row to import."
 msgstr "Zaznacz co najmniej jeden wiersz do importu."
 
-#: services/import_api.py:132
+#: services/import_api.py:142
 #, python-format
 msgid "Two rows add \"%(name)s\" to the same category. Untick one of them."
 msgstr ""
 "Dwa wiersze dodają „%(name)s” do tej samej kategorii. Odznacz jeden z nich."
 
-#: services/import_api.py:138
+#: services/import_api.py:148
 #, python-format
 msgid "Two rows have the code \"%(code)s\". Untick one of them."
 msgstr "Dwa wiersze mają kod „%(code)s”. Odznacz jeden z nich."
@@ -3222,7 +3222,7 @@ msgid "archived"
 msgstr "zarchiwizowany"
 
 #: services/models.py:19 services/models.py:53 services/models.py:131
-#: staff/models.py:109
+#: services/price_import.py:91 staff/models.py:109
 msgid "station type"
 msgstr "typ stanowiska"
 
@@ -3252,7 +3252,7 @@ msgstr "kategoria usług"
 msgid "service categories"
 msgstr "kategorie usług"
 
-#: services/models.py:107 staff/models.py:146
+#: services/models.py:107 services/price_import.py:92 staff/models.py:146
 msgid "category"
 msgstr "kategoria"
 
@@ -3260,7 +3260,7 @@ msgstr "kategoria"
 msgid "duration (minutes)"
 msgstr "czas (min)"
 
-#: services/models.py:135
+#: services/models.py:135 services/price_import.py:89
 msgid "available online"
 msgstr "dostępna online"
 
@@ -3268,7 +3268,7 @@ msgstr "dostępna online"
 msgid "requires consent"
 msgstr "wymaga zgody"
 
-#: services/models.py:138
+#: services/models.py:138 services/price_import.py:90
 msgid "external code"
 msgstr "kod zewnętrzny"
 
@@ -3278,58 +3278,62 @@ msgid "archived"
 msgstr "zarchiwizowana"
 
 #: services/price_import.py:63
+msgid "unchanged"
+msgstr "bez zmian"
+
+#: services/price_import.py:64
 msgid "duplicate"
 msgstr "duplikat"
 
-#: services/price_import.py:68
+#: services/price_import.py:69
 msgid "not a service"
 msgstr "to nie usługa"
 
-#: services/price_import.py:70
+#: services/price_import.py:71
 msgid "no station"
 msgstr "brak stanowiska"
 
-#: services/price_import.py:71
+#: services/price_import.py:72
 msgid "unknown station"
 msgstr "nieznane stanowisko"
 
-#: services/price_import.py:72
+#: services/price_import.py:73
 msgid "price 0"
 msgstr "cena 0"
 
-#: services/price_import.py:73
+#: services/price_import.py:74
 msgid "invalid price"
 msgstr "błędna cena"
 
-#: services/price_import.py:74
+#: services/price_import.py:75
 msgid "invalid duration"
 msgstr "błędny czas"
 
-#: services/price_import.py:75
+#: services/price_import.py:76
 msgid "duration rounded up"
 msgstr "czas zaokrąglony w górę"
 
-#: services/price_import.py:76
+#: services/price_import.py:77
 msgid "highest price ignored"
 msgstr "pominięta cena maksymalna"
 
-#: services/price_import.py:130
+#: services/price_import.py:156
 msgid "The file is larger than 5 MB."
 msgstr "Plik jest większy niż 5 MB."
 
-#: services/price_import.py:140
+#: services/price_import.py:166
 msgid "This XLSX file cannot be read."
 msgstr "Nie da się odczytać tego pliku XLSX."
 
-#: services/price_import.py:163
+#: services/price_import.py:189
 msgid "Upload an XLSX, CSV or TSV file."
 msgstr "Prześlij plik XLSX, CSV lub TSV."
 
-#: services/price_import.py:192
+#: services/price_import.py:218
 msgid "The file has no \"Nazwa\" column."
 msgstr "W pliku nie ma kolumny „Nazwa”."
 
-#: services/price_import.py:430
+#: services/price_import.py:481
 #, python-format
 msgid "The category \"%(category)s\" already has a service named \"%(name)s\"."
 msgstr "Kategoria „%(category)s” ma już usługę „%(name)s”."

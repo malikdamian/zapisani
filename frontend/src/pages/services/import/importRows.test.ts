@@ -29,6 +29,7 @@ function row(number: number, fields: Partial<PriceImportRow> = {}): PriceImportR
     is_online_bookable: false,
     service: null,
     duplicate_of: null,
+    changes: [],
     ...fields,
   }
 }

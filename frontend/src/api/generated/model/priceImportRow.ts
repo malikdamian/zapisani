@@ -6,6 +6,7 @@
  */
 import type { ImportIssueEnum } from './importIssueEnum'
 import type { ImportRowStatusEnum } from './importRowStatusEnum'
+import type { PriceImportChange } from './priceImportChange'
 import type { ServiceVatRateEnum } from './serviceVatRateEnum'
 
 export interface PriceImportRow {
@@ -39,10 +40,12 @@ export interface PriceImportRow {
   dropped_note: string
   is_online_bookable: boolean
   /**
-   * The service it updates.
+   * The service it matches.
    * @nullable
    */
   service: number | null
+  /** What an update would change in the service. */
+  changes: PriceImportChange[]
   /**
    * The number of the row it repeats.
    * @nullable

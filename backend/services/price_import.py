@@ -60,6 +60,7 @@ COLUMNS = {
 class ImportRowStatus(TextChoices):
     NEW = "new", _("new")
     UPDATE = "update", _("update")
+    UNCHANGED = "unchanged", _("unchanged")
     DUPLICATE = "duplicate", _("duplicate")
     SKIPPED = "skipped", _("skipped")
 
@@ -74,6 +75,30 @@ class ImportIssue(TextChoices):
     INVALID_DURATION = "invalid_duration", _("invalid duration")
     DURATION_ROUNDED = "duration_rounded", _("duration rounded up")
     PRICE_MAX_IGNORED = "price_max_ignored", _("highest price ignored")
+
+
+class ImportField(TextChoices):
+    """What an import can change in a service."""
+
+    NAME = "name", _("name")
+    DURATION = "duration_minutes", _("duration (min)")
+    PRICE = "price", _("price")
+    PRICE_MAX = "price_max", _("highest price")
+    VAT_RATE = "vat_rate", _("VAT rate")
+    DESCRIPTION = "description", _("description")
+    ONLINE = "is_online_bookable", _("available online")
+    CODE = "external_id", _("external code")
+    STATION = "resource_type", _("station type")
+    CATEGORY = "category", _("category")
+
+
+@dataclass
+class ImportChange:
+    """A field the import would change, as the API writes its values; None when empty."""
+
+    field: str
+    before: str | None
+    after: str | None
 
 
 @dataclass
@@ -97,6 +122,7 @@ class ImportRow:
     is_online_bookable: bool = False
     service: int | None = None
     duplicate_of: int | None = None
+    changes: list[ImportChange] = field(default_factory=list)
 
 
 @dataclass
@@ -264,19 +290,20 @@ def _vat_rate(text: str) -> str:
 
 def analyse(tenant: Tenant, rows: Iterable[tuple[int, dict[str, str]]]) -> list[ImportRow]:
     """What the import would do with each row. Saves nothing."""
-    station_types = {
-        key(station.name): station.pk
-        for station in ResourceType.objects.for_tenant(tenant).filter(is_archived=False)
-    }
+    active_types = ResourceType.objects.for_tenant(tenant).filter(is_archived=False)
+    type_names = {station.pk: station.name for station in active_types}
+    station_types = {key(name): pk for pk, name in type_names.items()}
     by_code = {
         service.external_id: service
-        for service in Service.objects.for_tenant(tenant).exclude(external_id="")
+        for service in Service.objects.for_tenant(tenant)
+        .exclude(external_id="")
+        .select_related("category", "resource_type")
     }
     by_name = {
         (key(service.category.name), key(service.name)): service
         for service in Service.objects.for_tenant(tenant)
         .filter(is_archived=False)
-        .select_related("category")
+        .select_related("category", "resource_type")
     }
     categories = {
         key(category.name): category.name for category in ServiceCategory.objects.for_tenant(tenant)
@@ -308,7 +335,6 @@ def analyse(tenant: Tenant, rows: Iterable[tuple[int, dict[str, str]]]) -> list[
             seen_codes[row.external_id] = number
         existing = by_code.get(row.external_id) or by_name.get(name_key)
         if existing is not None:
-            row.status = ImportRowStatus.UPDATE
             row.service = existing.pk
             # A station assigned in Zapisani stays when the file has none.
             if row.resource_type is None and existing.resource_type_id is not None:
@@ -318,7 +344,32 @@ def analyse(tenant: Tenant, rows: Iterable[tuple[int, dict[str, str]]]) -> list[
                     for issue in row.issues
                     if issue not in (ImportIssue.NO_STATION, ImportIssue.UNKNOWN_STATION)
                 ]
+            row.changes = _changes(existing, row, type_names)
+            row.status = ImportRowStatus.UPDATE if row.changes else ImportRowStatus.UNCHANGED
     return result
+
+
+def _changes(service: Service, row: ImportRow, type_names: dict[int, str]) -> list[ImportChange]:
+    """What ``_update`` would save for this row."""
+    changes = [
+        ImportChange(name, _text(getattr(service, name)), _text(getattr(row, name)))
+        for name in SERVICE_FIELDS
+        if getattr(service, name) != getattr(row, name)
+    ]
+    if row.external_id and service.external_id != row.external_id:
+        changes.append(ImportChange(ImportField.CODE, _text(service.external_id), row.external_id))
+    if row.resource_type is not None and service.resource_type_id != row.resource_type:
+        before = service.resource_type.name if service.resource_type else None
+        changes.append(ImportChange(ImportField.STATION, before, type_names[row.resource_type]))
+    if key(service.category.name) != key(row.category):
+        changes.append(ImportChange(ImportField.CATEGORY, service.category.name, row.category))
+    return changes
+
+
+def _text(value: Any) -> str | None:
+    if value is None or value == "":
+        return None
+    return str(value).lower() if isinstance(value, bool) else str(value)
 
 
 def _read_row(number: int, fields: dict[str, str], station_types: dict[str, int]) -> ImportRow:
