@@ -42,15 +42,11 @@ def set_services(member: StaffMember, services: Iterable[Service]) -> None:
 
 
 def set_stations(member: StaffMember, stations: Iterable[Resource]) -> None:
-    """Makes ``stations`` the person's own stations, at most one of each type."""
-    wanted = {station.resource_type_id: station for station in stations}
+    """Makes ``stations`` the person's own stations; there may be several of one type."""
+    wanted = {station.pk: station for station in stations}
     for link in member.station_links.all():
-        station = wanted.pop(link.resource_type_id, None)
-        if station is None:
+        if wanted.pop(link.resource_id, None) is None:
             link.delete()
-        elif link.resource_id != station.pk:
-            link.resource = station
-            link.save()
     for station in wanted.values():
         StaffStation.objects.create(
             tenant=member.tenant,

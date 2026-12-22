@@ -61,7 +61,8 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
         many=True,
         queryset=Resource.objects.all(),
         required=False,
-        help_text="The person's own stations, at most one of each type.",
+        help_text="The person's own stations; there may be several of one type. Saving sends "
+        "the full list.",
     )
 
     class Meta:
@@ -117,9 +118,6 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
     def validate_stations(self, stations: list[Resource]) -> list[Resource]:
         if any(station.is_archived or station.resource_type.is_archived for station in stations):
             raise serializers.ValidationError(_("Archived stations cannot be assigned."))
-        types = [station.resource_type_id for station in stations]
-        if len(types) != len(set(types)):
-            raise serializers.ValidationError(_("Choose at most one own station of each type."))
         return stations
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:

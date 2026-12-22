@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 15:24+0100\n"
+"POT-Creation-Date: 2026-12-22 15:34+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -3393,38 +3393,34 @@ msgstr ""
 msgid "A station type with this name already exists."
 msgstr "Typ stanowiska o tej nazwie już istnieje."
 
-#: staff/api.py:97
+#: staff/api.py:98
 msgid ""
 "Only active accounts of people who accepted the invitation can be linked."
 msgstr "Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
 
 #
-#: staff/api.py:104 staff/api.py:158
+#: staff/api.py:105 staff/api.py:156
 msgid "This account is already linked to another person."
 msgstr "To konto jest już połączone z inną osobą."
 
-#: staff/api.py:114
+#: staff/api.py:115
 msgid "Archived services cannot be assigned."
 msgstr "Zarchiwizowanych usług nie można przypisać."
 
-#: staff/api.py:119
+#: staff/api.py:120
 msgid "Archived stations cannot be assigned."
 msgstr "Zarchiwizowanych stanowisk nie można przypisać."
 
-#: staff/api.py:122
-msgid "Choose at most one own station of each type."
-msgstr "Wybierz najwyżej jedno własne stanowisko każdego typu."
-
-#: staff/api.py:131
+#: staff/api.py:129
 msgid "Choose an existing account or send an invitation, not both."
 msgstr "Wybierz istniejące konto albo wyślij zaproszenie, nie oba naraz."
 
 #
-#: staff/api.py:135
+#: staff/api.py:133
 msgid "This person already has an account in the app."
 msgstr "Ta osoba ma już konto w aplikacji."
 
-#: staff/api.py:149
+#: staff/api.py:147
 msgid "This account is deactivated."
 msgstr "To konto jest nieaktywne."
 
@@ -3488,6 +3484,9 @@ msgstr "stawka prowizji"
 #: staff/models.py:170
 msgid "commission rates"
 msgstr "stawki prowizji"
+
+#~ msgid "Choose at most one own station of each type."
+#~ msgstr "Wybierz najwyżej jedno własne stanowisko każdego typu."
 
 #, python-format
 #~ msgid "The price of %(name)s is fixed; give a discount instead."

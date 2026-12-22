@@ -151,9 +151,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - A station type has a number of units; each unit is a `Resource` row ("Manicure 1, 2, 3"), because
   bookings point to one unit (ADR 003). The screen edits the count; units are added or archived to
   match it. A type cannot be archived while active services use it.
-- A person may have her own unit of a type (`StaffStation`): each manicurist has her own table,
-  while the two pedicure seats are shared (no own unit). The calendar picks her own unit when it
-  is free, otherwise any free unit of the type.
+- A person may have her own units (`StaffStation`), also several of one type (FIX-10): each
+  manicurist has her own table, while the two pedicure seats are shared (no own unit). The
+  calendar picks any free unit of her own, otherwise any free unit of the type.
 
 ### Services
 - Every service belongs to a category. The same name may exist in two categories (unique per
@@ -196,7 +196,7 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
      rules 3–4; the override is recorded in the visit history. Rules 1–2 are database constraints
      and cannot be overridden.
 - If the service needs a station type and no unit is free, the visit cannot be saved. The unit is
-  chosen automatically (the person's own unit first) and can be changed to another free one.
+  chosen automatically (the person's own units first) and can be changed to another free one.
 - Rules 1–2 are checked per BookingItem and only for active items (scheduled, confirmed, completed);
   cancelled, no-show and deleted items free the slot (see ADR 003).
 - Only scheduled and confirmed visits can be moved; a cancelled one is restored first. Saving
