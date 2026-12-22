@@ -438,3 +438,66 @@ def test_prices_are_stored_as_decimals(owner):
     service = make_service(owner, nails, "Manicure", price="99.9")
 
     assert service.price == Decimal("99.90")
+
+
+# --- Many services at once (FIX-8) -------------------------------------------------------------
+
+
+def bulk(client, services, **changes):
+    data = {"ids": [service.pk for service in services]} | changes
+    return client.post(reverse("service-bulk"), data, format="json")
+
+
+def test_a_whole_category_gets_a_vat_rate_consent_and_station_type_at_once(owner, tenant_a):
+    nails = add_category(owner, "Paznokcie")
+    tables = ResourceType.objects.create(tenant=tenant_a, name="Manicure")
+    first = make_service(owner, nails, "Manicure", vat_rate="8")
+    second = make_service(owner, nails, "Pedicure", vat_rate="23")
+    other = make_service(owner, add_category(owner, "Brwi"), "Henna", vat_rate="8")
+
+    assert bulk(owner, [first, second], vat_rate="23").status_code == 204
+    for service in (first, second, other):
+        service.refresh_from_db()
+    assert [first.vat_rate, second.vat_rate, other.vat_rate] == ["23", "23", "8"]
+    # Only the changed service has a new history row.
+    assert (first.history.count(), second.history.count()) == (2, 1)
+    assert first.history.first().history_user is not None
+
+    assert (
+        bulk(owner, [first, second], requires_consent=True, resource_type=tables.pk).status_code
+        == 204
+    )
+    first.refresh_from_db()
+    assert (first.requires_consent, first.resource_type, first.vat_rate) == (True, tables, "23")
+    assert bulk(owner, [first], resource_type=None).status_code == 204
+    first.refresh_from_db()
+    assert first.resource_type is None
+
+
+def test_a_bulk_change_is_all_or_nothing(owner, api_client_for, tenant_a, tenant_b):
+    nails = add_category(owner, "Paznokcie")
+    service = make_service(owner, nails, "Manicure", vat_rate="8")
+    stranger = api_client_for(tenant_b, role=Role.OWNER)
+    foreign = make_service(stranger, add_category(stranger, "Brwi"), "Henna", vat_rate="8")
+    foreign_type = ResourceType.objects.create(tenant=tenant_b, name="Obcy")
+    archived = ResourceType.objects.create(tenant=tenant_a, name="Stary", is_archived=True)
+
+    mixed = bulk(owner, [service, foreign], vat_rate="23")
+
+    assert mixed.json() == {"ids": ["Niektóre z usług nie istnieją."]}
+    assert bulk(owner, [service], resource_type=foreign_type.pk).status_code == 400
+    assert bulk(owner, [service], resource_type=archived.pk).status_code == 400
+    assert bulk(owner, [service]).json() == {"non_field_errors": ["Wybierz, co zmienić."]}
+    assert bulk(owner, [], vat_rate="23").status_code == 400
+    service.refresh_from_db()
+    foreign.refresh_from_db()
+    assert (service.vat_rate, foreign.vat_rate) == ("8", "8")
+
+
+@pytest.mark.parametrize(("role", "expected"), [(Role.MANAGER, 204), (Role.RECEPTION, 403)])
+def test_a_bulk_change_needs_manage_services(role, expected, owner, api_client_for, tenant_a):
+    service = make_service(owner, add_category(owner, "Paznokcie"), "Manicure")
+
+    response = bulk(api_client_for(tenant_a, role=role), [service], vat_rate="23")
+
+    assert response.status_code == expected
