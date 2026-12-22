@@ -126,6 +126,11 @@ export function formatShortDay(value: string): string {
   return dayjs(value).format('dd D')
 }
 
+/** "śr 23.12", a moment's day in a short list of times. */
+export function formatWeekdayDate(value: DateInput): string {
+  return inAppTimeZone(value).format('dd D.MM').toLocaleLowerCase('pl')
+}
+
 /** 04.12.2026 14:30 */
 export function formatDateTime(value: DateInput): string {
   return inAppTimeZone(value).format('DD.MM.YYYY HH:mm')

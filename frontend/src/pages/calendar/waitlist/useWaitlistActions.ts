@@ -34,9 +34,14 @@ export function useWaitlistActions() {
   const change = useWaitlistPartialUpdate({ mutation })
 
   return {
-    note: (entry: WaitlistEntry, result: ContactResultEnum) =>
+    /** ``offer``: the time she was asked about, so declining it puts her last only for it. */
+    note: (
+      entry: WaitlistEntry,
+      result: ContactResultEnum,
+      offer?: { staff_member: number; starts_at: string },
+    ) =>
       contact.mutate(
-        { id: entry.id, data: { result } },
+        { id: entry.id, data: { result, ...offer } },
         {
           onSuccess: () => done(t('waitlist.noted', { client: clientName(entry.client_info) })),
         },

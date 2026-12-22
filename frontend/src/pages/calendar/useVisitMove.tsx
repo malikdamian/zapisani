@@ -11,20 +11,19 @@ import { formatDateTime } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import { MoveDialog } from './MoveDialog'
 import { asksScope, type Move, movedItems, originalItems } from './move'
+import { readsVisits } from './refresh'
+import type { useFreedTimes } from './waitlist/useFreedTimes'
 
 const UNDO_MS = 10_000
 
 /** Saving a dragged visit (CAL-10): a plain move saves at once with "Cofnij"; warnings or a
  * visit with several services open a dialog first. */
-export function useVisitMove() {
+export function useVisitMove(freed: ReturnType<typeof useFreedTimes>) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [pending, setPending] = useState<Move | null>(null)
 
-  const refresh = () =>
-    queryClient.invalidateQueries({
-      predicate: (query) => String(query.queryKey[0]).startsWith('/api/bookings/'),
-    })
+  const refresh = () => queryClient.invalidateQueries({ predicate: readsVisits })
 
   const failed = (problem: unknown) => {
     void refresh()
@@ -51,30 +50,53 @@ export function useVisitMove() {
       await refresh()
       const id = `moved-${saved.id}-${saved.version}`
       const start = [...saved.items].sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0]
-      notifications.show({
+      const notice = (waiting: number) => ({
         id,
         autoClose: UNDO_MS,
         message: (
-          <Group justify="space-between" wrap="nowrap" gap="sm">
-            <Text size="sm">
-              {t('move.moved', {
-                client: clientName(saved.client_info),
-                when: start ? formatDateTime(start.starts_at) : '',
-              })}
-            </Text>
-            <Button
-              size="compact-sm"
-              variant="subtle"
-              onClick={() => {
-                notifications.hide(id)
-                void undo(saved, before)
-              }}
-            >
-              {t('move.undo')}
-            </Button>
-          </Group>
+          <>
+            <Group justify="space-between" wrap="nowrap" gap="sm">
+              <Text size="sm">
+                {t('move.moved', {
+                  client: clientName(saved.client_info),
+                  when: start ? formatDateTime(start.starts_at) : '',
+                })}
+              </Text>
+              <Button
+                size="compact-sm"
+                style={{ flex: 'none' }}
+                variant="subtle"
+                onClick={() => {
+                  notifications.hide(id)
+                  void undo(saved, before)
+                }}
+              >
+                {t('move.undo')}
+              </Button>
+            </Group>
+            {waiting > 0 && (
+              <Group justify="space-between" wrap="nowrap" gap="sm">
+                <Text size="sm">{t('waitlist.freed.waiting', { count: waiting })}</Text>
+                <Button
+                  size="compact-sm"
+                  style={{ flex: 'none' }}
+                  variant="subtle"
+                  onClick={() => {
+                    notifications.hide(id)
+                    freed.onShow(saved)
+                  }}
+                >
+                  {t('waitlist.freed.show')}
+                </Button>
+              </Group>
+            )}
+          </>
         ),
       })
+      // "Cofnij" does not wait for the search.
+      notifications.show(notice(0))
+      const waiting = await freed.moved(before, saved)
+      if (waiting > 0) notifications.update(notice(waiting))
     } catch (problem) {
       failed(problem)
     }
@@ -88,6 +110,7 @@ export function useVisitMove() {
         // The visit was saved over these warnings before; saving it back accepts them again.
         accept_warnings: before.overridden_rules.length > 0,
       })
+      freed.forget()
       await refresh()
       notifications.show({ message: t('move.undone') })
     } catch (problem) {

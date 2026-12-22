@@ -52,8 +52,14 @@ import { staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
 import { ItemPrice } from './ItemPrice'
 import { canDrag } from './move'
+import { readsVisits } from './refresh'
 import { canBook } from './visitForm'
 import { VisitMessages } from './VisitMessages'
+import type { VisitDraft } from './VisitModal'
+import { draftAfterCancelling, type FreedTime, freedTimes } from './waitlist/freed'
+import { FreedMatches } from './waitlist/FreedMatches'
+import type { WaitlistDraft } from './waitlist/waitlist'
+import { WaitlistModal } from './waitlist/WaitlistModal'
 import {
   ACTION_STATUS,
   actionLayout,
@@ -74,10 +80,22 @@ type Props = {
   onMove?: (booking: Booking) => void
   /** "Umów ponownie" (CAL-11): a new visit like this one on the chosen day (YYYY-MM-DD). */
   onAgain?: (booking: Booking, day: string) => void
+  /** The time the visit left when it was moved (WL-3). */
+  freed?: readonly FreedTime[]
+  /** "Umów" for a client from the waitlist. */
+  onBook: (draft: VisitDraft) => void
 }
 
 /** The visit panel (CAL-4): details, status changes and history (mockup "Kalendarz"). */
-export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props) {
+export function VisitPanel({
+  booking,
+  onClose,
+  onEdit,
+  onMove,
+  onAgain,
+  freed = [],
+  onBook,
+}: Props) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const queryClient = useQueryClient()
@@ -88,6 +106,7 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
   const [deleting, setDeleting] = useState(false)
   const [checkoutOpened, setCheckoutOpened] = useState(false)
   const [againOpened, setAgainOpened] = useState(false)
+  const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
   const [correcting, setCorrecting] = useState(false)
   const [voidReason, setVoidReason] = useState('')
   const [reason, setReason] = useState<CancelReasonEnum | null>(null)
@@ -105,10 +124,11 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
   const layout = actionLayout(visitActions(booking, me))
   const pricing = mayChangePrice(booking, me)
 
-  const refresh = () =>
-    queryClient.invalidateQueries({
-      predicate: (query) => String(query.queryKey[0]).startsWith('/api/bookings/'),
-    })
+  // The salon cancels when it cannot work then, so nobody is offered that time.
+  const freedNow = booking.status === 'cancelled_client' ? freedTimes(booking) : freed
+  const cancelled = booking.status === 'cancelled_client' || booking.status === 'cancelled_salon'
+
+  const refresh = () => queryClient.invalidateQueries({ predicate: readsVisits })
   const change = (next: BookingStatusEnum, cancelReason: CancelReasonEnum | '' = '') => {
     setError(undefined)
     status.mutate(
@@ -267,6 +287,17 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
 
       {booking.sale && <SaleSummary sale={booking.sale} />}
 
+      {canBook(me) &&
+        booking.status !== 'cancelled_salon' &&
+        freedNow.map((time) => (
+          <FreedMatches
+            key={`${time.person}-${time.start}`}
+            time={time}
+            moved={!cancelled}
+            onBook={onBook}
+          />
+        ))}
+
       {!cancelling && !deleting && !correcting && onMove && canDrag(booking, me) && (
         <Button
           variant="light"
@@ -300,6 +331,14 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
               {t(`visitPanel.actions.${action}`)}
             </Button>
           ))}
+          {cancelled && canBook(me) && (
+            <Button
+              variant="default"
+              onClick={() => setWaitlist(draftAfterCancelling(booking, services.data ?? []))}
+            >
+              {t('waitlist.fromVisit')}
+            </Button>
+          )}
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
               <MoreButton label={t('visitPanel.more', { name: clientName(client) })} />
@@ -437,6 +476,7 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
       {error && <Alert color="red">{error}</Alert>}
 
       <VisitMessages booking={booking} />
+      <WaitlistModal draft={waitlist} onClose={() => setWaitlist(null)} />
 
       {onAgain && (
         <BookAgainDialog

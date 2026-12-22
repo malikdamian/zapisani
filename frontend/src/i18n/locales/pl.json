@@ -736,6 +736,35 @@
     "deleted": "Usunięta"
   },
   "waitlist": {
+    "booked": "Umówiono: {{client}}, {{when}}. Klientka zeszła z listy oczekujących.",
+    "freed": {
+      "title_one": "Na ten termin czeka {{count}} osoba",
+      "title_few": "Na ten termin czekają {{count}} osoby",
+      "title_many": "Na ten termin czeka {{count}} osób",
+      "title_other": "Na ten termin czeka {{count}} osoby",
+      "waiting_one": "Na stary termin czeka {{count}} osoba",
+      "waiting_few": "Na stary termin czekają {{count}} osoby",
+      "waiting_many": "Na stary termin czeka {{count}} osób",
+      "waiting_other": "Na stary termin czeka {{count}} osoby",
+      "show": "Pokaż",
+      "time": "Zwolnione: {{when}}, {{person}}",
+      "notYours": "Nie możesz umawiać wizyt do tej osoby.",
+      "fits": "Pasuje:",
+      "book": "Umów",
+      "bookFor": "Umów: {{client}}",
+      "result": "Wynik",
+      "declined": "Odmówiła tego terminu"
+    },
+    "slots": {
+      "check": "Sprawdź terminy",
+      "short": "Terminy",
+      "title": "Najbliższe pasujące terminy",
+      "none": "Brak pasujących terminów w ciągu 14 dni",
+      "hint": "Kliknij termin, aby otworzyć wypełniony formularz wizyty.",
+      "noneHint": "Gdy coś się zwolni, podpowiemy to przy odwołanej lub przeniesionej wizycie.",
+      "notYours": "Szare terminy są u osób, do których nie możesz umawiać wizyt.",
+      "failed": "Nie udało się sprawdzić terminów."
+    },
     "waiting": "Czekają ({{count}})",
     "expired": "Po terminie ({{count}})",
     "allServices": "Wszystkie usługi",

@@ -52,7 +52,8 @@ export function useCalendarSync(loaded: readonly Booking[] | undefined) {
             const params = queryKey[1] as { start?: string } | undefined
             return (
               (queryKey[0] === '/api/bookings/calendar/' && params?.start !== undefined) ||
-              queryKey[0] === '/api/bookings/month/'
+              queryKey[0] === '/api/bookings/month/' ||
+              String(queryKey[0]).startsWith('/api/waitlist/')
             )
           },
         })

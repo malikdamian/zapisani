@@ -85,6 +85,7 @@ import {
 import { BlockTile } from './BlockTile'
 import { useBlockMove } from './useBlockMove'
 import { useVisitMove } from './useVisitMove'
+import { useFreedTimes } from './waitlist/useFreedTimes'
 
 const NO_COLOR = '#E9ECEF'
 // The addon is CommonJS: depending on the bundler its default export arrives wrapped once more.
@@ -144,7 +145,11 @@ export function CalendarPage() {
   // The tile being dragged and the column under the pointer, for the drag preview.
   const [dragging, setDragging] = useState<number | null>(null)
   const dragTarget = useRef<number | null>(null)
-  const { begin: beginMove, dialog: moveDialog } = useVisitMove()
+  const freed = useFreedTimes((booking) => {
+    setDate(toCalendarTime(visitStart(booking) ?? new Date()))
+    setSelectedId(booking.id)
+  })
+  const { begin: beginMove, dialog: moveDialog } = useVisitMove(freed)
   const moveBlock = useBlockMove()
   const blocking = blockPeople(me) !== 'none'
   const [blockDraft, setBlockDraft] = useState<BlockDraft | null>(null)
@@ -200,6 +205,8 @@ export function CalendarPage() {
       onEdit={(booking) => setDraft({ booking })}
       onMove={phone ? (booking) => setDraft({ booking, moving: true }) : undefined}
       onAgain={(booking, day) => setDraft({ again: booking, day: dayjs(day).toDate() })}
+      freed={freed.of(selected)}
+      onBook={setDraft}
     />
   )
   // A visit that ends while the calendar is open becomes "not checked out" within a minute.
@@ -597,7 +604,10 @@ export function CalendarPage() {
         opened={draft !== null}
         draft={draft ?? {}}
         onClose={() => setDraft(null)}
-        onSaved={(booking) => setDate(toCalendarTime(visitStart(booking) ?? new Date()))}
+        onSaved={(booking) => {
+          setDate(toCalendarTime(visitStart(booking) ?? new Date()))
+          if (draft?.booking) void freed.notify(draft.booking, booking)
+        }}
       />
       {moveDialog}
       <BlockModal draft={blockDraft} people={people} onClose={() => setBlockDraft(null)} />
