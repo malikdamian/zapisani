@@ -201,9 +201,10 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   `free-slots/` gives the start times when a person is free for a service on a day.
 - Changing the items of a visit (more services, drag and drop, "Przenieś") goes through the
   normal change endpoint with `version`; there is no separate move endpoint.
-- "Umów ponownie" (visit details, client card): opens Nowa wizyta with the same client, services
-  and people, and chips "za 2 / 3 / 4 / 6 tyg." that set the day; the same hour if it is free,
-  otherwise the free starts of that day. Nothing is saved until "Zapisz wizytę".
+- "Umów ponownie" (visit details "…" menu, client card): a date picker, then Nowa wizyta with the
+  same client, services and people on that day; the same hour if it is free, otherwise the free
+  starts of that day. Nothing is saved until "Zapisz wizytę". The fixed week chips were dropped
+  after the salon test (FIX-2): the next date depends on the client, not on a rule.
 
 ### Calendar blocks
 - An internal time block (W75): kind, title (the kind's name by default), colour, start and end or
@@ -267,8 +268,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   discount, final gross price, VAT rate copied, free flag, purchase cost for products, commission
   rate and amount stored at save time) and payments (`SalePayment`: method, amount, voucher, cash
   received). A visit has at most one active sale; a front-desk sale has none.
-- "Rozlicz" in the visit panel replaces "Zakończona": saving the sale completes the visit. The
-  client's discounts from her card are filled in and can be removed. A price range asks for the
+- "Rozlicz" in the visit panel replaces "Zakończona": saving the sale completes the visit. It is
+  the panel's large main button whenever the person may close the visit, also before its day
+  (FIX-2). The client's discounts from her card are filled in and can be removed. A price range asks for the
   final price; a price outside the range gives a warning.
 - Every service of the visit is in its sale (one that was not done is marked free, or removed from
   the visit first). A list price is fixed unless the service has a range; a lower price is a
@@ -511,8 +513,10 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   price) and "+ Dodaj usługę". A new row starts when the row above ends, with the same person if
   she does the service, otherwise the first free person who does. Changing a row moves the rows
   below only if they were back to back. Rows can be removed and reordered; warnings show at their
-  row; the footer shows the whole visit ("9:00–11:45 · 2 usługi · 300 zł"). Free-start chips are
-  for the first row.
+  row; the footer shows the whole visit ("9:00–11:45 · 2 usługi · 300 zł") and stays at the
+  bottom of the dialog with "Zapisz wizytę". Free-start chips are for the first row. A row lists
+  only its person's services, with "Pokaż wszystkie usługi" for the rest (FIX-2). Client search
+  results show the number of completed visits, to tell two clients with one name apart.
 - Drag and drop (desktop day and week view, react-big-calendar `withDragAndDrop`): up or down
   changes the start (5-minute steps), another column changes the person, the bottom edge changes
   the length. The target shows the new time and turns red where rules 1–2 forbid it. A plain move

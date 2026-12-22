@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import {
   Alert,
   Badge,
+  Button,
   Center,
   Group,
   Loader,
@@ -12,6 +13,7 @@ import {
   Table,
   Text,
 } from '@mantine/core'
+import { IconRepeat } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -29,7 +31,7 @@ import {
   visitStart,
 } from '../calendar/calendar'
 import { useCurrentUser } from '../../auth/useMe'
-import { BookAgainMenu } from '../calendar/BookAgain'
+import { BookAgainDialog } from '../calendar/BookAgain'
 import { canBook } from '../calendar/visitForm'
 import { VisitModal } from '../calendar/VisitModal'
 import { splitVisits } from './clients'
@@ -73,10 +75,9 @@ export function ClientVisitsTab({ client }: { client: Client }) {
   const pages = Math.ceil((visits.data?.count ?? 0) / PAGE_SIZE)
   const { upcoming, history } = splitVisits(rows, new Date())
   const me = useCurrentUser()
+  const [againFor, setAgainFor] = useState<Booking | null>(null)
   const [again, setAgain] = useState<{ booking: Booking; day: string } | null>(null)
-  const onAgain = canBook(me)
-    ? (booking: Booking, day: string) => setAgain({ booking, day })
-    : undefined
+  const onAgain = canBook(me) ? setAgainFor : undefined
 
   return (
     <Paper withBorder p="md">
@@ -103,6 +104,14 @@ export function ClientVisitsTab({ client }: { client: Client }) {
           <Pagination total={pages} value={page} onChange={setPage} />
         </Group>
       )}
+      <BookAgainDialog
+        booking={againFor}
+        onClose={() => setAgainFor(null)}
+        onPick={(booking, day) => {
+          setAgainFor(null)
+          setAgain({ booking, day })
+        }}
+      />
       <VisitModal
         opened={again !== null}
         draft={again ? { again: again.booking, day: dayjs(again.day).toDate() } : {}}
@@ -128,7 +137,7 @@ function VisitsTable({
   title: string
   bookings: Booking[]
   /** "Umów ponownie" next to each past visit (CAL-11). */
-  onAgain?: (booking: Booking, day: string) => void
+  onAgain?: (booking: Booking) => void
 }) {
   const { t } = useTranslation()
   const services = useServicesList()
@@ -172,7 +181,14 @@ function VisitsTable({
                   <Table.Td ta="right">{formatPrice(price.price, price.priceMax)}</Table.Td>
                   {onAgain && (
                     <Table.Td ta="right">
-                      <BookAgainMenu booking={booking} onPick={onAgain} />
+                      <Button
+                        size="compact-sm"
+                        variant="subtle"
+                        leftSection={<IconRepeat size={14} />}
+                        onClick={() => onAgain(booking)}
+                      >
+                        {t('again.button')}
+                      </Button>
                     </Table.Td>
                   )}
                 </Table.Tr>

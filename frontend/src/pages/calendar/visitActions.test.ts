@@ -134,32 +134,27 @@ describe('visitWhen', () => {
 describe('actionLayout', () => {
   const TOMORROW = '2027-03-16T10:00:00+01:00'
 
-  it('confirms a visit before its day and closes it from that day on', () => {
+  it('makes "Rozlicz" the main action whenever the visit may be closed, also before its day', () => {
     const tomorrow = booking('scheduled', 2, TOMORROW)
     const today = booking('scheduled')
 
-    expect(actionLayout(visitActions(tomorrow, OWNER, NOW), tomorrow, NOW)).toEqual({
-      primary: 'confirm',
-      buttons: ['edit'],
-      menu: ['checkout', 'noShow', 'cancel', 'delete'],
-    })
-    expect(actionLayout(visitActions(today, OWNER, NOW), today, NOW)).toEqual({
+    expect(actionLayout(visitActions(tomorrow, OWNER, NOW))).toEqual({
       primary: 'checkout',
       buttons: ['confirm', 'edit'],
       menu: ['noShow', 'cancel', 'delete'],
     })
+    expect(actionLayout(visitActions(today, OWNER, NOW))).toEqual(
+      actionLayout(visitActions(tomorrow, OWNER, NOW)),
+    )
   })
 
-  it('leaves a confirmed visit of a later day without a main action', () => {
-    const later = booking('confirmed', 2, TOMORROW)
-
-    expect(actionLayout(visitActions(later, RECEPTION, NOW), later, NOW).primary).toBeNull()
+  it('confirms when the visit may not be closed', () => {
+    expect(actionLayout(['confirm', 'noShow', 'cancel', 'edit']).primary).toBe('confirm')
+    expect(actionLayout(['noShow', 'cancel', 'edit']).primary).toBeNull()
   })
 
   it('makes the only change of a finished visit the main action', () => {
-    const closed = booking('completed', 2, PAST, SALE)
-
-    expect(actionLayout(['correctSale'], closed, NOW)).toEqual({
+    expect(actionLayout(['correctSale'])).toEqual({
       primary: 'correctSale',
       buttons: [],
       menu: [],

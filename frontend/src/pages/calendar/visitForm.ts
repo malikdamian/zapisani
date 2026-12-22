@@ -73,6 +73,21 @@ export function serviceGroups(
     .filter((group) => group.services.length > 0)
 }
 
+/**
+ * The services a row lists (FIX-2): only those of its person, so another person's services are
+ * not offered by mistake; undefined lists all of them. The row's own service stays listed, e.g. a
+ * visit booked again after the person stopped doing it.
+ */
+export function rowServiceIds(
+  person: Pick<StaffMember, 'services'> | undefined,
+  service: number | null,
+  showAll: boolean,
+): readonly number[] | undefined {
+  if (!person || showAll) return undefined
+  const own = person.services ?? []
+  return service === null || own.includes(service) ? own : [...own, service]
+}
+
 export function canBook(me: Me): boolean {
   return (
     me.permissions.includes('manage_own_bookings') || me.permissions.includes('manage_all_bookings')
@@ -348,21 +363,6 @@ export function nearestStarts(starts: readonly string[], now: Date, count = 5): 
 }
 
 // "Umów ponownie" (CAL-11)
-
-/** The chips of "Umów ponownie": weeks after the visit. */
-export const AGAIN_WEEKS = [2, 3, 4, 6] as const
-
-/**
- * The day ``weeks`` after the visit, in the salon. A chip on an old visit (the client card) that
- * would land in the past counts from today instead.
- */
-export function againDay(booking: Booking, weeks: number, today: Date): string {
-  const start = booking.items.map((item) => item.starts_at).sort()[0]
-  const visitDay = dayjs(start).tz(APP_TIME_ZONE).startOf('day')
-  const first = visitDay.add(weeks, 'week')
-  const now = dayjs(today).tz(APP_TIME_ZONE).startOf('day')
-  return (first.isBefore(now) ? now.add(weeks, 'week') : first).format('YYYY-MM-DD')
-}
 
 /** The visit's services, people, hours and resources for a new visit, at today's prices. */
 export function againRows(booking: Booking, services: readonly Service[]): ServiceRow[] {
