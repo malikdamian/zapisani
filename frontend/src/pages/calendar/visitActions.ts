@@ -107,8 +107,9 @@ export function visitWhen(booking: Booking): string {
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTime(start)}–${formatTime(end)} (${formatDuration(minutes)})`
 }
 
-/** How the panel shows its actions: one filled main action, the plain buttons beside it, and
- * the rest in the "…" menu (UI review W1). */
+/** How the panel shows its actions: one large main action, the plain buttons under it, and the
+ * rest in the "…" menu (UI review W1). "Rozlicz" is the main action whenever the visit may be
+ * closed, also before its day (FIX-2: the salon did not find it in the menu). */
 export type ActionLayout = {
   primary: VisitAction | null
   buttons: VisitAction[]
@@ -118,24 +119,17 @@ export type ActionLayout = {
 // "Usuń" stays last in the menu.
 const MENU_ACTIONS: readonly VisitAction[] = ['noShow', 'cancel', 'delete']
 
-export function actionLayout(
-  actions: readonly VisitAction[],
-  booking: Booking,
-  now = new Date(),
-): ActionLayout {
-  const start = visitStart(booking)
-  const visitDay = start ? dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD') : ''
-  const today = dayjs(now).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
-  // Before the visit day the next step is confirming it; from that day on, closing it.
-  const order: VisitAction[] =
-    visitDay > today
-      ? ['confirm', 'restore', 'correctSale', 'reopen']
-      : ['checkout', 'confirm', 'restore', 'correctSale', 'reopen']
-  const primary = order.find((action) => actions.includes(action)) ?? null
-  // Closing a visit before its day is rare, so it waits in the menu then.
-  const inMenu: readonly VisitAction[] =
-    visitDay > today ? ['checkout', ...MENU_ACTIONS] : MENU_ACTIONS
-  const menu = inMenu.filter((action) => actions.includes(action) && action !== primary)
+const MAIN_ACTIONS: readonly VisitAction[] = [
+  'checkout',
+  'confirm',
+  'restore',
+  'correctSale',
+  'reopen',
+]
+
+export function actionLayout(actions: readonly VisitAction[]): ActionLayout {
+  const primary = MAIN_ACTIONS.find((action) => actions.includes(action)) ?? null
+  const menu = MENU_ACTIONS.filter((action) => actions.includes(action) && action !== primary)
   const buttons = actions.filter((action) => action !== primary && !menu.includes(action))
   return { primary, buttons, menu }
 }

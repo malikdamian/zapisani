@@ -10,8 +10,6 @@ import type {
 } from '../../api/generated/model'
 import {
   addRow,
-  AGAIN_WEEKS,
-  againDay,
   againRows,
   bookablePeople,
   canBook,
@@ -21,6 +19,7 @@ import {
   fromMinutes,
   moveRowUp,
   removeRow,
+  rowServiceIds,
   type ServiceRow,
   toMinutes,
   visitSummary,
@@ -312,18 +311,6 @@ describe('booking again', () => {
     ],
   } as unknown as Booking
 
-  it('sets the day some weeks after the visit, never in the past', () => {
-    const soon = new Date('2027-01-13T09:00:00Z')
-
-    expect(AGAIN_WEEKS.map((weeks) => againDay(visit, weeks, soon))).toEqual([
-      '2027-01-26',
-      '2027-02-02',
-      '2027-02-09',
-      '2027-02-23',
-    ])
-    expect(againDay(visit, 2, new Date('2027-03-01T09:00:00Z'))).toBe('2027-03-15')
-  })
-
   it('keeps the services, people, hours and resources at today prices', () => {
     const rows = againRows(visit, [service(1, 1, 'Manicure', { price: '100.00' })])
 
@@ -337,5 +324,20 @@ describe('booking again', () => {
       ['100.00', null],
       [null, null],
     ])
+  })
+})
+
+describe('rowServiceIds', () => {
+  const anna = { services: [1, 2] }
+
+  it('lists only the services of the chosen person', () => {
+    expect(rowServiceIds(anna, null, false)).toEqual([1, 2])
+    expect(rowServiceIds(anna, 2, false)).toEqual([1, 2])
+  })
+
+  it('keeps the row service she does not do and lists all on request or without a person', () => {
+    expect(rowServiceIds(anna, 7, false)).toEqual([1, 2, 7])
+    expect(rowServiceIds(anna, null, true)).toBeUndefined()
+    expect(rowServiceIds(undefined, null, false)).toBeUndefined()
   })
 })

@@ -81,6 +81,7 @@ import {
   rowEnd,
   rowsOf,
   againRows,
+  rowServiceIds,
   serviceGroups,
   type ServiceRow,
   timeOptions,
@@ -537,7 +538,18 @@ function VisitForm({
           })}
         </Text>
       )}
-      <Group justify="space-between">
+      <Group
+        justify="space-between"
+        py="sm"
+        // The save button stays in sight however many services the visit has (FIX-2).
+        style={{
+          position: 'sticky',
+          bottom: 0,
+          zIndex: 2,
+          background: 'var(--mantine-color-body)',
+          borderTop: '1px solid var(--mantine-color-default-border)',
+        }}
+      >
         <Text fw={600}>
           {summary
             ? t('visit.summary', {
@@ -700,9 +712,14 @@ function ClientSection({
                   <Text size="sm" fw={500}>
                     {clientName(item)}
                   </Text>
-                  <Text size="sm" c="dimmed">
-                    {item.phone ? formatPhone(item.phone) : ''}
-                  </Text>
+                  <Group gap="sm" wrap="nowrap">
+                    <Text size="sm" c="dimmed">
+                      {item.phone ? formatPhone(item.phone) : ''}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {t('visit.clientVisits', { count: item.visit_count })}
+                    </Text>
+                  </Group>
                 </Group>
               </UnstyledButton>
             ))}
@@ -774,12 +791,14 @@ function ServiceRowFields({
   const categories = useServicesCategoriesList()
   const units = useStationsUnitsList()
   const [choosingStation, setChoosingStation] = useState(false)
+  const [allServices, setAllServices] = useState(false)
   const service = services.find((item) => item.id === row.service) ?? null
-  const groups = serviceGroups(categories.data ?? [], services, '').map((group) => ({
+  const person = people.find((item) => item.id === row.person)
+  const only = rowServiceIds(person, row.service, allServices)
+  const groups = serviceGroups(categories.data ?? [], services, '', only).map((group) => ({
     group: group.category.name,
     items: group.services.map((item) => ({ value: String(item.id), label: item.name })),
   }))
-  const person = people.find((item) => item.id === row.person)
   const planned = plan?.items.find((item) => item.item === index)
   const conflicts = (plan?.item_conflicts ?? []).filter((item) => item.item === index)
   const warnings = (plan?.warnings ?? []).filter((item) => item.item === index)
@@ -812,9 +831,20 @@ function ServiceRowFields({
                 }
                 filter={serviceFilter}
                 searchable
-                nothingFoundMessage={t('visit.noServices')}
+                nothingFoundMessage={t(only ? 'visit.noServicesOfPerson' : 'visit.noServices')}
                 maxDropdownHeight={280}
               />
+              {person && (
+                <Anchor
+                  component="button"
+                  type="button"
+                  size="xs"
+                  mt={4}
+                  onClick={() => setAllServices((value) => !value)}
+                >
+                  {t(allServices ? 'visit.personServices' : 'visit.allServices')}
+                </Anchor>
+              )}
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 3 }}>
               <Select

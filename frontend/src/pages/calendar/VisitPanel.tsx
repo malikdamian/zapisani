@@ -15,7 +15,13 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconArrowsMove, IconCash, IconHistory } from '@tabler/icons-react'
+import {
+  IconAlertTriangle,
+  IconArrowsMove,
+  IconCash,
+  IconHistory,
+  IconRepeat,
+} from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -43,7 +49,7 @@ import { formatMoney, formatPhone, formatPrice, formatTimeRange } from '../../li
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor, visitItems, visitPrice } from './calendar'
-import { BookAgainButton } from './BookAgain'
+import { BookAgainDialog } from './BookAgain'
 import { canDrag } from './move'
 import { canBook } from './visitForm'
 import { VisitMessages } from './VisitMessages'
@@ -79,6 +85,7 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
   const [cancelling, setCancelling] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [checkoutOpened, setCheckoutOpened] = useState(false)
+  const [againOpened, setAgainOpened] = useState(false)
   const [correcting, setCorrecting] = useState(false)
   const [voidReason, setVoidReason] = useState('')
   const [reason, setReason] = useState<CancelReasonEnum | null>(null)
@@ -93,7 +100,7 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
   const client = booking.client_info
   const items = visitItems(booking)
   const total = visitPrice(booking)
-  const layout = actionLayout(visitActions(booking, me), booking)
+  const layout = actionLayout(visitActions(booking, me))
 
   const refresh = () =>
     queryClient.invalidateQueries({
@@ -268,26 +275,30 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
           {t('move.title')}
         </Button>
       )}
-      {!cancelling && !deleting && !correcting && onAgain && canBook(me) && (
-        <BookAgainButton booking={booking} onPick={onAgain} />
+      {!cancelling && !deleting && !correcting && layout.primary && (
+        // The next step is one large button (FIX-2), "Rozlicz" whenever the visit can be closed.
+        <Button
+          size="md"
+          fullWidth
+          leftSection={layout.primary === 'checkout' ? <IconCash size={18} /> : undefined}
+          loading={status.isPending && status.variables?.data.status === statusOf(layout.primary)}
+          onClick={() => layout.primary && run(layout.primary)}
+        >
+          {t(`visitPanel.actions.${layout.primary}`)}
+        </Button>
       )}
       {!cancelling && !deleting && !correcting && (
         <Group gap="xs">
-          {[layout.primary, ...layout.buttons].map(
-            (action) =>
-              action && (
-                <Button
-                  key={action}
-                  size="xs"
-                  variant={action === layout.primary ? 'filled' : 'default'}
-                  leftSection={action === 'checkout' ? <IconCash size={16} /> : undefined}
-                  loading={status.isPending && status.variables?.data.status === statusOf(action)}
-                  onClick={() => run(action)}
-                >
-                  {t(`visitPanel.actions.${action}`)}
-                </Button>
-              ),
-          )}
+          {layout.buttons.map((action) => (
+            <Button
+              key={action}
+              variant="default"
+              loading={status.isPending && status.variables?.data.status === statusOf(action)}
+              onClick={() => run(action)}
+            >
+              {t(`visitPanel.actions.${action}`)}
+            </Button>
+          ))}
           <Menu position="bottom-end" withinPortal>
             <Menu.Target>
               <MoreButton label={t('visitPanel.more', { name: clientName(client) })} />
@@ -302,7 +313,15 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
                   {t(`visitPanel.actions.${action}`)}
                 </Menu.Item>
               ))}
-              {layout.menu.length > 0 && <Menu.Divider />}
+              {onAgain && canBook(me) && (
+                <Menu.Item
+                  leftSection={<IconRepeat size={16} />}
+                  onClick={() => setAgainOpened(true)}
+                >
+                  {t('again.button')}
+                </Menu.Item>
+              )}
+              {(layout.menu.length > 0 || (onAgain && canBook(me))) && <Menu.Divider />}
               <Menu.Item leftSection={<IconHistory size={16} />} onClick={historyState.open}>
                 {t('history.title')}
               </Menu.Item>
@@ -418,6 +437,16 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
 
       <VisitMessages booking={booking} />
 
+      {onAgain && (
+        <BookAgainDialog
+          booking={againOpened ? booking : null}
+          onClose={() => setAgainOpened(false)}
+          onPick={(visit, day) => {
+            setAgainOpened(false)
+            onAgain(visit, day)
+          }}
+        />
+      )}
       <CheckoutModal
         opened={checkoutOpened}
         onClose={() => setCheckoutOpened(false)}

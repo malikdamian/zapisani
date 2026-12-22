@@ -530,8 +530,8 @@
   },
   "again": {
     "button": "Umów ponownie",
-    "chip": "za {{weeks}} tyg. · {{date}}",
-    "hint": "Otwiera nową wizytę z tymi samymi usługami i osobami.",
+    "title": "Umów ponownie",
+    "hint": "Wybierz dzień. Otworzy się nowa wizyta z tą samą klientką, usługami i osobami.",
     "from": "Jak wizyta z {{date}}: te same usługi, osoby i godzina. Nic nie zapisze się bez „Zapisz wizytę”."
   },
   "blocks": {
@@ -650,6 +650,13 @@
     "service": "Usługa",
     "serviceSearch": "Usługa lub kategoria, np. pedi",
     "noServices": "Brak usług.",
+    "noServicesOfPerson": "Ta osoba nie wykonuje takiej usługi.",
+    "allServices": "Pokaż wszystkie usługi",
+    "personServices": "Tylko usługi tej osoby",
+    "clientVisits_one": "{{count}} wizyta",
+    "clientVisits_few": "{{count}} wizyty",
+    "clientVisits_many": "{{count}} wizyt",
+    "clientVisits_other": "{{count}} wizyty",
     "person": "Osoba",
     "day": "Dzień",
     "time": "Godzina",
