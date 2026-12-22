@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core'
+import { Alert, Box, Button, Group, Menu, Stack, Text, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconCopy, IconDownload, IconUpload } from '@tabler/icons-react'
@@ -21,6 +21,7 @@ import type { Client, ClientBulkActionEnum } from '../../api/generated/model'
 import { useCurrentUser } from '../../auth/useMe'
 import { HistoryDrawer } from '../../components/HistoryDrawer'
 import { MainAction } from '../../components/MainAction'
+import { MoreButton } from '../../components/MoreButton'
 import { ClientBulkBar } from './ClientBulkBar'
 import { ClientFiltersBar } from './ClientFiltersBar'
 import { type ClientActions, ClientList } from './ClientList'
@@ -112,6 +113,8 @@ export function ClientsPage() {
   const tagNames = filters.tags
     .map((id) => tagsById.get(id)?.name)
     .filter((name): name is string => Boolean(name))
+  const exportAll = () => download.mutate(getClientsExportRetrieveUrl(exportParams(filters)))
+  const duplicatesText = t('clients.duplicates.button', { count: duplicates.data?.length ?? 0 })
   const empty = filters.search ? t('clients.notFound') : t('clients.empty')
 
   return (
@@ -120,14 +123,48 @@ export function ClientsPage() {
         <Title order={1} size="h2">
           {t('modules.clients')}
         </Title>
-        <Group gap="xs">
+        <Box hiddenFrom="sm">
+          <Menu position="bottom-end" withinPortal>
+            <Menu.Target>
+              <MoreButton label={t('clients.moreActions')} style={{ width: 44, height: 44 }} />
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Item
+                component={Link}
+                to="/clients/duplicates"
+                leftSection={<IconCopy size={16} />}
+              >
+                {duplicatesText}
+              </Menu.Item>
+              {canImport && (
+                <Menu.Item
+                  component={Link}
+                  to="/settings/import"
+                  leftSection={<IconUpload size={16} />}
+                >
+                  {t('clients.importButton')}
+                </Menu.Item>
+              )}
+              {canExport && (
+                <Menu.Item
+                  leftSection={<IconDownload size={16} />}
+                  disabled={total === 0 || download.isPending}
+                  onClick={exportAll}
+                >
+                  {t('clients.export')}
+                </Menu.Item>
+              )}
+            </Menu.Dropdown>
+          </Menu>
+        </Box>
+        <Group gap="xs" ml="auto" visibleFrom="sm">
           <Button
             component={Link}
             to="/clients/duplicates"
             variant="default"
             leftSection={<IconCopy size={16} />}
           >
-            {t('clients.duplicates.button', { count: duplicates.data?.length ?? 0 })}
+            {duplicatesText}
           </Button>
           {canImport && (
             <Button
@@ -145,15 +182,15 @@ export function ClientsPage() {
               leftSection={<IconDownload size={16} />}
               loading={download.isPending && selected.length === 0}
               disabled={total === 0}
-              onClick={() => download.mutate(getClientsExportRetrieveUrl(exportParams(filters)))}
+              onClick={exportAll}
             >
               {t('clients.export')}
             </Button>
           )}
-          {canManage && (
-            <MainAction onClick={() => open({ kind: 'client' })}>{t('clients.add')}</MainAction>
-          )}
         </Group>
+        {canManage && (
+          <MainAction onClick={() => open({ kind: 'client' })}>{t('clients.add')}</MainAction>
+        )}
       </Group>
 
       <ClientFiltersBar filters={filters} tags={tags.data ?? []} onChange={changeFilters} />

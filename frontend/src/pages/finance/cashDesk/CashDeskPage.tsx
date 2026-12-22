@@ -85,6 +85,14 @@ export function CashDeskPage() {
   const data = day.data
   const editable = Boolean(data?.editable && options.data)
   const entryDate = chosenDay
+  // Next to the other actions on a phone, apart from them on a wide screen.
+  const closeDay = {
+    size: 'md',
+    variant: 'default',
+    leftSection: <IconLock size={16} />,
+    onClick: () => setClosing(true),
+    children: t('finance.cashDesk.closeDay'),
+  } as const
 
   return (
     <Stack gap="lg">
@@ -153,15 +161,9 @@ export function CashDeskPage() {
             >
               {t('sales.newSale')}
             </Button>
+            <Button {...closeDay} px="xs" hiddenFrom="sm" />
           </SimpleGrid>
-          <Button
-            size="md"
-            variant="default"
-            leftSection={<IconLock size={16} />}
-            onClick={() => setClosing(true)}
-          >
-            {t('finance.cashDesk.closeDay')}
-          </Button>
+          <Button {...closeDay} visibleFrom="sm" />
         </Group>
       )}
 
@@ -309,7 +311,7 @@ function DayTotals({ data }: { data: CashDeskDay }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} spacing="sm">
+      <SimpleGrid cols={{ base: 2, md: 4 }} spacing={{ base: 'xs', sm: 'sm' }}>
         {/* The morning's cash first, so a difference at closing can be explained (FIX-7). */}
         <Tile
           label={t('finance.cashDesk.totals.opening')}

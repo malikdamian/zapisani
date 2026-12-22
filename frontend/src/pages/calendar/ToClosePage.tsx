@@ -2,21 +2,27 @@ import {
   Alert,
   Anchor,
   Badge,
+  Box,
   Button,
+  Center,
+  Checkbox,
   ColorSwatch,
   Group,
+  Loader,
   NumberInput,
   Paper,
   Select,
+  SimpleGrid,
   Stack,
   Text,
   Title,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
+import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '../../api/client'
@@ -53,6 +59,7 @@ const METHODS: readonly PaymentMethodEnum[] = ['card', 'cash', 'blik', 'transfer
 export function ToClosePage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
+  const isPhone = useMediaQuery('(max-width: 48em)') ?? false
   const [person, setPerson] = useState<number | null>(null)
   const [before, setBefore] = useState<string | null>(() => todayInApp())
   const [selected, setSelected] = useState<Booking[]>([])
@@ -78,6 +85,8 @@ export function ToClosePage() {
   const serviceOf = (id: number) => services.data?.find((entry) => entry.id === id)?.name ?? ''
   const chosen = selected.filter((booking) => rows.some((row) => row.id === booking.id))
   const prices = chosen.map((booking) => rowPrice(booking, inputs[booking.id]?.price))
+  const isChosen = (booking: Booking) => chosen.some((entry) => entry.id === booking.id)
+  const selectable = rows.filter((booking) => !needsCheckout(booking))
   const missing = prices.some((price) => price === null)
   const total = prices.reduce<number>((sum, price) => sum + (price ?? 0), 0)
 
@@ -130,6 +139,74 @@ export function ToClosePage() {
       },
     )
 
+  const problemsOf = (booking: Booking) =>
+    problems[booking.id]?.map((message) => (
+      <Text key={message} size="xs" c="red">
+        {message}
+      </Text>
+    ))
+  const peopleOf = (booking: Booking) => (
+    <Stack gap={2}>
+      {visitPeople(booking).map((id) => {
+        const who = personOf(id)
+        return (
+          <Group key={id} gap={6} wrap="nowrap">
+            <ColorSwatch color={who?.color ?? 'transparent'} size={10} />
+            <Text size="sm">{who ? staffName(who) : '–'}</Text>
+          </Group>
+        )
+      })}
+    </Stack>
+  )
+  const priceOf = (booking: Booking) => {
+    // A price is typed only for a visit of one service with a range.
+    const [item] = booking.items
+    if (needsCheckout(booking) || !item) {
+      return (
+        <Text size="xs" c="dimmed">
+          {t('toClose.separately')}
+        </Text>
+      )
+    }
+    if (!hasRange(booking)) {
+      return <Text size="sm">{formatMoney(fromCents(rowPrice(booking, null) ?? 0))}</Text>
+    }
+    const typed = inputs[booking.id]?.price
+    return (
+      <NumberInput
+        aria-label={t('toClose.columns.price')}
+        placeholder={formatPrice(item.price, item.price_max)}
+        value={typed === undefined || typed === null ? '' : typed / 100}
+        onChange={(value) => setInput(booking.id, { price: centsOf(value) })}
+        min={0}
+        decimalScale={2}
+        decimalSeparator=","
+        hideControls
+        size={isPhone ? 'sm' : 'xs'}
+        w={isPhone ? '100%' : 110}
+        styles={{ input: { textAlign: isPhone ? 'left' : 'right' } }}
+        // Red only where it stops the closing: on a ticked visit (UX-5).
+        error={(typed === undefined || typed === null) && isChosen(booking)}
+      />
+    )
+  }
+  const methodOf = (booking: Booking) => (
+    <Select
+      aria-label={t('toClose.columns.method')}
+      data={METHODS.map((value) => ({ value, label: t(`checkout.methods.${value}`) }))}
+      value={inputs[booking.id]?.method ?? method}
+      onChange={(value) => value && setInput(booking.id, { method: value as PaymentMethodEnum })}
+      allowDeselect={false}
+      size={isPhone ? 'sm' : 'xs'}
+      w={isPhone ? '100%' : 120}
+    />
+  )
+  const whenOf = (booking: Booking) => (
+    <Text size="sm" c={fromEarlierDay(booking, today) ? 'orange.9' : undefined}>
+      {rowWhen(booking)}
+    </Text>
+  )
+
   return (
     <Stack>
       <Title order={1} size="h2">
@@ -147,7 +224,7 @@ export function ToClosePage() {
           value={person === null ? null : String(person)}
           onChange={(value) => setPerson(value ? Number(value) : null)}
           clearable
-          w={200}
+          w={{ base: '100%', xs: 200 }}
         />
         <DatePickerInput
           aria-label={t('toClose.until')}
@@ -155,12 +232,23 @@ export function ToClosePage() {
           value={before}
           onChange={(value) => setBefore(value)}
           clearable
-          w={170}
+          w={{ base: '100%', xs: 170 }}
         />
       </Group>
 
       {chosen.length > 0 && (
-        <Paper bg="teal.8" c="white" p="sm" radius="md">
+        <Paper
+          bg="teal.8"
+          c="white"
+          p="sm"
+          radius="md"
+          // In sight while the cards scroll.
+          style={
+            isPhone
+              ? { position: 'sticky', top: 'calc(var(--app-shell-header-height) + 8px)', zIndex: 2 }
+              : undefined
+          }
+        >
           <Group gap="sm" wrap="wrap">
             <Text fw={700}>
               {t('toClose.selected', {
@@ -201,137 +289,134 @@ export function ToClosePage() {
       )}
       {Object.keys(problems).length > 0 && <Alert color="red">{t('toClose.nothingSaved')}</Alert>}
 
-      <DataTable<Booking>
-        records={rows}
-        fetching={visits.isPending}
-        minHeight={rows.length ? undefined : 120}
-        noRecordsText={t('toClose.empty')}
-        withTableBorder
-        borderRadius="md"
-        verticalSpacing="xs"
-        selectedRecords={chosen}
-        onSelectedRecordsChange={setSelected}
-        isRecordSelectable={(booking) => !needsCheckout(booking)}
-        columns={[
-          {
-            accessor: 'when',
-            title: t('toClose.columns.when'),
-            noWrap: true,
-            render: (booking) => (
-              <Text size="sm" c={fromEarlierDay(booking, today) ? 'orange.9' : undefined}>
-                {rowWhen(booking)}
+      {isPhone ? (
+        <Stack gap="sm">
+          {visits.isPending ? (
+            <Center py="xl">
+              <Loader />
+            </Center>
+          ) : (
+            rows.length === 0 && (
+              <Text c="dimmed" ta="center" py="xl">
+                {t('toClose.empty')}
               </Text>
-            ),
-          },
-          {
-            accessor: 'client',
-            title: t('toClose.columns.client'),
-            render: (booking) => (
-              <Text size="sm" fw={600}>
-                {clientName(booking.client_info)}
-              </Text>
-            ),
-          },
-          {
-            accessor: 'service',
-            title: t('toClose.columns.service'),
-            render: (booking) => (
-              <Stack gap={2}>
+            )
+          )}
+          {selectable.length > 1 && (
+            <Checkbox
+              label={t('toClose.selectAll')}
+              checked={selectable.every(isChosen)}
+              indeterminate={chosen.length > 0 && !selectable.every(isChosen)}
+              onChange={(event) => setSelected(event.currentTarget.checked ? selectable : [])}
+            />
+          )}
+          {rows.map((booking) => (
+            <Paper key={booking.id} withBorder p="sm" radius="md">
+              <Stack gap={6}>
+                <Group justify="space-between" wrap="nowrap" align="flex-start">
+                  {needsCheckout(booking) ? (
+                    <Text fw={600}>{clientName(booking.client_info)}</Text>
+                  ) : (
+                    <Checkbox
+                      label={clientName(booking.client_info)}
+                      styles={{
+                        label: { fontWeight: 600, fontSize: 'var(--mantine-font-size-md)' },
+                      }}
+                      checked={isChosen(booking)}
+                      onChange={(event) =>
+                        setSelected(
+                          event.currentTarget.checked
+                            ? [...chosen, booking]
+                            : chosen.filter((entry) => entry.id !== booking.id),
+                        )
+                      }
+                    />
+                  )}
+                  <Box style={{ flex: 'none' }}>{whenOf(booking)}</Box>
+                </Group>
                 <Text size="sm">{serviceList(booking, serviceOf)}</Text>
-                {problems[booking.id]?.map((message) => (
-                  <Text key={message} size="xs" c="red">
-                    {message}
-                  </Text>
-                ))}
+                {problemsOf(booking)}
+                {peopleOf(booking)}
+                <SimpleGrid cols={2} spacing="xs">
+                  <CardField label={t('toClose.columns.price')}>{priceOf(booking)}</CardField>
+                  {!needsCheckout(booking) && (
+                    <CardField label={t('toClose.columns.method')}>{methodOf(booking)}</CardField>
+                  )}
+                </SimpleGrid>
+                <Button variant="default" h={44} onClick={() => setCheckout(booking)}>
+                  {t('toClose.fullCheckout')}
+                </Button>
               </Stack>
-            ),
-          },
-          {
-            accessor: 'person',
-            title: t('toClose.columns.person'),
-            render: (booking) => (
-              <Stack gap={2}>
-                {visitPeople(booking).map((id) => {
-                  const who = personOf(id)
-                  return (
-                    <Group key={id} gap={6} wrap="nowrap">
-                      <ColorSwatch color={who?.color ?? 'transparent'} size={10} />
-                      <Text size="sm">{who ? staffName(who) : '–'}</Text>
-                    </Group>
-                  )
-                })}
-              </Stack>
-            ),
-          },
-          {
-            accessor: 'price',
-            title: t('toClose.columns.price'),
-            textAlign: 'right',
-            render: (booking) => {
-              // A price is typed only for a visit of one service with a range.
-              const [item] = booking.items
-              if (needsCheckout(booking) || !item) {
-                return (
-                  <Text size="xs" c="dimmed">
-                    {t('toClose.separately')}
-                  </Text>
-                )
-              }
-              if (!hasRange(booking)) {
-                return <Text size="sm">{formatMoney(fromCents(rowPrice(booking, null) ?? 0))}</Text>
-              }
-              const typed = inputs[booking.id]?.price
-              return (
-                <NumberInput
-                  aria-label={t('toClose.columns.price')}
-                  placeholder={formatPrice(item.price, item.price_max)}
-                  value={typed === undefined || typed === null ? '' : typed / 100}
-                  onChange={(value) => setInput(booking.id, { price: centsOf(value) })}
-                  min={0}
-                  decimalScale={2}
-                  decimalSeparator=","
-                  hideControls
-                  size="xs"
-                  w={110}
-                  styles={{ input: { textAlign: 'right' } }}
-                  // Red only where it stops the closing: on a ticked visit (UX-5).
-                  error={
-                    (typed === undefined || typed === null) &&
-                    chosen.some((entry) => entry.id === booking.id)
-                  }
-                />
-              )
+            </Paper>
+          ))}
+        </Stack>
+      ) : (
+        <DataTable<Booking>
+          records={rows}
+          fetching={visits.isPending}
+          minHeight={rows.length ? undefined : 120}
+          noRecordsText={t('toClose.empty')}
+          withTableBorder
+          borderRadius="md"
+          verticalSpacing="xs"
+          selectedRecords={chosen}
+          onSelectedRecordsChange={setSelected}
+          isRecordSelectable={(booking) => !needsCheckout(booking)}
+          columns={[
+            {
+              accessor: 'when',
+              title: t('toClose.columns.when'),
+              noWrap: true,
+              render: whenOf,
             },
-          },
-          {
-            accessor: 'method',
-            title: t('toClose.columns.method'),
-            render: (booking) => (
-              <Select
-                aria-label={t('toClose.columns.method')}
-                data={METHODS.map((value) => ({ value, label: t(`checkout.methods.${value}`) }))}
-                value={inputs[booking.id]?.method ?? method}
-                onChange={(value) =>
-                  value && setInput(booking.id, { method: value as PaymentMethodEnum })
-                }
-                allowDeselect={false}
-                size="xs"
-                w={120}
-              />
-            ),
-          },
-          {
-            accessor: 'actions',
-            title: '',
-            textAlign: 'right',
-            render: (booking) => (
-              <Anchor component="button" size="sm" fw={600} onClick={() => setCheckout(booking)}>
-                {t('toClose.fullCheckout')}
-              </Anchor>
-            ),
-          },
-        ]}
-      />
+            {
+              accessor: 'client',
+              title: t('toClose.columns.client'),
+              render: (booking) => (
+                <Text size="sm" fw={600}>
+                  {clientName(booking.client_info)}
+                </Text>
+              ),
+            },
+            {
+              accessor: 'service',
+              title: t('toClose.columns.service'),
+              render: (booking) => (
+                <Stack gap={2}>
+                  <Text size="sm">{serviceList(booking, serviceOf)}</Text>
+                  {problemsOf(booking)}
+                </Stack>
+              ),
+            },
+            {
+              accessor: 'person',
+              title: t('toClose.columns.person'),
+              render: peopleOf,
+            },
+            {
+              accessor: 'price',
+              title: t('toClose.columns.price'),
+              textAlign: 'right',
+              render: priceOf,
+            },
+            {
+              accessor: 'method',
+              title: t('toClose.columns.method'),
+              render: methodOf,
+            },
+            {
+              accessor: 'actions',
+              title: '',
+              textAlign: 'right',
+              render: (booking) => (
+                <Anchor component="button" size="sm" fw={600} onClick={() => setCheckout(booking)}>
+                  {t('toClose.fullCheckout')}
+                </Anchor>
+              ),
+            },
+          ]}
+        />
+      )}
       <Text size="xs" c="dimmed">
         {t('toClose.note')}
       </Text>
@@ -341,6 +426,17 @@ export function ToClosePage() {
         booking={checkout ?? undefined}
         onSaved={() => void refresh()}
       />
+    </Stack>
+  )
+}
+
+function CardField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Stack gap={2}>
+      <Text size="xs" c="dimmed">
+        {label}
+      </Text>
+      <Group mih={36}>{children}</Group>
     </Stack>
   )
 }

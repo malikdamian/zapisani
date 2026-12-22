@@ -506,16 +506,21 @@ function CheckoutForm({
           value={receivedBy === null ? null : String(receivedBy)}
           onChange={(value) => setReceivedBy(value ? Number(value) : null)}
           clearable
-          w={220}
+          w={{ base: '100%', sm: 220 }}
         />
         <Text size="sm" c="dimmed" style={{ flex: 1, minWidth: 200 }}>
           {t('checkout.revenueHint')}
         </Text>
-        <Group gap="xs">
+        <Group gap="xs" w={{ base: '100%', sm: 'auto' }} wrap="nowrap">
           <Button variant="default" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
-          <Button onClick={save} disabled={!ready} loading={create.isPending}>
+          <Button
+            onClick={save}
+            disabled={!ready}
+            loading={create.isPending}
+            flex={{ base: 1, sm: 'none' }}
+          >
             {t('checkout.save', { amount: formatMoney(fromCents(totals.total)) })}
           </Button>
         </Group>
@@ -539,6 +544,9 @@ type LineProps = {
 
 function LineRow({ line, discount, people, services, onChange, onRemove }: LineProps) {
   const { t } = useTranslation()
+  const isPhone = useMediaQuery('(max-width: 48em)') ?? false
+  // On a phone there is no header row, so every field has its own label.
+  const label = (text: string) => (isPhone ? text : undefined)
   const chooseService = line.kind === 'service' && line.bookingItem === null
   const sub = line.bookingItem
     ? t('checkout.fromVisit', { vat: line.vatRate })
@@ -551,12 +559,13 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
       gap="xs"
       px="sm"
       py="xs"
-      align="center"
+      align={isPhone ? 'flex-end' : 'center'}
       style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
     >
       <Grid.Col span={{ base: COLUMNS, sm: 8 }}>
         {chooseService ? (
           <Select
+            label={label(t('checkout.columns.item'))}
             aria-label={t('checkout.columns.item')}
             placeholder={t('checkout.chooseService')}
             data={services
@@ -588,6 +597,7 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
         ) : line.kind === 'product' ? (
           <Stack gap={4}>
             <TextInput
+              label={label(t('checkout.productName'))}
               aria-label={t('checkout.productName')}
               placeholder={t('checkout.productName')}
               value={line.name}
@@ -595,6 +605,7 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
               size="xs"
             />
             <NumberInput
+              label={label(t('checkout.purchaseCost'))}
               aria-label={t('checkout.purchaseCost')}
               placeholder={t('checkout.purchaseCost')}
               value={fromCentsInput(line.purchaseCents)}
@@ -627,9 +638,13 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
           </Text>
         )}
       </Grid.Col>
-      <Grid.Col span={{ base: COLUMNS / 2, sm: 4 }}>
+      <Grid.Col
+        span={{ base: COLUMNS / 2, sm: 4 }}
+        visibleFrom={line.kind === 'service' ? undefined : 'sm'}
+      >
         {line.kind === 'service' ? (
           <Select
+            label={label(t('checkout.columns.person'))}
             aria-label={t('checkout.columns.person')}
             data={people.map((person) => ({ value: String(person.id), label: staffName(person) }))}
             value={line.staffMember === null ? null : String(line.staffMember)}
@@ -642,8 +657,12 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
           </Text>
         )}
       </Grid.Col>
-      <Grid.Col span={{ base: COLUMNS / 2, sm: 4 }} ta="right">
+      <Grid.Col
+        span={{ base: line.kind === 'service' ? COLUMNS / 2 : COLUMNS, sm: 4 }}
+        ta={{ sm: 'right' }}
+      >
         <NumberInput
+          label={label(t('checkout.columns.listPrice'))}
           aria-label={t('checkout.columns.listPrice')}
           value={fromCentsInput(line.listCents)}
           onChange={(value) => onChange({ listCents: centsOf(value) })}
@@ -652,17 +671,24 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
           {...amountProps}
         />
       </Grid.Col>
-      <Grid.Col span={{ base: 8, sm: 3 }} ta="right">
+      <Grid.Col
+        span={{ base: 8, sm: 3 }}
+        ta={{ sm: 'right' }}
+        visibleFrom={line.kind === 'voucher' ? 'sm' : undefined}
+      >
         {line.kind === 'voucher' ? (
           <Text size="sm" c="dimmed">
             –
           </Text>
         ) : line.free ? (
-          <Text size="sm" c="orange.8">
-            {t('checkout.freeLabel')}
-          </Text>
+          <PhoneLabel text={t('checkout.columns.discount')}>
+            <Text size="sm" c="orange.8">
+              {t('checkout.freeLabel')}
+            </Text>
+          </PhoneLabel>
         ) : (
           <NumberInput
+            label={label(t('checkout.columns.discount'))}
             aria-label={t('checkout.columns.discount')}
             value={fromCentsInput(lineDiscount(line, discount) || null)}
             onChange={(value) => onChange({ discountCents: centsOf(value) ?? 0 })}
@@ -672,15 +698,18 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
           />
         )}
       </Grid.Col>
-      <Grid.Col span={{ base: 8, sm: 3 }} ta="right">
-        <Text fw={700} size="sm">
-          {formatMoney(fromCents(linePrice(line, discount)))}
-        </Text>
+      <Grid.Col span={{ base: 8, sm: 3 }} ta={{ sm: 'right' }}>
+        <PhoneLabel text={t('checkout.columns.price')}>
+          <Text fw={700} size="sm">
+            {formatMoney(fromCents(linePrice(line, discount)))}
+          </Text>
+        </PhoneLabel>
       </Grid.Col>
       <Grid.Col span={{ base: 8, sm: 2 }}>
-        <Group gap={4} wrap="nowrap">
+        <Group gap={4} wrap="nowrap" mih={{ base: 30, sm: 0 }}>
           {line.kind !== 'voucher' && (
             <Checkbox
+              label={label(t('checkout.columns.free'))}
               aria-label={t('checkout.columns.free')}
               checked={line.free}
               onChange={(event) => onChange({ free: event.currentTarget.checked })}
@@ -699,6 +728,20 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
         </Group>
       </Grid.Col>
     </Grid>
+  )
+}
+
+/** A value with the label its column header gives it on a wide screen. */
+function PhoneLabel({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <>
+      <Text size="xs" c="dimmed" hiddenFrom="sm">
+        {text}
+      </Text>
+      <Group mih={{ base: 30, sm: 0 }} justify="flex-start" display={{ base: 'flex', sm: 'block' }}>
+        {children}
+      </Group>
+    </>
   )
 }
 
