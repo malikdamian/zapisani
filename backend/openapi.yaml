@@ -3490,6 +3490,7 @@ paths:
             - after_visit
             - cancelled
             - confirmation
+            - freed_time
             - manual
             - moved
             - reminder
@@ -3499,6 +3500,7 @@ paths:
           * `moved` - Moved visit
           * `cancelled` - Cancelled visit
           * `confirmation` - Confirmation
+          * `freed_time` - Freed time
           * `manual` - Manual message
         explode: true
         style: form
@@ -9884,6 +9886,12 @@ components:
           type: integer
           nullable: true
           description: 'Without a visit: who gets it.'
+        offer:
+          allOf:
+          - $ref: '#/components/schemas/OfferRequest'
+          nullable: true
+          description: A freed time for a waiting client, who gets the message. It
+            fills the variables, and sending notes it on her waitlist entry.
         channel:
           $ref: '#/components/schemas/ConsentChannelEnum'
         subject:
@@ -10883,6 +10891,7 @@ components:
       - moved
       - cancelled
       - confirmation
+      - freed_time
       - manual
       type: string
       description: |-
@@ -10891,6 +10900,7 @@ components:
         * `moved` - Moved visit
         * `cancelled` - Cancelled visit
         * `confirmation` - Confirmation
+        * `freed_time` - Freed time
         * `manual` - Manual message
     MessageStatusEnum:
       enum:
@@ -10949,6 +10959,7 @@ components:
       - moved
       - cancelled
       - confirmation
+      - freed_time
       type: string
       description: |-
         * `reminder` - Reminder
@@ -10956,6 +10967,7 @@ components:
         * `moved` - Moved visit
         * `cancelled` - Cancelled visit
         * `confirmation` - Confirmation
+        * `freed_time` - Freed time
     MessagingSettings:
       type: object
       description: |-
@@ -11576,6 +11588,23 @@ components:
           type: string
           format: date
           description: The due date when not sent.
+    OfferRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        entry:
+          type: integer
+        staff_member:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+      required:
+      - entry
+      - staff_member
+      - starts_at
     OpenVisit:
       type: object
       properties:
@@ -15103,6 +15132,12 @@ components:
           type: integer
           nullable: true
           description: 'Without a visit: who gets it.'
+        offer:
+          allOf:
+          - $ref: '#/components/schemas/OfferRequest'
+          nullable: true
+          description: A freed time for a waiting client, who gets the message. It
+            fills the variables, and sending notes it on her waitlist entry.
         channel:
           $ref: '#/components/schemas/ConsentChannelEnum'
         subject:
@@ -15127,6 +15162,7 @@ components:
             * `moved` - Moved visit
             * `cancelled` - Cancelled visit
             * `confirmation` - Confirmation
+            * `freed_time` - Freed time
           oneOf:
           - $ref: '#/components/schemas/MessageTemplateKindEnum'
           - $ref: '#/components/schemas/BlankEnum'
@@ -16700,6 +16736,22 @@ components:
           type: integer
           readOnly: true
           nullable: true
+        message_status:
+          readOnly: true
+          nullable: true
+          description: |-
+            What happened to the message; empty for a call.
+
+            * `scheduled` - Scheduled
+            * `sending` - Sending
+            * `sent` - Sent
+            * `delivered` - Delivered
+            * `failed` - Failed
+            * `skipped` - Skipped
+            * `cancelled` - Cancelled
+          oneOf:
+          - $ref: '#/components/schemas/MessageStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
         created_by_name:
           type: string
           nullable: true
@@ -16713,6 +16765,7 @@ components:
       - created_by_name
       - id
       - message
+      - message_status
       - result
     WaitlistContactRequest:
       type: object

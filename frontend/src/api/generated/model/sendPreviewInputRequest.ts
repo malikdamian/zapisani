@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ConsentChannelEnum } from './consentChannelEnum'
+import type { OfferRequest } from './offerRequest'
 import type { SendPreviewInputRequestTemplate } from './sendPreviewInputRequestTemplate'
 
 /**
@@ -22,6 +23,8 @@ export interface SendPreviewInputRequest {
    * @nullable
    */
   client?: number | null
+  /** A freed time for a waiting client, who gets the message. It fills the variables, and sending notes it on her waitlist entry. */
+  offer?: OfferRequest | null
   channel: ConsentChannelEnum
   /** @maxLength 200 */
   subject?: string
@@ -36,6 +39,7 @@ export interface SendPreviewInputRequest {
    * * `moved` - Moved visit
    * * `cancelled` - Cancelled visit
    * * `confirmation` - Confirmation
+   * * `freed_time` - Freed time
    */
   template?: (typeof SendPreviewInputRequestTemplate)[keyof typeof SendPreviewInputRequestTemplate]
 }

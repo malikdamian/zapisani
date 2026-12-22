@@ -73,13 +73,12 @@ def test_settings_belong_to_one_business(api_client_for, tenant_a, tenant_b):
     assert api_client_for(tenant_b).get(SETTINGS_URL).json()["salon_phone"] == ""
 
 
-def test_every_kind_has_an_sms_and_an_email_template(owner):
+def test_every_kind_has_its_templates(owner):
     templates = owner.get(TEMPLATES_URL).json()
 
+    both = ("reminder", "after_visit", "moved", "cancelled", "confirmation")
     assert sorted((t["kind"], t["channel"]) for t in templates) == sorted(
-        (kind, channel)
-        for kind in ("reminder", "after_visit", "moved", "cancelled", "confirmation")
-        for channel in ("sms", "email")
+        [(kind, channel) for kind in both for channel in ("sms", "email")] + [("freed_time", "sms")]
     )
     reminder = next(t for t in templates if (t["kind"], t["channel"]) == ("reminder", "sms"))
     assert reminder["text"].startswith("Dzień dobry {imie}! Przypominamy o wizycie")

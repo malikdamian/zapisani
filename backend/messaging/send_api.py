@@ -1,5 +1,6 @@
 """Manual messages ("Wyślij SMS" / "Wyślij e-mail") and a client's messages for her card."""
 
+from dataclasses import replace
 from typing import Any
 
 from django.shortcuts import get_object_or_404
@@ -11,17 +12,24 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from bookings.models import Booking, BookingStatus
+from bookings.models import Booking, BookingStatus, WaitlistEntry
 from clients.models import Client
 from core.api import TenantScopedSerializer
 from core.permissions import current_membership
+from staff.models import StaffMember
 
 from .api import SmsCountSerializer, check_variables, sms_count_data
-from .manual import Draft, check_may_send, preview, send, template_text
+from .manual import Draft, Offer, check_may_send, preview, send, template_text
 from .models import TEMPLATE_KIND_CHOICES, Channel, Message
 from .recipients import has_notification_consent
-from .templates import messaging_settings
+from .templates import DEFAULTS, messaging_settings
 from .visits_api import VisitMessageSerializer
+
+
+class OfferSerializer(TenantScopedSerializer[None]):
+    entry = serializers.PrimaryKeyRelatedField(queryset=WaitlistEntry.objects.all())
+    staff_member = serializers.PrimaryKeyRelatedField(queryset=StaffMember.objects.all())
+    starts_at = serializers.DateTimeField()
 
 
 class DraftSerializer(TenantScopedSerializer[None]):
@@ -37,6 +45,12 @@ class DraftSerializer(TenantScopedSerializer[None]):
         allow_null=True,
         help_text="Without a visit: who gets it.",
     )
+    offer = OfferSerializer(
+        required=False,
+        allow_null=True,
+        help_text="A freed time for a waiting client, who gets the message. It fills the"
+        " variables, and sending notes it on her waitlist entry.",
+    )
     channel = serializers.ChoiceField(choices=Channel.choices)
     subject = serializers.CharField(required=False, allow_blank=True, default="", max_length=200)
     text = serializers.CharField(required=False, allow_blank=True, default="")
@@ -47,8 +61,14 @@ class DraftSerializer(TenantScopedSerializer[None]):
     )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        booking = attrs.get("booking")
-        if booking is not None:
+        booking, offer = attrs.get("booking"), attrs.get("offer")
+        if offer is not None:
+            if booking is not None:
+                raise serializers.ValidationError(
+                    {"offer": [_("Choose the visit or the offered time, not both.")]}
+                )
+            attrs["client"] = offer["entry"].client
+        elif booking is not None:
             attrs["client"] = booking.client
         elif attrs.get("client") is None:
             raise serializers.ValidationError({"client": [_("Choose the client or the visit.")]})
@@ -67,6 +87,14 @@ class SendPreviewInputSerializer(DraftSerializer):
         default="",
         help_text="Start from this template: its text, filled in, replaces ``text``.",
     )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        attrs = super().validate(attrs)
+        if attrs["template"] and (attrs["template"], attrs["channel"]) not in DEFAULTS:
+            raise serializers.ValidationError(
+                {"template": [_("There is no such template for this channel.")]}
+            )
+        return attrs
 
 
 class SendPreviewSerializer(serializers.Serializer[Any]):
@@ -89,6 +117,7 @@ def draft_of(values: dict[str, Any]) -> Draft:
         subject=values["subject"],
         text=values["text"],
         ignore_consent=values["ignore_consent"],
+        offer=Offer(**values["offer"]) if values.get("offer") else None,
     )
 
 
@@ -101,20 +130,22 @@ class SendPreviewView(APIView):
         data = SendPreviewInputSerializer(data=request.data, context={"request": request})
         data.is_valid(raise_exception=True)
         values = data.validated_data
-        check_may_send(current_membership(request), values["client"], values.get("booking"))
+        draft = draft_of(values)
+        check_may_send(current_membership(request), draft.booking, draft.offer)
         if values["template"]:
-            values["subject"], values["text"] = template_text(
-                values["client"], values.get("booking"), values["template"], values["channel"]
+            subject, text = template_text(
+                draft.client, draft.booking, values["template"], draft.channel, draft.offer
             )
-        result = preview(draft_of(values))
+            draft = replace(draft, subject=subject, text=text)
+        result = preview(draft)
         return Response(
             SendPreviewSerializer(
                 {
-                    "subject": values["subject"],
-                    "text": values["text"],
+                    "subject": draft.subject,
+                    "text": draft.text,
                     "sent_text": result.text,
                     "sms": result.sms
-                    and sms_count_data(result.sms, messaging_settings(values["client"].tenant)),
+                    and sms_count_data(result.sms, messaging_settings(draft.client.tenant)),
                     "to": result.to,
                     "problem": result.problem,
                     "consent_missing": result.consent_missing,

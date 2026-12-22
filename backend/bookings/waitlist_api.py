@@ -24,17 +24,18 @@ from core.api import (
     TenantScopedSerializer,
     TenantScopedViewSetMixin,
 )
-from core.models import Perm, User
+from core.models import User
 from core.permissions import current_membership
 from core.tenancy import request_membership
 from finance.recurring import tenant_today
+from messaging.models import MessageStatus
 from services.models import Service
 from staff.models import StaffMember
 
 from .api import BookingClientSerializer
 from .models import WaitlistContact, WaitlistEntry, WaitlistStatus
 from .rules import DURATION_STEP, MAX_DURATION
-from .waitlist import DEFAULT_DAYS, close, close_many, lock_waiting
+from .waitlist import DEFAULT_DAYS, close, close_many, lock_waiting, uses_waitlist
 from .waitlist_matches import Match, Slot, matches, next_slots
 
 MAX_BULK = 200
@@ -43,10 +44,7 @@ MAX_BULK = 200
 class UsesWaitlist(BasePermission):
     def has_permission(self, request: Request, view: APIView) -> bool:
         membership = request_membership(request)
-        return membership is not None and (
-            membership.has_perm(Perm.MANAGE_OWN_BOOKINGS)
-            or membership.has_perm(Perm.MANAGE_ALL_BOOKINGS)
-        )
+        return membership is not None and uses_waitlist(membership)
 
 
 def _user_name(user: User | None) -> str | None:
@@ -55,6 +53,13 @@ def _user_name(user: User | None) -> str | None:
 
 class WaitlistContactSerializer(TenantScopedModelSerializer[WaitlistContact]):
     created_by_name = serializers.SerializerMethodField()
+    message_status = serializers.ChoiceField(
+        source="message.status",
+        choices=MessageStatus.choices,
+        read_only=True,
+        allow_null=True,
+        help_text="What happened to the message; empty for a call.",
+    )
 
     class Meta:
         model = WaitlistContact
@@ -64,6 +69,7 @@ class WaitlistContactSerializer(TenantScopedModelSerializer[WaitlistContact]):
             "starts_at",
             "staff_member",
             "message",
+            "message_status",
             "created_by_name",
             "created_at",
         ]
@@ -238,7 +244,7 @@ class WaitlistViewSet(
     waiting; a booked or closed entry can be read by its id."""
 
     queryset = WaitlistEntry.objects.select_related("client", "created_by").prefetch_related(
-        "staff_members", "contacts__created_by"
+        "staff_members", "contacts__created_by", "contacts__message"
     )
     serializer_class = WaitlistEntrySerializer
     permission_classes = [IsAuthenticated, UsesWaitlist]

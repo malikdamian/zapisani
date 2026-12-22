@@ -113,4 +113,14 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
             "Zespół {salon}"
         ),
     },
+    # For the waitlist, and only by SMS: the first client to call back gets the time.
+    {
+        "kind": "freed_time",
+        "channel": "sms",
+        "subject": "",
+        "text": (
+            "{imie}, zwolnił się termin: {data} o {godzina}, {usluga}. "
+            "Jeśli pasuje, prosimy o telefon: {telefon_salonu}."
+        ),
+    },
 ]

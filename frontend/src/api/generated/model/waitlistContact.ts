@@ -5,6 +5,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ContactResultEnum } from './contactResultEnum'
+import type { MessageStatusEnum } from './messageStatusEnum'
+import type { NullEnum } from './nullEnum'
 
 /**
  * Hides the ``tenant`` field and limits related fields to the request's tenant.
@@ -27,6 +29,18 @@ export interface WaitlistContact {
   staff_member?: number | null
   /** @nullable */
   readonly message: number | null
+  /**
+   * What happened to the message; empty for a call.
+   *
+   * * `scheduled` - Scheduled
+   * * `sending` - Sending
+   * * `sent` - Sent
+   * * `delivered` - Delivered
+   * * `failed` - Failed
+   * * `skipped` - Skipped
+   * * `cancelled` - Cancelled
+   */
+  readonly message_status: MessageStatusEnum | NullEnum | null
   /** @nullable */
   readonly created_by_name: string | null
   readonly created_at: string

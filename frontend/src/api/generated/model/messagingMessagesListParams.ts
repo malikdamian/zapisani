@@ -25,6 +25,7 @@ export type MessagingMessagesListParams = {
    * * `moved` - Moved visit
    * * `cancelled` - Cancelled visit
    * * `confirmation` - Confirmation
+   * * `freed_time` - Freed time
    * * `manual` - Manual message
    */
   kind?: MessagingMessagesListKindItem[]
