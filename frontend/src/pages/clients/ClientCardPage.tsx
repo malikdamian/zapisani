@@ -30,6 +30,7 @@ import {
   IconRestore,
 } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
@@ -49,6 +50,9 @@ import { HistoryTimeline } from '../../components/HistoryDrawer'
 import { formatDate, formatPhone, formatRate } from '../../lib/format'
 import { ClientModal } from './ClientModal'
 import { VisitModal } from '../calendar/VisitModal'
+import { ClientWaitlist } from '../calendar/waitlist/ClientWaitlist'
+import type { WaitlistDraft } from '../calendar/waitlist/waitlist'
+import { WaitlistModal } from '../calendar/waitlist/WaitlistModal'
 import { canBook } from '../calendar/visitForm'
 import { ClientCounters, ClientVisitsTab } from './ClientVisits'
 import { MergeModal } from './MergeModal'
@@ -117,6 +121,7 @@ function ClientCard({ client }: { client: Client }) {
   const [mergeOpened, mergeState] = useDisclosure()
   const [bookOpened, bookState] = useDisclosure()
   const bookable = canBook(me)
+  const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
   const archive = useClientsPartialUpdate({
     mutation: {
       onSuccess: (saved) => {
@@ -166,9 +171,14 @@ function ClientCard({ client }: { client: Client }) {
             </Stack>
             <Group gap="xs">
               {bookable && !client.merged_into && !client.is_archived && (
-                <Button leftSection={<IconCalendarPlus size={16} />} onClick={bookState.open}>
-                  {t('clients.card.book')}
-                </Button>
+                <>
+                  <Button leftSection={<IconCalendarPlus size={16} />} onClick={bookState.open}>
+                    {t('clients.card.book')}
+                  </Button>
+                  <Button variant="default" onClick={() => setWaitlist({ client })}>
+                    {t('waitlist.fromVisit')}
+                  </Button>
+                </>
               )}
               {canManage && (
                 <Group gap="xs">
@@ -242,6 +252,8 @@ function ClientCard({ client }: { client: Client }) {
         </Stack>
       </Paper>
 
+      {bookable && <ClientWaitlist client={client} />}
+
       <Tabs defaultValue="visits" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="visits">{t('clients.card.tabs.visits')}</Tabs.Tab>
@@ -269,6 +281,7 @@ function ClientCard({ client }: { client: Client }) {
       </Tabs>
 
       <VisitModal opened={bookOpened} draft={{ client }} onClose={bookState.close} />
+      <WaitlistModal draft={waitlist} onClose={() => setWaitlist(null)} />
       <MergeModal
         opened={mergeOpened}
         kept={client}
