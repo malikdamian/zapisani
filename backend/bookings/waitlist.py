@@ -7,12 +7,19 @@ from rest_framework.exceptions import ValidationError
 
 from clients.merge import on_merge
 from clients.models import Client
-from core.models import Tenant
+from core.models import Membership, Perm, Tenant
 
 from .models import Booking, WaitlistEntry, WaitlistStatus
 
 # How long an entry waits when no dates are given.
 DEFAULT_DAYS = 28
+
+
+def uses_waitlist(membership: Membership) -> bool:
+    """Whoever books visits, her own or everyone's, uses the whole list."""
+    return membership.has_perm(Perm.MANAGE_OWN_BOOKINGS) or membership.has_perm(
+        Perm.MANAGE_ALL_BOOKINGS
+    )
 
 
 def lock_waiting(entry: WaitlistEntry, field: str = "status") -> WaitlistEntry:

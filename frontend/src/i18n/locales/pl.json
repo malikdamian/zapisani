@@ -2544,7 +2544,8 @@
       "after_visit": "Po wizycie",
       "moved": "Zmiana terminu",
       "cancelled": "Odwołanie",
-      "confirmation": "Potwierdzenie"
+      "confirmation": "Potwierdzenie",
+      "freed_time": "Zwolniony termin"
     },
     "channels": {
       "sms": "SMS",
@@ -2714,6 +2715,7 @@
       "moved": "Zmiana terminu",
       "cancelled": "Odwołanie",
       "confirmation": "Potwierdzenie",
+      "freed_time": "Zwolniony termin",
       "manual": "Wiadomość"
     },
     "statuses": {

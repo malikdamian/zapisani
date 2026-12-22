@@ -1,4 +1,4 @@
-"""Manual messages from a visit or a client card (DECISIONS.md "SMS / e-mail", MSG-5).
+"""Manual messages from a visit, a client card or the waitlist (DECISIONS.md "SMS / e-mail").
 
 A manual message is a row in the outbox like any other, sent right away in the request so the
 person sees at once whether it went. It needs the client's notification consent for the channel,
@@ -7,24 +7,36 @@ unless someone with ``manage_messaging`` confirms sending without it.
 
 import datetime as dt
 from dataclasses import dataclass
+from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from bookings.models import Booking
+from bookings.models import Booking, ContactResult, WaitlistContact, WaitlistEntry
 from bookings.visits import check_may_change
+from bookings.waitlist import lock_waiting, uses_waitlist
 from clients.models import Client
 from core.models import Membership, Perm
+from staff.models import StaffMember
 
 from .models import Channel, Message, MessageKind, MessageStatus, MessagingSettings
 from .outbox import fill_text, send_message
 from .providers import get_sms_provider
 from .recipients import Recipient, Skip, recipient_for
-from .rendering import render, salon_values, visit_values
+from .rendering import date_text, render, salon_values, time_text, visit_values
 from .sms_text import SmsCount, count_sms, sms_text
 from .templates import messaging_settings, template_for
+
+
+@dataclass(frozen=True)
+class Offer:
+    """The freed time a waiting client is told about (WL-4). It is not held for her."""
+
+    entry: WaitlistEntry
+    staff_member: StaffMember
+    starts_at: dt.datetime
 
 
 @dataclass(frozen=True)
@@ -37,11 +49,18 @@ class Draft:
     subject: str
     text: str
     ignore_consent: bool = False
+    offer: Offer | None = None
 
 
-def check_may_send(membership: Membership, client: Client, booking: Booking | None) -> None:
-    """About a visit: whoever can change it. About a client: whoever manages clients or
-    messages."""
+def check_may_send(
+    membership: Membership, booking: Booking | None, offer: Offer | None = None
+) -> None:
+    """About a visit: whoever can change it. About a freed time: whoever uses the waitlist.
+    About a client: whoever manages clients or messages."""
+    if offer is not None:
+        if not uses_waitlist(membership):
+            raise PermissionDenied(_("You cannot send messages to clients."))
+        return
     if booking is not None:
         people = booking.items.values_list("staff_member_id", flat=True)
         # A message changes nothing of the visit, so its time does not matter here.
@@ -52,14 +71,27 @@ def check_may_send(membership: Membership, client: Client, booking: Booking | No
 
 
 def values_for(
-    client: Client, booking: Booking | None, settings: MessagingSettings
+    client: Client,
+    booking: Booking | None,
+    settings: MessagingSettings,
+    offer: Offer | None = None,
 ) -> dict[str, str]:
-    """The variables: a visit's, or a client's own (the visit variables stay empty)."""
+    """The variables: a visit's, an offered time's, or a client's own (the visit variables stay
+    empty)."""
     if booking is not None:
         return visit_values(booking, settings)
+    own = {**salon_values(client.tenant, settings), "imie": client.first_name}
+    if offer is not None:
+        start = offer.starts_at.astimezone(ZoneInfo(client.tenant.time_zone))
+        return {
+            **own,
+            "data": date_text(start.date()),
+            "godzina": time_text(start),
+            "usluga": offer.entry.service.name,
+            "pracownica": offer.staff_member.first_name,
+        }
     return {
-        **salon_values(client.tenant, settings),
-        "imie": client.first_name,
+        **own,
         "data": "",
         "godzina": "",
         "usluga": "",
@@ -68,12 +100,16 @@ def values_for(
 
 
 def template_text(
-    client: Client, booking: Booking | None, kind: str, channel: str
+    client: Client,
+    booking: Booking | None,
+    kind: str,
+    channel: str,
+    offer: Offer | None = None,
 ) -> tuple[str, str]:
-    """A template filled in for this client or visit: (subject, text)."""
+    """A template filled in for this client, visit or offered time: (subject, text)."""
     settings = messaging_settings(client.tenant)
     template = template_for(client.tenant, kind, channel)
-    values = values_for(client, booking, settings)
+    values = values_for(client, booking, settings, offer)
     return render(template.subject, values), render(template.text, values)
 
 
@@ -88,7 +124,7 @@ class Preview:
 
 def preview(draft: Draft) -> Preview:
     settings = messaging_settings(draft.client.tenant)
-    rendered = render(draft.text, values_for(draft.client, draft.booking, settings))
+    rendered = render(draft.text, values_for(draft.client, draft.booking, settings, draft.offer))
     sms = None
     if draft.channel == Channel.SMS:
         rendered = sms_text(rendered, settings.strip_diacritics)
@@ -106,7 +142,7 @@ def preview(draft: Draft) -> Preview:
 
 def send(membership: Membership, draft: Draft, now: dt.datetime | None = None) -> Message:
     """Writes the message and sends it at once; a provider error leaves it for the retries."""
-    check_may_send(membership, draft.client, draft.booking)
+    check_may_send(membership, draft.booking, draft.offer)
     if draft.ignore_consent and not membership.has_perm(Perm.MANAGE_MESSAGING):
         raise PermissionDenied(_("Only people who manage messages can send without consent."))
     if not draft.text.strip():
@@ -115,9 +151,12 @@ def send(membership: Membership, draft: Draft, now: dt.datetime | None = None) -
     if isinstance(recipient, Skip):
         raise ValidationError({"detail": recipient.reason})
     now = now or timezone.now()
+    if draft.offer is not None and draft.offer.starts_at <= now:
+        raise ValidationError({"offer": [_("This time has already passed.")]})
     settings = messaging_settings(draft.client.tenant)
-    values = values_for(draft.client, draft.booking, settings)
+    values = values_for(draft.client, draft.booking, settings, draft.offer)
     with transaction.atomic():
+        entry = lock_waiting(draft.offer.entry, "offer") if draft.offer else None
         message = Message(
             tenant=draft.client.tenant,
             client=draft.client,
@@ -135,5 +174,15 @@ def send(membership: Membership, draft: Draft, now: dt.datetime | None = None) -
         subject = draft.subject.strip() or draft.client.tenant.name
         fill_text(message, subject, draft.text, values, settings)
         message.save()
+        if draft.offer is not None and entry is not None:
+            WaitlistContact.objects.create(
+                tenant=draft.client.tenant,
+                entry=entry,
+                result=ContactResult.OFFERED,
+                starts_at=draft.offer.starts_at,
+                staff_member=draft.offer.staff_member,
+                message=message,
+                created_by=membership.user,
+            )
     send_message(message, get_sms_provider(), now)
     return message

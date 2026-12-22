@@ -12,6 +12,7 @@ export const MessagingMessagesListKindItem = {
   after_visit: 'after_visit',
   cancelled: 'cancelled',
   confirmation: 'confirmation',
+  freed_time: 'freed_time',
   manual: 'manual',
   moved: 'moved',
   reminder: 'reminder',

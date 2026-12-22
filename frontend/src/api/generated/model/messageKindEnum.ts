@@ -11,6 +11,7 @@
  * * `moved` - Moved visit
  * * `cancelled` - Cancelled visit
  * * `confirmation` - Confirmation
+ * * `freed_time` - Freed time
  * * `manual` - Manual message
  */
 export type MessageKindEnum = (typeof MessageKindEnum)[keyof typeof MessageKindEnum]
@@ -21,5 +22,6 @@ export const MessageKindEnum = {
   moved: 'moved',
   cancelled: 'cancelled',
   confirmation: 'confirmation',
+  freed_time: 'freed_time',
   manual: 'manual',
 } as const

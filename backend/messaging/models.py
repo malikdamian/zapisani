@@ -26,6 +26,7 @@ class MessageKind(models.TextChoices):
     MOVED = "moved", _("Moved visit")
     CANCELLED = "cancelled", _("Cancelled visit")
     CONFIRMATION = "confirmation", _("Confirmation")
+    FREED_TIME = "freed_time", _("Freed time")
     MANUAL = "manual", _("Manual message")
 
 
@@ -39,6 +40,7 @@ TEMPLATE_KINDS = (
     MessageKind.MOVED,
     MessageKind.CANCELLED,
     MessageKind.CONFIRMATION,
+    MessageKind.FREED_TIME,
 )
 TEMPLATE_KIND_CHOICES = [(kind.value, kind.label) for kind in TEMPLATE_KINDS]
 
