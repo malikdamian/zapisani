@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Service, ServiceCategory } from '../../../api/generated/model'
-import { searchKey, serviceStaff, shownCategories } from './priceList'
+import {
+  bulkChanges,
+  NO_STATION,
+  searchKey,
+  selectedServices,
+  serviceStaff,
+  shownCategories,
+  toggleAll,
+  UNCHANGED,
+} from './priceList'
 
 let nextId = 1
 
@@ -71,5 +80,35 @@ describe('serviceStaff', () => {
       [1, ['Ania Kowal']],
       [2, ['Ania Kowal', 'Ola']],
     ])
+  })
+})
+
+describe('many services at once', () => {
+  it('sends only the chosen fields', () => {
+    const nothing = { vat: UNCHANGED, consent: UNCHANGED, station: UNCHANGED }
+
+    expect(bulkChanges(nothing)).toBeNull()
+    expect(bulkChanges({ ...nothing, vat: '23' })).toEqual({ vat_rate: '23' })
+    expect(bulkChanges({ ...nothing, consent: 'no', station: NO_STATION })).toEqual({
+      requires_consent: false,
+      resource_type: null,
+    })
+    expect(bulkChanges({ ...nothing, station: '7' })).toEqual({ resource_type: 7 })
+  })
+
+  it('ticks a whole category, then unticks it', () => {
+    const some = toggleAll(new Set([1, 9]), [1, 2])
+
+    expect([...some].sort()).toEqual([1, 2, 9])
+    expect([...toggleAll(some, [1, 2])]).toEqual([9])
+  })
+
+  it('leaves out archived services that are not shown', () => {
+    const all = new Set(categories.flatMap((item) => item.services.map(({ id }) => id)))
+    const names = (showArchived: boolean) =>
+      selectedServices(categories, all, showArchived).map((item) => item.name)
+
+    expect(names(false)).toEqual(['Manicure hybrydowy', 'Żel na naturalnej płytce', 'Twarz'])
+    expect(names(true)).toHaveLength(5)
   })
 })

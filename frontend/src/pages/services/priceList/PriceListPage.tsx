@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   Center,
+  Checkbox,
   Collapse,
   Group,
   Loader,
@@ -44,8 +45,9 @@ import { formatDuration, formatPrice } from '../../../lib/format'
 import { ArchiveCategoryModal } from './ArchiveCategoryModal'
 import { CategoryNameModal } from './CategoryNameModal'
 import { CategoryHistoryDrawer, ServiceHistoryDrawer } from './HistoryDrawers'
-import { serviceStaff, shownCategories } from './priceList'
+import { selectedServices, serviceStaff, shownCategories, toggleAll } from './priceList'
 import { useRefreshPriceList } from './queries'
+import { ServiceBulkBar } from './ServiceBulkBar'
 import { ServiceModal } from './ServiceModal'
 
 type Dialog =
@@ -63,6 +65,9 @@ type Actions = {
   archiveService: (service: Service, archived: boolean) => void
 }
 
+/** The ticked services; undefined for people who only read the price list. */
+type Selection = { ids: ReadonlySet<number>; toggle: (ids: readonly number[]) => void }
+
 /** Usługi > Cennik: the price list by category. Everyone reads; manage_services changes. */
 export function PriceListPage() {
   const { t } = useTranslation()
@@ -76,6 +81,7 @@ export function PriceListPage() {
   const [showArchived, setShowArchived] = useState(false)
   const [reordering, setReordering] = useState(false)
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set())
+  const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set())
   // The dialog stays set while it closes, so its content does not vanish mid-animation.
   const [dialog, setDialog] = useState<Dialog>()
   const [dialogOpened, dialogState] = useDisclosure()
@@ -129,6 +135,14 @@ export function PriceListPage() {
   // Undefined until the people load, so no service is flagged too early.
   const peopleNames = staff.data ? serviceStaff(staff.data) : undefined
   const searching = search.trim() !== ''
+  const selected = selectedServices(all, ticked, showArchived)
+  const selection: Selection | undefined =
+    canManage && !reordering
+      ? {
+          ids: new Set(selected.map((service) => service.id)),
+          toggle: (ids) => setTicked((current) => toggleAll(current, ids)),
+        }
+      : undefined
 
   return (
     <ReorderContext value={reordering}>
@@ -193,6 +207,13 @@ export function PriceListPage() {
             </Text>
           </Paper>
         )}
+        {selection && selected.length > 0 && (
+          <ServiceBulkBar
+            selected={selected}
+            stationTypes={types}
+            onClear={() => setTicked(new Set())}
+          />
+        )}
         {shown.map(({ category, services }) => (
           <CategorySection
             key={category.id}
@@ -204,6 +225,7 @@ export function PriceListPage() {
             expanded={searching || !collapsed.has(category.id)}
             onToggle={() => toggle(category)}
             canManage={canManage}
+            selection={selection}
             actions={actions}
           />
         ))}
@@ -251,6 +273,7 @@ type SectionProps = {
   expanded: boolean
   onToggle: () => void
   canManage: boolean
+  selection: Selection | undefined
   actions: Actions
 }
 
@@ -263,6 +286,7 @@ function CategorySection({
   expanded,
   onToggle,
   canManage,
+  selection,
   actions,
 }: SectionProps) {
   const { t } = useTranslation()
@@ -290,12 +314,30 @@ function CategorySection({
       onClick: () => actions.open({ kind: 'categoryHistory', category }),
     },
   ]
-  const serviceRow = { stationNames, staffNames, canManage, actions, services: category.services }
+  const serviceRow = {
+    stationNames,
+    staffNames,
+    canManage,
+    selection,
+    actions,
+    services: category.services,
+  }
+  const ids = services.map((service) => service.id)
+  const tickedHere = ids.filter((id) => selection?.ids.has(id)).length
 
   return (
     <Paper withBorder p="md">
       <Group justify="space-between" wrap="nowrap">
         <Group gap="xs" wrap="nowrap">
+          {selection && ids.length > 0 && (
+            <Checkbox
+              size="xs"
+              checked={tickedHere === ids.length}
+              indeterminate={tickedHere > 0 && tickedHere < ids.length}
+              onChange={() => selection.toggle(ids)}
+              aria-label={t('services.bulk.selectCategory', { name: category.name })}
+            />
+          )}
           <ActionIcon
             variant="subtle"
             color="gray"
@@ -345,6 +387,7 @@ function CategorySection({
               <Table verticalSpacing={6} highlightOnHover={canManage} layout="fixed">
                 <Table.Thead>
                   <Table.Tr>
+                    {selection && <Table.Th w={36} />}
                     <Table.Th>{t('services.columns.name')}</Table.Th>
                     <Table.Th w={110}>{t('services.columns.duration')}</Table.Th>
                     <Table.Th w={130} ta="right">
@@ -380,7 +423,21 @@ type RowProps = {
   stationNames: Map<number, string>
   staffNames: Map<number, string[]> | undefined
   canManage: boolean
+  selection: Selection | undefined
   actions: Actions
+}
+
+function SelectService({ service, selection }: Pick<RowProps, 'service' | 'selection'>) {
+  const { t } = useTranslation()
+  if (!selection) return null
+  return (
+    <Checkbox
+      size="xs"
+      checked={selection.ids.has(service.id)}
+      onChange={() => selection.toggle([service.id])}
+      aria-label={t('services.bulk.select', { name: service.name })}
+    />
+  )
 }
 
 function useServiceRow({ service, services, canManage, actions }: RowProps) {
@@ -457,6 +514,11 @@ function ServiceTableRow(props: RowProps) {
 
   return (
     <Table.Tr onClick={edit} style={edit && { cursor: 'pointer' }}>
+      {props.selection && (
+        <Table.Td onClick={(event) => event.stopPropagation()}>
+          <SelectService service={service} selection={props.selection} />
+        </Table.Td>
+      )}
       <Table.Td>
         <ServiceName service={service} />
         {service.description && (
@@ -508,6 +570,11 @@ function ServiceCardRow(props: RowProps) {
       onClick={edit}
       style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
     >
+      {props.selection && (
+        <Box onClick={(event) => event.stopPropagation()}>
+          <SelectService service={service} selection={props.selection} />
+        </Box>
+      )}
       <Stack gap={0} style={{ minWidth: 0, flex: 1 }}>
         <ServiceName service={service} />
         <Group gap="xs">
