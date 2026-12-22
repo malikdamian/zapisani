@@ -443,6 +443,17 @@
   },
   "calendar": {
     "today": "Dziś",
+    "shift": {
+      "title": "Grafik: {{name}}, {{date}}",
+      "hint": "Godziny pracy tego dnia. Zmiana trafia od razu do grafiku.",
+      "add": "Dodaj godziny",
+      "remove": "Usuń godziny {{index}}",
+      "none": "Bez godzin osoba nie pracuje tego dnia.",
+      "invalid": "Wpisz początek i koniec; koniec musi być po początku.",
+      "save": "Zapisz grafik",
+      "edit": "Zmień grafik: {{name}}",
+      "fromWarning": "Zmień grafik"
+    },
     "hideSide": "Ukryj kalendarz miesiąca",
     "showSide": "Pokaż kalendarz miesiąca",
     "part": "Usługa {{index}} z {{count}} tej wizyty",

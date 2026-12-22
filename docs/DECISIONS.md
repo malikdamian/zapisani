@@ -491,6 +491,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - The grid gets the most room (FIX-5): tabs, actions and the toolbar fit in two compact rows, the
   shown day is large, and the month picker column and the main menu can be hidden (remembered per
   person). The app name in the header opens the calendar and reloads its data.
+- A click on a person's column header (day view) opens that day's shift, for whoever may edit
+  her schedule; a "no shift" or "outside the schedule" warning in the visit form offers the same
+  editor (FIX-6). Shifts and visits are half-open ranges: a visit may end when the shift ends.
 - Month view (desktop only, third option next to Dzień / Tydzień): each day lists the people
   working with their visit counts, closed days, time off and whole-team blocks; with one person
   chosen, her hours, visit count and free time ("8–16 · 5 wiz. · wolne 1 h 30"). Clicking a day

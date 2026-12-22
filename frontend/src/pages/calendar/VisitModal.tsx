@@ -89,6 +89,8 @@ import {
   visitSummary,
   worksBetween,
 } from './visitForm'
+import { ShiftDayModal, type ShiftTarget } from './ShiftDayModal'
+import { canEdit } from '../staff/schedule/schedule'
 
 /** What the form starts with: an empty slot gives the person and the time, a card the client,
  * and a visit being edited everything. */
@@ -203,6 +205,7 @@ function VisitForm({
 }) {
   const { t } = useTranslation()
   const me = useCurrentUser()
+  const [shiftTarget, setShiftTarget] = useState<ShiftTarget | null>(null)
   const queryClient = useQueryClient()
   const staff = useStaffMembersList()
   const people = bookablePeople(staff.data ?? [], me)
@@ -433,6 +436,7 @@ function VisitForm({
 
   return (
     <Stack>
+      <ShiftDayModal target={shiftTarget} onClose={() => setShiftTarget(null)} />
       {draft.again && (
         <Text size="sm" c="dimmed">
           {t('again.from', { date: formatDate(visitStart(draft.again) ?? '') })}
@@ -489,6 +493,9 @@ function VisitForm({
             onChange={(changes) => update(changeRow(rows, index, changes))}
             onMoveUp={() => update(moveRowUp(rows, index))}
             onRemove={() => update(removeRow(rows, index))}
+            onEditShift={(person) =>
+              canEdit(me, person) ? () => setShiftTarget({ person, day }) : undefined
+            }
           />
         ))}
         <Group gap="xs">
@@ -750,6 +757,8 @@ function ClientSection({
   )
 }
 
+const SHIFT_WARNINGS: readonly string[] = ['no_shift', 'outside_shift']
+
 /** Search by the service's or its category's name, without Polish letters ("pedi", "zel"). */
 const serviceFilter: OptionsFilter = ({ options, search }) => {
   const wanted = fold(search.trim())
@@ -774,6 +783,7 @@ function ServiceRowFields({
   onChange,
   onMoveUp,
   onRemove,
+  onEditShift,
 }: {
   row: ServiceRow
   index: number
@@ -785,6 +795,8 @@ function ServiceRowFields({
   onChange: (changes: Partial<ServiceRow>) => void
   onMoveUp: () => void
   onRemove: () => void
+  /** "Zmień grafik" under a shift warning, for whoever may edit the person's schedule (FIX-6). */
+  onEditShift: (person: StaffMember) => (() => void) | undefined
 }) {
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)') ?? false
@@ -996,7 +1008,20 @@ function ServiceRowFields({
               p={6}
               icon={<IconAlertTriangle size={16} />}
             >
-              <Text size="sm">{warning.message}</Text>
+              <Group gap="xs" justify="space-between" wrap="nowrap">
+                <Text size="sm">{warning.message}</Text>
+                {SHIFT_WARNINGS.includes(warning.code) && person && onEditShift(person) && (
+                  <Anchor
+                    component="button"
+                    type="button"
+                    size="sm"
+                    onClick={onEditShift(person)}
+                    style={{ flex: 'none' }}
+                  >
+                    {t('calendar.shift.fromWarning')}
+                  </Anchor>
+                )}
+              </Group>
             </Alert>
           ))}
         </Stack>
