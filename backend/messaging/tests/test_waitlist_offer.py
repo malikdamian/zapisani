@@ -13,6 +13,7 @@ from finance.recurring import tenant_today
 from messaging import providers
 from messaging.models import Message, MessageStatus
 from messaging.providers import SmsError
+from messaging.templates import messaging_settings
 from sales.tests.conftest import visit
 
 from .conftest import consent
@@ -62,6 +63,25 @@ def test_the_template_is_filled_in_with_the_offered_time(owner, salon, entry):
         f"Zofia, zwolnił się termin: pon 15.03 o 15:00, {salon.manicure.name}."
     )
     assert (data["to"], data["problem"], data["sms"]["parts"]) == ("+48601234567", "", 1)
+
+
+def test_a_missing_salon_phone_is_shown_until_a_number_is_typed(owner, salon, entry):
+    template = body(entry, salon, template="freed_time")
+
+    data = owner.post(PREVIEW, template, format="json").json()
+    assert data["text"].endswith("prosimy o telefon: {telefon_salonu}.")
+    assert (data["salon_phone_missing"], data["problem"]) == (True, "")
+
+    typed = data["text"].replace("{telefon_salonu}", "512 000 111")
+    data = owner.post(PREVIEW, body(entry, salon, text=typed), format="json").json()
+    assert data["salon_phone_missing"] is False
+
+    settings = messaging_settings(salon.tenant)
+    settings.salon_phone = "512 000 222"
+    settings.save()
+    data = owner.post(PREVIEW, template, format="json").json()
+    assert data["text"].endswith("prosimy o telefon: 512 000 222.")
+    assert data["salon_phone_missing"] is False
 
 
 def test_sending_notes_the_offer_on_the_entry(owner, salon, entry):

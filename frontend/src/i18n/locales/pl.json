@@ -2748,6 +2748,7 @@
     "noTemplate": "Bez szablonu",
     "stripped": "Wyślemy bez polskich znaków.",
     "notHeld": "Termin nie jest rezerwowany. Dostanie go osoba, która pierwsza oddzwoni.",
+    "phoneMissing": "Brak telefonu salonu w ustawieniach SMS i e-mail. Wpisz numer w treści zamiast {telefon_salonu}, inaczej klientka go nie zobaczy.",
     "ignoreConsent": "Wyślij mimo braku zgody (np. klientka poprosiła o tę wiadomość)",
     "sent": "Wysłano na {{to}}.",
     "retrying": "Dostawca nie odpowiada: wiadomość wyjdzie przy kolejnej próbie."

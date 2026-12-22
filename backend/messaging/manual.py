@@ -29,6 +29,8 @@ from .rendering import date_text, render, salon_values, time_text, visit_values
 from .sms_text import SmsCount, count_sms, sms_text
 from .templates import messaging_settings, template_for
 
+SALON_PHONE = "{telefon_salonu}"
+
 
 @dataclass(frozen=True)
 class Offer:
@@ -106,10 +108,13 @@ def template_text(
     channel: str,
     offer: Offer | None = None,
 ) -> tuple[str, str]:
-    """A template filled in for this client, visit or offered time: (subject, text)."""
+    """A template filled in for this client, visit or offered time: (subject, text).
+    A missing salon phone stays a variable, so the person sees where to type the number."""
     settings = messaging_settings(client.tenant)
     template = template_for(client.tenant, kind, channel)
     values = values_for(client, booking, settings, offer)
+    if not settings.salon_phone:
+        values["telefon_salonu"] = SALON_PHONE
     return render(template.subject, values), render(template.text, values)
 
 
@@ -120,6 +125,7 @@ class Preview:
     to: str  # the phone or e-mail; empty when there is none
     problem: str  # why it cannot go as it is; empty when it can
     consent_missing: bool  # the problem is only the consent, which manage_messaging may skip
+    salon_phone_missing: bool  # the text asks to call the salon, but its phone is not set
 
 
 def preview(draft: Draft) -> Preview:
@@ -137,6 +143,8 @@ def preview(draft: Draft) -> Preview:
         to=without.address if isinstance(without, Recipient) else "",
         problem=with_consent.reason if isinstance(with_consent, Skip) else "",
         consent_missing=isinstance(with_consent, Skip) and isinstance(without, Recipient),
+        salon_phone_missing=not settings.salon_phone
+        and SALON_PHONE in f"{draft.subject} {draft.text}",
     )
 
 
