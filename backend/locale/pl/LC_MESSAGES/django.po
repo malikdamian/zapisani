@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 16:49+0100\n"
+"POT-Creation-Date: 2026-12-22 17:00+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -489,37 +489,37 @@ msgstr "Części tych klientek nie ma już na liście oczekujących. Odśwież l
 msgid "This entry is of another client."
 msgstr "Ten wpis dotyczy innej klientki."
 
-#: bookings/waitlist_api.py:142 scheduling/blocks_api.py:60
+#: bookings/waitlist_api.py:143 scheduling/blocks_api.py:60
 #: services/import_api.py:114 services/services_api.py:76
 msgid "Enter the length in steps of 5 minutes."
 msgstr "Podaj czas w krokach co 5 minut."
 
-#: bookings/waitlist_api.py:152
+#: bookings/waitlist_api.py:153
 msgid "This service is archived."
 msgstr "Ta usługa jest zarchiwizowana."
 
 #
-#: bookings/waitlist_api.py:166
+#: bookings/waitlist_api.py:167
 msgid "The last day cannot be before the first one."
 msgstr "Ostatni dzień nie może być wcześniejszy niż pierwszy."
 
 #
-#: bookings/waitlist_api.py:171
+#: bookings/waitlist_api.py:172 bookings/waitlist_api.py:205
 msgid "The end hour must be after the start."
 msgstr "Godzina końca musi być późniejsza niż początku."
 
-#: bookings/waitlist_api.py:179
+#: bookings/waitlist_api.py:180
 msgid "waiting"
 msgstr "czekają"
 
 #
-#: bookings/waitlist_api.py:180
+#: bookings/waitlist_api.py:181
 msgid "past the last day"
 msgstr "po terminie"
 
 #
 #
-#: bookings/waitlist_api.py:181
+#: bookings/waitlist_api.py:182
 msgid "all"
 msgstr "wszystkie"
 

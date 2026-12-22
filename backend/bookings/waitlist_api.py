@@ -35,6 +35,7 @@ from .api import BookingClientSerializer
 from .models import WaitlistContact, WaitlistEntry, WaitlistStatus
 from .rules import DURATION_STEP, MAX_DURATION
 from .waitlist import DEFAULT_DAYS, close, close_many, lock_waiting
+from .waitlist_matches import Match, Slot, matches, next_slots
 
 MAX_BULK = 200
 
@@ -193,6 +194,34 @@ class WaitlistQuerySerializer(TenantScopedSerializer[None]):
     search = serializers.CharField(required=False, help_text="The client's name or phone.")
 
 
+class FreedTimeSerializer(TenantScopedSerializer[None]):
+    staff_member = serializers.PrimaryKeyRelatedField(queryset=StaffMember.objects.all())
+    starts_at = serializers.DateTimeField()
+    ends_at = serializers.DateTimeField()
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs["ends_at"] <= attrs["starts_at"]:
+            raise serializers.ValidationError(
+                {"ends_at": _("The end hour must be after the start.")}
+            )
+        return attrs
+
+
+class WaitlistMatchSerializer(serializers.Serializer[Match]):
+    entry = WaitlistEntrySerializer()
+    starts_at = serializers.DateTimeField(help_text="The start that fits her best.")
+    ends_at = serializers.DateTimeField()
+    declined = serializers.BooleanField(
+        help_text="She already declined this start with this person."
+    )
+
+
+class WaitlistSlotSerializer(serializers.Serializer[Slot]):
+    staff_member = serializers.IntegerField(source="staff_member.pk")
+    starts_at = serializers.DateTimeField()
+    ends_at = serializers.DateTimeField()
+
+
 class WaitlistBulkCloseSerializer(serializers.Serializer[None]):
     ids = serializers.ListField(child=serializers.IntegerField(), min_length=1, max_length=MAX_BULK)
 
@@ -264,6 +293,35 @@ class WaitlistViewSet(
             serializer.is_valid(raise_exception=True)
             serializer.save()
         return self._fresh(entry)
+
+    @extend_schema(
+        parameters=[FreedTimeSerializer],
+        responses=WaitlistMatchSerializer(many=True),
+        filters=False,
+    )
+    @action(detail=False, methods=["get"])
+    def matches(self, request: Request) -> Response:
+        """Who is waiting for a time that has just been freed, the longest waiting first."""
+        query = FreedTimeSerializer(
+            data=request.query_params, context=self.get_serializer_context()
+        )
+        query.is_valid(raise_exception=True)
+        found = matches(
+            self.get_queryset(),
+            current_membership(request).tenant,
+            query.validated_data["staff_member"],
+            query.validated_data["starts_at"],
+            query.validated_data["ends_at"],
+        )
+        context = self.get_serializer_context()
+        return Response([WaitlistMatchSerializer(match, context=context).data for match in found])
+
+    @extend_schema(responses=WaitlistSlotSerializer(many=True), filters=False)
+    @action(detail=True, methods=["get"])
+    def slots(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """ "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day."""
+        found = next_slots(self.get_object())
+        return Response([WaitlistSlotSerializer(slot).data for slot in found])
 
     @extend_schema(request=None, responses=WaitlistEntrySerializer)
     @action(detail=True, methods=["post"])

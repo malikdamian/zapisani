@@ -28,6 +28,9 @@ import type {
   WaitlistEntry,
   WaitlistEntryRequest,
   WaitlistListParams,
+  WaitlistMatch,
+  WaitlistMatchesListParams,
+  WaitlistSlot,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -850,6 +853,132 @@ export function useWaitlistHistoryList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getWaitlistSlotsListUrl = (id: number) => {
+  return `/api/waitlist/${id}/slots/`
+}
+
+/**
+ * "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day.
+ */
+export const waitlistSlotsList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<WaitlistSlot[]> => {
+  return apiFetch<WaitlistSlot[]>(getWaitlistSlotsListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getWaitlistSlotsListQueryKey = (id: number) => {
+  return [`/api/waitlist/${id}/slots/`] as const
+}
+
+export const getWaitlistSlotsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof waitlistSlotsList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getWaitlistSlotsListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof waitlistSlotsList>>> = ({ signal }) =>
+    waitlistSlotsList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof waitlistSlotsList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type WaitlistSlotsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof waitlistSlotsList>>
+>
+export type WaitlistSlotsListQueryError = ErrorType<unknown>
+
+/** "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day. */
+export function useWaitlistSlotsList<
+  TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof waitlistSlotsList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof waitlistSlotsList>>,
+          TError,
+          Awaited<ReturnType<typeof waitlistSlotsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day. */
+export function useWaitlistSlotsList<
+  TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof waitlistSlotsList>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof waitlistSlotsList>>,
+          TError,
+          Awaited<ReturnType<typeof waitlistSlotsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day. */
+export function useWaitlistSlotsList<
+  TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof waitlistSlotsList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day. */
+export function useWaitlistSlotsList<
+  TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof waitlistSlotsList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getWaitlistSlotsListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getWaitlistBulkCloseCreateUrl = () => {
   return `/api/waitlist/bulk-close/`
 }
@@ -933,4 +1062,142 @@ export const useWaitlistBulkCloseCreate = <TError = ErrorType<unknown>, TContext
   TContext
 > => {
   return useMutation(getWaitlistBulkCloseCreateMutationOptions(options), queryClient)
+}
+export const getWaitlistMatchesListUrl = (params: WaitlistMatchesListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/waitlist/matches/?${stringifiedParams}`
+    : `/api/waitlist/matches/`
+}
+
+/**
+ * Who is waiting for a time that has just been freed, the longest waiting first.
+ */
+export const waitlistMatchesList = async (
+  params: WaitlistMatchesListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<WaitlistMatch[]> => {
+  return apiFetch<WaitlistMatch[]>(getWaitlistMatchesListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getWaitlistMatchesListQueryKey = (params?: WaitlistMatchesListParams) => {
+  return [`/api/waitlist/matches/`, ...(params ? [params] : [])] as const
+}
+
+export const getWaitlistMatchesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof waitlistMatchesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: WaitlistMatchesListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof waitlistMatchesList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getWaitlistMatchesListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof waitlistMatchesList>>> = ({ signal }) =>
+    waitlistMatchesList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof waitlistMatchesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WaitlistMatchesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof waitlistMatchesList>>
+>
+export type WaitlistMatchesListQueryError = ErrorType<unknown>
+
+/** Who is waiting for a time that has just been freed, the longest waiting first. */
+export function useWaitlistMatchesList<
+  TData = Awaited<ReturnType<typeof waitlistMatchesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: WaitlistMatchesListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof waitlistMatchesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof waitlistMatchesList>>,
+          TError,
+          Awaited<ReturnType<typeof waitlistMatchesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Who is waiting for a time that has just been freed, the longest waiting first. */
+export function useWaitlistMatchesList<
+  TData = Awaited<ReturnType<typeof waitlistMatchesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: WaitlistMatchesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof waitlistMatchesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof waitlistMatchesList>>,
+          TError,
+          Awaited<ReturnType<typeof waitlistMatchesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Who is waiting for a time that has just been freed, the longest waiting first. */
+export function useWaitlistMatchesList<
+  TData = Awaited<ReturnType<typeof waitlistMatchesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: WaitlistMatchesListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof waitlistMatchesList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Who is waiting for a time that has just been freed, the longest waiting first. */
+export function useWaitlistMatchesList<
+  TData = Awaited<ReturnType<typeof waitlistMatchesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: WaitlistMatchesListParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof waitlistMatchesList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getWaitlistMatchesListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
 }
