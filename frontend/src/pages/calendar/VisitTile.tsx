@@ -5,7 +5,7 @@ import type { EventProps } from 'react-big-calendar'
 
 import { formatHour, formatPhone, formatTimeRange } from '../../lib/format'
 import { clientName } from '../clients/clients'
-import { type CalendarEvent, isActive, itemPart } from './calendar'
+import { type CalendarEvent, isStruckThrough, itemPart } from './calendar'
 import classes from './CalendarPage.module.css'
 
 export function VisitTile({ event }: EventProps<CalendarEvent>) {
@@ -14,7 +14,7 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
   const client = booking.client_info
   const name = clientName(client)
   const range = formatTimeRange(item.starts_at, item.ends_at)
-  const crossed = isActive(booking.status) ? undefined : 'line-through'
+  const crossed = isStruckThrough(booking.status) ? 'line-through' : undefined
   const status = booking.cancel_reason
     ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
     : t(`visitStatus.${booking.status}`)

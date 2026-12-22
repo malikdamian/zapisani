@@ -15,14 +15,15 @@ import type {
 import { APP_TIME_ZONE } from '../../lib/format'
 
 export type CalendarView = 'day' | 'week' | 'month'
-export const STATUS_FILTERS = ['active', 'all', 'completed', 'cancelled'] as const
+export const STATUS_FILTERS = ['all', 'active', 'completed', 'cancelled'] as const
 export type StatusFilter = (typeof STATUS_FILTERS)[number]
 
 /** What the calendar remembers for each person; it always opens on today. */
 export type CalendarPrefs = {
   view: CalendarView
   filter: StatusFilter
-  showEveryone: boolean
+  /** People left out of the day view; new people show by default. */
+  hidden: number[]
   /** The person of the week view. */
   person: number | null
   /** The person of the month view; null shows everyone. */
@@ -31,8 +32,8 @@ export type CalendarPrefs = {
 
 export const DEFAULT_PREFS: CalendarPrefs = {
   view: 'day',
-  filter: 'active',
-  showEveryone: false,
+  filter: 'all',
+  hidden: [],
   person: null,
   monthPerson: null,
 }
@@ -43,6 +44,10 @@ const SHORT_VISIT_MINUTES = 45
 // The usual opening, for a range when the salon is closed every day.
 const DEFAULT_HOURS = ['08:00:00', '19:00:00'] as const
 
+// Prefs saved before version 2 had "Aktywne" as the default filter; they move to "Wszystkie"
+// once (FIX-1), and a later choice of "Aktywne" stays.
+const PREFS_VERSION = 2
+
 function prefsKey(userId: number): string {
   return `zapisani.calendar.${userId}`
 }
@@ -51,13 +56,16 @@ export function loadPrefs(userId: number, storage: Storage = localStorage): Cale
   try {
     const saved: unknown = JSON.parse(storage.getItem(prefsKey(userId)) ?? '{}')
     if (typeof saved !== 'object' || saved === null) return DEFAULT_PREFS
-    const values = saved as Partial<CalendarPrefs>
+    const values = saved as Partial<CalendarPrefs> & { version?: number }
+    const filter = STATUS_FILTERS.includes(values.filter as StatusFilter)
+      ? (values.filter as StatusFilter)
+      : DEFAULT_PREFS.filter
     return {
       view: values.view === 'week' || values.view === 'month' ? values.view : 'day',
-      filter: STATUS_FILTERS.includes(values.filter as StatusFilter)
-        ? (values.filter as StatusFilter)
-        : 'active',
-      showEveryone: values.showEveryone === true,
+      filter: values.version !== PREFS_VERSION && filter === 'active' ? 'all' : filter,
+      hidden: Array.isArray(values.hidden)
+        ? values.hidden.filter((id): id is number => typeof id === 'number')
+        : [],
       person: typeof values.person === 'number' ? values.person : null,
       monthPerson: typeof values.monthPerson === 'number' ? values.monthPerson : null,
     }
@@ -67,7 +75,7 @@ export function loadPrefs(userId: number, storage: Storage = localStorage): Cale
 }
 
 export function savePrefs(userId: number, prefs: CalendarPrefs, storage: Storage = localStorage) {
-  storage.setItem(prefsKey(userId), JSON.stringify(prefs))
+  storage.setItem(prefsKey(userId), JSON.stringify({ ...prefs, version: PREFS_VERSION }))
 }
 
 export function isActive(status: BookingStatusEnum): boolean {
@@ -194,26 +202,27 @@ export function personDay(
   return { hours: absence ? [] : hours, absent: Boolean(absence), kind: absence?.kind ?? null }
 }
 
-/** People in the day view: those who work that day or have a visit, or everyone. */
+/** People in the day view: everyone who takes bookings, also without a shift or a visit that day
+ * (FIX-1: nobody disappears when the view changes), except those the user hid. */
 export function dayColumns(
   people: readonly StaffMember[],
-  schedule: ScheduleCalendar | undefined,
-  bookings: readonly Booking[],
-  day: string,
-  showEveryone: boolean,
+  hidden: readonly number[],
 ): StaffMember[] {
-  const booked = new Set(
-    bookings.flatMap((booking) => booking.items.map((item) => item.staff_member)),
-  )
   return people
     .filter((person) => person.is_active !== false && person.takes_bookings !== false)
-    .filter(
-      (person) =>
-        showEveryone ||
-        booked.has(person.id) ||
-        personDay(schedule, person.id, day).hours.length > 0,
-    )
+    .filter((person) => !hidden.includes(person.id))
     .sort((first, second) => first.position - second.position)
+}
+
+/** Whether the person is away (approved time off) on the slot's day. */
+export function isAbsent(
+  schedule: ScheduleCalendar | undefined,
+  person: number | undefined,
+  slot: Date,
+): boolean {
+  return (
+    person !== undefined && personDay(schedule, person, dayjs(slot).format('YYYY-MM-DD')).absent
+  )
 }
 
 /** Whether a slot lies outside the person's work: closed salon, absence or no shift then. */
@@ -287,16 +296,27 @@ export type CalendarEvent = VisitEvent & {
 }
 
 /** Tile colours: the person's colour with a bar in the status colour (mockup "Kalendarz");
- * completed visits are dimmed and cancelled ones pale red, so the status shows without a legend. */
+ * completed visits are dimmed, a no-show is clearly red and a cancelled visit pale (and struck
+ * through by the tile), so the status shows without a legend. */
 export function tileStyle(event: CalendarEvent): CSSProperties {
   const status = event.booking.status
   const active = isActive(status)
+  const noShow = status === 'no_show'
   return {
-    backgroundColor: active ? event.color : 'var(--mantine-color-red-0)',
-    borderLeft: `4px solid var(--mantine-color-${statusColor(status)}-6)`,
+    backgroundColor: active
+      ? event.color
+      : noShow
+        ? 'var(--mantine-color-red-2)'
+        : 'var(--mantine-color-red-0)',
+    borderLeft: `4px solid var(--mantine-color-${statusColor(status)}-${noShow ? 8 : 6})`,
     color: 'var(--mantine-color-text)',
-    opacity: status === 'completed' ? 0.55 : active ? 1 : 0.75,
+    opacity: status === 'completed' ? 0.55 : active || noShow ? 1 : 0.75,
   }
+}
+
+/** Cancelled visits are struck through; a no-show stays readable (it happened, in red). */
+export function isStruckThrough(status: BookingStatusEnum): boolean {
+  return !isActive(status) && status !== 'no_show'
 }
 
 /** The salon's wall time as a local Date. react-big-calendar draws in the browser's time zone,

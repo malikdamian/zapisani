@@ -475,21 +475,26 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 
 ## Main calendar view
 - Variant A: staff in columns, built with react-big-calendar resources.
-- Day view by default; the user can switch to week (one person) and the app remembers the view
-  and the status filter per person, but always opens on today.
+- Day view by default; the user can switch to week (one person) and the app remembers the view,
+  the status filter and the hidden people per user, but always opens on today. Switching the
+  view changes only the person control; the other controls stay where they are.
 - Month view (desktop only, third option next to Dzień / Tydzień): each day lists the people
   working with their visit counts, closed days, time off and whole-team blocks; with one person
   chosen, her hours, visit count and free time ("8–16 · 5 wiz. · wolne 1 h 30"). Clicking a day
   opens its day view; no single visit tiles. The phone has no month view (week strip and date
   picker).
-- Day view: one column per person working that day (a switch shows everyone) with her colour and
-  hours; the grid runs from the earliest to the latest of the opening hours, shifts and visits of
-  the days shown, in whole hours (a normal day 8:00–19:00; a 20:00–22:00 visit before Christmas
-  makes its day run until 22:00); time outside the opening hours or the shift, approved time off
-  and closed days are shaded; a line marks the current time.
+- Day view: one column per person who takes bookings, also without a shift or a visit that day
+  (her column is then shaded), with her colour and hours; the "Osoby" filter hides chosen people,
+  and people added later show by default. The week view keeps its one-person picker; back in
+  the day view the team shows again. The grid runs from the earliest to the latest of the
+  opening hours, shifts and visits of the days shown, in whole hours (a normal day 8:00–19:00; a
+  20:00–22:00 visit before Christmas makes its day run until 22:00); time outside the opening
+  hours or the shift and closed days are shaded; approved time off is hatched and named in the
+  column header (day view) or under the date (week view); a line marks the current time.
 - Tile: background in the person's colour, a bar in the status colour (blue scheduled, green
   confirmed, grey completed, red cancelled or no-show); text time, client, service, phone and an
-  alert icon. Status filter: active (default), all, completed, cancelled.
+  alert icon. A completed visit is dimmed, a no-show is a clearly red tile, and a cancelled visit
+  is pale and struck through. Status filter: all (default), active, completed, cancelled.
 - New visit: start times in 5-minute steps at any time of the day (15 when clicking the grid);
   outside the opening hours or the shift it gets the rule 3 warning and needs
   `override_booking_rules`; duration from the service, can be changed; a new client can be added

@@ -17,7 +17,9 @@ import {
   type CalendarPrefs,
   DEFAULT_PREFS,
   gridBounds,
+  isAbsent,
   isOffTime,
+  isStruckThrough,
   loadPrefs,
   matchesFilter,
   personDay,
@@ -27,6 +29,8 @@ import {
   visitCount,
   toCalendarTime,
   visitEvents,
+  type CalendarEvent,
+  tileStyle,
   pickerName,
   startPerson,
 } from './calendar'
@@ -79,8 +83,8 @@ describe('prefs', () => {
 
     const prefs: CalendarPrefs = {
       view: 'month',
-      filter: 'all',
-      showEveryone: true,
+      filter: 'active',
+      hidden: [2, 5],
       person: 3,
       monthPerson: 4,
     }
@@ -90,6 +94,21 @@ describe('prefs', () => {
     expect(loadPrefs(8, fake)).toEqual(DEFAULT_PREFS)
     storage.set('zapisani.calendar.9', '{"view":"year","filter":"x"}')
     expect(loadPrefs(9, fake)).toEqual(DEFAULT_PREFS)
+  })
+
+  it('move the old default filter to "Wszystkie" once', () => {
+    const storage = new Map([['zapisani.calendar.7', '{"view":"week","filter":"active"}']])
+    const fake = {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    } as unknown as Storage
+
+    const moved = loadPrefs(7, fake)
+    savePrefs(7, { ...moved, filter: 'active' }, fake)
+
+    expect(moved).toMatchObject({ view: 'week', filter: 'all', hidden: [] })
+    expect(loadPrefs(7, fake).filter).toBe('active')
+    expect(DEFAULT_PREFS.filter).toBe('all')
   })
 })
 
@@ -193,17 +212,20 @@ describe('personDay', () => {
 describe('dayColumns', () => {
   const people = [person(2), person(1), person(3), person(4, { is_active: false })]
 
-  it('shows the people who work or have a visit that day, in their order', () => {
-    const columns = dayColumns(people, schedule, [booking(1, 'scheduled', 3)], MONDAY, false)
-
-    expect(columns.map((column) => column.id)).toEqual([1, 2, 3])
+  it('shows everyone active in their order, also without a shift or a visit', () => {
+    expect(dayColumns(people, []).map((column) => column.id)).toEqual([1, 2, 3])
   })
 
-  it('shows everyone active with the switch', () => {
-    expect(dayColumns(people, schedule, [], '2027-03-16', false)).toEqual([])
-    expect(dayColumns(people, schedule, [], '2027-03-16', true).map((column) => column.id)).toEqual(
-      [1, 2, 3],
-    )
+  it('leaves out the people the user hid', () => {
+    expect(dayColumns(people, [2]).map((column) => column.id)).toEqual([1, 3])
+  })
+})
+
+describe('isAbsent', () => {
+  it('marks only the days of approved time off', () => {
+    expect(isAbsent(schedule, 2, at('12:00', '2027-03-16'))).toBe(true)
+    expect(isAbsent(schedule, 2, at('12:00'))).toBe(false)
+    expect(isAbsent(schedule, undefined, at('12:00', '2027-03-16'))).toBe(false)
   })
 })
 
@@ -214,6 +236,26 @@ describe('isOffTime', () => {
     expect(isOffTime(schedule, 1, at('17:30'))).toBe(true)
     expect(isOffTime(schedule, 2, at('12:00', '2027-03-16'))).toBe(true)
     expect(isOffTime(schedule, undefined, at('12:00', '2027-03-17'))).toBe(true)
+  })
+})
+
+describe('visit status on the tile', () => {
+  const event = (status: Booking['status']) =>
+    ({ booking: booking(1, status, 1), color: '#ffd8a8' }) as unknown as CalendarEvent
+
+  it('shows a no-show clearly red and a cancelled visit pale and struck through', () => {
+    expect(tileStyle(event('no_show'))).toMatchObject({
+      backgroundColor: 'var(--mantine-color-red-2)',
+      opacity: 1,
+    })
+    expect(tileStyle(event('cancelled_client'))).toMatchObject({
+      backgroundColor: 'var(--mantine-color-red-0)',
+      opacity: 0.75,
+    })
+    expect(tileStyle(event('confirmed')).backgroundColor).toBe('#ffd8a8')
+    expect(isStruckThrough('no_show')).toBe(false)
+    expect(isStruckThrough('cancelled_salon')).toBe(true)
+    expect(isStruckThrough('completed')).toBe(false)
   })
 })
 

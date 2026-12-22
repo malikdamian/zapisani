@@ -475,13 +475,18 @@
       "completed": "Zakończone",
       "cancelled": "Odwołane"
     },
-    "showEveryone": "Pokaż niepracujące",
+    "peopleFilter": {
+      "label": "Osoby w widoku dnia",
+      "all": "Wszystkie osoby",
+      "some": "Osoby: {{count}} z {{total}}",
+      "showAll": "Pokaż wszystkie"
+    },
     "alert": "Ważna informacja",
     "absent": "Nieobecność",
     "notWorking": "Nie pracuje",
     "visitCount": "{{count}} wiz.",
-    "nobodyWorks": "Nikt nie pracuje tego dnia.",
-    "nobodyWorksHint": "Włącz „Pokaż niepracujące”, żeby zobaczyć wszystkie osoby.",
+    "nobodyShown": "Nikt nie jest wybrany.",
+    "nobodyShownHint": "Wybierz osoby w polu „Osoby” nad kalendarzem.",
     "loadFailed": "Nie udało się wczytać kalendarza.",
     "phone": {
       "otherService": "+ {{service}} {{time}} · {{person}}",
@@ -498,7 +503,8 @@
       "scheduled": "Zaplanowana",
       "confirmed": "Potwierdzona",
       "completed": "Zakończona (wyblakła)",
-      "cancelled": "Odwołana lub nie przyszła (przekreślona)",
+      "cancelled": "Odwołana (blada, przekreślona)",
+      "noShow": "Nie przyszła (czerwona)",
       "hint": "Kliknij wizytę, żeby zobaczyć szczegóły.",
       "hintBook": "Kliknij wizytę, żeby zobaczyć szczegóły. Kliknij puste pole, żeby umówić wizytę na tę godzinę i do tej osoby."
     }
