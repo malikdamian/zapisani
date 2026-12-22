@@ -39,7 +39,8 @@ export const theme = createTheme({
 })
 
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
-  variables: { '--app-background': '#f6f6f3' },
+  // Neutral, not warm: the salon read the off-white as yellow (FIX-5).
+  variables: { '--app-background': '#f5f6f7' },
   light: {},
   dark: {},
 })

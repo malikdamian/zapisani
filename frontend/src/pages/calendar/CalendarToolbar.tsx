@@ -11,7 +11,14 @@ import {
   Stack,
   Text,
 } from '@mantine/core'
-import { IconChevronLeft, IconChevronRight, IconHelp, IconUsers } from '@tabler/icons-react'
+import {
+  IconChevronLeft,
+  IconChevronRight,
+  IconHelp,
+  IconLayoutSidebarRightCollapse,
+  IconLayoutSidebarRightExpand,
+  IconUsers,
+} from '@tabler/icons-react'
 import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 
@@ -86,7 +93,7 @@ export function CalendarToolbar(props: Props) {
         >
           <IconChevronRight size={16} />
         </ActionIcon>
-        <Text fw={600} ml="xs">
+        <Text fw={700} size="xl" ml="xs" lh={1.2}>
           {title}
         </Text>
       </Group>
@@ -138,6 +145,22 @@ export function CalendarToolbar(props: Props) {
             { value: 'month', label: t('calendar.month') },
           ]}
         />
+        {!month && (
+          <ActionIcon
+            variant="default"
+            size="lg"
+            visibleFrom="lg"
+            aria-label={t(prefs.sidePanel ? 'calendar.hideSide' : 'calendar.showSide')}
+            aria-pressed={prefs.sidePanel}
+            onClick={() => onPrefs({ sidePanel: !prefs.sidePanel })}
+          >
+            {prefs.sidePanel ? (
+              <IconLayoutSidebarRightCollapse size={16} />
+            ) : (
+              <IconLayoutSidebarRightExpand size={16} />
+            )}
+          </ActionIcon>
+        )}
       </Group>
     </Group>
   )

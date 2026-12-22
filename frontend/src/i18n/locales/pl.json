@@ -50,6 +50,9 @@
   },
   "shell": {
     "toggleMenu": "Pokaż lub ukryj menu",
+    "hideMenu": "Ukryj menu",
+    "showMenu": "Pokaż menu",
+    "home": "Zapisani: kalendarz, odśwież dane",
     "userMenu": "Menu użytkownika",
     "logout": "Wyloguj się",
     "tab": "Zakładka",
@@ -440,6 +443,8 @@
   },
   "calendar": {
     "today": "Dziś",
+    "hideSide": "Ukryj kalendarz miesiąca",
+    "showSide": "Pokaż kalendarz miesiąca",
     "part": "Usługa {{index}} z {{count}} tej wizyty",
     "newVisit": "Nowa wizyta",
     "tabs": {

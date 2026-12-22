@@ -12,7 +12,7 @@ import {
   Paper,
   Stack,
   Text,
-  Title,
+  VisuallyHidden,
   Drawer,
   Menu,
 } from '@mantine/core'
@@ -284,12 +284,31 @@ export function CalendarPage() {
   const loading = schedule.isPending || bookings.isPending || staff.isPending
 
   return (
-    <Stack>
-      <Group justify="space-between">
-        <Title order={1} size="h2">
-          {t('modules.calendar')}
-        </Title>
-        <Group gap="sm">
+    // Tabs, actions and the toolbar in two compact rows, so the grid starts high (FIX-5).
+    <Stack gap="xs">
+      <VisuallyHidden component="h1">{t('modules.calendar')}</VisuallyHidden>
+      <Group justify="space-between" wrap="nowrap" gap="sm">
+        <Group gap="md" wrap="nowrap" style={{ minWidth: 0 }}>
+          <CalendarTabs active="day" />
+          {dragHint && bookable && !phone && view !== 'month' && (
+            <Group gap={4} wrap="nowrap" visibleFrom="md" style={{ minWidth: 0 }}>
+              <Text size="xs" c="dimmed" truncate>
+                {t('move.hint')}
+              </Text>
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                onClick={() => {
+                  localStorage.setItem(hintKey, '1')
+                  setDragHint(false)
+                }}
+              >
+                {t('move.hintOk')}
+              </Button>
+            </Group>
+          )}
+        </Group>
+        <Group gap="sm" wrap="nowrap">
           {blocking && !phone && (
             <Button
               variant="default"
@@ -316,7 +335,6 @@ export function CalendarPage() {
           )}
         </Group>
       </Group>
-      <CalendarTabs active="day" />
       {phone ? (
         <PhoneDay
           date={date}
@@ -362,24 +380,7 @@ export function CalendarPage() {
             />
           ) : (
             <>
-              {dragHint && bookable && (
-                <Alert color="brand" variant="light" py={8}>
-                  <Group justify="space-between" wrap="nowrap">
-                    <Text size="sm">{t('move.hint')}</Text>
-                    <Button
-                      size="compact-sm"
-                      variant="subtle"
-                      onClick={() => {
-                        localStorage.setItem(hintKey, '1')
-                        setDragHint(false)
-                      }}
-                    >
-                      {t('move.hintOk')}
-                    </Button>
-                  </Group>
-                </Alert>
-              )}
-              <Group align="flex-start" wrap="nowrap">
+              <Group align="flex-start" wrap="nowrap" gap="sm">
                 <Paper
                   withBorder
                   className={`${classes.calendar} ${prefs.view === 'week' ? classes.week : ''}`}
@@ -544,29 +545,31 @@ export function CalendarPage() {
                     />
                   )}
                 </Paper>
-                <Stack w={300} visibleFrom="lg" style={{ flex: 'none' }}>
-                  {wide && panel ? (
-                    <Paper withBorder p="sm">
-                      {panel}
-                    </Paper>
-                  ) : (
-                    <Paper withBorder p="sm">
-                      <DatePicker
-                        key={dayjs(date).format('YYYY-MM')}
-                        value={dayjs(date).format('YYYY-MM-DD')}
-                        defaultDate={dayjs(date).format('YYYY-MM-DD')}
-                        onChange={(value) => value && setDate(dayjs(value).toDate())}
-                      />
-                    </Paper>
-                  )}
-                </Stack>
+                {prefs.sidePanel && (
+                  <Stack w={300} visibleFrom="lg" style={{ flex: 'none' }}>
+                    {wide && panel ? (
+                      <Paper withBorder p="sm">
+                        {panel}
+                      </Paper>
+                    ) : (
+                      <Paper withBorder p="sm">
+                        <DatePicker
+                          key={dayjs(date).format('YYYY-MM')}
+                          value={dayjs(date).format('YYYY-MM-DD')}
+                          defaultDate={dayjs(date).format('YYYY-MM-DD')}
+                          onChange={(value) => value && setDate(dayjs(value).toDate())}
+                        />
+                      </Paper>
+                    )}
+                  </Stack>
+                )}
               </Group>
             </>
           )}
         </>
       )}
       <Drawer
-        opened={Boolean(panel) && wide === false}
+        opened={Boolean(panel) && (wide === false || !prefs.sidePanel)}
         onClose={() => setSelectedId(null)}
         position={phone ? 'bottom' : 'right'}
         withCloseButton={false}

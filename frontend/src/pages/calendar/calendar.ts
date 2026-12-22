@@ -28,6 +28,8 @@ export type CalendarPrefs = {
   person: number | null
   /** The person of the month view; null shows everyone. */
   monthPerson: number | null
+  /** The right column with the month picker; hidden, the grid takes its room (FIX-5). */
+  sidePanel: boolean
 }
 
 export const DEFAULT_PREFS: CalendarPrefs = {
@@ -36,6 +38,7 @@ export const DEFAULT_PREFS: CalendarPrefs = {
   hidden: [],
   person: null,
   monthPerson: null,
+  sidePanel: true,
 }
 
 const ACTIVE: readonly BookingStatusEnum[] = ['scheduled', 'confirmed', 'completed']
@@ -68,6 +71,7 @@ export function loadPrefs(userId: number, storage: Storage = localStorage): Cale
         : [],
       person: typeof values.person === 'number' ? values.person : null,
       monthPerson: typeof values.monthPerson === 'number' ? values.monthPerson : null,
+      sidePanel: values.sidePanel !== false,
     }
   } catch {
     return DEFAULT_PREFS
