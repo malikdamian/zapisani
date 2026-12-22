@@ -16,7 +16,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from bookings.api import BookingSerializer, with_sale
+from bookings.api import BookingSerializer, with_first_visit, with_sale
 from bookings.models import Booking, BookingItem
 from bookings.visits import VersionConflict
 from clients.models import Client
@@ -549,7 +549,9 @@ class SaleViewSet(
             values.get("date_after"),
             values.get("date_before"),
         )
-        bookings = with_sale(bookings.select_related("client").prefetch_related("items"))
+        bookings = with_first_visit(
+            with_sale(bookings.select_related("client").prefetch_related("items"))
+        )
         return Response(BookingSerializer(bookings, many=True, context=context).data)
 
     @extend_schema(

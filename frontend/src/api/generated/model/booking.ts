@@ -41,4 +41,6 @@ export interface Booking {
   readonly items: readonly BookingItem[]
   /** The checkout of a closed visit. */
   readonly sale: BookingSale | null
+  /** The client's first visit here. */
+  readonly first_visit: boolean
 }

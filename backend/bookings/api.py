@@ -3,7 +3,18 @@ from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from django.db.models import F, Min, Prefetch, QuerySet
+from django.db.models import (
+    BooleanField,
+    Exists,
+    ExpressionWrapper,
+    F,
+    Min,
+    OuterRef,
+    Prefetch,
+    Q,
+    QuerySet,
+    Subquery,
+)
 from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
@@ -137,6 +148,21 @@ def with_sale[Q: QuerySet[Booking]](bookings: Q) -> Q:
     return bookings.prefetch_related(Prefetch("sales", queryset=active, to_attr="active_sales"))
 
 
+def with_first_visit[B: QuerySet[Booking]](bookings: B) -> B:
+    """Marks the client's first visit (UX-3): no earlier active one in Zapisani and none
+    imported from Beautymanago. A cancelled visit or a no-show does not count as a visit."""
+    start = BookingItem.objects.filter(booking=OuterRef("pk")).order_by("starts_at")
+    earlier = BookingItem.objects.filter(
+        booking__client=OuterRef("client"), is_active=True, starts_at__lt=OuterRef("own_start")
+    ).exclude(booking=OuterRef("pk"))
+    return bookings.annotate(own_start=Subquery(start.values("starts_at")[:1])).annotate(
+        first_visit=ExpressionWrapper(
+            Q(client__legacy_last_visit_at__isnull=True) & ~Exists(earlier),
+            output_field=BooleanField(),
+        )
+    )
+
+
 class BookingSerializer(TenantScopedModelSerializer[Booking]):
     client_info = BookingClientSerializer(source="client", read_only=True)
     items = BookingItemSerializer(many=True, read_only=True)
@@ -147,6 +173,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
         help_text="Warnings the visit was saved despite.",
     )
     sale = serializers.SerializerMethodField(help_text="The checkout of a closed visit.")
+    first_visit = serializers.SerializerMethodField(help_text="The client's first visit here.")
 
     class Meta:
         model = Booking
@@ -168,8 +195,16 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "overridden_rules",
             "items",
             "sale",
+            "first_visit",
         ]
         read_only_fields = fields
+
+    def get_first_visit(self, booking: Booking) -> bool:
+        marked: bool | None = getattr(booking, "first_visit", None)
+        if marked is None:
+            found = with_first_visit(Booking.objects.filter(pk=booking.pk)).get()
+            marked = getattr(found, "first_visit", False)
+        return bool(marked)
 
     @extend_schema_field(BookingSaleSerializer(allow_null=True))
     def get_sale(self, booking: Booking) -> dict[str, Any] | None:
@@ -471,7 +506,9 @@ class BookingViewSet(
 ):
     """Visits (CAL-1). The calendar reads ``calendar/``; the plain list is for a client's card."""
 
-    queryset = with_sale(Booking.objects.select_related("client").prefetch_related("items"))
+    queryset = with_first_visit(
+        with_sale(Booking.objects.select_related("client").prefetch_related("items"))
+    )
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated, CanBook]
     pagination_class = BookingPagination
@@ -612,9 +649,8 @@ class BookingViewSet(
             bookings = bookings.exclude(status=BookingStatus.DELETED).filter(
                 pk__in=in_range.values("booking_id")
             )
-        bookings = with_sale(bookings.select_related("client").prefetch_related("items")).order_by(
-            "pk"
-        )
+        bookings = with_sale(bookings.select_related("client").prefetch_related("items"))
+        bookings = with_first_visit(bookings).order_by("pk")
         return Response(self.get_serializer(bookings, many=True).data)
 
     @extend_schema(
