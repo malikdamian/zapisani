@@ -8249,6 +8249,10 @@ components:
           readOnly: true
           nullable: true
           description: The earliest scheduled or confirmed visit.
+        visit_count:
+          type: integer
+          readOnly: true
+          description: Completed visits in Zapisani (the import brings no count).
         legacy_last_visit_at:
           type: string
           format: date-time
@@ -8297,6 +8301,7 @@ components:
       - next_visit_at
       - referred_by_client
       - same_phone
+      - visit_count
     ClientBulkActionEnum:
       enum:
       - add_tag

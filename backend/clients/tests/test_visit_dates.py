@@ -1,4 +1,5 @@
-"""The last and next visit of a client (#132): from Zapisani's visits and Beautymanago."""
+"""The last and next visit of a client (#132): from Zapisani's visits and Beautymanago; and
+the number of her visits (FIX-2)."""
 
 import datetime as dt
 
@@ -64,3 +65,19 @@ def test_clients_without_visits_sort_last_both_ways(owner, salon):
     assert order("-last_visit_at")[-1] == "Wizyt"
     assert order("last_visit_at")[-1] == "Wizyt"
     assert order("-last_visit_at")[0] == salon.iwona.last_name
+
+
+def test_the_visit_count_is_her_completed_visits(owner, salon):
+    visit(salon, start=at(10, date=NOV_2), status=BookingStatus.COMPLETED)
+    visit(salon, start=at(10, date=dt.date(2026, 10, 1)), status=BookingStatus.COMPLETED)
+    visit(salon, start=at(10, date=dt.date(2026, 11, 20)), status=BookingStatus.CANCELLED_CLIENT)
+    visit(salon, start=at(10, date=dt.date(2030, 1, 5)), status=BookingStatus.SCHEDULED)
+    visit(salon, client=salon.iwona, start=at(12, date=NOV_2), status=BookingStatus.COMPLETED)
+    Client.objects.create(tenant=salon.tenant, first_name="Bez", last_name="Wizyt")
+
+    rows = owner.get(reverse("client-list"), {"search": ""}).json()["results"]
+    counts = {row["last_name"]: row["visit_count"] for row in rows}
+
+    assert counts == {salon.zofia.last_name: 2, salon.iwona.last_name: 1, "Wizyt": 0}
+    detail = owner.get(reverse("client-detail", args=[salon.zofia.pk])).json()
+    assert detail["visit_count"] == 2
