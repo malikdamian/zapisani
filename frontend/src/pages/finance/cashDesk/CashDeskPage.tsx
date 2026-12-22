@@ -188,7 +188,16 @@ export function CashDeskPage() {
                   divider={index > 0}
                   time={payment.created_at}
                   title={payment.source_name}
-                  details={[payment.note, payment.staff_member_name]}
+                  details={[
+                    payment.note,
+                    payment.staff_member_name,
+                    payment.payment_method === 'cash' && payment.sale_info?.cash_received
+                      ? t('sales.cashGiven', {
+                          received: formatMoney(payment.sale_info.cash_received),
+                          change: formatMoney(payment.sale_info.cash_change ?? '0'),
+                        })
+                      : null,
+                  ]}
                   link={payment.sale_info && <SaleLink sale={payment.sale_info} />}
                   amount={payment.gross_amount}
                   badge={
@@ -297,7 +306,17 @@ function DayTotals({ data }: { data: CashDeskDay }) {
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <SimpleGrid cols={{ base: 1, xs: 3 }} spacing="sm">
+      <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} spacing="sm">
+        {/* The morning's cash first, so a difference at closing can be explained (FIX-7). */}
+        <Tile
+          label={t('finance.cashDesk.totals.opening')}
+          amount={data.opening_cash}
+          hint={t(
+            data.opening_cash === null
+              ? 'finance.cashDesk.totals.openingUnknownHint'
+              : 'finance.cashDesk.totals.openingHint',
+          )}
+        />
         <Tile
           label={t('finance.cashDesk.totals.payments')}
           amount={data.payments_total}
@@ -353,7 +372,8 @@ function Tile({
   highlighted = false,
 }: {
   label: string
-  amount: string
+  /** Null when it is not known yet. */
+  amount: string | null
   hint: string
   highlighted?: boolean
 }) {
@@ -368,7 +388,7 @@ function Tile({
         {label}
       </Text>
       <Text fw={700} size="lg">
-        {formatMoney(amount)}
+        {amount === null ? '–' : formatMoney(amount)}
       </Text>
       <Text size="xs" c="dimmed">
         {hint}

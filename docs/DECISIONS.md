@@ -96,7 +96,9 @@
 - Closing the day ("Zamknij dzień" in Kasa): the front desk counts the cash box and says how much
   stays for the next day; the rest is taken out. The opening cash of a day is what the last close
   left plus the cash change of the days after it that nobody closed; before the first close it is
-  unknown and typed in at that close. Expected cash = opening cash + the day's cash payments −
+  unknown and typed in at that close. Kasa shows the opening cash as its first figure, and each
+  cash payment with the cash received and the change, where it was typed (FIX-7), also in the
+  visit panel. Expected cash = opening cash + the day's cash payments −
   its cash box expenses; difference = counted − expected; taken out = counted − left. The close
   keeps these amounts as they were. A closed day cannot be changed in Kasa, also by the owner;
   someone with `manage_finance` reopens it (the close is archived, never deleted), fixes it and
