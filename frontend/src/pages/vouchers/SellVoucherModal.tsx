@@ -30,7 +30,8 @@ import { fromCents } from '../../lib/money'
 import { staffName } from '../calendar/calendar'
 import { centsOf } from '../sales/checkout'
 import { ClientPicker, type PickedClient } from '../sales/ClientPicker'
-import { defaultValidUntil, normaliseCode, todayInApp } from './vouchers'
+import { type Recipient, RecipientField } from './RecipientField'
+import { defaultValidUntil, hasFullName, normaliseCode, todayInApp } from './vouchers'
 
 type Props = { opened: boolean; onClose: () => void; onSold?: (sale: Sale) => void }
 
@@ -67,7 +68,7 @@ function SellForm({ onCancel, onSold }: { onCancel: () => void; onSold: (sale: S
   const [amount, setAmount] = useState<number | null>(null)
   const [service, setService] = useState<number | null>(null)
   const [buyer, setBuyer] = useState<PickedClient | null>(null)
-  const [recipient, setRecipient] = useState('')
+  const [recipient, setRecipient] = useState<Recipient>({ name: '', client: null })
   const [validUntil, setValidUntil] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [method, setMethod] = useState<SaleMethodEnum>('card')
@@ -82,7 +83,13 @@ function SellForm({ onCancel, onSold }: { onCancel: () => void; onSold: (sale: S
     ? defaultValidUntil(todayInApp(), settings.data.voucher_validity_months ?? 12)
     : null
   const end = validUntil ?? defaultEnd
-  const ready = Boolean(valueCents && valueCents > 0 && (kind === 'amount' || chosen) && end)
+  const ready = Boolean(
+    valueCents &&
+    valueCents > 0 &&
+    (kind === 'amount' || chosen) &&
+    end &&
+    hasFullName(recipient.name),
+  )
 
   const sell = () => {
     if (!valueCents || !end) return
@@ -100,7 +107,8 @@ function SellForm({ onCancel, onSold }: { onCancel: () => void; onSold: (sale: S
               list_price: value,
               voucher_code: normaliseCode(code),
               valid_until: end,
-              recipient_name: recipient.trim(),
+              recipient_name: recipient.name.trim(),
+              recipient: recipient.client,
             },
           ],
           payments: [{ method, amount: value }],
@@ -168,11 +176,10 @@ function SellForm({ onCancel, onSold }: { onCancel: () => void; onSold: (sale: S
       )}
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
         <ClientPicker label={t('vouchers.sell.buyer')} value={buyer} onChange={setBuyer} />
-        <TextInput
+        <RecipientField
           label={t('vouchers.sell.recipient')}
-          placeholder={t('vouchers.sell.recipientPlaceholder')}
           value={recipient}
-          onChange={(event) => setRecipient(event.currentTarget.value)}
+          onChange={setRecipient}
         />
         <DatePickerInput
           label={t('vouchers.sell.validUntil')}

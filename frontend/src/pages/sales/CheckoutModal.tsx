@@ -2,6 +2,7 @@ import {
   ActionIcon,
   Alert,
   Anchor,
+  Badge,
   Button,
   Checkbox,
   Chip,
@@ -17,11 +18,12 @@ import {
   Stack,
   Text,
   TextInput,
+  UnstyledButton,
 } from '@mantine/core'
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconPlus, IconTrash } from '@tabler/icons-react'
-import { useQueryClient } from '@tanstack/react-query'
+import { IconAlertTriangle, IconPlus, IconSearch, IconTrash } from '@tabler/icons-react'
+import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -38,12 +40,13 @@ import type {
 import { useSalesCreate, useSalesDraftRetrieve } from '../../api/generated/sales/sales'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
-import { useVouchersLookupRetrieve } from '../../api/generated/vouchers/vouchers'
+import { useVouchersList, useVouchersLookupRetrieve } from '../../api/generated/vouchers/vouchers'
 import { formatDay, formatMoney, formatPhone, formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { staffName } from '../calendar/calendar'
 import { visitWhen } from '../calendar/visitActions'
 import { clientName } from '../clients/clients'
+import { RecipientField } from '../vouchers/RecipientField'
 import { formatCode, normaliseCode } from '../vouchers/vouchers'
 import { ClientPicker, type PickedClient } from './ClientPicker'
 import {
@@ -395,6 +398,7 @@ function CheckoutForm({
               voucher={voucher}
               notFound={lookup.isError && voucherQuery.length >= 3}
               capCents={cap}
+              client={draft?.client.id ?? buyer?.id ?? null}
             />
           )}
           {(payment.split || parts.length === 2) && (
@@ -573,11 +577,11 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
             <Text fw={600} size="sm">
               {t('checkout.voucherName')}
             </Text>
-            <TextInput
-              aria-label={t('checkout.voucherRecipient')}
-              placeholder={t('checkout.voucherRecipient')}
-              value={line.recipient}
-              onChange={(event) => onChange({ recipient: event.currentTarget.value })}
+            <RecipientField
+              value={{ name: line.recipient, client: line.recipientClient }}
+              onChange={(recipient) =>
+                onChange({ recipient: recipient.name, recipientClient: recipient.client })
+              }
               size="xs"
             />
           </Stack>
@@ -747,33 +751,98 @@ type VoucherFieldProps = {
   voucher: VoucherInfo | null
   notFound: boolean
   capCents: number
+  /** The sale's client: her vouchers are listed first. */
+  client: number | null
 }
 
-/** The code of the voucher that pays, and what it is worth here (mockup "Rozliczenie"). */
-function VoucherField({ code, onCode, voucher, notFound, capCents }: VoucherFieldProps) {
+const VOUCHER_ROWS = 6
+
+/** The voucher that pays (mockup "Rozliczenie"): picked from the active ones by name, or by a
+ * typed code for paper vouchers (FIX-4); then what it is worth here. */
+function VoucherField({ code, onCode, voucher, notFound, capCents, client }: VoucherFieldProps) {
   const { t } = useTranslation()
-  const what = voucher
-    ? voucher.kind === 'amount'
+  const [search] = useDebouncedValue(code.trim(), 250)
+  const list = useVouchersList(
+    { status: 'active', ...(client ? { client } : {}), ...(search ? { q: search } : {}) },
+    { query: { enabled: voucher === null, placeholderData: keepPreviousData } },
+  )
+  const rows = (list.data ?? []).slice(0, VOUCHER_ROWS)
+  const what = (item: VoucherInfo) =>
+    item.kind === 'amount'
       ? t('checkout.voucherAmount', {
-          value: formatMoney(voucher.value),
-          balance: formatMoney(voucher.balance),
+          value: formatMoney(item.value),
+          balance: formatMoney(item.balance),
         })
-      : t('checkout.voucherService', { service: voucher.service_name ?? '' })
-    : null
+      : t('checkout.voucherService', { service: item.service_name ?? '' })
   return (
     <Paper withBorder p="sm" radius="md" bg="gray.0">
+      {voucher === null && (
+        <Stack gap={6} mb="xs">
+          <TextInput
+            aria-label={t('checkout.voucherSearch')}
+            placeholder={t('checkout.voucherSearch')}
+            leftSection={<IconSearch size={16} />}
+            value={code}
+            onChange={(event) => onCode(event.currentTarget.value)}
+            data-autofocus
+          />
+          {list.isSuccess && rows.length === 0 && !notFound && (
+            <Text size="sm" c="dimmed">
+              {t('checkout.voucherNone')}
+            </Text>
+          )}
+          {rows.length > 0 && (
+            <Stack gap={2} role="list" aria-label={t('checkout.voucherPick')}>
+              {rows.map((row) => (
+                <UnstyledButton
+                  key={row.id}
+                  role="listitem"
+                  onClick={() => onCode(row.code)}
+                  px="xs"
+                  py={6}
+                  style={{ borderRadius: 6, background: 'var(--mantine-color-body)' }}
+                >
+                  <Group justify="space-between" wrap="nowrap" gap="sm">
+                    <Stack gap={0} style={{ minWidth: 0 }}>
+                      <Group gap={6} wrap="nowrap">
+                        <Text size="sm" fw={600} truncate>
+                          {row.recipient_name || formatCode(row.code)}
+                        </Text>
+                        {client !== null && (row.buyer === client || row.recipient === client) && (
+                          <Badge size="xs" variant="light">
+                            {t('checkout.voucherTheirs')}
+                          </Badge>
+                        )}
+                      </Group>
+                      <Text size="xs" c="dimmed" truncate>
+                        {[
+                          row.buyer_name ? t('checkout.voucherBy', { name: row.buyer_name }) : '',
+                          what(row),
+                          t('checkout.voucherValidUntil', { date: formatDay(row.valid_until) }),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </Text>
+                    </Stack>
+                    <Text size="sm" fw={700} style={{ letterSpacing: 1, flex: 'none' }}>
+                      {formatCode(row.code)}
+                    </Text>
+                  </Group>
+                </UnstyledButton>
+              ))}
+            </Stack>
+          )}
+        </Stack>
+      )}
       <Group gap="sm" align="center" wrap="wrap">
-        <TextInput
-          aria-label={t('checkout.voucherCode')}
-          placeholder={t('checkout.voucherCode')}
-          value={code}
-          onChange={(event) => onCode(event.currentTarget.value)}
-          w={150}
-          styles={{ input: { fontWeight: 700, letterSpacing: 1 } }}
-        />
+        {voucher && (
+          <Button size="xs" variant="default" onClick={() => onCode('')}>
+            {t('checkout.voucherChange')}
+          </Button>
+        )}
         {voucher && (
           <Text size="sm">
-            {formatCode(voucher.code)} · {what} ·{' '}
+            {formatCode(voucher.code)} · {what(voucher)} ·{' '}
             {t('checkout.voucherValidUntil', { date: formatDay(voucher.valid_until) })}
           </Text>
         )}
@@ -787,7 +856,7 @@ function VoucherField({ code, onCode, voucher, notFound, capCents }: VoucherFiel
             {t('checkout.voucherNoMatch')}
           </Text>
         )}
-        {notFound && (
+        {notFound && rows.length === 0 && (
           <Text size="sm" c="red">
             {t('checkout.voucherNotFound')}
           </Text>

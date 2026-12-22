@@ -228,8 +228,16 @@ describe('vouchers', () => {
     expect(voucherCap(amount, [sold], off)).toBe(0)
   })
 
-  it('sends a voucher sold with its recipient', () => {
-    const sold = { ...voucherLine(), listCents: 10000, recipient: ' Ola ' }
+  it('sends a voucher sold with its recipient and waits for her full name', () => {
+    const sold = {
+      ...voucherLine(),
+      listCents: 10000,
+      recipient: ' Ola Wrona ',
+      recipientClient: 4,
+    }
+
+    expect(incompleteLines([{ ...sold, recipient: 'Ola' }])).toHaveLength(1)
+    expect(incompleteLines([sold])).toEqual([])
 
     const body = saleRequest({
       lines: [manicure, sold],
@@ -242,7 +250,8 @@ describe('vouchers', () => {
     expect(body.items[1]).toMatchObject({
       kind: 'voucher',
       list_price: '100.00',
-      recipient_name: 'Ola',
+      recipient_name: 'Ola Wrona',
+      recipient: 4,
       discount: '0.00',
     })
     expect(body.payments).toEqual([

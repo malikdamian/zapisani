@@ -3,6 +3,11 @@ import dayjs from 'dayjs'
 import type { VoucherEvent, VoucherStatusEnum } from '../../api/generated/model'
 import { APP_TIME_ZONE } from '../../lib/format'
 
+/** A voucher sold needs a first and last name to be found by at checkout (FIX-4). */
+export function hasFullName(name: string): boolean {
+  return name.trim().split(/\s+/).length >= 2
+}
+
 /** "K7P4M2XQ" → "K7P4 M2XQ", as printed; other codes stay as they are. */
 export function formatCode(code: string): string {
   return code.length === 8 ? `${code.slice(0, 4)} ${code.slice(4)}` : code
