@@ -152,6 +152,12 @@ def test_closed_visit_money_shows_in_revenue_and_in_todays_cash_desk(owner, salo
     ]
     assert day["cash_change"] == "120.00"
     assert sale["payments"][0]["change"] == "80.00"
+    cash = day["payments"][0]["sale_info"]
+    assert (cash["cash_received"], cash["cash_change"]) == ("200.00", "80.00")
+    panel = owner.get(reverse("booking-detail", args=[sale["booking"]])).json()["sale"]
+    assert panel["payments"] == [
+        {"method": "cash", "amount": "120.00", "cash_received": "200.00", "change": "80.00"}
+    ]
 
 
 def test_a_discount_and_a_split_payment_give_one_entry_per_method(owner, salon):
@@ -173,6 +179,11 @@ def test_a_discount_and_a_split_payment_give_one_entry_per_method(owner, salon):
         ("treatments", "card", "58.00"),
         ("treatments", "cash", "50.00"),
     ]
+    rows = owner.get(reverse("cash-desk-day")).json()["payments"]
+    assert {(row["payment_method"], row["sale_info"]["cash_change"]) for row in rows} == {
+        ("card", "50.00"),
+        ("cash", "50.00"),
+    }
 
 
 def test_entries_add_up_to_the_payments_of_each_method(owner, salon):
@@ -645,7 +656,7 @@ def test_the_visit_shows_its_checkout(owner, salon):
         "date": sale["date"],
         "total": "120.00",
         "received_by_name": "Ola Nowak",
-        "payments": [{"method": "card", "amount": "120.00"}],
+        "payments": [{"method": "card", "amount": "120.00", "cash_received": None, "change": None}],
     }
 
 

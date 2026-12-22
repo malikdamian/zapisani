@@ -10,4 +10,15 @@ export interface BookingSalePayment {
   method: SaleMethodEnum
   /** @pattern ^-?\d{0,8}(?:\.\d{0,2})?$ */
   amount: string
+  /**
+   * What the client handed over in cash, for "otrzymano X · reszta Y".
+   * @nullable
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  cash_received: string | null
+  /**
+   * @nullable
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  change: string | null
 }

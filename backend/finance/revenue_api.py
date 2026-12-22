@@ -9,7 +9,7 @@ from django.db.models.functions import Coalesce
 from django.http import HttpResponse
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
 from rest_framework.request import Request
@@ -101,6 +101,10 @@ class RevenueSaleSerializer(serializers.Serializer[Any]):
     client_name = serializers.SerializerMethodField()
     performed_on = serializers.DateField(help_text="The day of the visit.")
     items = serializers.SerializerMethodField(help_text="Names of what was sold.")
+    cash_received = serializers.SerializerMethodField(
+        help_text="What the client handed over in cash, when it was typed (Kasa, FIX-7)."
+    )
+    cash_change = serializers.SerializerMethodField()
 
     def get_client_name(self, sale: Any) -> str | None:
         return str(sale.client) if sale.client else None
@@ -108,10 +112,32 @@ class RevenueSaleSerializer(serializers.Serializer[Any]):
     def get_items(self, sale: Any) -> list[str]:
         return [item.name for item in sale.items.all()]
 
+    @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True))
+    def get_cash_received(self, sale: Any) -> str | None:
+        cash = _cash_payment(sale)
+        return _amount(cash.cash_received) if cash else None
+
+    @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True))
+    def get_cash_change(self, sale: Any) -> str | None:
+        cash = _cash_payment(sale)
+        return _amount(cash.change) if cash else None
+
+
+def _amount(value: Decimal) -> str:
+    """As DecimalField writes it, so the method fields read like the others."""
+    return f"{value:.2f}"
+
+
+def _cash_payment(sale: Any) -> Any:
+    """A sale has at most one cash payment: its two methods differ."""
+    return next(
+        (payment for payment in sale.payments.all() if payment.cash_received is not None), None
+    )
+
 
 # Entries with their sale, its client and its items, for ``RevenueSaleSerializer``.
 SALE_RELATED = ("sale__client",)
-SALE_PREFETCH = ("sale__items",)
+SALE_PREFETCH = ("sale__items", "sale__payments")
 
 
 def refuse_sale_entry(entry: Revenue | None) -> None:

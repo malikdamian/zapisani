@@ -20,4 +20,15 @@ export interface RevenueSale {
   performed_on: string
   /** Names of what was sold. */
   readonly items: readonly string[]
+  /**
+   * What the client handed over in cash, when it was typed (Kasa, FIX-7).
+   * @nullable
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  readonly cash_received: string | null
+  /**
+   * @nullable
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  readonly cash_change: string | null
 }

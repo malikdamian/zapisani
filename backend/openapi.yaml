@@ -7401,8 +7401,22 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        cash_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: What the client handed over in cash, for "otrzymano X · reszta
+            Y".
+        change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
       required:
       - amount
+      - cash_received
+      - change
       - method
     BookingSourceEnum:
       enum:
@@ -13812,8 +13826,24 @@ components:
             type: string
           readOnly: true
           description: Names of what was sold.
+        cash_received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: What the client handed over in cash, when it was typed (Kasa,
+            FIX-7).
+        cash_change:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
       required:
       - booking
+      - cash_change
+      - cash_received
       - client
       - client_name
       - id
