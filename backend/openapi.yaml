@@ -7085,6 +7085,248 @@ paths:
               schema:
                 $ref: '#/components/schemas/VoucherSummary'
           description: ''
+  /api/waitlist/:
+    get:
+      operationId: waitlist_list
+      description: |-
+        Clients waiting for a time, the longest waiting first. The list has only those still
+        waiting; a booked or closed entry can be read by its id.
+      parameters:
+      - in: query
+        name: client
+        schema:
+          type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
+          minLength: 1
+        description: The client's name or phone.
+      - in: query
+        name: service
+        schema:
+          type: integer
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+        description: Entries for this person, and those for anyone.
+      - in: query
+        name: state
+        schema:
+          enum:
+          - waiting
+          - expired
+          - all
+          type: string
+          default: all
+          minLength: 1
+        description: |-
+          * `waiting` - waiting
+          * `expired` - past the last day
+          * `all` - all
+      tags:
+      - waitlist
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
+    post:
+      operationId: waitlist_create
+      description: |-
+        Clients waiting for a time, the longest waiting first. The list has only those still
+        waiting; a booked or closed entry can be read by its id.
+      tags:
+      - waitlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistEntryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WaitlistEntryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WaitlistEntryRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
+  /api/waitlist/{id}/:
+    get:
+      operationId: waitlist_retrieve
+      description: |-
+        Clients waiting for a time, the longest waiting first. The list has only those still
+        waiting; a booked or closed entry can be read by its id.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this waitlist entry.
+        required: true
+      tags:
+      - waitlist
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
+    patch:
+      operationId: waitlist_partial_update
+      description: Changes an entry still on the list, e.g. prolongs it with ``date_to``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this waitlist entry.
+        required: true
+      tags:
+      - waitlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedWaitlistEntryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedWaitlistEntryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedWaitlistEntryRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
+  /api/waitlist/{id}/close/:
+    post:
+      operationId: waitlist_close_create
+      description: Takes the client off the list without a visit.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this waitlist entry.
+        required: true
+      tags:
+      - waitlist
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
+  /api/waitlist/{id}/contacts/:
+    post:
+      operationId: waitlist_contacts_create
+      description: Notes a call and its result; answers with the entry.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this waitlist entry.
+        required: true
+      tags:
+      - waitlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistContactRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WaitlistContactRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WaitlistContactRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WaitlistEntry'
+          description: ''
+  /api/waitlist/{id}/history/:
+    get:
+      operationId: waitlist_history_list
+      description: |-
+        Clients waiting for a time, the longest waiting first. The list has only those still
+        waiting; a booked or closed entry can be read by its id.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this waitlist entry.
+        required: true
+      tags:
+      - waitlist
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/waitlist/bulk-close/:
+    post:
+      operationId: waitlist_bulk_close_create
+      description: 'Takes several clients off the list: all of them or none.'
+      tags:
+      - waitlist
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WaitlistBulkCloseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WaitlistBulkCloseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WaitlistBulkCloseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
 components:
   schemas:
     Absence:
@@ -7391,6 +7633,25 @@ components:
       required:
       - first_name
       - id
+    BookingClientRequest:
+      type: object
+      description: What a calendar tile shows about the client.
+      properties:
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: string
+          maxLength: 100
+        phone:
+          type: string
+          maxLength: 16
+        alert:
+          type: string
+          title: Important information
+      required:
+      - first_name
     BookingItem:
       type: object
       description: |-
@@ -9181,6 +9442,18 @@ components:
       required:
       - email
       - sms
+    ContactResultEnum:
+      enum:
+      - offered
+      - no_answer
+      - declined
+      - thinking
+      type: string
+      description: |-
+        * `offered` - Time offered
+        * `no_answer` - No answer
+        * `declined` - Declined
+        * `thinking` - Thinking it over
     ContractTypeEnum:
       enum:
       - employment
@@ -12529,6 +12802,62 @@ components:
           type: integer
           nullable: true
           title: For client
+    PatchedWaitlistEntryRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        client:
+          type: integer
+        service:
+          type: integer
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 5
+          nullable: true
+          title: Duration (min)
+          description: 'Empty: the length of the service.'
+        staff_members:
+          type: array
+          items:
+            type: integer
+            title: People
+          title: People
+          description: 'Empty: anyone.'
+        date_from:
+          type: string
+          format: date
+          title: From day
+          description: Today when not sent.
+        date_to:
+          type: string
+          format: date
+          title: To day
+          description: 4 weeks later when not sent.
+        weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+          description: '0 is Monday; empty: any day.'
+        time_from:
+          type: string
+          format: time
+          nullable: true
+          title: From hour
+        time_to:
+          type: string
+          format: time
+          nullable: true
+          title: To hour
+        note:
+          type: string
+          maxLength: 500
     PayAgreement:
       type: object
       description: |-
@@ -15929,6 +16258,11 @@ components:
           type: boolean
           default: false
           description: Save despite the warnings (needs override_booking_rules).
+        waitlist_entry:
+          type: integer
+          nullable: true
+          description: The client's waitlist entry this visit answers; it leaves the
+            list with it.
       required:
       - client
       - items
@@ -16267,6 +16601,249 @@ components:
       - open_total
       - sold_count
       - sold_total
+    WaitlistBulkCloseRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: integer
+          maxItems: 200
+          minItems: 1
+      required:
+      - ids
+    WaitlistContact:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        result:
+          $ref: '#/components/schemas/ContactResultEnum'
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Offered time
+          description: The time she was offered, if any.
+        staff_member:
+          type: integer
+          nullable: true
+          description: With whom she was offered the time.
+        message:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by_name
+      - id
+      - message
+      - result
+    WaitlistContactRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        result:
+          $ref: '#/components/schemas/ContactResultEnum'
+        starts_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Offered time
+          description: The time she was offered, if any.
+        staff_member:
+          type: integer
+          nullable: true
+          description: With whom she was offered the time.
+      required:
+      - result
+    WaitlistEntry:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        client:
+          type: integer
+        client_info:
+          allOf:
+          - $ref: '#/components/schemas/BookingClient'
+          readOnly: true
+        service:
+          type: integer
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 5
+          nullable: true
+          title: Duration (min)
+          description: 'Empty: the length of the service.'
+        staff_members:
+          type: array
+          items:
+            type: integer
+            title: People
+          title: People
+          description: 'Empty: anyone.'
+        date_from:
+          type: string
+          format: date
+          title: From day
+          description: Today when not sent.
+        date_to:
+          type: string
+          format: date
+          title: To day
+          description: 4 weeks later when not sent.
+        weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+          description: '0 is Monday; empty: any day.'
+        time_from:
+          type: string
+          format: time
+          nullable: true
+          title: From hour
+        time_to:
+          type: string
+          format: time
+          nullable: true
+          title: To hour
+        note:
+          type: string
+          maxLength: 500
+        status:
+          allOf:
+          - $ref: '#/components/schemas/WaitlistStatusEnum'
+          readOnly: true
+        is_expired:
+          type: boolean
+          readOnly: true
+          description: Waiting, but her last day passed.
+        booking:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Visit
+        last_contact:
+          allOf:
+          - $ref: '#/components/schemas/WaitlistContact'
+          nullable: true
+          readOnly: true
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking
+      - client
+      - client_info
+      - created_at
+      - created_by_name
+      - id
+      - is_expired
+      - last_contact
+      - service
+      - status
+    WaitlistEntryRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        client:
+          type: integer
+        service:
+          type: integer
+        duration_minutes:
+          type: integer
+          maximum: 600
+          minimum: 5
+          nullable: true
+          title: Duration (min)
+          description: 'Empty: the length of the service.'
+        staff_members:
+          type: array
+          items:
+            type: integer
+            title: People
+          title: People
+          description: 'Empty: anyone.'
+        date_from:
+          type: string
+          format: date
+          title: From day
+          description: Today when not sent.
+        date_to:
+          type: string
+          format: date
+          title: To day
+          description: 4 weeks later when not sent.
+        weekdays:
+          type: array
+          items:
+            type: integer
+            maximum: 6
+            minimum: 0
+          description: '0 is Monday; empty: any day.'
+        time_from:
+          type: string
+          format: time
+          nullable: true
+          title: From hour
+        time_to:
+          type: string
+          format: time
+          nullable: true
+          title: To hour
+        note:
+          type: string
+          maxLength: 500
+      required:
+      - client
+      - service
+    WaitlistStatusEnum:
+      enum:
+      - waiting
+      - booked
+      - closed
+      type: string
+      description: |-
+        * `waiting` - Waiting
+        * `booked` - Booked
+        * `closed` - Taken off the list
     Warning:
       type: object
       properties:

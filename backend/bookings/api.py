@@ -53,6 +53,7 @@ from .models import (
     BookingStatus,
     BookingWarning,
     CancelReason,
+    WaitlistEntry,
 )
 from .month import MonthDay, PersonDay, month_days
 from .rules import DURATION_STEP, MAX_DURATION, ItemRequest, plan_visit
@@ -309,6 +310,12 @@ class VisitSerializer(TenantScopedSerializer[None]):
     accept_warnings = serializers.BooleanField(
         default=False, help_text="Save despite the warnings (needs override_booking_rules)."
     )
+    waitlist_entry = serializers.PrimaryKeyRelatedField(
+        queryset=WaitlistEntry.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="The client's waitlist entry this visit answers; it leaves the list with it.",
+    )
 
 
 class VisitChangeSerializer(TenantScopedSerializer[None]):
@@ -562,7 +569,12 @@ class BookingViewSet(
         values = data.validated_data
         booking = create_visit(
             current_membership(request),
-            VisitData(values["client"], item_requests(values["items"]), values["note"]),
+            VisitData(
+                values["client"],
+                item_requests(values["items"]),
+                values["note"],
+                waitlist_entry=values.get("waitlist_entry"),
+            ),
             values["accept_warnings"],
         )
         response = self._fresh(booking)
