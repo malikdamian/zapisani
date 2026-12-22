@@ -18,4 +18,6 @@ export interface PatchedVoucherRequest {
   buyer?: number | null
   /** @maxLength 200 */
   recipient_name?: string
+  /** @nullable */
+  recipient?: number | null
 }

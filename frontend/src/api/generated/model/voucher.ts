@@ -33,6 +33,8 @@ export interface Voucher {
   readonly buyer_name: string | null
   /** @maxLength 200 */
   recipient_name?: string
+  /** @nullable */
+  recipient?: number | null
   readonly status: VoucherStatusEnum
   readonly is_voided: boolean
   readonly void_reason: string

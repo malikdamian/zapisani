@@ -7,7 +7,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from django.db import models
-from django.db.models import Count, Sum
+from django.db.models import Case, Count, Q, Sum, Value, When
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema, extend_schema_field
@@ -79,6 +79,7 @@ class VoucherSerializer(TenantScopedModelSerializer[Voucher]):
             "buyer",
             "buyer_name",
             "recipient_name",
+            "recipient",
             "status",
             "is_voided",
             "void_reason",
@@ -219,6 +220,9 @@ def voucher_history(voucher: Voucher) -> list[dict[str, Any]]:
 class VoucherQuerySerializer(serializers.Serializer[None]):
     status = serializers.ChoiceField(choices=STATUS_FILTERS, required=False, default="all")
     q = serializers.CharField(required=False, help_text="Code, buyer or recipient.")
+    client = serializers.IntegerField(
+        required=False, help_text="Vouchers bought by or for this client come first."
+    )
 
 
 class LookupQuerySerializer(serializers.Serializer[None]):
@@ -276,6 +280,12 @@ class VoucherViewSet(
             vouchers = with_status(vouchers, values["status"], today)
         if values.get("q"):
             vouchers = search(vouchers, values["q"])
+        if values.get("client"):
+            client = values["client"]
+            mine = Q(buyer_id=client) | Q(recipient_id=client)
+            vouchers = vouchers.annotate(
+                theirs=Case(When(mine, then=Value(0)), default=Value(1))
+            ).order_by("theirs", "-created_at", "-pk")
         return vouchers
 
     @extend_schema(parameters=[VoucherQuerySerializer])

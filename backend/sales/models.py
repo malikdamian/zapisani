@@ -356,6 +356,15 @@ class Voucher(TenantScopedModel):
         verbose_name=_("bought by"),
     )
     recipient_name = models.CharField(_("for whom"), max_length=200, blank=True, default="")
+    # Set when the recipient is a client, so the voucher shows first at her checkout (FIX-4).
+    recipient = models.ForeignKey(
+        Client,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="vouchers_received",
+        verbose_name=_("for client"),
+    )
     # Empty for a paper voucher sold before the switch-over: it brought no revenue here.
     sale = models.ForeignKey(
         Sale,

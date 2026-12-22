@@ -336,8 +336,12 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   Partial payment with a voucher is allowed.
 - `Voucher`: code (8 characters without look-alikes, unique per business; can be typed for paper
   vouchers), kind (amount or service), value, service, balance, valid until,
-  buyer (client, optional), recipient name, status (active, used, expired, voided), the sale that
-  sold it. Uses are `SalePayment` rows with method voucher.
+  buyer (client, optional), recipient name and recipient client (optional), status (active,
+  used, expired, voided), the sale that sold it. Uses are `SalePayment` rows with method voucher.
+- Selling a voucher needs the recipient's first and last name (or a client, whose name is used),
+  as nobody remembers the code (FIX-4). Paying by voucher lists the active vouchers, searchable
+  by recipient, buyer or code, those bought by or for the visit's client first; a typed code
+  still works for paper vouchers.
 - Validity: a new voucher gets the business default (Ustawienia, 12 months), which can be changed
   for each voucher when it is sold and extended later (`manage_finance`).
 - A service voucher pays its service's price once (another service of the same or lower price

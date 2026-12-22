@@ -23,7 +23,9 @@ VOUCHERS = reverse("voucher-list")
 def sell(client, salon, **item):
     body = {
         "client": salon.iwona.pk,
-        "items": [{"kind": "voucher", "list_price": "300.00"} | item],
+        "items": [
+            {"kind": "voucher", "list_price": "300.00", "recipient_name": "Ola Nowak"} | item
+        ],
         "payments": [{"method": "card", "amount": item.get("list_price", "300.00")}],
     }
     return client.post(SALES, body, format="json")
@@ -72,7 +74,7 @@ def test_new_codes_have_eight_characters_without_look_alikes(tenant_a):
 
 
 def test_selling_an_amount_voucher_brings_voucher_revenue(reception, salon):
-    response = sell(reception, salon, recipient_name="Ola")
+    response = sell(reception, salon, recipient_name=" Ola Wrona ")
 
     assert response.status_code == 201, response.json()
     sale = response.json()
@@ -84,7 +86,7 @@ def test_selling_an_amount_voucher_brings_voucher_revenue(reception, salon):
         salon.iwona,
     )
     assert voucher.valid_until == add_months(tenant_today(salon.tenant), 12)
-    assert (voucher.recipient_name, len(voucher.code)) == ("Ola", 8)
+    assert (voucher.recipient_name, len(voucher.code)) == ("Ola Wrona", 8)
     assert sale["items"][0]["name"] == "Voucher na 300,00 zł"
     assert sale["items"][0]["voucher"] == voucher.pk
     assert revenue_by_source(sale["id"]) == {RevenueKey.VOUCHERS: Decimal(300)}
@@ -120,6 +122,21 @@ def test_a_voucher_is_sold_at_its_value_and_with_a_free_code(reception, salon):
 
     assert discounted.json() == {"items": ["Voucher sprzedaje się po jego wartości, bez rabatu."]}
     assert taken.json() == {"items": ["Voucher o kodzie TAKEN1 już istnieje."]}
+
+
+@pytest.mark.parametrize("name", ["", "Ola", "   "], ids=["empty", "first-name", "spaces"])
+def test_a_sold_voucher_needs_the_recipient_first_and_last_name(reception, salon, name):
+    response = sell(reception, salon, recipient_name=name)
+
+    assert response.json() == {"items": ["Podaj imię i nazwisko osoby, dla której jest voucher."]}
+
+
+def test_a_voucher_for_a_client_takes_her_name(reception, salon):
+    response = sell(reception, salon, recipient_name="", recipient=salon.zofia.pk)
+
+    assert response.status_code == 201, response.json()
+    voucher = Voucher.objects.get(sale_id=response.json()["id"])
+    assert (voucher.recipient, voucher.recipient_name) == (salon.zofia, "Zofia Lis")
 
 
 # --- Paying with a voucher ---------------------------------------------------------------------
@@ -243,7 +260,7 @@ def test_a_service_voucher_needs_a_service_it_can_pay(owner, salon):
 def test_a_voucher_cannot_pay_for_another_voucher(reception, salon):
     paper(salon.tenant)
     body = {
-        "items": [{"kind": "voucher", "list_price": "100.00"}],
+        "items": [{"kind": "voucher", "list_price": "100.00", "recipient_name": "Ola Nowak"}],
         "payments": [{"method": "voucher", "amount": "100.00", "voucher_code": "PAPER1"}],
     }
 
@@ -306,6 +323,21 @@ def test_the_list_filters_by_status_and_searches(owner, salon):
     assert codes(q="kowalczyk") == ["GIFT1"]
     assert codes(q="act ive1") == ["ACTIVE1"]
     assert owner.get(VOUCHERS).json()[0]["status"] in {"active", "used", "expired"}
+
+
+def test_the_vouchers_of_the_client_come_first(reception, salon):
+    paper(salon.tenant, code="OTHER1")
+    paper(salon.tenant, code="BOUGHT1", buyer=salon.zofia)
+    paper(salon.tenant, code="FORHER1", recipient=salon.zofia, recipient_name="Zofia Lis")
+    paper(salon.tenant, code="NEWEST1")
+
+    rows = reception.get(VOUCHERS, {"status": "active", "client": salon.zofia.pk}).json()
+
+    assert [row["code"] for row in rows] == ["FORHER1", "BOUGHT1", "NEWEST1", "OTHER1"]
+    assert [row["code"] for row in reception.get(VOUCHERS, {"q": "zofia"}).json()] == [
+        "FORHER1",
+        "BOUGHT1",
+    ]
 
 
 def test_the_summary_counts_sales_open_balances_and_soon_expiring(reception, owner, salon):

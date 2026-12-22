@@ -7,6 +7,8 @@
 import type { VouchersListStatus } from './vouchersListStatus'
 
 export type VouchersListParams = {
+  /** Vouchers bought by or for this client come first. */
+  client?: number
   /**
    * Code, buyer or recipient.
    * @minLength 1
