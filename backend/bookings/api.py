@@ -46,7 +46,7 @@ from services.models import Resource, Service
 from staff.models import StaffMember
 
 from . import rules
-from .clients import VisitSummary, next_visits, summary
+from .clients import LastService, VisitSummary, last_services, next_visits, summary
 from .models import (
     Booking,
     BookingItem,
@@ -277,6 +277,15 @@ class ItemInputSerializer(TenantScopedSerializer[None]):
         allow_null=True,
         help_text="Empty: chosen automatically, the person's own unit first.",
     )
+    price = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        min_value=Decimal(0),
+        required=False,
+        allow_null=True,
+        help_text="A price for this visit instead of the price list's. Empty: the price list's, "
+        "or in a change the visit's own.",
+    )
 
 
 def item_requests(items: list[dict[str, Any]]) -> list[ItemRequest]:
@@ -287,6 +296,7 @@ def item_requests(items: list[dict[str, Any]]) -> list[ItemRequest]:
             item["starts_at"],
             item.get("duration_minutes"),
             item.get("resource"),
+            item.get("price"),
         )
         for item in items
     ]
@@ -375,6 +385,16 @@ class CalendarQuerySerializer(serializers.Serializer[None]):
 
 class ClientQuerySerializer(TenantScopedSerializer[None]):
     client = serializers.PrimaryKeyRelatedField(queryset=Client.objects.all())
+
+
+class LastServiceSerializer(serializers.Serializer[LastService]):
+    service = serializers.IntegerField()
+    staff_member = serializers.IntegerField(help_text="Who did it.")
+    starts_at = serializers.DateTimeField()
+    duration_minutes = serializers.IntegerField()
+    price = serializers.DecimalField(
+        max_digits=10, decimal_places=2, help_text="Before discounts, which checkout takes again."
+    )
 
 
 class VisitSummarySerializer(serializers.Serializer[VisitSummary]):
@@ -679,6 +699,22 @@ class BookingViewSet(
         )
         query.is_valid(raise_exception=True)
         return Response(VisitSummarySerializer(summary(query.validated_data["client"])).data)
+
+    @extend_schema(
+        parameters=[ClientQuerySerializer],
+        responses=LastServiceSerializer(many=True),
+        filters=False,
+    )
+    @action(detail=False, methods=["get"], url_path="last-services", pagination_class=None)
+    def last_services(self, request: Request) -> Response:
+        """For each service the client had: when, with whom, how long and for how much the last
+        time, to suggest the price and the length of a new visit (UX-4)."""
+        query = ClientQuerySerializer(
+            data=request.query_params, context=self.get_serializer_context()
+        )
+        query.is_valid(raise_exception=True)
+        found = last_services(query.validated_data["client"])
+        return Response([LastServiceSerializer(item).data for item in found])
 
     @extend_schema(
         parameters=[QuickSearchQuerySerializer],

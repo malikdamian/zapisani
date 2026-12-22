@@ -24,6 +24,7 @@ import type {
   Booking,
   BookingsCalendarListParams,
   BookingsFreeSlotsListParams,
+  BookingsLastServicesListParams,
   BookingsListParams,
   BookingsMonthListParams,
   BookingsQuickSearchListParams,
@@ -31,6 +32,7 @@ import type {
   CheckRequest,
   FreeSlot,
   HistoryEntry,
+  LastService,
   MonthDay,
   PaginatedBookingList,
   PatchedPriceChangeRequest,
@@ -1226,6 +1228,165 @@ export function useBookingsFreeSlotsList<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getBookingsFreeSlotsListQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getBookingsLastServicesListUrl = (params: BookingsLastServicesListParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/bookings/last-services/?${stringifiedParams}`
+    : `/api/bookings/last-services/`
+}
+
+/**
+ * For each service the client had: when, with whom, how long and for how much the last
+ * time, to suggest the price and the length of a new visit (UX-4).
+ */
+export const bookingsLastServicesList = async (
+  params: BookingsLastServicesListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LastService[]> => {
+  return apiFetch<LastService[]>(getBookingsLastServicesListUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getBookingsLastServicesListQueryKey = (params?: BookingsLastServicesListParams) => {
+  return [`/api/bookings/last-services/`, ...(params ? [params] : [])] as const
+}
+
+export const getBookingsLastServicesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof bookingsLastServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsLastServicesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsLastServicesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getBookingsLastServicesListQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof bookingsLastServicesList>>> = ({
+    signal,
+  }) => bookingsLastServicesList(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof bookingsLastServicesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BookingsLastServicesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsLastServicesList>>
+>
+export type BookingsLastServicesListQueryError = ErrorType<unknown>
+
+/**
+ * For each service the client had: when, with whom, how long and for how much the last
+ * time, to suggest the price and the length of a new visit (UX-4).
+ */
+export function useBookingsLastServicesList<
+  TData = Awaited<ReturnType<typeof bookingsLastServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsLastServicesListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsLastServicesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsLastServicesList>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsLastServicesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * For each service the client had: when, with whom, how long and for how much the last
+ * time, to suggest the price and the length of a new visit (UX-4).
+ */
+export function useBookingsLastServicesList<
+  TData = Awaited<ReturnType<typeof bookingsLastServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsLastServicesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsLastServicesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsLastServicesList>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsLastServicesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * For each service the client had: when, with whom, how long and for how much the last
+ * time, to suggest the price and the length of a new visit (UX-4).
+ */
+export function useBookingsLastServicesList<
+  TData = Awaited<ReturnType<typeof bookingsLastServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsLastServicesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsLastServicesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * For each service the client had: when, with whom, how long and for how much the last
+ * time, to suggest the price and the length of a new visit (UX-4).
+ */
+export function useBookingsLastServicesList<
+  TData = Awaited<ReturnType<typeof bookingsLastServicesList>>,
+  TError = ErrorType<unknown>,
+>(
+  params: BookingsLastServicesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsLastServicesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBookingsLastServicesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

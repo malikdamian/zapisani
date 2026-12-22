@@ -8,6 +8,7 @@ off, the person does the service) are warnings that ``override_booking_rules`` c
 import datetime as dt
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from django.db.models import Q, QuerySet
@@ -37,6 +38,8 @@ class ItemRequest:
     starts_at: dt.datetime
     duration_minutes: int | None = None
     resource: Resource | None = None
+    # A price typed for this visit; None keeps the visit's or copies the price list's.
+    price: Decimal | None = None
 
 
 @dataclass
