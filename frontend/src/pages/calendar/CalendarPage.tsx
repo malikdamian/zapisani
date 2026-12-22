@@ -33,6 +33,7 @@ import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/sc
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useCurrentUser } from '../../auth/useMe'
+import { formatShortDay } from '../../lib/format'
 
 import { clientName } from '../clients/clients'
 import {
@@ -42,6 +43,7 @@ import {
   fromCalendarTime,
   calendarLocalizer,
   gridBounds,
+  isAbsent,
   isOffTime,
   loadPrefs,
   personDay,
@@ -201,13 +203,7 @@ export function CalendarPage() {
     color: colors.get(event.resourceId) ?? NO_COLOR,
     onHover: setHoveredId,
   }))
-  const columns: PersonColumn[] = dayColumns(
-    people,
-    schedule.data,
-    visits,
-    start,
-    prefs.showEveryone,
-  ).map((item) => {
+  const columns: PersonColumn[] = dayColumns(people, prefs.hidden).map((item) => {
     const day = personDay(schedule.data, item.id, start)
     const absence = day.kind ? t(`staff.timeOff.kinds.${day.kind}`) : t('calendar.absent')
     return {
@@ -219,6 +215,13 @@ export function CalendarPage() {
       visits: visitCount(visits, item.id),
     }
   })
+  /** The week view names the person's time off under the day (FIX-1). */
+  const absenceLabel = (day: Date) => {
+    if (person === undefined) return null
+    const entry = personDay(schedule.data, person, dayjs(day).format('YYYY-MM-DD'))
+    if (!entry.absent) return null
+    return entry.kind ? t(`staff.timeOff.kinds.${entry.kind}`) : t('calendar.absent')
+  }
   const shownPeople =
     prefs.view === 'day' ? columns.map((item) => item.id) : person !== undefined ? [person] : []
   const timedBlocks = blockEvents(schedule.data, shownPeople).filter(
@@ -407,9 +410,9 @@ export function CalendarPage() {
                   ) : prefs.view === 'day' && columns.length === 0 ? (
                     <Center h="100%">
                       <Stack gap={4} align="center">
-                        <Text fw={500}>{t('calendar.nobodyWorks')}</Text>
+                        <Text fw={500}>{t('calendar.nobodyShown')}</Text>
                         <Text size="sm" c="dimmed">
-                          {t('calendar.nobodyWorksHint')}
+                          {t('calendar.nobodyShownHint')}
                         </Text>
                       </Stack>
                     </Center>
@@ -470,15 +473,12 @@ export function CalendarPage() {
                       step={5}
                       timeslots={12}
                       scrollToTime={min}
-                      slotPropGetter={(slot, resourceId) =>
-                        isOffTime(
-                          schedule.data,
-                          prefs.view === 'day' ? Number(resourceId) : person,
-                          slot,
-                        )
-                          ? { className: classes.off }
-                          : {}
-                      }
+                      slotPropGetter={(slot, resourceId) => {
+                        const who = prefs.view === 'day' ? Number(resourceId) : person
+                        // Time off has its own marking, so it does not look like a free day.
+                        if (isAbsent(schedule.data, who, slot)) return { className: classes.absent }
+                        return isOffTime(schedule.data, who, slot) ? { className: classes.off } : {}
+                      }}
                       onSelectEvent={(event) => {
                         if (!isBlockEvent(event)) setSelectedId(event.booking.id)
                         else if (mayChangeBlock(event.block, me)) {
@@ -529,7 +529,15 @@ export function CalendarPage() {
                           },
                         }
                       }}
-                      components={{ event: CalendarTile, resourceHeader: PersonHeader }}
+                      components={{
+                        event: CalendarTile,
+                        resourceHeader: PersonHeader,
+                        week: {
+                          header: ({ date: day }) => (
+                            <WeekDayHeader day={day} absence={absenceLabel(day)} />
+                          ),
+                        },
+                      }}
                       formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
                       dayLayoutAlgorithm="no-overlap"
                       getNow={() => toCalendarTime(new Date())}
@@ -636,6 +644,21 @@ function PersonHeader({ resource }: ResourceHeaderProps<PersonColumn>) {
         </Text>
       </Box>
     </Group>
+  )
+}
+
+function WeekDayHeader({ day, absence }: { day: Date; absence: string | null }) {
+  return (
+    <Box py={2}>
+      <Text size="sm" fw={600}>
+        {formatShortDay(dayjs(day).format('YYYY-MM-DD'))}
+      </Text>
+      {absence && (
+        <Text size="xs" c="red.8" truncate>
+          {absence}
+        </Text>
+      )}
+    </Box>
   )
 }
 

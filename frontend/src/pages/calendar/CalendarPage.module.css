@@ -42,6 +42,15 @@
   background-color: var(--mantine-color-gray-1);
 }
 
+/* Approved time off: marked apart from a day without a shift (FIX-1). */
+.absent {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--mantine-color-red-0) 0 6px,
+    var(--mantine-color-gray-1) 6px 12px
+  );
+}
+
 .tile {
   height: 100%;
   overflow: hidden;
