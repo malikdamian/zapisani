@@ -5,6 +5,7 @@ import {
   formatDateTime,
   formatDay,
   formatDayMonth,
+  formatDayHeading,
   formatDayTitle,
   formatDayOfMonth,
   formatDayRange,
@@ -59,6 +60,8 @@ describe('dates', () => {
 
   it('writes a day as a title with only the weekday capitalised', () => {
     expect(formatDayTitle('2026-12-12')).toBe('Sobota, 12 grudnia 2026')
+    expect(formatDayHeading('2026-12-12', '2026-12-22')).toBe('Sobota, 12 grudnia')
+    expect(formatDayHeading('2027-01-01', '2026-12-22')).toBe('Piątek, 1 stycznia 2027')
   })
 
   it('shows dates in the Warsaw time zone', () => {

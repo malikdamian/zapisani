@@ -26,6 +26,7 @@ import {
 import { toCalendarTime, viewRange } from './calendar'
 import { type MonthLine, monthLines, monthTag } from './month'
 import classes from './MonthView.module.css'
+import { useFillHeight } from './useFillHeight'
 
 const NO_COLOR = '#E9ECEF'
 const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
@@ -42,6 +43,7 @@ type Props = {
 /** The month overview (CAL-12, mockup "Miesiac"): who works each day, no single visits. */
 export function MonthView({ date, people, person, onOpenDay }: Props) {
   const { t } = useTranslation()
+  const { ref, height } = useFillHeight()
   const [start, end] = viewRange(date, 'month')
   const month = useBookingsMonthList(
     { start, end },
@@ -70,8 +72,8 @@ export function MonthView({ date, people, person, onOpenDay }: Props) {
     )
   }
   return (
-    <Stack gap="xs">
-      <Paper withBorder style={{ overflow: 'hidden' }}>
+    <Stack ref={ref} h={height} gap="xs">
+      <Paper withBorder className={classes.month}>
         <div className={classes.weekdays}>
           {WEEKDAYS.map((weekday) => (
             <Text key={weekday} size="xs" c="dimmed" className={classes.weekday}>

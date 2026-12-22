@@ -1,3 +1,18 @@
+/* The grid takes the room that is left and scrolls inside when six weeks do not fit. */
+.month {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.month > .grid {
+  flex: 1;
+  grid-auto-rows: minmax(min-content, 1fr);
+  overflow-y: auto;
+}
+
 .weekdays,
 .grid {
   display: grid;
@@ -17,7 +32,7 @@
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  min-height: 112px;
+  min-height: 88px;
   padding: 6px 8px;
   border-top: 1px solid var(--mantine-color-gray-2);
   border-left: 1px solid var(--mantine-color-gray-2);
