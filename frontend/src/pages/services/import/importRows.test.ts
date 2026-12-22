@@ -8,6 +8,7 @@ import {
   needsStation,
   requestRows,
   rowStation,
+  selectionCounts,
 } from './importRows'
 
 function row(number: number, fields: Partial<PriceImportRow> = {}): PriceImportRow {
@@ -40,14 +41,16 @@ const rows = [
   row(4, { status: 'duplicate', duplicate_of: 2 }),
   row(5, { status: 'skipped', issues: ['not_a_service'] }),
   row(6, { issues: ['no_station'] }),
+  row(7, { status: 'unchanged', service: 8, issues: ['no_station'] }),
 ]
 
 describe('filters', () => {
   it('counts the rows of each filter', () => {
     expect(filterCounts(rows)).toEqual({
-      all: 5,
+      all: 6,
       new: 2,
       update: 1,
+      unchanged: 1,
       attention: 2,
       duplicate: 1,
       skipped: 1,
@@ -60,14 +63,24 @@ describe('filters', () => {
 })
 
 describe('defaultSelection', () => {
-  it('ticks new and updated services only', () => {
-    expect([...defaultSelection(rows)]).toEqual([2, 3, 6])
+  it('ticks new services only', () => {
+    expect([...defaultSelection(rows)]).toEqual([2, 6])
+  })
+
+  it('ticks nothing when the same file comes a second time', () => {
+    const again = rows.filter((item) => item.status === 'unchanged' || item.status === 'skipped')
+
+    expect(defaultSelection(again).size).toBe(0)
+  })
+
+  it('counts new and changed rows separately', () => {
+    expect(selectionCounts(rows, new Set([2, 3, 6]))).toEqual({ new: 2, update: 1, duplicate: 0 })
   })
 })
 
 describe('stations', () => {
   it('lets the person pick a station for rows without one', () => {
-    expect(rows.map(needsStation)).toEqual([false, false, false, false, true])
+    expect(rows.map(needsStation)).toEqual([false, false, false, false, true, false])
   })
 
   it('uses the picked station, also when it is cleared', () => {

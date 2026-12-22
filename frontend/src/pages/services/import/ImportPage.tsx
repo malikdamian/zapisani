@@ -18,7 +18,12 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { apiErrorMessages } from '../../../api/client'
-import type { PriceImportReport, PriceImportRow, StationType } from '../../../api/generated/model'
+import type {
+  PriceImportChange,
+  PriceImportReport,
+  PriceImportRow,
+  StationType,
+} from '../../../api/generated/model'
 import {
   useServicesImportCreate,
   useServicesImportPreviewCreate,
@@ -30,6 +35,7 @@ import { servicesTabs } from '../tabs'
 import {
   defaultSelection,
   filterCounts,
+  importable,
   matchesFilter,
   needsAttention,
   needsStation,
@@ -37,6 +43,7 @@ import {
   ROW_FILTERS,
   type RowFilter,
   rowStation,
+  selectionCounts,
 } from './importRows'
 
 const STATUS_COLORS: Record<PriceImportRow['status'], string> = {
@@ -161,9 +168,12 @@ function ImportPreview({ rows, onCancel, onDone }: PreviewProps) {
   const types = (stationTypes.data ?? []).filter((type) => !type.is_archived)
   const counts = filterCounts(rows)
   const shown = rows.filter((row) => matchesFilter(row, filter))
-  const importable = (row: PriceImportRow) => row.status !== 'skipped'
   const shownSelectable = shown.filter(importable)
   const allShownSelected = shownSelectable.every((row) => selected.has(row.number))
+  const ticked = selectionCounts(rows, selected)
+  const submitParts = (['new', 'update', 'duplicate'] as const)
+    .filter((kind) => ticked[kind] > 0)
+    .map((kind) => t(`services.import.submitParts.${kind}`, { count: ticked[kind] }))
   const flaggedSelected = shown.filter((row) => needsStation(row) && selected.has(row.number))
 
   const toggle = (numbers: number[], value: boolean) =>
@@ -185,6 +195,15 @@ function ImportPreview({ rows, onCancel, onDone }: PreviewProps) {
   return (
     <Stack>
       {error && <Alert color="red">{error}</Alert>}
+      <Text size="sm" c="dimmed">
+        {t(
+          counts.new === 0 && counts.update === 0
+            ? 'services.import.nothingNew'
+            : counts.update > 0
+              ? 'services.import.changedHint'
+              : 'services.import.newHint',
+        )}
+      </Text>
       <Group justify="space-between" align="flex-end">
         <SegmentedControl
           value={filter}
@@ -276,7 +295,9 @@ function ImportPreview({ rows, onCancel, onDone }: PreviewProps) {
             save.mutate({ data: { rows: requestRows(rows, selected, picked) } })
           }}
         >
-          {t('services.import.submit', { count: selected.size })}
+          {submitParts.length
+            ? t('services.import.submit', { what: submitParts.join(', ') })
+            : t('services.import.submitNothing')}
         </Button>
       </Group>
     </Stack>
@@ -285,6 +306,32 @@ function ImportPreview({ rows, onCancel, onDone }: PreviewProps) {
 
 function stationOptions(types: readonly StationType[]) {
   return types.map((type) => ({ value: String(type.id), label: type.name }))
+}
+
+/** "Cena: 100 zł → 120 zł": what the file would overwrite in the service. */
+function ChangeLine({ change }: { change: PriceImportChange }) {
+  const { t } = useTranslation()
+  const text = (value: string | null) => {
+    if (value === null) return '–'
+    switch (change.field) {
+      case 'price':
+      case 'price_max':
+        return formatPrice(value)
+      case 'duration_minutes':
+        return formatDuration(Number(value))
+      case 'vat_rate':
+        return `${value}%`
+      case 'is_online_bookable':
+        return t(value === 'true' ? 'services.bulk.yes' : 'services.bulk.no')
+      default:
+        return value
+    }
+  }
+  return (
+    <Text size="xs" c="blue.8" lineClamp={2}>
+      {t(`services.import.changes.${change.field}`)}: {text(change.before)} → {text(change.after)}
+    </Text>
+  )
 }
 
 type RowProps = {
@@ -304,13 +351,13 @@ function ImportRowView({ row, selected, onSelect, station, onStation, types }: R
   return (
     <Table.Tr
       bg={attention ? 'var(--mantine-color-yellow-light)' : undefined}
-      style={{ opacity: row.status === 'skipped' || row.status === 'duplicate' ? 0.7 : 1 }}
+      style={{ opacity: row.status === 'new' || row.status === 'update' ? 1 : 0.7 }}
     >
       <Table.Td>
         <Checkbox
           aria-label={t('services.import.select', { number: row.number })}
           checked={selected}
-          disabled={row.status === 'skipped'}
+          disabled={!importable(row)}
           onChange={(event) => onSelect(event.currentTarget.checked)}
         />
       </Table.Td>
@@ -325,6 +372,9 @@ function ImportRowView({ row, selected, onSelect, station, onStation, types }: R
       <Table.Td>{row.category}</Table.Td>
       <Table.Td>
         <Text size="sm">{row.name || '–'}</Text>
+        {row.changes.map((change) => (
+          <ChangeLine key={change.field} change={change} />
+        ))}
         {row.issues.length > 0 && (
           <Group gap={4} mt={2}>
             {row.issues.map((issue) => (
