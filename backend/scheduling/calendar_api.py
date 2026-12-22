@@ -26,7 +26,7 @@ from .shifts import shifts_between
 from .time_off import between
 from .time_off_api import AbsenceSerializer, _is_own, _plans_everyone
 
-# A week now, a month in step 3b; the bookings calendar uses the same limit.
+# The six weeks of a month grid; the bookings calendar uses the same limit.
 MAX_DAYS = 42
 
 
