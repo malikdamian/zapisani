@@ -763,8 +763,14 @@
     "addVoucher": "Voucher",
     "voucherSold": "voucher sprzedany · przychód w dniu sprzedaży",
     "voucherName": "Voucher kwotowy",
-    "voucherRecipient": "Dla kogo (opcjonalnie)",
     "voucherCode": "Kod vouchera",
+    "voucherSearch": "Imię, nazwisko lub kod",
+    "voucherPick": "Wybierz voucher",
+    "voucherFor": "dla: {{name}}",
+    "voucherBy": "kupiła: {{name}}",
+    "voucherTheirs": "tej klientki",
+    "voucherNone": "Brak aktywnych voucherów.",
+    "voucherChange": "Zmień voucher",
     "voucherAmount": "kwotowy {{value}} · saldo {{balance}}",
     "voucherService": "na usługę: {{service}}",
     "voucherValidUntil": "ważny do {{date}}",
@@ -814,6 +820,11 @@
     "client": "Klientka (opcjonalnie)"
   },
   "vouchers": {
+    "recipient": {
+      "label": "Dla kogo: imię i nazwisko",
+      "placeholder": "np. Anna Kowalska albo klientka z bazy",
+      "hint": "Po tym imieniu znajdziesz voucher przy rozliczeniu."
+    },
     "addPaper": "Dodaj istniejący (papierowy)",
     "search": "Kod, kupująca lub obdarowana",
     "empty": "Brak voucherów.",
@@ -873,8 +884,7 @@
       "amount": "Kwota",
       "amountPlaceholder": "np. 300",
       "buyer": "Kupuje (opcjonalnie)",
-      "recipient": "Dla kogo (opcjonalnie)",
-      "recipientPlaceholder": "Imię obdarowanej",
+      "recipient": "Dla kogo",
       "validUntil": "Ważny do",
       "code": "Kod (opcjonalnie)",
       "codeHint": "Pusty: aplikacja nada nowy kod.",

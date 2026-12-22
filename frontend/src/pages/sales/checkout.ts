@@ -8,6 +8,7 @@ import type {
   Voucher,
 } from '../../api/generated/model'
 import { fromCents, toCents } from '../../lib/money'
+import { hasFullName } from '../vouchers/vouchers'
 
 /** The checkout form (mockup "Rozliczenie"). Amounts are whole grosze, as in `lib/money.ts`. */
 
@@ -29,8 +30,9 @@ export type CheckoutLine = {
   /** A discount typed by hand; null follows the client's discount. */
   discountCents: number | null
   purchaseCents: number | null
-  /** A voucher sold: for whom it is. */
+  /** A voucher sold: for whom it is, a first and last name, and her client record if any. */
   recipient: string
+  recipientClient: number | null
 }
 
 export type ClientDiscount = { on: boolean; servicePct: number; productPct: number }
@@ -84,6 +86,7 @@ export function linesFromDraft(draft: Draft): CheckoutLine[] {
     discountCents: null,
     purchaseCents: null,
     recipient: '',
+    recipientClient: null,
   }))
 }
 
@@ -106,6 +109,7 @@ export function serviceLine(service: Service, staffMember: number | null): Check
     discountCents: null,
     purchaseCents: null,
     recipient: '',
+    recipientClient: null,
   }
 }
 
@@ -125,6 +129,7 @@ export function productLine(): CheckoutLine {
     discountCents: null,
     purchaseCents: null,
     recipient: '',
+    recipientClient: null,
   }
 }
 
@@ -167,7 +172,7 @@ export function incompleteLines(lines: readonly CheckoutLine[]): CheckoutLine[] 
       line.listCents === null ||
       (line.kind === 'product' && !line.name.trim()) ||
       (line.kind === 'service' && line.service === null) ||
-      (line.kind === 'voucher' && !line.listCents),
+      (line.kind === 'voucher' && (!line.listCents || !hasFullName(line.recipient))),
   )
 }
 
@@ -244,6 +249,7 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
     service: line.bookingItem ? null : line.service,
     name: line.kind === 'product' ? line.name.trim() : undefined,
     recipient_name: line.kind === 'voucher' ? line.recipient.trim() : undefined,
+    recipient: line.kind === 'voucher' ? line.recipientClient : undefined,
     staff_member: line.staffMember,
     list_price: line.listCents === null ? null : fromCents(line.listCents),
     discount: line.free ? '0.00' : fromCents(lineDiscount(line, discount)),

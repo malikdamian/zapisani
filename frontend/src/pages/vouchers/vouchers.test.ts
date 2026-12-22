@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import type { VoucherEvent } from '../../api/generated/model'
-import { defaultValidUntil, endsSoon, eventSign, formatCode, normaliseCode } from './vouchers'
+import {
+  defaultValidUntil,
+  endsSoon,
+  eventSign,
+  formatCode,
+  normaliseCode,
+  hasFullName,
+} from './vouchers'
 
 describe('codes', () => {
   it('prints eight characters in two groups and reads them back', () => {
@@ -27,5 +34,13 @@ describe('eventSign', () => {
     expect(eventSign(event('300.00'))).toBe('+')
     expect(eventSign(event('-120.00'))).toBe('−')
     expect(eventSign(event(null))).toBeNull()
+  })
+})
+
+describe('hasFullName', () => {
+  it('needs a first and a last name', () => {
+    expect(hasFullName(' Anna  Kowalska ')).toBe(true)
+    expect(hasFullName('Anna')).toBe(false)
+    expect(hasFullName('  ')).toBe(false)
   })
 })
