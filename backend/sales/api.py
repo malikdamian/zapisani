@@ -178,6 +178,15 @@ class DraftItemSerializer(serializers.Serializer[BookingItem]):
         allow_null=True,
         help_text="Set for a price range: the final price must be typed.",
     )
+    catalog_price = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        source="service.price",
+        help_text='The price list today, for "w cenniku: X zł" next to another price.',
+    )
+    catalog_price_max = serializers.DecimalField(
+        max_digits=10, decimal_places=2, source="service.price_max", allow_null=True
+    )
     vat_rate = serializers.ChoiceField(choices=ServiceVatRate.choices, source="service.vat_rate")
 
 
@@ -325,7 +334,7 @@ class SaleInputSerializer(TenantScopedSerializer[None]):
     payments = SalePaymentInputSerializer(many=True, required=False, default=list)
     note = serializers.CharField(required=False, default="", allow_blank=True)
     accept_warnings = serializers.BooleanField(
-        required=False, default=False, help_text="Save although a price is outside its range."
+        required=False, default=False, help_text="Save despite the warnings, e.g. about a voucher."
     )
     send_after_visit = serializers.BooleanField(
         required=False,
@@ -455,7 +464,8 @@ class SaleViewSet(
     )
     def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         """Closes a visit (completing it) or saves a front-desk sale, with its revenue entries.
-        Prices outside a range give ``warnings`` unless ``accept_warnings``. 409 with the
+        Any price may be typed for a service (FIX-3); a range needs one. Voucher problems give
+        ``warnings`` unless ``accept_warnings``. 409 with the
         current visit when it changed after ``version``."""
         data = SaleInputSerializer(data=request.data, context=self.get_serializer_context())
         data.is_valid(raise_exception=True)

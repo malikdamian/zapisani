@@ -32,6 +32,8 @@ const draft: Draft = {
       staff_member_name: 'Basia N.',
       price: '140.00',
       price_max: null,
+      catalog_price: '140.00',
+      catalog_price_max: null,
       vat_rate: '23',
     },
     {
@@ -42,6 +44,8 @@ const draft: Draft = {
       staff_member_name: 'Anna M.',
       price: '900.00',
       price_max: '1100.00',
+      catalog_price: '900.00',
+      catalog_price_max: '1100.00',
       vat_rate: '8',
     },
   ],

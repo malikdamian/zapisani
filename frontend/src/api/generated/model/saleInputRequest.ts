@@ -32,7 +32,7 @@ export interface SaleInputRequest {
   items: SaleItemInputRequest[]
   payments?: SalePaymentInputRequest[]
   note?: string
-  /** Save although a price is outside its range. */
+  /** Save despite the warnings, e.g. about a voucher. */
   accept_warnings?: boolean
   /** "Wyślij podziękowanie": false stops the message after this visit. */
   send_after_visit?: boolean

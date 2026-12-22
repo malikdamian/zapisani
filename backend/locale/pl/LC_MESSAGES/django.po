@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 19:38+0100\n"
+"POT-Creation-Date: 2026-12-22 14:20+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -16,16 +16,16 @@ msgstr ""
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
-#: bookings/api.py:308 scheduling/calendar_api.py:47
+#: bookings/api.py:326 bookings/api.py:624 scheduling/calendar_api.py:47
 msgid "Give the first and the last day."
 msgstr "Podaj pierwszy i ostatni dzień."
 
-#: bookings/api.py:311 scheduling/calendar_api.py:50
+#: bookings/api.py:329 scheduling/calendar_api.py:50
 #, python-format
 msgid "Choose at most %(days)d days."
 msgstr "Wybierz najwyżej %(days)d dni."
 
-#: bookings/api.py:614 bookings/rules.py:115
+#: bookings/api.py:711 bookings/rules.py:115
 msgid "Enter the length of the visit."
 msgstr "Podaj czas trwania wizyty."
 
@@ -296,61 +296,69 @@ msgstr "%(person)s ma blokadę: %(title)s %(span)s."
 msgid "%(person)s does not do %(service)s."
 msgstr "%(person)s nie wykonuje usługi %(service)s."
 
-#: bookings/visits.py:90
+#: bookings/visits.py:91
 msgid "You can change only your own visits."
 msgstr "Możesz zmieniać tylko swoje wizyty."
 
-#: bookings/visits.py:92
+#: bookings/visits.py:93
 msgid "Only people who manage all visits can change past visits."
 msgstr ""
 "Minione wizyty może zmieniać tylko osoba, która zarządza wszystkimi wizytami."
 
-#: bookings/visits.py:104
+#: bookings/visits.py:105
 msgid "You cannot save a visit despite the warnings."
 msgstr "Nie możesz zapisać wizyty mimo ostrzeżeń."
 
-#: bookings/visits.py:184
+#: bookings/visits.py:185
 msgid "This time has just been booked by someone else."
 msgstr "Ktoś właśnie zajął ten termin."
 
-#: bookings/visits.py:231
+#: bookings/visits.py:232
 msgid "A deleted visit cannot be changed."
 msgstr "Usuniętej wizyty nie można zmienić."
 
-#: bookings/visits.py:235
+#: bookings/visits.py:236
 msgid "Only planned visits can be moved. Restore the visit first."
 msgstr "Przenieść można tylko zaplanowaną wizytę. Najpierw ją przywróć."
 
-#: bookings/visits.py:283
+#: bookings/visits.py:293
+msgid "Only the price of a planned visit can be changed."
+msgstr "Cenę można zmienić tylko w zaplanowanej wizycie."
+
+#: bookings/visits.py:297
+msgid "This service is not on the visit."
+msgstr "Tej usługi nie ma w wizycie."
+
+#: bookings/visits.py:322
 msgid "A visit is completed by closing it (Rozlicz)."
 msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
 
-#: bookings/visits.py:286
+#: bookings/visits.py:325
 msgid "Correct the checkout first: voiding it reopens the visit."
 msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
 
-#: bookings/visits.py:290
+#: bookings/visits.py:329
 msgid "Only people who correct visits can change this one."
 msgstr "Tę wizytę może zmienić tylko osoba, która poprawia zakończone wizyty."
 
-#: bookings/visits.py:295
+#: bookings/visits.py:334
 #, python-format
 msgid "A visit with the status “%(old)s” cannot become “%(new)s”."
 msgstr "Wizyty o statusie „%(old)s” nie można zmienić na „%(new)s”."
 
-#: bookings/visits.py:301
+#: bookings/visits.py:340
 msgid "Only the owner can delete a visit."
 msgstr "Wizytę może usunąć tylko właściciel."
 
-#: bookings/visits.py:310
+#: bookings/visits.py:349
 msgid "Choose why the visit is cancelled."
 msgstr "Wybierz powód odwołania."
 
-#: bookings/visits.py:313
+#: bookings/visits.py:352
 msgid "This reason does not fit the status."
 msgstr "Ten powód nie pasuje do statusu."
 
-#: bookings/visits.py:342
+#: bookings/visits.py:381
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
@@ -363,58 +371,58 @@ msgstr "Źródło o tej nazwie już istnieje."
 msgid "A tag with this name already exists."
 msgstr "Tag o tej nazwie już istnieje."
 
-#: clients/api.py:269
+#: clients/api.py:273
 msgid "Enter 9 digits or a number with the country code, e.g. +48 601 234 567."
 msgstr "Podaj 9 cyfr albo numer z kierunkowym kraju, np. +48 601 234 567."
 
-#: clients/api.py:278 clients/api.py:445
+#: clients/api.py:282 clients/api.py:449
 msgid "This tag is archived."
 msgstr "Ten tag jest zarchiwizowany."
 
-#: clients/api.py:284
+#: clients/api.py:288
 msgid "Each consent can be given once."
 msgstr "Każdą zgodę można podać tylko raz."
 
-#: clients/api.py:295
+#: clients/api.py:299
 msgid "Enter a phone number or an e-mail address."
 msgstr "Podaj numer telefonu lub adres e-mail."
 
-#: clients/api.py:304 finance/cash_desk_api.py:160 finance/revenue_api.py:163
+#: clients/api.py:308 finance/cash_desk_api.py:160 finance/revenue_api.py:163
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
-#: clients/api.py:307
+#: clients/api.py:311
 msgid "A client cannot refer herself."
 msgstr "Klientka nie może polecić samej siebie."
 
 #
-#: clients/api.py:310 clients/merge.py:121
+#: clients/api.py:314 clients/merge.py:121
 msgid "This client was merged into another one."
 msgstr "Ta klientka została połączona z inną."
 
-#: clients/api.py:318
+#: clients/api.py:322
 msgid "Enter both the day and the month of birth."
 msgstr "Podaj dzień i miesiąc urodzenia."
 
-#: clients/api.py:325
+#: clients/api.py:329
 msgid "This day does not exist."
 msgstr "Taki dzień nie istnieje."
 
 #
-#: clients/api.py:391 clients/merge.py:116
+#: clients/api.py:395 clients/merge.py:116
 msgid "Choose another client."
 msgstr "Wybierz inną klientkę."
 
 #
-#: clients/api.py:443
+#: clients/api.py:447
 msgid "Choose the tag."
 msgstr "Wybierz tag."
 
-#: clients/api.py:493
+#: clients/api.py:497
 msgid "Some of the clients do not exist."
 msgstr "Niektóre klientki nie istnieją."
 
-#: clients/api.py:496
+#: clients/api.py:500
 msgid "Merged clients cannot be restored."
 msgstr "Połączonych klientek nie można przywrócić."
 
@@ -1030,7 +1038,7 @@ msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować
 msgid "At the cash desk you can only record today."
 msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
 
-#: finance/cash_desk_api.py:108 sales/checkout.py:418 scheduling/shifts.py:80
+#: finance/cash_desk_api.py:108 sales/checkout.py:409 scheduling/shifts.py:80
 #: scheduling/time_off_api.py:85
 msgid "This person is no longer active."
 msgstr "Ta osoba jest już nieaktywna."
@@ -2355,92 +2363,82 @@ msgstr "Rok"
 msgid "The visit changed meanwhile. Refresh the list."
 msgstr "Wizyta zmieniła się w międzyczasie. Odśwież listę."
 
-#: sales/checkout.py:146
+#: sales/checkout.py:147
 msgid "You can close only your own visits."
 msgstr "Możesz rozliczać tylko swoje wizyty."
 
-#: sales/checkout.py:172
+#: sales/checkout.py:173
 msgid "A service of another visit cannot be closed here."
 msgstr "Tutaj nie można rozliczyć usługi z innej wizyty."
 
-#: sales/checkout.py:179
+#: sales/checkout.py:180
 msgid "Choose the service."
 msgstr "Wybierz usługę."
 
-#: sales/checkout.py:183 sales/checkout.py:243
+#: sales/checkout.py:184 sales/checkout.py:234
 #, python-format
 msgid "%(name)s is archived."
 msgstr "%(name)s jest w archiwum."
 
-#: sales/checkout.py:190
-#, python-format
-msgid "The price of %(name)s is fixed; give a discount instead."
-msgstr "Cena usługi %(name)s jest stała; zamiast tego daj rabat."
-
-#: sales/checkout.py:197
+#: sales/checkout.py:195
 #, python-format
 msgid "Enter the final price of %(name)s: the price list gives %(range)s."
 msgstr "Wpisz cenę końcową usługi %(name)s: cennik podaje %(range)s."
 
-#: sales/checkout.py:205
-#, python-format
-msgid "The price of %(name)s is outside its range %(range)s."
-msgstr "Cena usługi %(name)s jest poza zakresem %(range)s."
-
-#: sales/checkout.py:222
+#: sales/checkout.py:213
 msgid "Enter the name of the product."
 msgstr "Podaj nazwę produktu."
 
-#: sales/checkout.py:225
+#: sales/checkout.py:216
 #, python-format
 msgid "Enter the price of %(name)s."
 msgstr "Podaj cenę: %(name)s."
 
-#: sales/checkout.py:249
+#: sales/checkout.py:240
 msgid "Enter the value of the voucher."
 msgstr "Podaj wartość vouchera."
 
-#: sales/checkout.py:252
+#: sales/checkout.py:243
 msgid "A voucher is sold at its value, without a discount."
 msgstr "Voucher sprzedaje się po jego wartości, bez rabatu."
 
-#: sales/checkout.py:258
+#: sales/checkout.py:249
 msgid "Two vouchers in one sale cannot share a code."
 msgstr "Dwa vouchery w jednej sprzedaży nie mogą mieć tego samego kodu."
 
-#: sales/checkout.py:262
+#: sales/checkout.py:253
 msgid "A new voucher must be valid at least until today."
 msgstr "Nowy voucher musi być ważny co najmniej do dziś."
 
-#: sales/checkout.py:265
+#: sales/checkout.py:256
 #, python-format
 msgid "Voucher: %(service)s"
 msgstr "Voucher: %(service)s"
 
-#: sales/checkout.py:267
+#: sales/checkout.py:258
 #, python-format
 msgid "Voucher for %(amount)s"
 msgstr "Voucher na %(amount)s"
 
-#: sales/checkout.py:298
+#: sales/checkout.py:289
 #, python-format
 msgid "There is no voucher with the code %(code)s."
 msgstr "Nie ma vouchera o kodzie %(code)s."
 
-#: sales/checkout.py:344
+#: sales/checkout.py:335
 msgid "A service of the visit is in the checkout twice."
 msgstr "Usługa wizyty jest w rozliczeniu dwa razy."
 
-#: sales/checkout.py:354
+#: sales/checkout.py:345
 msgid "This item cannot be sold here."
 msgstr "Tej pozycji nie można tu sprzedać."
 
-#: sales/checkout.py:362
+#: sales/checkout.py:353
 #, python-format
 msgid "The discount on %(name)s is larger than its price."
 msgstr "Rabat na %(name)s jest większy niż cena."
 
-#: sales/checkout.py:372
+#: sales/checkout.py:363
 #, python-format
 msgid ""
 "Every service of the visit must be in the checkout (mark it free if it costs "
@@ -2449,63 +2447,63 @@ msgstr ""
 "W rozliczeniu muszą być wszystkie usługi wizyty (jeśli nic nie kosztuje, "
 "zaznacz gratis): %(names)s."
 
-#: sales/checkout.py:378
+#: sales/checkout.py:369
 msgid "Add at least one item."
 msgstr "Dodaj co najmniej jedną pozycję."
 
-#: sales/checkout.py:385
+#: sales/checkout.py:376
 msgid "There is nothing to pay."
 msgstr "Nie ma nic do zapłaty."
 
-#: sales/checkout.py:387
+#: sales/checkout.py:378
 msgid "Choose how the client pays."
 msgstr "Wybierz, jak klientka płaci."
 
-#: sales/checkout.py:389
+#: sales/checkout.py:380
 msgid "A sale can be paid with at most two methods."
 msgstr "Sprzedaż można opłacić najwyżej dwiema formami."
 
-#: sales/checkout.py:391
+#: sales/checkout.py:382
 msgid "Choose two different payment methods."
 msgstr "Wybierz dwie różne formy płatności."
 
-#: sales/checkout.py:395
+#: sales/checkout.py:386
 #, python-format
 msgid "The payments add up to %(paid)s, but the total is %(total)s."
 msgstr "Płatności dają razem %(paid)s, a do zapłaty jest %(total)s."
 
-#: sales/checkout.py:402
+#: sales/checkout.py:393
 msgid "Cash received can be given only for a cash payment."
 msgstr "Otrzymaną gotówkę można podać tylko przy płatności gotówką."
 
-#: sales/checkout.py:404
+#: sales/checkout.py:395
 msgid "The cash received is less than the cash to pay."
 msgstr "Otrzymano mniej gotówki, niż jest do zapłaty."
 
-#: sales/checkout.py:412
+#: sales/checkout.py:403
 msgid "This day is closed in Kasa. Reopen it first to change its money."
 msgstr ""
 "Ten dzień jest zamknięty w Kasie. Otwórz go ponownie, aby zmienić jego "
 "pieniądze."
 
-#: sales/checkout.py:429 sales/vouchers.py:94
+#: sales/checkout.py:420 sales/vouchers.py:94
 #, python-format
 msgid "Voucher %(code)s has only %(balance)s left."
 msgstr "Voucher %(code)s ma tylko %(balance)s zł."
 
-#: sales/checkout.py:455
+#: sales/checkout.py:446
 msgid "Send the version of the visit."
 msgstr "Podaj wersję wizyty."
 
-#: sales/checkout.py:507
+#: sales/checkout.py:498
 msgid "Unticked at checkout."
 msgstr "Odznaczone przy rozliczeniu."
 
-#: sales/checkout.py:518
+#: sales/checkout.py:509
 msgid "This sale is already voided."
 msgstr "Ta sprzedaż jest już unieważniona."
 
-#: sales/checkout.py:526
+#: sales/checkout.py:517
 #, python-format
 msgid "Voucher %(code)s sold in this sale was already used."
 msgstr "Voucher %(code)s sprzedany w tej sprzedaży został już wykorzystany."
@@ -2766,47 +2764,51 @@ msgstr "Godzina zamknięcia musi być późniejsza niż godzina otwarcia."
 msgid "This date is already on the closed days list."
 msgstr "Ten dzień jest już na liście dni zamkniętych."
 
-#: scheduling/blocks.py:82
+#: scheduling/blocks.py:87
 msgid "Write the repeat as KEY=VALUE parts separated by semicolons."
 msgstr "Zapisz powtarzanie jako części KLUCZ=WARTOŚĆ rozdzielone średnikami."
 
-#: scheduling/blocks.py:87
+#: scheduling/blocks.py:92
 #, python-format
 msgid "These repeat parts are not supported: %(parts)s."
 msgstr "Te części powtarzania nie są obsługiwane: %(parts)s."
 
-#: scheduling/blocks.py:95
+#: scheduling/blocks.py:100
 msgid "A daily repeat takes no days."
 msgstr "Powtarzanie codzienne nie przyjmuje dni."
 
-#: scheduling/blocks.py:99
+#: scheduling/blocks.py:104
 msgid "A weekly repeat needs its weekdays, e.g. BYDAY=MO,TH."
 msgstr "Powtarzanie co tydzień potrzebuje dni tygodnia, np. BYDAY=MO,TH."
 
-#: scheduling/blocks.py:102
+#: scheduling/blocks.py:107
 msgid "Give each weekday once, as MO, TU, WE, TH, FR, SA or SU."
 msgstr "Podaj każdy dzień tygodnia raz, jako MO, TU, WE, TH, FR, SA lub SU."
 
-#: scheduling/blocks.py:108
+#: scheduling/blocks.py:113
 msgid "A monthly repeat needs a day number or one weekday with its position."
-msgstr "Powtarzanie co miesiąc potrzebuje numeru dnia albo jednego dnia tygodnia z jego pozycją."
+msgstr ""
+"Powtarzanie co miesiąc potrzebuje numeru dnia albo jednego dnia tygodnia z "
+"jego pozycją."
 
-#: scheduling/blocks.py:115
+#: scheduling/blocks.py:120
 msgid ""
 "Give the weekday with its position, e.g. 1MO for the first Monday or -1MO "
 "for the last one."
-msgstr "Podaj dzień tygodnia z pozycją, np. 1MO dla pierwszego poniedziałku albo -1MO dla ostatniego."
+msgstr ""
+"Podaj dzień tygodnia z pozycją, np. 1MO dla pierwszego poniedziałku albo "
+"-1MO dla ostatniego."
 
-#: scheduling/blocks.py:122
 #
+#: scheduling/blocks.py:127
 msgid "Give a day of the month from 1 to 31."
 msgstr "Podaj dzień miesiąca od 1 do 31."
 
-#: scheduling/blocks.py:124
+#: scheduling/blocks.py:129
 msgid "A block repeats daily, weekly or monthly."
 msgstr "Blokada powtarza się codziennie, co tydzień albo co miesiąc."
 
-#: scheduling/blocks.py:133
+#: scheduling/blocks.py:138
 msgid "Give the end of the repeat as a date, e.g. UNTIL=20271231."
 msgstr "Podaj koniec powtarzania jako datę, np. UNTIL=20271231."
 
@@ -2819,8 +2821,8 @@ msgstr "Wybierz kolor w postaci #7950F2."
 msgid "Enter the length in steps of 5 minutes."
 msgstr "Podaj czas w krokach co 5 minut."
 
-#: scheduling/blocks_api.py:70
 #
+#: scheduling/blocks_api.py:70
 msgid "A kind with this name already exists."
 msgstr "Rodzaj o tej nazwie już istnieje."
 
@@ -2828,8 +2830,8 @@ msgstr "Rodzaj o tej nazwie już istnieje."
 msgid "Blocks use this kind. Archive it instead."
 msgstr "Blokady używają tego rodzaju. Zarchiwizuj go zamiast usuwać."
 
-#: scheduling/blocks_api.py:171
 #
+#: scheduling/blocks_api.py:171
 msgid "This kind is archived."
 msgstr "Ten rodzaj jest zarchiwizowany."
 
@@ -2837,18 +2839,18 @@ msgstr "Ten rodzaj jest zarchiwizowany."
 msgid "Leave the people empty for the whole team."
 msgstr "Dla całego zespołu nie wybieraj osób."
 
-#: scheduling/blocks_api.py:181
 #
+#: scheduling/blocks_api.py:181
 msgid "Choose the people or the whole team."
 msgstr "Wybierz osoby albo cały zespół."
 
-#: scheduling/blocks_api.py:185
 #
+#: scheduling/blocks_api.py:185
 msgid "Give the start and the end."
 msgstr "Podaj początek i koniec."
 
-#: scheduling/blocks_api.py:196
 #
+#: scheduling/blocks_api.py:196
 msgid "The end must be after the start."
 msgstr "Koniec musi być po początku."
 
@@ -2856,13 +2858,13 @@ msgstr "Koniec musi być po początku."
 msgid "A block lasts at most a day. Use time off for longer."
 msgstr "Blokada trwa najwyżej dzień. Na dłużej użyj wolnego."
 
-#: scheduling/blocks_api.py:226
 #
+#: scheduling/blocks_api.py:226
 msgid "You cannot add blocks to the calendar."
 msgstr "Nie możesz dodawać blokad w kalendarzu."
 
-#: scheduling/blocks_api.py:228
 #
+#: scheduling/blocks_api.py:228
 msgid "You can add blocks only for yourself."
 msgstr "Możesz dodawać blokady tylko dla siebie."
 
@@ -2870,13 +2872,13 @@ msgstr "Możesz dodawać blokady tylko dla siebie."
 msgid "Choose this, following or all."
 msgstr "Wybierz this, following albo all."
 
-#: scheduling/blocks_api.py:269
 #
+#: scheduling/blocks_api.py:270
 msgid "Give the start of the occurrence."
 msgstr "Podaj początek wystąpienia."
 
-#: scheduling/blocks_api.py:275
 #
+#: scheduling/blocks_api.py:276
 msgid "The block has no occurrence at this time."
 msgstr "Blokada nie ma wystąpienia o tej porze."
 
@@ -3017,8 +3019,8 @@ msgstr "zdecydował(a)"
 msgid "decided at"
 msgstr "data decyzji"
 
-#: scheduling/models.py:185
 #
+#: scheduling/models.py:185
 msgid "default length (minutes)"
 msgstr "domyślny czas (min)"
 
@@ -3035,19 +3037,19 @@ msgid "title"
 msgstr "tytuł"
 
 #
-#: scheduling/models.py:217
 #
+#: scheduling/models.py:217
 msgid "all day"
 msgstr "cały dzień"
 
-#: scheduling/models.py:219
 #
+#: scheduling/models.py:219
 msgid "people"
 msgstr "osoby"
 
 #
-#: scheduling/models.py:222
 #
+#: scheduling/models.py:222
 msgid "whole team"
 msgstr "cały zespół"
 
@@ -3063,18 +3065,18 @@ msgstr "blokady w kalendarzu"
 msgid "block"
 msgstr "blokada"
 
-#: scheduling/models.py:261
 #
+#: scheduling/models.py:261
 msgid "original start"
 msgstr "pierwotny początek"
 
-#: scheduling/models.py:262
 #
+#: scheduling/models.py:262
 msgid "cancelled"
 msgstr "odwołane"
 
-#: scheduling/models.py:263
 #
+#: scheduling/models.py:263
 msgid "new start"
 msgstr "nowy początek"
 
@@ -3082,13 +3084,13 @@ msgstr "nowy początek"
 msgid "new end"
 msgstr "nowy koniec"
 
-#: scheduling/models.py:267
 #
+#: scheduling/models.py:267
 msgid "block exception"
 msgstr "wyjątek blokady"
 
-#: scheduling/models.py:268
 #
+#: scheduling/models.py:268
 msgid "block exceptions"
 msgstr "wyjątki blokady"
 
@@ -3465,3 +3467,11 @@ msgstr "stawka prowizji"
 #: staff/models.py:170
 msgid "commission rates"
 msgstr "stawki prowizji"
+
+#, python-format
+#~ msgid "The price of %(name)s is fixed; give a discount instead."
+#~ msgstr "Cena usługi %(name)s jest stała; zamiast tego daj rabat."
+
+#, python-format
+#~ msgid "The price of %(name)s is outside its range %(range)s."
+#~ msgstr "Cena usługi %(name)s jest poza zakresem %(range)s."

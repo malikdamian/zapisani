@@ -3,6 +3,7 @@
 import datetime as dt
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from decimal import Decimal
 
 from django.db import IntegrityError, OperationalError, connection, transaction
 from django.utils import timezone
@@ -261,6 +262,44 @@ def update_visit(
             old_start = min((request.starts_at for request in current), default=None)
             if old_start != min(request.starts_at for request in new):
                 after_move(booking, membership.user)
+    return booking
+
+
+def _check_may_price(membership: Membership, booking: Booking) -> None:
+    """Who may change or close the visit may change its prices (FIX-3). Staff close their own
+    visits also after they started, as ``sales.checkout.check_may_close`` allows."""
+    current = _current_requests(booking)
+    people = {request.staff_member.pk for request in current}
+    own = getattr(membership, "staff_member", None)
+    closes_own = (
+        membership.has_perm(Perm.CASH_DESK)
+        and membership.has_perm(Perm.MANAGE_OWN_BOOKINGS)
+        and own is not None
+        and not people - {own.pk}
+    )
+    if not closes_own:
+        check_may_change(membership, people, [request.starts_at for request in current])
+
+
+def change_price(
+    membership: Membership, booking: Booking, version: int, item_pk: int, price: Decimal
+) -> Booking:
+    """The price typed in the visit panel replaces the one copied from the price list, range
+    included (FIX-3); checkout starts from it."""
+    with transaction.atomic():
+        booking = _lock(booking, version)
+        if booking.status not in EDITABLE_STATUSES:
+            raise ValidationError(
+                {"status": [_("Only the price of a planned visit can be changed.")]}
+            )
+        item = booking.items.filter(pk=item_pk).first()
+        if item is None:
+            raise ValidationError({"item": [_("This service is not on the visit.")]})
+        _check_may_price(membership, booking)
+        item.price, item.price_max = price, None
+        item.save()
+        booking.version += 1
+        booking.save()
     return booking
 
 

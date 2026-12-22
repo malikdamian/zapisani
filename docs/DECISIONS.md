@@ -270,11 +270,15 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   received). A visit has at most one active sale; a front-desk sale has none.
 - "Rozlicz" in the visit panel replaces "Zakończona": saving the sale completes the visit. It is
   the panel's large main button whenever the person may close the visit, also before its day
-  (FIX-2). The client's discounts from her card are filled in and can be removed. A price range asks for the
-  final price; a price outside the range gives a warning.
+  (FIX-2). The client's discounts from her card are filled in and can be removed. A price range
+  asks for the final price.
+- Any service price can be changed (FIX-3): by clicking the price in the visit panel (it replaces
+  the copied price and range, for whoever may change or close the visit; the change is in the
+  visit's history) and at checkout, also for a fixed price. A price other than the price list
+  shows "w cenniku: X zł" as a hint, not an error. Discounts, commission and revenue are counted
+  from the typed price.
 - Every service of the visit is in its sale (one that was not done is marked free, or removed from
-  the visit first). A list price is fixed unless the service has a range; a lower price is a
-  discount. The sale is dated on the day the money is taken; its commission counts in the month
+  the visit first). The sale is dated on the day the money is taken; its commission counts in the month
   of the visit. A closed visit changes status only after its sale is voided.
 - Revenue (ADR 009): one entry per revenue source and payment method, linked to the sale and
   read-only in Finance. Services go to Zabiegi, products to Sprzedaż kosmetyków (with the
