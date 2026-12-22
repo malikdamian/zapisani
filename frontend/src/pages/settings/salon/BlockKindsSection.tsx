@@ -34,7 +34,7 @@ import { LoadFailed, Section } from './Section'
 
 const SWATCHES = ['#C8B6E2', '#9AA7B8', '#F2C48D', '#CBD5E1', '#B5E3D8', '#F4C7C3', '#BCD4F6']
 
-/** Ustawienia > Salon > Rodzaje blokad (BLK-2): the kinds the calendar's block form offers. */
+/** Ustawienia > Kalendarz > Rodzaje blokad (BLK-2): the kinds the calendar's block form offers. */
 export function BlockKindsSection() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -81,84 +81,86 @@ export function BlockKindsSection() {
       ) : kinds.isPending ? (
         <Loader size="sm" />
       ) : (
-        <Table verticalSpacing="xs">
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>{t('salon.blockKinds.name')}</Table.Th>
-              <Table.Th>{t('salon.blockKinds.length')}</Table.Th>
-              <Table.Th>{t('salon.blockKinds.active')}</Table.Th>
-              <Table.Th>
-                <VisuallyHidden>{t('salon.blockKinds.actions')}</VisuallyHidden>
-              </Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {list.map((kind, index) => (
-              <Table.Tr key={kind.id} style={kind.is_archived ? { opacity: 0.6 } : undefined}>
-                <Table.Td>
-                  <Group gap="xs" wrap="nowrap">
-                    <ColorSwatch color={kind.color ?? '#868E96'} size={14} />
-                    <Text size="sm">{kind.name}</Text>
-                    {kind.is_archived && (
-                      <Badge color="gray" variant="light" size="sm">
-                        {t('salon.blockKinds.archived')}
-                      </Badge>
-                    )}
-                  </Group>
-                </Table.Td>
-                <Table.Td>
-                  <Text size="sm" c={kind.default_minutes ? undefined : 'dimmed'}>
-                    {kind.default_minutes
-                      ? formatDuration(kind.default_minutes)
-                      : t('salon.blockKinds.noLength')}
-                  </Text>
-                </Table.Td>
-                <Table.Td>
-                  <Switch
-                    aria-label={t('salon.blockKinds.activeOf', { name: kind.name })}
-                    checked={!kind.is_archived}
-                    onChange={(event) =>
-                      archive.mutate({
-                        id: kind.id,
-                        data: { is_archived: !event.currentTarget.checked },
-                      })
-                    }
-                  />
-                </Table.Td>
-                <Table.Td>
-                  <Group gap={4} justify="flex-end" wrap="nowrap">
-                    <ActionIcon
-                      variant="subtle"
-                      color="gray"
-                      disabled={index === 0 || moving}
-                      aria-label={t('salon.blockKinds.up', { name: kind.name })}
-                      onClick={() => void move(index, -1)}
-                    >
-                      <IconArrowUp size={16} />
-                    </ActionIcon>
-                    <ActionIcon
-                      variant="subtle"
-                      color="gray"
-                      disabled={index === list.length - 1 || moving}
-                      aria-label={t('salon.blockKinds.down', { name: kind.name })}
-                      onClick={() => void move(index, 1)}
-                    >
-                      <IconArrowDown size={16} />
-                    </ActionIcon>
-                    <ActionIcon
-                      variant="subtle"
-                      color="gray"
-                      aria-label={t('salon.blockKinds.edit', { name: kind.name })}
-                      onClick={() => setEditing(kind)}
-                    >
-                      <IconPencil size={16} />
-                    </ActionIcon>
-                  </Group>
-                </Table.Td>
+        <Table.ScrollContainer minWidth={420}>
+          <Table verticalSpacing="xs">
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>{t('salon.blockKinds.name')}</Table.Th>
+                <Table.Th>{t('salon.blockKinds.length')}</Table.Th>
+                <Table.Th>{t('salon.blockKinds.active')}</Table.Th>
+                <Table.Th>
+                  <VisuallyHidden>{t('salon.blockKinds.actions')}</VisuallyHidden>
+                </Table.Th>
               </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+            </Table.Thead>
+            <Table.Tbody>
+              {list.map((kind, index) => (
+                <Table.Tr key={kind.id} style={kind.is_archived ? { opacity: 0.6 } : undefined}>
+                  <Table.Td>
+                    <Group gap="xs" wrap="nowrap">
+                      <ColorSwatch color={kind.color ?? '#868E96'} size={14} />
+                      <Text size="sm">{kind.name}</Text>
+                      {kind.is_archived && (
+                        <Badge color="gray" variant="light" size="sm">
+                          {t('salon.blockKinds.archived')}
+                        </Badge>
+                      )}
+                    </Group>
+                  </Table.Td>
+                  <Table.Td>
+                    <Text size="sm" c={kind.default_minutes ? undefined : 'dimmed'}>
+                      {kind.default_minutes
+                        ? formatDuration(kind.default_minutes)
+                        : t('salon.blockKinds.noLength')}
+                    </Text>
+                  </Table.Td>
+                  <Table.Td>
+                    <Switch
+                      aria-label={t('salon.blockKinds.activeOf', { name: kind.name })}
+                      checked={!kind.is_archived}
+                      onChange={(event) =>
+                        archive.mutate({
+                          id: kind.id,
+                          data: { is_archived: !event.currentTarget.checked },
+                        })
+                      }
+                    />
+                  </Table.Td>
+                  <Table.Td>
+                    <Group gap={4} justify="flex-end" wrap="nowrap">
+                      <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        disabled={index === 0 || moving}
+                        aria-label={t('salon.blockKinds.up', { name: kind.name })}
+                        onClick={() => void move(index, -1)}
+                      >
+                        <IconArrowUp size={16} />
+                      </ActionIcon>
+                      <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        disabled={index === list.length - 1 || moving}
+                        aria-label={t('salon.blockKinds.down', { name: kind.name })}
+                        onClick={() => void move(index, 1)}
+                      >
+                        <IconArrowDown size={16} />
+                      </ActionIcon>
+                      <ActionIcon
+                        variant="subtle"
+                        color="gray"
+                        aria-label={t('salon.blockKinds.edit', { name: kind.name })}
+                        onClick={() => setEditing(kind)}
+                      >
+                        <IconPencil size={16} />
+                      </ActionIcon>
+                    </Group>
+                  </Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       )}
       <Modal
         opened={editing !== null}

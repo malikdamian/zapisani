@@ -12,6 +12,7 @@ import {
   schedulingOpeningHoursPartialUpdate,
   useSchedulingOpeningHoursList,
 } from '../../../api/generated/scheduling/scheduling'
+import { UnsavedGuard } from '../../../components/UnsavedGuard'
 import { formatWeekday } from '../../../lib/format'
 import { dayChanges, dayError, type DayForm, toDayForms } from './hours'
 import { LoadFailed, Section } from './Section'
@@ -69,6 +70,7 @@ function OpeningHoursForm({ rows }: { rows: OpeningHours[] }) {
 
   return (
     <Stack gap="xs">
+      <UnsavedGuard when={changes.length > 0 && !saving} />
       {formError && <Alert color="red">{formError}</Alert>}
       {days.map((day, index) => {
         const weekday = formatWeekday(day.weekday)

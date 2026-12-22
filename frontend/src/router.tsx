@@ -199,9 +199,24 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       children: [
         { index: true, element: <SettingsIndex /> },
         tabRoute(
-          settingsTabs.salon,
-          async () => (await import('./pages/settings/salon/SalonPage')).SalonPage,
+          settingsTabs.hours,
+          async () => (await import('./pages/settings/salon/pages')).HoursPage,
         ),
+        tabRoute(
+          settingsTabs.calendar,
+          async () => (await import('./pages/settings/salon/pages')).CalendarSettingsPage,
+        ),
+        tabRoute(
+          settingsTabs.checkout,
+          async () => (await import('./pages/settings/salon/CheckoutSection')).CheckoutSection,
+        ),
+        tabRoute(
+          settingsTabs.payrollRates,
+          async () =>
+            (await import('./pages/settings/salon/PayrollRatesSection')).PayrollRatesSection,
+        ),
+        // The one page "Salon" before it was split into sections (UX-6).
+        { path: '/settings/salon', element: <SettingsIndex /> },
         tabRoute(
           settingsTabs.team,
           async () => (await import('./pages/settings/team/TeamPage')).TeamPage,

@@ -121,7 +121,7 @@ export function ClosedDaysSection() {
       ) : shown.length === 0 ? (
         <Text c="dimmed">{t('salon.closedDays.empty', { year })}</Text>
       ) : (
-        <Table verticalSpacing="xs" highlightOnHover>
+        <Table verticalSpacing={4} highlightOnHover>
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('salon.closedDays.date')}</Table.Th>
