@@ -156,6 +156,16 @@ def test_smsapi_account_reads_the_balance_and_the_sender(state, expected):
     assert account == SmsAccount(True, Decimal("198.4"), expected)
 
 
+def test_a_test_with_missing_salon_data_is_refused(owner):
+    body = {"channel": "sms", "phone": "601234567", "text": "Telefon: {telefon_salonu}"}
+
+    response = owner.post(TEST_URL, body, format="json")
+
+    assert response.status_code == 400
+    assert response.json() == {"text": ["Brak w ustawieniach wiadomości: telefon salonu."]}
+    assert providers.outbox == []
+
+
 def test_smsapi_account_with_a_wrong_token():
     provider = smsapi(
         {"/profile": {"message": "Authorization failed", "error": "authorization_failed"}}

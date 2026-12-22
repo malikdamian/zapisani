@@ -25,11 +25,17 @@ from .models import Channel, Message, MessageKind, MessageStatus, MessagingSetti
 from .outbox import fill_text, send_message
 from .providers import get_sms_provider
 from .recipients import Recipient, Skip, recipient_for
-from .rendering import date_text, render, salon_values, time_text, visit_values
+from .rendering import (
+    date_text,
+    empty_variables,
+    empty_variables_text,
+    render,
+    salon_values,
+    time_text,
+    visit_values,
+)
 from .sms_text import SmsCount, count_sms, sms_text
 from .templates import messaging_settings, template_for
-
-SALON_PHONE = "{telefon_salonu}"
 
 
 @dataclass(frozen=True)
@@ -109,12 +115,13 @@ def template_text(
     offer: Offer | None = None,
 ) -> tuple[str, str]:
     """A template filled in for this client, visit or offered time: (subject, text).
-    A missing salon phone stays a variable, so the person sees where to type the number."""
+    A variable without a value stays in the text, so the person sees what to type and where."""
     settings = messaging_settings(client.tenant)
     template = template_for(client.tenant, kind, channel)
-    values = values_for(client, booking, settings, offer)
-    if not settings.salon_phone:
-        values["telefon_salonu"] = SALON_PHONE
+    values = {
+        name: value or f"{{{name}}}"
+        for name, value in values_for(client, booking, settings, offer).items()
+    }
     return render(template.subject, values), render(template.text, values)
 
 
@@ -125,12 +132,18 @@ class Preview:
     to: str  # the phone or e-mail; empty when there is none
     problem: str  # why it cannot go as it is; empty when it can
     consent_missing: bool  # the problem is only the consent, which manage_messaging may skip
-    salon_phone_missing: bool  # the text asks to call the salon, but its phone is not set
+    empty_variables: list[str]  # variables in the text without a value: it cannot go with them
+
+
+def draft_texts(draft: Draft) -> tuple[str, ...]:
+    """What goes out of a draft: only an e-mail has a subject."""
+    return (draft.text,) if draft.channel == Channel.SMS else (draft.subject, draft.text)
 
 
 def preview(draft: Draft) -> Preview:
     settings = messaging_settings(draft.client.tenant)
-    rendered = render(draft.text, values_for(draft.client, draft.booking, settings, draft.offer))
+    values = values_for(draft.client, draft.booking, settings, draft.offer)
+    rendered = render(draft.text, values)
     sms = None
     if draft.channel == Channel.SMS:
         rendered = sms_text(rendered, settings.strip_diacritics)
@@ -143,8 +156,7 @@ def preview(draft: Draft) -> Preview:
         to=without.address if isinstance(without, Recipient) else "",
         problem=with_consent.reason if isinstance(with_consent, Skip) else "",
         consent_missing=isinstance(with_consent, Skip) and isinstance(without, Recipient),
-        salon_phone_missing=not settings.salon_phone
-        and SALON_PHONE in f"{draft.subject} {draft.text}",
+        empty_variables=empty_variables(values, *draft_texts(draft)),
     )
 
 
@@ -163,6 +175,8 @@ def send(membership: Membership, draft: Draft, now: dt.datetime | None = None) -
         raise ValidationError({"offer": [_("This time has already passed.")]})
     settings = messaging_settings(draft.client.tenant)
     values = values_for(draft.client, draft.booking, settings, draft.offer)
+    if empty := empty_variables(values, *draft_texts(draft)):
+        raise ValidationError({"text": [empty_variables_text(empty)]})
     with transaction.atomic():
         entry = lock_waiting(draft.offer.entry, "offer") if draft.offer else None
         message = Message(

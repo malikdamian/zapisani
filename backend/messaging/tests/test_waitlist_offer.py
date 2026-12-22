@@ -65,23 +65,24 @@ def test_the_template_is_filled_in_with_the_offered_time(owner, salon, entry):
     assert (data["to"], data["problem"], data["sms"]["parts"]) == ("+48601234567", "", 1)
 
 
-def test_a_missing_salon_phone_is_shown_until_a_number_is_typed(owner, salon, entry):
-    template = body(entry, salon, template="freed_time")
-
-    data = owner.post(PREVIEW, template, format="json").json()
-    assert data["text"].endswith("prosimy o telefon: {telefon_salonu}.")
-    assert (data["salon_phone_missing"], data["problem"]) == (True, "")
-
-    typed = data["text"].replace("{telefon_salonu}", "512 000 111")
-    data = owner.post(PREVIEW, body(entry, salon, text=typed), format="json").json()
-    assert data["salon_phone_missing"] is False
-
+def test_without_a_salon_phone_it_goes_only_with_a_typed_number(owner, salon, entry):
     settings = messaging_settings(salon.tenant)
-    settings.salon_phone = "512 000 222"
+    settings.salon_phone = ""
     settings.save()
-    data = owner.post(PREVIEW, template, format="json").json()
-    assert data["text"].endswith("prosimy o telefon: 512 000 222.")
-    assert data["salon_phone_missing"] is False
+
+    data = owner.post(PREVIEW, body(entry, salon, template="freed_time"), format="json").json()
+    assert data["text"].endswith("prosimy o telefon: {telefon_salonu}.")
+    assert data["empty_variables"] == ["telefon_salonu"]
+    refused = owner.post(SEND, body(entry, salon, text=data["text"]), format="json")
+    assert refused.status_code == 400
+    assert refused.json() == {"text": ["Brak w ustawieniach wiadomości: telefon salonu."]}
+    assert not providers.outbox and not WaitlistContact.objects.exists()
+
+    typed = data["text"].replace("{telefon_salonu}", "512 000 333")
+    data = owner.post(PREVIEW, body(entry, salon, text=typed), format="json").json()
+    assert data["empty_variables"] == []
+    assert owner.post(SEND, body(entry, salon, text=typed), format="json").status_code == 201
+    assert providers.outbox[0].text.endswith("prosimy o telefon: 512 000 333.")
 
 
 def test_sending_notes_the_offer_on_the_entry(owner, salon, entry):

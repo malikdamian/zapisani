@@ -1,7 +1,15 @@
 import dayjs from 'dayjs'
 import { describe, expect, it } from 'vitest'
 
-import { insertVariable, messageTime, reminderExample, sendTime } from './messaging'
+import {
+  insertVariable,
+  messageTime,
+  missingData,
+  reminderExample,
+  sendTime,
+  type Settings,
+  type Template,
+} from './messaging'
 
 const QUIET = { start: '21:00:00', end: '08:00:00' }
 const at = (value: string) => dayjs(value)
@@ -54,6 +62,31 @@ describe('reminderExample', () => {
     expect(messageTime(example.visit)).toBe('pon 22.03 o 10:30')
     expect(messageTime(example.reminder)).toBe(reminder)
     expect(example.moved).toBe(moved)
+  })
+})
+
+describe('missingData', () => {
+  const template = (kind: string, text: string, fields = {}) =>
+    ({ id: 1, kind, channel: 'sms', is_enabled: true, subject: '', text, ...fields }) as Template
+  const settings = (fields = {}) =>
+    ({ salon_phone: '', salon_address: '', review_link: '', ...fields }) as Settings
+  const templates = [
+    template('after_visit', 'Opinia: {link_opinii}'),
+    template('reminder', 'Telefon: {telefon_salonu}'),
+    template('reminder', 'Dzień dobry!', { channel: 'email', subject: '{telefon_salonu}' }),
+    template('moved', 'Telefon: {telefon_salonu}', { is_enabled: false }),
+  ]
+
+  it('lists the empty data with the templates that use it', () => {
+    expect(missingData(templates, settings())).toEqual([
+      { variable: 'telefon_salonu', kinds: ['reminder'] },
+      { variable: 'link_opinii', kinds: ['after_visit'] },
+    ])
+  })
+
+  it('is empty when the data is there', () => {
+    const filled = settings({ salon_phone: '512 000 111', review_link: 'g.page/r/demo' })
+    expect(missingData(templates, filled)).toEqual([])
   })
 })
 

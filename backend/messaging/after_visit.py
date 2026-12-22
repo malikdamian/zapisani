@@ -242,7 +242,8 @@ def send_after_visit_now(booking: Booking, user: User) -> Message:
                 {"detail": _("This visit already got a message after the visit.")}
             )
         message = created
-    elif message.channel != choice.channel:
+    else:
+        # Written again: it may have been skipped because the settings had no review link.
         message.channel = choice.channel
         template = template_for(booking.tenant, MessageKind.AFTER_VISIT, choice.channel)
         values = visit_values(booking, settings)

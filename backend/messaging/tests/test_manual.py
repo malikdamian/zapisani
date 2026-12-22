@@ -51,6 +51,19 @@ def test_a_template_filled_in_for_the_visit(owner, salon, zofia):
     assert data["sms"]["parts"] == 1
 
 
+def test_a_visit_template_without_a_visit_cannot_go_with_empty_variables(owner, zofia):
+    body = {"client": zofia.pk, "channel": "sms"}
+
+    data = owner.post(PREVIEW, body | {"template": "confirmation"}, format="json").json()
+
+    assert data["empty_variables"] == ["data", "godzina", "usluga"]
+    assert "wizytę {data} o {godzina}: {usluga}" in data["text"]
+    response = owner.post(SEND, body | {"text": data["text"]}, format="json")
+    assert response.status_code == 400
+    assert response.json() == {"text": ["Uzupełnij w treści: {data}, {godzina}, {usluga}."]}
+    assert not Message.objects.exists()
+
+
 def test_the_counter_shows_what_goes_out(owner, salon, zofia):
     response = owner.post(
         PREVIEW,

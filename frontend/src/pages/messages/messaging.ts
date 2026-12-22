@@ -19,6 +19,19 @@ export const VARIABLES = [
   'link_opinii',
 ] as const
 
+/** The variables filled in from the message settings, with their fields. */
+const SETTINGS_FIELDS = {
+  telefon_salonu: 'salon_phone',
+  adres_salonu: 'salon_address',
+  link_opinii: 'review_link',
+} as const
+export type SettingsVariable = keyof typeof SETTINGS_FIELDS
+const SETTINGS_VARIABLES = Object.keys(SETTINGS_FIELDS) as SettingsVariable[]
+
+export function isSettingsVariable(name: string): name is SettingsVariable {
+  return name in SETTINGS_FIELDS
+}
+
 /** The templates about a visit; ``freed_time`` is about a time offered to a waiting client. */
 export const VISIT_TEMPLATE_KINDS = [
   'reminder',
@@ -121,3 +134,22 @@ export const LONG_REVIEW_LINK = 40
 /** The API always sends every field; the generated types mark those with a default optional. */
 export type Settings = Required<MessagingSettings>
 export type Template = Required<MessageTemplate>
+
+export type MissingData = { variable: SettingsVariable; kinds: TemplateKind[] }
+
+/** The empty salon data that templates in use need: messages from them do not go. */
+export function missingData(templates: Template[], settings: Settings): MissingData[] {
+  return SETTINGS_VARIABLES.filter((variable) => !settings[SETTINGS_FIELDS[variable]].trim())
+    .map((variable) => ({
+      variable,
+      kinds: TEMPLATE_KINDS.filter((kind) =>
+        templates.some(
+          (template) =>
+            template.kind === kind &&
+            template.is_enabled &&
+            `${template.subject} ${template.text}`.includes(`{${variable}}`),
+        ),
+      ),
+    }))
+    .filter(({ kinds }) => kinds.length > 0)
+}

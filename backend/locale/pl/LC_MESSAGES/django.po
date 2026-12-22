@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 19:04+0100\n"
+"POT-Creation-Date: 2026-12-22 22:46+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -1764,34 +1764,34 @@ msgstr "Ta wizyta dostała już wiadomość po wizycie."
 msgid "The template of the message after a visit is off."
 msgstr "Szablon wiadomości po wizycie jest wyłączony."
 
-#: messaging/after_visit.py:263
+#: messaging/after_visit.py:264
 msgid "The sale was voided."
 msgstr "Rozliczenie zostało unieważnione."
 
-#: messaging/api.py:52
+#: messaging/api.py:54
 #, python-format
 msgid "Unknown variables: %(names)s. Use: %(variables)s."
 msgstr "Nieznane zmienne: %(names)s. Dostępne: %(variables)s."
 
-#: messaging/api.py:96
+#: messaging/api.py:98
 msgid ""
 "Use only letters without Polish characters, digits, spaces, dots and dashes."
 msgstr ""
 "Użyj tylko liter bez polskich znaków, cyfr, spacji, kropek i myślników."
 
-#: messaging/api.py:142
+#: messaging/api.py:144
 msgid "A template cannot be empty."
 msgstr "Szablon nie może być pusty."
 
-#: messaging/api.py:331
+#: messaging/api.py:333
 msgid "Enter a phone number."
 msgstr "Podaj numer telefonu."
 
-#: messaging/api.py:342
+#: messaging/api.py:344
 msgid "SMSAPI did not send the SMS. Try again later."
 msgstr "SMSAPI nie wysłało SMS. Spróbuj ponownie później."
 
-#: messaging/api.py:344
+#: messaging/api.py:346
 #, python-format
 msgid ""
 "SMSAPI did not send the SMS (error %(code)d). Check the number, the sender "
@@ -1799,11 +1799,11 @@ msgid ""
 msgstr ""
 "SMSAPI nie wysłało SMS (błąd %(code)d). Sprawdź numer, nazwę nadawcy i saldo."
 
-#: messaging/api.py:383
+#: messaging/api.py:387
 msgid "Test message"
 msgstr "Wiadomość próbna"
 
-#: messaging/api.py:392
+#: messaging/api.py:396
 msgid "The e-mail was not sent. Check the e-mail settings of the server."
 msgstr "Nie udało się wysłać e-maila. Sprawdź ustawienia e-maila na serwerze."
 
@@ -1824,20 +1824,20 @@ msgstr "Teraz można wysłać tylko wiadomość nieudaną albo zaplanowaną."
 msgid "Give the month as YYYY-MM."
 msgstr "Podaj miesiąc w formacie RRRR-MM."
 
-#: messaging/manual.py:62 messaging/manual.py:70
+#: messaging/manual.py:70 messaging/manual.py:78
 msgid "You cannot send messages to clients."
 msgstr "Nie możesz wysyłać wiadomości do klientów."
 
-#: messaging/manual.py:149
+#: messaging/manual.py:167
 msgid "Only people who manage messages can send without consent."
 msgstr "Bez zgody może wysłać tylko osoba zarządzająca wiadomościami."
 
-#: messaging/manual.py:151
+#: messaging/manual.py:169
 msgid "Write the message."
 msgstr "Wpisz treść wiadomości."
 
 #
-#: messaging/manual.py:157
+#: messaging/manual.py:175
 msgid "This time has already passed."
 msgstr "Ten termin już minął."
 
@@ -2106,34 +2106,34 @@ msgstr "wysłał(a)"
 msgid "messages"
 msgstr "wiadomości"
 
-#: messaging/outbox.py:274
+#: messaging/outbox.py:287
 msgid "Reminders are turned off."
 msgstr "Przypomnienia są wyłączone."
 
-#: messaging/outbox.py:276 messaging/outbox.py:290
+#: messaging/outbox.py:289 messaging/outbox.py:303
 #: messaging/visit_changes.py:75
 msgid "The visit was cancelled."
 msgstr "Wizyta została odwołana."
 
 #
-#: messaging/outbox.py:279
+#: messaging/outbox.py:292
 msgid "The visit has already started."
 msgstr "Wizyta już się zaczęła."
 
-#: messaging/outbox.py:281
+#: messaging/outbox.py:294
 msgid "The visit was moved."
 msgstr "Wizyta została przeniesiona."
 
 #
-#: messaging/outbox.py:287
+#: messaging/outbox.py:300
 msgid "The visit is not closed any more."
 msgstr "Wizyta nie jest już rozliczona."
 
-#: messaging/outbox.py:292 messaging/visit_changes.py:58
+#: messaging/outbox.py:305 messaging/visit_changes.py:58
 msgid "The visit was changed again."
 msgstr "Wizyta została zmieniona ponownie."
 
-#: messaging/outbox.py:295
+#: messaging/outbox.py:308
 msgid "The visit was restored."
 msgstr "Wizyta została przywrócona."
 
@@ -2156,6 +2156,16 @@ msgstr "Brak numeru telefonu."
 #: messaging/recipients.py:53
 msgid "No e-mail address."
 msgstr "Brak adresu e-mail."
+
+#: messaging/rendering.py:90
+#, python-format
+msgid "Missing in the message settings: %(names)s."
+msgstr "Brak w ustawieniach wiadomości: %(names)s."
+
+#: messaging/rendering.py:92
+#, python-format
+msgid "Fill in the text: %(names)s."
+msgstr "Uzupełnij w treści: %(names)s."
 
 #: messaging/send_api.py:68
 msgid "Choose the visit or the offered time, not both."

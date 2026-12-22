@@ -30,6 +30,8 @@ from .providers import Sms, SmsError, email_sender, get_sms_provider, send_email
 from .rendering import (
     VARIABLES,
     email_body,
+    empty_variables,
+    empty_variables_text,
     longest_values,
     render,
     sample_values,
@@ -367,6 +369,8 @@ class MessagingTestView(APIView):
         settings = messaging_settings(tenant)
         values = sample_values(tenant, settings)
         text = given["text"] or TEST_TEXT
+        if empty := empty_variables(values, given["subject"], text):
+            raise serializers.ValidationError({"text": [empty_variables_text(empty)]})
         if given["channel"] == Channel.SMS:
             sms = Sms(
                 to=given["phone"],

@@ -2536,6 +2536,11 @@
   },
   "messaging": {
     "loadFailed": "Nie udało się wczytać ustawień wiadomości.",
+    "salonData": {
+      "telefon_salonu": "telefon salonu",
+      "adres_salonu": "adres salonu",
+      "link_opinii": "link do opinii Google"
+    },
     "tabs": {
       "log": "Wiadomości",
       "templates": "Szablony",
@@ -2651,6 +2656,10 @@
         "price": "Cena jednej części SMS",
         "priceHint": "Do szacunku kosztów."
       },
+      "missing": {
+        "title": "Te wiadomości nie wyjdą, dopóki nie uzupełnisz danych salonu",
+        "line": "Brakuje: {{name}}. Szablony: {{kinds}}."
+      },
       "data": {
         "title": "Dane w wiadomościach",
         "sender": "Nazwa nadawcy SMS",
@@ -2748,7 +2757,9 @@
     "noTemplate": "Bez szablonu",
     "stripped": "Wyślemy bez polskich znaków.",
     "notHeld": "Termin nie jest rezerwowany. Dostanie go osoba, która pierwsza oddzwoni.",
-    "phoneMissing": "Brak telefonu salonu w ustawieniach SMS i e-mail. Wpisz numer w treści zamiast {telefon_salonu}, inaczej klientka go nie zobaczy.",
+    "missingSettings": "Nie można wysłać. W ustawieniach SMS i e-mail brakuje danych: {{names}}. Uzupełnij je albo wpisz dane w treści zamiast {{variables}}.",
+    "openSettings": "Otwórz ustawienia SMS i e-mail",
+    "emptyVariables": "Nie można wysłać. Wpisz w treści dane zamiast {{variables}}.",
     "ignoreConsent": "Wyślij mimo braku zgody (np. klientka poprosiła o tę wiadomość)",
     "sent": "Wysłano na {{to}}.",
     "retrying": "Dostawca nie odpowiada: wiadomość wyjdzie przy kolejnej próbie."

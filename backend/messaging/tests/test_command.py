@@ -41,7 +41,7 @@ def test_says_when_the_message_would_be_skipped(salon):
 
     assert output.startswith("Would be skipped: Brak zgody na powiadomienia e-mail.\n")
     assert "Subject: Potwierdzenie wizyty pon 15.03 o 10:00" in output
-    assert "Zespół Salon A\n\n—\nSalon A\n---" in output
+    assert "Zespół Salon A\n\n—\nSalon A · ul. Testowa 1 · 512 000 111\n---" in output
 
 
 def test_an_unknown_visit_is_an_error(db):

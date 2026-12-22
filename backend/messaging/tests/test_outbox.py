@@ -127,7 +127,7 @@ def test_tomorrows_visits_get_exactly_one_reminder_each_at_the_right_time(salon,
     assert first.status == MessageStatus.SCHEDULED
     assert first.text == (
         "Dzien dobry Zofia! Przypominamy o wizycie wt 16.03 o 10:00: Manicure hybrydowy. "
-        "Zmiana terminu: . Salon A"
+        "Zmiana terminu: 512 000 111. Salon A"
     )
     assert first.parts == 1
     assert second.booking == afternoon
@@ -230,6 +230,38 @@ def test_a_client_who_cannot_get_it_is_logged_once_with_the_reasons(salon):
     assert reminder.error == (
         "SMS: Brak zgody na powiadomienia SMS. E-mail: Brak zgody na powiadomienia e-mail."
     )
+
+
+def test_a_template_with_missing_salon_data_is_skipped_with_the_reason(salon, zofia):
+    settings = messaging_settings(salon.tenant)
+    settings.salon_phone = ""
+    settings.save()
+    visit(salon, start=at(10, date=TUESDAY))
+
+    run_outbox(warsaw(SUNDAY + dt.timedelta(days=1), 10))
+
+    [reminder] = reminders()
+    assert reminder.status == MessageStatus.SKIPPED
+    assert "SMS: Brak w ustawieniach wiadomości: telefon salonu." in reminder.error
+    assert providers.outbox == []
+
+
+def test_the_email_goes_when_only_the_sms_template_misses_salon_data(salon, zofia):
+    settings = messaging_settings(salon.tenant)
+    settings.salon_phone = ""
+    settings.save()
+    template = template_for(salon.tenant, "reminder", "email")
+    template.text = "Dzień dobry {imie}! Przypominamy o wizycie {data} o {godzina}."
+    template.save()
+    zofia.email = "zofia@example.com"
+    zofia.save()
+    consent(zofia, ConsentChannel.EMAIL)
+    visit(salon, start=at(10, date=TUESDAY))
+
+    assert create_due_reminders(warsaw(SUNDAY + dt.timedelta(days=1), 10)) == 1
+
+    [reminder] = reminders()
+    assert (reminder.channel, reminder.status) == ("email", MessageStatus.SCHEDULED)
 
 
 def test_reminders_by_sms_only_skip_clients_without_sms(salon, zofia):

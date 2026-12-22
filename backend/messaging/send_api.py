@@ -107,8 +107,10 @@ class SendPreviewSerializer(serializers.Serializer[Any]):
     consent_missing = serializers.BooleanField(
         help_text="Only the consent is missing: manage_messaging may send it anyway."
     )
-    salon_phone_missing = serializers.BooleanField(
-        help_text="The text uses the salon's phone, but the settings have none. A warning only."
+    empty_variables = serializers.ListField(
+        child=serializers.CharField(),
+        help_text="Variables in the text without a value, e.g. telefon_salonu when the settings"
+        " have no phone. The message cannot go with them.",
     )
 
 
@@ -152,7 +154,7 @@ class SendPreviewView(APIView):
                     "to": result.to,
                     "problem": result.problem,
                     "consent_missing": result.consent_missing,
-                    "salon_phone_missing": result.salon_phone_missing,
+                    "empty_variables": result.empty_variables,
                 }
             ).data
         )
