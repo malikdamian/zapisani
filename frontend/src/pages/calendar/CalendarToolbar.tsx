@@ -116,15 +116,6 @@ export function CalendarToolbar(props: Props) {
         {!month && (
           <StatusFilterButton filter={prefs.filter} onChange={(filter) => onPrefs({ filter })} />
         )}
-        <SegmentedControl
-          value={prefs.view}
-          onChange={(value) => onPrefs({ view: value as CalendarView })}
-          data={[
-            { value: 'day', label: t('calendar.day') },
-            { value: 'week', label: t('calendar.week') },
-            { value: 'month', label: t('calendar.month') },
-          ]}
-        />
         {!month && (
           <ActionIcon
             variant="default"
@@ -141,6 +132,16 @@ export function CalendarToolbar(props: Props) {
             )}
           </ActionIcon>
         )}
+        {/* Last, so it stays in its place when a view hides the controls before it (FIX-1). */}
+        <SegmentedControl
+          value={prefs.view}
+          onChange={(value) => onPrefs({ view: value as CalendarView })}
+          data={[
+            { value: 'day', label: t('calendar.day') },
+            { value: 'week', label: t('calendar.week') },
+            { value: 'month', label: t('calendar.month') },
+          ]}
+        />
       </Group>
     </Group>
   )

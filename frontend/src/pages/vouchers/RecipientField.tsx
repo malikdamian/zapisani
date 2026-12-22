@@ -33,7 +33,8 @@ export function RecipientField({ value, onChange, label, error, size = 'sm' }: P
     <Autocomplete
       label={label}
       aria-label={t('vouchers.recipient.label')}
-      placeholder={t('vouchers.recipient.placeholder')}
+      // Without a label above it, the field says itself what it is for.
+      placeholder={t(label ? 'vouchers.recipient.placeholder' : 'vouchers.recipient.label')}
       description={label ? t('vouchers.recipient.hint') : undefined}
       value={value.name}
       onChange={(name) => {
