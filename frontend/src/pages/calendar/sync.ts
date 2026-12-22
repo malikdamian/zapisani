@@ -50,7 +50,10 @@ export function useCalendarSync(loaded: readonly Booking[] | undefined) {
         await queryClient.invalidateQueries({
           predicate: ({ queryKey }) => {
             const params = queryKey[1] as { start?: string } | undefined
-            return queryKey[0] === '/api/bookings/calendar/' && params?.start !== undefined
+            return (
+              (queryKey[0] === '/api/bookings/calendar/' && params?.start !== undefined) ||
+              queryKey[0] === '/api/bookings/month/'
+            )
           },
         })
       }
@@ -74,7 +77,8 @@ export function useCalendarSync(loaded: readonly Booking[] | undefined) {
       )
       if (changed.length > 0) {
         await queryClient.invalidateQueries({
-          predicate: ({ queryKey }) => queryKey[0] === '/api/scheduling/calendar/',
+          predicate: ({ queryKey }) =>
+            queryKey[0] === '/api/scheduling/calendar/' || queryKey[0] === '/api/bookings/month/',
         })
         const newest = Math.max(...changed.map((block) => new Date(block.updated_at).getTime()))
         blocksSince.current = new Date(newest).toISOString()

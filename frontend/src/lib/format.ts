@@ -210,3 +210,18 @@ export function formatPhone(phone: string): string {
   const polish = /^\+48(\d{3})(\d{3})(\d{3})$/.exec(phone)
   return polish ? `+48 ${polish[1]} ${polish[2]} ${polish[3]}` : phone
 }
+
+/** "2026-12-16" → "Grudzień 2026", a month as a page title. */
+export function formatMonthTitle(value: string): string {
+  const month = dayjs(value).format('MMMM YYYY')
+  return month.charAt(0).toUpperCase() + month.slice(1)
+}
+
+/** Wall-clock times of a shift: "08:00:00", "16:00:00" → "8–16"; "08:30:00" → "8:30–16". */
+export function formatClockRange(start: string, end: string): string {
+  const short = (time: string) => {
+    const [hours, minutes] = time.split(':')
+    return minutes === '00' ? String(Number(hours)) : `${Number(hours)}:${minutes}`
+  }
+  return `${short(start)}–${short(end)}`
+}

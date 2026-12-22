@@ -14,7 +14,7 @@ import type {
 } from '../../api/generated/model'
 import { APP_TIME_ZONE } from '../../lib/format'
 
-export type CalendarView = 'day' | 'week'
+export type CalendarView = 'day' | 'week' | 'month'
 export const STATUS_FILTERS = ['active', 'all', 'completed', 'cancelled'] as const
 export type StatusFilter = (typeof STATUS_FILTERS)[number]
 
@@ -25,6 +25,8 @@ export type CalendarPrefs = {
   showEveryone: boolean
   /** The person of the week view. */
   person: number | null
+  /** The person of the month view; null shows everyone. */
+  monthPerson: number | null
 }
 
 export const DEFAULT_PREFS: CalendarPrefs = {
@@ -32,6 +34,7 @@ export const DEFAULT_PREFS: CalendarPrefs = {
   filter: 'active',
   showEveryone: false,
   person: null,
+  monthPerson: null,
 }
 
 const ACTIVE: readonly BookingStatusEnum[] = ['scheduled', 'confirmed', 'completed']
@@ -50,12 +53,13 @@ export function loadPrefs(userId: number, storage: Storage = localStorage): Cale
     if (typeof saved !== 'object' || saved === null) return DEFAULT_PREFS
     const values = saved as Partial<CalendarPrefs>
     return {
-      view: values.view === 'week' ? 'week' : 'day',
+      view: values.view === 'week' || values.view === 'month' ? values.view : 'day',
       filter: STATUS_FILTERS.includes(values.filter as StatusFilter)
         ? (values.filter as StatusFilter)
         : 'active',
       showEveryone: values.showEveryone === true,
       person: typeof values.person === 'number' ? values.person : null,
+      monthPerson: typeof values.monthPerson === 'number' ? values.monthPerson : null,
     }
   } catch {
     return DEFAULT_PREFS
@@ -91,18 +95,20 @@ export function statusColor(status: BookingStatusEnum): string {
   return 'red'
 }
 
-/** First and last day ("YYYY-MM-DD") the view shows; a week runs Monday to Sunday. */
+/** First and last day ("YYYY-MM-DD") the view shows; a week runs Monday to Sunday, and a month
+ * shows the whole weeks of its days (at most six). */
 export function viewRange(date: Date, view: CalendarView): [string, string] {
   const day = dayjs(date)
   if (view === 'day') return [day.format('YYYY-MM-DD'), day.format('YYYY-MM-DD')]
-  const monday = day.subtract((day.day() + 6) % 7, 'day')
-  return [monday.format('YYYY-MM-DD'), monday.add(6, 'day').format('YYYY-MM-DD')]
+  const first = view === 'month' ? day.startOf('month') : day
+  const last = view === 'month' ? day.endOf('month') : day
+  const monday = first.subtract((first.day() + 6) % 7, 'day')
+  const sunday = last.add((7 - last.day()) % 7, 'day')
+  return [monday.format('YYYY-MM-DD'), sunday.format('YYYY-MM-DD')]
 }
 
 export function shiftDate(date: Date, view: CalendarView, steps: number): Date {
-  return dayjs(date)
-    .add(steps, view === 'day' ? 'day' : 'week')
-    .toDate()
+  return dayjs(date).add(steps, view).toDate()
 }
 
 export const calendarLocalizer = dayjsLocalizer(dayjs)

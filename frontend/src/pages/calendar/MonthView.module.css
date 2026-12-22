@@ -1,0 +1,65 @@
+.weekdays,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.weekdays {
+  background-color: var(--mantine-color-gray-0);
+}
+
+.weekday {
+  padding: 8px 10px;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--mantine-color-gray-2);
+  border-left: 1px solid var(--mantine-color-gray-2);
+  text-align: left;
+}
+
+.grid > .cell:nth-child(7n + 1) {
+  border-left: 0;
+}
+
+button.cell:hover {
+  background-color: var(--mantine-color-gray-0);
+}
+
+.closed,
+.outside {
+  background-color: var(--mantine-color-gray-0);
+}
+
+.today,
+button.today:hover {
+  background-color: var(--mantine-color-brand-0);
+}
+
+.block {
+  padding: 1px 4px;
+  overflow: hidden;
+  border-left: 3px solid var(--block-color);
+  border-radius: var(--mantine-radius-xs);
+  background: repeating-linear-gradient(
+    135deg,
+    var(--mantine-color-gray-1) 0 5px,
+    var(--mantine-color-gray-2) 5px 10px
+  );
+  font-size: var(--mantine-font-size-xs);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
