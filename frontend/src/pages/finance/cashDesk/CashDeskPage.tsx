@@ -129,7 +129,7 @@ export function CashDeskPage() {
           >
             <Button
               size="md"
-              px="sm"
+              px="xs"
               leftSection={<IconPlus size={16} />}
               onClick={() => setEditing({ kind: 'payment' })}
             >
@@ -137,7 +137,7 @@ export function CashDeskPage() {
             </Button>
             <Button
               size="md"
-              px="sm"
+              px="xs"
               variant="outline"
               leftSection={<IconReceipt size={16} />}
               onClick={() => setEditing({ kind: 'expense' })}
@@ -146,7 +146,7 @@ export function CashDeskPage() {
             </Button>
             <Button
               size="md"
-              px="sm"
+              px="xs"
               variant="outline"
               leftSection={<IconShoppingBag size={16} />}
               onClick={() => setSelling(true)}
