@@ -131,6 +131,8 @@ export function PhoneDay(props: Props) {
             <Button
               key={item.id}
               size="xs"
+              // The row scrolls sideways instead of cutting the names.
+              style={{ flex: 'none' }}
               variant={item.id === person ? 'light' : 'default'}
               leftSection={<ColorSwatch color={item.color ?? NO_COLOR} size={10} />}
               aria-pressed={item.id === person}

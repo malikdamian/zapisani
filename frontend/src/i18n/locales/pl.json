@@ -1141,6 +1141,7 @@
     "next": "Następny okres",
     "total": "Razem",
     "empty": "Brak rozliczonej sprzedaży w tym okresie.",
+    "lastMonth": "Pokaż ostatni miesiąc z danymi: {{month}}",
     "loadFailed": "Nie udało się wczytać raportu.",
     "kinds": {
       "people": "Osoby",
@@ -1211,6 +1212,7 @@
       "name": "Klientka",
       "phone": "Telefon",
       "tags": "Tagi",
+      "visits": "Wizyty",
       "lastVisit": "Ostatnia wizyta",
       "nextVisit": "Następna wizyta",
       "actions": "Akcje"
@@ -1332,6 +1334,8 @@
       "upcoming": "Nadchodzące",
       "history": "Historia",
       "when": "Termin",
+      "unpaid": "Nierozliczona",
+      "menu": "Działania: wizyta {{date}}",
       "empty": "Brak wizyt w Zapisani.",
       "loadFailed": "Nie udało się wczytać wizyt.",
       "legacy": "Wizyty sprzed przejścia są w Beautymanago; ostatnia z importu: {{date}}, {{staff}}."

@@ -294,7 +294,11 @@ export function ToClosePage() {
                   size="xs"
                   w={110}
                   styles={{ input: { textAlign: 'right' } }}
-                  error={typed === undefined || typed === null}
+                  // Red only where it stops the closing: on a ticked visit (UX-5).
+                  error={
+                    (typed === undefined || typed === null) &&
+                    chosen.some((entry) => entry.id === booking.id)
+                  }
                 />
               )
             },

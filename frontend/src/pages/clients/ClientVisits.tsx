@@ -2,10 +2,10 @@ import dayjs from 'dayjs'
 import {
   Alert,
   Badge,
-  Button,
   Center,
   Group,
   Loader,
+  Menu,
   Pagination,
   Paper,
   SimpleGrid,
@@ -34,7 +34,8 @@ import { useCurrentUser } from '../../auth/useMe'
 import { BookAgainDialog } from '../calendar/BookAgain'
 import { canBook } from '../calendar/visitForm'
 import { VisitModal } from '../calendar/VisitModal'
-import { splitVisits } from './clients'
+import { MoreButton } from '../../components/MoreButton'
+import { isUnpaid, splitVisits } from './clients'
 
 // The page size of the bookings list.
 const PAGE_SIZE = 50
@@ -136,12 +137,13 @@ function VisitsTable({
 }: {
   title: string
   bookings: Booking[]
-  /** "Umów ponownie" next to each past visit (CAL-11). */
+  /** "Umów ponownie" in the menu of each past visit (CAL-11). */
   onAgain?: (booking: Booking) => void
 }) {
   const { t } = useTranslation()
   const services = useServicesList()
   const staff = useStaffMembersList()
+  const [now] = useState(() => new Date())
   const serviceName = (id: number) => services.data?.find((item) => item.id === id)?.name ?? '–'
   const person = (id: number) => {
     const found = staff.data?.find((item) => item.id === id)
@@ -159,36 +161,48 @@ function VisitsTable({
               <Table.Th>{t('visit.person')}</Table.Th>
               <Table.Th>{t('visitPanel.status')}</Table.Th>
               <Table.Th ta="right">{t('visitPanel.price')}</Table.Th>
-              {onAgain && <Table.Th aria-label={t('again.button')} />}
+              {onAgain && <Table.Th w={48} aria-label={t('clients.columns.actions')} />}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {bookings.map((booking) => {
               const start = visitStart(booking)
               const price = visitPrice(booking)
+              const open = isUnpaid(booking, now)
               return (
                 <Table.Tr key={booking.id}>
                   <Table.Td>{start ? formatDateTime(start) : '–'}</Table.Td>
                   <Table.Td>{serviceList(booking, serviceName)}</Table.Td>
                   <Table.Td>{visitPeople(booking).map(person).join(', ')}</Table.Td>
                   <Table.Td>
-                    <Badge color={statusColor(booking.status)} variant="light">
-                      {booking.cancel_reason
-                        ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
-                        : t(`visitStatus.${booking.status}`)}
+                    <Badge color={open ? 'orange' : statusColor(booking.status)} variant="light">
+                      {open
+                        ? t('clients.visits.unpaid')
+                        : booking.cancel_reason
+                          ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
+                          : t(`visitStatus.${booking.status}`)}
                     </Badge>
                   </Table.Td>
                   <Table.Td ta="right">{formatPrice(price.price, price.priceMax)}</Table.Td>
                   {onAgain && (
                     <Table.Td ta="right">
-                      <Button
-                        size="compact-sm"
-                        variant="subtle"
-                        leftSection={<IconRepeat size={14} />}
-                        onClick={() => onAgain(booking)}
-                      >
-                        {t('again.button')}
-                      </Button>
+                      <Menu position="bottom-end" withinPortal>
+                        <Menu.Target>
+                          <MoreButton
+                            label={t('clients.visits.menu', {
+                              date: start ? formatDateTime(start) : '–',
+                            })}
+                          />
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                          <Menu.Item
+                            leftSection={<IconRepeat size={16} />}
+                            onClick={() => onAgain(booking)}
+                          >
+                            {t('again.button')}
+                          </Menu.Item>
+                        </Menu.Dropdown>
+                      </Menu>
                     </Table.Td>
                   )}
                 </Table.Tr>

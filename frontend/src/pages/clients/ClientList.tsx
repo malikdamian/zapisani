@@ -24,6 +24,7 @@ import type { Client, ClientTag } from '../../api/generated/model'
 import { MoreButton } from '../../components/MoreButton'
 import { formatDate, formatDateTime, formatPhone } from '../../lib/format'
 import { CLIENT_ORDERS, type ClientOrder, clientName } from './clients'
+import { ClientTags } from './ClientTags'
 
 export type ClientActions = {
   /** Opens the client card. */
@@ -101,24 +102,6 @@ function Phone({ client }: { client: Client }) {
           {t('clients.samePhone')}
         </Badge>
       )}
-    </Group>
-  )
-}
-
-function Tags({ client, tags }: { client: Client; tags: Map<number, ClientTag> }) {
-  if (!client.tags?.length) return null
-  return (
-    <Group gap={4}>
-      {(client.tags ?? []).map((id) => {
-        const tag = tags.get(id)
-        return (
-          tag && (
-            <Badge key={id} variant="filled" color={tag.color} c="dark" size="sm" radius="sm">
-              {tag.name}
-            </Badge>
-          )
-        )
-      })}
     </Group>
   )
 }
@@ -238,7 +221,11 @@ function ClientTable({
                 </Text>
                 <ArchivedBadge client={client} />
               </Group>
-              <Tags client={client} tags={tags} />
+              {Boolean(client.tags?.length) && (
+                <Group gap={4}>
+                  <ClientTags ids={client.tags ?? []} tags={tags} size="sm" />
+                </Group>
+              )}
               <Alert client={client} />
             </Stack>
           ),
@@ -247,6 +234,13 @@ function ClientTable({
           accessor: 'phone',
           title: t('clients.columns.phone'),
           render: (client) => <Phone client={client} />,
+        },
+        {
+          accessor: 'visit_count',
+          title: t('clients.columns.visits'),
+          textAlign: 'right',
+          visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.md})`,
+          render: (client) => client.visit_count,
         },
         {
           accessor: 'last_visit_at',
@@ -299,9 +293,18 @@ function ClientCards(props: Props) {
                 </Text>
                 <ArchivedBadge client={client} />
               </Group>
-              <Phone client={client} />
+              <Group justify="space-between" wrap="nowrap">
+                <Phone client={client} />
+                <Text size="xs" c="dimmed" style={{ flex: 'none' }}>
+                  {t('visit.clientVisits', { count: client.visit_count })}
+                </Text>
+              </Group>
               <Alert client={client} />
-              <Tags client={client} tags={tags} />
+              {Boolean(client.tags?.length) && (
+                <Group gap={4}>
+                  <ClientTags ids={client.tags ?? []} tags={tags} size="sm" />
+                </Group>
+              )}
             </Stack>
           </Paper>
         </UnstyledButton>

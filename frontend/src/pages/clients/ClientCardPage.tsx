@@ -41,7 +41,7 @@ import {
   useClientsSourcesList,
   useClientsTagsList,
 } from '../../api/generated/clients/clients'
-import type { Client, ClientTag } from '../../api/generated/model'
+import type { Client } from '../../api/generated/model'
 import { MoreButton } from '../../components/MoreButton'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useCurrentUser } from '../../auth/useMe'
@@ -53,6 +53,7 @@ import { canBook } from '../calendar/visitForm'
 import { ClientCounters, ClientVisitsTab } from './ClientVisits'
 import { MergeModal } from './MergeModal'
 import { birthdayLabel, clientName } from './clients'
+import { ClientTags } from './ClientTags'
 import { ClientMessages } from './ClientMessages'
 import { ConsentsSection } from './ConsentsSection'
 import { useRefreshClients } from './queries'
@@ -160,7 +161,7 @@ function ClientCard({ client }: { client: Client }) {
                     {client.email}
                   </Anchor>
                 )}
-                <TagBadges ids={client.tags ?? []} tags={tagsById} />
+                <ClientTags ids={client.tags ?? []} tags={tagsById} />
               </Group>
             </Stack>
             <Group gap="xs">
@@ -290,19 +291,6 @@ function ClientCard({ client }: { client: Client }) {
       />
     </Stack>
   )
-}
-
-function TagBadges({ ids, tags }: { ids: number[]; tags: Map<number, ClientTag> }) {
-  return ids.map((id) => {
-    const tag = tags.get(id)
-    return (
-      tag && (
-        <Badge key={id} variant="filled" color={tag.color} c="dark" radius="sm">
-          {tag.name}
-        </Badge>
-      )
-    )
-  })
 }
 
 function DataSection({ client }: { client: Client }) {

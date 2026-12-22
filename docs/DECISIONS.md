@@ -16,7 +16,11 @@
   Ustawienia at the bottom. Permissions decide what shows; an empty group has no heading. Kasa has
   its own entry with `cash_desk` and stays a tab of Finanse; without `view_finance` there is no
   Finanse entry. Stanowiska is a tab of Usługi. Folded, the menu is a rail of icons with tooltips.
-  A module not built yet is greyed out with "wkrótce" and cannot be opened. The start page is the calendar once it is built; until
+  A module not built yet is greyed out with "wkrótce" and cannot be opened.
+- Colour and bold text show where someone has to act (UX-5): a missing price in Do rozliczenia is
+  red only on a ticked visit, client tags are a pale tint of their colour, and a past visit that
+  was never closed is "Nierozliczona" on the client card. A report without data links to the last
+  month that has some. The start page is the calendar once it is built; until
   then the first built module the person may open (Finanse for the owner).
 
 ## Stage 0 – Finance module

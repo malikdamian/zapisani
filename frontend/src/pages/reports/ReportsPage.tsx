@@ -6,6 +6,7 @@ import {
   Center,
   Group,
   Loader,
+  Paper,
   SegmentedControl,
   Stack,
   Table,
@@ -27,6 +28,7 @@ import type {
 } from '../../api/generated/model'
 import {
   getReportsExportRetrieveUrl,
+  useReportsLastMonthRetrieve,
   useReportsPaymentsRetrieve,
   useReportsPeopleRetrieve,
   useReportsServicesRetrieve,
@@ -37,6 +39,7 @@ import { today } from '../finance/recurring/schedule'
 import { serviceLines, share, shiftPeriod } from './reports'
 
 type Query = { period: ReportPeriodEnum; date: string }
+type ReportProps = { query: Query; onQuery: (query: Query) => void }
 const KINDS: readonly ReportsExportRetrieveReport[] = ['people', 'services', 'payments']
 
 /** Raporty (REP-1, mockup "Raporty"): people, services, and payments with VAT for a month or a
@@ -112,16 +115,16 @@ export function ReportsPage() {
           </ActionIcon>
         </Group>
       </Group>
-      {kind === 'people' && <PeopleReport query={query} />}
-      {kind === 'services' && <ServicesReport query={query} />}
-      {kind === 'payments' && <PaymentsReport query={query} />}
+      {kind === 'people' && <PeopleReport query={query} onQuery={setQuery} />}
+      {kind === 'services' && <ServicesReport query={query} onQuery={setQuery} />}
+      {kind === 'payments' && <PaymentsReport query={query} onQuery={setQuery} />}
     </Stack>
   )
 }
 
 const keep = { query: { placeholderData: keepPreviousData } }
 
-function PeopleReport({ query }: { query: Query }) {
+function PeopleReport({ query, onQuery }: ReportProps) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const report = useReportsPeopleRetrieve(query, keep)
@@ -140,7 +143,7 @@ function PeopleReport({ query }: { query: Query }) {
         ...(earnings ? [t('reports.people.commission')] : []),
         t('reports.people.noShows'),
       ]}
-      empty={rows.length === 0}
+      empty={rows.length === 0 && <EmptyReport kind="people" query={query} onQuery={onQuery} />}
       note={t('reports.people.note')}
     >
       {rows.map((row) => (
@@ -167,7 +170,7 @@ function PeopleReport({ query }: { query: Query }) {
   )
 }
 
-function ServicesReport({ query }: { query: Query }) {
+function ServicesReport({ query, onQuery }: ReportProps) {
   const { t } = useTranslation()
   const report = useReportsServicesRetrieve(query, keep)
   const [folded, setFolded] = useState<ReadonlySet<number | null>>(new Set())
@@ -192,7 +195,7 @@ function ServicesReport({ query }: { query: Query }) {
         t('reports.services.average'),
         t('reports.services.discounts'),
       ]}
-      empty={rows.length === 0}
+      empty={rows.length === 0 && <EmptyReport kind="services" query={query} onQuery={onQuery} />}
       note={t('reports.services.note')}
     >
       {lines.map((line) => (
@@ -233,7 +236,7 @@ function ServicesReport({ query }: { query: Query }) {
   )
 }
 
-function PaymentsReport({ query }: { query: Query }) {
+function PaymentsReport({ query, onQuery }: ReportProps) {
   const { t } = useTranslation()
   const report = useReportsPaymentsRetrieve(query, keep)
   if (!report.data) return <Waiting failed={report.isError} />
@@ -265,7 +268,12 @@ function PaymentsReport({ query }: { query: Query }) {
         t('reports.payments.total'),
         ...data.rates.map(rateLabel),
       ]}
-      empty={data.methods.length === 0 && Number(data.vouchers_used.total) === 0}
+      empty={
+        data.methods.length === 0 &&
+        Number(data.vouchers_used.total) === 0 && (
+          <EmptyReport kind="payments" query={query} onQuery={onQuery} />
+        )
+      }
       note={t('reports.payments.note')}
     >
       {data.methods.map((row) =>
@@ -286,10 +294,37 @@ function PaymentsReport({ query }: { query: Query }) {
   )
 }
 
-type ReportTableProps = { head: string[]; empty: boolean; note: string; children: ReactNode }
+/** A period without data: says so, and leads to the last month that has some (UX-5). */
+function EmptyReport({
+  kind,
+  query,
+  onQuery,
+}: ReportProps & { kind: ReportsExportRetrieveReport }) {
+  const { t } = useTranslation()
+  const last = useReportsLastMonthRetrieve({ report: kind })
+  const month = last.data?.month
+  // Without the last month in the period shown: that link would lead nowhere new.
+  const other =
+    month && shiftPeriod(month, query.period, 0) !== shiftPeriod(query.date, query.period, 0)
+  return (
+    <Paper withBorder p="xl">
+      <Stack align="center" gap="sm">
+        <Text c="dimmed">{t('reports.empty')}</Text>
+        {other && (
+          <Button variant="default" onClick={() => onQuery({ period: 'month', date: month })}>
+            {t('reports.lastMonth', { month: formatMonth(month.slice(0, 7)) })}
+          </Button>
+        )}
+      </Stack>
+    </Paper>
+  )
+}
+
+/** ``empty``: shown instead of the table when the period has no data. */
+type ReportTableProps = { head: string[]; empty: ReactNode; note: string; children: ReactNode }
 
 function ReportTable({ head, empty, note, children }: ReportTableProps) {
-  const { t } = useTranslation()
+  if (empty) return empty
   return (
     <Stack gap="xs">
       <Table.ScrollContainer minWidth={720}>
@@ -303,19 +338,7 @@ function ReportTable({ head, empty, note, children }: ReportTableProps) {
               ))}
             </Table.Tr>
           </Table.Thead>
-          <Table.Tbody>
-            {empty ? (
-              <Table.Tr>
-                <Table.Td colSpan={head.length}>
-                  <Text c="dimmed" size="sm">
-                    {t('reports.empty')}
-                  </Text>
-                </Table.Td>
-              </Table.Tr>
-            ) : (
-              children
-            )}
-          </Table.Tbody>
+          <Table.Tbody>{children}</Table.Tbody>
         </Table>
       </Table.ScrollContainer>
       <Text size="xs" c="dimmed">
