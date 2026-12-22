@@ -15110,14 +15110,16 @@ components:
           type: boolean
           description: 'Only the consent is missing: manage_messaging may send it
             anyway.'
-        salon_phone_missing:
-          type: boolean
-          description: The text uses the salon's phone, but the settings have none.
-            A warning only.
+        empty_variables:
+          type: array
+          items:
+            type: string
+          description: Variables in the text without a value, e.g. telefon_salonu
+            when the settings have no phone. The message cannot go with them.
       required:
       - consent_missing
+      - empty_variables
       - problem
-      - salon_phone_missing
       - sent_text
       - sms
       - subject

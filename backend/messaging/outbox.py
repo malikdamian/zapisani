@@ -30,7 +30,14 @@ from .models import (
 )
 from .providers import Sms, SmsError, SmsProvider, get_sms_provider, send_email
 from .recipients import Recipient, Skip, recipient_for
-from .rendering import email_body, render, visit_values
+from .rendering import (
+    email_body,
+    empty_variables,
+    empty_variables_text,
+    render,
+    salon_values,
+    visit_values,
+)
 from .sms_text import count_sms, sms_text
 from .templates import messaging_settings, template_for
 
@@ -127,24 +134,30 @@ def choose_channel(booking: Booking, kind: str, rule: str) -> Choice | None:
     """The channel a message goes by under the salon's rule; ``None`` when its templates are off.
 
     With "SMS, or e-mail when SMS is not possible" an SMS that cannot go becomes an e-mail; when
-    neither can go, the SMS is skipped with both reasons.
+    neither can go, the SMS is skipped with both reasons. A template that uses salon data missing
+    in the settings cannot go either.
     """
+    tenant = booking.tenant
+    salon = salon_values(tenant, messaging_settings(tenant))
     channels = [Channel.EMAIL] if rule == ChannelChoice.EMAIL else [Channel.SMS]
     if rule == ChannelChoice.SMS_OR_EMAIL:
         channels.append(Channel.EMAIL)
-    channels = [
-        channel for channel in channels if template_for(booking.tenant, kind, channel).is_enabled
-    ]
+    templates = [template_for(tenant, kind, channel) for channel in channels]
+    templates = [template for template in templates if template.is_enabled]
     reasons = []
-    for channel in channels:
+    for template in templates:
+        channel = template.channel
         recipient = recipient_for(booking.client, channel)
         if isinstance(recipient, Recipient):
-            return Choice(channel, recipient)
+            empty = empty_variables(salon, template.subject, template.text)
+            if not empty:
+                return Choice(channel, recipient)
+            recipient = Skip(empty_variables_text(empty))
         # "SMS: Brak numeru telefonu. E-mail: Brak adresu e-mail.": the log says what was tried.
         reasons.append(f"{Channel(channel).label}: {recipient.reason}")
-    if not channels:
+    if not templates:
         return None
-    return Choice(channels[0], Skip(" ".join(reasons)))
+    return Choice(templates[0].channel, Skip(" ".join(reasons)))
 
 
 def visit_start(booking: Booking) -> dt.datetime | None:

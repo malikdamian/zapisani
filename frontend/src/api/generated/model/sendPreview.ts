@@ -20,6 +20,6 @@ export interface SendPreview {
   problem: string
   /** Only the consent is missing: manage_messaging may send it anyway. */
   consent_missing: boolean
-  /** The text uses the salon's phone, but the settings have none. A warning only. */
-  salon_phone_missing: boolean
+  /** Variables in the text without a value, e.g. telefon_salonu when the settings have no phone. The message cannot go with them. */
+  empty_variables: string[]
 }

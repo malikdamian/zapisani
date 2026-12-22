@@ -28,6 +28,7 @@ import {
   useMessagingSettingsPartialUpdate,
   useMessagingSettingsRetrieve,
   useMessagingStatusRetrieve,
+  useMessagingTemplatesList,
 } from '../../../api/generated/messaging/messaging'
 import type {
   AfterVisitModeEnum,
@@ -37,9 +38,11 @@ import { formatMoney } from '../../../lib/format'
 import {
   LONG_REVIEW_LINK,
   messageTime,
+  missingData,
   REMINDER_TIMINGS,
   reminderExample,
   type Settings,
+  type Template,
 } from '../messaging'
 import { TestMessageModal } from '../TestMessageModal'
 
@@ -95,6 +98,7 @@ function SettingsForm({ saved }: { saved: Settings }) {
   return (
     <Stack>
       {errors.message && <Alert color="red">{errors.message}</Alert>}
+      <MissingDataAlert settings={saved} />
       <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="md" style={{ alignItems: 'start' }}>
         <Stack>
           <Card title={t('messaging.settings.reminder.title')}>
@@ -249,6 +253,26 @@ function SettingsForm({ saved }: { saved: Settings }) {
         <TestMessageModal channel={testChannel} onClose={() => setTestChannel(null)} />
       )}
     </Stack>
+  )
+}
+
+/** Which messages do not go because the salon's data in their templates is empty. */
+function MissingDataAlert({ settings }: { settings: Settings }) {
+  const { t } = useTranslation()
+  const templates = useMessagingTemplatesList()
+  const missing = missingData((templates.data ?? []) as Template[], settings)
+  if (missing.length === 0) return null
+  return (
+    <Alert color="orange" title={t('messaging.settings.missing.title')}>
+      {missing.map(({ variable, kinds }) => (
+        <Text key={variable} size="sm">
+          {t('messaging.settings.missing.line', {
+            name: t(`messaging.salonData.${variable}`),
+            kinds: kinds.map((kind) => t(`messaging.kinds.${kind}`)).join(', '),
+          })}
+        </Text>
+      ))}
+    </Alert>
   )
 }
 

@@ -1,5 +1,6 @@
 import {
   Alert,
+  Anchor,
   Badge,
   Button,
   Checkbox,
@@ -16,6 +17,7 @@ import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { apiErrorMessages } from '../../../api/client'
 import {
@@ -25,7 +27,8 @@ import {
 import type { OfferRequest, SendPreview } from '../../../api/generated/model'
 import { useCurrentUser } from '../../../auth/useMe'
 import { formatMoney, formatPhone } from '../../../lib/format'
-import { type TemplateKind, VISIT_TEMPLATE_KINDS } from '../messaging'
+import { isSettingsVariable, type TemplateKind, VISIT_TEMPLATE_KINDS } from '../messaging'
+import { messagesTabs } from '../tabs'
 
 type Channel = 'sms' | 'email'
 type Choice = TemplateKind | 'none'
@@ -120,7 +123,8 @@ function SendForm({ onClose, channel, bookingId, clientId, offer }: Props) {
   }, [typed, mutate, t])
 
   const canIgnore = Boolean(preview?.consent_missing && me.permissions.includes('manage_messaging'))
-  const blocked = Boolean(preview?.problem) && !(canIgnore && ignoreConsent)
+  const empty = preview?.empty_variables ?? []
+  const blocked = (Boolean(preview?.problem) && !(canIgnore && ignoreConsent)) || empty.length > 0
 
   const submit = () => {
     setError(undefined)
@@ -224,11 +228,7 @@ function SendForm({ onClose, channel, bookingId, clientId, offer }: Props) {
           {t('sendMessage.notHeld')}
         </Text>
       )}
-      {preview?.salon_phone_missing && (
-        <Alert color="orange" variant="light">
-          <Text size="sm">{t('sendMessage.phoneMissing')}</Text>
-        </Alert>
-      )}
+      {empty.length > 0 && <EmptyVariables names={empty} />}
       {preview?.problem && (
         <Alert color={canIgnore ? 'orange' : 'red'} variant="light">
           <Stack gap={6}>
@@ -257,5 +257,36 @@ function SendForm({ onClose, channel, bookingId, clientId, offer }: Props) {
         </Button>
       </Group>
     </Stack>
+  )
+}
+
+/** Why the message cannot go yet: variables without a value, and where to fill them in. */
+function EmptyVariables({ names }: { names: string[] }) {
+  const { t } = useTranslation()
+  const me = useCurrentUser()
+  const fromSettings = names.filter(isSettingsVariable)
+  const others = names.filter((name) => !isSettingsVariable(name))
+  const listed = (variables: string[]) => variables.map((name) => `{${name}}`).join(', ')
+  return (
+    <Alert color="orange" variant="light">
+      <Stack gap={6}>
+        {fromSettings.length > 0 && (
+          <Text size="sm">
+            {t('sendMessage.missingSettings', {
+              names: fromSettings.map((name) => t(`messaging.salonData.${name}`)).join(', '),
+              variables: listed(fromSettings),
+            })}
+          </Text>
+        )}
+        {fromSettings.length > 0 && me.permissions.includes('manage_messaging') && (
+          <Anchor component={Link} to={messagesTabs.settings.path} size="sm" fw={600}>
+            {t('sendMessage.openSettings')}
+          </Anchor>
+        )}
+        {others.length > 0 && (
+          <Text size="sm">{t('sendMessage.emptyVariables', { variables: listed(others) })}</Text>
+        )}
+      </Stack>
+    </Alert>
   )
 }

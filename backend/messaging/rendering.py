@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 from django.db.models import QuerySet
 from django.db.models.functions import Length
+from django.utils.translation import gettext as _
 
 from bookings.models import Booking
 from clients.models import Client
@@ -28,6 +29,12 @@ VARIABLES = (
     "adres_salonu",
     "link_opinii",
 )
+# The variables that come from the message settings, with their fields.
+SETTINGS_VARIABLES = {
+    "telefon_salonu": "salon_phone",
+    "adres_salonu": "salon_address",
+    "link_opinii": "review_link",
+}
 VARIABLE = re.compile(r"\{(\w+)\}")
 WEEKDAYS = ("pon", "wt", "śr", "czw", "pt", "sob", "nd")
 
@@ -62,6 +69,28 @@ def unknown_variables(*texts: str) -> list[str]:
 def render(text: str, values: Values) -> str:
     """Fills in the variables; an unknown ``{name}`` stays as it is."""
     return VARIABLE.sub(lambda match: values.get(match.group(1), match.group(0)), text)
+
+
+def empty_variables(values: Values, *texts: str) -> list[str]:
+    """The variables in the texts that have no value, in order of appearance: a message with one
+    must not go ("prosimy o telefon: .")."""
+    used = dict.fromkeys(name for text in texts for name in VARIABLE.findall(text))
+    return [name for name in used if name in values and not values[name].strip()]
+
+
+def empty_variables_text(names: Iterable[str]) -> str:
+    """Why a message with these empty variables cannot go, and where to fill them in."""
+    names = list(names)
+    settings = [name for name in names if name in SETTINGS_VARIABLES]
+    others = [f"{{{name}}}" for name in names if name not in SETTINGS_VARIABLES]
+    parts = []
+    if settings:
+        fields = [MessagingSettings._meta.get_field(SETTINGS_VARIABLES[name]) for name in settings]
+        labels = ", ".join(str(field.verbose_name) for field in fields)  # type: ignore[union-attr]
+        parts.append(_("Missing in the message settings: %(names)s.") % {"names": labels})
+    if others:
+        parts.append(_("Fill in the text: %(names)s.") % {"names": ", ".join(others)})
+    return " ".join(parts)
 
 
 def date_text(day: dt.date) -> str:

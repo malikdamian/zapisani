@@ -492,6 +492,10 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - Templates per kind and channel, with variables `{imie}`, `{data}`, `{godzina}`, `{usluga}`,
   `{pracownica}`, `{salon}`, `{telefon_salonu}`, `{adres_salonu}`, `{link_opinii}`; an unknown
   variable cannot be saved. Salon data for the variables lives in the messaging settings.
+- A message never goes with an empty variable (TEST-2). An automatic one whose template uses missing
+  salon data (phone, address, review link) is skipped with the reason, or goes by e-mail when only
+  the SMS cannot. A manual one is blocked until the setting is filled in or the person types the
+  data into the text. SMS i e-mail › Ustawienia lists the templates that wait for data.
 - SMS go without Polish letters by default: the app replaces them before sending (so the counter
   shows what is sent) and also sends SMSAPI `normalize=1`. The editor shows characters, SMS parts
   and cost for a sample and for the longest case. E-mails keep Polish letters.

@@ -61,7 +61,7 @@ def test_a_client_with_only_email_consent_gets_the_reminder_by_email(owner, salo
     assert email.subject == "Przypomnienie o wizycie wt 16.03 o 10:00"
     # Polish letters stay in e-mails; the salon's data closes it.
     assert "Dzień dobry Ewa!" in email.body
-    assert email.body.endswith("—\nSalon A · ul. Lipowa 4, Poznań")
+    assert email.body.endswith("—\nSalon A · ul. Lipowa 4, Poznań · 512 000 111")
     assert "Dzień dobry Ewa!" in html_of(email)
     row = owner.get(reverse("message-list"), {"date_from": "2027-03-15"}).json()["results"][0]
     assert (row["kind"], row["channel"], row["status"]) == ("reminder", "email", "sent")

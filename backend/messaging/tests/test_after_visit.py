@@ -346,6 +346,27 @@ def test_send_now_after_skipping_and_with_the_mode_off(owner, salon, zofia):
     assert [(m["status"], m["error"]) for m in response.json()["messages"]] == [("scheduled", "")]
 
 
+def test_a_thank_you_skipped_without_the_review_link_goes_once_it_is_set(
+    owner, salon, zofia, review
+):
+    review.review_link = ""
+    review.save()
+    booking = closed(owner, salon)
+    create_due_after_visit_messages(END + dt.timedelta(hours=2))
+    [message] = thanks()
+    assert message.status == MessageStatus.SKIPPED
+    assert "link do opinii Google" in message.error
+    assert act(owner, booking, send=True).status_code == 400
+
+    review.review_link = "g.page/r/new"
+    review.save()
+    assert act(owner, booking, send=True).status_code == 200
+
+    message.refresh_from_db()
+    assert message.status == MessageStatus.SCHEDULED
+    assert "g.page/r/new" in message.text
+
+
 def test_send_now_needs_consent_and_a_closed_visit(owner, salon):
     no_consent = closed(owner, salon)
     open_visit = visit(salon, start=at(13))
