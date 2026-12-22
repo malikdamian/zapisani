@@ -12,10 +12,11 @@ import {
   Text,
 } from '@mantine/core'
 import { IconChevronLeft, IconChevronRight, IconHelp } from '@tabler/icons-react'
+import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 
 import type { StaffMember } from '../../api/generated/model'
-import { formatDayRange, formatDayTitle } from '../../lib/format'
+import { formatDayRange, formatDayTitle, formatMonthTitle } from '../../lib/format'
 import {
   type CalendarPrefs,
   type CalendarView,
@@ -49,13 +50,23 @@ export function CalendarToolbar(props: Props) {
   const { date, onDate, prefs, onPrefs, people, person, bookable } = props
   const { t } = useTranslation()
   const [first, last] = viewRange(date, prefs.view)
-  const title = prefs.view === 'day' ? formatDayTitle(first) : formatDayRange(first, last)
-  const step = prefs.view === 'day' ? 'Day' : 'Week'
+  const month = prefs.view === 'month'
+  const title =
+    prefs.view === 'day'
+      ? formatDayTitle(first)
+      : month
+        ? formatMonthTitle(dayjs(date).format('YYYY-MM-DD'))
+        : formatDayRange(first, last)
+  const step = prefs.view === 'day' ? 'Day' : month ? 'Month' : 'Week'
   const shown = people.find((item) => item.id === person)
+  // A person who left the list shows everyone, as the month view does.
+  const monthPerson = people.some((item) => item.id === prefs.monthPerson)
+    ? prefs.monthPerson
+    : null
 
   return (
     <Group justify="space-between" gap="sm">
-      <Group gap="xs" wrap="nowrap">
+      <Group gap="xs" wrap={month ? 'wrap' : 'nowrap'}>
         <ActionIcon
           variant="default"
           size="lg"
@@ -102,6 +113,33 @@ export function CalendarToolbar(props: Props) {
             w={220}
           />
         )}
+        {month && (
+          <Group gap={6} ml="sm" role="group" aria-label={t('calendar.monthView.people')}>
+            {[null, ...people.map((item) => item.id)].map((id) => {
+              const item = people.find((row) => row.id === id)
+              const picked = monthPerson === id
+              return (
+                <Button
+                  key={id ?? 'everyone'}
+                  size="compact-sm"
+                  radius="xl"
+                  variant={picked ? 'light' : 'default'}
+                  aria-pressed={picked}
+                  leftSection={
+                    <ColorSwatch
+                      color={item ? (item.color ?? '#E9ECEF') : 'var(--mantine-color-brand-7)'}
+                      size={9}
+                      withShadow={false}
+                    />
+                  }
+                  onClick={() => onPrefs({ monthPerson: id })}
+                >
+                  {item ? staffName(item) : t('calendar.monthView.everyone')}
+                </Button>
+              )
+            })}
+          </Group>
+        )}
       </Group>
       <Group gap="sm">
         <SegmentedControl
@@ -110,16 +148,19 @@ export function CalendarToolbar(props: Props) {
           data={[
             { value: 'day', label: t('calendar.day') },
             { value: 'week', label: t('calendar.week') },
+            { value: 'month', label: t('calendar.month') },
           ]}
         />
-        <SegmentedControl
-          value={prefs.filter}
-          onChange={(value) => onPrefs({ filter: value as StatusFilter })}
-          data={STATUS_FILTERS.map((filter) => ({
-            value: filter,
-            label: t(`calendar.filters.${filter}`),
-          }))}
-        />
+        {!month && (
+          <SegmentedControl
+            value={prefs.filter}
+            onChange={(value) => onPrefs({ filter: value as StatusFilter })}
+            data={STATUS_FILTERS.map((filter) => ({
+              value: filter,
+              label: t(`calendar.filters.${filter}`),
+            }))}
+          />
+        )}
         {prefs.view === 'day' && (
           <Switch
             label={t('calendar.showEveryone')}
@@ -127,29 +168,36 @@ export function CalendarToolbar(props: Props) {
             onChange={(event) => onPrefs({ showEveryone: event.currentTarget.checked })}
           />
         )}
-        <Popover position="bottom-end" width={280} withArrow shadow="md">
-          <Popover.Target>
-            <ActionIcon variant="default" size="lg" aria-label={t('calendar.legend.open')}>
-              <IconHelp size={16} />
-            </ActionIcon>
-          </Popover.Target>
-          <Popover.Dropdown>
-            <Text size="sm" fw={600} mb="xs">
-              {t('calendar.legend.title')}
-            </Text>
-            <Stack gap={6}>
-              {LEGEND.map(([status, color]) => (
-                <Group key={status} gap="xs" wrap="nowrap">
-                  <Box w={12} h={12} bg={`${color}.6`} style={{ borderRadius: 3, flex: 'none' }} />
-                  <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
-                </Group>
-              ))}
-            </Stack>
-            <Text size="xs" c="dimmed" mt="sm">
-              {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
-            </Text>
-          </Popover.Dropdown>
-        </Popover>
+        {!month && (
+          <Popover position="bottom-end" width={280} withArrow shadow="md">
+            <Popover.Target>
+              <ActionIcon variant="default" size="lg" aria-label={t('calendar.legend.open')}>
+                <IconHelp size={16} />
+              </ActionIcon>
+            </Popover.Target>
+            <Popover.Dropdown>
+              <Text size="sm" fw={600} mb="xs">
+                {t('calendar.legend.title')}
+              </Text>
+              <Stack gap={6}>
+                {LEGEND.map(([status, color]) => (
+                  <Group key={status} gap="xs" wrap="nowrap">
+                    <Box
+                      w={12}
+                      h={12}
+                      bg={`${color}.6`}
+                      style={{ borderRadius: 3, flex: 'none' }}
+                    />
+                    <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
+                  </Group>
+                ))}
+              </Stack>
+              <Text size="xs" c="dimmed" mt="sm">
+                {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
+              </Text>
+            </Popover.Dropdown>
+          </Popover>
+        )}
       </Group>
     </Group>
   )

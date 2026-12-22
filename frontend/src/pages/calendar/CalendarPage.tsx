@@ -62,6 +62,7 @@ import { type VisitDraft, VisitModal } from './VisitModal'
 import { PhoneDay } from './PhoneDay'
 import { useCalendarSync } from './sync'
 import { VisitPanel } from './VisitPanel'
+import { MonthView } from './MonthView'
 import { VisitTile } from './VisitTile'
 import { bookablePeople, canBook } from './visitForm'
 import { canDrag, mayDropOn, type Move, previewClash } from './move'
@@ -162,7 +163,8 @@ export function CalendarPage() {
   const phone = useMediaQuery('(max-width: 48em)') ?? false
   const view = phone ? 'day' : prefs.view
   const [start, end] = viewRange(date, view)
-  const keep = { query: { placeholderData: keepPreviousData } }
+  // The month view reads its own summary (CAL-12), not every visit of six weeks.
+  const keep = { query: { placeholderData: keepPreviousData, enabled: view !== 'month' } }
   const schedule = useSchedulingCalendarRetrieve({ start, end }, keep)
   const bookings = useBookingsCalendarList({ start, end }, keep)
   const staff = useStaffMembersList()
@@ -341,198 +343,218 @@ export function CalendarPage() {
             person={person}
             bookable={bookable}
           />
-          {dragHint && bookable && (
-            <Alert color="brand" variant="light" py={8}>
-              <Group justify="space-between" wrap="nowrap">
-                <Text size="sm">{t('move.hint')}</Text>
-                <Button
-                  size="compact-sm"
-                  variant="subtle"
-                  onClick={() => {
-                    localStorage.setItem(hintKey, '1')
-                    setDragHint(false)
-                  }}
-                >
-                  {t('move.hintOk')}
-                </Button>
-              </Group>
-            </Alert>
-          )}
-          <Group align="flex-start" wrap="nowrap">
-            <Paper
-              withBorder
-              className={`${classes.calendar} ${prefs.view === 'week' ? classes.week : ''}`}
-              style={{ flex: 1, minWidth: 0 }}
-            >
-              {failed ? (
-                <Alert color="red" m="md">
-                  <Group justify="space-between">
-                    {t('calendar.loadFailed')}
+          {view === 'month' ? (
+            <MonthView
+              date={date}
+              people={people}
+              person={
+                prefs.monthPerson !== null && ids.includes(prefs.monthPerson)
+                  ? prefs.monthPerson
+                  : null
+              }
+              onOpenDay={(day) => {
+                setDate(dayjs(day).toDate())
+                updatePrefs({ view: 'day' })
+              }}
+            />
+          ) : (
+            <>
+              {dragHint && bookable && (
+                <Alert color="brand" variant="light" py={8}>
+                  <Group justify="space-between" wrap="nowrap">
+                    <Text size="sm">{t('move.hint')}</Text>
                     <Button
-                      variant="white"
-                      color="red"
-                      size="xs"
+                      size="compact-sm"
+                      variant="subtle"
                       onClick={() => {
-                        void schedule.refetch()
-                        void bookings.refetch()
-                        void staff.refetch()
+                        localStorage.setItem(hintKey, '1')
+                        setDragHint(false)
                       }}
                     >
-                      {t('common.retry')}
+                      {t('move.hintOk')}
                     </Button>
                   </Group>
                 </Alert>
-              ) : loading ? (
-                <Center h="100%">
-                  <Loader />
-                </Center>
-              ) : prefs.view === 'day' && columns.length === 0 ? (
-                <Center h="100%">
-                  <Stack gap={4} align="center">
-                    <Text fw={500}>{t('calendar.nobodyWorks')}</Text>
-                    <Text size="sm" c="dimmed">
-                      {t('calendar.nobodyWorksHint')}
-                    </Text>
-                  </Stack>
-                </Center>
-              ) : (
-                <DnDCalendar
-                  draggableAccessor={movable}
-                  resizableAccessor={movable}
-                  onDragStart={({ event }) => {
-                    if (isBlockEvent(event)) return
-                    setDragging(event.id)
-                    document.addEventListener('mousemove', track)
-                    document.addEventListener('mouseup', stopTracking, { once: true })
-                  }}
-                  onEventDrop={({ event, start, end, resourceId }) =>
-                    drop(event, start, end, resourceId, false)
-                  }
-                  onEventResize={({ event, start, end }) =>
-                    drop(event, start, end, event.resourceId, true)
-                  }
-                  localizer={calendarLocalizer}
-                  culture="pl"
-                  date={date}
-                  onNavigate={setDate}
-                  view={prefs.view}
-                  onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
-                  views={['day', 'week']}
-                  toolbar={false}
-                  events={items}
-                  resources={prefs.view === 'day' ? columns : undefined}
-                  selectable={bookable || blocking}
-                  onSelectSlot={(slot) => {
-                    const target =
-                      typeof slot.resourceId === 'number'
-                        ? slot.resourceId
-                        : prefs.view === 'week'
-                          ? person
-                          : undefined
-                    const begin = fromCalendarTime(quarter(slot.start))
-                    if (!blocking) {
-                      setDraft({ start: begin, staffMember: target })
-                      return
-                    }
-                    const point = slot.box ?? slot.bounds
-                    setSlotMenu({
-                      x: point ? ('clientX' in point ? point.clientX : point.left) : 0,
-                      y: point ? ('clientY' in point ? point.clientY : point.top) : 0,
-                      start: begin,
-                      person: target,
-                    })
-                  }}
-                  resourceIdAccessor="id"
-                  resourceTitleAccessor="name"
-                  titleAccessor={(event) =>
-                    isBlockEvent(event) ? event.title : clientName(event.booking.client_info)
-                  }
-                  min={min}
-                  max={max}
-                  step={5}
-                  timeslots={12}
-                  scrollToTime={min}
-                  slotPropGetter={(slot, resourceId) =>
-                    isOffTime(
-                      schedule.data,
-                      prefs.view === 'day' ? Number(resourceId) : person,
-                      slot,
-                    )
-                      ? { className: classes.off }
-                      : {}
-                  }
-                  onSelectEvent={(event) => {
-                    if (!isBlockEvent(event)) setSelectedId(event.booking.id)
-                    else if (mayChangeBlock(event.block, me)) {
-                      setBlockDraft({ occurrence: event.block })
-                    }
-                  }}
-                  eventPropGetter={(event, start, end) => {
-                    if (isBlockEvent(event)) {
-                      return {
-                        className: mayChangeBlock(event.block, me) ? classes.movable : undefined,
-                        style: blockStyle(event),
+              )}
+              <Group align="flex-start" wrap="nowrap">
+                <Paper
+                  withBorder
+                  className={`${classes.calendar} ${prefs.view === 'week' ? classes.week : ''}`}
+                  style={{ flex: 1, minWidth: 0 }}
+                >
+                  {failed ? (
+                    <Alert color="red" m="md">
+                      <Group justify="space-between">
+                        {t('calendar.loadFailed')}
+                        <Button
+                          variant="white"
+                          color="red"
+                          size="xs"
+                          onClick={() => {
+                            void schedule.refetch()
+                            void bookings.refetch()
+                            void staff.refetch()
+                          }}
+                        >
+                          {t('common.retry')}
+                        </Button>
+                      </Group>
+                    </Alert>
+                  ) : loading ? (
+                    <Center h="100%">
+                      <Loader />
+                    </Center>
+                  ) : prefs.view === 'day' && columns.length === 0 ? (
+                    <Center h="100%">
+                      <Stack gap={4} align="center">
+                        <Text fw={500}>{t('calendar.nobodyWorks')}</Text>
+                        <Text size="sm" c="dimmed">
+                          {t('calendar.nobodyWorksHint')}
+                        </Text>
+                      </Stack>
+                    </Center>
+                  ) : (
+                    <DnDCalendar
+                      draggableAccessor={movable}
+                      resizableAccessor={movable}
+                      onDragStart={({ event }) => {
+                        if (isBlockEvent(event)) return
+                        setDragging(event.id)
+                        document.addEventListener('mousemove', track)
+                        document.addEventListener('mouseup', stopTracking, { once: true })
+                      }}
+                      onEventDrop={({ event, start, end, resourceId }) =>
+                        drop(event, start, end, resourceId, false)
                       }
-                    }
-                    // The drag preview: red where the person is busy or not allowed.
-                    const target = dragTarget.current ?? event.resourceId
-                    const moved =
-                      event.id === dragging &&
-                      (start.getTime() !== toCalendarTime(event.item.starts_at).getTime() ||
-                        end.getTime() !== toCalendarTime(event.item.ends_at).getTime() ||
-                        target !== event.resourceId)
-                    const refused =
-                      moved &&
-                      (!mayDropOn(me, target) ||
-                        previewClash(
-                          events,
-                          event.booking.id,
-                          target,
-                          fromCalendarTime(start),
-                          fromCalendarTime(end),
-                        ))
-                    return {
-                      className: [
-                        canDrag(event.booking, me) ? classes.movable : '',
-                        refused ? classes.refused : '',
-                      ].join(' '),
-                      style: {
-                        ...tileStyle(event),
-                        outline:
-                          event.booking.id === selectedId
-                            ? '2px solid var(--mantine-color-dark-6)'
-                            : undefined,
-                        boxShadow:
-                          event.booking.id === hoveredId && event.booking.items.length > 1
-                            ? '0 0 0 2px var(--mantine-color-brand-5)'
-                            : undefined,
-                      },
-                    }
-                  }}
-                  components={{ event: CalendarTile, resourceHeader: PersonHeader }}
-                  formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
-                  dayLayoutAlgorithm="no-overlap"
-                  getNow={() => toCalendarTime(new Date())}
-                />
-              )}
-            </Paper>
-            <Stack w={300} visibleFrom="lg" style={{ flex: 'none' }}>
-              {wide && panel ? (
-                <Paper withBorder p="sm">
-                  {panel}
+                      onEventResize={({ event, start, end }) =>
+                        drop(event, start, end, event.resourceId, true)
+                      }
+                      localizer={calendarLocalizer}
+                      culture="pl"
+                      date={date}
+                      onNavigate={setDate}
+                      view={prefs.view}
+                      onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
+                      views={['day', 'week']}
+                      toolbar={false}
+                      events={items}
+                      resources={prefs.view === 'day' ? columns : undefined}
+                      selectable={bookable || blocking}
+                      onSelectSlot={(slot) => {
+                        const target =
+                          typeof slot.resourceId === 'number'
+                            ? slot.resourceId
+                            : prefs.view === 'week'
+                              ? person
+                              : undefined
+                        const begin = fromCalendarTime(quarter(slot.start))
+                        if (!blocking) {
+                          setDraft({ start: begin, staffMember: target })
+                          return
+                        }
+                        const point = slot.box ?? slot.bounds
+                        setSlotMenu({
+                          x: point ? ('clientX' in point ? point.clientX : point.left) : 0,
+                          y: point ? ('clientY' in point ? point.clientY : point.top) : 0,
+                          start: begin,
+                          person: target,
+                        })
+                      }}
+                      resourceIdAccessor="id"
+                      resourceTitleAccessor="name"
+                      titleAccessor={(event) =>
+                        isBlockEvent(event) ? event.title : clientName(event.booking.client_info)
+                      }
+                      min={min}
+                      max={max}
+                      step={5}
+                      timeslots={12}
+                      scrollToTime={min}
+                      slotPropGetter={(slot, resourceId) =>
+                        isOffTime(
+                          schedule.data,
+                          prefs.view === 'day' ? Number(resourceId) : person,
+                          slot,
+                        )
+                          ? { className: classes.off }
+                          : {}
+                      }
+                      onSelectEvent={(event) => {
+                        if (!isBlockEvent(event)) setSelectedId(event.booking.id)
+                        else if (mayChangeBlock(event.block, me)) {
+                          setBlockDraft({ occurrence: event.block })
+                        }
+                      }}
+                      eventPropGetter={(event, start, end) => {
+                        if (isBlockEvent(event)) {
+                          return {
+                            className: mayChangeBlock(event.block, me)
+                              ? classes.movable
+                              : undefined,
+                            style: blockStyle(event),
+                          }
+                        }
+                        // The drag preview: red where the person is busy or not allowed.
+                        const target = dragTarget.current ?? event.resourceId
+                        const moved =
+                          event.id === dragging &&
+                          (start.getTime() !== toCalendarTime(event.item.starts_at).getTime() ||
+                            end.getTime() !== toCalendarTime(event.item.ends_at).getTime() ||
+                            target !== event.resourceId)
+                        const refused =
+                          moved &&
+                          (!mayDropOn(me, target) ||
+                            previewClash(
+                              events,
+                              event.booking.id,
+                              target,
+                              fromCalendarTime(start),
+                              fromCalendarTime(end),
+                            ))
+                        return {
+                          className: [
+                            canDrag(event.booking, me) ? classes.movable : '',
+                            refused ? classes.refused : '',
+                          ].join(' '),
+                          style: {
+                            ...tileStyle(event),
+                            outline:
+                              event.booking.id === selectedId
+                                ? '2px solid var(--mantine-color-dark-6)'
+                                : undefined,
+                            boxShadow:
+                              event.booking.id === hoveredId && event.booking.items.length > 1
+                                ? '0 0 0 2px var(--mantine-color-brand-5)'
+                                : undefined,
+                          },
+                        }
+                      }}
+                      components={{ event: CalendarTile, resourceHeader: PersonHeader }}
+                      formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
+                      dayLayoutAlgorithm="no-overlap"
+                      getNow={() => toCalendarTime(new Date())}
+                    />
+                  )}
                 </Paper>
-              ) : (
-                <Paper withBorder p="sm">
-                  <DatePicker
-                    key={dayjs(date).format('YYYY-MM')}
-                    value={dayjs(date).format('YYYY-MM-DD')}
-                    defaultDate={dayjs(date).format('YYYY-MM-DD')}
-                    onChange={(value) => value && setDate(dayjs(value).toDate())}
-                  />
-                </Paper>
-              )}
-            </Stack>
-          </Group>
+                <Stack w={300} visibleFrom="lg" style={{ flex: 'none' }}>
+                  {wide && panel ? (
+                    <Paper withBorder p="sm">
+                      {panel}
+                    </Paper>
+                  ) : (
+                    <Paper withBorder p="sm">
+                      <DatePicker
+                        key={dayjs(date).format('YYYY-MM')}
+                        value={dayjs(date).format('YYYY-MM-DD')}
+                        defaultDate={dayjs(date).format('YYYY-MM-DD')}
+                        onChange={(value) => value && setDate(dayjs(value).toDate())}
+                      />
+                    </Paper>
+                  )}
+                </Stack>
+              </Group>
+            </>
+          )}
         </>
       )}
       <Drawer

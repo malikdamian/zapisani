@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { describe, expect, it } from 'vitest'
 
 import type { Booking, ScheduleCalendar, StaffMember } from '../../api/generated/model'
@@ -13,6 +14,7 @@ import {
   visitPrice,
   visitStart,
   dayColumns,
+  type CalendarPrefs,
   DEFAULT_PREFS,
   gridBounds,
   isOffTime,
@@ -20,6 +22,7 @@ import {
   matchesFilter,
   personDay,
   savePrefs,
+  shiftDate,
   viewRange,
   visitCount,
   toCalendarTime,
@@ -74,16 +77,18 @@ describe('prefs', () => {
       setItem: (key: string, value: string) => storage.set(key, value),
     } as unknown as Storage
 
-    savePrefs(7, { view: 'week', filter: 'all', showEveryone: true, person: 3 }, fake)
-
-    expect(loadPrefs(7, fake)).toEqual({
-      view: 'week',
+    const prefs: CalendarPrefs = {
+      view: 'month',
       filter: 'all',
       showEveryone: true,
       person: 3,
-    })
+      monthPerson: 4,
+    }
+    savePrefs(7, prefs, fake)
+
+    expect(loadPrefs(7, fake)).toEqual(prefs)
     expect(loadPrefs(8, fake)).toEqual(DEFAULT_PREFS)
-    storage.set('zapisani.calendar.9', '{"view":"month","filter":"x"}')
+    storage.set('zapisani.calendar.9', '{"view":"year","filter":"x"}')
     expect(loadPrefs(9, fake)).toEqual(DEFAULT_PREFS)
   })
 })
@@ -102,6 +107,22 @@ describe('viewRange', () => {
   it('is the day, or the week from Monday to Sunday', () => {
     expect(viewRange(at('10:00'), 'day')).toEqual([MONDAY, MONDAY])
     expect(viewRange(at('10:00', '2027-03-21'), 'week')).toEqual([MONDAY, '2027-03-21'])
+  })
+
+  it('is the whole weeks of a month', () => {
+    expect(viewRange(at('10:00', '2026-12-16'), 'month')).toEqual(['2026-11-30', '2027-01-03'])
+    expect(viewRange(at('10:00', '2027-02-28'), 'month')).toEqual(['2027-02-01', '2027-02-28'])
+    expect(viewRange(at('10:00', '2027-08-01'), 'month')).toEqual(['2027-07-26', '2027-09-05'])
+  })
+})
+
+describe('shiftDate', () => {
+  it('moves by a day, a week or a month', () => {
+    const day = (date: Date) => dayjs(date).format('YYYY-MM-DD')
+
+    expect(day(shiftDate(at('10:00'), 'day', 1))).toBe('2027-03-16')
+    expect(day(shiftDate(at('10:00'), 'week', -1))).toBe('2027-03-08')
+    expect(day(shiftDate(at('10:00', '2027-01-31'), 'month', 1))).toBe('2027-02-28')
   })
 })
 

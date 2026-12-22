@@ -13,7 +13,9 @@ import {
   formatLongDate,
   formatLongDay,
   formatMoney,
+  formatClockRange,
   formatMonth,
+  formatMonthTitle,
   formatMonthRange,
   formatPercent,
   formatPersonName,
@@ -98,6 +100,19 @@ describe('formatMonth', () => {
   it('names the month in Polish', () => {
     expect(formatMonth('2026-12')).toBe('grudzień 2026')
     expect(formatMonth('2027-01')).toBe('styczeń 2027')
+  })
+})
+
+describe('formatMonthTitle', () => {
+  it('names the month of a day with a capital letter', () => {
+    expect(formatMonthTitle('2026-12-16')).toBe('Grudzień 2026')
+  })
+})
+
+describe('formatClockRange', () => {
+  it('drops the minutes of whole hours', () => {
+    expect(formatClockRange('08:00:00', '16:00:00')).toBe('8–16')
+    expect(formatClockRange('08:30:00', '16:45:00')).toBe('8:30–16:45')
   })
 })
 
