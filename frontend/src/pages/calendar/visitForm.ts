@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 import type {
   Booking,
   CheckRequest,
+  LastService,
   Me,
   ScheduleCalendar,
   Service,
@@ -118,7 +119,11 @@ export type ServiceRow = {
   /** The price of the visit's row, else of the service. */
   price: string | null
   priceMax: string | null
+  /** The price was chosen for this visit, so it is saved instead of the price list's. */
+  ownPrice?: boolean
 }
+
+const cents = (price: string) => Math.round(Number(price) * 100)
 
 const LAST_START = LAST_TIME - TIME_STEP
 
@@ -245,8 +250,30 @@ export function checkRequest(day: string, rows: readonly ServiceRow[]): CheckReq
       starts_at: startsAt(day, row.time as string),
       duration_minutes: row.minutes as number,
       resource: row.resource,
+      ...(row.ownPrice && row.price !== null ? { price: row.price } : {}),
     })),
   }
+}
+
+/** What "Użyj" takes from the client's last visit with the service (UX-4). */
+export function lastChanges(last: LastService): Partial<ServiceRow> {
+  return { minutes: last.duration_minutes, price: last.price, priceMax: null, ownPrice: true }
+}
+
+/** Whether the row already has the last price and length, so there is nothing to use. */
+export function sameAsLast(row: ServiceRow, last: LastService): boolean {
+  return (
+    row.minutes === last.duration_minutes &&
+    row.priceMax === null &&
+    row.price !== null &&
+    cents(row.price) === cents(last.price)
+  )
+}
+
+/** "14.11", or "14.11.2025" for another year. */
+export function lastDay(last: LastService, today: Date): string {
+  const day = dayjs(last.starts_at).tz(APP_TIME_ZONE)
+  return day.format(day.isSame(dayjs(today).tz(APP_TIME_ZONE), 'year') ? 'D.MM' : 'D.MM.YYYY')
 }
 
 export type VisitSummary = {
@@ -256,8 +283,6 @@ export type VisitSummary = {
   price: string
   priceMax: string | null
 }
-
-const cents = (price: string) => Math.round(Number(price) * 100)
 
 /** "9:00", "11:45", 2 services and their prices, or null until every row has its time. */
 export function visitSummary(rows: readonly ServiceRow[]): VisitSummary | null {

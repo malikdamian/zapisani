@@ -33,6 +33,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiError, apiErrorMessages } from '../../api/client'
 import {
+  useBookingsLastServicesList,
   bookingsCheckCreate,
   useBookingsCalendarList,
   useBookingsCreate,
@@ -44,6 +45,7 @@ import type {
   Booking,
   BookingClient,
   CheckRequest,
+  LastService,
   Plan,
   Service,
   StaffMember,
@@ -64,6 +66,9 @@ import {
 import { clientName } from '../clients/clients'
 import { isActive, staffName, visitStart } from './calendar'
 import {
+  lastChanges,
+  lastDay,
+  sameAsLast,
   addRow,
   bookablePeople,
   type BusySpan,
@@ -249,6 +254,10 @@ function VisitForm({
   const [note, setNote] = useState(editing?.note ?? '')
   const [override, setOverride] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
+  const lastServices = useBookingsLastServicesList(
+    { client: client?.id ?? 0 },
+    { query: { enabled: client !== null } },
+  )
   const createClient = useClientsCreate({ mutation: { meta: { errorHandledInline: true } } })
   const createBooking = useBookingsCreate({ mutation: { meta: { errorHandledInline: true } } })
   const updateBooking = useBookingsPartialUpdate({
@@ -364,6 +373,7 @@ function VisitForm({
         resource: null,
         price: service?.price ?? null,
         priceMax: service?.price_max ?? null,
+        ownPrice: false,
       }),
     )
   }
@@ -489,6 +499,9 @@ function VisitForm({
             people={people}
             services={services.data ?? []}
             plan={plan}
+            last={
+              client ? lastServices.data?.find((item) => item.service === row.service) : undefined
+            }
             onService={(service) => pickService(index, service)}
             onChange={(changes) => update(changeRow(rows, index, changes))}
             onMoveUp={() => update(moveRowUp(rows, index))}
@@ -779,6 +792,7 @@ function ServiceRowFields({
   people,
   services,
   plan,
+  last,
   onService,
   onChange,
   onMoveUp,
@@ -791,6 +805,8 @@ function ServiceRowFields({
   people: readonly StaffMember[]
   services: readonly Service[]
   plan: Plan | undefined
+  /** What the client had the last time she had this service (UX-4). */
+  last: LastService | undefined
   onService: (service: Service | null) => void
   onChange: (changes: Partial<ServiceRow>) => void
   onMoveUp: () => void
@@ -830,7 +846,7 @@ function ServiceRowFields({
           {index + 1}
         </Badge>
         <Stack gap={6} style={{ flex: 1, minWidth: 0 }}>
-          <Grid gap="xs" align="flex-end">
+          <Grid gap="xs" align="flex-start">
             <Grid.Col span={{ base: 12, sm: 4 }}>
               <Select
                 label={label(t('visit.service'))}
@@ -911,7 +927,8 @@ function ServiceRowFields({
               />
             </Grid.Col>
             <Grid.Col span={{ base: 12, sm: 1 }}>
-              <Group gap={2} justify="flex-end" wrap="nowrap" pb={4}>
+              {/* Level with the fields, which have a label above them in the first row. */}
+              <Group gap={2} justify="flex-end" wrap="nowrap" pt={index === 0 && !isPhone ? 29 : 4}>
                 {index > 0 && (
                   <ActionIcon
                     variant="subtle"
@@ -941,11 +958,8 @@ function ServiceRowFields({
               <Group gap="xs">
                 <Text size="sm" c="dimmed">
                   {row.time && end !== null
-                    ? t('visit.until', {
-                        time: `${Math.floor(end / 60)}:${String(end % 60).padStart(2, '0')}`,
-                      })
+                    ? `${t('visit.until', { time: `${Math.floor(end / 60)}:${String(end % 60).padStart(2, '0')}` })} · `
                     : ''}
-                  {' · '}
                   {t('visit.station')}:
                 </Text>
                 {!service.resource_type ? (
@@ -989,7 +1003,42 @@ function ServiceRowFields({
                 ]
                   .filter(Boolean)
                   .join(' · ')}
+                {row.ownPrice &&
+                  row.price &&
+                  formatPrice(row.price) !== formatPrice(service.price, service.price_max) && (
+                    <Text span size="xs" c="dimmed" fw={400}>
+                      {' '}
+                      (
+                      {t('visitPanel.catalog', {
+                        price: formatPrice(service.price, service.price_max),
+                      })}
+                      )
+                    </Text>
+                  )}
               </Text>
+            </Group>
+          )}
+
+          {service && last && (
+            <Group gap="xs">
+              <Text size="sm" c="dimmed">
+                {t('visit.last', {
+                  price: formatPrice(last.price),
+                  minutes: last.duration_minutes,
+                  day: lastDay(last, new Date()),
+                })}
+              </Text>
+              {!sameAsLast(row, last) && (
+                <Anchor
+                  component="button"
+                  type="button"
+                  size="sm"
+                  aria-label={t('visit.useLastLabel', { service: service.name })}
+                  onClick={() => onChange(lastChanges(last))}
+                >
+                  {t('visit.useLast')}
+                </Anchor>
+              )}
             </Group>
           )}
 
