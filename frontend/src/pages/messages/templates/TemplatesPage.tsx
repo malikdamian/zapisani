@@ -52,6 +52,7 @@ const KIND_COLORS: Record<TemplateKind, string> = {
   moved: 'orange',
   cancelled: 'red',
   confirmation: 'gray',
+  freed_time: 'teal',
 }
 
 /** SMS i e-mail > Szablony (docs/mockups/step5/Szablony.dc.html). */
@@ -99,7 +100,9 @@ function TemplatesEditor({
   const when = useKindWhen(settings)
   const find = (k: TemplateKind, c: Channel) =>
     templates.find((template) => template.kind === k && template.channel === c)
-  const template = find(kind, channel)
+  // The SMS with a freed time has no e-mail version.
+  const shown = find(kind, channel) ? channel : 'sms'
+  const template = find(kind, shown)
 
   return (
     <Group align="flex-start" gap="md" wrap="wrap">
@@ -124,9 +127,9 @@ function TemplatesEditor({
         <Editor
           key={`${template.id}-${template.text}-${template.subject}`}
           template={template}
-          other={find(kind, channel === 'sms' ? 'email' : 'sms')}
+          other={find(kind, shown === 'sms' ? 'email' : 'sms')}
           settings={settings}
-          channel={channel}
+          channel={shown}
           onChannel={onChannel}
         />
       )}
@@ -218,15 +221,17 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
             <Title order={3} size="h4" style={{ flex: 1 }}>
               {t(`messaging.kinds.${template.kind}`)}
             </Title>
-            <SegmentedControl
-              size="xs"
-              value={channel}
-              onChange={(value) => onChannel(value as Channel)}
-              data={[
-                { value: 'sms', label: 'SMS' },
-                { value: 'email', label: t('messaging.channels.email') },
-              ]}
-            />
+            {other && (
+              <SegmentedControl
+                size="xs"
+                value={channel}
+                onChange={(value) => onChannel(value as Channel)}
+                data={[
+                  { value: 'sms', label: 'SMS' },
+                  { value: 'email', label: t('messaging.channels.email') },
+                ]}
+              />
+            )}
             <Switch
               label={t('messaging.templates.enabled')}
               checked={enabled}

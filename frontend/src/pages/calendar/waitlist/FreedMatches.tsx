@@ -1,6 +1,6 @@
 import { Box, Button, Group, Paper, Stack, Text } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
-import { IconPhone } from '@tabler/icons-react'
+import { IconMessage, IconPhone } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -10,6 +10,7 @@ import { useWaitlistMatchesList } from '../../../api/generated/waitlist/waitlist
 import { useCurrentUser } from '../../../auth/useMe'
 import { formatPhone, formatTimeRange, formatWeekdayDate } from '../../../lib/format'
 import { clientName } from '../../clients/clients'
+import { SendMessageModal } from '../../messages/send/SendMessageModal'
 import { staffName } from '../calendar'
 import { bookablePeople } from '../visitForm'
 import type { VisitDraft } from '../VisitModal'
@@ -81,6 +82,7 @@ function MatchRow({
   // Easier to hit with a finger; the side panel of the desktop is narrow.
   const size = useMediaQuery('(max-width: 48em)') ? 'sm' : 'xs'
   const [noting, setNoting] = useState(false)
+  const [sending, setSending] = useState(false)
   const { entry } = match
   const { phone } = entry.client_info
   const offer = { staff_member: person, starts_at: match.starts_at }
@@ -144,6 +146,14 @@ function MatchRow({
         <Button
           size={size}
           variant="default"
+          leftSection={<IconMessage size={14} />}
+          onClick={() => setSending(true)}
+        >
+          {t('waitlist.sms')}
+        </Button>
+        <Button
+          size={size}
+          variant="default"
           aria-expanded={noting}
           onClick={() => setNoting(!noting)}
         >
@@ -169,6 +179,13 @@ function MatchRow({
           ))}
         </Group>
       )}
+      <SendMessageModal
+        opened={sending}
+        onClose={() => setSending(false)}
+        channel="sms"
+        clientName={clientName(entry.client_info)}
+        offer={{ entry: entry.id, ...offer }}
+      />
     </Stack>
   )
 }

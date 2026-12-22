@@ -22,10 +22,10 @@ import {
   useMessagingSendCreate,
   useMessagingSendPreviewCreate,
 } from '../../../api/generated/messaging/messaging'
-import type { SendPreview } from '../../../api/generated/model'
+import type { OfferRequest, SendPreview } from '../../../api/generated/model'
 import { useCurrentUser } from '../../../auth/useMe'
 import { formatMoney, formatPhone } from '../../../lib/format'
-import { TEMPLATE_KINDS, type TemplateKind } from '../messaging'
+import { type TemplateKind, VISIT_TEMPLATE_KINDS } from '../messaging'
 
 type Channel = 'sms' | 'email'
 type Choice = TemplateKind | 'none'
@@ -38,9 +38,11 @@ type Props = {
   clientName: string
   bookingId?: number
   clientId?: number
+  /** A freed time for a client from the waitlist (WL-4), who gets the message. */
+  offer?: OfferRequest
 }
 
-/** "Wyślij SMS" / "Wyślij e-mail": a manual message from a visit or a client card. */
+/** "Wyślij SMS" / "Wyślij e-mail": a manual message from a visit, a client card or the waitlist. */
 export function SendMessageModal(props: Props) {
   const { t } = useTranslation()
   return (
@@ -56,17 +58,24 @@ export function SendMessageModal(props: Props) {
   )
 }
 
-function SendForm({ onClose, channel, bookingId, clientId }: Props) {
+function SendForm({ onClose, channel, bookingId, clientId, offer }: Props) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const queryClient = useQueryClient()
-  const [choice, setChoice] = useState<Choice>(bookingId ? 'confirmation' : 'none')
+  const [choice, setChoice] = useState<Choice>(
+    offer ? 'freed_time' : bookingId ? 'confirmation' : 'none',
+  )
   const [subject, setSubject] = useState('')
   const [text, setText] = useState('')
   const [ignoreConsent, setIgnoreConsent] = useState(false)
   const [preview, setPreview] = useState<SendPreview>()
   const [error, setError] = useState<string>()
-  const target = { booking: bookingId ?? null, client: clientId ?? null, channel }
+  const target = {
+    booking: bookingId ?? null,
+    client: clientId ?? null,
+    offer: offer ?? null,
+    channel,
+  }
   const inline = { mutation: { meta: { errorHandledInline: true } } }
   // Two calls: TanStack runs the callbacks of a mutate() only for the latest call of a hook.
   const { mutate: fillTemplate } = useMessagingSendPreviewCreate(inline)
@@ -120,7 +129,13 @@ function SendForm({ onClose, channel, bookingId, clientId }: Props) {
       {
         onSuccess: (message) => {
           void queryClient.invalidateQueries({
-            predicate: (query) => String(query.queryKey[0]).startsWith('/api/messaging/'),
+            predicate: (query) => {
+              const key = String(query.queryKey[0])
+              return (
+                key.startsWith('/api/messaging/') ||
+                (offer !== undefined && key.startsWith('/api/waitlist/'))
+              )
+            },
           })
           notifications.show({
             color: message.status === 'sent' ? 'green' : 'orange',
@@ -153,20 +168,22 @@ function SendForm({ onClose, channel, bookingId, clientId }: Props) {
           {channel === 'sms' ? formatPhone(preview.to) : preview.to}
         </Text>
       )}
-      <Stack gap={6}>
-        <Text size="sm" fw={600}>
-          {t('sendMessage.template')}
-        </Text>
-        <Chip.Group value={choice} onChange={(value) => setChoice(value as Choice)}>
-          <Group gap={6}>
-            {[...TEMPLATE_KINDS, 'none' as const].map((kind) => (
-              <Chip key={kind} value={kind} size="sm">
-                {kind === 'none' ? t('sendMessage.noTemplate') : t(`messaging.kinds.${kind}`)}
-              </Chip>
-            ))}
-          </Group>
-        </Chip.Group>
-      </Stack>
+      {!offer && (
+        <Stack gap={6}>
+          <Text size="sm" fw={600}>
+            {t('sendMessage.template')}
+          </Text>
+          <Chip.Group value={choice} onChange={(value) => setChoice(value as Choice)}>
+            <Group gap={6}>
+              {[...VISIT_TEMPLATE_KINDS, 'none' as const].map((kind) => (
+                <Chip key={kind} value={kind} size="sm">
+                  {kind === 'none' ? t('sendMessage.noTemplate') : t(`messaging.kinds.${kind}`)}
+                </Chip>
+              ))}
+            </Group>
+          </Chip.Group>
+        </Stack>
+      )}
       {channel === 'email' && (
         <TextInput
           label={t('messaging.templates.subject')}
@@ -201,6 +218,11 @@ function SendForm({ onClose, channel, bookingId, clientId }: Props) {
             </Text>
           )}
         </Group>
+      )}
+      {offer && (
+        <Text size="sm" c="dimmed">
+          {t('sendMessage.notHeld')}
+        </Text>
       )}
       {preview?.problem && (
         <Alert color={canIgnore ? 'orange' : 'red'} variant="light">

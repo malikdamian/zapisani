@@ -757,10 +757,11 @@
     },
     "slots": {
       "check": "Sprawdź terminy",
+      "sms": "Wyślij SMS z terminem {{slot}}",
       "short": "Terminy",
       "title": "Najbliższe pasujące terminy",
       "none": "Brak pasujących terminów w ciągu 14 dni",
-      "hint": "Kliknij termin, aby otworzyć wypełniony formularz wizyty.",
+      "hint": "Kliknij termin, aby otworzyć wypełniony formularz wizyty. Ikona obok wysyła SMS z tym terminem.",
       "noneHint": "Gdy coś się zwolni, podpowiemy to przy odwołanej lub przeniesionej wizycie.",
       "notYours": "Szare terminy są u osób, do których nie możesz umawiać wizyt.",
       "failed": "Nie udało się sprawdzić terminów."
@@ -802,9 +803,10 @@
     "addedBy": "dodał(a) {{name}}",
     "noContact": "jeszcze nie dzwoniono",
     "lastContact": "{{result}}, {{when}}",
+    "sms": "SMS",
+    "smsOffer": "SMS o terminie {{offer}}: {{status}}",
     "results": {
       "offered": "zaproponowano termin",
-      "sent": "wysłano wiadomość",
       "no_answer": "nie odebrała",
       "declined": "odmówiła",
       "thinking": "zastanawia się"
@@ -2576,6 +2578,7 @@
       "moved": "po przeniesieniu, jeśli było przypomnienie",
       "cancelled": "gdy salon odwołuje wizytę",
       "confirmation": "tylko ręcznie z wizyty",
+      "freed_time": "tylko ręcznie, do klientki z listy oczekujących",
       "reminderTimings": {
         "2h": "2 h przed wizytą",
         "12h": "12 h przed wizytą",
@@ -2744,6 +2747,7 @@
     "template": "Szablon",
     "noTemplate": "Bez szablonu",
     "stripped": "Wyślemy bez polskich znaków.",
+    "notHeld": "Termin nie jest rezerwowany. Dostanie go osoba, która pierwsza oddzwoni.",
     "ignoreConsent": "Wyślij mimo braku zgody (np. klientka poprosiła o tę wiadomość)",
     "sent": "Wysłano na {{to}}.",
     "retrying": "Dostawca nie odpowiada: wiadomość wyjdzie przy kolejnej próbie."
