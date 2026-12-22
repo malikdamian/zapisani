@@ -16,4 +16,9 @@ export interface VisitRequest {
   items: ItemInputRequest[]
   /** Save despite the warnings (needs override_booking_rules). */
   accept_warnings?: boolean
+  /**
+   * The client's waitlist entry this visit answers; it leaves the list with it.
+   * @nullable
+   */
+  waitlist_entry?: number | null
 }

@@ -23,8 +23,10 @@ from .models import (
     BookingSource,
     BookingStatus,
     CancelReason,
+    WaitlistEntry,
 )
 from .rules import ItemRequest, Plan, plan_visit
+from .waitlist import check_bookable, mark_booked
 
 S = BookingStatus
 
@@ -67,6 +69,8 @@ class VisitData:
     items: Sequence[ItemRequest]
     note: str = ""
     source: str = BookingSource.STAFF
+    # Booked from the waitlist: the visit takes the client off it.
+    waitlist_entry: WaitlistEntry | None = None
 
 
 @dataclass
@@ -194,6 +198,8 @@ def create_visit(membership: Membership, data: VisitData, accept_warnings: bool 
         [request.staff_member.pk for request in data.items],
         [request.starts_at for request in data.items],
     )
+    if data.waitlist_entry is not None:
+        check_bookable(data.waitlist_entry, data.client)
     plan = plan_visit(membership.tenant, data.items)
     _check_plan(plan, membership, accept_warnings)
     booking = Booking(
@@ -208,6 +214,8 @@ def create_visit(membership: Membership, data: VisitData, accept_warnings: bool 
     def save() -> None:
         booking.save()
         _write_items(booking, plan)
+        if data.waitlist_entry is not None:
+            mark_booked(data.waitlist_entry, booking)
 
     _save_or_explain(booking, data.items, save)
     return booking

@@ -3,7 +3,12 @@
 from typing import ClassVar, Self
 
 from django.contrib.postgres.constraints import ExclusionConstraint
-from django.contrib.postgres.fields import DateTimeRangeField, RangeBoundary, RangeOperators
+from django.contrib.postgres.fields import (
+    ArrayField,
+    DateTimeRangeField,
+    RangeBoundary,
+    RangeOperators,
+)
 from django.db import models
 from django.db.models import F, Func, Q
 from django.utils.translation import gettext, pgettext_lazy
@@ -216,3 +221,145 @@ class BookingItem(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.service} {self.starts_at:%Y-%m-%d %H:%M}"
+
+
+class WaitlistStatus(models.TextChoices):
+    WAITING = "waiting", pgettext_lazy("waitlist", "Waiting")
+    BOOKED = "booked", pgettext_lazy("waitlist", "Booked")
+    CLOSED = "closed", pgettext_lazy("waitlist", "Taken off the list")
+
+
+class WaitlistEntry(TenantScopedModel):
+    """A client waiting for a time that is taken (DECISIONS.md "Waitlist"). Whether her last
+    date has passed is worked out when read, so no job has to change the status."""
+
+    client = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="waitlist_entries", verbose_name=_("client")
+    )
+    service = models.ForeignKey(
+        Service, on_delete=models.PROTECT, related_name="+", verbose_name=_("service")
+    )
+    duration_minutes = models.PositiveSmallIntegerField(
+        _("duration (min)"), null=True, blank=True, help_text=_("Empty: the service's length.")
+    )
+    staff_members = models.ManyToManyField(
+        StaffMember,
+        blank=True,
+        related_name="waitlist_entries",
+        verbose_name=_("people"),
+        help_text=_("Empty: anyone who does the service."),
+    )
+    date_from = models.DateField(_("from day"))
+    date_to = models.DateField(_("to day"))
+    # 0 is Monday, as in the opening hours; empty means any day.
+    weekdays = ArrayField(
+        models.PositiveSmallIntegerField(), default=list, blank=True, verbose_name=_("weekdays")
+    )
+    time_from = models.TimeField(_("from hour"), null=True, blank=True)
+    time_to = models.TimeField(_("to hour"), null=True, blank=True)
+    note = models.CharField(_("note"), max_length=500, blank=True, default="")
+    status = models.CharField(
+        _("status"),
+        max_length=10,
+        choices=WaitlistStatus.choices,
+        default=WaitlistStatus.WAITING,
+    )
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="waitlist_entries",
+        verbose_name=_("visit"),
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("added by"),
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("created_by",)
+
+    class Meta:
+        verbose_name = _("waitlist entry")
+        verbose_name_plural = _("waitlist entries")
+        # The longest waiting client is called first.
+        ordering = ["created_at", "pk"]
+        indexes = [models.Index(fields=["tenant", "status", "date_to"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(date_to__gte=F("date_from")), name="bookings_waitlist_dates_in_order"
+            ),
+            models.CheckConstraint(
+                condition=Q(time_from__isnull=True)
+                | Q(time_to__isnull=True)
+                | Q(time_to__gt=F("time_from")),
+                name="bookings_waitlist_hours_in_order",
+            ),
+            models.CheckConstraint(
+                condition=Q(status=WaitlistStatus.BOOKED, booking__isnull=False)
+                | (~Q(status=WaitlistStatus.BOOKED) & Q(booking__isnull=True)),
+                name="bookings_waitlist_booking_when_booked",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.client}: {self.service}"
+
+
+class ContactResult(models.TextChoices):
+    OFFERED = "offered", pgettext_lazy("waitlist contact", "Time offered")
+    NO_ANSWER = "no_answer", pgettext_lazy("waitlist contact", "No answer")
+    DECLINED = "declined", pgettext_lazy("waitlist contact", "Declined")
+    THINKING = "thinking", pgettext_lazy("waitlist contact", "Thinking it over")
+
+
+class WaitlistContact(TenantScopedModel):
+    """A call or a message to a waiting client, so nobody calls her twice."""
+
+    entry = models.ForeignKey(
+        WaitlistEntry,
+        on_delete=models.PROTECT,
+        related_name="contacts",
+        verbose_name=_("waitlist entry"),
+    )
+    result = models.CharField(_("result"), max_length=10, choices=ContactResult.choices)
+    # The time she was offered, if any: a refusal counts only for this one.
+    starts_at = models.DateTimeField(_("offered time"), null=True, blank=True)
+    staff_member = models.ForeignKey(
+        StaffMember,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("staff member"),
+    )
+    message = models.ForeignKey(
+        "messaging.Message",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="waitlist_contacts",
+        verbose_name=_("message"),
+    )
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("noted by"),
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("waitlist contact")
+        verbose_name_plural = _("waitlist contacts")
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"{self.entry}: {self.get_result_display()}"
