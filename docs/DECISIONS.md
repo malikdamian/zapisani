@@ -523,7 +523,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   column header (day view) or under the date (week view); a line marks the current time.
 - Tile: background in the person's colour, a bar in the status colour (blue scheduled, green
   confirmed, grey completed, red cancelled or no-show); text time, client, service, phone and an
-  alert icon. A completed visit is dimmed, a no-show is a clearly red tile, and a cancelled visit
+  alert icon. Small icons say more without opening the visit (UX-3): past and not checked out, the
+  client's first visit, a note, confirmed, checked out; at most three, the most important first,
+  one on a short tile, explained in the "?" legend. A completed visit is dimmed, a no-show is a clearly red tile, and a cancelled visit
   is pale and struck through. Status filter: all (default), active, completed, cancelled.
 - New visit: start times in 5-minute steps at any time of the day (15 when clicking the grid);
   outside the opening hours or the shift it gets the rule 3 warning and needs

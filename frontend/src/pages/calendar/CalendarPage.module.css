@@ -51,9 +51,37 @@
 }
 
 .tile {
+  container-type: size;
   height: 100%;
   overflow: hidden;
-  line-height: 1.25;
+  line-height: 1.1;
+}
+
+/* The service takes only whole lines: none, one or two by the room under the client (13 px a
+   line), instead of a line cut in half. An hour on a laptop has just room for one. */
+.service {
+  display: none;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+@container (height >= 40px) {
+  .service {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+  }
+}
+
+@container (height >= 54px) {
+  .service {
+    -webkit-line-clamp: 2;
+  }
+}
+
+.icons {
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* 5-minute slots for moving visits; only the quarters keep a line. */

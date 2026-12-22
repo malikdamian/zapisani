@@ -297,6 +297,29 @@ export type CalendarEvent = VisitEvent & {
   color: string
   /** The visit under the pointer, or null when it leaves. */
   onHover?: (booking: number | null) => void
+  /** Its details are open in the panel, so it needs no tooltip. */
+  opened: boolean
+  icons: TileIcon[]
+}
+
+/** What a tile says with small icons (UX-3), the most important first. */
+export const TILE_ICONS = ['alert', 'overdue', 'firstVisit', 'note', 'confirmed', 'paid'] as const
+export type TileIcon = (typeof TILE_ICONS)[number]
+const MAX_ICONS = 3
+
+export function tileIcons(booking: Booking, now: Date, short = false): TileIcon[] {
+  const active = isActive(booking.status)
+  const open = booking.status === 'scheduled' || booking.status === 'confirmed'
+  const end = visitEnd(booking)
+  const shown: Record<TileIcon, boolean> = {
+    alert: Boolean(booking.client_info.alert),
+    overdue: open && end !== undefined && new Date(end) < now,
+    firstVisit: active && booking.first_visit,
+    note: Boolean(booking.note),
+    confirmed: booking.status === 'confirmed',
+    paid: Boolean(booking.sale),
+  }
+  return TILE_ICONS.filter((icon) => shown[icon]).slice(0, short ? 1 : MAX_ICONS)
 }
 
 /** Tile colours: the person's colour with a bar in the status colour (mockup "Kalendarz");
