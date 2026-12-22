@@ -22,6 +22,8 @@ export type CheckoutLine = {
   listCents: number | null
   /** The price range of a service: its final price is typed. */
   range: { min: number; max: number } | null
+  /** A service's price list today, for "w cenniku: X zł" next to another price (FIX-3). */
+  catalog: { min: number; max: number | null } | null
   vatRate: '23' | '8'
   free: boolean
   /** A discount typed by hand; null follows the client's discount. */
@@ -73,6 +75,10 @@ export function linesFromDraft(draft: Draft): CheckoutLine[] {
     staffMember: item.staff_member,
     listCents: item.price_max ? null : toCents(item.price),
     range: item.price_max ? { min: toCents(item.price), max: toCents(item.price_max) } : null,
+    catalog: {
+      min: toCents(item.catalog_price),
+      max: item.catalog_price_max ? toCents(item.catalog_price_max) : null,
+    },
     vatRate: item.vat_rate,
     free: false,
     discountCents: null,
@@ -94,6 +100,7 @@ export function serviceLine(service: Service, staffMember: number | null): Check
     staffMember,
     listCents: range ? null : toCents(service.price),
     range,
+    catalog: { min: toCents(service.price), max: range ? range.max : null },
     vatRate: service.vat_rate ?? '23',
     free: false,
     discountCents: null,
@@ -112,6 +119,7 @@ export function productLine(): CheckoutLine {
     staffMember: null,
     listCents: null,
     range: null,
+    catalog: null,
     vatRate: '23',
     free: false,
     discountCents: null,
@@ -143,9 +151,13 @@ export function checkoutTotals(lines: readonly CheckoutLine[], discount: ClientD
   )
 }
 
-export function outsideRange(line: CheckoutLine): boolean {
-  const { range, listCents } = line
-  return range !== null && listCents !== null && (listCents < range.min || listCents > range.max)
+/** A typed price the price list does not give: shown with "w cenniku", never refused. */
+export function offCatalog(line: CheckoutLine): boolean {
+  const { catalog, listCents } = line
+  if (catalog === null || listCents === null) return false
+  return catalog.max === null
+    ? listCents !== catalog.min
+    : listCents < catalog.min || listCents > catalog.max
 }
 
 /** Lines that cannot be saved yet: a price to type, a product without a name or a service. */
@@ -233,11 +245,7 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
     name: line.kind === 'product' ? line.name.trim() : undefined,
     recipient_name: line.kind === 'voucher' ? line.recipient.trim() : undefined,
     staff_member: line.staffMember,
-    // A fixed price comes from the price list; the API wants only typed ones.
-    list_price:
-      (line.range || line.kind !== 'service') && line.listCents !== null
-        ? fromCents(line.listCents)
-        : null,
+    list_price: line.listCents === null ? null : fromCents(line.listCents),
     discount: line.free ? '0.00' : fromCents(lineDiscount(line, discount)),
     is_free: line.free,
     purchase_cost: line.purchaseCents === null ? null : fromCents(line.purchaseCents),

@@ -71,6 +71,12 @@ export function mayClose(booking: Booking, me: Me): boolean {
   return booking.items.every((item) => item.staff_member === me.staff_member)
 }
 
+/** Who may change or close a planned visit may change its prices (FIX-3, as the API). */
+export function mayChangePrice(booking: Booking, me: Me, now = new Date()): boolean {
+  const open = booking.status === 'scheduled' || booking.status === 'confirmed'
+  return open && !booking.sale && (mayChange(booking, me, now) || mayClose(booking, me))
+}
+
 export function visitActions(booking: Booking, me: Me, now = new Date()): VisitAction[] {
   const open = booking.status === 'scheduled' || booking.status === 'confirmed'
   const closes: VisitAction[] = open && mayClose(booking, me) ? ['checkout'] : []

@@ -50,6 +50,7 @@ import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
+import { ItemPrice } from './ItemPrice'
 import { canDrag } from './move'
 import { canBook } from './visitForm'
 import { VisitMessages } from './VisitMessages'
@@ -58,6 +59,7 @@ import {
   actionLayout,
   CANCEL_REASONS,
   cancelStatus,
+  mayChangePrice,
   type VisitAction,
   visitActions,
   visitStart,
@@ -101,6 +103,7 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
   const items = visitItems(booking)
   const total = visitPrice(booking)
   const layout = actionLayout(visitActions(booking, me))
+  const pricing = mayChangePrice(booking, me)
 
   const refresh = () =>
     queryClient.invalidateQueries({
@@ -233,9 +236,7 @@ export function VisitPanel({ booking, onClose, onEdit, onMove, onAgain }: Props)
                     .join(' · ')}
                 </Text>
               </Stack>
-              <Text size="sm" fw={600} style={{ flex: 'none' }}>
-                {formatPrice(item.price, item.price_max)}
-              </Text>
+              <ItemPrice booking={booking} item={item} service={service} editable={pricing} />
             </Group>
           )
         })}

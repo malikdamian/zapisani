@@ -9,7 +9,7 @@ import {
   incompleteLines,
   lineDiscount,
   linesFromDraft,
-  outsideRange,
+  offCatalog,
   type PaymentState,
   paymentParts,
   productLine,
@@ -87,13 +87,16 @@ describe('lines', () => {
     expect(lineDiscount({ ...manicure, free: true }, on)).toBe(14000)
   })
 
-  it('adds up the totals and spots a price outside the range', () => {
+  it('adds up the totals and spots a price the price list does not give', () => {
     const [manicure, lips] = linesFromDraft(draft)
     const typed = { ...lips, listCents: 120000 }
 
     expect(checkoutTotals([manicure, typed], on)).toEqual({ total: 120600, discounts: 13400 })
-    expect(outsideRange(typed)).toBe(true)
-    expect(outsideRange({ ...lips, listCents: 100000 })).toBe(false)
+    expect(offCatalog(typed)).toBe(true)
+    expect(offCatalog({ ...lips, listCents: 100000 })).toBe(false)
+    expect(offCatalog(manicure)).toBe(false)
+    expect(offCatalog({ ...manicure, listCents: 20000 })).toBe(true)
+    expect(offCatalog({ ...productLine(), listCents: 4500 })).toBe(false)
   })
 })
 
@@ -147,7 +150,7 @@ describe('saleRequest', () => {
           service: null,
           name: undefined,
           staff_member: 5,
-          list_price: null,
+          list_price: '140.00',
           discount: '14.00',
           is_free: false,
           purchase_cost: null,
