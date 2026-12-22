@@ -305,6 +305,47 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/bookings/{id}/price/:
+    patch:
+      operationId: bookings_price_partial_update
+      description: |-
+        Changes the price of one service of a planned visit (FIX-3), for whoever may change
+        or close the visit.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this visit.
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPriceChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPriceChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPriceChangeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+          description: ''
   /api/bookings/{id}/status/:
     post:
       operationId: bookings_status_create
@@ -4569,7 +4610,8 @@ paths:
       operationId: sales_create
       description: |-
         Closes a visit (completing it) or saves a front-desk sale, with its revenue entries.
-        Prices outside a range give ``warnings`` unless ``accept_warnings``. 409 with the
+        Any price may be typed for a service (FIX-3); a range needs one. Voucher problems give
+        ``warnings`` unless ``accept_warnings``. 409 with the
         current visit when it changed after ``version``.
       tags:
       - sales
@@ -9366,10 +9408,23 @@ components:
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           nullable: true
           description: 'Set for a price range: the final price must be typed.'
+        catalog_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: 'The price list today, for "w cenniku: X zł" next to another
+            price.'
+        catalog_price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
         vat_rate:
           $ref: '#/components/schemas/ServiceVatRateEnum'
       required:
       - booking_item
+      - catalog_price
+      - catalog_price_max
       - name
       - price
       - price_max
@@ -11918,6 +11973,21 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+    PatchedPriceChangeRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          description: The version the change started from; 409 when the visit changed
+            meanwhile.
+        item:
+          type: integer
+          description: The visit service whose price changes.
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          description: The new price; it replaces the copied price and range.
     PatchedRecurringExpenseRequest:
       type: object
       description: |-
@@ -14027,7 +14097,7 @@ components:
         accept_warnings:
           type: boolean
           default: false
-          description: Save although a price is outside its range.
+          description: Save despite the warnings, e.g. about a voucher.
         send_after_visit:
           type: boolean
           default: true

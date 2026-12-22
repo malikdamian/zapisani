@@ -233,7 +233,7 @@ def test_a_sale_of_free_items_only_needs_no_payment(owner, salon):
 # --- Prices and payments -----------------------------------------------------------------------
 
 
-def test_a_price_range_needs_the_final_price(owner, salon):
+def test_a_price_range_needs_the_final_price_and_any_price_is_allowed(owner, salon):
     booking = visit(salon, price="150", price_max="250")
 
     missing = checkout(owner, booking)
@@ -243,34 +243,56 @@ def test_a_price_range_needs_the_final_price(owner, salon):
         items=service_items(booking, list_price="300.00"),
         payments=[{"method": "card", "amount": "300.00"}],
     )
-    accepted = checkout(
-        owner,
-        booking,
-        items=service_items(booking, list_price="300.00"),
-        payments=[{"method": "card", "amount": "300.00"}],
-        accept_warnings=True,
-    )
 
     assert missing.json() == {
         "items": [f"Wpisz cenę końcową usługi Manicure hybrydowy: cennik podaje {RANGE}."]
     }
-    assert outside.json() == {
-        "warnings": [f"Cena usługi Manicure hybrydowy jest poza zakresem {RANGE}."]
-    }
-    assert accepted.status_code == 201
+    assert outside.status_code == 201
 
 
-def test_a_fixed_price_cannot_be_changed_and_every_visit_service_must_be_there(owner, salon):
+@pytest.mark.parametrize(
+    ("list_price", "discount", "paid"),
+    [
+        ("200.00", "0.00", "200.00"),
+        ("200.00", "20.00", "180.00"),
+        ("90.00", "0.00", "90.00"),
+        ("90.00", "9.00", "81.00"),
+    ],
+    ids=["higher", "higher-discount", "lower", "lower-discount"],
+)
+def test_a_fixed_price_can_be_changed_and_counts_everywhere(
+    owner, salon, list_price, discount, paid
+):
+    CommissionRate.objects.create(
+        tenant=salon.tenant, staff_member=salon.ania, rate=Decimal(50), valid_from=PAST_MONDAY
+    )
+    booking = visit(salon)
+
+    response = checkout(
+        owner,
+        booking,
+        items=service_items(booking, list_price=list_price, discount=discount),
+        payments=[{"method": "card", "amount": paid}],
+    )
+
+    assert response.status_code == 201, response.json()
+    item = response.json()["items"][0]
+    assert (item["list_price"], item["price"], response.json()["total"]) == (
+        list_price,
+        paid,
+        paid,
+    )
+    assert item["commission_amount"] == str((Decimal(paid) / 2).quantize(Decimal("0.01")))
+    assert entries(response.json()["id"]) == [(RevenueKey.TREATMENTS, "card", paid)]
+
+
+def test_every_visit_service_must_be_there(owner, salon):
     booking = visit(salon)
     add_item(salon, booking, salon.consultation, salon.ola, at(11), "0")
     first = service_items(booking)[:1]
 
-    changed = checkout(owner, booking, items=[first[0] | {"list_price": "100.00"}])
     missing = checkout(owner, booking, items=first)
 
-    assert changed.json()["items"][0] == (
-        "Cena usługi Manicure hybrydowy jest stała; zamiast tego daj rabat."
-    )
     assert missing.json()["items"] == [
         "W rozliczeniu muszą być wszystkie usługi wizyty (jeśli nic nie kosztuje, zaznacz "
         "gratis): Konsultacja."
@@ -593,6 +615,8 @@ def test_the_draft_has_the_visit_services_and_the_client_discounts(owner, salon)
             "staff_member_name": "Ania Kowal",
             "price": "150.00",
             "price_max": "250.00",
+            "catalog_price": "120.00",
+            "catalog_price_max": None,
             "vat_rate": "23",
         }
     ]

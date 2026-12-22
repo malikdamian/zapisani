@@ -33,6 +33,7 @@ import type {
   HistoryEntry,
   MonthDay,
   PaginatedBookingList,
+  PatchedPriceChangeRequest,
   PatchedVisitChangeRequest,
   Plan,
   QuickSearchResult,
@@ -664,6 +665,99 @@ export function useBookingsHistoryList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getBookingsPricePartialUpdateUrl = (id: number) => {
+  return `/api/bookings/${id}/price/`
+}
+
+/**
+ * Changes the price of one service of a planned visit (FIX-3), for whoever may change
+ * or close the visit.
+ */
+export const bookingsPricePartialUpdate = async (
+  id: number,
+  patchedPriceChangeRequest?: PatchedPriceChangeRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Booking> => {
+  return apiFetch<Booking>(getBookingsPricePartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedPriceChangeRequest),
+  })
+}
+
+export const getBookingsPricePartialUpdateMutationKey = () =>
+  ['bookingsPricePartialUpdate'] as const
+
+export const getBookingsPricePartialUpdateMutationOptions = <
+  TError = ErrorType<Booking>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bookingsPricePartialUpdate>>,
+    TError,
+    BookingsPricePartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bookingsPricePartialUpdate>>,
+  TError,
+  BookingsPricePartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getBookingsPricePartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bookingsPricePartialUpdate>>,
+    BookingsPricePartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return bookingsPricePartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BookingsPricePartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsPricePartialUpdate>>
+>
+export type BookingsPricePartialUpdateMutationBody = PatchedPriceChangeRequest | undefined
+export type BookingsPricePartialUpdateMutationError = ErrorType<Booking>
+export type BookingsPricePartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedPriceChangeRequest
+}
+
+/**
+ * Changes the price of one service of a planned visit (FIX-3), for whoever may change
+ * or close the visit.
+ */
+export const useBookingsPricePartialUpdate = <TError = ErrorType<Booking>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof bookingsPricePartialUpdate>>,
+      TError,
+      BookingsPricePartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof bookingsPricePartialUpdate>>,
+  TError,
+  BookingsPricePartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getBookingsPricePartialUpdateMutationOptions(options), queryClient)
+}
 export const getBookingsStatusCreateUrl = (id: number) => {
   return `/api/bookings/${id}/status/`
 }

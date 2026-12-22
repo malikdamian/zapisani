@@ -1,4 +1,5 @@
 import datetime as dt
+from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -48,6 +49,7 @@ from .visits import (
     VersionConflict,
     VisitChanges,
     VisitData,
+    change_price,
     change_status,
     create_visit,
     update_visit,
@@ -280,6 +282,19 @@ class StatusChangeSerializer(serializers.Serializer[None]):
         required=False,
         default=False,
         help_text='"Powiadom klientkę": a message when the salon cancels a visit that is ahead.',
+    )
+
+
+class PriceChangeSerializer(serializers.Serializer[None]):
+    version = serializers.IntegerField(
+        help_text="The version the change started from; 409 when the visit changed meanwhile."
+    )
+    item = serializers.IntegerField(help_text="The visit service whose price changes.")
+    price = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        min_value=Decimal(0),
+        help_text="The new price; it replaces the copied price and range.",
     )
 
 
@@ -532,6 +547,29 @@ class BookingViewSet(
                 values["cancel_reason"],
                 values["cancel_note"],
                 values["notify_client"],
+            )
+        except VersionConflict as conflict:
+            return self._conflict(conflict)
+        return self._fresh(booking)
+
+    @extend_schema(
+        request=PriceChangeSerializer, responses={200: BookingSerializer, 409: BookingSerializer}
+    )
+    @action(detail=True, methods=["patch"], url_path="price")
+    def set_price(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Changes the price of one service of a planned visit (FIX-3), for whoever may change
+        or close the visit."""
+        booking = self.get_object()
+        data = PriceChangeSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        try:
+            booking = change_price(
+                current_membership(request),
+                booking,
+                values["version"],
+                values["item"],
+                values["price"],
             )
         except VersionConflict as conflict:
             return self._conflict(conflict)

@@ -60,7 +60,8 @@ class ItemInput:
     service: Service | None = None
     name: str = ""
     staff_member: StaffMember | None = None
-    # Required for a price range and for products; otherwise the price list's price.
+    # Required for a price range and for products; a service without it keeps the visit's or
+    # the price list's price. Any other price is allowed (FIX-3).
     list_price: Decimal | None = None
     discount: Decimal = ZERO
     is_free: bool = False
@@ -184,27 +185,17 @@ def _service_item(
             return None
         low, high = service.price, service.price_max
         person = entry.staff_member
-    if high is None:
-        if entry.list_price is not None and entry.list_price != low:
-            built.errors.append(
-                _("The price of %(name)s is fixed; give a discount instead.")
-                % {"name": service.name}
-            )
-            return None
+    if entry.list_price is not None:
+        # The form shows "w cenniku: X zł" next to another price; the price itself is allowed.
+        list_price = entry.list_price
+    elif high is None:
         list_price = low
-    elif entry.list_price is None:
+    else:
         built.errors.append(
             _("Enter the final price of %(name)s: the price list gives %(range)s.")
             % {"name": service.name, "range": _price_range(low, high)}
         )
         return None
-    else:
-        list_price = entry.list_price
-        if not low <= list_price <= high:
-            built.warnings.append(
-                _("The price of %(name)s is outside its range %(range)s.")
-                % {"name": service.name, "range": _price_range(low, high)}
-            )
     return SaleItem(
         kind=SaleItemKind.SERVICE,
         booking_item=entry.booking_item,

@@ -228,7 +228,8 @@ export const getSalesCreateUrl = () => {
 
 /**
  * Closes a visit (completing it) or saves a front-desk sale, with its revenue entries.
- * Prices outside a range give ``warnings`` unless ``accept_warnings``. 409 with the
+ * Any price may be typed for a service (FIX-3); a range needs one. Voucher problems give
+ * ``warnings`` unless ``accept_warnings``. 409 with the
  * current visit when it changed after ``version``.
  */
 export const salesCreate = async (
@@ -288,7 +289,8 @@ export type SalesCreateMutationVariables = { data: SaleInputRequest }
 
 /**
  * Closes a visit (completing it) or saves a front-desk sale, with its revenue entries.
- * Prices outside a range give ``warnings`` unless ``accept_warnings``. 409 with the
+ * Any price may be typed for a service (FIX-3); a range needs one. Voucher problems give
+ * ``warnings`` unless ``accept_warnings``. 409 with the
  * current visit when it changed after ``version``.
  */
 export const useSalesCreate = <TError = ErrorType<Booking>, TContext = unknown>(

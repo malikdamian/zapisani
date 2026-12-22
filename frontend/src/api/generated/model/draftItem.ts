@@ -20,5 +20,15 @@ export interface DraftItem {
    * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
    */
   price_max: string | null
+  /**
+   * The price list today, for "w cenniku: X zł" next to another price.
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  catalog_price: string
+  /**
+   * @nullable
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  catalog_price_max: string | null
   vat_rate: ServiceVatRateEnum
 }
