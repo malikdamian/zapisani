@@ -89,6 +89,8 @@ export interface Client {
    * @nullable
    */
   readonly next_visit_at: string | null
+  /** Completed visits in Zapisani (the import brings no count). */
+  readonly visit_count: number
   /** @nullable */
   readonly legacy_last_visit_at: string | null
   /** @nullable */

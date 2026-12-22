@@ -187,6 +187,9 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
     next_visit_at = serializers.DateTimeField(
         read_only=True, allow_null=True, help_text="The earliest scheduled or confirmed visit."
     )
+    visit_count = serializers.IntegerField(
+        read_only=True, help_text="Completed visits in Zapisani (the import brings no count)."
+    )
 
     class Meta:
         model = Client
@@ -217,6 +220,7 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
             "external_id",
             "last_visit_at",
             "next_visit_at",
+            "visit_count",
             "legacy_last_visit_at",
             "legacy_last_staff",
             "legacy_last_staff_text",
