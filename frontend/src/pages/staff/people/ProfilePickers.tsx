@@ -1,10 +1,11 @@
-import { ActionIcon, Checkbox, Collapse, Group, Select, Stack, Text } from '@mantine/core'
+import { ActionIcon, Checkbox, Collapse, Group, MultiSelect, Stack, Text } from '@mantine/core'
 import { IconChevronDown, IconChevronRight } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { StationType } from '../../../api/generated/model'
 import { type TreeCategory, tickAll, tickedCount } from './serviceTree'
+import { chooseStations } from './stations'
 
 type ServicesProps = {
   tree: readonly TreeCategory[]
@@ -90,12 +91,12 @@ export function ServicePicker({ tree, ticked, onChange, readOnly }: ServicesProp
 
 type StationsProps = {
   types: readonly StationType[]
-  /** Station type → the person's own station of it. */
-  chosen: ReadonlyMap<number, number>
-  onChange: (chosen: Map<number, number>) => void
+  /** The person's own stations of every type. */
+  chosen: ReadonlySet<number>
+  onChange: (chosen: Set<number>) => void
 }
 
-/** An optional own station of each type, e.g. her own manicure table. */
+/** Optional own stations of each type, e.g. her own manicure table, or two of them. */
 export function StationPicker({ types, chosen, onChange }: StationsProps) {
   const { t } = useTranslation()
   const shown = types
@@ -112,22 +113,20 @@ export function StationPicker({ types, chosen, onChange }: StationsProps) {
       <Text size="sm" c="dimmed">
         {t('staff.people.profile.stationsHint')}
       </Text>
-      {shown.map(({ type, units }) => (
-        <Select
-          key={type.id}
-          label={type.name}
-          placeholder={t('staff.people.profile.noOwnStation')}
-          data={units.map((unit) => ({ value: String(unit.id), label: unit.name }))}
-          value={chosen.has(type.id) ? String(chosen.get(type.id)) : null}
-          onChange={(value) => {
-            const next = new Map(chosen)
-            if (value) next.set(type.id, Number(value))
-            else next.delete(type.id)
-            onChange(next)
-          }}
-          clearable
-        />
-      ))}
+      {shown.map(({ type, units }) => {
+        const own = units.filter((unit) => chosen.has(unit.id)).map((unit) => String(unit.id))
+        return (
+          <MultiSelect
+            key={type.id}
+            label={type.name}
+            placeholder={own.length ? undefined : t('staff.people.profile.noOwnStation')}
+            data={units.map((unit) => ({ value: String(unit.id), label: unit.name }))}
+            value={own}
+            onChange={(values) => onChange(chooseStations(chosen, units, values.map(Number)))}
+            clearable
+          />
+        )
+      })}
     </Stack>
   )
 }

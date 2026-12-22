@@ -27,7 +27,6 @@ import {
   type PatchedStaffMemberRequest,
   type StaffMember,
   type StaffMemberRequest,
-  type StationType,
 } from '../../../api/generated/model'
 import { useServicesCategoriesList } from '../../../api/generated/services/services'
 import {
@@ -45,6 +44,7 @@ import { PayAgreements } from './PayAgreements'
 import { ServicePicker, StationPicker } from './ProfilePickers'
 import { useRefreshStaff } from './queries'
 import { serviceTree, tickedCount } from './serviceTree'
+import { ownStations } from './stations'
 
 // The length of the name columns of StaffMember.
 const NAME_MAX_LENGTH = 100
@@ -83,17 +83,6 @@ export function StaffMemberModal({ opened, person, people, accounts, onClose }: 
   )
 }
 
-/** The person's own station of each type, from the stations she has. */
-function ownStations(person: StaffMember | undefined, types: readonly StationType[]) {
-  const mine = new Set(person?.stations ?? [])
-  const chosen = new Map<number, number>()
-  for (const type of types) {
-    const unit = type.units.find((item) => mine.has(item.id) && !item.is_archived)
-    if (unit) chosen.set(type.id, unit.id)
-  }
-  return chosen
-}
-
 type FormProps = Omit<Props, 'opened' | 'onClose'> & { onDone: () => void }
 
 function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
@@ -112,8 +101,8 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
   const types = stationTypes.data ?? []
   const [services, setServices] = useState<ReadonlySet<number>>(new Set(person?.services ?? []))
   // Null until the person changes them, so the saved stations are read once the types load.
-  const [stations, setStations] = useState<ReadonlyMap<number, number> | null>(null)
-  const chosenStations = stations ?? ownStations(person, types)
+  const [stations, setStations] = useState<ReadonlySet<number> | null>(null)
+  const chosenStations = stations ?? ownStations(person?.stations ?? [], types)
 
   const schema = useMemo(() => {
     const name = z
@@ -214,7 +203,7 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
       ...(values.color ? { color: values.color.toUpperCase() } : {}),
       takes_bookings: values.takes_bookings,
       services: [...services],
-      ...(stationTypes.data ? { stations: [...chosenStations.values()] } : {}),
+      ...(stationTypes.data ? { stations: [...chosenStations] } : {}),
     }
     if (person) update.mutate({ id: person.id, data })
     else create.mutate({ data })

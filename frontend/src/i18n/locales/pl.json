@@ -366,7 +366,7 @@
         "stations": "Stanowiska",
         "noServices": "Cennik jest pusty. Najpierw dodaj usługi w module Usługi.",
         "noStations": "Nie ma jeszcze stanowisk. Dodaj je w module Stanowiska.",
-        "stationsHint": "Własne stanowisko, np. jej stół do manicure. Kalendarz wybierze je najpierw, a gdy będzie zajęte, inne wolne stanowisko tego typu.",
+        "stationsHint": "Własne stanowiska, np. jej stół do manicure. Może ich być kilka. Kalendarz najpierw wybierze wolne z nich, a gdy wszystkie będą zajęte, inne stanowisko tego typu.",
         "noOwnStation": "Bez własnego stanowiska",
         "commission": "Prowizje",
         "agreement": "Umowa"
