@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Zwolniony termin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 1000px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="ZwolnionyTermin.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 20px 28px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Kalendarz</h1>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e4df"><a href="ZwolnionyTermin.dc.html" style="padding: 10px 16px; color: #1d1d1b; border-bottom: 2px solid #0f5f57; font-weight: 500">Dzień</a><a href="#" style="padding: 10px 16px; color: #1d1d1b">Do rozliczenia (3)</a><a href="Oczekujace.dc.html" style="padding: 10px 16px; color: #1d1d1b">Oczekujące (5)</a></div>
+
+<div style="display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; position: relative">
+<div style="flex: 1 1 520px; min-width: 0; background: #fff; border: 1px solid #e4e4df; border-radius: 12px; overflow: hidden">
+<div style="padding: 10px 14px; font-weight: 700; font-size: 17px; border-bottom: 1px solid #e4e4df">środa, 23 grudnia</div>
+<div style="display: grid; grid-template-columns: 56px repeat(3, 1fr); border-bottom: 1px solid #e4e4df"><span></span><sc-for list="{{cols}}" as="c" hint-placeholder-count="3"><div style="padding: 10px; display: flex; gap: 8px; align-items: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: {{c.color}}"></span><div><div style="font-weight: 600">{{c.name}}</div><div style="font-size: 12px; color: #5f5f5a">{{c.sub}}</div></div></div></sc-for></div>
+<div style="display: grid; grid-template-columns: 56px repeat(3, 1fr); height: 560px">
+<div style="display: flex; flex-direction: column"><sc-for list="{{hours}}" as="h" hint-placeholder-count="7"><div style="height: 80px; font-size: 12px; color: #5f5f5a; padding: 4px 8px; box-sizing: border-box; border-bottom: 1px solid #f0f0ec">{{h}}</div></sc-for></div>
+<sc-for list="{{cols}}" as="c" hint-placeholder-count="3"><div style="position: relative; border-left: 1px solid #ecece7; background: repeating-linear-gradient(180deg, transparent 0 79px, #f0f0ec 79px 80px)"><sc-for list="{{c.tiles}}" as="t" hint-placeholder-count="2"><div style="position: absolute; left: 4px; right: 4px; top: {{t.top}}px; height: {{t.h}}px; box-sizing: border-box; border: {{t.border}}; border-left: 4px solid {{t.bar}}; border-radius: 6px; background: {{t.bg}}; padding: 4px 8px; font-size: 12px; overflow: hidden; text-decoration: {{t.deco}}; color: {{t.fg}}"><div style="font-weight: 600">{{t.time}} {{t.client}}</div><div>{{t.service}}</div></div></sc-for></div></sc-for>
+</div></div>
+<aside style="width: 420px; background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center"><strong style="font-size: 18px">Ewa Lis</strong><span style="flex: 1"></span><span style="padding: 3px 10px; border-radius: 999px; background: #fdeaea; color: #b42318; font-size: 12px; font-weight: 600">Odwołana przez klientkę</span></div>
+<div style="color: #5f5f5a">śr 23.12, 15:00–16:30 · manicure hybrydowy · Basia N.</div>
+<sc-if value="{{booked}}" hint-placeholder-val="{{ false }}"><div style="background: #e7f5ec; color: #166534; border-radius: 10px; padding: 12px 14px"><strong>{{bookedText}}</strong><div style="margin-top: 2px">Klientka zeszła z listy oczekujących.</div></div></sc-if>
+<sc-if value="{{waiting}}" hint-placeholder-val="{{ true }}"><div style="border: 1px solid #0f5f57; border-radius: 12px; overflow: hidden">
+<div style="background: #eef6f4; padding: 12px 14px"><strong style="font-size: 15px">Na ten termin czekają 3 osoby</strong><div style="font-size: 13px; color: #5f5f5a">Zwolnione: śr 23.12, 15:00–16:30, Basia N.</div></div>
+<sc-for list="{{people}}" as="p" hint-placeholder-count="3"><div style="padding: 12px 14px; border-top: 1px solid #e4e4df; display: flex; flex-direction: column; gap: 8px; background: {{p.op}}">
+<div style="display: flex; gap: 8px; align-items: baseline"><strong>{{p.name}}</strong><span style="flex: 1"></span><span style="font-size: 12px; color: #5f5f5a">{{p.waits}}</span></div>
+<div style="font-size: 13px; color: #5f5f5a">{{p.wants}}</div>
+<div style="font-size: 13px">Pasuje: <strong>{{p.fit}}</strong></div>
+<sc-if value="{{p.info}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: #8a4b00">{{p.info}}</div></sc-if>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><button onClick="{{p.book}}" style="box-sizing: border-box; height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer">Umów</button><a href="{{p.tel}}" style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; display: inline-flex; align-items: center">{{p.phone}}</a><button onClick="{{p.sms}}" style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b">SMS</button><button onClick="{{p.result}}" style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b">Wynik</button></div>
+<sc-if value="{{p.res}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{p.opts}}" as="o" hint-placeholder-count="3"><button onClick="{{o.go}}" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #d6d6d0; background: #fff; cursor: pointer">{{o.l}}</button></sc-for></div></sc-if>
+</div></sc-for></div></sc-if>
+<div style="display: flex; gap: 8px"><button style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b">Przywróć wizytę</button><a href="Dopisz.dc.html" style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; display: inline-flex; align-items: center">Dopisz do listy</a></div>
+</aside>
+<sc-if value="{{sending}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: -20px -28px -40px -28px; background: #1d1d1b55; display: flex; align-items: flex-start; justify-content: center; padding-top: 60px">
+<div style="width: 540px; background: #fff; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 20px 50px #0003">
+<div style="display: flex; align-items: center"><strong style="font-size: 18px">SMS do: {{smsTo}}</strong><span style="flex: 1"></span><button aria-label="Zamknij" onClick="{{closeSms}}" style="border: 0; background: none; font-size: 20px; cursor: pointer; color: #5f5f5a">×</button></div>
+<textarea aria-label="Treść SMS" value="{{msg}}" onInput="{{editMsg}}" style="min-height: 96px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 10px 12px; font-family: inherit; font-size: 14px; line-height: 1.5"></textarea>
+<div style="font-size: 13px; color: #5f5f5a">{{cnt}} · Termin nie jest rezerwowany. Dostanie go osoba, która pierwsza oddzwoni.</div>
+<div style="display: flex; gap: 10px; justify-content: flex-end"><button onClick="{{closeSms}}" style="box-sizing: border-box; height: 34px; padding: 0 12px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b">Anuluj</button><button onClick="{{sendSms}}" style="box-sizing: border-box; height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer">Wyślij SMS</button></div>
+</div></div></sc-if>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+
+class Component extends DCLogic {
+  state = { booked: '', sms: '', msg: null, res: '', info: { iwona: 'Odmówiła tego terminu, 12:05' } };
+  renderVals() {
+    const st = this.state, H = 80, T0 = 600, m = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+    const W = [
+      { id: 'natalia', name: 'Natalia Sowa', first: 'Natalia', phone: '601 234 567', waits: 'czeka 9 dni', wants: 'manicure hybrydowy, tylko Basia, pon–pt po 15:00', fit: '15:00–16:30', service: 'manicure hybrydowy' },
+      { id: 'olga', name: 'Olga Rudnik', first: 'Olga', phone: '698 310 440', waits: 'czeka od dziś', wants: 'manicure hybrydowy, dowolna pracownica, dowolny dzień', fit: '15:00–16:30', service: 'manicure hybrydowy' },
+      { id: 'iwona', name: 'Iwona Pawlak', first: 'Iwona', phone: '512 888 103', waits: 'czeka 2 dni', wants: 'pedicure hybrydowy, tylko Basia, śr i czw po 14:00', fit: '15:00–16:00', service: 'pedicure hybrydowy' }
+    ];
+    const T = [
+      { col: 0, from: '10:00', to: '11:30', client: 'Zofia Kruk', service: 'manicure hybrydowy' }, { col: 0, from: '13:00', to: '15:00', client: 'Ada Mróz', service: 'przedłużanie paznokci żelem' }, { col: 0, from: '15:00', to: '16:30', client: 'Ewa Lis', service: 'manicure hybrydowy', off: true },
+      { col: 1, from: '11:00', to: '12:00', client: 'Lena Wilk', service: 'oczyszczanie wodorowe' }, { col: 1, from: '14:00', to: '15:30', client: 'Hanna Duda', service: 'peeling kawitacyjny' }, { col: 2, from: '10:30', to: '11:30', client: 'Pola Maj', service: 'laminacja brwi' }, { col: 2, from: '15:00', to: '16:00', client: 'Ida Gaj', service: 'henna brwi' }
+    ];
+    const b = W.find((w) => w.id === st.booked), s = W.find((w) => w.id === st.sms);
+    const tiles = b ? T.filter((t) => !t.off).concat({ col: 0, from: b.fit.split('–')[0], to: b.fit.split('–')[1], client: b.name, service: b.service, neu: true }) : T;
+    const P = [['Basia N.', '#f4c7c3', '10:00–17:00'], ['Anna M.', '#f6d7a7', '9:00–17:00'], ['Dorota W.', '#bcd4f6', '10:00–17:00']];
+    const info = (id, t) => this.setState({ info: { ...st.info, [id]: t }, res: '' });
+    const text = s ? (st.msg !== null ? st.msg : s.first + ', zwolnil sie termin: sr 23.12 o ' + s.fit.split('–')[0] + ', ' + s.service + '. Jesli pasuje, prosimy o telefon: 512 000 111.') : '';
+    return {
+      hours: ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'],
+      cols: P.map((p, i) => ({ name: p[0], color: p[1], sub: p[2], tiles: tiles.filter((t) => t.col === i).map((t) => ({ ...t, time: t.from, top: (m(t.from) - T0) / 60 * H + 2, h: (m(t.to) - m(t.from)) / 60 * H - 4, bg: t.off ? '#fbf3f2' : p[1], bar: t.off ? '#dc2626' : '#3b82f6', fg: t.off ? '#6b6b66' : '#1d1d1b', deco: t.off ? 'line-through' : 'none', border: t.off || t.neu ? '2px solid #0f5f57' : '1px solid transparent' })) })),
+      booked: !!b, waiting: !b, bookedText: b ? 'Umówiono: ' + b.name + ', ' + b.fit : '',
+      people: W.map((w) => ({ ...w, tel: 'tel:+48' + w.phone.replace(/ /g, ''), info: st.info[w.id] || '', op: (st.info[w.id] || '').startsWith('Odmówiła') ? '#f1f1ed' : '#fff', book: () => this.setState({ booked: w.id }), sms: () => this.setState({ sms: w.id, msg: null }), res: st.res === w.id, result: () => this.setState({ res: st.res === w.id ? '' : w.id }),
+        opts: ['Nie odebrała', 'Zastanawia się', 'Odmówiła tego terminu'].map((o) => ({ l: o, go: () => info(w.id, o + ', teraz') })) })),
+      sending: !!s, smsTo: s ? s.name : '', msg: text, editMsg: (e) => this.setState({ msg: e.target.value }), cnt: text.length + ' znaków · ' + Math.max(1, text.length <= 160 ? 1 : Math.ceil(text.length / 153)) + ' SMS',
+      closeSms: () => this.setState({ sms: '' }), sendSms: () => this.setState({ sms: '', info: { ...st.info, [st.sms]: 'Wysłano SMS z tym terminem, teraz' } })
+    };
+  }
+}
+
+</script>
+</body>
+</html>
