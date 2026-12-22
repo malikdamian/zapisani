@@ -496,6 +496,31 @@ paths:
                 items:
                   $ref: '#/components/schemas/FreeSlot'
           description: ''
+  /api/bookings/last-services/:
+    get:
+      operationId: bookings_last_services_list
+      description: |-
+        For each service the client had: when, with whom, how long and for how much the last
+        time, to suggest the price and the length of a new visit (UX-4).
+      parameters:
+      - in: query
+        name: client
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LastService'
+          description: ''
   /api/bookings/month/:
     get:
       operationId: bookings_month_list
@@ -10151,7 +10176,38 @@ components:
           type: integer
           nullable: true
           description: 'Empty: chosen automatically, the person''s own unit first.'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'A price for this visit instead of the price list''s. Empty:
+            the price list''s, or in a change the visit''s own.'
       required:
+      - service
+      - staff_member
+      - starts_at
+    LastService:
+      type: object
+      properties:
+        service:
+          type: integer
+        staff_member:
+          type: integer
+          description: Who did it.
+        starts_at:
+          type: string
+          format: date-time
+        duration_minutes:
+          type: integer
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: Before discounts, which checkout takes again.
+      required:
+      - duration_minutes
+      - price
       - service
       - staff_member
       - starts_at

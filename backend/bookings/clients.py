@@ -5,12 +5,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Prefetch, Q, Sum
 from django.utils import timezone
 
 from clients.merge import on_merge
 from clients.models import Client
 from sales.clients import client_spend
+from sales.models import SaleItem
 
 from .models import Booking, BookingItem, BookingStatus
 
@@ -63,6 +64,52 @@ def summary(client: Client, now: dt.datetime | None = None) -> VisitSummary:
         no_shows=counts["no_shows"],
         spent=client_spend(client) + (without_sale or Decimal(0)),
     )
+
+
+@dataclass
+class LastService:
+    """What a client had and paid the last time she had a service (UX-4)."""
+
+    service: int
+    staff_member: int
+    starts_at: dt.datetime
+    duration_minutes: int
+    price: Decimal
+
+
+def last_services(client: Client) -> list[LastService]:
+    """The latest completed visit of each service, to suggest its price and length.
+
+    The price is the one before discounts, as the client's discount is taken again at checkout.
+    A free service says nothing about the price, so an earlier visit is used instead.
+    """
+    items = (
+        BookingItem.objects.filter(booking__client=client, booking__status=BookingStatus.COMPLETED)
+        .order_by("-starts_at", "-pk")
+        .prefetch_related(
+            Prefetch(
+                "sale_items",
+                queryset=SaleItem.objects.filter(sale__is_voided=False),
+                to_attr="sold",
+            )
+        )
+    )
+    found: dict[int, LastService] = {}
+    for item in items:
+        price = _paid(item)
+        if price and item.service_id not in found:
+            found[item.service_id] = LastService(
+                item.service_id, item.staff_member_id, item.starts_at, item.duration_minutes, price
+            )
+    return list(found.values())
+
+
+def _paid(item: BookingItem) -> Decimal | None:
+    sold: list[SaleItem] = getattr(item, "sold", [])
+    if sold:
+        return None if sold[0].is_free else sold[0].list_price
+    # Completed before checkout existed: a range does not say what was paid.
+    return item.price if item.price_max is None else None
 
 
 @on_merge

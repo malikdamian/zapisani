@@ -128,6 +128,8 @@ def _write_items(booking: Booking, plan: Plan) -> None:
             # The price is copied once, so a later price list change does not alter the visit.
             item.price = request.service.price
             item.price_max = request.service.price_max
+        if request.price is not None:
+            item.price, item.price_max = request.price, None
         item.tenant = booking.tenant
         item.position = position
         item.service = request.service

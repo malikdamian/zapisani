@@ -25,4 +25,10 @@ export interface ItemInputRequest {
    * @nullable
    */
   resource?: number | null
+  /**
+   * A price for this visit instead of the price list's. Empty: the price list's, or in a change the visit's own.
+   * @nullable
+   * @pattern ^-?\d{0,6}(?:\.\d{0,2})?$
+   */
+  price?: string | null
 }
