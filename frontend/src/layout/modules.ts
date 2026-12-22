@@ -1,11 +1,11 @@
 import type { PermissionEnum } from '../api/generated/model'
+import { financeTabs } from '../pages/finance/tabs'
 
 export type ModuleKey =
   | 'calendar'
   | 'clients'
   | 'services'
   | 'staff'
-  | 'stations'
   | 'payroll'
   | 'finance'
   | 'vouchers'
@@ -24,13 +24,12 @@ export type AppModule = {
   ready?: boolean
 }
 
-// Menu order as in the prototype. Modules add their permissions and `ready` when they are built.
+// Modules add their permissions and `ready` when they are built; menuGroups orders the menu.
 export const modules: AppModule[] = [
   { key: 'calendar', path: '/calendar', ready: true },
   { key: 'clients', path: '/clients', ready: true },
   { key: 'services', path: '/services', ready: true },
   { key: 'staff', path: '/staff', ready: true },
-  { key: 'stations', path: '/stations', ready: true },
   {
     key: 'payroll',
     path: '/payroll',
@@ -80,14 +79,35 @@ export function visibleModules(permissions: readonly PermissionEnum[]): AppModul
   )
 }
 
-/** The menu: usable modules first, then those still to come. */
-export function menuModules(permissions: readonly PermissionEnum[]): {
-  ready: AppModule[]
-  soon: AppModule[]
-} {
-  const visible = visibleModules(permissions)
-  return {
-    ready: visible.filter((module) => module.ready),
-    soon: visible.filter((module) => !module.ready),
+export type MenuItem = Omit<AppModule, 'key'> & { key: ModuleKey | 'cashDesk' }
+export type MenuGroup = { key: 'daily' | 'salon' | 'money' | 'settings'; items: MenuItem[] }
+
+// What people open every day comes first (UX-2).
+const MENU: { key: MenuGroup['key']; items: MenuItem['key'][] }[] = [
+  { key: 'daily', items: ['calendar', 'clients', 'cashDesk', 'vouchers'] },
+  { key: 'salon', items: ['services', 'staff', 'messages'] },
+  { key: 'money', items: ['finance', 'payroll', 'reports'] },
+  { key: 'settings', items: ['settings'] },
+]
+
+/** The side menu: the groups with something the person may open. */
+export function menuGroups(permissions: readonly PermissionEnum[]): MenuGroup[] {
+  const items: MenuItem[] = visibleModules(permissions)
+    // With Kasa alone, Finanse would lead to the same page as the Kasa entry.
+    .filter((module) => module.key !== 'finance' || permissions.includes('view_finance'))
+  if (hasAnyPermission(permissions, financeTabs.cashDesk.anyOf)) {
+    items.push({ key: 'cashDesk', path: financeTabs.cashDesk.path, ready: true })
   }
+  return MENU.map((group) => ({
+    key: group.key,
+    items: group.items.flatMap((key) => items.filter((item) => item.key === key)),
+  })).filter((group) => group.items.length > 0)
+}
+
+/** The menu item of the page address: the longest path, so Kasa wins over Finanse. */
+export function activeMenuItem(groups: readonly MenuGroup[], pathname: string) {
+  return groups
+    .flatMap((group) => group.items)
+    .filter((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
+    .sort((first, second) => second.path.length - first.path.length)[0]?.key
 }

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import { PermissionEnum } from '../api/generated/model'
-import { hasAllPermissions, menuModules, startPath, visibleModules } from './modules'
+import { activeMenuItem, hasAllPermissions, menuGroups, startPath, visibleModules } from './modules'
 
 const keys = (permissions: PermissionEnum[]) => visibleModules(permissions).map(({ key }) => key)
 
 describe('visibleModules', () => {
   it('shows every module to a person with all permissions', () => {
-    expect(keys(Object.values(PermissionEnum))).toHaveLength(11)
+    expect(keys(Object.values(PermissionEnum))).toHaveLength(10)
   })
 
   it('hides finance and settings from staff by default', () => {
@@ -52,16 +52,40 @@ describe('hasAllPermissions', () => {
   })
 })
 
-describe('menuModules', () => {
-  const ready = (permissions: PermissionEnum[]) =>
-    menuModules(permissions).ready.map(({ key }) => key)
+describe('menuGroups', () => {
+  const menu = (permissions: PermissionEnum[]) =>
+    Object.fromEntries(
+      menuGroups(permissions).map((group) => [group.key, group.items.map(({ key }) => key)]),
+    )
 
-  it('has no modules still to come', () => {
-    expect(menuModules(Object.values(PermissionEnum)).soon).toEqual([])
+  it('puts the daily things first for a person with all permissions', () => {
+    expect(menu(Object.values(PermissionEnum))).toEqual({
+      daily: ['calendar', 'clients', 'cashDesk', 'vouchers'],
+      salon: ['services', 'staff', 'messages'],
+      money: ['finance', 'payroll', 'reports'],
+      settings: ['settings'],
+    })
   })
 
-  it('shows SMS i e-mail only to those who manage messages', () => {
-    expect(ready(['manage_messaging'])).toContain('messages')
-    expect(ready(['cash_desk', 'manage_clients', 'manage_all_bookings'])).not.toContain('messages')
+  it('gives the front desk Kasa instead of Finanse, and no empty groups', () => {
+    expect(menu(['cash_desk'])).toEqual({
+      daily: ['calendar', 'clients', 'cashDesk', 'vouchers'],
+      salon: ['services', 'staff'],
+    })
+  })
+
+  it('shows Kasa only with cash_desk, and messages only to those who manage them', () => {
+    expect(menu(['view_finance']).daily).toEqual(['calendar', 'clients', 'vouchers'])
+    expect(menu(['manage_messaging']).salon).toContain('messages')
+    expect(menu(['manage_clients']).salon).not.toContain('messages')
+  })
+
+  it('marks Kasa, not Finanse, on its page', () => {
+    const groups = menuGroups(Object.values(PermissionEnum))
+
+    expect(activeMenuItem(groups, '/finance/cash-desk')).toBe('cashDesk')
+    expect(activeMenuItem(groups, '/finance/revenue')).toBe('finance')
+    expect(activeMenuItem(groups, '/services/stations')).toBe('services')
+    expect(activeMenuItem(groups, '/my-earnings')).toBeUndefined()
   })
 })

@@ -11,8 +11,12 @@
      on a tablet, SMS campaigns, full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
-- The side menu shows every module in the prototype's order; the ones not built yet are greyed out
-  with "wkrótce" and cannot be opened. The start page is the calendar once it is built; until
+- The side menu has icons and groups (UX-2): daily (Kalendarz, Klienci, Kasa, Vouchery), salon
+  (Usługi, Pracownicy i grafik, SMS i e-mail), money (Finanse, Wynagrodzenia, Raporty) and
+  Ustawienia at the bottom. Permissions decide what shows; an empty group has no heading. Kasa has
+  its own entry with `cash_desk` and stays a tab of Finanse; without `view_finance` there is no
+  Finanse entry. Stanowiska is a tab of Usługi. Folded, the menu is a rail of icons with tooltips.
+  A module not built yet is greyed out with "wkrótce" and cannot be opened. The start page is the calendar once it is built; until
   then the first built module the person may open (Finanse for the owner).
 
 ## Stage 0 – Finance module
@@ -499,7 +503,7 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   rows, also at 1366 px with the menu open, and the grid ends at the bottom of the window, so the
   page does not scroll. The status filter is in "Filtry", which names a filter other than all;
   the help for dragging is in the "?" legend. The shown day is large and opens a date picker, and
-  the month picker column and the main menu can be hidden (remembered per person). The month view
+  the month picker column can be hidden and the main menu folded to icons (remembered per person). The month view
   picks its person in a list, like the other views. The app name in the header opens the calendar and reloads its data.
 - A click on a person's column header (day view) opens that day's shift, for whoever may edit
   her schedule; a "no shift" or "outside the schedule" warning in the visit form offers the same
