@@ -230,7 +230,6 @@ def test_a_visit_may_end_and_start_exactly_at_the_shift_edges(owner, salon):
     salon.shift(salon.ania, end=dt.time(11, 30))
     salon.shift(salon.ania, start=dt.time(12, 30), end=dt.time(17))
 
-
     def warnings(start):
         item = {"service": salon.manicure.pk, "staff_member": salon.ania.pk}
         body = {"items": [item | {"starts_at": start.isoformat()}]}
