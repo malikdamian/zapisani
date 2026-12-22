@@ -28,6 +28,8 @@ from core.models import Perm
 from core.permissions import current_membership
 from core.tenancy import request_membership
 from sales.models import Sale, SaleMethod, SalePayment
+from scheduling.blocks import Occurrence
+from scheduling.models import TimeOffKind
 from services.models import Resource, Service
 from staff.models import StaffMember
 
@@ -40,6 +42,7 @@ from .models import (
     BookingWarning,
     CancelReason,
 )
+from .month import MonthDay, PersonDay, month_days
 from .rules import DURATION_STEP, MAX_DURATION, ItemRequest, plan_visit
 from .visits import (
     VersionConflict,
@@ -50,7 +53,7 @@ from .visits import (
     update_visit,
 )
 
-# The longest range the calendar asks for at once: a week now, a month in step 3b.
+# The longest range the calendar asks for at once: the six weeks of a month grid.
 MAX_RANGE_DAYS = 42
 # History rows saved this close together by one person are one change of the visit.
 SAME_CHANGE = dt.timedelta(seconds=2)
@@ -326,6 +329,47 @@ class VisitSummarySerializer(serializers.Serializer[VisitSummary]):
     )
 
 
+class MonthHoursSerializer(serializers.Serializer[None]):
+    start = serializers.TimeField()
+    end = serializers.TimeField()
+
+
+class MonthPersonSerializer(serializers.Serializer[PersonDay]):
+    staff_member = serializers.IntegerField()
+    hours = serializers.SerializerMethodField(help_text="Her shifts that day, earliest first.")
+    absent = serializers.BooleanField(help_text="Approved time off; hours are then empty.")
+    absence_kind = serializers.ChoiceField(
+        choices=TimeOffKind.choices,
+        allow_null=True,
+        help_text="Only for people who plan everyone's schedule and for the person herself.",
+    )
+    visits = serializers.IntegerField(help_text="Visits that take her time, by their start day.")
+    free_minutes = serializers.IntegerField(help_text="Shift time without visits and blocks.")
+
+    @extend_schema_field(MonthHoursSerializer(many=True))
+    def get_hours(self, day: PersonDay) -> list[dict[str, str]]:
+        return [{"start": start.isoformat(), "end": end.isoformat()} for start, end in day.hours]
+
+
+class MonthBlockSerializer(serializers.Serializer[Occurrence]):
+    title = serializers.CharField(source="block.title")
+    color = serializers.CharField(source="block.kind.color")
+    all_day = serializers.BooleanField(source="block.all_day")
+    starts_at = serializers.DateTimeField()
+    ends_at = serializers.DateTimeField()
+
+
+class MonthDaySerializer(serializers.Serializer[MonthDay]):
+    date = serializers.DateField()
+    opens_at = serializers.TimeField(allow_null=True, help_text="Empty when the salon is closed.")
+    closes_at = serializers.TimeField(allow_null=True)
+    closed_day = serializers.CharField(
+        allow_null=True, help_text="The name of a closed day (holiday), if it is one."
+    )
+    people = MonthPersonSerializer(many=True)
+    blocks = MonthBlockSerializer(many=True, help_text="Blocks for the whole team.")
+
+
 class QuickSearchQuerySerializer(serializers.Serializer[None]):
     q = serializers.CharField(min_length=2, help_text="A few digits of the phone, or a name.")
 
@@ -527,6 +571,21 @@ class BookingViewSet(
             "pk"
         )
         return Response(self.get_serializer(bookings, many=True).data)
+
+    @extend_schema(
+        parameters=[CalendarQuerySerializer], responses=MonthDaySerializer(many=True), filters=False
+    )
+    @action(detail=False, methods=["get"], pagination_class=None)
+    def month(self, request: Request) -> Response:
+        """Every day of the range for the month view: who works, is away or has visits, her
+        visit count and free time, and the blocks for the whole team (CAL-12)."""
+        query = CalendarQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        values = query.validated_data
+        if "start" not in values or "end" not in values:
+            raise serializers.ValidationError(_("Give the first and the last day."))
+        days = month_days(current_membership(request), values["start"], values["end"])
+        return Response([MonthDaySerializer(day).data for day in days])
 
     @extend_schema(
         parameters=[ClientQuerySerializer], responses=VisitSummarySerializer, filters=False

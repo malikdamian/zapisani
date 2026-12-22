@@ -455,6 +455,46 @@ paths:
                 items:
                   $ref: '#/components/schemas/FreeSlot'
           description: ''
+  /api/bookings/month/:
+    get:
+      operationId: bookings_month_list
+      description: |-
+        Every day of the range for the month view: who works, is away or has visits, her
+        visit count and free time, and the blocks for the whole team (CAL-12).
+      parameters:
+      - in: query
+        name: changed_since
+        schema:
+          type: string
+          format: date-time
+        description: Only visits changed after this moment, on any day and with any
+          status (also deleted), so a calendar can drop a visit that moved away. Without
+          it, start and end are needed.
+      - in: query
+        name: end
+        schema:
+          type: string
+          format: date
+        description: Last day, included.
+      - in: query
+        name: start
+        schema:
+          type: string
+          format: date
+        description: First day (salon time).
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MonthDay'
+          description: ''
   /api/bookings/quick-search/:
     get:
       operationId: bookings_quick_search_list
@@ -10519,6 +10559,74 @@ components:
       - by_rate
       - method
       - total
+    MonthBlock:
+      type: object
+      properties:
+        title:
+          type: string
+        color:
+          type: string
+        all_day:
+          type: boolean
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+      required:
+      - all_day
+      - color
+      - ends_at
+      - starts_at
+      - title
+    MonthDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        opens_at:
+          type: string
+          format: time
+          nullable: true
+          description: Empty when the salon is closed.
+        closes_at:
+          type: string
+          format: time
+          nullable: true
+        closed_day:
+          type: string
+          nullable: true
+          description: The name of a closed day (holiday), if it is one.
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthPerson'
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthBlock'
+          description: Blocks for the whole team.
+      required:
+      - blocks
+      - closed_day
+      - closes_at
+      - date
+      - opens_at
+      - people
+    MonthHours:
+      type: object
+      properties:
+        start:
+          type: string
+          format: time
+        end:
+          type: string
+          format: time
+      required:
+      - end
+      - start
     MonthPay:
       type: object
       properties:
@@ -10652,6 +10760,44 @@ components:
       - steps
       - tax
       - tax_base
+    MonthPerson:
+      type: object
+      properties:
+        staff_member:
+          type: integer
+        hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonthHours'
+          readOnly: true
+          description: Her shifts that day, earliest first.
+        absent:
+          type: boolean
+          description: Approved time off; hours are then empty.
+        absence_kind:
+          nullable: true
+          description: |-
+            Only for people who plan everyone's schedule and for the person herself.
+
+            * `vacation` - Vacation
+            * `sick_leave` - Sick leave
+            * `other` - Other
+          oneOf:
+          - $ref: '#/components/schemas/TimeOffKindEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        visits:
+          type: integer
+          description: Visits that take her time, by their start day.
+        free_minutes:
+          type: integer
+          description: Shift time without visits and blocks.
+      required:
+      - absence_kind
+      - absent
+      - free_minutes
+      - hours
+      - staff_member
+      - visits
     MoveDirectionEnum:
       enum:
       - up
