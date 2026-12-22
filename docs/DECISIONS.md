@@ -19,6 +19,9 @@
   A module not built yet is greyed out with "wkrótce" and cannot be opened. The start page
   is the calendar once it is built; until then the first built module the person may open
   (Finanse for the owner).
+- Ustawienia has sections with their own addresses (UX-6): Godziny i dni wolne, Kalendarz (block
+  kinds, time off), Rozliczenia i vouchery, Stawki płacowe, Zespół and Import; a list on the left,
+  a select on a phone. Leaving unsaved opening hours asks first; the other settings save at once.
 - Colour and bold text show where someone has to act (UX-5): a missing price in Do rozliczenia is
   red only on a ticked visit, client tags are a pale tint of their colour, and a past visit that
   was never closed is "Nierozliczona" on the client card. A report without data links to the last
@@ -227,7 +230,7 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   all day, the people it is for (one, several, or the whole team including people added later),
   an optional note and an optional repeat. No client, price, revenue or commission; never in Do
   rozliczenia, reports or payroll. It replaces the fake price list entries of Beautymanago.
-- Kinds are a short list in Ustawienia → Salon ("Rodzaje blokad", `manage_settings`): name,
+- Kinds are a short list in Ustawienia → Kalendarz ("Rodzaje blokad", `manage_settings`): name,
   colour, default length. Seeded: Przerwa (30 min), Zebranie zespołu (60 min), Szkolenie, Inne.
 - Repeat: none, every working day of the person, weekly on chosen weekdays, monthly on a day
   number or on the n-th or last weekday; until a date or without an end. Stored as a rule with
@@ -333,7 +336,8 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - `PayAgreement`: person, contract type, fixed gross salary, valid from; for a mandate also
   "student under 26" and "sickness insurance". The row valid on the month's first day applies.
 - `PayrollRates` per year (ZUS parts, health insurance, tax rate and reduction, costs of earning
-  income, Labour Fund, FGŚP), edited by the owner in Ustawienia; seeded values are checked with
+  income, Labour Fund, FGŚP), edited in Ustawienia → Stawki płacowe, which shows only to people
+  who see Wynagrodzenia (`view_finance` and `view_all_earnings`); seeded values are checked with
   the salon's accountant. The app never sends anything to ZUS or the tax office.
 - Calculated pay is meant to be the salon's working figure for costs, income and margin, not only a
   draft: corrections go into the same entry, so Finance and reports always show the corrected amount.

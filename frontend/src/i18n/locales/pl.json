@@ -100,9 +100,19 @@
     "description": "Nie masz uprawnień do tej części aplikacji. Jeśli ich potrzebujesz, poproś właściciela.",
     "back": "Wróć do strony głównej"
   },
+  "unsaved": {
+    "title": "Niezapisane zmiany",
+    "text": "Masz zmiany, których nie zapisano. Jeśli wyjdziesz, przepadną.",
+    "leave": "Wyjdź bez zapisu",
+    "stay": "Zostań"
+  },
   "settings": {
+    "section": "Sekcja ustawień",
     "tabs": {
-      "salon": "Salon",
+      "hours": "Godziny i dni wolne",
+      "calendar": "Kalendarz",
+      "checkout": "Rozliczenia i vouchery",
+      "payrollRates": "Stawki płacowe",
       "team": "Zespół",
       "import": "Import"
     }
@@ -1029,7 +1039,7 @@
         "net": "Do wypłaty",
         "cost": "Koszt salonu"
       },
-      "note": "Stawki ZUS i podatku są w Ustawieniach › Salon i trzeba je sprawdzić z księgową. Po zatwierdzeniu każda osoba trafia do kosztów pracowników w Finansach: do wypłaty, ZUS i podatek osobno.",
+      "note": "Stawki ZUS i podatku są w Ustawieniach › Stawki płacowe i trzeba je sprawdzić z księgową. Po zatwierdzeniu każda osoba trafia do kosztów pracowników w Finansach: do wypłaty, ZUS i podatek osobno.",
       "replaceTitle": "Zastąpić wpisane koszty?",
       "replaceText": "Te osoby mają już ręcznie wpisane koszty za ten miesiąc w Finansach. Zatwierdzenie zastąpi je kwotami z wynagrodzeń.",
       "replaceConfirm": "Zastąp i zatwierdź",
