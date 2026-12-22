@@ -39,7 +39,7 @@ import { useSalesCreate, useSalesDraftRetrieve } from '../../api/generated/sales
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useVouchersLookupRetrieve } from '../../api/generated/vouchers/vouchers'
-import { formatDay, formatMoney, formatPhone } from '../../lib/format'
+import { formatDay, formatMoney, formatPhone, formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { staffName } from '../calendar/calendar'
 import { visitWhen } from '../calendar/visitActions'
@@ -57,7 +57,7 @@ import {
   lineDiscount,
   linePrice,
   linesFromDraft,
-  outsideRange,
+  offCatalog,
   type PaymentState,
   paymentParts,
   productLine,
@@ -535,7 +535,6 @@ type LineProps = {
 
 function LineRow({ line, discount, people, services, onChange, onRemove }: LineProps) {
   const { t } = useTranslation()
-  const typedPrice = line.range !== null || line.kind !== 'service'
   const chooseService = line.kind === 'service' && line.bookingItem === null
   const sub = line.bookingItem
     ? t('checkout.fromVisit', { vat: line.vatRate })
@@ -613,9 +612,14 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
               max: formatMoney(fromCents(line.range.max)),
             })}`}
         </Text>
-        {outsideRange(line) && (
+        {offCatalog(line) && line.catalog && (
           <Text size="xs" c="orange.8">
-            {t('checkout.outsideRange')}
+            {t('checkout.catalog', {
+              price: formatPrice(
+                fromCents(line.catalog.min),
+                line.catalog.max === null ? null : fromCents(line.catalog.max),
+              ),
+            })}
           </Text>
         )}
       </Grid.Col>
@@ -635,20 +639,14 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
         )}
       </Grid.Col>
       <Grid.Col span={{ base: COLUMNS / 2, sm: 4 }} ta="right">
-        {typedPrice ? (
-          <NumberInput
-            aria-label={t('checkout.columns.listPrice')}
-            value={fromCentsInput(line.listCents)}
-            onChange={(value) => onChange({ listCents: centsOf(value) })}
-            size="xs"
-            styles={{ input: { textAlign: 'right' } }}
-            {...amountProps}
-          />
-        ) : (
-          <Text size="sm" c="dimmed">
-            {formatMoney(fromCents(line.listCents ?? 0))}
-          </Text>
-        )}
+        <NumberInput
+          aria-label={t('checkout.columns.listPrice')}
+          value={fromCentsInput(line.listCents)}
+          onChange={(value) => onChange({ listCents: centsOf(value) })}
+          size="xs"
+          styles={{ input: { textAlign: 'right' } }}
+          {...amountProps}
+        />
       </Grid.Col>
       <Grid.Col span={{ base: 8, sm: 3 }} ta="right">
         {line.kind === 'voucher' ? (

@@ -688,6 +688,9 @@
   "visitPanel": {
     "more": "Więcej działań: {{name}}",
     "price": "Cena",
+    "changePrice": "Zmień cenę: {{service}}",
+    "priceChanged": "Zmieniono cenę: {{service}} – {{price}}",
+    "catalog": "w cenniku: {{price}}",
     "total": "Razem",
     "status": "Status",
     "note": "Notatka",
@@ -749,7 +752,7 @@
     "addedService": "dodana usługa · VAT {{vat}}%",
     "product": "produkt",
     "range": "cennik {{min}}–{{max}}",
-    "outsideRange": "Cena poza zakresem z cennika.",
+    "catalog": "w cenniku: {{price}}",
     "chooseService": "Wybierz usługę",
     "productName": "Nazwa produktu",
     "purchaseCost": "Koszt zakupu (opcjonalnie)",

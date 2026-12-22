@@ -8,6 +8,7 @@ import {
   mayClose,
   mayMessage,
   visitActions,
+  mayChangePrice,
   visitWhen,
 } from './visitActions'
 
@@ -115,6 +116,16 @@ describe('visitActions', () => {
   it('changes a closed visit only by correcting its checkout', () => {
     expect(visitActions(booking('completed', 2, PAST, SALE), OWNER, NOW)).toEqual(['correctSale'])
     expect(visitActions(booking('completed', 2, PAST, SALE), RECEPTION, NOW)).toEqual([])
+  })
+})
+
+describe('mayChangePrice', () => {
+  it('lets whoever may change or close a planned visit change its price', () => {
+    expect(mayChangePrice(booking('scheduled'), RECEPTION, NOW)).toBe(true)
+    expect(mayChangePrice(booking('confirmed', 2, PAST), STAFF, NOW)).toBe(true)
+    expect(mayChangePrice(booking('confirmed', 3, PAST), STAFF, NOW)).toBe(false)
+    expect(mayChangePrice(booking('completed'), OWNER, NOW)).toBe(false)
+    expect(mayChangePrice(booking('completed', 2, PAST, SALE), OWNER, NOW)).toBe(false)
   })
 })
 
