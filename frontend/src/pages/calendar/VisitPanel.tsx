@@ -484,6 +484,7 @@ function SaleSummary({ sale }: { sale: BookingSale }) {
   const methods = sale.payments
     .map((payment) => `${t(`checkout.methods.${payment.method}`)} ${formatMoney(payment.amount)}`)
     .join(' · ')
+  const cash = sale.payments.find((payment) => payment.cash_received)
   return (
     <Paper withBorder p="sm" radius="md" bg="green.0">
       <Group justify="space-between" align="baseline">
@@ -495,6 +496,14 @@ function SaleSummary({ sale }: { sale: BookingSale }) {
       {methods && (
         <Text size="sm" mt={4}>
           {methods}
+        </Text>
+      )}
+      {cash?.cash_received && (
+        <Text size="xs" c="dimmed">
+          {t('sales.cashGiven', {
+            received: formatMoney(cash.cash_received),
+            change: formatMoney(cash.change ?? '0'),
+          })}
         </Text>
       )}
       {sale.received_by_name && (
