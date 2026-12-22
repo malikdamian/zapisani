@@ -394,7 +394,7 @@ function CategorySection({
                       {t('services.columns.price')}
                     </Table.Th>
                     <Table.Th w={160}>{t('services.columns.station')}</Table.Th>
-                    <Table.Th w={110}>{t('services.columns.staff')}</Table.Th>
+                    <Table.Th w={160}>{t('services.columns.staff')}</Table.Th>
                     <Table.Th w={120} />
                   </Table.Tr>
                 </Table.Thead>

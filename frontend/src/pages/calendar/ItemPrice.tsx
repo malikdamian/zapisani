@@ -31,6 +31,8 @@ export function ItemPrice({ booking, item, service, editable }: Props) {
   const catalog = service ? formatPrice(service.price, service.price_max) : null
 
   const submit = () => {
+    // Enter saves, and leaving the field then would save again.
+    if (save.isPending) return
     const cents = typing === null ? null : centsOf(typing)
     if (cents === null || fromCents(cents) === item.price) {
       setTyping(null)
@@ -81,6 +83,8 @@ export function ItemPrice({ booking, item, service, editable }: Props) {
             if (event.key === 'Enter') submit()
             if (event.key === 'Escape') setTyping(null)
           }}
+          // Escape leaves only this field, not the whole visit panel.
+          data-mantine-stop-propagation="true"
           disabled={save.isPending}
           size="xs"
           w={96}
