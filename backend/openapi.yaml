@@ -7291,6 +7291,10 @@ components:
           nullable: true
           readOnly: true
           description: The checkout of a closed visit.
+        first_visit:
+          type: boolean
+          readOnly: true
+          description: The client's first visit here.
       required:
       - cancel_note
       - cancel_reason
@@ -7298,6 +7302,7 @@ components:
       - client_info
       - created_at
       - created_by
+      - first_visit
       - id
       - items
       - note
