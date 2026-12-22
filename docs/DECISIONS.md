@@ -545,7 +545,10 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   below only if they were back to back. Rows can be removed and reordered; warnings show at their
   row; the footer shows the whole visit ("9:00–11:45 · 2 usługi · 300 zł") and stays at the
   bottom of the dialog with "Zapisz wizytę". Free-start chips are for the first row. A row lists
-  only its person's services, with "Pokaż wszystkie usługi" for the rest (FIX-2). Client search
+  only its person's services, with "Pokaż wszystkie usługi" for the rest (FIX-2). For a returning client a row
+  shows her last completed visit with the service ("ostatnio: 200 zł · 75 min · 14.11"), and
+  "Użyj" takes that price and length (UX-4); nothing is filled in on its own. The price is the
+  one before discounts, and a free service does not count. Client search
   results show the number of completed visits, to tell two clients with one name apart.
 - Drag and drop (desktop day and week view, react-big-calendar `withDragAndDrop`): up or down
   changes the start (5-minute steps), another column changes the person, the bottom edge changes

@@ -10,6 +10,9 @@ import type {
 } from '../../api/generated/model'
 import {
   addRow,
+  lastChanges,
+  lastDay,
+  sameAsLast,
   againRows,
   bookablePeople,
   canBook,
@@ -339,5 +342,42 @@ describe('rowServiceIds', () => {
     expect(rowServiceIds(anna, 7, false)).toEqual([1, 2, 7])
     expect(rowServiceIds(anna, null, true)).toBeUndefined()
     expect(rowServiceIds(undefined, null, false)).toBeUndefined()
+  })
+})
+
+describe("the client's last visit with a service", () => {
+  const last = {
+    service: 1,
+    staff_member: 2,
+    starts_at: '2026-11-14T09:00:00Z',
+    duration_minutes: 75,
+    price: '200.00',
+  }
+  const row = {
+    key: 0,
+    service: 1,
+    person: 2,
+    autoPerson: false,
+    time: '10:00',
+    minutes: 60,
+    resource: null,
+    price: '150.00',
+    priceMax: '250.00',
+  }
+
+  it('is saved only after it was chosen', () => {
+    const [used] = changeRow([row], 0, lastChanges(last))
+
+    expect(checkRequest('2027-03-15', [row])?.items[0]).not.toHaveProperty('price')
+    expect(checkRequest('2027-03-15', [used])?.items[0]).toMatchObject({
+      duration_minutes: 75,
+      price: '200.00',
+    })
+    expect([sameAsLast(row, last), sameAsLast(used, last)]).toEqual([false, true])
+  })
+
+  it('names the year only when it is another one', () => {
+    expect(lastDay(last, new Date('2026-12-22T10:00:00Z'))).toBe('14.11')
+    expect(lastDay(last, new Date('2027-01-02T10:00:00Z'))).toBe('14.11.2026')
   })
 })
