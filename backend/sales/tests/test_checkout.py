@@ -645,6 +645,19 @@ def test_settings_are_read_by_everyone_and_changed_with_manage_settings(staff_an
     assert owner.patch(url, {"voucher_validity_months": 6}).json()["voucher_validity_months"] == 6
 
 
+def test_a_sold_item_keeps_its_vat_rate_when_the_services_change(owner, salon):
+    sale = checkout(owner, visit(salon)).json()
+
+    changed = owner.post(
+        reverse("service-bulk"), {"ids": [salon.manicure.pk], "vat_rate": "8"}, format="json"
+    )
+
+    assert changed.status_code == 204
+    salon.manicure.refresh_from_db()
+    assert salon.manicure.vat_rate == "8"
+    assert SaleItem.objects.get(sale_id=sale["id"]).vat_rate == "23"
+
+
 def test_the_visit_shows_its_checkout(owner, salon):
     booking = visit(salon)
     sale = checkout(owner, booking, received_by=salon.ola.pk).json()

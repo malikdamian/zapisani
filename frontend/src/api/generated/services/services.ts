@@ -31,6 +31,7 @@ import type {
   PriceImportRequest,
   PriceImportUploadRequest,
   Service,
+  ServiceBulkRequest,
   ServiceCategory,
   ServiceCategoryRequest,
   ServiceRequest,
@@ -709,6 +710,94 @@ export const useServicesMoveCreate = <TError = ErrorType<unknown>, TContext = un
   TContext
 > => {
   return useMutation(getServicesMoveCreateMutationOptions(options), queryClient)
+}
+export const getServicesBulkCreateUrl = () => {
+  return `/api/services/bulk/`
+}
+
+/**
+ * Sets the VAT rate, the consent or the station type of many services: all of them or
+ * none (FIX-8). Items already sold keep the VAT they were sold with.
+ */
+export const servicesBulkCreate = async (
+  serviceBulkRequest: ServiceBulkRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getServicesBulkCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(serviceBulkRequest),
+  })
+}
+
+export const getServicesBulkCreateMutationKey = () => ['servicesBulkCreate'] as const
+
+export const getServicesBulkCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof servicesBulkCreate>>,
+    TError,
+    ServicesBulkCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof servicesBulkCreate>>,
+  TError,
+  ServicesBulkCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getServicesBulkCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof servicesBulkCreate>>,
+    ServicesBulkCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return servicesBulkCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ServicesBulkCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof servicesBulkCreate>>
+>
+export type ServicesBulkCreateMutationBody = ServiceBulkRequest
+export type ServicesBulkCreateMutationError = ErrorType<unknown>
+export type ServicesBulkCreateMutationVariables = { data: ServiceBulkRequest }
+
+/**
+ * Sets the VAT rate, the consent or the station type of many services: all of them or
+ * none (FIX-8). Items already sold keep the VAT they were sold with.
+ */
+export const useServicesBulkCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof servicesBulkCreate>>,
+      TError,
+      ServicesBulkCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof servicesBulkCreate>>,
+  TError,
+  ServicesBulkCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getServicesBulkCreateMutationOptions(options), queryClient)
 }
 export const getServicesCategoriesListUrl = () => {
   return `/api/services/categories/`

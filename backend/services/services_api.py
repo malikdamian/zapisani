@@ -10,7 +10,7 @@ from django.db import transaction
 from django.db.models import QuerySet, TextChoices
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
-from rest_framework import mixins, serializers, viewsets
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -21,12 +21,13 @@ from core.api import (
     OrderedViewSetMixin,
     PartialUpdateMixin,
     TenantScopedModelSerializer,
+    TenantScopedSerializer,
     TenantScopedViewSetMixin,
 )
 from core.ordering import next_position
 from core.permissions import current_membership
 
-from .models import Service, ServiceCategory
+from .models import ResourceType, Service, ServiceCategory, ServiceVatRate
 from .stations_api import STATION_PERMISSIONS
 
 DURATION_STEP = 5
@@ -238,6 +239,34 @@ class ServiceCategoryViewSet(
         return target
 
 
+MAX_BULK = 500
+BULK_FIELDS = ("vat_rate", "requires_consent", "resource_type")
+
+
+class ServiceBulkSerializer(TenantScopedSerializer[None]):
+    """Only the fields that are sent change."""
+
+    ids = serializers.ListField(child=serializers.IntegerField(), min_length=1, max_length=MAX_BULK)
+    vat_rate = serializers.ChoiceField(choices=ServiceVatRate.choices, required=False)
+    requires_consent = serializers.BooleanField(required=False)
+    resource_type = serializers.PrimaryKeyRelatedField(
+        queryset=ResourceType.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="Null: the services need no station.",
+    )
+
+    def validate_resource_type(self, station_type: ResourceType | None) -> ResourceType | None:
+        if station_type is not None and station_type.is_archived:
+            raise serializers.ValidationError(_("This station type is archived."))
+        return station_type
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if not any(field in attrs for field in BULK_FIELDS):
+            raise serializers.ValidationError(_("Choose what to change."))
+        return attrs
+
+
 class ServiceViewSet(
     TenantScopedViewSetMixin[Service],
     HistoryViewSetMixin[Service],
@@ -268,3 +297,31 @@ class ServiceViewSet(
 
     def siblings(self, item: Service) -> QuerySet[Service]:
         return item.category.services.all()
+
+    @extend_schema(request=ServiceBulkSerializer, responses={204: None})
+    @action(detail=False, methods=["post"])
+    def bulk(self, request: Request) -> Response:
+        """Sets the VAT rate, the consent or the station type of many services: all of them or
+        none (FIX-8). Items already sold keep the VAT they were sold with."""
+        data = ServiceBulkSerializer(data=request.data, context=self.get_serializer_context())
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        ids = set(values["ids"])
+        changes = {field: values[field] for field in BULK_FIELDS if field in values}
+        tenant = current_membership(request).tenant
+        with transaction.atomic():
+            services = list(
+                Service.objects.for_tenant(tenant).filter(pk__in=ids).select_for_update()
+            )
+            if len(services) != len(ids):
+                raise serializers.ValidationError(
+                    {"ids": [_("Some of the services do not exist.")]}
+                )
+            for service in services:
+                if all(getattr(service, field) == value for field, value in changes.items()):
+                    continue
+                for field, value in changes.items():
+                    setattr(service, field, value)
+                # Saved one by one, so the history of each service records the change.
+                service.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)

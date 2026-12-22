@@ -165,6 +165,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - VAT rate per service: 23% or 8% (editable list), default 23%.
 - Optional station type. Stored now, used from Phase 2: "available online", "requires consent".
 - Archived instead of deleted; archived services stay in history and reports.
+- The VAT rate, "requires consent" and the station type can be set for many services or a whole
+  category at once (FIX-8): all of them or none, each change in the service's history. Items
+  already sold keep the VAT rate they were sold with.
 - Import of the Beautymanago price list (XLSX), with a preview: rows are new, duplicate (same
   category and name, imported once), skipped (not a service: "Recepcja", "Zebranie zespołu",
   "rolki") or need attention (no station where one is expected, price 0). Duration 0 or empty
