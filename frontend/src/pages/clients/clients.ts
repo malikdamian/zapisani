@@ -153,6 +153,14 @@ export function exportParams(filters: ClientFilters): ClientsExportRetrieveParam
   return { search, tag, has_alert, is_archived }
 }
 
+const isOpen = (booking: Booking) =>
+  booking.status === 'scheduled' || booking.status === 'confirmed'
+
+/** A visit that started and was never closed: "Nierozliczona", as in Do rozliczenia (UX-5). */
+export function isUnpaid(booking: Booking, now: Date): boolean {
+  return isOpen(booking) && new Date(visitStart(booking) ?? '') < now
+}
+
 /** The card's visits (UI review C5): open visits still ahead, soonest first; the rest newest
  * first. */
 export function splitVisits(
@@ -160,9 +168,7 @@ export function splitVisits(
   now: Date,
 ): { upcoming: Booking[]; history: Booking[] } {
   const start = (booking: Booking) => visitStart(booking) ?? ''
-  const ahead = (booking: Booking) =>
-    (booking.status === 'scheduled' || booking.status === 'confirmed') &&
-    new Date(start(booking)) >= now
+  const ahead = (booking: Booking) => isOpen(booking) && !isUnpaid(booking, now)
   return {
     upcoming: bookings
       .filter(ahead)

@@ -13,6 +13,7 @@ import {
   monthOptions,
   parseFilters,
   resolveTags,
+  isUnpaid,
   splitVisits,
 } from './clients'
 
@@ -180,5 +181,14 @@ describe('splitVisits', () => {
 
     expect(upcoming.map((booking) => booking.id)).toEqual([2, 1])
     expect(history.map((booking) => booking.id)).toEqual([3, 5, 4])
+  })
+
+  it('names a past visit that was never closed', () => {
+    const past = '2026-12-01T10:00:00+01:00'
+
+    expect(isUnpaid(visit(1, 'confirmed', past), now)).toBe(true)
+    expect(isUnpaid(visit(2, 'scheduled', '2027-01-10T10:00:00+01:00'), now)).toBe(false)
+    expect(isUnpaid(visit(3, 'completed', past), now)).toBe(false)
+    expect(isUnpaid(visit(4, 'no_show', past), now)).toBe(false)
   })
 })
