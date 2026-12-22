@@ -12,17 +12,18 @@ import {
   Paper,
   Stack,
   Text,
+  UnstyledButton,
   VisuallyHidden,
   Drawer,
   Menu,
 } from '@mantine/core'
-import { IconLock, IconPlus } from '@tabler/icons-react'
+import { IconLock, IconPencil, IconPlus } from '@tabler/icons-react'
 import { DatePicker } from '@mantine/dates'
 import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { useRef, useState } from 'react'
+import { createContext, useContext, useRef, useState } from 'react'
 import { Calendar, type EventProps, type ResourceHeaderProps } from 'react-big-calendar'
 import dragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
 import { useTranslation } from 'react-i18next'
@@ -58,7 +59,9 @@ import {
   visitStart,
 } from './calendar'
 import classes from './CalendarPage.module.css'
+import { canEdit } from '../staff/schedule/schedule'
 import { CalendarTabs } from './CalendarTabs'
+import { ShiftDayModal, type ShiftTarget } from './ShiftDayModal'
 import { CalendarToolbar } from './CalendarToolbar'
 import { type VisitDraft, VisitModal } from './VisitModal'
 import { PhoneDay } from './PhoneDay'
@@ -106,6 +109,12 @@ function quarter(slot: Date): Date {
 }
 
 /** A column of the day view, with what its header shows. */
+/** Opens a column's shift editor (FIX-6); a context keeps the header component stable. */
+const ShiftEdit = createContext<{ can: (id: number) => boolean; open: (id: number) => void }>({
+  can: () => false,
+  open: () => undefined,
+})
+
 type PersonColumn = {
   id: number
   name: string
@@ -124,6 +133,7 @@ export function CalendarPage() {
   const [date, setDate] = useState(() => linkedDate(params.get('date')))
   const [prefs, setPrefs] = useState(() => loadPrefs(me.id))
   const [draft, setDraft] = useState<VisitDraft | null>(null)
+  const [shiftTarget, setShiftTarget] = useState<ShiftTarget | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(
     () => Number(params.get('visit')) || null,
   )
@@ -418,131 +428,148 @@ export function CalendarPage() {
                       </Stack>
                     </Center>
                   ) : (
-                    <DnDCalendar
-                      draggableAccessor={movable}
-                      resizableAccessor={movable}
-                      onDragStart={({ event }) => {
-                        if (isBlockEvent(event)) return
-                        setDragging(event.id)
-                        document.addEventListener('mousemove', track)
-                        document.addEventListener('mouseup', stopTracking, { once: true })
-                      }}
-                      onEventDrop={({ event, start, end, resourceId }) =>
-                        drop(event, start, end, resourceId, false)
-                      }
-                      onEventResize={({ event, start, end }) =>
-                        drop(event, start, end, event.resourceId, true)
-                      }
-                      localizer={calendarLocalizer}
-                      culture="pl"
-                      date={date}
-                      onNavigate={setDate}
-                      view={prefs.view}
-                      onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
-                      views={['day', 'week']}
-                      toolbar={false}
-                      events={items}
-                      resources={prefs.view === 'day' ? columns : undefined}
-                      selectable={bookable || blocking}
-                      onSelectSlot={(slot) => {
-                        const target =
-                          typeof slot.resourceId === 'number'
-                            ? slot.resourceId
-                            : prefs.view === 'week'
-                              ? person
-                              : undefined
-                        const begin = fromCalendarTime(quarter(slot.start))
-                        if (!blocking) {
-                          setDraft({ start: begin, staffMember: target })
-                          return
-                        }
-                        const point = slot.box ?? slot.bounds
-                        setSlotMenu({
-                          x: point ? ('clientX' in point ? point.clientX : point.left) : 0,
-                          y: point ? ('clientY' in point ? point.clientY : point.top) : 0,
-                          start: begin,
-                          person: target,
-                        })
-                      }}
-                      resourceIdAccessor="id"
-                      resourceTitleAccessor="name"
-                      titleAccessor={(event) =>
-                        isBlockEvent(event) ? event.title : clientName(event.booking.client_info)
-                      }
-                      min={min}
-                      max={max}
-                      step={5}
-                      timeslots={12}
-                      scrollToTime={min}
-                      slotPropGetter={(slot, resourceId) => {
-                        const who = prefs.view === 'day' ? Number(resourceId) : person
-                        // Time off has its own marking, so it does not look like a free day.
-                        if (isAbsent(schedule.data, who, slot)) return { className: classes.absent }
-                        return isOffTime(schedule.data, who, slot) ? { className: classes.off } : {}
-                      }}
-                      onSelectEvent={(event) => {
-                        if (!isBlockEvent(event)) setSelectedId(event.booking.id)
-                        else if (mayChangeBlock(event.block, me)) {
-                          setBlockDraft({ occurrence: event.block })
-                        }
-                      }}
-                      eventPropGetter={(event, start, end) => {
-                        if (isBlockEvent(event)) {
-                          return {
-                            className: mayChangeBlock(event.block, me)
-                              ? classes.movable
-                              : undefined,
-                            style: blockStyle(event),
-                          }
-                        }
-                        // The drag preview: red where the person is busy or not allowed.
-                        const target = dragTarget.current ?? event.resourceId
-                        const moved =
-                          event.id === dragging &&
-                          (start.getTime() !== toCalendarTime(event.item.starts_at).getTime() ||
-                            end.getTime() !== toCalendarTime(event.item.ends_at).getTime() ||
-                            target !== event.resourceId)
-                        const refused =
-                          moved &&
-                          (!mayDropOn(me, target) ||
-                            previewClash(
-                              events,
-                              event.booking.id,
-                              target,
-                              fromCalendarTime(start),
-                              fromCalendarTime(end),
-                            ))
-                        return {
-                          className: [
-                            canDrag(event.booking, me) ? classes.movable : '',
-                            refused ? classes.refused : '',
-                          ].join(' '),
-                          style: {
-                            ...tileStyle(event),
-                            outline:
-                              event.booking.id === selectedId
-                                ? '2px solid var(--mantine-color-dark-6)'
-                                : undefined,
-                            boxShadow:
-                              event.booking.id === hoveredId && event.booking.items.length > 1
-                                ? '0 0 0 2px var(--mantine-color-brand-5)'
-                                : undefined,
-                          },
-                        }
-                      }}
-                      components={{
-                        event: CalendarTile,
-                        resourceHeader: PersonHeader,
-                        week: {
-                          header: ({ date: day }) => (
-                            <WeekDayHeader day={day} absence={absenceLabel(day)} />
-                          ),
+                    <ShiftEdit.Provider
+                      value={{
+                        can: (id) => people.some((item) => item.id === id && canEdit(me, item)),
+                        open: (id) => {
+                          const target = people.find((item) => item.id === id)
+                          if (target)
+                            setShiftTarget({
+                              person: target,
+                              day: dayjs(date).format('YYYY-MM-DD'),
+                            })
                         },
                       }}
-                      formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
-                      dayLayoutAlgorithm="no-overlap"
-                      getNow={() => toCalendarTime(new Date())}
-                    />
+                    >
+                      <DnDCalendar
+                        draggableAccessor={movable}
+                        resizableAccessor={movable}
+                        onDragStart={({ event }) => {
+                          if (isBlockEvent(event)) return
+                          setDragging(event.id)
+                          document.addEventListener('mousemove', track)
+                          document.addEventListener('mouseup', stopTracking, { once: true })
+                        }}
+                        onEventDrop={({ event, start, end, resourceId }) =>
+                          drop(event, start, end, resourceId, false)
+                        }
+                        onEventResize={({ event, start, end }) =>
+                          drop(event, start, end, event.resourceId, true)
+                        }
+                        localizer={calendarLocalizer}
+                        culture="pl"
+                        date={date}
+                        onNavigate={setDate}
+                        view={prefs.view}
+                        onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
+                        views={['day', 'week']}
+                        toolbar={false}
+                        events={items}
+                        resources={prefs.view === 'day' ? columns : undefined}
+                        selectable={bookable || blocking}
+                        onSelectSlot={(slot) => {
+                          const target =
+                            typeof slot.resourceId === 'number'
+                              ? slot.resourceId
+                              : prefs.view === 'week'
+                                ? person
+                                : undefined
+                          const begin = fromCalendarTime(quarter(slot.start))
+                          if (!blocking) {
+                            setDraft({ start: begin, staffMember: target })
+                            return
+                          }
+                          const point = slot.box ?? slot.bounds
+                          setSlotMenu({
+                            x: point ? ('clientX' in point ? point.clientX : point.left) : 0,
+                            y: point ? ('clientY' in point ? point.clientY : point.top) : 0,
+                            start: begin,
+                            person: target,
+                          })
+                        }}
+                        resourceIdAccessor="id"
+                        resourceTitleAccessor="name"
+                        titleAccessor={(event) =>
+                          isBlockEvent(event) ? event.title : clientName(event.booking.client_info)
+                        }
+                        min={min}
+                        max={max}
+                        step={5}
+                        timeslots={12}
+                        scrollToTime={min}
+                        slotPropGetter={(slot, resourceId) => {
+                          const who = prefs.view === 'day' ? Number(resourceId) : person
+                          // Time off has its own marking, so it does not look like a free day.
+                          if (isAbsent(schedule.data, who, slot))
+                            return { className: classes.absent }
+                          return isOffTime(schedule.data, who, slot)
+                            ? { className: classes.off }
+                            : {}
+                        }}
+                        onSelectEvent={(event) => {
+                          if (!isBlockEvent(event)) setSelectedId(event.booking.id)
+                          else if (mayChangeBlock(event.block, me)) {
+                            setBlockDraft({ occurrence: event.block })
+                          }
+                        }}
+                        eventPropGetter={(event, start, end) => {
+                          if (isBlockEvent(event)) {
+                            return {
+                              className: mayChangeBlock(event.block, me)
+                                ? classes.movable
+                                : undefined,
+                              style: blockStyle(event),
+                            }
+                          }
+                          // The drag preview: red where the person is busy or not allowed.
+                          const target = dragTarget.current ?? event.resourceId
+                          const moved =
+                            event.id === dragging &&
+                            (start.getTime() !== toCalendarTime(event.item.starts_at).getTime() ||
+                              end.getTime() !== toCalendarTime(event.item.ends_at).getTime() ||
+                              target !== event.resourceId)
+                          const refused =
+                            moved &&
+                            (!mayDropOn(me, target) ||
+                              previewClash(
+                                events,
+                                event.booking.id,
+                                target,
+                                fromCalendarTime(start),
+                                fromCalendarTime(end),
+                              ))
+                          return {
+                            className: [
+                              canDrag(event.booking, me) ? classes.movable : '',
+                              refused ? classes.refused : '',
+                            ].join(' '),
+                            style: {
+                              ...tileStyle(event),
+                              outline:
+                                event.booking.id === selectedId
+                                  ? '2px solid var(--mantine-color-dark-6)'
+                                  : undefined,
+                              boxShadow:
+                                event.booking.id === hoveredId && event.booking.items.length > 1
+                                  ? '0 0 0 2px var(--mantine-color-brand-5)'
+                                  : undefined,
+                            },
+                          }
+                        }}
+                        components={{
+                          event: CalendarTile,
+                          resourceHeader: PersonHeader,
+                          week: {
+                            header: ({ date: day }) => (
+                              <WeekDayHeader day={day} absence={absenceLabel(day)} />
+                            ),
+                          },
+                        }}
+                        formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
+                        dayLayoutAlgorithm="no-overlap"
+                        getNow={() => toCalendarTime(new Date())}
+                      />
+                    </ShiftEdit.Provider>
                   )}
                 </Paper>
                 {prefs.sidePanel && (
@@ -586,6 +613,7 @@ export function CalendarPage() {
       />
       {moveDialog}
       <BlockModal draft={blockDraft} people={people} onClose={() => setBlockDraft(null)} />
+      <ShiftDayModal target={shiftTarget} onClose={() => setShiftTarget(null)} />
       <Menu
         opened={slotMenu !== null}
         onChange={(opened) => !opened && setSlotMenu(null)}
@@ -635,7 +663,8 @@ export function CalendarPage() {
 
 function PersonHeader({ resource }: ResourceHeaderProps<PersonColumn>) {
   const { t } = useTranslation()
-  return (
+  const shift = useContext(ShiftEdit)
+  const content = (
     <Group gap={6} wrap="nowrap" justify="center" py={4}>
       <ColorSwatch color={resource.color} size={12} withShadow={false} style={{ flex: 'none' }} />
       <Box ta="left" miw={0}>
@@ -647,6 +676,20 @@ function PersonHeader({ resource }: ResourceHeaderProps<PersonColumn>) {
         </Text>
       </Box>
     </Group>
+  )
+  if (!shift.can(resource.id)) return content
+  return (
+    <UnstyledButton
+      w="100%"
+      aria-label={t('calendar.shift.edit', { name: resource.name })}
+      title={t('calendar.shift.edit', { name: resource.name })}
+      onClick={() => shift.open(resource.id)}
+    >
+      <Group gap={4} wrap="nowrap" justify="center">
+        {content}
+        <IconPencil size={14} color="var(--mantine-color-dimmed)" style={{ flex: 'none' }} />
+      </Group>
+    </UnstyledButton>
   )
 }
 
