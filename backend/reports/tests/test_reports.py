@@ -261,3 +261,25 @@ def test_reports_need_view_finance_and_files_export_data(api_client_for, tenant_
     for url in (PEOPLE, SERVICES, PAYMENTS):
         assert staff.get(url).status_code == 403
     assert viewer.get(EXPORT, {"report": "people"}).status_code == 403
+
+
+def test_the_last_month_with_data(api_client_for, tenant_a, tenant_b, salon):
+    viewer = api_client_for(tenant_a, permissions=[Perm.VIEW_FINANCE])
+
+    def last(report, client=viewer):
+        return client.get(reverse("report-last-month"), {"report": report})
+
+    assert last("people").json() == {"month": None}
+    treatment = ("service", salon.ania, salon.manicure, "120.00", "0.00", "23", "0.00")
+    product = ("product", None, None, "45.00", "0.00", "23", "0.00")
+    closed = sale(salon, dt.date(2026, 10, 30), [treatment], [("card", "120.00")])
+    # A visit of October checked out in November, and a product sold in December.
+    Sale.objects.filter(pk=closed.pk).update(date=dt.date(2026, 11, 2))
+    sale(salon, dt.date(2026, 12, 5), [product], [("card", "45.00")])
+    sale(salon, dt.date(2027, 1, 5), [treatment], [("card", "120.00")], voided=True)
+
+    assert last("people").json() == last("services").json() == {"month": "2026-10-01"}
+    assert last("payments").json() == {"month": "2026-12-01"}
+    assert last("else").status_code == 400
+    assert last("people", api_client_for(tenant_b)).json() == {"month": None}
+    assert last("people", api_client_for(tenant_a, role=Role.STAFF)).status_code == 403

@@ -18,9 +18,11 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  LastMonth,
   PaymentsReport,
   PeopleReport,
   ReportsExportRetrieveParams,
+  ReportsLastMonthRetrieveParams,
   ReportsPaymentsRetrieveParams,
   ReportsPeopleRetrieveParams,
   ReportsServicesRetrieveParams,
@@ -184,6 +186,152 @@ export function useReportsExportRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getReportsExportRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getReportsLastMonthRetrieveUrl = (params: ReportsLastMonthRetrieveParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/reports/last-month/?${stringifiedParams}`
+    : `/api/reports/last-month/`
+}
+
+/**
+ * Where a report without data can lead; null when it never had any.
+ */
+export const reportsLastMonthRetrieve = async (
+  params: ReportsLastMonthRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<LastMonth> => {
+  return apiFetch<LastMonth>(getReportsLastMonthRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getReportsLastMonthRetrieveQueryKey = (params?: ReportsLastMonthRetrieveParams) => {
+  return [`/api/reports/last-month/`, ...(params ? [params] : [])] as const
+}
+
+export const getReportsLastMonthRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof reportsLastMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: ReportsLastMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsLastMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getReportsLastMonthRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof reportsLastMonthRetrieve>>> = ({
+    signal,
+  }) => reportsLastMonthRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof reportsLastMonthRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReportsLastMonthRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof reportsLastMonthRetrieve>>
+>
+export type ReportsLastMonthRetrieveQueryError = ErrorType<unknown>
+
+/** Where a report without data can lead; null when it never had any. */
+export function useReportsLastMonthRetrieve<
+  TData = Awaited<ReturnType<typeof reportsLastMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: ReportsLastMonthRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsLastMonthRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportsLastMonthRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof reportsLastMonthRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Where a report without data can lead; null when it never had any. */
+export function useReportsLastMonthRetrieve<
+  TData = Awaited<ReturnType<typeof reportsLastMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: ReportsLastMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsLastMonthRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportsLastMonthRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof reportsLastMonthRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Where a report without data can lead; null when it never had any. */
+export function useReportsLastMonthRetrieve<
+  TData = Awaited<ReturnType<typeof reportsLastMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: ReportsLastMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsLastMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Where a report without data can lead; null when it never had any. */
+export function useReportsLastMonthRetrieve<
+  TData = Awaited<ReturnType<typeof reportsLastMonthRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: ReportsLastMonthRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsLastMonthRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getReportsLastMonthRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

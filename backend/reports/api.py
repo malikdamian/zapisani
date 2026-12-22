@@ -31,6 +31,7 @@ from .reports import (
     PeriodKind,
     PersonRow,
     ServiceRow,
+    last_month,
     payments_report,
     people_report,
     period_of,
@@ -128,6 +129,16 @@ class PaymentsReportSerializer(serializers.Serializer[dict[str, Any]]):
     vouchers_used = MethodRowSerializer(help_text="Not revenue: it was counted when sold.")
     vouchers_sold_count = serializers.IntegerField()
     vouchers_sold = money()
+
+
+class LastMonthQuerySerializer(serializers.Serializer[None]):
+    report = serializers.ChoiceField(choices=ReportKind.choices)
+
+
+class LastMonthSerializer(serializers.Serializer[dict[str, Any]]):
+    month = serializers.DateField(
+        allow_null=True, help_text="The first day of the latest month with data."
+    )
 
 
 def _label(period: Period) -> str:
@@ -267,6 +278,16 @@ class ReportViewSet(viewsets.ViewSet):
         query = self._query(request, ReportQuerySerializer)
         report = payments_report(query["tenant"], query["period"])
         return Response(PaymentsReportSerializer({"period": query["period"], **vars(report)}).data)
+
+    @extend_schema(parameters=[LastMonthQuerySerializer], responses=LastMonthSerializer)
+    @action(detail=False, methods=["get"], url_path="last-month")
+    def last_month(self, request: Request) -> Response:
+        """Where a report without data can lead; null when it never had any."""
+        query = LastMonthQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        by_visit = query.validated_data["report"] != ReportKind.PAYMENTS
+        month = last_month(current_membership(request).tenant, by_visit)
+        return Response(LastMonthSerializer({"month": month}).data)
 
     @extend_schema(parameters=[ExportQuerySerializer], responses=XLSX_RESPONSE)
     @action(detail=False, methods=["get"], permission_classes=EXPORT_PERMISSIONS)

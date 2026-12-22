@@ -4486,6 +4486,36 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/reports/last-month/:
+    get:
+      operationId: reports_last_month_retrieve
+      description: Where a report without data can lead; null when it never had any.
+      parameters:
+      - in: query
+        name: report
+        schema:
+          enum:
+          - people
+          - services
+          - payments
+          type: string
+          minLength: 1
+        description: |-
+          * `people` - People
+          * `services` - Services
+          * `payments` - Payments and VAT
+        required: true
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LastMonth'
+          description: ''
   /api/reports/payments/:
     get:
       operationId: reports_payments_retrieve
@@ -10187,6 +10217,16 @@ components:
       - service
       - staff_member
       - starts_at
+    LastMonth:
+      type: object
+      properties:
+        month:
+          type: string
+          format: date
+          nullable: true
+          description: The first day of the latest month with data.
+      required:
+      - month
     LastService:
       type: object
       properties:
