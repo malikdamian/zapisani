@@ -19,13 +19,15 @@ export const VARIABLES = [
   'link_opinii',
 ] as const
 
-export const TEMPLATE_KINDS = [
+/** The templates about a visit; ``freed_time`` is about a time offered to a waiting client. */
+export const VISIT_TEMPLATE_KINDS = [
   'reminder',
   'after_visit',
   'moved',
   'cancelled',
   'confirmation',
 ] as const
+export const TEMPLATE_KINDS = [...VISIT_TEMPLATE_KINDS, 'freed_time'] as const
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number]
 
 export const REMINDER_TIMINGS: ReminderTimingEnum[] = ['2h', '12h', '24h', '48h', 'day_before_18']

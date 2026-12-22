@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { StaffMember, WaitlistEntry } from '../../../api/generated/model'
 import { useServicesList } from '../../../api/generated/services/services'
 import { useStaffMembersList } from '../../../api/generated/staff/staff'
-import { APP_TIME_ZONE } from '../../../lib/format'
+import { APP_TIME_ZONE, formatHour, formatWeekdayDate } from '../../../lib/format'
 import { todayInApp } from '../../vouchers/vouchers'
 import { pickerName } from '../calendar'
 import { daysBetween, daysWaiting, hoursText, weekdaysText } from './waitlist'
@@ -49,13 +49,19 @@ export function useWaitlistTexts() {
     const days = daysWaiting(entry, today)
     return days > 0 ? t('waitlist.waitsDays', { count: days }) : t('waitlist.waitsToday')
   }
-  /** "nie odebrała, pn 21.12 14:10". */
+  /** "nie odebrała, pn 21.12 14:10", or how the SMS with a time went. */
   const contact = (entry: WaitlistEntry) => {
     const last = entry.last_contact
     if (!last) return t('waitlist.noContact')
-    const result = last.message ? 'sent' : last.result
+    const result =
+      last.message_status && last.starts_at
+        ? t('waitlist.smsOffer', {
+            offer: `${formatWeekdayDate(last.starts_at)}, ${formatHour(last.starts_at)}`,
+            status: t(`visitMessages.statuses.${last.message_status}`),
+          })
+        : t(`waitlist.results.${last.result}`)
     return t('waitlist.lastContact', {
-      result: t(`waitlist.results.${result}`),
+      result,
       when: dayjs(last.created_at).tz(APP_TIME_ZONE).format('dd D.MM H:mm').toLocaleLowerCase('pl'),
     })
   }
