@@ -19,7 +19,7 @@ import {
 } from '@mantine/core'
 import { IconLock, IconPencil, IconPlus } from '@tabler/icons-react'
 import { DatePicker } from '@mantine/dates'
-import { useMediaQuery } from '@mantine/hooks'
+import { useInterval, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
@@ -52,6 +52,7 @@ import {
   startPerson,
   staffName,
   toCalendarTime,
+  tileIcons,
   tileStyle,
   viewRange,
   visitCount,
@@ -201,6 +202,9 @@ export function CalendarPage() {
       onAgain={(booking, day) => setDraft({ again: booking, day: dayjs(day).toDate() })}
     />
   )
+  // A visit that ends while the calendar is open becomes "not checked out" within a minute.
+  const [now, setNow] = useState(() => new Date())
+  useInterval(() => setNow(new Date()), 60_000, { autoInvoke: true })
   const colors = new Map(people.map((item) => [item.id, item.color ?? NO_COLOR]))
   const serviceNames = new Map((services.data ?? []).map((item) => [item.id, item.name]))
   const events: CalendarEvent[] = visitEvents(
@@ -212,6 +216,8 @@ export function CalendarPage() {
     serviceName: serviceNames.get(event.item.service) ?? '',
     color: colors.get(event.resourceId) ?? NO_COLOR,
     onHover: setHoveredId,
+    opened: event.booking.id === selectedId,
+    icons: tileIcons(event.booking, now, event.short),
   }))
   const columns: PersonColumn[] = dayColumns(people, prefs.hidden).map((item) => {
     const day = personDay(schedule.data, item.id, start)

@@ -30,6 +30,7 @@ import {
   toCalendarTime,
   visitEvents,
   type CalendarEvent,
+  tileIcons,
   tileStyle,
   pickerName,
   startPerson,
@@ -432,5 +433,37 @@ describe('a visit with several services', () => {
         ]),
       ),
     ).toEqual({ price: '290.00', priceMax: '340.00' })
+  })
+})
+
+describe('tileIcons', () => {
+  const before = new Date('2027-03-15T08:00:00Z')
+  const after = new Date('2027-03-15T10:30:00Z')
+  const visit = (status: Booking['status'], fields: Partial<Booking> = {}) =>
+    ({ ...booking(1, status, 1), client_info: { alert: '' }, ...fields }) as Booking
+
+  it('marks a past visit that is not checked out', () => {
+    expect(tileIcons(visit('scheduled'), before)).toEqual([])
+    expect(tileIcons(visit('scheduled'), after)).toEqual(['overdue'])
+    expect(tileIcons(visit('completed', { sale: { id: 1 } as Booking['sale'] }), after)).toEqual([
+      'paid',
+    ])
+    expect(tileIcons(visit('no_show'), after)).toEqual([])
+  })
+
+  it('shows at most three, the most important first, and one on a short tile', () => {
+    const busy = visit('confirmed', {
+      first_visit: true,
+      note: 'Dzwonić domofonem',
+      client_info: { alert: 'Uczulenie' } as Booking['client_info'],
+    })
+
+    expect(tileIcons(busy, before)).toEqual(['alert', 'firstVisit', 'note'])
+    expect(tileIcons(busy, after)).toEqual(['alert', 'overdue', 'firstVisit'])
+    expect(tileIcons(busy, after, true)).toEqual(['alert'])
+  })
+
+  it('does not call a cancelled visit the first one', () => {
+    expect(tileIcons(visit('cancelled_client', { first_visit: true }), before)).toEqual([])
   })
 })

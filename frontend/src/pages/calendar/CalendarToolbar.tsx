@@ -37,9 +37,11 @@ import {
   staffName,
   STATUS_FILTERS,
   type StatusFilter,
+  TILE_ICONS,
   toCalendarTime,
   viewRange,
 } from './calendar'
+import { VisitIcon } from './VisitIcons'
 
 const LEGEND = [
   ['scheduled', 'blue.6'],
@@ -51,9 +53,9 @@ const LEGEND = [
 const NO_COLOR = '#E9ECEF'
 // The month view's choice of the whole team; ids are numbers.
 const EVERYONE = 'everyone'
-// The person controls of every view share one width, so switching the view moves nothing else in
-// the toolbar (FIX-1).
-const PERSON_WIDTH = 180
+// Room for a long name. The person control comes first on the right side, so its width moves
+// nothing after it when the view changes (FIX-1).
+const PERSON_WIDTH = 220
 
 type Props = {
   date: Date
@@ -164,12 +166,7 @@ function PeopleFilter({ people, prefs, onPrefs }: PickerProps) {
   return (
     <Popover position="bottom-end" width={260} withArrow shadow="md">
       <Popover.Target>
-        <Button
-          variant="default"
-          w={PERSON_WIDTH}
-          leftSection={<IconUsers size={16} />}
-          styles={{ inner: { justifyContent: 'flex-start' } }}
-        >
+        <Button variant="default" leftSection={<IconUsers size={16} />}>
           {label}
         </Button>
       </Popover.Target>
@@ -282,7 +279,7 @@ function DateButton({ title, date, month, onDate }: DateButtonProps) {
     <Popover opened={opened} onChange={setOpened} position="bottom-start" withArrow shadow="md">
       <Popover.Target>
         <UnstyledButton
-          ml="xs"
+          ml={4}
           style={{ minWidth: 0 }}
           aria-label={t('calendar.pickDate', { date: title })}
           onClick={() => setOpened((current) => !current)}
@@ -363,6 +360,17 @@ export function CalendarLegend({ bookable }: { bookable: boolean }) {
             <Group key={status} gap="xs" wrap="nowrap">
               <Box w={12} h={12} bg={color} style={{ borderRadius: 3, flex: 'none' }} />
               <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
+            </Group>
+          ))}
+        </Stack>
+        <Text size="sm" fw={600} mt="sm" mb="xs">
+          {t('calendar.icons.title')}
+        </Text>
+        <Stack gap={6}>
+          {TILE_ICONS.map((icon) => (
+            <Group key={icon} gap="xs" wrap="nowrap">
+              <VisitIcon name={icon} named={false} />
+              <Text size="sm">{t(`calendar.icons.${icon}`)}</Text>
             </Group>
           ))}
         </Stack>

@@ -33,9 +33,11 @@ import {
   shiftDate,
   pickerName,
   statusColor,
+  tileIcons,
   viewRange,
   visitItems,
 } from './calendar'
+import { VisitIcon } from './VisitIcons'
 import type { VisitDraft } from './VisitModal'
 
 // A sideways move this long changes the day.
@@ -243,6 +245,12 @@ export function PhoneDay(props: Props) {
                           </Text>
                         </Group>
                       )}
+                      {/* The alert has its own line with its text. */}
+                      {tileIcons(entry.booking, new Date())
+                        .filter((icon) => icon !== 'alert')
+                        .map((icon) => (
+                          <VisitIcon key={icon} name={icon} />
+                        ))}
                     </Group>
                     <Text size="sm" td={crossed} truncate>
                       {props.serviceName(entry.item.service)}

@@ -449,6 +449,16 @@
   },
   "calendar": {
     "today": "Dziś",
+    "noteTip": "Notatka: {{note}}",
+    "icons": {
+      "title": "Ikony na wizycie",
+      "alert": "Ważna informacja o klientce",
+      "overdue": "Nierozliczona po terminie",
+      "firstVisit": "Pierwsza wizyta klientki",
+      "note": "Notatka do wizyty",
+      "confirmed": "Potwierdzona",
+      "paid": "Rozliczona"
+    },
     "pickDate": "{{date}}: wybierz inną datę",
     "filter": {
       "button": "Filtry",
@@ -509,7 +519,6 @@
       "some": "Osoby: {{count}} z {{total}}",
       "showAll": "Pokaż wszystkie"
     },
-    "alert": "Ważna informacja",
     "absent": "Nieobecność",
     "notWorking": "Nie pracuje",
     "visitCount": "{{count}} wiz.",
