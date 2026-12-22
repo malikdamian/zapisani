@@ -2,12 +2,12 @@
 
 from decimal import Decimal
 
-from django.db.models import Sum
+from django.db.models import Q, Sum
 
 from clients.merge import on_merge
 from clients.models import Client
 
-from .models import Sale
+from .models import Sale, Voucher
 
 ZERO = Decimal(0)
 
@@ -24,3 +24,14 @@ def move_sales(kept: Client, merged: Client) -> None:
     for sale in Sale.objects.filter(client=merged):
         sale.client = kept
         sale.save()
+
+
+@on_merge
+def move_vouchers(kept: Client, merged: Client) -> None:
+    """Vouchers bought by or for the merged client become the kept client's."""
+    for voucher in Voucher.objects.filter(Q(buyer=merged) | Q(recipient=merged)):
+        if voucher.buyer_id == merged.pk:
+            voucher.buyer = kept
+        if voucher.recipient_id == merged.pk:
+            voucher.recipient = kept
+        voucher.save()

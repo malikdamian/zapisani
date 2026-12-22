@@ -71,6 +71,7 @@ class ItemInput:
     voucher_code: str = ""
     valid_until: dt.date | None = None
     recipient_name: str = ""
+    recipient: Client | None = None
 
 
 @dataclass
@@ -248,6 +249,13 @@ def _voucher_item(
     if problem or (code and code in taken):
         built.errors.append(problem or _("Two vouchers in one sale cannot share a code."))
         return None
+    recipient_name = entry.recipient_name.strip() or (
+        str(entry.recipient) if entry.recipient else ""
+    )
+    # A name to find the voucher by at checkout, as nobody remembers its code (FIX-4).
+    if len(recipient_name.split()) < 2:
+        built.errors.append(_("Enter the first and last name of the person the voucher is for."))
+        return None
     valid_until = entry.valid_until or add_months(day, settings.voucher_validity_months)
     if valid_until < day:
         built.errors.append(_("A new voucher must be valid at least until today."))
@@ -265,7 +273,8 @@ def _voucher_item(
         balance=value,
         service=service,
         valid_until=valid_until,
-        recipient_name=entry.recipient_name.strip(),
+        recipient_name=recipient_name,
+        recipient=entry.recipient,
     )
     built.sold.append((item, voucher))
     return item

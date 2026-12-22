@@ -1,4 +1,5 @@
 import datetime as dt
+from decimal import Decimal
 
 import pytest
 from django.urls import reverse
@@ -7,6 +8,8 @@ from django.utils import timezone
 from clients.merge import _hooks, on_merge, similar_phones
 from clients.models import Client, ClientConsent, ClientNotDuplicate, ClientTag
 from core.models import Perm, Role
+from finance.recurring import add_months, tenant_today
+from sales.models import Voucher
 
 pytestmark = pytest.mark.django_db
 
@@ -241,3 +244,17 @@ def test_merging_needs_manage_clients(api_client_for, tenant_a):
     assert (
         viewer.post(reverse("client-dismiss-duplicate"), dismiss, format="json").status_code == 403
     )
+
+
+def test_merging_moves_the_vouchers_bought_by_or_for_the_client(api_client_for, tenant_a):
+    kept = make(tenant_a, "Zofia", "Lis", phone="+48601234567")
+    other = make(tenant_a, "Zosia", "Lis", phone="+48601234567")
+    until = add_months(tenant_today(tenant_a), 6)
+    values = {"value": Decimal(100), "balance": Decimal(100), "valid_until": until}
+    bought = Voucher.objects.create(tenant=tenant_a, code="BUY1", buyer=other, **values)
+    gift = Voucher.objects.create(tenant=tenant_a, code="GIFT1", recipient=other, **values)
+
+    assert merge(api_client_for(tenant_a), kept, other).status_code == 200
+    bought.refresh_from_db()
+    gift.refresh_from_db()
+    assert (bought.buyer, gift.recipient) == (kept, kept)

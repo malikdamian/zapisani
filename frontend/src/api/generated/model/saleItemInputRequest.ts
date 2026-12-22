@@ -65,6 +65,14 @@ export interface SaleItemInputRequest {
    * @nullable
    */
   valid_until?: string | null
-  /** @maxLength 200 */
+  /**
+   * A voucher sold: the first and last name of the person it is for.
+   * @maxLength 200
+   */
   recipient_name?: string
+  /**
+   * A voucher sold for a client: her name is used when recipient_name is empty.
+   * @nullable
+   */
+  recipient?: number | null
 }

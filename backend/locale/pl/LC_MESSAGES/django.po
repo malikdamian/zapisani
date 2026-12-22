@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-22 14:20+0100\n"
+"POT-Creation-Date: 2026-12-22 14:33+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -156,7 +156,7 @@ msgstr "notatka"
 msgid "source"
 msgstr "źródło"
 
-#: bookings/models.py:92 sales/models.py:124 sales/models.py:385
+#: bookings/models.py:92 sales/models.py:124 sales/models.py:394
 #: scheduling/models.py:231
 msgid "created by"
 msgstr "autor"
@@ -1038,7 +1038,7 @@ msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować
 msgid "At the cash desk you can only record today."
 msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
 
-#: finance/cash_desk_api.py:108 sales/checkout.py:409 scheduling/shifts.py:80
+#: finance/cash_desk_api.py:108 sales/checkout.py:416 scheduling/shifts.py:80
 #: scheduling/time_off_api.py:85
 msgid "This person is no longer active."
 msgstr "Ta osoba jest już nieaktywna."
@@ -2363,82 +2363,86 @@ msgstr "Rok"
 msgid "The visit changed meanwhile. Refresh the list."
 msgstr "Wizyta zmieniła się w międzyczasie. Odśwież listę."
 
-#: sales/checkout.py:147
+#: sales/checkout.py:148
 msgid "You can close only your own visits."
 msgstr "Możesz rozliczać tylko swoje wizyty."
 
-#: sales/checkout.py:173
+#: sales/checkout.py:174
 msgid "A service of another visit cannot be closed here."
 msgstr "Tutaj nie można rozliczyć usługi z innej wizyty."
 
-#: sales/checkout.py:180
+#: sales/checkout.py:181
 msgid "Choose the service."
 msgstr "Wybierz usługę."
 
-#: sales/checkout.py:184 sales/checkout.py:234
+#: sales/checkout.py:185 sales/checkout.py:235
 #, python-format
 msgid "%(name)s is archived."
 msgstr "%(name)s jest w archiwum."
 
-#: sales/checkout.py:195
+#: sales/checkout.py:196
 #, python-format
 msgid "Enter the final price of %(name)s: the price list gives %(range)s."
 msgstr "Wpisz cenę końcową usługi %(name)s: cennik podaje %(range)s."
 
-#: sales/checkout.py:213
+#: sales/checkout.py:214
 msgid "Enter the name of the product."
 msgstr "Podaj nazwę produktu."
 
-#: sales/checkout.py:216
+#: sales/checkout.py:217
 #, python-format
 msgid "Enter the price of %(name)s."
 msgstr "Podaj cenę: %(name)s."
 
-#: sales/checkout.py:240
+#: sales/checkout.py:241
 msgid "Enter the value of the voucher."
 msgstr "Podaj wartość vouchera."
 
-#: sales/checkout.py:243
+#: sales/checkout.py:244
 msgid "A voucher is sold at its value, without a discount."
 msgstr "Voucher sprzedaje się po jego wartości, bez rabatu."
 
-#: sales/checkout.py:249
+#: sales/checkout.py:250
 msgid "Two vouchers in one sale cannot share a code."
 msgstr "Dwa vouchery w jednej sprzedaży nie mogą mieć tego samego kodu."
 
-#: sales/checkout.py:253
+#: sales/checkout.py:255
+msgid "Enter the first and last name of the person the voucher is for."
+msgstr "Podaj imię i nazwisko osoby, dla której jest voucher."
+
+#: sales/checkout.py:259
 msgid "A new voucher must be valid at least until today."
 msgstr "Nowy voucher musi być ważny co najmniej do dziś."
 
-#: sales/checkout.py:256
+#: sales/checkout.py:262
 #, python-format
 msgid "Voucher: %(service)s"
 msgstr "Voucher: %(service)s"
 
-#: sales/checkout.py:258
+#: sales/checkout.py:264
 #, python-format
 msgid "Voucher for %(amount)s"
 msgstr "Voucher na %(amount)s"
 
-#: sales/checkout.py:289
+#: sales/checkout.py:296
 #, python-format
 msgid "There is no voucher with the code %(code)s."
 msgstr "Nie ma vouchera o kodzie %(code)s."
 
-#: sales/checkout.py:335
+#: sales/checkout.py:342
 msgid "A service of the visit is in the checkout twice."
 msgstr "Usługa wizyty jest w rozliczeniu dwa razy."
 
-#: sales/checkout.py:345
+#: sales/checkout.py:352
 msgid "This item cannot be sold here."
 msgstr "Tej pozycji nie można tu sprzedać."
 
-#: sales/checkout.py:353
+#: sales/checkout.py:360
 #, python-format
 msgid "The discount on %(name)s is larger than its price."
 msgstr "Rabat na %(name)s jest większy niż cena."
 
-#: sales/checkout.py:363
+#: sales/checkout.py:370
 #, python-format
 msgid ""
 "Every service of the visit must be in the checkout (mark it free if it costs "
@@ -2447,63 +2451,63 @@ msgstr ""
 "W rozliczeniu muszą być wszystkie usługi wizyty (jeśli nic nie kosztuje, "
 "zaznacz gratis): %(names)s."
 
-#: sales/checkout.py:369
+#: sales/checkout.py:376
 msgid "Add at least one item."
 msgstr "Dodaj co najmniej jedną pozycję."
 
-#: sales/checkout.py:376
+#: sales/checkout.py:383
 msgid "There is nothing to pay."
 msgstr "Nie ma nic do zapłaty."
 
-#: sales/checkout.py:378
+#: sales/checkout.py:385
 msgid "Choose how the client pays."
 msgstr "Wybierz, jak klientka płaci."
 
-#: sales/checkout.py:380
+#: sales/checkout.py:387
 msgid "A sale can be paid with at most two methods."
 msgstr "Sprzedaż można opłacić najwyżej dwiema formami."
 
-#: sales/checkout.py:382
+#: sales/checkout.py:389
 msgid "Choose two different payment methods."
 msgstr "Wybierz dwie różne formy płatności."
 
-#: sales/checkout.py:386
+#: sales/checkout.py:393
 #, python-format
 msgid "The payments add up to %(paid)s, but the total is %(total)s."
 msgstr "Płatności dają razem %(paid)s, a do zapłaty jest %(total)s."
 
-#: sales/checkout.py:393
+#: sales/checkout.py:400
 msgid "Cash received can be given only for a cash payment."
 msgstr "Otrzymaną gotówkę można podać tylko przy płatności gotówką."
 
-#: sales/checkout.py:395
+#: sales/checkout.py:402
 msgid "The cash received is less than the cash to pay."
 msgstr "Otrzymano mniej gotówki, niż jest do zapłaty."
 
-#: sales/checkout.py:403
+#: sales/checkout.py:410
 msgid "This day is closed in Kasa. Reopen it first to change its money."
 msgstr ""
 "Ten dzień jest zamknięty w Kasie. Otwórz go ponownie, aby zmienić jego "
 "pieniądze."
 
-#: sales/checkout.py:420 sales/vouchers.py:94
+#: sales/checkout.py:427 sales/vouchers.py:94
 #, python-format
 msgid "Voucher %(code)s has only %(balance)s left."
 msgstr "Voucher %(code)s ma tylko %(balance)s zł."
 
-#: sales/checkout.py:446
+#: sales/checkout.py:453
 msgid "Send the version of the visit."
 msgstr "Podaj wersję wizyty."
 
-#: sales/checkout.py:498
+#: sales/checkout.py:505
 msgid "Unticked at checkout."
 msgstr "Odznaczone przy rozliczeniu."
 
-#: sales/checkout.py:509
+#: sales/checkout.py:516
 msgid "This sale is already voided."
 msgstr "Ta sprzedaż jest już unieważniona."
 
-#: sales/checkout.py:517
+#: sales/checkout.py:524
 #, python-format
 msgid "Voucher %(code)s sold in this sale was already used."
 msgstr "Voucher %(code)s sprzedany w tej sprzedaży został już wykorzystany."
@@ -2555,15 +2559,15 @@ msgstr "razem"
 msgid "voided"
 msgstr "unieważniona"
 
-#: sales/models.py:108 sales/models.py:369
+#: sales/models.py:108 sales/models.py:378
 msgid "reason for voiding"
 msgstr "powód unieważnienia"
 
-#: sales/models.py:109 sales/models.py:370
+#: sales/models.py:109 sales/models.py:379
 msgid "voided at"
 msgstr "data unieważnienia"
 
-#: sales/models.py:116 sales/models.py:377
+#: sales/models.py:116 sales/models.py:386
 msgid "voided by"
 msgstr "kto unieważnił"
 
@@ -2596,7 +2600,7 @@ msgstr "gratis"
 msgid "commission rate (%)"
 msgstr "stawka prowizji (%)"
 
-#: sales/models.py:219 sales/models.py:281 sales/models.py:391
+#: sales/models.py:219 sales/models.py:281 sales/models.py:400
 msgid "voucher"
 msgstr "voucher"
 
@@ -2677,15 +2681,19 @@ msgid "for whom"
 msgstr "dla kogo"
 
 #: sales/models.py:366
+msgid "for client"
+msgstr "dla klientki"
+
+#: sales/models.py:375
 msgid "sold in"
 msgstr "sprzedany w"
 
-#: sales/models.py:368
+#: sales/models.py:377
 msgctxt "voucher"
 msgid "voided"
 msgstr "unieważniony"
 
-#: sales/models.py:392
+#: sales/models.py:401
 msgid "vouchers"
 msgstr "vouchery"
 
@@ -2736,19 +2744,19 @@ msgstr "Voucher %(code)s jest na: %(service)s; zapłaci za: %(other)s."
 msgid "Voucher %(code)s pays at most %(amount)s here."
 msgstr "Voucher %(code)s zapłaci tu najwyżej %(amount)s zł."
 
-#: sales/vouchers_api.py:136
+#: sales/vouchers_api.py:137
 msgid "A service voucher needs a service; an amount voucher none."
 msgstr "Voucher na usługę wymaga usługi, a kwotowy nie może jej mieć."
 
-#: sales/vouchers_api.py:141
+#: sales/vouchers_api.py:142
 msgid "The balance cannot be higher than the value."
 msgstr "Saldo nie może być wyższe niż wartość."
 
-#: sales/vouchers_api.py:297
+#: sales/vouchers_api.py:307
 msgid "This voucher is already voided."
 msgstr "Ten voucher jest już unieważniony."
 
-#: sales/vouchers_api.py:310
+#: sales/vouchers_api.py:320
 msgid "There is no voucher with this code."
 msgstr "Nie ma vouchera o tym kodzie."
 

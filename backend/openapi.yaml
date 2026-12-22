@@ -6798,6 +6798,11 @@ paths:
         recipient; never deleted, voided instead.
       parameters:
       - in: query
+        name: client
+        schema:
+          type: integer
+        description: Vouchers bought by or for this client come first.
+      - in: query
         name: q
         schema:
           type: string
@@ -11233,6 +11238,10 @@ components:
           type: string
           title: For whom
           maxLength: 200
+        recipient:
+          type: integer
+          nullable: true
+          title: For client
         status:
           allOf:
           - $ref: '#/components/schemas/VoucherStatusEnum'
@@ -11307,6 +11316,10 @@ components:
           type: string
           title: For whom
           maxLength: 200
+        recipient:
+          type: integer
+          nullable: true
+          title: For client
       required:
       - code
       - valid_until
@@ -12345,6 +12358,10 @@ components:
           type: string
           title: For whom
           maxLength: 200
+        recipient:
+          type: integer
+          nullable: true
+          title: For client
     PayAgreement:
       type: object
       description: |-
@@ -14280,7 +14297,14 @@ components:
         recipient_name:
           type: string
           default: ''
+          description: 'A voucher sold: the first and last name of the person it is
+            for.'
           maxLength: 200
+        recipient:
+          type: integer
+          nullable: true
+          description: 'A voucher sold for a client: her name is used when recipient_name
+            is empty.'
       required:
       - kind
     SaleItemKindEnum:
@@ -15762,6 +15786,10 @@ components:
           type: string
           title: For whom
           maxLength: 200
+        recipient:
+          type: integer
+          nullable: true
+          title: For client
         status:
           allOf:
           - $ref: '#/components/schemas/VoucherStatusEnum'
@@ -15857,6 +15885,10 @@ components:
           type: string
           title: For whom
           maxLength: 200
+        recipient:
+          type: integer
+          nullable: true
+          title: For client
         status:
           allOf:
           - $ref: '#/components/schemas/VoucherStatusEnum'

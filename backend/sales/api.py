@@ -284,7 +284,17 @@ class SaleItemInputSerializer(TenantScopedSerializer[None]):
         help_text="A voucher sold: the salon's validity from today when empty.",
     )
     recipient_name = serializers.CharField(
-        max_length=200, required=False, default="", allow_blank=True
+        max_length=200,
+        required=False,
+        default="",
+        allow_blank=True,
+        help_text="A voucher sold: the first and last name of the person it is for.",
+    )
+    recipient = serializers.PrimaryKeyRelatedField(
+        queryset=Client.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="A voucher sold for a client: her name is used when recipient_name is empty.",
     )
 
 
