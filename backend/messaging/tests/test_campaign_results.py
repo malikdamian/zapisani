@@ -136,6 +136,13 @@ def test_two_visits_of_a_client_count_once(owner, campaign, message):
     assert results(owner, campaign)["booked"] == 1
 
 
+def test_the_newest_campaign_is_first(owner, campaign, message, tenant_a):
+    newer = Campaign.objects.create(tenant=tenant_a, name="Brwi")
+    message(campaign)
+
+    assert [row["id"] for row in owner.get(LIST).json()] == [newer.pk, campaign.pk]
+
+
 def test_the_list_needs_as_many_queries_for_many_campaigns(owner, campaign, message, tenant_a):
     message(campaign)
     with CaptureQueriesContext(

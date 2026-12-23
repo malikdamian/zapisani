@@ -305,7 +305,8 @@ class CampaignViewSet(
     pagination_class = None
 
     def get_queryset(self) -> QuerySet[Campaign]:
-        return with_results(super().get_queryset())
+        # Counting groups the rows, and Django then leaves out the default order.
+        return with_results(super().get_queryset()).order_by("-created_at", "-pk")
 
     def get_object(self) -> Campaign:
         campaign = super().get_object()
