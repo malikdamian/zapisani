@@ -686,6 +686,12 @@ paths:
         description: Words of the name or e-mail (case and Polish characters ignored),
           or digits of the phone in any place
       - in: query
+        name: sms_marketing
+        schema:
+          type: boolean
+        description: Whether the client agrees to promotions by SMS; never asked counts
+          as no
+      - in: query
         name: tag
         schema:
           type: array
@@ -1004,6 +1010,12 @@ paths:
           type: string
         description: Words of the name or e-mail (case and Polish characters ignored),
           or digits of the phone in any place
+      - in: query
+        name: sms_marketing
+        schema:
+          type: boolean
+        description: Whether the client agrees to promotions by SMS; never asked counts
+          as no
       - in: query
         name: tag
         schema:

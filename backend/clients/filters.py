@@ -1,12 +1,13 @@
 from typing import Any
 
-from django.db.models import F, QuerySet
+from django.db.models import F, OuterRef, QuerySet, Subquery
+from django.db.models.functions import Coalesce
 from django.http import HttpRequest
 from django_filters import rest_framework as filters
 
 from core.tenancy import request_tenant
 
-from .models import Client, ClientTag
+from .models import Client, ClientConsent, ClientTag, ConsentChannel, ConsentPurpose
 from .text import normalise_phone, search
 
 
@@ -44,6 +45,10 @@ class ClientFilter(filters.FilterSet):  # type: ignore[misc]
         field_name="tags", queryset=tenant_tags, conjoined=True, label="Clients with all tags"
     )
     has_alert = filters.BooleanFilter(method="filter_has_alert")
+    sms_marketing = filters.BooleanFilter(
+        method="filter_sms_marketing",
+        label="Whether the client agrees to promotions by SMS; never asked counts as no",
+    )
     is_archived = filters.BooleanFilter()
     phone = filters.CharFilter(
         method="filter_phone", label="Clients with exactly this number, in any format"
@@ -62,6 +67,13 @@ class ClientFilter(filters.FilterSet):  # type: ignore[misc]
 
     def filter_has_alert(self, queryset: QuerySet[Client], name: str, value: bool) -> Any:
         return queryset.exclude(alert="") if value else queryset.filter(alert="")
+
+    def filter_sms_marketing(self, queryset: QuerySet[Client], name: str, value: bool) -> Any:
+        newest = ClientConsent.objects.filter(
+            client=OuterRef("pk"), channel=ConsentChannel.SMS, purpose=ConsentPurpose.MARKETING
+        ).order_by("-recorded_at", "-pk")
+        agrees = Coalesce(Subquery(newest.values("granted")[:1]), False)
+        return queryset.alias(agrees=agrees).filter(agrees=value)
 
     def filter_phone(self, queryset: QuerySet[Client], name: str, value: str) -> Any:
         try:

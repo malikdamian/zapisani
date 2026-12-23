@@ -30,6 +30,8 @@ export type ClientsExportRetrieveParams = {
   phone?: string
   /** Words of the name or e-mail (case and Polish characters ignored), or digits of the phone in any place */
   search?: string
+  /** Whether the client agrees to promotions by SMS; never asked counts as no */
+  sms_marketing?: boolean
   /** Clients with all tags */
   tag?: number[]
 }
