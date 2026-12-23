@@ -5,8 +5,10 @@ import type { Campaign, CampaignPreview, CampaignResults } from '../../../api/ge
 import type { Settings } from '../messaging'
 import {
   blocker,
+  bookedShare,
   campaignState,
   chosenServices,
+  copyOf,
   draftDay,
   draftRequest,
   EVERYONE,
@@ -175,5 +177,37 @@ describe('toggled', () => {
 describe('chosenServices', () => {
   it('splits categories from services', () => {
     expect(chosenServices(['c5', 's12', 'c1'])).toEqual({ categories: [5, 1], services: [12] })
+  })
+})
+
+describe('copyOf', () => {
+  it('takes the clients and the text, but not the time', () => {
+    const sent = campaign({
+      status: 'confirmed',
+      audience_mode: 'picked',
+      picked_clients: [7],
+      send_at: '2026-11-23T10:00:00Z',
+    })
+
+    const copy = copyOf(sent, '(kopia)')
+
+    expect(copy).toMatchObject({
+      name: 'Laser (kopia)',
+      text: 'Cześć {imie}!',
+      audience_mode: 'picked',
+      picked_clients: [7],
+    })
+    expect(copy.send_at).toBeUndefined()
+  })
+
+  it('keeps the name within the limit', () => {
+    expect(copyOf(campaign({ name: 'a'.repeat(100) }), '(kopia)').name).toHaveLength(100)
+  })
+})
+
+describe('bookedShare', () => {
+  it('is a part of the clients whose SMS went', () => {
+    expect(bookedShare({ booked: 19, sent: 142 })).toBe(13)
+    expect(bookedShare({ booked: 0, sent: 0 })).toBe(0)
   })
 })

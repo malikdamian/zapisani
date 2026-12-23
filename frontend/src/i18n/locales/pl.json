@@ -3084,11 +3084,6 @@
       "ofSent_few": "z {{count}} wysłanych",
       "ofSent_many": "z {{count}} wysłanych",
       "ofSent_other": "z {{count}} wysłanych",
-      "waiting": "Czekają na wysłanie",
-      "ofAll_one": "z {{count}} klientki",
-      "ofAll_few": "z {{count}} klientek",
-      "ofAll_many": "z {{count}} klientek",
-      "ofAll_other": "z {{count}} klientek",
       "cost": "Koszt",
       "parts_one": "{{count}} SMS",
       "parts_few": "{{count}} SMS",
@@ -3100,8 +3095,22 @@
       "skipped_many": "{{count}} pominiętych przed wysłaniem",
       "skipped_other": "{{count}} pominięte przed wysłaniem",
       "confirmedBy": "{{time}} · {{name}}",
-      "text": "Treść",
-      "audience": "Do kogo: {{audience}}"
+      "text": "Wysłana treść",
+      "audience": "Do kogo: {{audience}}",
+      "waiting": "Na wysłanie czeka {{waiting}} z {{all}} SMS-ów.",
+      "bookedShare": "{{percent}} z tych, do których poszedł SMS",
+      "nothingSent": "jeszcze nic nie wysłano",
+      "notProof": "„Umówiły się” to klientki, które po tym SMS-ie zapisały się na wizytę i jej nie odwołały. Część z nich mogła umówić się także bez niego.",
+      "copy": "Użyj jako wzoru",
+      "copySuffix": "(kopia)",
+      "show": {
+        "all": "Wszystkie ({{number}})",
+        "booked": "Umówiły się ({{number}})",
+        "failed": "Nie dotarły ({{number}})"
+      },
+      "none": "Nie ma tu żadnej klientki.",
+      "visit": "Wizyta: {{day}}, {{services}}",
+      "noVisit": "bez nowej wizyty"
     }
   }
 }

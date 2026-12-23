@@ -6,6 +6,7 @@ import type {
   CampaignPreview,
   CampaignPreviewInputRequest,
   CampaignRequest,
+  CampaignResults,
 } from '../../../api/generated/model'
 import { APP_TIME_ZONE, formatDayInText } from '../../../lib/format'
 import { startsAt } from '../../calendar/visitForm'
@@ -88,6 +89,25 @@ export function newCampaign(name: string, picked: number[] = []): CampaignReques
   }
 }
 
+const NAME_LENGTH = 100
+
+/** "Użyj jako wzoru": a draft with the same clients and text, for now and without a time. */
+export function copyOf(campaign: Campaign, suffix: string): CampaignRequest {
+  return {
+    name: `${campaign.name.slice(0, NAME_LENGTH - suffix.length - 1)} ${suffix}`,
+    text: campaign.text,
+    audience_mode: campaign.audience_mode,
+    audience: campaign.audience,
+    picked_clients: campaign.picked_clients,
+    excluded_clients: campaign.excluded_clients,
+  }
+}
+
+/** How many of the clients whose SMS went booked a visit afterwards, in whole percent. */
+export function bookedShare({ booked, sent }: Pick<CampaignResults, 'booked' | 'sent'>): number {
+  return sent === 0 ? 0 : Math.round((booked / sent) * 100)
+}
+
 /** "23 grudnia" */
 export const draftDay = (today: string) => formatDayInText(today).replace(/ \d{4}$/, '')
 
@@ -155,3 +175,6 @@ export function chosenServices(values: string[]): Pick<Audience, 'categories' | 
     values.filter((value) => value.startsWith(prefix)).map((value) => Number(value.slice(1)))
   return { categories: ids('c'), services: ids('s') }
 }
+
+export const MESSAGES_PAGE = 50
+export const FIRST_MESSAGES = { page: 1, page_size: MESSAGES_PAGE }

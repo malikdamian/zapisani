@@ -59,6 +59,7 @@ const KINDS: MessagingMessagesListKindItem[] = [
   'moved',
   'cancelled',
   'manual',
+  'campaign',
 ]
 const PAGE_SIZE = 50
 
