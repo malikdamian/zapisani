@@ -8569,6 +8569,12 @@ components:
           readOnly: true
           nullable: true
           title: Estimated SMS parts
+        results:
+          allOf:
+          - $ref: '#/components/schemas/CampaignResults'
+          nullable: true
+          readOnly: true
+          description: Empty for a draft.
         created_at:
           type: string
           format: date-time
@@ -8584,6 +8590,7 @@ components:
       - estimated_parts
       - id
       - name
+      - results
       - status
       - updated_at
     CampaignPreview:
@@ -8737,6 +8744,56 @@ components:
           description: 'Empty: right after confirming.'
       required:
       - name
+    CampaignResults:
+      type: object
+      description: Read from the annotations of ``with_results``.
+      properties:
+        recipients:
+          type: integer
+        waiting:
+          type: integer
+          description: Not sent yet.
+        sent:
+          type: integer
+          description: Went, delivered or not yet.
+        delivered:
+          type: integer
+        failed:
+          type: integer
+        skipped:
+          type: integer
+          description: E.g. the consent was withdrawn before sending.
+        cancelled:
+          type: integer
+        booked:
+          type: integer
+          description: Clients with a visit written down within 14 days after the
+            SMS, not cancelled.
+        parts:
+          type: integer
+          description: SMS parts that went.
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        estimated_cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - booked
+      - cancelled
+      - cost
+      - delivered
+      - estimated_cost
+      - failed
+      - parts
+      - recipients
+      - sent
+      - skipped
+      - waiting
     CampaignSms:
       type: object
       properties:

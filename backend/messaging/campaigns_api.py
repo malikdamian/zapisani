@@ -1,7 +1,9 @@
 """SMS i e-mail > Promocje (DECISIONS.md "SMS campaigns"): ``manage_messaging``."""
 
+from decimal import Decimal
 from typing import Any
 
+from django.db.models import QuerySet
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, status, viewsets
@@ -31,6 +33,7 @@ from .api import (
     checked_phone,
     sms_count_data,
 )
+from .campaign_results import with_results
 from .campaign_sending import CampaignChanged, confirm_campaign, send_test, stop_campaign
 from .campaigns import (
     Audience,
@@ -104,6 +107,37 @@ class AudienceField(serializers.Field[dict[str, Any], Any, dict[str, Any], Any])
         return dict(AudienceSerializer(value).data)
 
 
+class CampaignResultsSerializer(serializers.Serializer[Any]):
+    """Read from the annotations of ``with_results``."""
+
+    recipients = serializers.IntegerField(source="recipients_number")
+    waiting = serializers.IntegerField(source="waiting_number", help_text="Not sent yet.")
+    sent = serializers.IntegerField(source="sent_number", help_text="Went, delivered or not yet.")
+    delivered = serializers.IntegerField(source="delivered_number")
+    failed = serializers.IntegerField(source="failed_number")
+    skipped = serializers.IntegerField(
+        source="skipped_number", help_text="E.g. the consent was withdrawn before sending."
+    )
+    cancelled = serializers.IntegerField(source="cancelled_number")
+    booked = serializers.IntegerField(
+        source="booked_number",
+        help_text="Clients with a visit written down within 14 days after the SMS, not cancelled.",
+    )
+    parts = serializers.IntegerField(source="sent_parts", help_text="SMS parts that went.")
+    cost = serializers.SerializerMethodField()
+    estimated_cost = serializers.SerializerMethodField()
+
+    @extend_schema_field(serializers.DecimalField(max_digits=12, decimal_places=2))
+    def get_cost(self, campaign: Any) -> str:
+        return str(campaign.real_cost.quantize(Decimal("0.01")))
+
+    @extend_schema_field(serializers.DecimalField(max_digits=12, decimal_places=2))
+    def get_estimated_cost(self, campaign: Any) -> str:
+        """Of all recipients, as it was shown before confirming."""
+        cost = (campaign.estimated_parts or 0) * (campaign.sms_price or Decimal(0))
+        return str(cost.quantize(Decimal("0.01")))
+
+
 class CampaignSerializer(TenantScopedModelSerializer[Campaign]):
     audience = AudienceField(required=False)
     picked_clients = TenantIdsField(model=Client, required=False)
@@ -111,6 +145,7 @@ class CampaignSerializer(TenantScopedModelSerializer[Campaign]):
         model=Client, required=False, help_text="Left out by hand; only for the filters."
     )
     confirmed_by_name = serializers.SerializerMethodField()
+    results = serializers.SerializerMethodField(help_text="Empty for a draft.")
 
     class Meta:
         model = Campaign
@@ -127,6 +162,7 @@ class CampaignSerializer(TenantScopedModelSerializer[Campaign]):
             "confirmed_by_name",
             "confirmed_at",
             "estimated_parts",
+            "results",
             "created_at",
             "updated_at",
         ]
@@ -145,6 +181,12 @@ class CampaignSerializer(TenantScopedModelSerializer[Campaign]):
     def get_confirmed_by_name(self, campaign: Campaign) -> str:
         user = campaign.confirmed_by
         return "" if user is None else user.get_full_name() or user.email
+
+    @extend_schema_field(CampaignResultsSerializer(allow_null=True))
+    def get_results(self, campaign: Campaign) -> dict[str, Any] | None:
+        if campaign.status == CampaignStatus.DRAFT:
+            return None
+        return dict(CampaignResultsSerializer(campaign).data)
 
     def validate_text(self, value: str) -> str:
         check_variables(value, allowed=CAMPAIGN_VARIABLES)
@@ -261,6 +303,9 @@ class CampaignViewSet(
     serializer_class = CampaignSerializer
     permission_classes = MESSAGING_PERMISSIONS
     pagination_class = None
+
+    def get_queryset(self) -> QuerySet[Campaign]:
+        return with_results(super().get_queryset())
 
     def get_object(self) -> Campaign:
         campaign = super().get_object()
