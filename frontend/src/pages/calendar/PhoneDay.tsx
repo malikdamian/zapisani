@@ -216,6 +216,7 @@ export function PhoneDay(props: Props) {
                 key={`free-${entry.start.getTime()}`}
                 onClick={() => onBook({ staffMember: person, start: entry.start })}
                 p="xs"
+                mih={44}
                 style={{ border: '1px dashed var(--mantine-color-gray-4)', borderRadius: 8 }}
               >
                 {content}

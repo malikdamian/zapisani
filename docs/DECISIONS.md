@@ -13,6 +13,11 @@
      on a tablet, full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
+- On touch screens controls are at least 44 px high and field text is 16 px, set once in
+  `frontend/src/touch.css`; with a mouse the app stays dense. A text that works as a button and is
+  not a Mantine button gets `data-touch`. Secondary text has a contrast of at least 4.5:1. The end
+  of a long form (`StickyFooter`) stays in sight, also above the phone's keyboard. Notifications
+  show at the bottom, away from the visit panel's header (UXR-6).
 - The side menu has icons and groups (UX-2): daily (Kalendarz, Klienci, Kasa, Vouchery), salon
   (Usługi, Pracownicy i grafik, SMS i e-mail), money (Finanse, Wynagrodzenia, Raporty) and
   Ustawienia at the bottom. Permissions decide what shows; an empty group has no heading. Kasa is

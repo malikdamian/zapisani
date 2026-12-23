@@ -1,6 +1,7 @@
 import {
   Alert,
   createTheme,
+  DEFAULT_THEME,
   Drawer,
   Modal,
   NavLink,
@@ -26,6 +27,13 @@ const brand: MantineColorsTuple = [
   '#0a3f3b',
 ]
 
+// The two darkest shades are for text: Mantine's are too light to read on white and on orange.
+const orange = [
+  ...DEFAULT_THEME.colors.orange.slice(0, 8),
+  '#b83b08',
+  '#a13406',
+] as unknown as MantineColorsTuple
+
 const fontFamily = "'Inter Variable', system-ui, sans-serif"
 
 // Mantine's "×" buttons have no name of their own for screen readers.
@@ -34,7 +42,7 @@ const closeButtonProps = { 'aria-label': i18n.t('common.close') }
 export const theme = createTheme({
   primaryColor: 'brand',
   primaryShade: 7,
-  colors: { brand },
+  colors: { brand, orange },
   fontFamily,
   headings: { fontFamily },
   defaultRadius: 'md',
@@ -56,6 +64,7 @@ export const theme = createTheme({
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   // Neutral, not warm: the salon read the off-white as yellow (FIX-5).
   variables: { '--app-background': '#f5f6f7' },
-  light: {},
+  // At least 4.5:1 also on the app's grey background (UXR-6).
+  light: { '--mantine-color-dimmed': '#5a6268', '--mantine-color-placeholder': '#646c73' },
   dark: {},
 })

@@ -79,6 +79,7 @@ export function AppLayout() {
               )}
             </ActionIcon>
             <UnstyledButton
+              data-touch
               component={Link}
               to={startPath(me.permissions)}
               aria-label={t('shell.home')}

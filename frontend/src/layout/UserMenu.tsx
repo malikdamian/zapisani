@@ -32,7 +32,7 @@ export function UserMenu() {
     <>
       <Menu position="bottom-end" width={240}>
         <Menu.Target>
-          <UnstyledButton aria-label={t('shell.userMenu')}>
+          <UnstyledButton data-touch aria-label={t('shell.userMenu')}>
             <Group gap="xs" wrap="nowrap">
               {/* Initials of an e-mail say little; a person without a name gets an icon. */}
               {hasName ? (

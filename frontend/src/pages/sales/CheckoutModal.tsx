@@ -56,6 +56,7 @@ import { formatDay, formatMoney, formatPhone, formatPrice } from '../../lib/form
 import { fromCents } from '../../lib/money'
 import { staffName } from '../calendar/calendar'
 import { visitWhen } from '../calendar/visitActions'
+import { StickyFooter } from '../../components/StickyFooter'
 import { ClientLink } from '../clients/ClientLink'
 import { clientName } from '../clients/clients'
 import { useRefreshCashDesk } from '../finance/cashDesk/queries'
@@ -604,20 +605,8 @@ function CheckoutForm({
           </Button>
         </Group>
       </Group>
-      <Group
-        hiddenFrom="sm"
-        justify="space-between"
-        wrap="nowrap"
-        py="sm"
-        // Under the thumb however long the form is; the window's X cancels (UXR-5).
-        style={{
-          position: 'sticky',
-          bottom: 0,
-          zIndex: 2,
-          background: 'var(--mantine-color-body)',
-          borderTop: '1px solid var(--mantine-color-default-border)',
-        }}
-      >
+      {/* The window's X cancels. */}
+      <StickyFooter hiddenFrom="sm" justify="space-between" wrap="nowrap">
         <div>
           <Text size="xs" c="dimmed">
             {t('checkout.columns.price')}
@@ -629,7 +618,7 @@ function CheckoutForm({
         <Button {...saveButton} size="md" flex="0 1 190px">
           {t('checkout.saveShort')}
         </Button>
-      </Group>
+      </StickyFooter>
     </Stack>
   )
 

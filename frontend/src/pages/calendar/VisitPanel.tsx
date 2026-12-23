@@ -221,7 +221,7 @@ export function VisitPanel({
           <Text size="sm" c="dimmed">
             {visitWhen(booking)}
           </Text>
-          <ClientLink id={client.id} fw={700} size="lg">
+          <ClientLink data-touch id={client.id} fw={700} size="lg">
             {clientName(client)}
           </ClientLink>
           {client.phone && (

@@ -3,7 +3,6 @@ import {
   Alert,
   Button,
   Checkbox,
-  Group,
   Modal,
   NumberInput,
   SegmentedControl,
@@ -33,6 +32,7 @@ import {
   useServicesPartialUpdate,
 } from '../../../api/generated/services/services'
 import { amountInputValue, parseAmount, toCents } from '../../../lib/money'
+import { StickyFooter } from '../../../components/StickyFooter'
 import { useRefreshPriceList } from './queries'
 
 // As on the backend.
@@ -322,14 +322,14 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
           description={t('services.form.laterPhase')}
           {...form.register('requires_consent')}
         />
-        <Group justify="flex-end">
+        <StickyFooter justify="flex-end">
           <Button variant="default" onClick={onDone}>
             {t('common.cancel')}
           </Button>
           <Button type="submit" loading={create.isPending || update.isPending}>
             {service ? t('common.save') : t('common.add')}
           </Button>
-        </Group>
+        </StickyFooter>
       </Stack>
     </form>
   )

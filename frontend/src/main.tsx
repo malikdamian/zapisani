@@ -4,6 +4,7 @@ import '@mantine/charts/styles.css'
 import '@mantine/dates/styles.css'
 import '@mantine/notifications/styles.css'
 import 'mantine-datatable/styles.css'
+import './touch.css'
 import 'dayjs/locale/pl'
 import './i18n'
 
@@ -16,14 +17,17 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 
 import { queryClient } from './api/queryClient'
+import { watchKeyboard } from './lib/keyboard'
 import { router } from './router'
 import { cssVariablesResolver, theme } from './theme'
+
+watchKeyboard()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
       <DatesProvider settings={{ locale: 'pl', firstDayOfWeek: 1 }}>
-        <Notifications position="top-right" />
+        <Notifications position="bottom-center" />
         <QueryClientProvider client={queryClient}>
           <RouterProvider router={router} />
         </QueryClientProvider>
