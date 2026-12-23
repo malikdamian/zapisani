@@ -658,7 +658,7 @@ function PersonHeader({ resource }: ResourceHeaderProps<PersonColumn>) {
   const { t } = useTranslation()
   const shift = useContext(ShiftEdit)
   const content = (
-    <Group gap={6} wrap="nowrap" justify="center" py={4}>
+    <Group gap={6} wrap="nowrap" justify="center" py={4} miw={0}>
       <ColorSwatch color={resource.color} size={12} withShadow={false} style={{ flex: 'none' }} />
       <Box ta="left" miw={0}>
         <Text size="sm" fw={600} truncate>
