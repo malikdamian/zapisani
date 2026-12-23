@@ -23,7 +23,9 @@ import {
   isStruckThrough,
   loadPrefs,
   matchesFilter,
+  loadState,
   personDay,
+  phoneStatus,
   savePrefs,
   shiftDate,
   viewRange,
@@ -209,6 +211,51 @@ describe('personDay', () => {
       kind: null,
     })
     expect(personDay(schedule, 2, '2027-03-17')).toEqual({ hours: [], absent: true, kind: null })
+  })
+})
+
+describe('loadState', () => {
+  const query = (changes: Partial<Parameters<typeof loadState>[0][number]> = {}) => ({
+    isError: false,
+    isPending: false,
+    isPlaceholderData: false,
+    fetchStatus: 'idle' as const,
+    ...changes,
+  })
+
+  it('is ready only when everything is there', () => {
+    expect(loadState([query(), query()])).toBe('ready')
+    expect(loadState([query(), query({ isPending: true, fetchStatus: 'fetching' })])).toBe(
+      'loading',
+    )
+  })
+
+  it('fails when one request failed, also while others still load', () => {
+    expect(loadState([query({ isPending: true }), query({ isError: true })])).toBe('failed')
+  })
+
+  it('fails offline, unless the days shown were loaded before', () => {
+    const paused = { fetchStatus: 'paused' as const }
+    expect(loadState([query({ ...paused, isPending: true })])).toBe('failed')
+    expect(loadState([query({ ...paused, isPlaceholderData: true })])).toBe('failed')
+    expect(loadState([query(paused)])).toBe('ready')
+  })
+})
+
+describe('phoneStatus', () => {
+  it('says the salon is closed only on a day that really is', () => {
+    expect(phoneStatus(schedule, 1, '2027-03-17')).toEqual({ kind: 'closed', name: 'Remont' })
+    expect(phoneStatus(undefined, 1, MONDAY)).toBeNull()
+    expect(phoneStatus(schedule, 1, '2027-03-18')).toBeNull()
+  })
+
+  it('names the shift, the time off or a day without work', () => {
+    expect(phoneStatus(schedule, 1, MONDAY)).toEqual({
+      kind: 'shift',
+      hours: ['9:00–13:00', '14:00–17:30'],
+    })
+    expect(phoneStatus(schedule, 2, '2027-03-16')).toEqual({ kind: 'absent', absence: null })
+    expect(phoneStatus(schedule, 1, '2027-03-16')).toEqual({ kind: 'notWorking' })
   })
 })
 

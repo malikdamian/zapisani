@@ -21,8 +21,10 @@ export function CalendarTabs({ active }: { active: keyof typeof PATHS }) {
   const navigate = useNavigate()
   const closes = me.permissions.includes('cash_desk')
   const books = canBook(me)
-  const open = useSalesToCloseList(undefined, { query: { enabled: closes } })
-  const waiting = useWaitlistList(undefined, { query: { enabled: books } })
+  // Without an answer the tabs have no number, which says enough.
+  const inline = { meta: { errorHandledInline: true } }
+  const open = useSalesToCloseList(undefined, { query: { enabled: closes, ...inline } })
+  const waiting = useWaitlistList(undefined, { query: { enabled: books, ...inline } })
   if (!closes && !books) return null
   return (
     <Tabs
@@ -34,14 +36,18 @@ export function CalendarTabs({ active }: { active: keyof typeof PATHS }) {
         <Tabs.Tab value="day">{t('calendar.tabs.day')}</Tabs.Tab>
         {closes && (
           <Tabs.Tab value="toClose">
-            {t('calendar.tabs.toClose', { count: open.data?.length ?? 0 })}
+            {open.data
+              ? t('calendar.tabs.toClose', { count: open.data.length })
+              : t('calendar.tabs.toCloseUncounted')}
           </Tabs.Tab>
         )}
         {books && (
           <Tabs.Tab value="waitlist">
-            {t('calendar.tabs.waitlist', {
-              count: waiting.data?.filter((entry) => !entry.is_expired).length ?? 0,
-            })}
+            {waiting.data
+              ? t('calendar.tabs.waitlist', {
+                  count: waiting.data.filter((entry) => !entry.is_expired).length,
+                })
+              : t('calendar.tabs.waitlistUncounted')}
           </Tabs.Tab>
         )}
       </Tabs.List>

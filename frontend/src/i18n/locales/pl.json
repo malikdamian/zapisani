@@ -495,7 +495,9 @@
     "tabs": {
       "day": "Dzień",
       "toClose": "Do rozliczenia ({{count}})",
-      "waitlist": "Oczekujące ({{count}})"
+      "toCloseUncounted": "Do rozliczenia",
+      "waitlist": "Oczekujące ({{count}})",
+      "waitlistUncounted": "Oczekujące"
     },
     "previousDay": "Poprzedni dzień",
     "nextDay": "Następny dzień",
@@ -538,6 +540,7 @@
     "nobodyShown": "Nikt nie jest wybrany.",
     "nobodyShownHint": "Wybierz osoby w polu „Osoby” nad kalendarzem.",
     "loadFailed": "Nie udało się wczytać kalendarza.",
+    "loading": "Wczytywanie kalendarza",
     "phone": {
       "otherService": "+ {{service}} {{time}} · {{person}}",
       "shift": "grafik {{hours}}",
