@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Rozliczenie wizyty</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 720px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="RozliczenieKarnet.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="Karnety.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery i karnety</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Rozliczenie wizyty</h1>
+
+
+<div style="color: #5f5f5a; font-size: 13px; font-size: 14px">Natalia Sowa · śr 23.12, 10:00–11:15</div>
+<div style="display: flex; gap: 20px; align-items: flex-start">
+<section style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px">
+<div style="padding: 16px 20px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start"><div><strong style="font-size: 16px">Laser łydki</strong><div style="color: #5f5f5a; font-size: 13px">Basia N. · w cenniku 240 zł</div></div><strong style="font-size: 16px">{{laser}}</strong></div>
+<label style="margin: 0 20px 16px; border: 1.5px solid {{kbd}}; background: {{kbg}}; border-radius: 10px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; cursor: pointer"><input type="checkbox" checked="{{on}}" onChange="{{toggle}}" style="width: 20px; height: 20px"><span style="flex: 1"><strong>{{ktitle}}</strong><span style="display: block; color: #5f5f5a; font-size: 13px">{{kinfo}}</span></span><span aria-hidden="true" style="display: inline-flex; gap: 4px"><sc-for list="{{k.dots}}" as="d" hint-placeholder-count="6"><span style="width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; background: {{d.bg}}; border: 1.5px solid {{d.bd}}"></span></sc-for></span></label>
+<div style="border-top: 1px solid #f0f0ec; padding: 16px 20px; display: grid; grid-template-columns: 1fr auto; gap: 12px"><div><strong style="font-size: 16px">Henna brwi</strong><div style="color: #5f5f5a; font-size: 13px">Dorota W.</div></div><strong style="font-size: 16px">60 zł</strong></div>
+<sc-if value="{{rate}}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #f0f0ec; padding: 14px 20px; display: grid; grid-template-columns: 1fr 130px 40px; gap: 10px; align-items: center"><div><strong style="font-size: 16px">Rata za karnet</strong><div style="color: #5f5f5a; font-size: 13px">Laser łydki, 6 zabiegów</div></div><input aria-label="Kwota raty" inputmode="decimal" value="{{amount}}" onInput="{{setAmount}}" style="box-sizing: border-box; height: 40px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; text-align: right"><button aria-label="Usuń ratę" onClick="{{dropRate}}" style="border: 0; background: none; height: 40px; font-size: 20px; cursor: pointer; color: #5f5f5a">×</button></div></sc-if>
+</div>
+<sc-if value="{{owes}}" hint-placeholder-val="{{ true }}"><div style="background: #fff4e5; color: #8a4b00; border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><strong>Do zapłaty za karnet zostało 300 zł</strong><button onClick="{{addRate}}" style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Dodaj ratę</button></div></sc-if>
+<div style="display: flex; gap: 8px"><button style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">+ Usługa</button><button style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">+ Produkt</button><button style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">+ Voucher</button><button style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">+ Karnet</button></div>
+</section>
+<aside style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; flex: 0 0 340px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between"><span>Usługi</span><span>{{services}}</span></div>
+<sc-if value="{{on}}" hint-placeholder-val="{{ true }}"><div style="display: flex; justify-content: space-between; color: #166534"><span>Z karnetu, zabieg 3 z 6</span><span>−200 zł</span></div></sc-if>
+<sc-if value="{{rate}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between"><span>Rata za karnet</span><span>{{rateText}}</span></div></sc-if>
+<div style="display: flex; justify-content: space-between; font-size: 22px; font-weight: 700; border-top: 1px solid #e4e4df; padding-top: 12px"><span>Do zapłaty</span><span>{{total}}</span></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><sc-for list="{{methods}}" as="m" hint-placeholder-count="4"><button onClick="{{m.go}}" style="height: 44px; border-radius: 8px; border: 1px solid {{m.bd}}; background: {{m.bg}}; font-weight: 600; cursor: pointer; font-size: 14px; color: #1d1d1b">{{m.l}}</button></sc-for></div>
+<button onClick="{{save}}" style="box-sizing: border-box; height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; height: 48px; font-size: 16px">{{cta}}</button>
+<sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><div role="status" style="background: #e7f5ec; color: #166534; border-radius: 10px; padding: 10px 12px; font-weight: 600">{{savedText}}</div></sc-if>
+</aside></div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":720}}'>
+
+class Component extends DCLogic {
+  state = { on: true, rate: false, amount: '300', m: 'Karta', saved: false };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState({ saved: false, ...o });
+    const rate = st.rate ? Number(st.amount.replace(',', '.')) || 0 : 0;
+    const used = st.on ? 3 : 2, total = (st.on ? 0 : 240) + 60 + rate, zl = (n) => n + ' zł';
+    return {
+      on: st.on, toggle: () => set({ on: !st.on }), kbd: st.on ? '#0f5f57' : '#d6d6d0', kbg: st.on ? '#f0f7f5' : '#fff',
+      laser: st.on ? 'z karnetu' : '240 zł', ktitle: st.on ? 'Karnet: zabieg 3 z 6' : 'Użyj karnetu: zostały 4 z 6',
+      kinfo: st.on ? 'Po tej wizycie zostaną 3 · ważny do 14.03.2028' : 'Klientka zapłaci za tę usługę osobno',
+      k: { dots: Array.from({ length: 6 }, (_, i) => ({ bg: i < 2 ? '#c9c9c2' : i < used ? '#e8b04a' : '#0f5f57', bd: i < 2 ? '#a9a9a2' : i < used ? '#b57f1c' : '#0f5f57' })) },
+      rate: st.rate, owes: !st.rate, addRate: () => set({ rate: true }), dropRate: () => set({ rate: false }), amount: st.amount, setAmount: (e) => set({ amount: e.target.value }), rateText: zl(rate),
+      services: zl(st.on ? 260 : 300), total: zl(total), methods: ['Karta', 'Gotówka', 'BLIK', 'Voucher'].map((m) => ({ l: m, bg: st.m === m ? '#e3f1ed' : '#fff', bd: st.m === m ? '#0f5f57' : '#d6d6d0', go: () => set({ m }) })),
+      cta: 'Rozlicz ' + zl(total), save: () => this.setState({ saved: true }), saved: st.saved, savedText: st.on ? 'Rozliczone. Na karnecie zostały 3 zabiegi.' : 'Rozliczone.'
+    };
+  }
+}
+
+</script>
+</body>
+</html>

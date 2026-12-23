@@ -1,4 +1,4 @@
-# Decisions (as of 2026-12-22)
+# Decisions (as of 2026-12-23)
 
 ## Product
 - Working name: **Zapisani** (may change; do not hard-code it in models or the database).
@@ -7,10 +7,11 @@
   1. **Stage 0** – foundation + Finance module.
   2. **Salon MVP** – used by staff, built in steps: (1) services, stations and team; (2) clients;
      (3) calendar; (4) checkout and pay; (5) SMS and e-mail; (6) waitlist, brought forward from
-     Phase 2 because it replaces a paper notebook; (7) SMS campaigns, also brought forward. The
-     switch-over from Beautymanago runs alongside.
-  3. **Phase 2** – online booking via link, packages (karnety), service add-ons, consent signing
-     on a tablet, full vouchers, import of visit history.
+     Phase 2 because it replaces a paper notebook; (7) SMS campaigns, also brought forward;
+     (8) karnety (prepaid series), as Beautymanago has them. The switch-over from Beautymanago runs
+     alongside.
+  3. **Phase 2** – online booking via link, service add-ons, consent signing on a tablet,
+     full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
 - On touch screens controls are at least 44 px high and field text is 16 px, set once in
@@ -161,7 +162,7 @@ Tenant, User, StaffMember (optional 1:1 with User), Client, ClientTag, ClientCon
 ServiceCategory, Service, StaffService,
 ResourceType, Resource, StaffStation, OpeningHours, ClosedDay, WorkShift, TimeOff, CommissionRate,
 Booking + BookingItem (a visit with several services), BlockKind, CalendarBlock,
-CalendarBlockException, Voucher, MessageTemplate, MessageLog.
+CalendarBlockException, Voucher, PackageOffer, Package, PackageUse, MessageTemplate, MessageLog.
 
 ### Stations and rooms
 - Stations/rooms are resources separate from staff, grouped by type (ResourceType = a pool).
@@ -195,7 +196,7 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   category and name, imported once), skipped (not a service: "Recepcja", "Zebranie zespołu",
   "rolki") or need attention (no station where one is expected, price 0). Duration 0 or empty
   becomes no duration; promotion notes are stale and dropped; packages are imported as normal
-  services until karnety (Phase 2). The BM code is kept as `external_id`, so a second import
+  services and archived by hand once the same kind of karnet exists (step 8). The BM code is kept as `external_id`, so a second import
   finds its services instead of adding duplicates. The preview marks them "changed", with the
   fields the file would overwrite, or "unchanged". Only new services are ticked by default
   (FIX-9), so edits made in Zapisani stay; changed ones are ticked on purpose. One transaction.
@@ -387,6 +388,54 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   vouchers sold before the switch-over (no sale, no revenue).
 - Using vouchers, and selling them with a visit, needs `close_visits`; selling one without a visit
   also needs `cash_desk`. The sums above the list need `view_finance`.
+
+## Karnety (prepaid series)
+Rules marked (to confirm) are assumptions the salon has not confirmed yet.
+
+- A karnet is a number of treatments one client pays for up front. In code it is a `Package`; the
+  kinds the salon sells are `PackageOffer` (Usługi › Karnety, `manage_services`): name, one or more
+  services, number of treatments, price, validity in months.
+- All services of a karnet have the same VAT rate. Each use takes one treatment, whichever of its
+  services it is (to confirm). Separate counts per service, time passes and subscriptions are out of
+  scope. A karnet belongs to one client and cannot be shared (to confirm).
+- Selling copies the services, number, price, VAT rate and end date, so a later change of the kind
+  does not touch karnety already sold. The number, price and end date can be changed at the sale.
+- Validity: 18 months by default (to confirm), because 6 laser treatments 12 weeks apart take more
+  than a year. An expired karnet cannot be used until `manage_finance` extends it.
+- Instalments: every amount paid is a sale item of the kind `package`. Paid = the sum of these
+  items in active sales, never more than the price. Money owed is shown at checkout with "Dodaj
+  ratę" and does not block the treatment (to confirm).
+- Uses are `PackageUse` rows (`treatment`, `no_show`, `earlier`, `correction`). Treatments left are
+  counted from them and never stored. Every use locks the karnet first.
+- Checkout: a karnet that fits is chosen by itself, the one that ends first when there are more, and
+  can be unticked (to confirm). It covers one service item in full, as a payment with the method
+  `package` (ADR 012), and does not count towards the limit of two payment methods. A karnet sold in
+  a checkout can be used in the same checkout.
+- The price of a covered item is the value of one treatment: what is left of the karnet's price
+  divided by the treatments left, so all values add up to the price. The client's discounts and the
+  "free" flag do not apply to it.
+- Do rozliczenia closes a ticked visit with the karnet when one fits, and shows it before saving.
+- Revenue: money for a karnet is counted on the day it is paid, in the system source `packages`
+  ("Karnety"). Using it creates no revenue, like a voucher. Reports by person and by service count
+  the value of the treatment; what a client spent does not count it twice.
+- Commission: on the value of the treatment, for the person who did it (to confirm). Selling a
+  karnet earns none.
+- No-show: takes nothing by itself. Marking it offers "Odlicz zabieg z karnetu", unticked (to
+  confirm). Such a use has no commission and no revenue. Undoing the no-show gives it back.
+- Ending a karnet early (`manage_finance`) needs a reason. The suggested refund is what was paid
+  minus the value of the treatments used, never below 0, and can be changed (to confirm). It is
+  saved as an expense, from the cash box when paid in cash.
+- Voiding a sale gives the treatment back. The sale that sold a karnet cannot be voided while
+  another active sale used it or paid for it; voiding an instalment makes that amount owed again.
+  Neither is possible once the karnet was ended.
+- Karnety sold before the switch-over are entered by hand with the treatments already used
+  (`manage_finance`; no sale, no revenue).
+- Merging clients moves their karnety. Removing a client's data warns about an active karnet, and
+  the copy of her data includes them.
+- Using one, or selling one with a visit, needs `close_visits`; without a visit also `cash_desk`.
+  Sums need `view_finance`. Staff see nothing about karnety.
+- The menu entry Vouchery is called "Vouchery i karnety", with a tab for each.
+- The accountant confirms when VAT is due on a karnet; the app only keeps the rate.
 
 ## Roles and permissions
 - Roles: owner, manager, reception, staff. The role gives default permission flags; the owner (or anyone
