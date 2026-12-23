@@ -104,6 +104,7 @@ export function ItemPrice({ booking, item, service, editable }: Props) {
         />
       ) : editable ? (
         <UnstyledButton
+          data-touch
           aria-label={t('visitPanel.changePrice', { service: name })}
           onClick={() => setTyping(Number(item.price))}
         >

@@ -38,6 +38,7 @@ import {
 } from '../../api/generated/clients/clients'
 import type { Client, ClientRequest, ClientTag } from '../../api/generated/model'
 import { formatPhone } from '../../lib/format'
+import { StickyFooter } from '../../components/StickyFooter'
 import {
   CONSENT_KINDS,
   changedConsents,
@@ -413,7 +414,7 @@ function ClientForm({ client, tags, readOnly, onDone, onCancel, onOpenClient }: 
             )}
           />
 
-          <UnstyledButton type="button" onClick={more.toggle} c="brand" fw={600} fz="sm">
+          <UnstyledButton data-touch type="button" onClick={more.toggle} c="brand" fw={600} fz="sm">
             <Group gap={4}>
               {moreOpened ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
               {moreOpened ? t('clients.form.less') : t('clients.form.more')}
@@ -591,7 +592,7 @@ function ClientForm({ client, tags, readOnly, onDone, onCancel, onOpenClient }: 
         </Stack>
       </Fieldset>
 
-      <Group justify="flex-end" mt="lg">
+      <StickyFooter justify="flex-end" mt="lg">
         <Button variant="default" onClick={onCancel}>
           {readOnly ? t('common.close') : t('common.cancel')}
         </Button>
@@ -600,7 +601,7 @@ function ClientForm({ client, tags, readOnly, onDone, onCancel, onOpenClient }: 
             {client ? t('common.save') : t('clients.form.add')}
           </Button>
         )}
-      </Group>
+      </StickyFooter>
     </form>
   )
 }

@@ -55,6 +55,7 @@ import {
   formatDuration,
   formatPrice,
 } from '../../lib/format'
+import { StickyFooter } from '../../components/StickyFooter'
 import { clientName } from '../clients/clients'
 import { isActive, staffName, visitStart } from './calendar'
 import { ClientSection } from './ClientSection'
@@ -563,18 +564,7 @@ function VisitForm({
         </Alert>
       ))}
 
-      <Group
-        justify="space-between"
-        py="sm"
-        // The save button stays in sight however many services the visit has (FIX-2).
-        style={{
-          position: 'sticky',
-          bottom: 0,
-          zIndex: 2,
-          background: 'var(--mantine-color-body)',
-          borderTop: '1px solid var(--mantine-color-default-border)',
-        }}
-      >
+      <StickyFooter justify="space-between">
         {triedSaving && missing.length > 0 && (
           <Text size="sm" c="red" w="100%" role="alert">
             {t('visit.missing', {
@@ -615,7 +605,7 @@ function VisitForm({
             {t(editing ? 'visit.saveChanges' : 'visit.save')}
           </Button>
         </Group>
-      </Group>
+      </StickyFooter>
     </Stack>
   )
 }

@@ -325,7 +325,7 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
                 )}
               />
               {color && !readableWithDarkText(color) && (
-                <Text size="sm" c="orange">
+                <Text size="sm" c="orange.8">
                   {t('staff.people.form.colorDark')}
                 </Text>
               )}

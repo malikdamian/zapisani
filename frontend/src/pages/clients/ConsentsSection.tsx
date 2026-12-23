@@ -127,7 +127,7 @@ function ConsentPill({
     purpose: t(`clients.consents.${consent.purpose}`),
   })
   return canManage ? (
-    <UnstyledButton onClick={onClick} aria-label={label} title={label}>
+    <UnstyledButton data-touch onClick={onClick} aria-label={label} title={label}>
       {pill}
     </UnstyledButton>
   ) : (

@@ -382,6 +382,7 @@ function DateButton({ title, date, month, size, onDate }: DateButtonProps) {
     <Popover opened={opened} onChange={setOpened} position="bottom-start" withArrow shadow="md">
       <Popover.Target>
         <UnstyledButton
+          data-touch
           ml={4}
           style={{ minWidth: 0 }}
           aria-label={t('calendar.pickDate', { date: title })}

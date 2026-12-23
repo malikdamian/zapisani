@@ -1,0 +1,100 @@
+/* Finger-sized controls (UXR-6). Only for touch screens: a mouse keeps the denser look. */
+@media (pointer: coarse) {
+  :root {
+    --touch-size: 44px;
+  }
+
+  .mantine-Button-root,
+  .mantine-Input-input,
+  .mantine-Tabs-tab,
+  .mantine-NavLink-root,
+  .mantine-Menu-item,
+  .mantine-Combobox-option,
+  .mantine-Accordion-control,
+  .mantine-Chip-label,
+  .mantine-Pagination-control {
+    min-height: var(--touch-size);
+  }
+
+  .mantine-ActionIcon-root,
+  .mantine-Pagination-control,
+  .mantine-CloseButton-root {
+    min-width: var(--touch-size);
+    min-height: var(--touch-size);
+  }
+
+  /* Text that acts as a button; `data-touch` marks the ones Mantine has no name for. */
+  [data-touch],
+  button.mantine-Anchor-root,
+  .mantine-Anchor-root[href^='tel:'],
+  .mantine-Anchor-root[href^='mailto:'] {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-size);
+  }
+
+  .mantine-Burger-root {
+    justify-content: center;
+    min-width: var(--touch-size);
+    min-height: var(--touch-size);
+  }
+
+  /* Too small to hit; the number is typed. */
+  .mantine-NumberInput-controls {
+    display: none;
+  }
+
+  /* Inside a field or a pill the button cannot be bigger than what holds it. */
+  .mantine-Input-section .mantine-CloseButton-root,
+  .mantine-Input-section .mantine-ActionIcon-root,
+  .mantine-Pill-root .mantine-CloseButton-root {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .mantine-SegmentedControl-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--touch-size);
+  }
+
+  /* Below 16 px an iPhone zooms the page in when a field is focused. */
+  .mantine-Input-input,
+  .mantine-PillsInputField-field,
+  .mantine-TimePicker-field {
+    font-size: 16px;
+  }
+
+  /* The box keeps its size; the area around it reacts to the finger. */
+  .mantine-Checkbox-input,
+  .mantine-Radio-radio {
+    position: relative;
+  }
+
+  .mantine-Checkbox-input::before,
+  .mantine-Radio-radio::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+
+  .mantine-DatePicker-day,
+  .mantine-DatePickerInput-day {
+    width: var(--touch-size);
+    height: var(--touch-size);
+  }
+
+  .mantine-DatePicker-calendarHeaderControl,
+  .mantine-DatePickerInput-calendarHeaderControl,
+  .mantine-DatePicker-calendarHeaderLevel,
+  .mantine-DatePickerInput-calendarHeaderLevel {
+    min-width: var(--touch-size);
+    height: var(--touch-size);
+  }
+}
+
+/* A full-screen form ends above the on-screen keyboard, so its buttons stay in sight. */
+.mantine-Modal-root[data-full-screen] .mantine-Modal-content {
+  height: calc(100dvh - var(--keyboard-height, 0px));
+}
