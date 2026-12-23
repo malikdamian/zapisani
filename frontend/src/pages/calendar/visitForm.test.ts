@@ -144,6 +144,7 @@ describe('booking permissions', () => {
     expect(bookablePeople(people, me(['manage_all_bookings'])).map((p) => p.id)).toEqual([2, 3])
     expect(bookablePeople(people, me(['manage_own_bookings'])).map((p) => p.id)).toEqual([2])
     expect(bookablePeople(people, me(['manage_own_bookings'], null))).toEqual([])
+    expect(bookablePeople(people, me([]))).toEqual([])
   })
 })
 

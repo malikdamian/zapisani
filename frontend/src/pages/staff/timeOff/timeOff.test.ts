@@ -63,8 +63,9 @@ describe('requestablePeople', () => {
     expect(requestablePeople(me(['edit_all_schedules'], null), people).map((p) => p.id)).toEqual([
       1, 2,
     ])
-    expect(requestablePeople(me([], 2), people).map((p) => p.id)).toEqual([2])
-    expect(requestablePeople(me([], null), people)).toEqual([])
+    expect(requestablePeople(me(['edit_own_schedule'], 2), people).map((p) => p.id)).toEqual([2])
+    expect(requestablePeople(me(['edit_own_schedule'], null), people)).toEqual([])
+    expect(requestablePeople(me(['view_all_schedules'], 2), people)).toEqual([])
   })
 })
 
@@ -81,12 +82,15 @@ describe('canCancel', () => {
   const today = '2027-02-10'
 
   it('lets a person cancel her own time off until it starts', () => {
-    const own = me([], 1)
+    const own = me(['edit_own_schedule'], 1)
     expect(canCancel(own, row(1, '2027-02-01', '2027-02-02', 'requested'), today)).toBe(true)
     expect(canCancel(own, row(1, '2027-02-11', '2027-02-12'), today)).toBe(true)
     expect(canCancel(own, row(1, '2027-02-10', '2027-02-12'), today)).toBe(false)
     expect(canCancel(own, row(2, '2027-02-11', '2027-02-12'), today)).toBe(false)
     expect(canCancel(own, row(1, '2027-02-11', '2027-02-12', 'rejected'), today)).toBe(false)
+    expect(
+      canCancel(me(['view_all_schedules'], 1), row(1, '2027-02-11', '2027-02-12'), today),
+    ).toBe(false)
   })
 
   it('lets planners cancel anyone’s active time off', () => {

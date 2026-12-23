@@ -59,7 +59,8 @@ type Props = {
   bookings: readonly Booking[]
   /** The person's block occurrences of the day. */
   blocks: readonly BlockOccurrence[]
-  serviceName: (id: number) => string
+  /** Whether the user sees more of a visit than the hour, the client and the service. */
+  details: boolean
   state: LoadState
   onRetry: () => void
   onOpen: (booking: Booking) => void
@@ -70,7 +71,7 @@ type Props = {
 /** The calendar on a phone (CAL-5): one person's day as a list (mockup "KalendarzTelefon"). */
 export function PhoneDay(props: Props) {
   const { date, onDate, people, person, onPerson, schedule, bookings, blocks, state } = props
-  const { onRetry, onOpen, onBook } = props
+  const { details, onRetry, onOpen, onBook } = props
   const { t } = useTranslation()
   const touch = useRef<{ x: number; y: number } | null>(null)
   const day = dayjs(date).format('YYYY-MM-DD')
@@ -230,7 +231,7 @@ export function PhoneDay(props: Props) {
           const active = isActive(entry.booking.status)
           const crossed = active ? undefined : 'line-through'
           const client = entry.booking.client_info
-          const part = itemPart(entry.booking, entry.item)
+          const part = details ? itemPart(entry.booking, entry.item) : null
           // The visit's services in other people's columns, so she sees the whole visit.
           const others = visitItems(entry.booking).filter(
             (other) => other.id !== entry.item.id && other.staff_member !== person,
@@ -268,21 +269,21 @@ export function PhoneDay(props: Props) {
                         </Group>
                       )}
                       {/* The alert has its own line with its text. */}
-                      {tileIcons(entry.booking, new Date())
+                      {tileIcons(entry.booking, new Date(), { details })
                         .filter((icon) => icon !== 'alert')
                         .map((icon) => (
                           <VisitIcon key={icon} name={icon} />
                         ))}
                     </Group>
                     <Text size="sm" td={crossed} truncate>
-                      {props.serviceName(entry.item.service)}
+                      {entry.item.service_name}
                     </Text>
                     {others.map((other) => {
                       const who = people.find((item) => item.id === other.staff_member)
                       return (
                         <Text key={other.id} size="xs" c="dimmed" td={crossed} truncate>
                           {t('calendar.phone.otherService', {
-                            service: props.serviceName(other.service),
+                            service: other.service_name,
                             time: formatTime(other.starts_at),
                             person: who ? pickerName(who, people) : '–',
                           })}

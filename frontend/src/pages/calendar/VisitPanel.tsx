@@ -44,7 +44,7 @@ import { formatMoney, formatPhone, formatPrice, formatTimeRange } from '../../li
 import { ClientLink } from '../clients/ClientLink'
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
-import { staffName, statusColor, visitItems, visitPrice } from './calendar'
+import { isActive, staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
 import { ItemPrice } from './ItemPrice'
 import { PreviousTreatments } from './PreviousTreatments'
@@ -96,8 +96,9 @@ export function VisitPanel({
   const me = useCurrentUser()
   const queryClient = useQueryClient()
   const staff = useStaffMembersList()
-  const services = useServicesList()
-  const units = useStationsUnitsList()
+  const details = seesVisitDetails(me)
+  const services = useServicesList({ query: { enabled: details } })
+  const units = useStationsUnitsList({ query: { enabled: details } })
   const [cancelling, setCancelling] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [checkoutOpened, setCheckoutOpened] = useState(false)
@@ -121,7 +122,8 @@ export function VisitPanel({
   const layout = actionLayout(booking, me, mayAgain)
   const againInMenu = mayAgain && layout.primary !== 'again'
   const pricing = mayChangePrice(booking, me)
-  const details = seesVisitDetails(me)
+  // Without the status badge a visit that does not take place is crossed out, as on its tile.
+  const crossed = details || isActive(booking.status) ? undefined : 'line-through'
   const hasMenu = details || layout.menu.length > 0 || againInMenu
   const open = booking.status === 'scheduled' || booking.status === 'confirmed'
 
@@ -221,7 +223,7 @@ export function VisitPanel({
           <Text size="sm" c="dimmed">
             {visitWhen(booking)}
           </Text>
-          <ClientLink data-touch id={client.id} fw={700} size="lg">
+          <ClientLink data-touch id={client.id} fw={700} size="lg" td={crossed}>
             {clientName(client)}
           </ClientLink>
           {client.phone && (
@@ -257,8 +259,8 @@ export function VisitPanel({
                 }}
               />
               <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
-                <Text size="sm" fw={600}>
-                  {service?.name ?? '–'}
+                <Text size="sm" fw={600} td={crossed}>
+                  {item.service_name}
                 </Text>
                 <Text size="xs" c="dimmed">
                   {[
@@ -289,17 +291,19 @@ export function VisitPanel({
           </Text>
         </Group>
       )}
-      <Detail label={t('visitPanel.status')}>
-        <Badge color={statusColor(booking.status)} variant="light">
-          {statusLabel}
-        </Badge>
-      </Detail>
+      {details && (
+        <Detail label={t('visitPanel.status')}>
+          <Badge color={statusColor(booking.status)} variant="light">
+            {statusLabel}
+          </Badge>
+        </Detail>
+      )}
       {booking.note && <Detail label={t('visitPanel.note')}>{booking.note}</Detail>}
       {booking.cancel_note && (
         <Detail label={t('visitPanel.cancelNote')}>{booking.cancel_note}</Detail>
       )}
       {/* Whoever opens the client card reads them there. */}
-      {!readsClients(me) && <PreviousTreatments booking={booking.id} />}
+      {details && !readsClients(me) && <PreviousTreatments booking={booking.id} />}
 
       {booking.sale && <SaleSummary sale={booking.sale} />}
       <PromotionConsent booking={booking} />

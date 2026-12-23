@@ -3,6 +3,8 @@ import { IconLink } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import type { EventProps } from 'react-big-calendar'
 
+import { seesVisitDetails } from '../../auth/access'
+import { useCurrentUser } from '../../auth/useMe'
 import { formatHour, formatPhone, formatTimeRange } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import { type CalendarEvent, isStruckThrough, itemPart } from './calendar'
@@ -12,6 +14,7 @@ import { VisitIcon } from './VisitIcons'
 export function VisitTile({ event }: EventProps<CalendarEvent>) {
   const { t } = useTranslation()
   const { booking, item } = event
+  const details = seesVisitDetails(useCurrentUser())
   const client = booking.client_info
   const name = clientName(client)
   const range = formatTimeRange(item.starts_at, item.ends_at)
@@ -19,7 +22,7 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
   const status = booking.cancel_reason
     ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
     : t(`visitStatus.${booking.status}`)
-  const part = itemPart(booking, item)
+  const part = details ? itemPart(booking, item) : null
   const chain = part && (
     <Group gap={2} wrap="nowrap" style={{ flex: 'none' }}>
       <IconLink size={12} aria-hidden />
@@ -33,7 +36,7 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
     event.serviceName,
     part && t('calendar.part', part),
     client.phone && formatPhone(client.phone),
-    status,
+    details && status,
     ...event.icons
       .filter((icon) => icon === 'overdue' || icon === 'firstVisit')
       .map((icon) => t(`calendar.icons.${icon}`)),
@@ -66,9 +69,15 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
               {formatHour(item.starts_at)}
             </Text>
             <Text size="xs" fw={500} truncate td={crossed}>
-              {client.last_name || name}
+              {details ? client.last_name || name : name}
             </Text>
             {alert}
+            {/* With details the service is in the panel; the icons need the room. */}
+            {!details && (
+              <Text size="xs" truncate td={crossed}>
+                {event.serviceName}
+              </Text>
+            )}
             {icons.map((icon) => (
               <VisitIcon key={icon} name={icon} />
             ))}

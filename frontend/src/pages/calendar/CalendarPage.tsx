@@ -36,9 +36,8 @@ import { useSearchParams } from 'react-router'
 
 import { useBookingsCalendarList } from '../../api/generated/bookings/bookings'
 import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
-import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
-import { seesEveryone } from '../../auth/access'
+import { seesEveryone, seesVisitDetails } from '../../auth/access'
 import { useCurrentUser } from '../../auth/useMe'
 import { formatShortDay } from '../../lib/format'
 
@@ -60,6 +59,7 @@ import {
   startPerson,
   staffName,
   toCalendarTime,
+  plainVisit,
   tileIcons,
   tileStyle,
   viewRange,
@@ -202,10 +202,10 @@ export function CalendarPage() {
   const schedule = useSchedulingCalendarRetrieve({ start, end }, keep)
   const bookings = useBookingsCalendarList({ start, end }, keep)
   const staff = useStaffMembersList({ query: inline })
-  const services = useServicesList({ query: inline })
 
   // Without the right to everyone's visits the calendar is one person's own (UXR-4).
   const everyone = seesEveryone(me)
+  const details = seesVisitDetails(me)
   const people = (staff.data ?? [])
     .filter((item) => item.is_active !== false && item.takes_bookings !== false)
     .filter((item) => everyone || item.id === me.staff_member)
@@ -214,7 +214,7 @@ export function CalendarPage() {
   const works = (id: number) => personDay(schedule.data, id, start).hours.length > 0
   const person =
     chosen !== null && ids.includes(chosen) ? chosen : startPerson(ids, me, prefs.person, works)
-  const visits = bookings.data ?? []
+  const visits = details ? (bookings.data ?? []) : (bookings.data ?? []).map(plainVisit)
   useCalendarSync(bookings.data)
   const selected = visits.find((booking) => booking.id === selectedId)
   const panel = selected && (
@@ -232,18 +232,17 @@ export function CalendarPage() {
   const [now, setNow] = useState(() => new Date())
   useInterval(() => setNow(new Date()), 60_000, { autoInvoke: true })
   const colors = new Map(people.map((item) => [item.id, item.color ?? NO_COLOR]))
-  const serviceNames = new Map((services.data ?? []).map((item) => [item.id, item.name]))
   const events: CalendarEvent[] = visitEvents(
     visits,
-    prefs.filter,
+    details ? prefs.filter : 'all',
     prefs.view === 'week' ? person : undefined,
   ).map((event) => ({
     ...event,
-    serviceName: serviceNames.get(event.item.service) ?? '',
+    serviceName: event.item.service_name,
     color: colors.get(event.resourceId) ?? NO_COLOR,
     onHover: setHoveredId,
     opened: event.booking.id === selectedId,
-    icons: tileIcons(event.booking, now, event.short),
+    icons: tileIcons(event.booking, now, { short: event.short, details }),
   }))
   const columns: PersonColumn[] = dayColumns(people, everyone ? prefs.hidden : []).map((item) => {
     const day = personDay(schedule.data, item.id, start)
@@ -349,7 +348,7 @@ export function CalendarPage() {
       day: dayjs(date).format('YYYY-MM-DD'),
       person: prefs.view === 'week' ? person : undefined,
     })
-  const queries = [schedule, bookings, staff, services]
+  const queries = [schedule, bookings, staff]
   const state = loadState(queries)
   const retry = () => {
     for (const query of queries) if (query.isError || query.isPending) void query.refetch()
@@ -359,7 +358,7 @@ export function CalendarPage() {
     // Tabs, actions and the toolbar in two compact rows, so the grid starts high (FIX-5).
     <Stack gap="xs">
       <CalendarHeader active="day">
-        {!phone && !tablet && view !== 'month' && <CalendarLegend bookable={bookable} />}
+        {details && !phone && !tablet && view !== 'month' && <CalendarLegend bookable={bookable} />}
         {blocking && !phone && !tablet && (
           <Button variant="default" leftSection={<IconLock size={16} />} onClick={addBlock}>
             {t('blocks.add')}
@@ -388,7 +387,7 @@ export function CalendarPage() {
           blocks={blockEvents(schedule.data, person !== undefined ? [person] : []).map(
             (event) => event.block,
           )}
-          serviceName={(id) => serviceNames.get(id) ?? ''}
+          details={details}
           state={state}
           onRetry={retry}
           onOpen={(booking) => setSelectedId(booking.id)}
@@ -407,6 +406,7 @@ export function CalendarPage() {
             person={person}
             everyone={everyone}
             tablet={tablet}
+            details={details}
             bookable={bookable}
             onBlock={blocking ? addBlock : undefined}
           />

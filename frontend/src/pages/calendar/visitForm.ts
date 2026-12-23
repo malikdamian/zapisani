@@ -123,13 +123,14 @@ export function canBook(me: Me): boolean {
   )
 }
 
-/** The people the user may book for: everyone with manage_all_bookings, otherwise herself. */
+/** The people the user may book for: everyone with manage_all_bookings, only herself with
+ * manage_own_bookings, and nobody without either. */
 export function bookablePeople(people: readonly StaffMember[], me: Me): StaffMember[] {
   const active = people
     .filter((person) => person.is_active !== false && person.takes_bookings !== false)
     .sort((first, second) => first.position - second.position)
   if (me.permissions.includes('manage_all_bookings')) return active
-  return active.filter((person) => person.id === me.staff_member)
+  return active.filter((person) => canBook(me) && person.id === me.staff_member)
 }
 
 /** One service of the visit in the form (CAL-8, DECISIONS.md "Main calendar view"). */

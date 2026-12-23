@@ -120,7 +120,8 @@ export function TimeOffPage() {
           </Button>
         </Group>
       ) : (
-        !planner && (
+        !planner &&
+        me.staff_member == null && (
           <Text size="sm" c="dimmed">
             {t('staff.timeOff.noPerson')}
           </Text>

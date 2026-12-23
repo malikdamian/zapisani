@@ -34,6 +34,7 @@ import {
   toCalendarTime,
   visitEvents,
   type CalendarEvent,
+  plainVisit,
   tileIcons,
   tileStyle,
   pickerName,
@@ -330,6 +331,17 @@ describe('isOffTime', () => {
   })
 })
 
+describe('plainVisit', () => {
+  it('hides the state of a visit that takes place, not that it was cancelled', () => {
+    const shown = (status: Booking['status']) => plainVisit(booking(1, status, 1)).status
+    expect(
+      ['scheduled', 'confirmed', 'completed'].map((s) => shown(s as Booking['status'])),
+    ).toEqual(['scheduled', 'scheduled', 'scheduled'])
+    expect(shown('cancelled_client')).toBe('cancelled_client')
+    expect(shown('no_show')).toBe('no_show')
+  })
+})
+
 describe('visit status on the tile', () => {
   const event = (status: Booking['status']) =>
     ({ booking: booking(1, status, 1), color: '#ffd8a8' }) as unknown as CalendarEvent
@@ -561,7 +573,20 @@ describe('tileIcons', () => {
 
     expect(tileIcons(busy, before)).toEqual(['alert', 'firstVisit', 'note'])
     expect(tileIcons(busy, after)).toEqual(['alert', 'overdue', 'firstVisit'])
-    expect(tileIcons(busy, after, true)).toEqual(['alert'])
+    expect(tileIcons(busy, after, { short: true })).toEqual(['alert'])
+  })
+
+  it('shows only the alert to a person without the details', () => {
+    const visits = [
+      visit('scheduled', { note: 'x', first_visit: true }),
+      visit('confirmed'),
+      visit('scheduled', { client_info: { alert: 'Lateks' } as Booking['client_info'] }),
+    ]
+    expect(visits.map((item) => tileIcons(item, after, { details: false }))).toEqual([
+      [],
+      [],
+      ['alert'],
+    ])
   })
 
   it('does not call a cancelled visit the first one', () => {
