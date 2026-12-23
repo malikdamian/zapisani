@@ -20,7 +20,13 @@ import { formatDay, formatPrice } from '../../lib/format'
 import { ClientLink } from '../clients/ClientLink'
 import { InstalmentForm } from './InstalmentForm'
 import { PackageDots } from './PackageDots'
-import { PACKAGE_STATUS_COLOR, type PackageEvent, packageHistory, sellsPackages } from './packages'
+import {
+  owesMoney,
+  PACKAGE_STATUS_COLOR,
+  type PackageEvent,
+  packageHistory,
+  sellsPackages,
+} from './packages'
 
 type Props = { id: number; onClose: () => void }
 
@@ -41,7 +47,7 @@ export function PackageDetails({ id, onClose }: Props) {
     )
   }
   const data = karnet.data
-  const owes = data.status !== 'ended' && Number(data.owed) > 0
+  const owes = owesMoney(data)
 
   return (
     <Stack gap="sm">
@@ -166,10 +172,19 @@ function EventText({ event, treatments }: { event: PackageEvent; treatments: num
   let who: string | null
   if (event.kind === 'use') {
     what = describeUse(event.use)
-    who = [event.use.service_name, event.use.staff_member_name].filter(Boolean).join(' · ')
+    const { use } = event
+    const marked =
+      use.kind === 'no_show' &&
+      use.created_by_name &&
+      t('packages.history.markedBy', { name: use.created_by_name })
+    who = [use.service_name, use.staff_member_name, marked].filter(Boolean).join(' · ')
   } else {
     const { payment } = event
-    const methods = payment.methods.map((method) => t(`checkout.methods.${method}`)).join(', ')
+    // In a checkout a karnet can pay for a service of the same sale, never for another karnet.
+    const methods = payment.methods
+      .filter((method) => method !== 'package')
+      .map((method) => t(`checkout.methods.${method}`))
+      .join(', ')
     what = t(payment.is_sale ? 'packages.history.sale' : 'packages.history.instalment', { methods })
     who = payment.received_by_name && t('visitPanel.receivedBy', { name: payment.received_by_name })
   }
