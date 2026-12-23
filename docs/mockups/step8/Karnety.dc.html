@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Karnety</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 900px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="RozliczenieKarnet.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="Karnety.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Vouchery i karnety</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Vouchery i karnety</h1>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e4df"><a href="#" style="padding: 10px 16px; color: #1d1d1b">Vouchery</a><a href="Karnety.dc.html" style="padding: 10px 16px; color: #1d1d1b; border-bottom: 2px solid #0f5f57; font-weight: 500">Karnety</a></div>
+
+<div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<input aria-label="Szukaj karnetu" placeholder="Klientka albo nazwa karnetu" value="{{q}}" onInput="{{setQ}}" style="box-sizing: border-box; height: 40px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; width: 280px">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="4"><button onClick="{{f.go}}" style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{f.bd}}; background: {{f.bg}}; font-weight: 500; font-size: 14px; cursor: pointer; color: #1d1d1b">{{f.l}}</button></sc-for>
+<span style="flex: 1"></span><a href="SprzedajKarnet.dc.html" style="box-sizing: border-box; height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; color: #fff">Sprzedaj karnet</a></div>
+<div style="display: flex; gap: 20px; align-items: flex-start">
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; flex: 1 1 520px; min-width: 0">
+<div style="display: grid; grid-template-columns: 1.2fr 1.4fr 1.3fr 1fr; gap: 14px; padding: 10px 18px; font-size: 12px; color: #5f5f5a; border-bottom: 1px solid #e4e4df"><span>Klientka</span><span>Karnet</span><span>Zostało</span><span>Ważny do</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><button onClick="{{r.go}}" style="width: 100%; border: 0; border-bottom: 1px solid #f0f0ec; background: {{r.bg}}; text-align: left; cursor: pointer; font-size: 14px; color: #1d1d1b; display: grid; grid-template-columns: 1.2fr 1.4fr 1.3fr 1fr; gap: 14px; padding: 13px 18px; align-items: center">
+<span style="font-weight: 600">{{r.name}}</span><span>{{r.pack}}</span><span style="display: flex; flex-direction: column; gap: 5px"><span>{{r.left}}</span><span aria-hidden="true" style="display: inline-flex; gap: 4px"><sc-for list="{{r.dots}}" as="d" hint-placeholder-count="6"><span style="width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; background: {{d.bg}}; border: 1.5px solid {{d.bd}}"></span></sc-for></span></span><span><span style="color: {{r.dc}}">{{r.until}}</span><sc-if value="{{r.owes}}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 3px; color: #8a4b00; font-size: 13px; font-weight: 600">{{r.owes}}</span></sc-if></span></button></sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}"><div style="padding: 28px 18px; color: #5f5f5a">Nie ma takich karnetów.</div></sc-if>
+</div>
+<aside style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; flex: 0 0 380px; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+<div><div style="font-size: 19px; font-weight: 700">{{s.pack}}</div><a href="#" style="font-weight: 600">{{s.name}}</a></div>
+<div style="display: flex; align-items: center; gap: 12px"><strong style="font-size: 17px">{{s.left}}</strong><span aria-hidden="true" style="display: inline-flex; gap: 4px"><sc-for list="{{s.dots}}" as="d" hint-placeholder-count="6"><span style="width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; background: {{d.bg}}; border: 1.5px solid {{d.bd}}"></span></sc-for></span></div>
+<div style="display: grid; grid-template-columns: 1fr auto; gap: 7px; border-top: 1px solid #f0f0ec; padding-top: 12px"><span style="color: #5f5f5a; font-size: 13px">Cena</span><span style="text-align: right">{{s.price}}</span><span style="color: #5f5f5a; font-size: 13px">Zapłacone</span><span style="text-align: right">{{s.paid}}</span><span style="color: #5f5f5a; font-size: 13px">Jeden zabieg</span><span style="text-align: right">{{s.unit}}</span><span style="color: #5f5f5a; font-size: 13px">Ważny do</span><span>{{s.until}}</span></div>
+<sc-if value="{{s.owes}}" hint-placeholder-val="{{ true }}"><div style="background: #fff4e5; color: #8a4b00; border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px"><strong>{{s.owes}}</strong><button style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; height: 36px">Przyjmij ratę</button></div></sc-if>
+<div style="border-top: 1px solid #f0f0ec; padding-top: 12px; display: flex; flex-direction: column; gap: 10px"><strong>Historia</strong><sc-for list="{{s.log}}" as="e" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: 76px 1fr auto; gap: 10px"><span style="color: #5f5f5a; font-size: 13px">{{e.day}}</span><span>{{e.what}}<span style="display: block; color: #5f5f5a; font-size: 13px">{{e.who}}</span></span><span>{{e.sum}}</span></div></sc-for></div>
+<sc-if value="{{s.open}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid #f0f0ec; padding-top: 14px"><button style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Przedłuż</button><button style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Popraw liczbę</button><button onClick="{{askEnd}}" style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; color: #b42318">Zakończ</button></div></sc-if>
+</aside>
+</div>
+<sc-if value="{{ending}}" hint-placeholder-val="{{ false }}"><div style="position: fixed; inset: 0; background: #1d1d1b66; display: flex; align-items: center; justify-content: center; z-index: 9"><div role="dialog" aria-label="Zakończ karnet" style="background: #fff; border-radius: 14px; width: 440px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box"><strong style="font-size: 19px">Zakończyć karnet?</strong><div style="line-height: 1.5">{{s.name}} nie wykorzysta już pozostałych zabiegów.</div><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">Zwrot dla klientki<input value="{{s.refund}}" style="box-sizing: border-box; height: 40px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%"><span style="color: #5f5f5a; font-size: 13px; font-weight: 400">Zapłacone minus wartość wykorzystanych zabiegów. Możesz wpisać inną kwotę albo 0.</span></label><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">Jak oddajesz pieniądze<select style="box-sizing: border-box; height: 40px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%"><option>Gotówka z kasy</option><option>Przelew</option></select></label><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">Powód<input placeholder="np. klientka zrezygnowała" style="box-sizing: border-box; height: 40px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%"></label><div style="display: flex; gap: 10px; justify-content: flex-end"><button onClick="{{closeEnd}}" style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Anuluj</button><button onClick="{{closeEnd}}" style="box-sizing: border-box; height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; background: #b42318">Zakończ karnet</button></div></div></div></sc-if>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+
+class Component extends DCLogic {
+  state = { f: 'active', q: '', sel: 0, ending: false };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const zl = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ' ') + ' zł';
+    const D = [
+      { name: 'Natalia Sowa', pack: 'Laser łydki, 6 zabiegów', n: 6, used: 2, price: 1200, paid: 900, until: '14.03.2028', log: [['9.12.26', 'Zabieg 2 z 6', 'Basia N.', ''], ['9.12.26', 'Rata, karta', 'przyjęła Anna M.', '300 zł'], ['14.09.26', 'Zabieg 1 z 6', 'Basia N.', ''], ['14.09.26', 'Sprzedaż, karta', 'przyjęła Anna M.', '600 zł']] },
+      { name: 'Karolina Mazur', pack: 'Laser pachy, 6 zabiegów', n: 6, used: 5, price: 720, paid: 720, until: '12.01.2027', soon: true, log: [['2.12.26', 'Zabieg 5 z 6', 'Basia N.', ''], ['12.07.25', 'Sprzedaż, BLIK', 'przyjęła Anna M.', '720 zł']] },
+      { name: 'Olga Rudnik', pack: 'Laser bikini, 4 zabiegi', n: 4, used: 1, price: 760, paid: 760, until: '21.05.2028', log: [['21.11.26', 'Zabieg 1 z 4', 'Basia N.', ''], ['21.11.26', 'Sprzedaż, gotówka', 'przyjęła Anna M.', '760 zł']] },
+      { name: 'Iwona Pawlak', pack: 'RF twarz, 3+1 gratis', n: 4, used: 3, price: 1350, paid: 1350, until: '3.02.2028', log: [['1.12.26', 'Nieobecność, zabieg 3 z 4', 'zaznaczyła Anna M.', ''], ['3.11.26', 'Zabieg 2 z 4', 'Dorota W.', ''], ['3.08.26', 'Sprzedaż i zabieg 1 z 4', 'Dorota W.', '1 350 zł']] },
+      { name: 'Marta Zielna', pack: 'Laser łydki, 4 zabiegi', n: 4, used: 4, price: 840, paid: 840, until: '5.01.2028', done: 'Wykorzystany', log: [['30.11.26', 'Zabieg 4 z 4', 'Basia N.', '']] }
+    ];
+    const view = (d, i) => ({ name: d.name, pack: d.pack, left: d.done || (d.n - d.used) + ' z ' + d.n + ' zabiegów', dots: Array.from({ length: d.n }, (_, k) => ({ bg: k < d.used ? '#c9c9c2' : '#0f5f57', bd: k < d.used ? '#a9a9a2' : '#0f5f57' })), until: d.until, dc: d.soon ? '#b42318' : '#1d1d1b', owes: d.paid < d.price ? 'Do dopłaty ' + zl(d.price - d.paid) : '', bg: i === st.sel ? '#f0f7f5' : '#fff', go: () => set({ sel: i }), price: zl(d.price), paid: zl(d.paid), unit: zl(d.price / d.n), refund: zl(Math.max(0, d.paid - (d.price / d.n) * d.used)), open: !d.done, log: d.log.map((e) => ({ day: e[0], what: e[1], who: e[2], sum: e[3] })) });
+    const pass = { active: (d) => !d.done, soon: (d) => d.soon, owes: (d) => d.paid < d.price, done: (d) => d.done };
+    const rows = D.map((d, i) => [d, view(d, i)]).filter(([d]) => pass[st.f](d) && (d.name + d.pack).toLowerCase().includes(st.q.toLowerCase())).map((x) => x[1]);
+    const chip = (k, l) => ({ l, bg: st.f === k ? '#cfe6e1' : '#fff', bd: st.f === k ? '#0f5f57' : '#d6d6d0', go: () => set({ f: k, sel: D.findIndex(pass[k]) }) });
+    return { q: st.q, setQ: (e) => set({ q: e.target.value }), filters: [chip('active', 'Aktywne'), chip('soon', 'Kończą się w 30 dni'), chip('owes', 'Do dopłaty'), chip('done', 'Zakończone')], rows, empty: !rows.length, s: view(D[st.sel], st.sel), ending: st.ending, askEnd: () => set({ ending: true }), closeEnd: () => set({ ending: false }) };
+  }
+}
+
+</script>
+</body>
+</html>
