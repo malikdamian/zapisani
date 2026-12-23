@@ -7,9 +7,10 @@
   1. **Stage 0** – foundation + Finance module.
   2. **Salon MVP** – used by staff, built in steps: (1) services, stations and team; (2) clients;
      (3) calendar; (4) checkout and pay; (5) SMS and e-mail; (6) waitlist, brought forward from
-     Phase 2 because it replaces a paper notebook. The switch-over from Beautymanago runs alongside.
+     Phase 2 because it replaces a paper notebook; (7) SMS campaigns, also brought forward. The
+     switch-over from Beautymanago runs alongside.
   3. **Phase 2** – online booking via link, packages (karnety), service add-ons, consent signing
-     on a tablet, SMS campaigns, full vouchers, import of visit history.
+     on a tablet, full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
 - The side menu has icons and groups (UX-2): daily (Kalendarz, Klienci, Kasa, Vouchery), salon
@@ -474,7 +475,7 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   writes to the log. E-mail: Django's e-mail backend with Brevo SMTP (free tier, 300 a day).
 - Step 5 (ADR 011) sends: the reminder before a visit, the message after a visit (Google review
   link), a moved-visit and a salon-cancellation message, and manual messages from a visit or a client.
-  Promotions only with marketing consent (campaigns: Phase 2). Booking confirmations are manual
+  Promotions only with marketing consent (see "SMS campaigns"). Booking confirmations are manual
   (a template); automatic ones are a setting, off by default.
 - A message about a visit needs the client's notification consent for that channel and a usable
   phone or e-mail (the Beautymanago placeholder `123123123` counts as none). Otherwise the message is
@@ -509,9 +510,37 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   e-mails, estimated cost (price per part in the settings) and the SMSAPI balance.
 - Provider keys and the delivery-report secret live in the server environment, never in the app or
   the repository.
-- Module "SMS i e-mail" (tabs Wiadomości, Szablony, Ustawienia) needs `manage_messaging` (owner and
-  manager by default). Anyone who can change a visit can send a manual message about it; anyone
-  who sees a visit sees its messages.
+- Module "SMS i e-mail" (tabs Wiadomości, Promocje, Szablony, Ustawienia) needs `manage_messaging`
+  (owner and manager by default). Anyone who can change a visit can send a manual message about it;
+  anyone who sees a visit sees its messages.
+
+## SMS campaigns
+- One SMS to chosen clients ("Promocje" tab of SMS i e-mail), for whoever has `manage_messaging`.
+  SMS only; no e-mail campaigns, promo codes or automatic campaigns yet.
+- Needs the client's marketing consent for SMS; the notification consent is not enough. Nobody can
+  skip it, unlike for a manual message about a visit. It is checked when the campaign is confirmed
+  and again right before each SMS goes. The app never sends an SMS that asks for consent.
+- Recipients are chosen in one of two ways: by filters, or as "Wybrane klientki", a list picked by
+  hand (search in the editor, or "Wyślij promocję" for clients ticked on the client list).
+- Filters, combined with "and": last visit (the later of the last completed visit and
+  `legacy_last_visit_at`), services or categories, people, tags, no upcoming visit. Services and
+  people count only visits in Zapisani. The alert and notes are never a filter (health
+  information). Single clients can be left out by hand.
+- Hand-picked clients follow the same consent and phone rules. Only the limit of days between
+  campaigns is a warning there, not a block, because somebody chose the client on purpose.
+- One SMS per phone number and at most one campaign per client in 14 days (setting
+  `campaign_min_days`, 0 = off). The page always says how many clients were left out and why.
+- Variables `{imie}`, `{salon}`, `{telefon_salonu}`, `{adres_salonu}`. The app adds the last line
+  "Rezygnacja: {telefon_salonu}", which counts towards the length and cannot be removed; without a
+  salon phone nothing can be sent. A link replaces it once the app has a public address.
+- Confirming creates one `Message` (kind `campaign`) per client with the final text, in one
+  transaction, after checking that the number of recipients is the one the person saw (409
+  otherwise). Unique per campaign and client, and per campaign and phone, so nothing goes twice.
+- The outbox (ADR 011) sends them, visit messages first. Quiet hours apply also to retries.
+  "Zatrzymaj" cancels what has not gone. A price above the SMSAPI balance blocks confirming; no
+  answer from SMSAPI only warns.
+- Results: sent, delivered, failed, skipped, real cost, and clients with a visit created within 14
+  days after the SMS, shown as information, not as proof that the SMS worked.
 
 ## Waitlist
 - Replaces the salon's paper notebook: a client who wants a taken time is written down, and the app
