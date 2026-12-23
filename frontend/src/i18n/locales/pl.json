@@ -1754,7 +1754,15 @@
     "edit": "Zmień nazwę lub liczbę",
     "rename": "Zmień nazwę",
     "history": "Historia zmian",
-    "services": "Usługi: {{names}}",
+    "servicesCount": "Usługi ({{count}})",
+    "showServices": "Pokaż usługi",
+    "moreCategories_one": "+ {{count}} kategoria",
+    "moreCategories_few": "+ {{count}} kategorie",
+    "moreCategories_many": "+ {{count}} kategorii",
+    "moreCategories_other": "+ {{count}} kategorii",
+    "panel": {
+      "title": "Usługi: {{name}}"
+    },
     "noServices": "Żadna usługa jeszcze nie używa tego typu.",
     "typeForm": {
       "newTitle": "Nowy typ stanowiska",

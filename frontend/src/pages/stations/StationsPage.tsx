@@ -16,7 +16,13 @@ import { notifications } from '@mantine/notifications'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import type { MoveDirectionEnum, Station, StationType } from '../../api/generated/model'
+import type {
+  MoveDirectionEnum,
+  ServiceCategory,
+  Station,
+  StationType,
+} from '../../api/generated/model'
+import { useServicesCategoriesList } from '../../api/generated/services/services'
 import {
   useStationsTypesList,
   useStationsTypesMoveCreate,
@@ -32,6 +38,9 @@ import { canMove, visibleItems } from '../../components/ordering/ordering'
 import { StationHistoryDrawer, StationTypeHistoryDrawer } from './HistoryDrawers'
 import { useRefreshStationTypes } from './queries'
 import { StationNameModal } from './StationNameModal'
+import { stationPriceList } from './stations'
+import { StationServices } from './StationServices'
+import { StationServicesDrawer } from './StationServicesDrawer'
 import { StationTypeModal } from './StationTypeModal'
 
 type Dialog =
@@ -40,7 +49,11 @@ type Dialog =
   | { kind: 'typeHistory'; stationType: StationType }
   | { kind: 'stationHistory'; station: Station }
 
+/** The side panel with a type's services, opened at one category or at the top. */
+type Panel = { typeId: number; categoryId?: number }
+
 type Actions = {
+  showServices: (panel: Panel) => void
   open: (dialog: Dialog) => void
   move: (stationType: StationType, direction: MoveDirectionEnum) => void
   archive: (stationType: StationType, archived: boolean) => void
@@ -52,12 +65,15 @@ export function StationsPage() {
   const me = useCurrentUser()
   const canManage = me.permissions.includes('manage_services')
   const types = useStationsTypesList()
+  const priceList = useServicesCategoriesList()
   const refresh = useRefreshStationTypes()
   const [showArchived, setShowArchived] = useState(false)
   const [reordering, setReordering] = useState(false)
   // The dialog stays set while it closes, so its content does not vanish mid-animation.
   const [dialog, setDialog] = useState<Dialog>()
   const [dialogOpened, dialogState] = useDisclosure()
+  const [panel, setPanel] = useState<Panel>()
+  const [panelOpened, panelState] = useDisclosure()
 
   const moveType = useStationsTypesMoveCreate({ mutation: { onSuccess: refresh } })
   const updateType = useStationsTypesPartialUpdate({
@@ -73,6 +89,10 @@ export function StationsPage() {
     },
   })
   const actions: Actions = {
+    showServices: (next) => {
+      setPanel(next)
+      panelState.open()
+    },
     open: (next) => {
       setDialog(next)
       dialogState.open()
@@ -116,11 +136,16 @@ export function StationsPage() {
             <Loader />
           </Center>
         )}
-        {types.isError && (
+        {(types.isError || priceList.isError) && (
           <Alert color="red">
             <Group justify="space-between">
               {t('stations.loadFailed')}
-              <Button variant="white" color="red" size="xs" onClick={() => void types.refetch()}>
+              <Button
+                variant="white"
+                color="red"
+                size="xs"
+                onClick={() => void Promise.all([types.refetch(), priceList.refetch()])}
+              >
                 {t('common.retry')}
               </Button>
             </Group>
@@ -131,18 +156,28 @@ export function StationsPage() {
             <Text c="dimmed">{canManage ? t('stations.empty') : t('stations.emptyReadOnly')}</Text>
           </Paper>
         )}
-        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
+        <SimpleGrid cols={{ base: 1, sm: 2, lg: 3, xl: 4 }}>
           {shown.map((stationType) => (
             <StationTypeCard
               key={stationType.id}
               stationType={stationType}
               types={all}
+              priceList={priceList.data}
               canManage={canManage}
               actions={actions}
             />
           ))}
         </SimpleGrid>
 
+        <StationServicesDrawer
+          opened={panelOpened}
+          stationType={all.find((stationType) => stationType.id === panel?.typeId)}
+          categoryId={panel?.categoryId}
+          priceList={priceList.data ?? []}
+          stationTypes={all}
+          canManage={canManage}
+          onClose={panelState.close}
+        />
         <StationTypeModal
           opened={dialogOpened && dialog?.kind === 'type'}
           stationType={dialog?.kind === 'type' ? dialog.stationType : undefined}
@@ -171,11 +206,12 @@ export function StationsPage() {
 type CardProps = {
   stationType: StationType
   types: StationType[]
+  priceList: ServiceCategory[] | undefined
   canManage: boolean
   actions: Actions
 }
 
-function StationTypeCard({ stationType, types, canManage, actions }: CardProps) {
+function StationTypeCard({ stationType, types, priceList, canManage, actions }: CardProps) {
   const { t } = useTranslation()
   const menu: MenuAction[] = [
     ...(canManage
@@ -230,13 +266,11 @@ function StationTypeCard({ stationType, types, canManage, actions }: CardProps) 
           <StationRow key={station.id} station={station} canManage={canManage} actions={actions} />
         ))}
       </Stack>
-      <Text size="sm" c="dimmed" mt="xs">
-        {stationType.services.length > 0
-          ? t('stations.services', {
-              names: stationType.services.map((service) => service.name).join(', '),
-            })
-          : t('stations.noServices')}
-      </Text>
+      <StationServices
+        stationType={stationType}
+        categories={priceList && stationPriceList(priceList, stationType.id)}
+        onShow={(categoryId) => actions.showServices({ typeId: stationType.id, categoryId })}
+      />
     </Paper>
   )
 }

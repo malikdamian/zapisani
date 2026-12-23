@@ -166,6 +166,8 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - A station type has a number of units; each unit is a `Resource` row ("Manicure 1, 2, 3"), because
   bookings point to one unit (ADR 003). The screen edits the count; units are added or archived to
   match it. A type cannot be archived while active services use it.
+- A station type's card stays short: up to 5 service names, otherwise the first 5 categories with
+  counts. All its services, with a search, are in a side panel (STA-1).
 - A person may have her own units (`StaffStation`), also several of one type (FIX-10): each
   manicurist has her own table, while the two pedicure seats are shared (no own unit). The
   calendar picks any free unit of her own, otherwise any free unit of the type.
