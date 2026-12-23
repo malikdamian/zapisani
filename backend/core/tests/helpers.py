@@ -21,4 +21,9 @@ def random_password() -> str:
 DEFAULT_PASSWORD = random_password()
 
 # What the owner switches on for a staff member who books and checks out her own visits.
-BOOKING_STAFF = [Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_OWN_BOOKINGS, Perm.CLOSE_VISITS]
+BOOKING_STAFF = [
+    Perm.EDIT_OWN_SCHEDULE,
+    Perm.VIEW_OWN_EARNINGS,
+    Perm.MANAGE_OWN_BOOKINGS,
+    Perm.CLOSE_VISITS,
+]

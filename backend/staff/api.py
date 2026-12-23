@@ -1,19 +1,21 @@
 """The people who work in the salon (FIN-3, extended by SVC-4).
 
-Every member reads the people, their colours and who performs what (the calendar needs it);
-changes need manage_staff.
+Every member with a flag reads the people, their colours and who performs what; without one a
+person reads only her own row, for her calendar. Changes need manage_staff.
 """
 
 from typing import Any
 
 from django.db import transaction
+from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from core import emails
 from core.api import (
@@ -26,6 +28,7 @@ from core.api import (
 from core.models import Membership, Perm, User
 from core.permissions import HasPerm, current_membership
 from core.team_api import INVITABLE_ROLES, add_to_team
+from core.tenancy import request_membership
 from scheduling.shifts import remove_future_shifts
 from services.models import Resource, Service
 
@@ -230,6 +233,16 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
         member._prefetched_objects_cache = {}  # type: ignore[attr-defined]
 
 
+class ReadsOwnRow(BasePermission):
+    """The calendar's column needs the person's name and colour, also without any flag."""
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        return request_membership(request) is not None and getattr(view, "action", None) in {
+            "list",
+            "retrieve",
+        }
+
+
 class StaffMemberViewSet(
     TenantScopedViewSetMixin[StaffMember],
     HistoryViewSetMixin[StaffMember],
@@ -245,7 +258,12 @@ class StaffMemberViewSet(
         "service_links__service", "station_links__resource"
     )
     serializer_class = StaffMemberSerializer
-    permission_classes = [IsAuthenticated, HasPerm(write=Perm.MANAGE_STAFF)]
+    permission_classes = [IsAuthenticated, HasPerm(write=Perm.MANAGE_STAFF) | ReadsOwnRow]
+
+    def get_queryset(self) -> QuerySet[StaffMember]:
+        people = super().get_queryset()
+        membership = current_membership(self.request)
+        return people if membership.permissions else people.filter(membership=membership)
 
     @extend_schema(request=MoveSerializer, responses={204: None})
     @action(detail=True, methods=["post"])

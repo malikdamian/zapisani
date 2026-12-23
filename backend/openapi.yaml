@@ -8295,6 +8295,10 @@ components:
         service:
           type: integer
           readOnly: true
+        service_name:
+          type: string
+          readOnly: true
+          description: For the calendar of people who cannot read the price list.
         staff_member:
           type: integer
           readOnly: true
@@ -8338,6 +8342,7 @@ components:
       - price_max
       - resource
       - service
+      - service_name
       - staff_member
       - starts_at
     BookingSale:
@@ -14715,6 +14720,7 @@ components:
       - view_finance
       - manage_finance
       - view_all_earnings
+      - view_own_earnings
       - edit_own_schedule
       - view_all_schedules
       - edit_all_schedules
@@ -14738,6 +14744,7 @@ components:
         * `view_finance` - View finance
         * `manage_finance` - Manage finance
         * `view_all_earnings` - View everyone's earnings
+        * `view_own_earnings` - View own earnings
         * `edit_own_schedule` - Edit own schedule
         * `view_all_schedules` - View everyone's schedules
         * `edit_all_schedules` - Edit everyone's schedules

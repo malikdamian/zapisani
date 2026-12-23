@@ -9,6 +9,7 @@
  * * `view_finance` - View finance
  * * `manage_finance` - Manage finance
  * * `view_all_earnings` - View everyone's earnings
+ * * `view_own_earnings` - View own earnings
  * * `edit_own_schedule` - Edit own schedule
  * * `view_all_schedules` - View everyone's schedules
  * * `edit_all_schedules` - Edit everyone's schedules
@@ -34,6 +35,7 @@ export const PermissionEnum = {
   view_finance: 'view_finance',
   manage_finance: 'manage_finance',
   view_all_earnings: 'view_all_earnings',
+  view_own_earnings: 'view_own_earnings',
   edit_own_schedule: 'edit_own_schedule',
   view_all_schedules: 'view_all_schedules',
   edit_all_schedules: 'edit_all_schedules',

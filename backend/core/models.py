@@ -174,6 +174,7 @@ class Perm(models.TextChoices):
     VIEW_FINANCE = "view_finance", _("View finance")
     MANAGE_FINANCE = "manage_finance", _("Manage finance")
     VIEW_ALL_EARNINGS = "view_all_earnings", _("View everyone's earnings")
+    VIEW_OWN_EARNINGS = "view_own_earnings", _("View own earnings")
     EDIT_OWN_SCHEDULE = "edit_own_schedule", _("Edit own schedule")
     VIEW_ALL_SCHEDULES = "view_all_schedules", _("View everyone's schedules")
     EDIT_ALL_SCHEDULES = "edit_all_schedules", _("Edit everyone's schedules")
@@ -204,6 +205,7 @@ ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
     Role.RECEPTION: frozenset(
         {
             Perm.EDIT_OWN_SCHEDULE,
+            Perm.VIEW_OWN_EARNINGS,
             Perm.VIEW_ALL_SCHEDULES,
             Perm.CASH_DESK,
             Perm.CLOSE_VISITS,
@@ -213,7 +215,7 @@ ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
             Perm.MANAGE_ALL_BOOKINGS,
         }
     ),
-    # Staff see their own day and nothing else; the owner switches on more for one person.
+    # Staff see only their calendar (UXR-8); the owner switches on more for one person.
     Role.STAFF: frozenset(),
 }
 

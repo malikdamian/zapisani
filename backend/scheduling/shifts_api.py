@@ -28,6 +28,7 @@ from .opening import opening
 from .shifts import (
     Cell,
     CopyReport,
+    ReadsSchedule,
     cell_problems,
     copy_shifts,
     editable_people,
@@ -176,7 +177,7 @@ class WorkShiftViewSet(
 
     queryset = WorkShift.objects.all()
     serializer_class = WorkShiftSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ReadsSchedule]
     pagination_class = None
 
     def get_queryset(self) -> QuerySet[WorkShift]:

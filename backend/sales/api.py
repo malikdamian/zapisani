@@ -556,7 +556,7 @@ class SaleViewSet(
             values.get("date_before"),
         )
         bookings = with_first_visit(
-            with_sale(bookings.select_related("client").prefetch_related("items"))
+            with_sale(bookings.select_related("client").prefetch_related("items__service"))
         )
         return Response(BookingSerializer(bookings, many=True, context=context).data)
 

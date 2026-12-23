@@ -5,7 +5,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from core.models import Membership, Role
+from core.models import Membership, Perm, Role
 from scheduling.models import ScheduleSettings, TimeOff, TimeOffKind, TimeOffStatus, WorkShift
 from scheduling.shifts import is_working
 from staff.models import StaffMember
@@ -44,6 +44,8 @@ def owner(api_client_for, tenant_a):
 
 
 def own_client(api_client_for, tenant, person, role=Role.STAFF, permissions=None):
+    if permissions is None and role == Role.STAFF:
+        permissions = [Perm.EDIT_OWN_SCHEDULE]
     client = api_client_for(tenant, role=role, permissions=permissions)
     person.membership = Membership.objects.get(user=client.user)
     person.save()
@@ -422,7 +424,23 @@ def test_staff_see_only_their_own_days_off(api_client_for, tenant_a, ola, februa
     client = own_client(api_client_for, tenant_a, ola)
 
     assert [row["staff_member"] for row in absences(client)] == [ola.pk]
-    assert absences(api_client_for(tenant_a, role=Role.STAFF)) == []
+
+
+def test_time_off_needs_a_schedule_flag(api_client_for, tenant_a, ola):
+    row = time_off(ola, feb(3), status=TimeOffStatus.REQUESTED)
+    body = {"staff_member": ola.pk, "first_day": feb(8), "last_day": feb(8), "kind": "vacation"}
+    staff = own_client(api_client_for, tenant_a, ola, permissions=[])
+
+    assert staff.get(reverse(LIST)).status_code == 403
+    assert staff.get(reverse(ABSENCES), {"month": "2027-02"}).status_code == 403
+    assert staff.post(reverse(LIST), body, format="json").status_code == 403
+    assert staff.post(detail("cancel", row)).status_code == 403
+
+    # Seeing everyone's schedule is not asking for time off.
+    viewer = own_client(api_client_for, tenant_a, ola, permissions=[Perm.VIEW_ALL_SCHEDULES])
+    assert viewer.get(reverse(LIST)).status_code == 200
+    assert viewer.post(reverse(LIST), body, format="json").status_code == 403
+    assert viewer.post(detail("cancel", row)).status_code == 403
 
 
 def test_days_off_need_a_month(owner):

@@ -105,7 +105,7 @@ def test_staff_read_only_their_own_shifts(api_client_for, tenant_a, ola, ewa):
 
     assert [row["id"] for row in listed] == [mine.pk]
     assert {row["staff_member"] for row in changed} == {ola.pk}
-    assert nobody.get(reverse(SHIFTS)).json() == []
+    assert nobody.get(reverse(SHIFTS)).status_code == 403
 
 
 def test_view_all_schedules_shows_everyone(api_client_for, tenant_a, ola, ewa):
@@ -261,7 +261,7 @@ def test_without_a_schedule_flag_nothing_changes(api_client_for, tenant_a, ola):
 
     assert changes(client, cell(ola, feb(1), ("08:00", "16:00"))).status_code == 403
     response = client.post(reverse(COPY_MONTH), {"month": "2027-03"}, format="json")
-    assert response.json() == {"copied": 0, "skipped": 0}
+    assert response.status_code == 403
 
 
 def test_an_account_without_a_person_cannot_change_rows(api_client_for, tenant_a, ola):

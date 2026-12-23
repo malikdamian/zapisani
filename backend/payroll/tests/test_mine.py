@@ -9,7 +9,7 @@ from django.urls import reverse
 from core.models import Role
 from finance.recurring import tenant_today
 from payroll.models import PayAgreement, PayrollEntry, PayrollMonth, PayrollStatus
-from sales.tests.conftest import at, visit
+from sales.tests.conftest import at, link, visit
 from staff.models import CommissionRate
 
 pytestmark = pytest.mark.django_db
@@ -130,6 +130,13 @@ def test_nobody_reads_another_persons_pay_here(staff_ania, salon):
     assert visit_day.day == int(pay["today"][-2:])
     assert staff_ania.get(reverse("payroll-month-for-month")).status_code == 403
     assert staff_ania.get(reverse("pay-agreement-list")).status_code == 403
+
+
+def test_own_earnings_need_their_flag(api_client_for, tenant_a, salon):
+    staff = api_client_for(tenant_a, role=Role.STAFF)
+    link(staff, salon.ania)
+
+    assert staff.get(MY).status_code == 403
 
 
 def test_an_account_without_a_person_gets_404(api_client_for, tenant_a):

@@ -15,6 +15,8 @@ export interface BookingItem {
   readonly id: number
   readonly position: number
   readonly service: number
+  /** For the calendar of people who cannot read the price list. */
+  readonly service_name: string
   readonly staff_member: number
   /** @nullable */
   readonly resource: number | null
