@@ -587,3 +587,35 @@ def test_free_slots_skip_her_visits(owner, salon):
     assert (before[0], before[-1], len(before)) == (at(9), at(16), 85)
     assert at(10, 30) not in after
     assert len(after) == 85 - 23
+
+
+def test_free_slots_of_a_moved_visit_count_its_own_time_as_free(owner, salon):
+    url = reverse("booking-free-slots")
+    params = {"staff_member": salon.ania.pk, "service": salon.manicure.pk, "date": MONDAY}
+    moved = book(owner, salon).json()
+    book(owner, salon, start=at(13))
+
+    slots = [
+        time(slot["starts_at"])
+        for slot in owner.get(url, {**params, "booking": moved["id"]}).json()
+    ]
+
+    assert at(10, 30) in slots
+    assert at(13) not in slots
+    assert len(slots) == 85 - 23
+
+
+def test_free_slots_do_not_take_a_visit_of_another_salon(owner, salon, tenant_b):
+    client = Client.objects.create(tenant=tenant_b, first_name="Ewa", phone="600100999")
+    foreign = Booking.objects.create(tenant=tenant_b, client=client)
+    params = {
+        "staff_member": salon.ania.pk,
+        "service": salon.manicure.pk,
+        "date": MONDAY,
+        "booking": foreign.pk,
+    }
+
+    response = owner.get(reverse("booking-free-slots"), params)
+
+    assert response.status_code == 400
+    assert "booking" in response.json()

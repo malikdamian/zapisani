@@ -492,6 +492,11 @@ class FreeSlotsQuerySerializer(TenantScopedSerializer[None]):
     duration_minutes = serializers.IntegerField(
         required=False, min_value=DURATION_STEP, max_value=MAX_DURATION
     )
+    booking = serializers.PrimaryKeyRelatedField(
+        queryset=Booking.objects.all(),
+        required=False,
+        help_text="The visit being moved, whose own time counts as free.",
+    )
 
 
 # --- Views -------------------------------------------------------------------------------------
@@ -822,5 +827,6 @@ class BookingViewSet(
             service,
             values["date"],
             duration,
+            moving=values.get("booking"),
         )
         return Response([FreeSlotSerializer({"starts_at": slot}).data for slot in slots])

@@ -6,6 +6,8 @@
  */
 
 export type BookingsFreeSlotsListParams = {
+  /** The visit being moved, whose own time counts as free. */
+  booking?: number
   date: string
   /**
    * @minimum 5
