@@ -14,6 +14,7 @@ const use = (id: number, date: string): PackageUse => ({
   service_name: null,
   staff_member: null,
   staff_member_name: null,
+  created_by_name: null,
 })
 
 const payment = (sale: number, date: string): PackagePayment => ({

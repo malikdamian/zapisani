@@ -15,4 +15,6 @@ export interface StatusChangeRequest {
   cancel_note?: string
   /** "Powiadom klientkę": a message when the salon cancels a visit that is ahead. */
   notify_client?: boolean
+  /** "Odlicz zabieg z karnetu", only with the status no_show: the visit services for which a treatment is taken from the client's karnet. */
+  package_items?: number[]
 }

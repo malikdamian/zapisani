@@ -4,7 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
-import type { BookingSalePackage } from './bookingSalePackage'
+import type { BookingPackage } from './bookingPackage'
 import type { SaleMethodEnum } from './saleMethodEnum'
 
 export interface BookingSalePayment {
@@ -23,5 +23,5 @@ export interface BookingSalePayment {
    */
   change: string | null
   /** The karnet that paid. */
-  readonly package: BookingSalePackage | null
+  readonly package: BookingPackage | null
 }

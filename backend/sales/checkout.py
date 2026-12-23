@@ -6,7 +6,6 @@ Saving a sale, completing its visit and writing its revenue entries happen in on
 import datetime as dt
 from dataclasses import dataclass, field, replace
 from decimal import ROUND_HALF_UP, Decimal
-from zoneinfo import ZoneInfo
 
 from django.db import transaction
 from django.utils import timezone
@@ -14,7 +13,7 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from bookings.models import Booking, BookingItem
-from bookings.visits import complete_by_checkout, reopen_after_void
+from bookings.visits import complete_by_checkout, reopen_after_void, visit_day
 from clients.models import Client
 from core.models import Membership, Perm, Tenant
 from finance.cash_desk_api import active_closes
@@ -149,11 +148,6 @@ def amount_text(value: Decimal) -> str:
 def own_staff_member(membership: Membership) -> StaffMember | None:
     person: StaffMember | None = getattr(membership, "staff_member", None)
     return person
-
-
-def visit_day(booking: Booking) -> dt.date:
-    first = min(item.starts_at for item in booking.items.all())
-    return timezone.localdate(first, timezone=ZoneInfo(booking.tenant.time_zone))
 
 
 def check_may_close(membership: Membership, booking: Booking) -> None:

@@ -1,7 +1,7 @@
 """Saving visits and changing their status (CAL-1, DECISIONS.md "Appointment statuses")."""
 
 import datetime as dt
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 from zoneinfo import ZoneInfo
@@ -17,6 +17,7 @@ from clients.models import Client
 from core.models import Membership, Perm, Tenant, User
 from core.permissions import sees_everyone
 from messaging.visit_changes import after_move, after_salon_cancel
+from sales.no_shows import give_back_no_show, lock_packages, take_no_show
 
 from .models import (
     ACTIVE_STATUSES,
@@ -253,6 +254,11 @@ def create_visit(membership: Membership, data: VisitData, accept_warnings: bool 
     return booking
 
 
+def visit_day(booking: Booking) -> dt.date:
+    first = min(item.starts_at for item in booking.items.all())
+    return timezone.localdate(first, timezone=ZoneInfo(booking.tenant.time_zone))
+
+
 def _lock(booking: Booking, version: int) -> Booking:
     """The visit locked for the change; VersionConflict when someone changed it meanwhile."""
     locked = Booking.objects.select_for_update().get(pk=booking.pk)
@@ -353,9 +359,16 @@ def change_status(
     reason: str = "",
     note: str = "",
     notify_client: bool = False,
+    package_items: Collection[int] = (),
 ) -> Booking:
-    """``notify_client`` ("Powiadom klientkę") sends a message when the salon cancels."""
+    """``notify_client`` ("Powiadom klientkę") sends a message when the salon cancels.
+    ``package_items`` ("Odlicz zabieg z karnetu") are the visit services for which a no-show takes
+    a treatment from a karnet."""
+    if package_items and not membership.has_perm(Perm.CLOSE_VISITS):
+        raise PermissionDenied(_("Only people who close visits can use a karnet."))
     with transaction.atomic():
+        if package_items or booking.status == S.NO_SHOW:
+            lock_packages(booking)
         booking = _lock(booking, version)
         old = booking.status
         if status == old:
@@ -396,7 +409,11 @@ def change_status(
             booking.cancel_reason, booking.cancel_note = reason, note
         elif old in CANCELLED_STATUSES:
             booking.cancel_reason, booking.cancel_note = "", ""
+        if old == S.NO_SHOW:
+            give_back_no_show(booking)
         _save_or_explain(booking, current, lambda: _write_status(booking, status, membership.user))
+        if status == S.NO_SHOW and package_items:
+            take_no_show(booking, package_items, visit_day(booking), membership.user)
         if status == S.CANCELLED_SALON and notify_client:
             after_salon_cancel(booking, membership.user)
     return booking

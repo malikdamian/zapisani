@@ -144,9 +144,12 @@ class PlannedUse:
     left: int  # after this one
 
 
-def plan_uses(visits: Iterable[tuple[Booking, dt.date]]) -> dict[int, PlannedUse]:
+def plan_uses(
+    visits: Iterable[tuple[Booking, dt.date]], only: Collection[int] | None = None
+) -> dict[int, PlannedUse]:
     """Which karnet covers which service of the visits, by the visit service's id. The visits take
-    their treatments in the given order, so two of them never count on the same last one."""
+    their treatments in the given order, so two of them never count on the same last one. ``only``
+    limits it to these visit services."""
     visits = list(visits)
     packages = (
         with_counts(Package.objects.filter(client__in={visit.client_id for visit, _day in visits}))
@@ -161,6 +164,8 @@ def plan_uses(visits: Iterable[tuple[Booking, dt.date]]) -> dict[int, PlannedUse
     planned: dict[int, PlannedUse] = {}
     for visit, day in visits:
         for item in sorted(visit.items.all(), key=lambda item: (item.position, item.pk)):
+            if only is not None and item.pk not in only:
+                continue
             for balance, services in balances:
                 package = balance.package
                 if (
