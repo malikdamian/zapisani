@@ -1,4 +1,7 @@
+import dayjs from 'dayjs'
+
 import type { Booking, BookingItem, ItemInputRequest, Me } from '../../api/generated/model'
+import { APP_TIME_ZONE } from '../../lib/format'
 import { type CalendarEvent, isActive, visitItems } from './calendar'
 import { mayChange } from './visitActions'
 
@@ -33,6 +36,20 @@ export function mayDropOn(me: Pick<Me, 'permissions' | 'staff_member'>, person: 
  * visit with several. Moving to another person or resizing changes only that service. */
 export function asksScope(move: Move): boolean {
   return move.booking.items.length > 1 && !move.resize && move.person === move.item.staff_member
+}
+
+const GRID_STEP = 5
+
+/** A tile dragged straight to another person or day keeps its hour: the grid may count its edge as
+ * one step up because of a part of a pixel. */
+export function keepHour(move: Move): Move {
+  const from = dayjs(move.item.starts_at).tz(APP_TIME_ZONE)
+  const to = dayjs(move.start).tz(APP_TIME_ZONE)
+  const sideways = move.person !== move.item.staff_member || !to.isSame(from, 'day')
+  const off = to.hour() * 60 + to.minute() - (from.hour() * 60 + from.minute())
+  if (move.resize || !sideways || Math.abs(off) > GRID_STEP) return move
+  const shifted = (moment: Date) => dayjs(moment).subtract(off, 'minute').toDate()
+  return { ...move, start: shifted(move.start), end: shifted(move.end) }
 }
 
 function itemRequest(item: BookingItem): ItemInputRequest {

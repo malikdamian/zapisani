@@ -87,17 +87,19 @@ describe('mayMessage', () => {
 describe('visitActions', () => {
   it('follows the allowed status changes', () => {
     expect(visitActions(booking('scheduled'), RECEPTION, NOW)).toEqual([
-      'confirm',
       'checkout',
-      'noShow',
-      'cancel',
+      'move',
       'edit',
+      'cancel',
+      'confirm',
+      'noShow',
     ])
     expect(visitActions(booking('confirmed'), OWNER, NOW)).toEqual([
       'checkout',
-      'noShow',
-      'cancel',
+      'move',
       'edit',
+      'cancel',
+      'noShow',
       'delete',
     ])
     expect(visitActions(booking('cancelled_salon'), RECEPTION, NOW)).toEqual(['restore'])
@@ -146,33 +148,35 @@ describe('visitWhen', () => {
 describe('actionLayout', () => {
   const TOMORROW = '2027-03-16T00:15:00+01:00'
 
-  it('confirms or edits a visit on a later day, with "Rozlicz" as a button', () => {
-    expect(actionLayout(booking('scheduled', 2, TOMORROW), OWNER, true, NOW)).toEqual({
-      primary: 'confirm',
-      buttons: ['checkout', 'edit'],
-      menu: ['noShow', 'cancel', 'delete'],
-    })
-    expect(actionLayout(booking('confirmed', 2, TOMORROW), OWNER, true, NOW)).toEqual({
-      primary: 'edit',
-      buttons: ['checkout'],
-      menu: ['noShow', 'cancel', 'delete'],
-    })
-  })
-
-  it('checks out from the day of the visit', () => {
-    expect(actionLayout(booking('scheduled'), OWNER, true, NOW)).toEqual({
+  it('has "Rozlicz" as the main action and the everyday ones as buttons, on any day', () => {
+    const layout = {
       primary: 'checkout',
-      buttons: ['confirm', 'edit'],
-      menu: ['noShow', 'cancel', 'delete'],
-    })
-    expect(actionLayout(booking('confirmed', 2, PAST), OWNER, true, NOW).primary).toBe('checkout')
+      buttons: ['move', 'edit', 'cancel', 'confirm'],
+      menu: ['noShow', 'delete'],
+    }
+
+    expect(actionLayout(booking('scheduled'), OWNER, true, NOW)).toEqual(layout)
+    expect(actionLayout(booking('scheduled', 2, TOMORROW), OWNER, true, NOW)).toEqual(layout)
+    expect(actionLayout(booking('confirmed'), OWNER, true, NOW).buttons).toEqual([
+      'move',
+      'edit',
+      'cancel',
+    ])
   })
 
-  it('confirms or edits when the person may not close the visit', () => {
+  it('shows only what the person may do', () => {
     const books = me(['manage_all_bookings'])
 
-    expect(actionLayout(booking('scheduled'), books, true, NOW).primary).toBe('confirm')
-    expect(actionLayout(booking('confirmed'), books, true, NOW).primary).toBe('edit')
+    expect(actionLayout(booking('scheduled'), books, true, NOW)).toEqual({
+      primary: null,
+      buttons: ['move', 'edit', 'cancel', 'confirm'],
+      menu: ['noShow'],
+    })
+    expect(actionLayout(booking('confirmed', 2, PAST), STAFF, true, NOW)).toEqual({
+      primary: 'checkout',
+      buttons: [],
+      menu: [],
+    })
   })
 
   it('books again after a visit that is over, with the correction as a button', () => {

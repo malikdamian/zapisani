@@ -59,8 +59,8 @@ import { clientName } from '../clients/clients'
 import { isActive, staffName, visitStart } from './calendar'
 import { ClientSection } from './ClientSection'
 import { EMPTY_CLIENT, type NewClient, useSaveClient, type VisitClient } from './newClient'
-import { placeRows, spreadStarts } from './freeStarts'
-import { NoFreeStart } from './NoFreeStart'
+import { type FreePick, FreeTimes } from './FreeTimes'
+import { placeRows } from './freeStarts'
 import { type ServiceOption, serviceFilterWithOthers } from './serviceFilter'
 import { TimeSelect } from './TimeSelect'
 import { useFreeStarts } from './useFreeStarts'
@@ -85,7 +85,6 @@ import {
   rowServiceIds,
   serviceGroups,
   type ServiceRow,
-  timeLabel,
   toMinutes,
   visitSummary,
   worksBetween,
@@ -107,7 +106,7 @@ export type VisitDraft = {
   booking?: Booking
   /** A client to add, e.g. with the number typed in the quick search. */
   newClient?: Partial<NewClient>
-  /** "Przenieś" on the phone: the visit's form with free starts for the whole visit. */
+  /** "Przenieś": the visit's form with free starts for the whole visit. */
   moving?: boolean
   /** "Umów ponownie" (CAL-11): a new visit like this one, on ``day``. */
   again?: Booking
@@ -296,10 +295,16 @@ function VisitForm({
   // Opened from the button, not a slot: the free starts of the day for the whole visit.
   const fromButton = (!editing && !draft.start) || Boolean(draft.moving)
   // Booking again keeps the hour; the free starts show only when it is not free (CAL-11).
-  const showStarts = fromButton && (!draft.again || conflicts.length > 0 || warnings.length > 0)
+  // Once the chosen time was taken, the free ones stay while the user picks among them.
+  const [taken, setTaken] = useState(false)
+  if (conflicts.length > 0 && !taken) setTaken(true)
+  const showStarts = taken || (fromButton && (!draft.again || warnings.length > 0))
   const [first] = resolved
-  const free = useFreeStarts(resolved, day, people, showStarts)
-  const suggestions = spreadStarts(free.starts ?? [])
+  const free = useFreeStarts(resolved, day, people, {
+    enabled: showStarts,
+    booking: editing?.id,
+    taken,
+  })
   const summary = visitSummary(resolved)
 
   /** Other visits of the day and the rows above, for choosing a free person. */
@@ -375,6 +380,17 @@ function VisitForm({
     update(changeRow(rows, index, { time, person, resource }))
   }
 
+  const pickFree = ({ day: other, person, start }: FreePick) => {
+    if (other) setDay(other)
+    // The station is chosen again: the one of the old time may be taken then.
+    const moved = resolved.map((row) => ({
+      ...row,
+      resource: null,
+      ...(person === undefined ? {} : { person, autoPerson: false }),
+    }))
+    update(placeRows(moved, start))
+  }
+
   const toWaitlist = () => {
     const chosen = services.data?.find((item) => item.id === first.service)
     onWaitlist({
@@ -436,6 +452,18 @@ function VisitForm({
     }
   }
 
+  const freeTimes = showStarts && (
+    <FreeTimes
+      day={day}
+      chosen={first.time}
+      several={resolved.length > 1}
+      people={people}
+      free={free}
+      onPick={pickFree}
+      onWaitlist={editing || draft.waiting ? undefined : toWaitlist}
+    />
+  )
+
   return (
     <Stack ref={form}>
       <ShiftDayModal target={shiftTarget} onClose={() => setShiftTarget(null)} />
@@ -456,50 +484,17 @@ function VisitForm({
         marked={triedSaving}
       />
 
-      <Group gap="sm" align="flex-end">
-        <DatePickerInput
-          label={t('visit.day')}
-          value={day}
-          onChange={(value) => {
-            if (value) setDay(dayjs(value).format('YYYY-MM-DD'))
-            resetCheck()
-          }}
-          valueFormat="dd DD.MM.YYYY"
-          w={170}
-        />
-        {showStarts && suggestions.length > 0 && (
-          <Group gap={6} pb={6}>
-            <Text size="sm" c="dimmed">
-              {t(resolved.length > 1 ? 'visit.freeTimesVisit' : 'visit.freeTimes')}
-            </Text>
-            {suggestions.map((start) => (
-              <Button
-                key={start}
-                size="compact-sm"
-                variant={start === first.time ? 'light' : 'default'}
-                onClick={() => update(placeRows(resolved, start))}
-              >
-                {timeLabel(start)}
-              </Button>
-            ))}
-          </Group>
-        )}
-      </Group>
-      {free.none && (
-        <NoFreeStart
-          day={day}
-          people={people}
-          free={free}
-          onDay={(next) => {
-            setDay(next)
-            resetCheck()
-          }}
-          onPerson={(person) =>
-            update(resolved.map((row) => ({ ...row, person, autoPerson: false, resource: null })))
-          }
-          onWaitlist={editing || draft.waiting ? undefined : toWaitlist}
-        />
-      )}
+      <DatePickerInput
+        label={t('visit.day')}
+        value={day}
+        onChange={(value) => {
+          if (value) setDay(dayjs(value).format('YYYY-MM-DD'))
+          resetCheck()
+        }}
+        valueFormat="dd DD.MM.YYYY"
+        w={170}
+      />
+      {fromButton && freeTimes}
 
       <Stack gap="xs">
         {resolved.map((row, index) => (
@@ -526,6 +521,8 @@ function VisitForm({
             }
           />
         ))}
+        {/* Under the hour that turned out to be taken. */}
+        {!fromButton && freeTimes}
         <Group gap="xs">
           <Button
             variant="subtle"

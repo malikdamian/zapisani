@@ -81,7 +81,7 @@ import { LoadFailed } from './LoadFailed'
 import { MonthView } from './MonthView'
 import { VisitTile } from './VisitTile'
 import { bookablePeople, canBook } from './visitForm'
-import { canDrag, mayDropOn, type Move, previewClash } from './move'
+import { canDrag, keepHour, mayDropOn, previewClash } from './move'
 import { type BlockDraft, BlockModal } from './BlockModal'
 import {
   blockEvents,
@@ -218,7 +218,7 @@ export function CalendarPage() {
       booking={selected}
       onClose={() => setSelectedId(null)}
       onEdit={(booking) => setDraft({ booking })}
-      onMove={phone ? (booking) => setDraft({ booking, moving: true }) : undefined}
+      onMove={(booking) => setDraft({ booking, moving: true })}
       onAgain={(booking, day) => setDraft({ again: booking, day: dayjs(day).toDate() })}
       freed={freed.of(selected)}
       onBook={setDraft}
@@ -303,14 +303,14 @@ export function CalendarPage() {
       notifications.show({ color: 'red', message: t('move.ownColumnOnly') })
       return
     }
-    const move: Move = {
+    const move = keepHour({
       booking: event.booking,
       item: event.item,
       start: fromCalendarTime(new Date(start)),
       end: fromCalendarTime(new Date(end)),
       person: target,
       resize,
-    }
+    })
     const same =
       move.start.getTime() === new Date(event.item.starts_at).getTime() &&
       move.end.getTime() === new Date(event.item.ends_at).getTime() &&
@@ -526,6 +526,14 @@ export function CalendarPage() {
                             (start.getTime() !== toCalendarTime(event.item.starts_at).getTime() ||
                               end.getTime() !== toCalendarTime(event.item.ends_at).getTime() ||
                               target !== event.resourceId)
+                          const shown = keepHour({
+                            booking: event.booking,
+                            item: event.item,
+                            start: fromCalendarTime(start),
+                            end: fromCalendarTime(end),
+                            person: target,
+                            resize: false,
+                          })
                           const refused =
                             moved &&
                             (!mayDropOn(me, target) ||
@@ -533,8 +541,8 @@ export function CalendarPage() {
                                 events,
                                 event.booking.id,
                                 target,
-                                fromCalendarTime(start),
-                                fromCalendarTime(end),
+                                shown.start,
+                                shown.end,
                               ))
                           return {
                             className: [

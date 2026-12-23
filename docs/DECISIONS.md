@@ -293,9 +293,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   rate and amount stored at save time) and payments (`SalePayment`: method, amount, voucher, cash
   received). A visit has at most one active sale; a front-desk sale has none.
 - "Rozlicz" in the visit panel replaces "Zakończona": saving the sale completes the visit. The
-  panel's large main button is the most likely next step (TEST-4): "Potwierdź" (then "Edytuj")
-  before the visit's day, "Rozlicz" from that day on, "Umów ponownie" when the visit is over or
-  cancelled. Before the day "Rozlicz" is a plain button, never in the menu (FIX-2). After the
+  panel's large main button is "Rozlicz" on any day, and "Umów ponownie" when the visit is over or
+  cancelled. Under it are four equal buttons, "Przenieś", "Edytuj", "Odwołaj" and "Potwierdź",
+  each only for whoever may use it; the rest is in the "…" menu (UXR-3, instead of TEST-4). After the
   checkout the panel shows the prices charged. When today is closed in Kasa, checkout says so at
   once and lets whoever has `manage_finance` open the day again. The client's discounts from her
   card are filled in and can be removed. A price range asks for the final price.
@@ -655,8 +655,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   someone. The service search also finds services of other people under their own heading, and
   picking one changes the person. An hour can be typed ("9:00", "09:00", "930") and confirmed with
   Enter or Tab. Free-start chips are for the whole visit, one an hour over the day. A day without a
-  free start says so and offers the next free day (14 days ahead), another person and the
-  waitlist. Saving with something missing marks it and goes to the first missing field.
+  free start says so and offers the next free day (14 days ahead), other people that day (the
+  start closest to the chosen hour) and the waitlist; one tap sets the day, the person and the
+  hour. A taken time, also when editing, shows the day's free hours and the same offers (UXR-3). Saving with something missing marks it and goes to the first missing field.
 - Drag and drop (desktop day and week view, react-big-calendar `withDragAndDrop`): up or down
   changes the start (5-minute steps), another column changes the person, the bottom edge changes
   the length. The target shows the new time and turns red where rules 1–2 forbid it. A plain move
@@ -667,8 +668,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   notice, and the "?" legend explains it. Only scheduled and confirmed visits drag, and
   only for people who may change the visit (`manage_own_bookings` only within her own column).
   A 409 puts the tile back with "Wizyta zmieniła się na innym urządzeniu".
-- Phone: no dragging; the visit details have "Przenieś", the edit form opened on the date and
-  time with free starts for the whole visit.
+- "Przenieś" in the visit details (every screen size; the only way on a touch screen) opens the
+  edit form on the date and time with free starts for the whole visit; the visit's own time counts
+  as free. A tile dragged straight sideways keeps its hour.
 - Blocks show as hatched tiles in the block's colour in every column they cover, under visits;
   on the phone as a grey row. They do not count in the visit count of the header.
 - Variant B (timeline with rows for staff and stations) rejected: react-big-calendar has no resource timeline.
