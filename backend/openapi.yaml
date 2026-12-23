@@ -13349,6 +13349,10 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        is_sale:
+          type: boolean
+          readOnly: true
+          description: The sale of the karnet; the others are instalments.
         methods:
           type: array
           items:
@@ -13361,6 +13365,7 @@ components:
       required:
       - amount
       - date
+      - is_sale
       - methods
       - received_by_name
       - sale

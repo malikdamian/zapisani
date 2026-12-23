@@ -11,6 +11,8 @@ export interface PackagePayment {
   date: string
   /** @pattern ^-?\d{0,8}(?:\.\d{0,2})?$ */
   amount: string
+  /** The sale of the karnet; the others are instalments. */
+  readonly is_sale: boolean
   readonly methods: readonly SaleMethodEnum[]
   /** @nullable */
   readonly received_by_name: string | null

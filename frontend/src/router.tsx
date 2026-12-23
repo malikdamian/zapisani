@@ -16,6 +16,8 @@ import { MessagesIndex, MessagesLayout } from './pages/messages/MessagesLayout'
 import { messagesTabs } from './pages/messages/tabs'
 import { ServicesIndex, ServicesLayout } from './pages/services/ServicesLayout'
 import { servicesTabs } from './pages/services/tabs'
+import { vouchersTabs } from './pages/vouchers/tabs'
+import { VouchersIndex, VouchersLayout } from './pages/vouchers/VouchersLayout'
 import { SettingsIndex, SettingsLayout } from './pages/settings/SettingsLayout'
 import { StaffIndex, StaffLayout } from './pages/staff/StaffLayout'
 import { staffTabs } from './pages/staff/tabs'
@@ -107,6 +109,11 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
         tabRoute(
           servicesTabs.priceList,
           async () => (await import('./pages/services/priceList/PriceListPage')).PriceListPage,
+        ),
+        tabRoute(
+          servicesTabs.packages,
+          async () =>
+            (await import('./pages/services/packages/PackageOffersPage')).PackageOffersPage,
         ),
         tabRoute(
           servicesTabs.stations,
@@ -221,10 +228,35 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
   ],
   vouchers: [
     {
-      index: true,
-      lazy: {
-        Component: async () => (await import('./pages/vouchers/VouchersPage')).VouchersPage,
-      },
+      element: <VouchersLayout />,
+      children: [
+        { index: true, element: <VouchersIndex /> },
+        tabRoute(
+          vouchersTabs.vouchers,
+          async () => (await import('./pages/vouchers/VouchersPage')).VouchersPage,
+        ),
+        tabRoute(
+          vouchersTabs.packages,
+          async () => (await import('./pages/packages/PackagesPage')).PackagesPage,
+        ),
+        {
+          path: `${vouchersTabs.packages.path}/sell`,
+          element: (
+            <RequirePermission allOf={['cash_desk', 'close_visits']}>
+              <Outlet />
+            </RequirePermission>
+          ),
+          children: [
+            {
+              index: true,
+              lazy: {
+                Component: async () =>
+                  (await import('./pages/packages/SellPackagePage')).SellPackagePage,
+              },
+            },
+          ],
+        },
+      ],
     },
   ],
   settings: [

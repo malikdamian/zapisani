@@ -81,7 +81,7 @@
     "cashDesk": "Kasa",
     "payroll": "Wynagrodzenia",
     "finance": "Finanse",
-    "vouchers": "Vouchery",
+    "vouchers": "Vouchery i karnety",
     "messages": "SMS i e-mail",
     "reports": "Raporty",
     "settings": "Ustawienia"
@@ -1042,6 +1042,10 @@
     "client": "Klientka (opcjonalnie)"
   },
   "vouchers": {
+    "tabs": {
+      "vouchers": "Vouchery",
+      "packages": "Karnety"
+    },
     "recipient": {
       "label": "Dla kogo: imię i nazwisko",
       "placeholder": "np. Anna Kowalska albo klientka z bazy",
@@ -1124,6 +1128,120 @@
       "balanceHint": "Ile zostało; pusty: cała wartość.",
       "save": "Dodaj voucher",
       "saved": "Dodano voucher. Nie zapisuje przychodu: był sprzedany przed aplikacją."
+    }
+  },
+  "packages": {
+    "search": "Klientka albo nazwa karnetu",
+    "filter": "Które karnety",
+    "empty": "Nie ma takich karnetów.",
+    "loadFailed": "Nie udało się wczytać karnetu.",
+    "nameWithCount": "{{name}}, {{treatments}}",
+    "treatments_one": "{{count}} zabieg",
+    "treatments_few": "{{count}} zabiegi",
+    "treatments_many": "{{count}} zabiegów",
+    "treatments_other": "{{count}} zabiegu",
+    "left_one": "{{left}} z {{count}} zabiegu",
+    "left_few": "{{left}} z {{count}} zabiegów",
+    "left_many": "{{left}} z {{count}} zabiegów",
+    "left_other": "{{left}} z {{count}} zabiegu",
+    "months_one": "{{count}} miesiąc",
+    "months_few": "{{count}} miesiące",
+    "months_many": "{{count}} miesięcy",
+    "months_other": "{{count}} miesiąca",
+    "validFor": "ważny {{count}} mies.",
+    "owed": "Do dopłaty {{amount}}",
+    "endedBecause": "Zakończony: {{reason}}",
+    "filters": {
+      "active": "Aktywne",
+      "ending": "Kończą się w 30 dni",
+      "owed": "Do dopłaty",
+      "finished": "Zakończone"
+    },
+    "status": {
+      "active": "Aktywny",
+      "used": "Wykorzystany",
+      "expired": "Po terminie",
+      "ended": "Zakończony"
+    },
+    "columns": {
+      "client": "Klientka",
+      "package": "Karnet",
+      "left": "Zostało",
+      "validUntil": "Ważny do"
+    },
+    "details": {
+      "services": "Usługi",
+      "price": "Cena",
+      "paid": "Zapłacone",
+      "oneTreatment": "Jeden zabieg"
+    },
+    "history": {
+      "title": "Historia",
+      "empty": "Jeszcze nic się nie wydarzyło.",
+      "treatment": "Zabieg {{number}} z {{count}}",
+      "noShow": "Nieobecność, zabieg {{number}} z {{count}}",
+      "earlier": "Wykorzystane wcześniej: {{count}}",
+      "takenOff": "Korekta: odjęto {{count}}",
+      "givenBack": "Korekta: dodano {{count}}",
+      "sale": "Sprzedaż · {{methods}}",
+      "instalment": "Rata · {{methods}}"
+    },
+    "instalment": {
+      "button": "Przyjmij ratę",
+      "amount": "Kwota raty",
+      "tooMuch": "Do dopłaty jest tylko {{amount}}.",
+      "saved": "Przyjęto ratę: {{amount}}."
+    },
+    "sell": {
+      "title": "Sprzedaj karnet",
+      "loadFailed": "Nie udało się wczytać rodzajów karnetów.",
+      "noOffers": "Nie ma jeszcze żadnego rodzaju karnetu.",
+      "addOffer": "Dodaj rodzaj w Usługi › Karnety",
+      "offer": "Rodzaj karnetu",
+      "treatments": "Liczba zabiegów",
+      "price": "Cena karnetu",
+      "paysNow": "Ile klientka płaci teraz",
+      "whole": "Całość",
+      "first": "Pierwszą ratę",
+      "firstAmount": "Pierwsza rata",
+      "method": "Forma płatności",
+      "rest": "Zostanie do dopłaty",
+      "now": "Teraz",
+      "chooseClient": "Wybierz klientkę: karnet należy do jednej osoby.",
+      "commissionHint": "Prowizja liczy się przy każdym zabiegu, nie przy sprzedaży.",
+      "sold": "Sprzedano karnet: {{name}}.",
+      "problems": {
+        "treatments": "Wpisz liczbę zabiegów (od 1 do 100).",
+        "price": "Wpisz cenę karnetu.",
+        "first": "Wpisz pierwszą ratę.",
+        "firstTooHigh": "Rata jest wyższa niż cena karnetu."
+      }
+    },
+    "offers": {
+      "intro": "Rodzaje karnetów, które sprzedaje salon. Zmiana rodzaju nie zmienia karnetów już sprzedanych.",
+      "showArchived": "Pokaż zarchiwizowane",
+      "empty": "Nie ma jeszcze żadnego rodzaju karnetu.",
+      "add": "Dodaj rodzaj",
+      "addTitle": "Nowy rodzaj karnetu",
+      "edit": "Edytuj",
+      "editTitle": "Rodzaj karnetu",
+      "name": "Nazwa",
+      "namePlaceholder": "np. Laser łydki",
+      "services": "Usługi",
+      "servicesHint": "Każdy zabieg to jedna z tych usług. Wszystkie muszą mieć tę samą stawkę VAT.",
+      "servicesRequired": "Wybierz co najmniej jedną usługę.",
+      "treatments": "Liczba zabiegów",
+      "price": "Cena",
+      "validity": "Ważność",
+      "validityMonths": "Ważność (miesiące)",
+      "numberInvalid": "Wpisz liczbę od 1 do {{max}}.",
+      "perTreatment": "Jeden zabieg: {{amount}}",
+      "perTreatmentEmpty": "Wpisz liczbę zabiegów i cenę, a zobaczysz cenę jednego zabiegu.",
+      "soldKeepTerms": "Karnety już sprzedane zostają bez zmian.",
+      "archivedBadge": "Zarchiwizowany",
+      "archived": "Zarchiwizowano: {{name}}.",
+      "restored": "Przywrócono: {{name}}.",
+      "saved": "Zapisano: {{name}}."
     }
   },
   "toClose": {
@@ -1818,6 +1936,7 @@
   "services": {
     "tabs": {
       "priceList": "Cennik",
+      "packages": "Karnety",
       "stations": "Stanowiska",
       "import": "Import"
     },

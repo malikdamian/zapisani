@@ -41,7 +41,8 @@ export function AppLayout() {
     localStorage.setItem(keys[size], menuHidden ? '0' : '1')
     setFolded({ ...folded, [size]: !menuHidden })
   }
-  const isPhone = useMediaQuery('(max-width: 48em)') ?? false
+  // 768 px, a tablet in portrait, is already wide enough for the menu (Mantine's `sm`).
+  const isPhone = useMediaQuery('(max-width: 47.99em)') ?? false
   const rail = menuHidden && !isPhone
   const hasMenu = needsMenu(me.permissions)
 
