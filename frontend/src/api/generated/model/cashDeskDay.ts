@@ -21,6 +21,8 @@ export interface CashDeskDay {
    * @pattern ^-?\d{0,10}(?:\.\d{0,2})?$
    */
   opening_cash: string | null
+  /** No earlier close says the opening cash, so it is typed when closing the day. */
+  opening_cash_editable: boolean
   /**
    * Opening cash plus the cash change; null when the opening cash is unknown.
    * @nullable

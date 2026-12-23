@@ -15,7 +15,7 @@ export interface CashDayCloseRequest {
   /** Today when not sent. */
   date?: string
   /**
-   * Only at the very first close; later it comes from the last close.
+   * Only at the very first close; later it comes from the last close. A first day that was reopened keeps its amount when this is not sent.
    * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
    */
   opening_cash?: string

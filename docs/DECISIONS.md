@@ -115,7 +115,8 @@
   its cash box expenses; difference = counted − expected; taken out = counted − left. The close
   keeps these amounts as they were. A closed day cannot be changed in Kasa, also by the owner;
   someone with `manage_finance` reopens it (the close is archived, never deleted), fixes it and
-  closes it again. The regular Przychody and Koszty forms are not locked. People with
+  closes it again. The first closed day keeps its opening cash then, and it can be corrected
+  (TEST-6). The regular Przychody and Koszty forms are not locked. People with
   `view_finance` see the month's closes under the day in Kasa.
 - Dashboard (Finanse > Podsumowanie, the first tab): revenue, expenses, profit ("what's left") and
   margin (profit as a percentage of revenue); a monthly chart from the first to the last month
