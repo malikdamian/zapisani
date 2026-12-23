@@ -25,6 +25,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 
+from bookings.visits import open_visits
 from core.api import PartialUpdateMixin, TenantScopedModelSerializer, TenantScopedViewSetMixin
 from core.models import Membership, Perm, Tenant
 from core.permissions import HasPerm, current_membership
@@ -460,6 +461,13 @@ class CashDeskDaySerializer(serializers.Serializer[dict[str, Any]]):
         decimal_places=2,
         help_text="Cash payments minus expenses paid from the cash box.",
     )
+    visits_to_close = serializers.IntegerField(
+        help_text="Visits of the day that have started and are not checked out, of the whole team."
+    )
+    visits_ahead = serializers.IntegerField(
+        help_text="Visits of the day still to come; once the day is closed they cannot be "
+        "checked out."
+    )
 
 
 class CashDeskOptionSerializer(serializers.Serializer[Any]):
@@ -524,6 +532,7 @@ class CashDeskViewSet(viewsets.ViewSet):
         opening_editable = opening is None
         if opening is None:
             opening = typed_opening_cash(tenant, day)
+        visits_to_close, visits_ahead = open_visits(tenant, day)
         context = {"request": request}
         data = {
             "date": day,
@@ -538,6 +547,8 @@ class CashDeskViewSet(viewsets.ViewSet):
             "payment_methods": [by_method[m] for m in PaymentMethod if m in by_method],
             "expenses_total": expenses_total,
             "cash_change": cash - expenses_total,
+            "visits_to_close": visits_to_close,
+            "visits_ahead": visits_ahead,
         }
         return Response(CashDeskDaySerializer(data, context=context).data)
 

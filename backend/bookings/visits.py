@@ -4,16 +4,17 @@ import datetime as dt
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
+from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, OperationalError, connection, transaction
-from django.db.models import QuerySet
+from django.db.models import Min, QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from psycopg.errors import DeadlockDetected
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from clients.models import Client
-from core.models import Membership, Perm, User
+from core.models import Membership, Perm, Tenant, User
 from core.permissions import sees_everyone
 from messaging.visit_changes import after_move, after_salon_cancel
 
@@ -54,6 +55,27 @@ CORRECTIONS: dict[str, frozenset[str]] = {
 # A reason that names who cancelled fits only the matching status.
 REASON_STATUS = {CancelReason.CLIENT: S.CANCELLED_CLIENT, CancelReason.SALON: S.CANCELLED_SALON}
 EDITABLE_STATUSES = frozenset({S.SCHEDULED, S.CONFIRMED})
+
+
+def open_visits(tenant: Tenant, day: dt.date) -> tuple[int, int]:
+    """How many visits of the day are neither checked out nor cancelled: those that have started,
+    and those still to come."""
+    zone = ZoneInfo(tenant.time_zone)
+    starts = (
+        Booking.objects.for_tenant(tenant)
+        .filter(status__in=EDITABLE_STATUSES)
+        .annotate(first_start=Min("items__starts_at"))
+        .filter(
+            first_start__gte=dt.datetime.combine(day, dt.time(), zone),
+            first_start__lt=dt.datetime.combine(day + dt.timedelta(days=1), dt.time(), zone),
+        )
+        .values_list("first_start", flat=True)
+    )
+    now = timezone.now()
+    started = sum(1 for start in starts if start < now)
+    return started, len(starts) - started
+
+
 ITEM_CONSTRAINTS = "bookings_item_staff_free, bookings_item_resource_free"
 
 

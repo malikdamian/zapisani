@@ -9241,6 +9241,14 @@ components:
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           description: Cash payments minus expenses paid from the cash box.
+        visits_to_close:
+          type: integer
+          description: Visits of the day that have started and are not checked out,
+            of the whole team.
+        visits_ahead:
+          type: integer
+          description: Visits of the day still to come; once the day is closed they
+            cannot be checked out.
       required:
       - cash_change
       - close
@@ -9254,6 +9262,8 @@ components:
       - payment_methods
       - payments
       - payments_total
+      - visits_ahead
+      - visits_to_close
     CashDeskExpense:
       type: object
       description: |-
