@@ -8155,7 +8155,8 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           description: Only at the very first close; later it comes from the last
-            close.
+            close. A first day that was reopened keeps its amount when this is not
+            sent.
         expected_cash:
           type: string
           format: decimal
@@ -8232,7 +8233,8 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           description: Only at the very first close; later it comes from the last
-            close.
+            close. A first day that was reopened keeps its amount when this is not
+            sent.
         counted_cash:
           type: string
           format: decimal
@@ -8287,6 +8289,10 @@ components:
           nullable: true
           description: Cash in the box when the day started; null before the first
             close.
+        opening_cash_editable:
+          type: boolean
+          description: No earlier close says the opening cash, so it is typed when
+            closing the day.
         expected_cash:
           type: string
           format: decimal
@@ -8329,6 +8335,7 @@ components:
       - expenses
       - expenses_total
       - opening_cash
+      - opening_cash_editable
       - payment_methods
       - payments
       - payments_total

@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -6,7 +7,7 @@ from django.urls import reverse
 
 from core.models import Perm, Role
 from finance.defaults import default_expense_groups
-from finance.models import Expense, Revenue
+from finance.models import CashDayClose, Expense, Revenue
 from staff.models import StaffMember
 
 from .helpers import category, make_expense, make_revenue, revenue_source
@@ -375,6 +376,43 @@ def test_a_closed_day_cannot_be_changed_at_the_cash_desk(front_desk, owner, tena
         detail("cash-desk-payment", payment), {"date": "2026-12-11"}, format="json"
     )
     assert response.json() == closed
+
+
+def test_a_reopened_first_day_keeps_the_opening_cash(front_desk, owner, tenant_a):
+    assert day(front_desk).json()["opening_cash_editable"] is True
+    close = close_day(front_desk, opening_cash="500.00", counted_cash="500.00").json()
+    assert day(front_desk).json()["opening_cash_editable"] is False
+    owner.post(reverse("cash-day-close-reopen", kwargs={"pk": close["id"]}))
+
+    data = day(front_desk).json()
+    again = close_day(front_desk, counted_cash="500.00")
+
+    assert (data["opening_cash"], data["opening_cash_editable"]) == ("500.00", True)
+    assert data["expected_cash"] == "500.00"
+    assert again.status_code == 201
+    assert again.json()["opening_cash"] == "500.00"
+
+
+def test_the_opening_cash_of_a_reopened_first_day_can_be_corrected(front_desk, owner):
+    for amount in ("500.00", "450.00"):
+        close = close_day(front_desk, opening_cash=amount, counted_cash="500.00")
+        assert close.status_code == 201
+        owner.post(reverse("cash-day-close-reopen", kwargs={"pk": close.json()["id"]}))
+
+    assert day(front_desk).json()["opening_cash"] == "450.00"
+
+
+def test_a_reopened_day_of_another_salon_says_nothing(front_desk, owner, tenant_b):
+    CashDayClose.objects.create(
+        tenant=tenant_b,
+        date=TODAY,
+        opening_cash=Decimal(70),
+        expected_cash=Decimal(70),
+        counted_cash=Decimal(70),
+        is_archived=True,
+    )
+
+    assert day(front_desk).json()["opening_cash"] is None
 
 
 def test_the_owner_reopens_a_closed_day(front_desk, owner, tenant_a):

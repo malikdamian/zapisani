@@ -86,6 +86,18 @@ def opening_cash(tenant: Tenant, day: date) -> Decimal | None:
     return last.left_cash + cash_change(tenant, date__gt=last.date, date__lt=day)
 
 
+def typed_opening_cash(tenant: Tenant, day: date) -> Decimal | None:
+    """The opening cash of ``day`` from before it was reopened, for the first closed day: no
+    earlier close says it, so it would have to be typed again."""
+    reopened = (
+        CashDayClose.objects.for_tenant(tenant)
+        .filter(date=day, is_archived=True)
+        .order_by("-pk")
+        .first()
+    )
+    return reopened.opening_cash if reopened else None
+
+
 class CashDeskModelSerializer[M: Revenue | Expense | CashDayClose](TenantScopedModelSerializer[M]):
     staff_member_name = serializers.SerializerMethodField()
 
@@ -285,7 +297,8 @@ class CashDayCloseSerializer(CashDeskModelSerializer[CashDayClose]):
         decimal_places=2,
         min_value=ZERO,
         required=False,
-        help_text="Only at the very first close; later it comes from the last close.",
+        help_text="Only at the very first close; later it comes from the last close. A first day "
+        "that was reopened keeps its amount when this is not sent.",
     )
     difference = serializers.DecimalField(
         max_digits=12,
@@ -340,6 +353,10 @@ class CashDayCloseSerializer(CashDeskModelSerializer[CashDayClose]):
                 {"left_cash": _("You cannot leave more cash than you counted.")}
             )
         opening = opening_cash(tenant, day)
+        if opening is None and "opening_cash" not in attrs:
+            typed = typed_opening_cash(tenant, day)
+            if typed is not None:
+                attrs["opening_cash"] = typed
         if opening is None and "opening_cash" not in attrs:
             raise serializers.ValidationError(
                 {"opening_cash": _("Enter the cash that was in the box when the day started.")}
@@ -422,6 +439,9 @@ class CashDeskDaySerializer(serializers.Serializer[dict[str, Any]]):
         allow_null=True,
         help_text="Cash in the box when the day started; null before the first close.",
     )
+    opening_cash_editable = serializers.BooleanField(
+        help_text="No earlier close says the opening cash, so it is typed when closing the day."
+    )
     expected_cash = serializers.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -501,12 +521,16 @@ class CashDeskViewSet(viewsets.ViewSet):
         expenses_total = sum((expense.gross_amount for expense in expenses), ZERO)
         close = active_closes(tenant).filter(date=day).select_related("staff_member").first()
         opening = close.opening_cash if close else opening_cash(tenant, day)
+        opening_editable = opening is None
+        if opening is None:
+            opening = typed_opening_cash(tenant, day)
         context = {"request": request}
         data = {
             "date": day,
             "editable": close is None and may_change_day(membership, day),
             "close": close,
             "opening_cash": opening,
+            "opening_cash_editable": opening_editable,
             "expected_cash": None if opening is None else opening + cash - expenses_total,
             "payments": payments,
             "expenses": expenses,
