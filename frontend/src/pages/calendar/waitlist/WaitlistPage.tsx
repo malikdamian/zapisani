@@ -13,7 +13,6 @@ import {
   Select,
   Stack,
   Text,
-  Title,
 } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { IconPhone } from '@tabler/icons-react'
@@ -31,7 +30,7 @@ import { MoreButton } from '../../../components/MoreButton'
 import { formatPhone } from '../../../lib/format'
 import { clientName } from '../../clients/clients'
 import { staffName } from '../calendar'
-import { CalendarTabs } from '../CalendarTabs'
+import { CalendarHeader } from '../CalendarHeader'
 import { canBook } from '../visitForm'
 import { type VisitDraft, VisitModal } from '../VisitModal'
 import { EntrySlots } from './EntrySlots'
@@ -86,10 +85,7 @@ function Waitlist() {
 
   return (
     <Stack gap="sm">
-      <Title order={1} size="h2">
-        {t('modules.calendar')}
-      </Title>
-      <CalendarTabs active="waitlist" />
+      <CalendarHeader active="waitlist" />
       <Group gap="sm">
         <Chip.Group
           value={filters.expired ? 'expired' : 'waiting'}

@@ -128,14 +128,24 @@ export function VouchersPage() {
                 accessor: 'code',
                 title: t('vouchers.columns.code'),
                 render: (record) => (
-                  <Text fw={700} size="sm" style={{ letterSpacing: 1 }}>
+                  <Text fw={700} size="sm" style={{ letterSpacing: 1, whiteSpace: 'nowrap' }}>
                     {formatCode(record.code)}
+                  </Text>
+                ),
+              },
+              {
+                accessor: 'recipient_name',
+                title: t('vouchers.columns.recipient'),
+                render: (record) => (
+                  <Text size="sm" fw={600}>
+                    {record.recipient_name || '–'}
                   </Text>
                 ),
               },
               {
                 accessor: 'kind',
                 title: t('vouchers.columns.kind'),
+                visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.sm})`,
                 render: (record) =>
                   record.kind === 'amount'
                     ? t('vouchers.kindAmount', { value: formatMoney(record.value) })
@@ -177,8 +187,11 @@ export function VouchersPage() {
               {
                 accessor: 'status',
                 title: t('vouchers.columns.status'),
+                // On a phone the filter above says it already.
+                visibleMediaQuery: (theme) =>
+                  status === 'all' ? 'all' : `(min-width: ${theme.breakpoints.sm})`,
                 render: (record) => (
-                  <Badge color={STATUS_COLOR[record.status]} variant="light">
+                  <Badge miw="max-content" color={STATUS_COLOR[record.status]} variant="light">
                     {t(`vouchers.status.${record.status}`)}
                   </Badge>
                 ),

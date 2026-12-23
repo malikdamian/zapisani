@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Booking } from '../../api/generated/model'
-import { bulkVisits, fromEarlierDay, needsCheckout, rowPrice, rowWhen } from './toClose'
+import { bulkVisits, groupByDay, needsCheckout, rowPrice, rowWhen } from './toClose'
 
 const item = (id: number, price: string, price_max: string | null = null) => ({
   id,
@@ -24,12 +24,24 @@ describe('rows', () => {
     expect(needsCheckout(booking([item(1, '900.00', '1100.00')]))).toBe(false)
   })
 
-  it('reads like the mockup and marks earlier days', () => {
-    const visit = booking([item(1, '120.00')])
+  it('shows the newest day first, with the visits of a day in their order', () => {
+    const at = (id: number, starts_at: string) =>
+      booking([{ ...item(id, '120.00'), starts_at }], id)
+    const rows = [
+      at(1, '2026-12-09T08:00:00Z'),
+      at(2, '2026-12-09T16:00:00Z'),
+      // 0:30 in Warsaw, already the next day.
+      at(3, '2026-12-09T23:30:00Z'),
+    ]
 
-    expect(rowWhen(visit)).toBe('Śr 9.12, 17:00')
-    expect(fromEarlierDay(visit, '2026-12-11')).toBe(true)
-    expect(fromEarlierDay(visit, '2026-12-09')).toBe(false)
+    expect(
+      groupByDay(rows).map(({ day, bookings }) => [day, bookings.map((visit) => visit.id)]),
+    ).toEqual([
+      ['2026-12-10', [3]],
+      ['2026-12-09', [1, 2]],
+    ])
+    expect(groupByDay([])).toEqual([])
+    expect(rowWhen(rows[1])).toBe('17:00')
   })
 })
 

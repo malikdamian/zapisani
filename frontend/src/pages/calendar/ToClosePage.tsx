@@ -14,15 +14,15 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Table,
   Text,
-  Title,
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { DataTable } from 'mantine-datatable'
-import { type ReactNode, useState } from 'react'
+import { Fragment, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '../../api/client'
@@ -35,17 +35,17 @@ import {
 } from '../../api/generated/sales/sales'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
-import { formatMoney, formatPrice } from '../../lib/format'
+import { formatDayHeading, formatMoney, formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { centsOf } from '../sales/checkout'
 import { todayInApp } from '../vouchers/vouchers'
 import { serviceList, staffName, visitPeople } from './calendar'
-import { CalendarTabs } from './CalendarTabs'
+import { CalendarHeader } from './CalendarHeader'
 import {
   bulkVisits,
-  fromEarlierDay,
+  groupByDay,
   hasRange,
   needsCheckout,
   type RowInput,
@@ -78,8 +78,11 @@ export function ToClosePage() {
   const markMany = useSalesBulkNoShowCreate({ mutation: { meta: { errorHandledInline: true } } })
 
   const method = settings.data?.bulk_payment_method ?? 'card'
-  const rows = visits.data ?? []
   const today = todayInApp()
+  const days = groupByDay(visits.data ?? [])
+  const rows = days.flatMap((group) => group.bookings)
+  // The heading of a day goes above its first visit.
+  const headings = new Map(days.map((group) => [group.bookings[0].id, group]))
   const people = (staff.data ?? []).filter((entry) => entry.is_active !== false)
   const personOf = (id: number) => people.find((entry) => entry.id === id)
   const serviceOf = (id: number) => services.data?.find((entry) => entry.id === id)?.name ?? ''
@@ -201,18 +204,24 @@ export function ToClosePage() {
       w={isPhone ? '100%' : 120}
     />
   )
-  const whenOf = (booking: Booking) => (
-    <Text size="sm" c={fromEarlierDay(booking, today) ? 'orange.9' : undefined}>
-      {rowWhen(booking)}
-    </Text>
-  )
+  const whenOf = (booking: Booking) => <Text size="sm">{rowWhen(booking)}</Text>
+  const headingOf = (booking: Booking) => {
+    const group = headings.get(booking.id)
+    return (
+      group && (
+        <Text size="sm" fw={700} c={group.day < today ? 'orange.9' : undefined}>
+          {formatDayHeading(group.day, today)}{' '}
+          <Text span size="sm" c="dimmed">
+            · {t('visit.clientVisits', { count: group.bookings.length })}
+          </Text>
+        </Text>
+      )
+    )
+  }
 
   return (
-    <Stack>
-      <Title order={1} size="h2">
-        {t('modules.calendar')}
-      </Title>
-      <CalendarTabs active="toClose" />
+    <Stack gap="sm">
+      <CalendarHeader active="toClose" />
       <Group gap="md" align="flex-end" wrap="wrap">
         <Text c="dimmed" size="sm" style={{ flex: '1 1 320px' }}>
           {t('toClose.intro')}
@@ -311,43 +320,46 @@ export function ToClosePage() {
             />
           )}
           {rows.map((booking) => (
-            <Paper key={booking.id} withBorder p="sm" radius="md">
-              <Stack gap={6}>
-                <Group justify="space-between" wrap="nowrap" align="flex-start">
-                  {needsCheckout(booking) ? (
-                    <Text fw={600}>{clientName(booking.client_info)}</Text>
-                  ) : (
-                    <Checkbox
-                      label={clientName(booking.client_info)}
-                      styles={{
-                        label: { fontWeight: 600, fontSize: 'var(--mantine-font-size-md)' },
-                      }}
-                      checked={isChosen(booking)}
-                      onChange={(event) =>
-                        setSelected(
-                          event.currentTarget.checked
-                            ? [...chosen, booking]
-                            : chosen.filter((entry) => entry.id !== booking.id),
-                        )
-                      }
-                    />
-                  )}
-                  <Box style={{ flex: 'none' }}>{whenOf(booking)}</Box>
-                </Group>
-                <Text size="sm">{serviceList(booking, serviceOf)}</Text>
-                {problemsOf(booking)}
-                {peopleOf(booking)}
-                <SimpleGrid cols={2} spacing="xs">
-                  <CardField label={t('toClose.columns.price')}>{priceOf(booking)}</CardField>
-                  {!needsCheckout(booking) && (
-                    <CardField label={t('toClose.columns.method')}>{methodOf(booking)}</CardField>
-                  )}
-                </SimpleGrid>
-                <Button variant="default" h={44} onClick={() => setCheckout(booking)}>
-                  {t('toClose.fullCheckout')}
-                </Button>
-              </Stack>
-            </Paper>
+            <Fragment key={booking.id}>
+              {headingOf(booking)}
+              <Paper withBorder p="sm" radius="md">
+                <Stack gap={6}>
+                  <Group justify="space-between" wrap="nowrap" align="flex-start">
+                    {needsCheckout(booking) ? (
+                      <Text fw={600}>{clientName(booking.client_info)}</Text>
+                    ) : (
+                      <Checkbox
+                        label={clientName(booking.client_info)}
+                        styles={{
+                          label: { fontWeight: 600, fontSize: 'var(--mantine-font-size-md)' },
+                        }}
+                        checked={isChosen(booking)}
+                        onChange={(event) =>
+                          setSelected(
+                            event.currentTarget.checked
+                              ? [...chosen, booking]
+                              : chosen.filter((entry) => entry.id !== booking.id),
+                          )
+                        }
+                      />
+                    )}
+                    <Box style={{ flex: 'none' }}>{whenOf(booking)}</Box>
+                  </Group>
+                  <Text size="sm">{serviceList(booking, serviceOf)}</Text>
+                  {problemsOf(booking)}
+                  {peopleOf(booking)}
+                  <SimpleGrid cols={2} spacing="xs">
+                    <CardField label={t('toClose.columns.price')}>{priceOf(booking)}</CardField>
+                    {!needsCheckout(booking) && (
+                      <CardField label={t('toClose.columns.method')}>{methodOf(booking)}</CardField>
+                    )}
+                  </SimpleGrid>
+                  <Button variant="default" h={44} onClick={() => setCheckout(booking)}>
+                    {t('toClose.fullCheckout')}
+                  </Button>
+                </Stack>
+              </Paper>
+            </Fragment>
           ))}
         </Stack>
       ) : (
@@ -362,6 +374,16 @@ export function ToClosePage() {
           selectedRecords={chosen}
           onSelectedRecordsChange={setSelected}
           isRecordSelectable={(booking) => !needsCheckout(booking)}
+          rowFactory={({ record, rowProps, children }) => (
+            <Fragment key={record.id}>
+              {headings.has(record.id) && (
+                <Table.Tr bg="gray.0">
+                  <Table.Td colSpan={8}>{headingOf(record)}</Table.Td>
+                </Table.Tr>
+              )}
+              <Table.Tr {...rowProps}>{children}</Table.Tr>
+            </Fragment>
+          )}
           columns={[
             {
               accessor: 'when',

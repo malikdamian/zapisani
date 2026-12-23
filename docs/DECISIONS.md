@@ -313,7 +313,8 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   revenue entries are archived, voucher balances restored, a voucher sold in it voided (only if
   unused), the visit returns to `confirmed`. A sale in a month with approved payroll cannot be
   voided until the month is reopened.
-- Do rozliczenia (W62): past visits still scheduled or confirmed, filtered by person and dates;
+- Do rozliczenia (W62): past visits still scheduled or confirmed, filtered by person and dates, by
+  day with the newest first (TEST-5);
   ticked visits are closed at once, each with its list price (a range must be typed) and one
   payment method (default card), or marked as no-show.
 - The app is not a fiscal cash register: receipts are still printed on the salon's own device.
@@ -570,8 +571,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   confirmed, grey completed, red cancelled or no-show); text time, client, service, phone and an
   alert icon. Small icons say more without opening the visit (UX-3): past and not checked out, the
   client's first visit, a note, confirmed, checked out; at most three, the most important first,
-  one on a short tile, explained in the "?" legend. A completed visit is dimmed, a no-show is a clearly red tile, and a cancelled visit
-  is pale and struck through. Status filter: all (default), active, completed, cancelled.
+  one on a short tile, explained in the "?" legend. A completed visit is dimmed, a no-show is a
+  clearly red tile, and a cancelled visit is pale and struck through; when a new visit is booked in
+  its place, only a strip of it stays on the right (TEST-5). Status filter: all (default), active, completed, cancelled.
 - New visit: start times in 5-minute steps at any time of the day (15 when clicking the grid);
   outside the opening hours or the shift it gets the rule 3 warning and needs
   `override_booking_rules`; duration from the service, can be changed; a new client can be added

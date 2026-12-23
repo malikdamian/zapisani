@@ -13,7 +13,6 @@ import {
   Stack,
   Text,
   UnstyledButton,
-  VisuallyHidden,
   Drawer,
   Menu,
 } from '@mantine/core'
@@ -61,7 +60,8 @@ import {
 } from './calendar'
 import classes from './CalendarPage.module.css'
 import { canEdit } from '../staff/schedule/schedule'
-import { CalendarTabs } from './CalendarTabs'
+import { CalendarHeader } from './CalendarHeader'
+import { type CalendarItem, dayLayout } from './dayLayout'
 import { ShiftDayModal, type ShiftTarget } from './ShiftDayModal'
 import { CalendarLegend, CalendarToolbar } from './CalendarToolbar'
 import { useFillHeight } from './useFillHeight'
@@ -92,7 +92,6 @@ const NO_COLOR = '#E9ECEF'
 const withDragAndDrop =
   (dragAndDrop as unknown as { default?: typeof dragAndDrop }).default ?? dragAndDrop
 /** A visit's tile or a block's tile. */
-type CalendarItem = CalendarEvent | BlockEvent
 const DnDCalendar = withDragAndDrop<CalendarItem, PersonColumn>(Calendar)
 
 function CalendarTile(props: EventProps<CalendarItem>) {
@@ -309,37 +308,33 @@ export function CalendarPage() {
   return (
     // Tabs, actions and the toolbar in two compact rows, so the grid starts high (FIX-5).
     <Stack gap="xs">
-      <VisuallyHidden component="h1">{t('modules.calendar')}</VisuallyHidden>
-      <Group justify="space-between" wrap="nowrap" gap="sm">
-        <CalendarTabs active="day" />
-        <Group gap="sm" wrap="nowrap" ml="auto">
-          {!phone && view !== 'month' && <CalendarLegend bookable={bookable} />}
-          {blocking && !phone && (
-            <Button
-              variant="default"
-              leftSection={<IconLock size={16} />}
-              onClick={() =>
-                setBlockDraft({
-                  day: dayjs(date).format('YYYY-MM-DD'),
-                  person: prefs.view === 'week' ? person : undefined,
-                })
-              }
-            >
-              {t('blocks.add')}
-            </Button>
-          )}
-          {bookable && !phone && (
-            <Button
-              leftSection={<IconPlus size={16} />}
-              onClick={() =>
-                setDraft({ staffMember: prefs.view === 'week' ? person : undefined, day: date })
-              }
-            >
-              {t('calendar.newVisit')}
-            </Button>
-          )}
-        </Group>
-      </Group>
+      <CalendarHeader active="day">
+        {!phone && view !== 'month' && <CalendarLegend bookable={bookable} />}
+        {blocking && !phone && (
+          <Button
+            variant="default"
+            leftSection={<IconLock size={16} />}
+            onClick={() =>
+              setBlockDraft({
+                day: dayjs(date).format('YYYY-MM-DD'),
+                person: prefs.view === 'week' ? person : undefined,
+              })
+            }
+          >
+            {t('blocks.add')}
+          </Button>
+        )}
+        {bookable && !phone && (
+          <Button
+            leftSection={<IconPlus size={16} />}
+            onClick={() =>
+              setDraft({ staffMember: prefs.view === 'week' ? person : undefined, day: date })
+            }
+          >
+            {t('calendar.newVisit')}
+          </Button>
+        )}
+      </CalendarHeader>
       {phone ? (
         <PhoneDay
           date={date}
@@ -560,7 +555,7 @@ export function CalendarPage() {
                           },
                         }}
                         formats={{ timeGutterFormat: 'H:mm', dayFormat: 'dd D' }}
-                        dayLayoutAlgorithm="no-overlap"
+                        dayLayoutAlgorithm={dayLayout}
                         getNow={() => toCalendarTime(new Date())}
                       />
                     </ShiftEdit.Provider>

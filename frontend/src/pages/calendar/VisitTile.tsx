@@ -21,7 +21,7 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
     : t(`visitStatus.${booking.status}`)
   const part = itemPart(booking, item)
   const chain = part && (
-    <Group gap={2} wrap="nowrap" style={{ flex: 'none' }} c="dimmed">
+    <Group gap={2} wrap="nowrap" style={{ flex: 'none' }}>
       <IconLink size={12} aria-hidden />
       <Text size="xs" fw={500} lh={1.1} aria-label={t('calendar.part', part)}>
         {part.index}/{part.count}
