@@ -65,7 +65,7 @@ function at(day: Dayjs, time: string): Dayjs {
 
 export type QuietHours = { start: string; end: string }
 
-function inQuietHours(moment: Dayjs, quiet: QuietHours): boolean {
+export function inQuietHours(moment: Dayjs, quiet: QuietHours): boolean {
   const start = minutes(quiet.start)
   const end = minutes(quiet.end)
   const now = moment.hour() * 60 + moment.minute()

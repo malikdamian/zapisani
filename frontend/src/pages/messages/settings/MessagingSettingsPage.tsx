@@ -193,6 +193,33 @@ function SettingsForm({ saved }: { saved: Settings }) {
             </Text>
           </Card>
 
+          <Card title={t('messaging.settings.campaigns.title')}>
+            <Group gap="xs" align="center">
+              <Checkbox
+                label={t('messaging.settings.campaigns.limit')}
+                checked={draft.campaign_min_days > 0}
+                onChange={(event) =>
+                  set({ campaign_min_days: event.currentTarget.checked ? 14 : 0 })
+                }
+              />
+              <NumberInput
+                aria-label={t('messaging.settings.after.limitDays')}
+                w={90}
+                min={1}
+                max={365}
+                allowDecimal={false}
+                suffix={` ${t('messaging.settings.after.days')}`}
+                value={draft.campaign_min_days || ''}
+                disabled={draft.campaign_min_days === 0}
+                error={errors.fields.campaign_min_days}
+                onChange={(value) => set({ campaign_min_days: Number(value) || 1 })}
+              />
+            </Group>
+            <Text size="xs" c="dimmed">
+              {t('messaging.settings.campaigns.note')}
+            </Text>
+          </Card>
+
           <Card title={t('messaging.settings.sending.title')}>
             <Switch
               label={t('messaging.settings.sending.strip')}

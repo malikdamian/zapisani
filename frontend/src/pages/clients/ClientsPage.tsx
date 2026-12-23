@@ -35,6 +35,7 @@ import {
   PAGE_SIZE,
   parseFilters,
 } from './clients'
+import { useNewCampaign } from '../messages/campaigns/queries'
 import { useRefreshClients } from './queries'
 
 type Dialog = { kind: 'client'; client?: Client } | { kind: 'history'; client: Client }
@@ -46,6 +47,8 @@ export function ClientsPage() {
   const canManage = me.permissions.includes('manage_clients')
   const canExport = me.permissions.includes('export_data')
   const canImport = me.permissions.includes('manage_settings')
+  const canMessage = me.permissions.includes('manage_messaging')
+  const campaign = useNewCampaign()
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = parseFilters(searchParams)
   const params = apiParams(filters)
@@ -209,6 +212,10 @@ export function ClientsPage() {
           canExport={canExport}
           pending={bulk.isPending}
           exporting={download.isPending}
+          onCampaign={
+            canMessage ? () => campaign.open(selected.map((client) => client.id)) : undefined
+          }
+          campaignPending={campaign.isPending}
           onAction={runBulk}
           onExport={() =>
             download.mutate(
@@ -234,7 +241,9 @@ export function ClientsPage() {
           tags={tagsById}
           fetching={clients.isFetching}
           canManage={canManage}
-          selection={canManage || canExport ? { selected, onChange: setSelected } : undefined}
+          selection={
+            canManage || canExport || canMessage ? { selected, onChange: setSelected } : undefined
+          }
           page={filters.page}
           total={total}
           pageSize={PAGE_SIZE}
