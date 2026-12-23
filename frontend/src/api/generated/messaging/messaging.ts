@@ -34,11 +34,13 @@ import type {
   HistoryEntry,
   LogMessage,
   MessageTemplate,
+  MessagingCampaignsMessagesListParams,
   MessagingCampaignsRecipientsListParams,
   MessagingMessagesListParams,
   MessagingSettings,
   MessagingSummary,
   MessagingSummaryRetrieveParams,
+  PaginatedCampaignMessageList,
   PaginatedCampaignRecipientList,
   PaginatedLogMessageList,
   PatchedCampaignRequest,
@@ -848,6 +850,169 @@ export function useMessagingCampaignsHistoryList<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getMessagingCampaignsHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingCampaignsMessagesListUrl = (
+  id: number,
+  params?: MessagingCampaignsMessagesListParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/messaging/campaigns/${id}/messages/?${stringifiedParams}`
+    : `/api/messaging/campaigns/${id}/messages/`
+}
+
+/**
+ * What happened to the SMS of each client of a confirmed campaign, by name.
+ */
+export const messagingCampaignsMessagesList = async (
+  id: number,
+  params?: MessagingCampaignsMessagesListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PaginatedCampaignMessageList> => {
+  return apiFetch<PaginatedCampaignMessageList>(getMessagingCampaignsMessagesListUrl(id, params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingCampaignsMessagesListQueryKey = (
+  id: number,
+  params?: MessagingCampaignsMessagesListParams,
+) => {
+  return [`/api/messaging/campaigns/${id}/messages/`, ...(params ? [params] : [])] as const
+}
+
+export const getMessagingCampaignsMessagesListQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: MessagingCampaignsMessagesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingCampaignsMessagesListQueryKey(id, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingCampaignsMessagesList>>> = ({
+    signal,
+  }) => messagingCampaignsMessagesList(id, params, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MessagingCampaignsMessagesListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsMessagesList>>
+>
+export type MessagingCampaignsMessagesListQueryError = ErrorType<unknown>
+
+/** What happened to the SMS of each client of a confirmed campaign, by name. */
+export function useMessagingCampaignsMessagesList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params: undefined | MessagingCampaignsMessagesListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsMessagesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What happened to the SMS of each client of a confirmed campaign, by name. */
+export function useMessagingCampaignsMessagesList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: MessagingCampaignsMessagesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsMessagesList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What happened to the SMS of each client of a confirmed campaign, by name. */
+export function useMessagingCampaignsMessagesList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: MessagingCampaignsMessagesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What happened to the SMS of each client of a confirmed campaign, by name. */
+export function useMessagingCampaignsMessagesList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: MessagingCampaignsMessagesListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingCampaignsMessagesListQueryOptions(id, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

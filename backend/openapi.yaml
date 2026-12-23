@@ -3619,6 +3619,49 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/messaging/campaigns/{id}/messages/:
+    get:
+      operationId: messaging_campaigns_messages_list
+      description: What happened to the SMS of each client of a confirmed campaign,
+        by name.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: query
+        name: show
+        schema:
+          type: string
+          enum:
+          - booked
+          - failed
+        description: Only clients with a visit made after the SMS, or whose SMS failed.
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCampaignMessageList'
+          description: ''
   /api/messaging/campaigns/{id}/recipients/:
     get:
       operationId: messaging_campaigns_recipients_list
@@ -7966,6 +8009,22 @@ components:
       - starts_at
       - title
       - whole_team
+    BookedVisit:
+      type: object
+      properties:
+        id:
+          type: integer
+        starts_at:
+          type: string
+          format: date-time
+        services:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - services
+      - starts_at
     Booking:
       type: object
       description: |-
@@ -8593,6 +8652,45 @@ components:
       - results
       - status
       - updated_at
+    CampaignMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        client:
+          allOf:
+          - $ref: '#/components/schemas/LogClient'
+          readOnly: true
+        recipient:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MessageStatusEnum'
+          readOnly: true
+        error:
+          type: string
+          readOnly: true
+          title: Reason
+        text:
+          type: string
+          readOnly: true
+        visit:
+          allOf:
+          - $ref: '#/components/schemas/BookedVisit'
+          nullable: true
+          readOnly: true
+          description: The first visit written down within 14 days after the SMS,
+            not cancelled.
+      required:
+      - client
+      - error
+      - id
+      - recipient
+      - status
+      - text
+      - visit
     CampaignPreview:
       type: object
       properties:
@@ -12463,6 +12561,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Booking'
+    PaginatedCampaignMessageList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignMessage'
     PaginatedCampaignRecipientList:
       type: object
       required:
