@@ -5,6 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { PackagePayment } from './packagePayment'
+import type { PackageRefund } from './packageRefund'
 import type { PackageStatusEnum } from './packageStatusEnum'
 import type { PackageUse } from './packageUse'
 import type { ServiceVatRateEnum } from './serviceVatRateEnum'
@@ -56,6 +57,15 @@ export interface PackageDetail {
   readonly ended_at: string | null
   readonly end_reason: string
   readonly created_at: string
+  /** @pattern ^-?\d{0,8}(?:\.\d{0,2})?$ */
+  readonly paid_before: string
+  /**
+   * What was paid minus the value of the treatments used, never below 0.
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  readonly suggested_refund: string
+  /** Money given back when it was ended. */
+  readonly refund: PackageRefund | null
   /** Oldest first, without cancelled ones. */
   readonly uses: readonly PackageUse[]
   /** Oldest first, of active sales. */

@@ -50,7 +50,8 @@
       "Ubezpieczenia salonu i OC zawodowe",
       "Opłaty urzędowe",
       "Podatki"
-    ]
+    ],
+    "refunds": "Zwroty dla klientek"
   },
   {
     "name": "Pracownicy",

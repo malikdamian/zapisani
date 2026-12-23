@@ -28,7 +28,7 @@ from .models import (
     SaleMethod,
     SalePayment,
 )
-from .packages import CENT, ZERO, Balance, package_state, unusable
+from .packages import CENT, ZERO, Balance, check_not_above_total, package_state, unusable
 
 if TYPE_CHECKING:
     from .checkout import ItemInput, PaymentInput
@@ -271,6 +271,7 @@ def void_packages(sale: Sale, user: User, reason: str) -> None:
         use.is_cancelled = True
         use.save()
     for package in packages:
+        check_not_above_total(package)
         if package.sale_id != sale.pk:
             continue
         used = package.uses.filter(
