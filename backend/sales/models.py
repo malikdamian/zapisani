@@ -17,7 +17,7 @@ from django.utils.translation import pgettext_lazy
 from bookings.models import Booking, BookingItem
 from clients.models import Client
 from core.models import TenantScopedModel, User
-from finance.models import PaymentMethod
+from finance.models import Expense, PaymentMethod
 from services.models import Service, ServiceVatRate
 from staff.models import StaffMember
 
@@ -554,6 +554,14 @@ class Package(TenantScopedModel):
     price = models.DecimalField(
         _("price"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
     )
+    # Money taken before the switch-over; the rest is in the sales.
+    paid_before = models.DecimalField(
+        _("paid before the switch-over"),
+        max_digits=10,
+        decimal_places=2,
+        default=Decimal(0),
+        validators=[MinValueValidator(Decimal(0))],
+    )
     vat_rate = models.CharField(_("VAT rate"), max_length=5, choices=ServiceVatRate.choices)
     valid_until = models.DateField(_("valid until"))
     note = models.TextField(_("note"), blank=True, default="")
@@ -567,6 +575,14 @@ class Package(TenantScopedModel):
         verbose_name=_("ended by"),
     )
     end_reason = models.CharField(_("reason for ending"), max_length=500, blank=True, default="")
+    refund = models.OneToOneField(
+        Expense,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="refunded_package",
+        verbose_name=_("refund"),
+    )
     created_by = models.ForeignKey(
         User,
         on_delete=models.PROTECT,
@@ -577,7 +593,7 @@ class Package(TenantScopedModel):
     )
 
     # The entry itself says who ended the karnet and when.
-    history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "ended_by", "created_by")
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "ended_by", "refund", "created_by")
 
     class Meta:
         verbose_name = _("karnet")
@@ -627,6 +643,8 @@ class PackageUse(TenantScopedModel):
         related_name="+",
         verbose_name=pgettext_lazy("karnet use", "person"),
     )
+    # Why the number was corrected.
+    note = models.CharField(_("note"), max_length=500, blank=True, default="")
     is_cancelled = models.BooleanField(pgettext_lazy("karnet use", "cancelled"), default=False)
     created_by = models.ForeignKey(
         User,

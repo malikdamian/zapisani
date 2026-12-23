@@ -10,7 +10,7 @@ from typing import TypedDict
 
 from core.models import Tenant
 
-from .models import ExpenseCategory, ExpenseGroup, RevenueSource
+from .models import ExpenseCategory, ExpenseGroup, RevenueSource, SystemCategory
 
 DEFAULTS_FILE = Path(__file__).with_name("default_expense_categories.json")
 REVENUE_SOURCES_FILE = Path(__file__).with_name("default_revenue_sources.json")
@@ -22,6 +22,8 @@ class DefaultGroup(TypedDict, total=False):
     categories: list[str]
     # The everyday ones the front desk pays from the cash box.
     cash_desk: list[str]
+    # The category the app books refunds to clients under.
+    refunds: str
 
 
 class DefaultRevenueSource(TypedDict, total=False):
@@ -52,6 +54,18 @@ def create_default_expense_categories(tenant: Tenant) -> None:
                 position=category_position,
                 at_cash_desk=name in at_cash_desk,
             )
+        if "refunds" in default:
+            ExpenseCategory.objects.create(
+                tenant=tenant,
+                group=group,
+                name=default["refunds"],
+                position=len(default.get("categories", [])),
+                system_key=SystemCategory.REFUNDS,
+            )
+
+
+def refunds_category(tenant: Tenant) -> ExpenseCategory:
+    return ExpenseCategory.objects.for_tenant(tenant).get(system_key=SystemCategory.REFUNDS)
 
 
 def default_revenue_sources() -> list[DefaultRevenueSource]:

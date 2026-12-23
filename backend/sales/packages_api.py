@@ -1,6 +1,6 @@
-"""Karnety (PKG-1): the kinds the salon sells and the karnety of its clients. Kinds are changed
-with ``manage_services``. Karnety are read with ``close_visits`` or ``view_finance``; they are sold
-and used through ``POST /api/sales/``."""
+"""Karnety (PKG-1, PKG-6): the kinds the salon sells and the karnety of its clients. Kinds are
+changed with ``manage_services``. Karnety are read with ``close_visits`` or ``view_finance``, and
+sold and used through ``POST /api/sales/``; ``manage_finance`` changes them here."""
 
 import datetime as dt
 from decimal import Decimal
@@ -11,7 +11,7 @@ from django.db.models import DecimalField, F, Prefetch, QuerySet, Sum
 from django.db.models.functions import Greatest
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema, extend_schema_field
-from rest_framework import mixins, serializers, viewsets
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthenticated
 from rest_framework.request import Request
@@ -30,10 +30,12 @@ from core.api import (
 from core.models import Perm
 from core.permissions import current_membership
 from core.tenancy import request_membership
+from finance.models import Expense, PaymentMethod
 from finance.recurring import tenant_today
 from services.models import Service, ServiceVatRate
 
 from .models import (
+    MAX_TREATMENTS,
     Package,
     PackageOffer,
     PackageStatus,
@@ -41,6 +43,13 @@ from .models import (
     PackageUseKind,
     SaleItem,
     SaleMethod,
+)
+from .package_changes import (
+    EarlierPackage,
+    add_earlier_package,
+    correct_package,
+    end_package,
+    extend_package,
 )
 from .packages import (
     CENT,
@@ -84,6 +93,8 @@ class PackagePermission(BasePermission):
         membership = request_membership(request)
         if membership is None:
             return False
+        if request.method not in SAFE_METHODS:
+            return membership.has_perm(Perm.MANAGE_FINANCE)
         if membership.has_perm(Perm.VIEW_FINANCE):
             return True
         # Sums are finance data.
@@ -285,7 +296,9 @@ class PackageUseSerializer(TenantScopedModelSerializer[PackageUse]):
     kind = serializers.ChoiceField(choices=PackageUseKind.choices, read_only=True)
     service_name = serializers.SerializerMethodField()
     staff_member_name = serializers.SerializerMethodField()
-    created_by_name = serializers.SerializerMethodField(help_text="Who marked the no-show.")
+    created_by_name = serializers.SerializerMethodField(
+        help_text="Who entered it: marked the no-show or corrected the number."
+    )
     number = serializers.SerializerMethodField(
         help_text='How many treatments were used after this one: 3 in "zabieg 3 z 6".'
     )
@@ -304,6 +317,7 @@ class PackageUseSerializer(TenantScopedModelSerializer[PackageUse]):
             "staff_member",
             "staff_member_name",
             "created_by_name",
+            "note",
         ]
         read_only_fields = fields
 
@@ -345,13 +359,43 @@ class PackagePaymentSerializer(serializers.Serializer[Any]):
         return str(item.sale.received_by) if item.sale.received_by else None
 
 
+class PackageRefundSerializer(serializers.Serializer[Expense]):
+    date = serializers.DateField()
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2, source="gross_amount")
+    method = serializers.ChoiceField(choices=PaymentMethod.choices, source="payment_method")
+
+
 class PackageDetailSerializer(PackageSerializer):
+    suggested_refund = serializers.SerializerMethodField(
+        help_text="What was paid minus the value of the treatments used, never below 0."
+    )
+    refund = serializers.SerializerMethodField(help_text="Money given back when it was ended.")
     uses = serializers.SerializerMethodField(help_text="Oldest first, without cancelled ones.")
     payments = serializers.SerializerMethodField(help_text="Oldest first, of active sales.")
 
     class Meta(PackageSerializer.Meta):
-        fields = [*PackageSerializer.Meta.fields, "uses", "payments"]
+        fields = [
+            *PackageSerializer.Meta.fields,
+            "paid_before",
+            "suggested_refund",
+            "refund",
+            "uses",
+            "payments",
+        ]
         read_only_fields = fields
+
+    @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2))
+    def get_suggested_refund(self, package: Package) -> str:
+        state = self.state(package)
+        return f"{max(ZERO, state.paid - state.used_value):.2f}"
+
+    @extend_schema_field(PackageRefundSerializer(allow_null=True))
+    def get_refund(self, package: Package) -> Any:
+        refund = package.refund
+        # Finance can take the expense back.
+        if refund is None or refund.is_archived:
+            return None
+        return PackageRefundSerializer(refund).data
 
     @extend_schema_field(PackageUseSerializer(many=True))
     def get_uses(self, package: Package) -> Any:
@@ -371,6 +415,54 @@ class PackageDetailSerializer(PackageSerializer):
             .order_by("sale__date", "pk")
         )
         return PackagePaymentSerializer(items, many=True).data
+
+
+class ExtendPackageSerializer(serializers.Serializer[None]):
+    valid_until = serializers.DateField(help_text="Today or later; an expired karnet works again.")
+
+
+class CorrectPackageSerializer(serializers.Serializer[None]):
+    left = serializers.IntegerField(
+        min_value=0, help_text="How many treatments should be left, at most the number bought."
+    )
+    note = serializers.CharField(max_length=500, help_text="Why; shown in the karnet's history.")
+
+
+class EndPackageSerializer(serializers.Serializer[None]):
+    reason = serializers.CharField(max_length=500)
+    refund = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=ZERO,
+        help_text="What the client gets back, at most what was paid; 0 makes no expense.",
+    )
+    method = serializers.ChoiceField(
+        choices=[(PaymentMethod.CASH, "Cash"), (PaymentMethod.TRANSFER, "Bank transfer")],
+        default=PaymentMethod.CASH,
+        help_text="Cash comes from the cash box.",
+    )
+
+
+class EarlierPackageSerializer(TenantScopedSerializer[None]):
+    client = serializers.PrimaryKeyRelatedField(queryset=Client.objects.all())
+    offer = serializers.PrimaryKeyRelatedField(
+        queryset=PackageOffer.objects.prefetch_related("services"),
+        required=False,
+        allow_null=True,
+        help_text="The kind it is; without one send a name and services.",
+    )
+    name = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    services = serializers.PrimaryKeyRelatedField(
+        many=True, queryset=Service.objects.all(), required=False, help_text="Without a kind."
+    )
+    treatments = serializers.IntegerField(min_value=1, max_value=MAX_TREATMENTS)
+    price = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=CENT)
+    used = serializers.IntegerField(min_value=0, help_text="Treatments already done.")
+    owed = serializers.DecimalField(
+        max_digits=10, decimal_places=2, min_value=ZERO, help_text="What is still to pay."
+    )
+    valid_until = serializers.DateField()
+    note = serializers.CharField(required=False, allow_blank=True, max_length=2000)
 
 
 class PackageQuerySerializer(serializers.Serializer[None]):
@@ -408,25 +500,27 @@ class PackageViewSet(
     mixins.RetrieveModelMixin,
     viewsets.GenericViewSet[Package],
 ):
-    """Karnety of the clients, newest first."""
+    """Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over."""
 
     queryset = Package.objects.select_related("client").prefetch_related("services")
     serializer_class = PackageSerializer
     permission_classes = [IsAuthenticated, PackagePermission]
 
     def get_serializer_class(self) -> type[BaseSerializer[Package]]:
-        return PackageDetailSerializer if self.action == "retrieve" else PackageSerializer
+        return PackageSerializer if self.action == "list" else PackageDetailSerializer
 
     def today(self) -> dt.date:
         return tenant_today(current_membership(self.request).tenant)
 
     def get_queryset(self) -> QuerySet[Package]:
         packages = with_counts(super().get_queryset())
-        if self.action == "retrieve":
+        if self.action not in ("list", "summary", "history"):
             uses = PackageUse.objects.select_related(
                 "booking_item__service", "staff_member", "created_by"
             )
-            return packages.prefetch_related(Prefetch("uses", queryset=uses))
+            return packages.select_related("client", "refund").prefetch_related(
+                Prefetch("uses", queryset=uses)
+            )
         if self.action != "list":
             return packages
         query = PackageQuerySerializer(data=self.request.query_params)
@@ -447,6 +541,49 @@ class PackageViewSet(
     @extend_schema(parameters=[PackageQuerySerializer])
     def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         return super().list(request, *args, **kwargs)
+
+    def _details(self, package: Package, code: int = status.HTTP_200_OK) -> Response:
+        fresh = self.get_queryset().get(pk=package.pk)
+        return Response(self.get_serializer(fresh).data, status=code)
+
+    @extend_schema(request=EarlierPackageSerializer, responses={201: PackageDetailSerializer})
+    def create(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """A karnet sold before the switch-over: no sale and no revenue."""
+        data = EarlierPackageSerializer(data=request.data, context=self.get_serializer_context())
+        data.is_valid(raise_exception=True)
+        package = add_earlier_package(
+            current_membership(request), EarlierPackage(**data.validated_data)
+        )
+        return self._details(package, status.HTTP_201_CREATED)
+
+    @extend_schema(request=ExtendPackageSerializer, responses=PackageDetailSerializer)
+    def partial_update(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """The "Przedłuż" button: a new end date."""
+        package = self.get_object()
+        data = ExtendPackageSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        extend_package(package, data.validated_data["valid_until"])
+        return self._details(package)
+
+    @extend_schema(request=CorrectPackageSerializer, responses=PackageDetailSerializer)
+    @action(detail=True, methods=["post"])
+    def correct(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """The "Popraw liczbę" button: adds or takes off treatments."""
+        package = self.get_object()
+        data = CorrectPackageSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        correct_package(current_membership(request), package, **data.validated_data)
+        return self._details(package)
+
+    @extend_schema(request=EndPackageSerializer, responses=PackageDetailSerializer)
+    @action(detail=True, methods=["post"])
+    def end(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """The "Zakończ" button: nothing is left, and a refund is an expense of today."""
+        package = self.get_object()
+        data = EndPackageSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        end_package(current_membership(request), package, **data.validated_data)
+        return self._details(package)
 
     @extend_schema(
         parameters=[FittingQuerySerializer],

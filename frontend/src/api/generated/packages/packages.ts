@@ -4,20 +4,26 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from '@tanstack/react-query'
 
 import type {
+  CorrectPackageRequest,
+  EarlierPackageRequest,
+  EndPackageRequest,
   FittingPackage,
   HistoryEntry,
   Package,
@@ -25,12 +31,48 @@ import type {
   PackageSummary,
   PackagesFittingListParams,
   PackagesListParams,
+  PatchedExtendPackageRequest,
 } from '../model'
 
 import { apiFetch } from '../../client'
 import type { ErrorType } from '../../client'
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
+
+const getHeaders = (
+  ...sources: (
+    | RequestInit['headers']
+    | Record<string, string | number | boolean | bigint | readonly string[] | undefined>
+  )[]
+) => {
+  const seen = new Set<string>()
+  const layers: [string, string | readonly string[]][][] = []
+  for (const source of sources.reverse()) {
+    if (!source) continue
+    const entries =
+      source instanceof Headers
+        ? source.entries()
+        : Symbol.iterator in source
+          ? Array.from(
+              source as Iterable<Iterable<string>>,
+              (entry) => Array.from(entry) as [string, string],
+            )
+          : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(
+              source,
+            )
+    const layer: [string, string | readonly string[]][] = []
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase()))
+        layer.push([name, typeof value === 'object' ? value : String(value)])
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase())
+    layers.push(layer)
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<
+    RequestInit['headers'],
+    Record<string, unknown>
+  >
+}
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K }
@@ -62,7 +104,7 @@ export const getPackagesListUrl = (params?: PackagesListParams) => {
 }
 
 /**
- * Karnety of the clients, newest first.
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
  */
 export const packagesList = async (
   params?: PackagesListParams,
@@ -105,7 +147,7 @@ export const getPackagesListQueryOptions = <
 export type PackagesListQueryResult = NonNullable<Awaited<ReturnType<typeof packagesList>>>
 export type PackagesListQueryError = ErrorType<unknown>
 
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesList<
   TData = Awaited<ReturnType<typeof packagesList>>,
   TError = ErrorType<unknown>,
@@ -125,7 +167,7 @@ export function usePackagesList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesList<
   TData = Awaited<ReturnType<typeof packagesList>>,
   TError = ErrorType<unknown>,
@@ -145,7 +187,7 @@ export function usePackagesList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesList<
   TData = Awaited<ReturnType<typeof packagesList>>,
   TError = ErrorType<unknown>,
@@ -157,7 +199,7 @@ export function usePackagesList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesList<
   TData = Awaited<ReturnType<typeof packagesList>>,
   TError = ErrorType<unknown>,
@@ -178,12 +220,94 @@ export function usePackagesList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getPackagesCreateUrl = () => {
+  return `/api/packages/`
+}
+
+/**
+ * A karnet sold before the switch-over: no sale and no revenue.
+ */
+export const packagesCreate = async (
+  earlierPackageRequest: EarlierPackageRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PackageDetail> => {
+  return apiFetch<PackageDetail>(getPackagesCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(earlierPackageRequest),
+  })
+}
+
+export const getPackagesCreateMutationKey = () => ['packagesCreate'] as const
+
+export const getPackagesCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof packagesCreate>>,
+    TError,
+    PackagesCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof packagesCreate>>,
+  TError,
+  PackagesCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPackagesCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof packagesCreate>>,
+    PackagesCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return packagesCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PackagesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof packagesCreate>>>
+export type PackagesCreateMutationBody = EarlierPackageRequest
+export type PackagesCreateMutationError = ErrorType<unknown>
+export type PackagesCreateMutationVariables = { data: EarlierPackageRequest }
+
+/** A karnet sold before the switch-over: no sale and no revenue. */
+export const usePackagesCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof packagesCreate>>,
+      TError,
+      PackagesCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof packagesCreate>>,
+  TError,
+  PackagesCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getPackagesCreateMutationOptions(options), queryClient)
+}
 export const getPackagesRetrieveUrl = (id: number) => {
   return `/api/packages/${id}/`
 }
 
 /**
- * Karnety of the clients, newest first.
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
  */
 export const packagesRetrieve = async (
   id: number,
@@ -229,7 +353,7 @@ export const getPackagesRetrieveQueryOptions = <
 export type PackagesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof packagesRetrieve>>>
 export type PackagesRetrieveQueryError = ErrorType<unknown>
 
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesRetrieve<
   TData = Awaited<ReturnType<typeof packagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -249,7 +373,7 @@ export function usePackagesRetrieve<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesRetrieve<
   TData = Awaited<ReturnType<typeof packagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -269,7 +393,7 @@ export function usePackagesRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesRetrieve<
   TData = Awaited<ReturnType<typeof packagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -281,7 +405,7 @@ export function usePackagesRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesRetrieve<
   TData = Awaited<ReturnType<typeof packagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -302,12 +426,270 @@ export function usePackagesRetrieve<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getPackagesPartialUpdateUrl = (id: number) => {
+  return `/api/packages/${id}/`
+}
+
+/**
+ * The "Przedłuż" button: a new end date.
+ */
+export const packagesPartialUpdate = async (
+  id: number,
+  patchedExtendPackageRequest?: PatchedExtendPackageRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PackageDetail> => {
+  return apiFetch<PackageDetail>(getPackagesPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedExtendPackageRequest),
+  })
+}
+
+export const getPackagesPartialUpdateMutationKey = () => ['packagesPartialUpdate'] as const
+
+export const getPackagesPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof packagesPartialUpdate>>,
+    TError,
+    PackagesPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof packagesPartialUpdate>>,
+  TError,
+  PackagesPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPackagesPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof packagesPartialUpdate>>,
+    PackagesPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return packagesPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PackagesPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof packagesPartialUpdate>>
+>
+export type PackagesPartialUpdateMutationBody = PatchedExtendPackageRequest | undefined
+export type PackagesPartialUpdateMutationError = ErrorType<unknown>
+export type PackagesPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedExtendPackageRequest
+}
+
+/** The "Przedłuż" button: a new end date. */
+export const usePackagesPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof packagesPartialUpdate>>,
+      TError,
+      PackagesPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof packagesPartialUpdate>>,
+  TError,
+  PackagesPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getPackagesPartialUpdateMutationOptions(options), queryClient)
+}
+export const getPackagesCorrectCreateUrl = (id: number) => {
+  return `/api/packages/${id}/correct/`
+}
+
+/**
+ * The "Popraw liczbę" button: adds or takes off treatments.
+ */
+export const packagesCorrectCreate = async (
+  id: number,
+  correctPackageRequest: CorrectPackageRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PackageDetail> => {
+  return apiFetch<PackageDetail>(getPackagesCorrectCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(correctPackageRequest),
+  })
+}
+
+export const getPackagesCorrectCreateMutationKey = () => ['packagesCorrectCreate'] as const
+
+export const getPackagesCorrectCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof packagesCorrectCreate>>,
+    TError,
+    PackagesCorrectCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof packagesCorrectCreate>>,
+  TError,
+  PackagesCorrectCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPackagesCorrectCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof packagesCorrectCreate>>,
+    PackagesCorrectCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return packagesCorrectCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PackagesCorrectCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof packagesCorrectCreate>>
+>
+export type PackagesCorrectCreateMutationBody = CorrectPackageRequest
+export type PackagesCorrectCreateMutationError = ErrorType<unknown>
+export type PackagesCorrectCreateMutationVariables = { id: number; data: CorrectPackageRequest }
+
+/** The "Popraw liczbę" button: adds or takes off treatments. */
+export const usePackagesCorrectCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof packagesCorrectCreate>>,
+      TError,
+      PackagesCorrectCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof packagesCorrectCreate>>,
+  TError,
+  PackagesCorrectCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getPackagesCorrectCreateMutationOptions(options), queryClient)
+}
+export const getPackagesEndCreateUrl = (id: number) => {
+  return `/api/packages/${id}/end/`
+}
+
+/**
+ * The "Zakończ" button: nothing is left, and a refund is an expense of today.
+ */
+export const packagesEndCreate = async (
+  id: number,
+  endPackageRequest: EndPackageRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PackageDetail> => {
+  return apiFetch<PackageDetail>(getPackagesEndCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(endPackageRequest),
+  })
+}
+
+export const getPackagesEndCreateMutationKey = () => ['packagesEndCreate'] as const
+
+export const getPackagesEndCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof packagesEndCreate>>,
+    TError,
+    PackagesEndCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof packagesEndCreate>>,
+  TError,
+  PackagesEndCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getPackagesEndCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof packagesEndCreate>>,
+    PackagesEndCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return packagesEndCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type PackagesEndCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof packagesEndCreate>>
+>
+export type PackagesEndCreateMutationBody = EndPackageRequest
+export type PackagesEndCreateMutationError = ErrorType<unknown>
+export type PackagesEndCreateMutationVariables = { id: number; data: EndPackageRequest }
+
+/** The "Zakończ" button: nothing is left, and a refund is an expense of today. */
+export const usePackagesEndCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof packagesEndCreate>>,
+      TError,
+      PackagesEndCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof packagesEndCreate>>,
+  TError,
+  PackagesEndCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getPackagesEndCreateMutationOptions(options), queryClient)
+}
 export const getPackagesHistoryListUrl = (id: number) => {
   return `/api/packages/${id}/history/`
 }
 
 /**
- * Karnety of the clients, newest first.
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
  */
 export const packagesHistoryList = async (
   id: number,
@@ -355,7 +737,7 @@ export type PackagesHistoryListQueryResult = NonNullable<
 >
 export type PackagesHistoryListQueryError = ErrorType<unknown>
 
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesHistoryList<
   TData = Awaited<ReturnType<typeof packagesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -377,7 +759,7 @@ export function usePackagesHistoryList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesHistoryList<
   TData = Awaited<ReturnType<typeof packagesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -399,7 +781,7 @@ export function usePackagesHistoryList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesHistoryList<
   TData = Awaited<ReturnType<typeof packagesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -411,7 +793,7 @@ export function usePackagesHistoryList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. */
+/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesHistoryList<
   TData = Awaited<ReturnType<typeof packagesHistoryList>>,
   TError = ErrorType<unknown>,

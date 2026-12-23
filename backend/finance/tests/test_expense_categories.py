@@ -40,7 +40,13 @@ def test_a_new_business_starts_with_the_default_set(owner):
 
     assert [
         (row["name"], [category["name"] for category in row["categories"]]) for row in rows
-    ] == [(default["name"], default.get("categories", [])) for default in default_expense_groups()]
+    ] == [
+        (
+            default["name"],
+            default.get("categories", []) + ([default["refunds"]] if "refunds" in default else []),
+        )
+        for default in default_expense_groups()
+    ]
     assert rows[0]["categories"][0]["name"] == "Czynsz za wynajem"
     assert [row["name"] for row in rows if row["is_system"]] == ["Pracownicy"]
 

@@ -21,6 +21,10 @@ class SystemGroup(models.TextChoices):
     STAFF = "staff", _("Staff costs")
 
 
+class SystemCategory(models.TextChoices):
+    REFUNDS = "refunds", _("Refunds to clients")
+
+
 class ExpenseGroup(OrderedModel):
     """The upper level of expense categories, e.g. "Utrzymanie lokalu"."""
 
@@ -63,6 +67,12 @@ class ExpenseCategory(OrderedModel):
     )
     name = models.CharField(_("name"), max_length=100)
     at_cash_desk = models.BooleanField(_("available at the cash desk"), default=False)
+    # Set for the category the app finds by itself; people may rename, move and use it.
+    system_key = models.CharField(
+        _("system key"), max_length=20, choices=SystemCategory.choices, blank=True, default=""
+    )
+
+    history_hidden_fields = ("position", "system_key")
 
     class Meta:
         verbose_name = _("expense category")
@@ -71,6 +81,11 @@ class ExpenseCategory(OrderedModel):
         constraints = [
             models.UniqueConstraint(
                 "group", Lower("name"), name="finance_expensecategory_unique_name"
+            ),
+            models.UniqueConstraint(
+                fields=["tenant", "system_key"],
+                condition=~Q(system_key=""),
+                name="finance_expensecategory_unique_system_key",
             ),
         ]
 

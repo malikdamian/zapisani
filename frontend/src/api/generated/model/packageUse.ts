@@ -30,8 +30,9 @@ export interface PackageUse {
   /** @nullable */
   readonly staff_member_name: string | null
   /**
-   * Who marked the no-show.
+   * Who entered it: marked the no-show or corrected the number.
    * @nullable
    */
   readonly created_by_name: string | null
+  readonly note: string
 }

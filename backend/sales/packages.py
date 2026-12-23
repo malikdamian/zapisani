@@ -20,6 +20,7 @@ from django.db.models import (
 )
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
+from rest_framework.exceptions import ValidationError
 
 from bookings.models import Booking, BookingItem, BookingStatus
 from clients.models import Client
@@ -61,7 +62,7 @@ def with_counts(packages: QuerySet[Package]) -> CountedPackages:
     return packages.annotate(
         used_count=Coalesce(total(uses, "count"), 0, output_field=IntegerField()),
         used_value=Coalesce(total(uses, "value"), ZERO, output_field=MONEY),
-        paid_total=Coalesce(total(paid, "price"), ZERO, output_field=MONEY),
+        paid_total=F("paid_before") + Coalesce(total(paid, "price"), ZERO, output_field=MONEY),
     )
 
 
@@ -98,6 +99,23 @@ def package_state(package: Package, day: dt.date) -> PackageState:
         owed=max(ZERO, package.price - paid),
         status=status,
     )
+
+
+def check_not_above_total(package: Package) -> None:
+    """After treatments were given back. Someone may have given the same ones back by correcting
+    the number, so the karnet would have more than were bought."""
+    if package_state(package, dt.date.min).left > package.treatments:
+        raise ValidationError(
+            {
+                "package": [
+                    _(
+                        "The number of treatments on karnet %(name)s was corrected, so this one "
+                        "cannot be given back. Correct the number first."
+                    )
+                    % {"name": package.name}
+                ]
+            }
+        )
 
 
 @dataclass

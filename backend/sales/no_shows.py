@@ -12,7 +12,7 @@ from bookings.models import Booking
 from core.models import User
 
 from .models import Package, PackageUse, PackageUseKind
-from .packages import plan_uses
+from .packages import check_not_above_total, plan_uses
 
 
 def lock_packages(booking: Booking) -> None:
@@ -65,3 +65,4 @@ def give_back_no_show(booking: Booking) -> None:
             )
         use.is_cancelled = True
         use.save()
+        check_not_above_total(use.package)

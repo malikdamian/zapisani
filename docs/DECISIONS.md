@@ -423,8 +423,11 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
 - No-show: takes nothing by itself. Marking it offers "Odlicz zabieg z karnetu", unticked (to
   confirm). Such a use has no commission and no revenue. Undoing the no-show gives it back.
 - Ending a karnet early (`manage_finance`) needs a reason. The suggested refund is what was paid
-  minus the value of the treatments used, never below 0, and can be changed (to confirm). It is
-  saved as an expense, from the cash box when paid in cash.
+  minus the value of the treatments used, never below 0, and can be changed up to the amount paid
+  (to confirm). It is an expense of today in the category "Zwroty dla klientek", from the cash box
+  when paid in cash, so today must not be closed in Kasa.
+- `manage_finance` also corrects the number of treatments left, with a note. A treatment given back
+  that way is not given back again by voiding its sale or undoing its no-show.
 - Voiding a sale gives the treatment back. The sale that sold a karnet cannot be voided while
   another active sale used it or paid for it; voiding an instalment makes that amount owed again.
   Neither is possible once the karnet was ended.

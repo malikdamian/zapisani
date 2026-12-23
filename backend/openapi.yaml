@@ -4579,7 +4579,8 @@ paths:
   /api/packages/:
     get:
       operationId: packages_list
-      description: Karnety of the clients, newest first.
+      description: Karnety of the clients, newest first. ``POST`` enters one sold
+        before the switch-over.
       parameters:
       - in: query
         name: client
@@ -4623,10 +4624,37 @@ paths:
                 items:
                   $ref: '#/components/schemas/Package'
           description: ''
+    post:
+      operationId: packages_create
+      description: 'A karnet sold before the switch-over: no sale and no revenue.'
+      tags:
+      - packages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EarlierPackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EarlierPackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EarlierPackageRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageDetail'
+          description: ''
   /api/packages/{id}/:
     get:
       operationId: packages_retrieve
-      description: Karnety of the clients, newest first.
+      description: Karnety of the clients, newest first. ``POST`` enters one sold
+        before the switch-over.
       parameters:
       - in: path
         name: id
@@ -4645,10 +4673,112 @@ paths:
               schema:
                 $ref: '#/components/schemas/PackageDetail'
           description: ''
+    patch:
+      operationId: packages_partial_update
+      description: 'The "Przedłuż" button: a new end date.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this karnet.
+        required: true
+      tags:
+      - packages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedExtendPackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedExtendPackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedExtendPackageRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageDetail'
+          description: ''
+  /api/packages/{id}/correct/:
+    post:
+      operationId: packages_correct_create
+      description: 'The "Popraw liczbę" button: adds or takes off treatments.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this karnet.
+        required: true
+      tags:
+      - packages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectPackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CorrectPackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CorrectPackageRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageDetail'
+          description: ''
+  /api/packages/{id}/end/:
+    post:
+      operationId: packages_end_create
+      description: 'The "Zakończ" button: nothing is left, and a refund is an expense
+        of today.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this karnet.
+        required: true
+      tags:
+      - packages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EndPackageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EndPackageRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EndPackageRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageDetail'
+          description: ''
   /api/packages/{id}/history/:
     get:
       operationId: packages_history_list
-      description: Karnety of the clients, newest first.
+      description: Karnety of the clients, newest first. ``POST`` enters one sold
+        before the switch-over.
       parameters:
       - in: path
         name: id
@@ -10862,6 +10992,21 @@ components:
       required:
       - month
       - week_start
+    CorrectPackageRequest:
+      type: object
+      properties:
+        left:
+          type: integer
+          minimum: 0
+          description: How many treatments should be left, at most the number bought.
+        note:
+          type: string
+          minLength: 1
+          description: Why; shown in the karnet's history.
+          maxLength: 500
+      required:
+      - left
+      - note
     CostsToReplace:
       type: object
       properties:
@@ -11229,6 +11374,56 @@ components:
       description: |-
         * `same_phone` - same phone
         * `same_name` - same name and a similar phone
+    EarlierPackageRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        client:
+          type: integer
+        offer:
+          type: integer
+          nullable: true
+          description: The kind it is; without one send a name and services.
+        name:
+          type: string
+          maxLength: 200
+        services:
+          type: array
+          items:
+            type: integer
+          description: Without a kind.
+        treatments:
+          type: integer
+          maximum: 100
+          minimum: 1
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        used:
+          type: integer
+          minimum: 0
+          description: Treatments already done.
+        owed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: What is still to pay.
+        valid_until:
+          type: string
+          format: date
+        note:
+          type: string
+          maxLength: 2000
+      required:
+      - client
+      - owed
+      - price
+      - treatments
+      - used
+      - valid_until
     EmailStatus:
       type: object
       properties:
@@ -11250,6 +11445,39 @@ components:
       description: |-
         * `smtp` - SMTP
         * `test` - Test
+    EndPackageMethodEnum:
+      enum:
+      - cash
+      - transfer
+      type: string
+      description: |-
+        * `cash` - Cash
+        * `transfer` - Bank transfer
+    EndPackageRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+        refund:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: What the client gets back, at most what was paid; 0 makes no
+            expense.
+        method:
+          allOf:
+          - $ref: '#/components/schemas/EndPackageMethodEnum'
+          default: cash
+          description: |-
+            Cash comes from the cash box.
+
+            * `cash` - Cash
+            * `transfer` - Bank transfer
+      required:
+      - reason
+      - refund
     Expense:
       type: object
       description: |-
@@ -13356,6 +13584,25 @@ components:
           type: string
           format: date-time
           readOnly: true
+        paid_before:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Paid before the switch-over
+        suggested_refund:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What was paid minus the value of the treatments used, never
+            below 0.
+        refund:
+          allOf:
+          - $ref: '#/components/schemas/PackageRefund'
+          nullable: true
+          readOnly: true
+          description: Money given back when it was ended.
         uses:
           type: array
           items:
@@ -13382,11 +13629,14 @@ components:
       - offer
       - owed
       - paid
+      - paid_before
       - payments
       - price
+      - refund
       - service_names
       - services
       - status
+      - suggested_refund
       - treatments
       - used
       - uses
@@ -13531,6 +13781,22 @@ components:
       - methods
       - received_by_name
       - sale
+    PackageRefund:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+      required:
+      - amount
+      - date
+      - method
     PackageStatusEnum:
       enum:
       - active
@@ -13618,7 +13884,10 @@ components:
           type: string
           nullable: true
           readOnly: true
-          description: Who marked the no-show.
+          description: 'Who entered it: marked the no-show or corrected the number.'
+        note:
+          type: string
+          readOnly: true
       required:
       - booking_item
       - count
@@ -13626,6 +13895,7 @@ components:
       - date
       - id
       - kind
+      - note
       - number
       - service_name
       - staff_member
@@ -14324,6 +14594,13 @@ components:
         is_archived:
           type: boolean
           title: Archived
+    PatchedExtendPackageRequest:
+      type: object
+      properties:
+        valid_until:
+          type: string
+          format: date
+          description: Today or later; an expired karnet works again.
     PatchedMeUpdateRequest:
       type: object
       properties:

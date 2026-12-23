@@ -432,7 +432,7 @@ def _check_payments(payments: list[PaymentInput], total: Decimal) -> None:
         raise ValidationError({"payments": errors})
 
 
-def _check_day_open(tenant: Tenant, day: dt.date) -> None:
+def check_day_open(tenant: Tenant, day: dt.date) -> None:
     if active_closes(tenant).filter(date=day).exists():
         raise ValidationError(
             {"date": [_("This day is closed in Kasa. Reopen it first to change its money.")]}
@@ -498,7 +498,7 @@ def create_sale(
         _check_vouchers(tenant, payments, payable, built, day)
         if built.warnings and not accept_warnings:
             raise ValidationError({"warnings": built.warnings})
-        _check_day_open(tenant, day)
+        check_day_open(tenant, day)
         check_pay_open(tenant, performed_on)
         if booking is not None and data.version is not None:
             booking = complete_by_checkout(booking, data.version, membership.user)
@@ -551,7 +551,7 @@ def void_sale(membership: Membership, sale: Sale, reason: str) -> Sale:
         sale = Sale.objects.select_for_update().get(pk=sale.pk)
         if sale.is_voided:
             raise ValidationError({"sale": [_("This sale is already voided.")]})
-        _check_day_open(sale.tenant, sale.date)
+        check_day_open(sale.tenant, sale.date)
         check_pay_open(sale.tenant, sale.performed_on)
         void_packages(sale, membership.user, reason)
         for voucher in Voucher.objects.select_for_update().filter(sale=sale):
