@@ -462,6 +462,11 @@ paths:
         5 minutes.
       parameters:
       - in: query
+        name: booking
+        schema:
+          type: integer
+        description: The visit being moved, whose own time counts as free.
+      - in: query
         name: date
         schema:
           type: string

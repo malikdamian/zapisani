@@ -314,10 +314,16 @@ def _covered(shifts: list[WorkShift], start: dt.datetime, end: dt.datetime) -> b
 
 
 def free_slots(
-    tenant: Tenant, person: StaffMember, service: Service, date: dt.date, duration: int
+    tenant: Tenant,
+    person: StaffMember,
+    service: Service,
+    date: dt.date,
+    duration: int,
+    moving: Booking | None = None,
 ) -> list[dt.datetime]:
     """Start times on ``date`` when the service fits: in the person's shifts, without her other
-    visits and blocks, with a free station when the service needs one. Every 5 minutes."""
+    visits and blocks, with a free station when the service needs one. Every 5 minutes. The time
+    and station of the visit being moved count as free."""
     zone = ZoneInfo(tenant.time_zone)
     if opening(tenant, date, date).hours_on(date) is None or is_off(person, date):
         return []
@@ -325,7 +331,9 @@ def free_slots(
     shifts = WorkShift.objects.filter(staff_member=person, date=date).order_by("start_time")
     day_start = dt.datetime.combine(date, dt.time(), zone)
     day_end = dt.datetime.combine(date + dt.timedelta(days=1), dt.time(), zone)
-    items = active_items(tenant).filter(starts_at__lt=day_end, ends_at__gt=day_start)
+    items = active_items(tenant, exclude=moving).filter(
+        starts_at__lt=day_end, ends_at__gt=day_start
+    )
     person_busy = [(item.starts_at, item.ends_at) for item in items.filter(staff_member=person)]
     person_busy += [
         (block.starts_at, block.ends_at)
