@@ -28,7 +28,7 @@ import type {
 } from '../../../api/generated/model'
 import { formatMoney } from '../../../lib/format'
 import { useCurrentUser } from '../../../auth/useMe'
-import { parseAmount } from '../../../lib/money'
+import { amountInputValue, parseAmount } from '../../../lib/money'
 import { apiCents, closePreview, differenceColor, optionItems, typedCents } from './cashDesk'
 import { Figure } from './Figure'
 import { useRefreshCashDesk } from './queries'
@@ -90,12 +90,13 @@ function CloseDayForm({ day, options, date, onDone }: FormProps) {
   const own = options.people.find((person) => person.id === me.staff_member)
   const { t } = useTranslation()
   const refresh = useRefreshCashDesk()
-  const needsOpening = day.opening_cash === null
+  const needsOpening = day.opening_cash_editable
   const schema = useSchema(needsOpening)
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      opening_cash: '',
+      // Kept from before the day was reopened.
+      opening_cash: needsOpening ? amountInputValue(day.opening_cash) : '',
       counted_cash: '',
       left_cash: '',
       staff_member: own ? String(own.id) : '',

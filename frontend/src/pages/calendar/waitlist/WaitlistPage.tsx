@@ -166,6 +166,7 @@ function Waitlist() {
       ) : (
         <DataTable<WaitlistEntry>
           records={shown}
+          noRecordsText={t('waitlist.empty')}
           withTableBorder
           borderRadius="md"
           verticalSpacing="sm"

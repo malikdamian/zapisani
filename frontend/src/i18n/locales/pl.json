@@ -2545,6 +2545,11 @@
       "csv": "CSV"
     }
   },
+  "notFound": {
+    "title": "Nie ma takiej strony",
+    "description": "Adres jest nieprawidłowy albo strona została przeniesiona.",
+    "calendar": "Przejdź do kalendarza"
+  },
   "errors": {
     "title": "Coś poszło nie tak",
     "generic": "Coś poszło nie tak. Spróbuj ponownie.",
