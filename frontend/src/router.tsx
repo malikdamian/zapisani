@@ -180,6 +180,30 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
           messagesTabs.log,
           async () => (await import('./pages/messages/log/MessageLogPage')).MessageLogPage,
         ),
+        {
+          path: messagesTabs.campaigns.path,
+          element: (
+            <RequirePermission anyOf={messagesTabs.campaigns.anyOf}>
+              <Outlet />
+            </RequirePermission>
+          ),
+          children: [
+            {
+              index: true,
+              lazy: {
+                Component: async () =>
+                  (await import('./pages/messages/campaigns/CampaignsPage')).CampaignsPage,
+              },
+            },
+            {
+              path: ':campaignId',
+              lazy: {
+                Component: async () =>
+                  (await import('./pages/messages/campaigns/CampaignPage')).CampaignPage,
+              },
+            },
+          ],
+        },
         tabRoute(
           messagesTabs.templates,
           async () => (await import('./pages/messages/templates/TemplatesPage')).TemplatesPage,

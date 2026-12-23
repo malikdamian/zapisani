@@ -4,7 +4,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { apiErrorMessages } from '../../api/client'
-import { useMessagingTestCreate } from '../../api/generated/messaging/messaging'
+import {
+  useMessagingCampaignsTestCreate,
+  useMessagingTestCreate,
+} from '../../api/generated/messaging/messaging'
+import type { TestMessage } from '../../api/generated/model'
 import { useCurrentUser } from '../../auth/useMe'
 import { formatPhone } from '../../lib/format'
 
@@ -16,19 +20,21 @@ type Props = {
   /** The template being edited; without it a short test text goes. */
   subject?: string
   text?: string
+  /** A saved promotion to try out, instead of the texts above. */
+  campaign?: number
   onClose: () => void
 }
 
 /** "Wyślij próbny SMS / e-mail": the text with the sample visit, to the person's own phone or
  * e-mail address. */
-export function TestMessageModal({ channel, subject = '', text = '', onClose }: Props) {
+export function TestMessageModal({ channel, subject = '', text = '', campaign, onClose }: Props) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const [phone, setPhone] = useState(() => localStorage.getItem(PHONE_KEY) ?? '')
-  const send = useMessagingTestCreate({
+  const options = {
     mutation: {
       meta: { errorHandledInline: true },
-      onSuccess: (sent) => {
+      onSuccess: (sent: TestMessage) => {
         if (channel === 'sms') localStorage.setItem(PHONE_KEY, phone)
         notifications.show({
           color: 'green',
@@ -39,7 +45,10 @@ export function TestMessageModal({ channel, subject = '', text = '', onClose }: 
         onClose()
       },
     },
-  })
+  }
+  const sendText = useMessagingTestCreate(options)
+  const sendCampaign = useMessagingCampaignsTestCreate(options)
+  const send = campaign === undefined ? sendText : sendCampaign
   const errors = apiErrorMessages(send.error)
 
   return (
@@ -51,7 +60,11 @@ export function TestMessageModal({ channel, subject = '', text = '', onClose }: 
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          send.mutate({ data: { channel, subject, text, phone } })
+          if (campaign === undefined) {
+            sendText.mutate({ data: { channel, subject, text, phone } })
+          } else {
+            sendCampaign.mutate({ id: campaign, data: { phone } })
+          }
         }}
       >
         <Stack>

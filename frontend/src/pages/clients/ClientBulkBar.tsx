@@ -11,6 +11,9 @@ type Props = {
   tags: readonly ClientTag[]
   canManage: boolean
   canExport: boolean
+  /** Opens a new promotion for the ticked clients; left out without the permission. */
+  onCampaign?: () => void
+  campaignPending: boolean
   pending: boolean
   exporting: boolean
   onAction: (action: ClientBulkActionEnum, tag?: number) => void
@@ -22,6 +25,7 @@ type Props = {
 export function ClientBulkBar(props: Props) {
   const { selected, tags, canManage, canExport, pending, exporting, onAction, onExport, onClear } =
     props
+  const { onCampaign, campaignPending } = props
   const { t } = useTranslation()
   const [tagAction, setTagAction] = useState<TagAction>()
   const [tag, setTag] = useState<string | null>(null)
@@ -44,6 +48,11 @@ export function ClientBulkBar(props: Props) {
           {t('clients.bulk.selected', { count: selected.length })}
         </Text>
         <Group gap="xs">
+          {onCampaign && (
+            <Button size="xs" variant="default" loading={campaignPending} onClick={onCampaign}>
+              {t('clients.bulk.campaign')}
+            </Button>
+          )}
           {canManage && (
             <>
               <Button size="xs" variant="default" onClick={() => openTagAction('add_tag')}>
