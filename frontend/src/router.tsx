@@ -292,7 +292,12 @@ export const router = createBrowserRouter([
                 path: '/stations',
                 element: <Navigate to={servicesTabs.stations.path} replace />,
               },
-              { path: '*', element: <Navigate to="/" replace /> },
+              {
+                path: '*',
+                lazy: {
+                  Component: async () => (await import('./pages/NotFoundPage')).NotFoundPage,
+                },
+              },
             ],
           },
         ],

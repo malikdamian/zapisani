@@ -1,12 +1,16 @@
 import {
+  Alert,
   createTheme,
   Drawer,
   Modal,
   NavLink,
+  Notification,
   type CSSVariablesResolver,
   type MantineColorsTuple,
   rem,
 } from '@mantine/core'
+
+import i18n from './i18n'
 
 // Shades around the prototype's teal #0f5f59 (index 7).
 const brand: MantineColorsTuple = [
@@ -24,6 +28,9 @@ const brand: MantineColorsTuple = [
 
 const fontFamily = "'Inter Variable', system-ui, sans-serif"
 
+// Mantine's "×" buttons have no name of their own for screen readers.
+const closeButtonProps = { 'aria-label': i18n.t('common.close') }
+
 export const theme = createTheme({
   primaryColor: 'brand',
   primaryShade: 7,
@@ -33,8 +40,16 @@ export const theme = createTheme({
   defaultRadius: 'md',
   components: {
     NavLink: NavLink.extend({ styles: { root: { borderRadius: 'var(--mantine-radius-md)' } } }),
-    Modal: Modal.extend({ styles: { title: { fontWeight: 700, fontSize: rem(18) } } }),
-    Drawer: Drawer.extend({ styles: { title: { fontWeight: 700, fontSize: rem(18) } } }),
+    Alert: Alert.extend({ defaultProps: { closeButtonLabel: i18n.t('common.close') } }),
+    Modal: Modal.extend({
+      defaultProps: { closeButtonProps },
+      styles: { title: { fontWeight: 700, fontSize: rem(18) } },
+    }),
+    Drawer: Drawer.extend({
+      defaultProps: { closeButtonProps },
+      styles: { title: { fontWeight: 700, fontSize: rem(18) } },
+    }),
+    Notification: Notification.extend({ defaultProps: { closeButtonProps } }),
   },
 })
 
