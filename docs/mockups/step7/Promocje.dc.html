@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Promocje</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 760px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="Promocje.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">SMS i e-mail</h1>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e4df"><a href="#" style="padding: 10px 16px; color: #1d1d1b">Wiadomości</a><a href="Promocje.dc.html" style="padding: 10px 16px; color: #1d1d1b; border-bottom: 2px solid #0f5f57; font-weight: 500">Promocje</a><a href="#" style="padding: 10px 16px; color: #1d1d1b">Szablony</a><a href="#" style="padding: 10px 16px; color: #1d1d1b">Ustawienia</a></div>
+
+<div style="display: flex; gap: 12px; align-items: center"><span style="color: #5f5f5a; font-size: 13px; font-size: 14px">Jeden SMS do wybranych klientek, które zgodziły się na promocje.</span><span style="flex: 1"></span><a href="NowaPromocja.dc.html" style="box-sizing: border-box; height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; color: #fff">+ Nowa promocja</a></div>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; display: flex; gap: 14px; align-items: center; padding: 14px 18px"><div style="flex: 1"><strong>148 z 412 klientek zgodziło się na promocje SMS-em</strong><div style="color: #5f5f5a; font-size: 13px; margin-top: 2px">O zgodę najlepiej zapytać podczas wizyty. SMS-em o nią nie prosimy, bo to też marketing.</div></div><a href="#" style="box-sizing: border-box; height: 36px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center">Pokaż klientki bez zgody</a></div>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px">
+<div style="display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr 1.2fr 100px 40px; gap: 12px; padding: 10px 18px; font-size: 12px; color: #5f5f5a; border-bottom: 1px solid #e4e4df"><span>Promocja</span><span>Kiedy</span><span>Klientki</span><span>Dostarczone</span><span>Umówiły się w 14 dni</span><span style="text-align: right">Koszt</span><span></span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4"><a href="{{r.href}}" style="color: #1d1d1b; display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr 1.2fr 100px 40px; gap: 12px; padding: 14px 18px; align-items: center; border-bottom: 1px solid #f0f0ec">
+<div><div style="font-weight: 600">{{r.name}}</div><div style="color: #5f5f5a; font-size: 13px">{{r.who}}</div></div>
+<div><span style="display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: {{r.bg}}; color: {{r.fg}}">{{r.status}}</span><div style="color: #5f5f5a; font-size: 13px; margin-top: 3px">{{r.when}}</div></div>
+<span>{{r.count}}</span><span>{{r.delivered}}</span><span>{{r.booked}}</span><span style="text-align: right; font-weight: 600">{{r.cost}}</span><span style="color: #5f5f5a; text-align: right">›</span>
+</a></sc-for>
+</div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+
+class Component extends DCLogic {
+  renderVals() {
+    const S = { draft: ['Szkic', '#ecece7', '#4a4a45'], plan: ['Zaplanowana', '#e3effd', '#1e4e8c'], sent: ['Wysłana', '#e7f5ec', '#166534'], stop: ['Zatrzymana', '#fdecea', '#9b1c1c'] };
+    const D = [
+      ['Laser przed świętami', 'laser · ponad 60 dni temu', 'draft', 'zmieniona dziś, 9:40', '–', '–', '–', '–', 'NowaPromocja.dc.html'],
+      ['Brwi w styczniu', 'brwi i rzęsy · bez umówionej wizyty', 'plan', 'pon 4.01, 10:00', '37', '–', '–', 'ok. 5,92 zł', '#'],
+      ['Czarny tydzień', 'wszystkie ze zgodą', 'sent', 'pon 23.11, 11:00', '142', '138', '19', '45,44 zł', 'WynikPromocji.dc.html'],
+      ['Wolne terminy na pedicure', 'pedicure · ostatnie 90 dni', 'stop', 'wt 10.11, 12:30', '12 z 48', '12', '2', '1,92 zł', '#']
+    ];
+    return { rows: D.map((d) => ({ name: d[0], who: d[1], status: S[d[2]][0], bg: S[d[2]][1], fg: S[d[2]][2], when: d[3], count: d[4], delivered: d[5], booked: d[6], cost: d[7], href: d[8] })) };
+  }
+}
+
+</script>
+</body>
+</html>

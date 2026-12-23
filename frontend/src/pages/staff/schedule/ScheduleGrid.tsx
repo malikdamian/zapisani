@@ -31,6 +31,7 @@ import {
   shiftLabel,
   type Times,
 } from './schedule'
+import { useGridSelection } from './useGridSelection'
 
 export type ScheduleViewProps = {
   days: Day[]
@@ -46,26 +47,24 @@ export type ScheduleViewProps = {
   saving: boolean
 }
 
-/** The month as people × days. Selected days get hours or are cleared together. */
-/** ``perDay`` (people at work each day) only when the user sees the whole team. */
 // A whole month fits a 1440 px screen next to the menu.
 const NAME_WIDTH = 140
 const HOURS_WIDTH = 64
 const DAY_WIDTH = 30
 
+/** The month as people × days. Selected days get hours or are cleared together.
+ * ``perDay`` (people at work each day) only when the user sees the whole team. */
 export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<string, number> }) {
   const { days, people, opening, cells, daysOff, totals, perDay, canEdit } = props
   const { t } = useTranslation()
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
-
-  const toggle = (keys: string[], value: boolean) =>
-    setSelected((current) => {
-      const next = new Set(current)
-      for (const key of keys) {
-        if (value) next.add(key)
-        else next.delete(key)
-      }
-      return next
+  const editable = new Set(people.filter(canEdit).map((person) => person.id))
+  const canSelect = ({ person, date }: Cell) => editable.has(person) && Boolean(opening.get(date))
+  const { table, selected, shown, isDragging, toggle, clear, onPointerDown, onClick } =
+    useGridSelection({
+      people: people.map((person) => person.id),
+      dates: days.map((day) => day.date),
+      canSelect,
+      stickyWidth: NAME_WIDTH,
     })
   const openDays = (person: StaffMember) =>
     days.filter((day) => opening.get(day.date)).map((day) => cellKey(person.id, day.date))
@@ -80,33 +79,63 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
         <SelectionActions
           {...props}
           count={selected.size}
-          apply={(fill) =>
-            props.save(changeCells(selection, fill, opening), () => setSelected(new Set()))
-          }
-          unselect={() => setSelected(new Set())}
+          apply={(fill) => props.save(changeCells(selection, fill, opening), clear)}
+          unselect={clear}
         />
       )}
       <Table.ScrollContainer minWidth={NAME_WIDTH + HOURS_WIDTH + days.length * DAY_WIDTH}>
-        <Table withTableBorder withColumnBorders verticalSpacing={0} horizontalSpacing="xs">
+        <Table
+          ref={table}
+          className={classes.grid}
+          data-dragging={isDragging || undefined}
+          withTableBorder
+          withColumnBorders
+          verticalSpacing={0}
+          horizontalSpacing="xs"
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th className={classes.name}>{t('staff.schedule.person')}</Table.Th>
-              {days.map((day) => (
-                <Table.Th key={day.date} ta="center" px={0}>
-                  <Text size="xs" c="dimmed">
-                    {formatWeekdayShort(day.weekday)}
-                  </Text>
-                  <Text size="sm" fw={600} c={opening.get(day.date) ? undefined : 'dimmed'}>
-                    {day.day}
-                  </Text>
-                </Table.Th>
-              ))}
+              {days.map((day) => {
+                const keys = people
+                  .filter((person) => canSelect({ person: person.id, date: day.date }))
+                  .map((person) => cellKey(person.id, day.date))
+                const all = keys.length > 0 && keys.every((key) => selected.has(key))
+                const label = (
+                  <>
+                    <Text size="xs" c="dimmed">
+                      {formatWeekdayShort(day.weekday)}
+                    </Text>
+                    <Text size="sm" fw={600} c={opening.get(day.date) ? undefined : 'dimmed'}>
+                      {day.day}
+                    </Text>
+                  </>
+                )
+                return (
+                  <Table.Th key={day.date} ta="center" px={0}>
+                    {keys.length > 0 ? (
+                      <UnstyledButton
+                        w="100%"
+                        ta="center"
+                        aria-pressed={all}
+                        aria-label={t('staff.schedule.selectDay', {
+                          date: formatDayOfMonth(day.date),
+                        })}
+                        onClick={() => toggle(keys, !all)}
+                      >
+                        {label}
+                      </UnstyledButton>
+                    ) : (
+                      label
+                    )}
+                  </Table.Th>
+                )
+              })}
               <Table.Th ta="right">{t('staff.schedule.hours')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {people.map((person) => {
-              const editable = canEdit(person)
               const rowKeys = openDays(person)
               const rowSelected = rowKeys.length > 0 && rowKeys.every((key) => selected.has(key))
               const name = fullName(person)
@@ -114,7 +143,7 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
                 <Table.Tr key={person.id} style={person.is_active ? undefined : { opacity: 0.6 }}>
                   <Table.Td className={classes.name}>
                     <UnstyledButton
-                      disabled={!editable}
+                      disabled={!editable.has(person.id)}
                       onClick={() => toggle(rowKeys, !rowSelected)}
                       aria-label={t('staff.schedule.selectRow', { name })}
                     >
@@ -127,6 +156,7 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
                     </UnstyledButton>
                   </Table.Td>
                   {days.map((day) => {
+                    const cell = { person: person.id, date: day.date }
                     const key = cellKey(person.id, day.date)
                     const shifts = cells.get(key) ?? []
                     const open = opening.get(day.date)
@@ -164,18 +194,21 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
                         data-closed={open ? undefined : true}
                         data-off={off || undefined}
                         data-kind-hidden={(off && !kind) || undefined}
-                        data-selected={selected.has(key) || undefined}
+                        data-selected={shown.has(key) || undefined}
+                        data-person={person.id}
+                        data-date={day.date}
                         style={worked ? { backgroundColor: person.color } : undefined}
                       >
-                        {editable && open ? (
+                        {canSelect(cell) ? (
                           <UnstyledButton
                             className={classes.cellButton}
-                            aria-pressed={selected.has(key)}
+                            aria-pressed={shown.has(key)}
                             aria-label={t('staff.schedule.cell', {
                               name,
                               date: formatDayOfMonth(day.date),
                             })}
-                            onClick={() => toggle([key], !selected.has(key))}
+                            onPointerDown={(event) => onPointerDown(event, cell)}
+                            onClick={(event) => onClick(cell, event.shiftKey)}
                           >
                             {labels}
                           </UnstyledButton>

@@ -113,6 +113,41 @@ export function presets(shifts: readonly WorkShift[], limit = 3): Times[] {
 
 export type Cell = { person: number; date: string }
 
+/** Two corners of a rectangle of the grid, in any order. */
+export type Area = { from: Cell; to: Cell }
+
+/** The keys of the cells between the two corners, without those that cannot be selected.
+ * ``people`` and ``dates`` are the rows and columns in the order they are shown. */
+export function areaCells(
+  { from, to }: Area,
+  people: readonly number[],
+  dates: readonly string[],
+  canSelect: (cell: Cell) => boolean,
+): string[] {
+  const between = <T>(items: readonly T[], one: T, other: T): readonly T[] => {
+    const ends = [items.indexOf(one), items.indexOf(other)]
+    return ends.includes(-1) ? [] : items.slice(Math.min(...ends), Math.max(...ends) + 1)
+  }
+  const columns = between(dates, from.date, to.date)
+  return between(people, from.person, to.person).flatMap((person) =>
+    columns.filter((date) => canSelect({ person, date })).map((date) => cellKey(person, date)),
+  )
+}
+
+/** The selection with these cells added or taken away. */
+export function withCells(
+  selected: ReadonlySet<string>,
+  keys: readonly string[],
+  add: boolean,
+): ReadonlySet<string> {
+  const next = new Set(selected)
+  for (const key of keys) {
+    if (add) next.add(key)
+    else next.delete(key)
+  }
+  return next
+}
+
 /** What to put in the selected days: nothing, the opening hours of each day, or set times. */
 export type Fill = { kind: 'clear' } | { kind: 'openingHours' } | ({ kind: 'times' } & Times)
 
