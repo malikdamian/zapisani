@@ -258,6 +258,19 @@ def test_a_visit_paid_only_with_a_karnet(reception, salon):
     assert booking.status == BookingStatus.COMPLETED
 
 
+def test_the_visit_says_how_many_treatments_are_left(owner, api_client_for, salon):
+    package = make_package(salon)
+    booking = visit(salon)
+    post(owner, booking, payments=[by_karnet(package)])
+    url = reverse("booking-detail", kwargs={"pk": booking.pk})
+    without = api_client_for(salon.tenant, Role.STAFF, [Perm.VIEW_ALL_BOOKINGS])
+
+    (payment,) = owner.get(url).json()["sale"]["payments"]
+
+    assert payment["package"] == {"name": package.name, "treatments": 6, "left": 5}
+    assert without.get(url).json()["sale"]["payments"] == []
+
+
 def test_a_karnet_and_other_payments_together(owner, salon):
     """Card and cash pay for the pedicure and the cream only."""
     package = make_package(salon)

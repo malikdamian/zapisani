@@ -157,7 +157,13 @@ def test_closed_visit_money_shows_in_revenue_and_in_todays_cash_desk(owner, salo
     assert (cash["cash_received"], cash["cash_change"]) == ("200.00", "80.00")
     panel = owner.get(reverse("booking-detail", args=[sale["booking"]])).json()["sale"]
     assert panel["payments"] == [
-        {"method": "cash", "amount": "120.00", "cash_received": "200.00", "change": "80.00"}
+        {
+            "method": "cash",
+            "amount": "120.00",
+            "cash_received": "200.00",
+            "change": "80.00",
+            "package": None,
+        }
     ]
 
 
@@ -670,7 +676,15 @@ def test_the_visit_shows_its_checkout(owner, salon):
         "date": sale["date"],
         "total": "120.00",
         "received_by_name": "Ola Nowak",
-        "payments": [{"method": "card", "amount": "120.00", "cash_received": None, "change": None}],
+        "payments": [
+            {
+                "method": "card",
+                "amount": "120.00",
+                "cash_received": None,
+                "change": None,
+                "package": None,
+            }
+        ],
         "items": [{"booking_item": booking.items.get().pk, "price": "120.00"}],
     }
 

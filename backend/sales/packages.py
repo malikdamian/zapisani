@@ -7,11 +7,21 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
-from django.db.models import DecimalField, F, IntegerField, OuterRef, Q, QuerySet, Subquery, Sum
+from django.db.models import (
+    Count,
+    DecimalField,
+    F,
+    IntegerField,
+    OuterRef,
+    Q,
+    QuerySet,
+    Subquery,
+    Sum,
+)
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
 
-from bookings.models import Booking
+from bookings.models import Booking, BookingItem, BookingStatus
 from clients.models import Client
 from clients.text import fold
 from core.models import Tenant
@@ -196,11 +206,34 @@ def finished(packages: CountedPackages, day: dt.date) -> CountedPackages:
     )
 
 
-def fitting(client: Client, service: Service, day: dt.date) -> CountedPackages:
-    """The client's karnety that can pay for the service on that day, the one ending first on
-    top: it is the one checkout chooses."""
+def fitting(client: Client, day: dt.date, service: Service | None = None) -> CountedPackages:
+    """The client's karnety that can pay for the service on that day, or for any service. The one
+    ending first is on top: it is the one checkout chooses."""
     mine = with_counts(Package.objects.for_tenant(client.tenant).filter(client=client))
-    return active(mine, day).filter(services=service).order_by("valid_until", "pk")
+    packages = active(mine, day).order_by("valid_until", "pk")
+    if service is not None:
+        packages = packages.filter(services=service)
+    return packages
+
+
+def with_booked(packages: CountedPackages) -> CountedPackages:
+    """Adds ``booked_count``: the services in the client's open visits that the karnet includes."""
+    services = Package.services.through.objects.filter(package=OuterRef(OuterRef("pk")))
+    booked = (
+        BookingItem.objects.filter(
+            booking__client=OuterRef("client"),
+            booking__status__in=[BookingStatus.SCHEDULED, BookingStatus.CONFIRMED],
+            service__in=services.values("service"),
+        )
+        .order_by()
+        .values("booking__client")
+        .annotate(total=Count("pk"))
+        .values("total")
+    )
+    counted: CountedPackages = packages.annotate(
+        booked_count=Coalesce(Subquery(booked), 0, output_field=IntegerField())
+    )
+    return counted
 
 
 def search(packages: CountedPackages, text: str) -> CountedPackages:

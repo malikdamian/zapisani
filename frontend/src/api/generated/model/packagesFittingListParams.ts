@@ -9,5 +9,6 @@ export type PackagesFittingListParams = {
   client: number
   /** The day of the visit; today if empty. */
   date?: string
-  service: number
+  /** Only karnety with this service. */
+  service?: number
 }
