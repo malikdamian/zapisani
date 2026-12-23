@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Me, OpeningHours, StaffMember, WorkShift } from '../../../api/generated/model'
 import {
   addMonths,
+  areaCells,
   byCell,
   canEdit,
   cellErrors,
@@ -16,6 +17,7 @@ import {
   scheduledPeople,
   shiftLabel,
   weeksOfMonth,
+  withCells,
 } from './schedule'
 
 let nextId = 1
@@ -199,5 +201,61 @@ describe('cellErrors', () => {
       '2 2027-02-07: W tym dniu salon jest zamknięty.',
     ])
     expect(cellErrors({ month: ['x'] }, cells, () => '')).toEqual([])
+  })
+})
+
+describe('areaCells', () => {
+  const dates = ['2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08', '2027-02-09']
+  // Shown in this order; person 7 cannot be edited and the salon is closed on Sunday 7.02.
+  const people = [4, 7, 2]
+  const canSelect = ({ person, date }: { person: number; date: string }) =>
+    person !== 7 && date !== '2027-02-07'
+  const area = (from: [number, number], to: [number, number]) =>
+    areaCells(
+      {
+        from: { person: from[0], date: dates[from[1]] },
+        to: { person: to[0], date: dates[to[1]] },
+      },
+      people,
+      dates,
+      canSelect,
+    )
+
+  it('takes the days of one person between two cells', () => {
+    expect(area([4, 0], [4, 1])).toEqual(['4:2027-02-05', '4:2027-02-06'])
+    expect(area([4, 3], [4, 3])).toEqual(['4:2027-02-08'])
+  })
+
+  it('skips closed days, also inside the area', () => {
+    expect(area([4, 1], [4, 3])).toEqual(['4:2027-02-06', '4:2027-02-08'])
+  })
+
+  it('takes the same days of every row and skips people who cannot be edited', () => {
+    expect(area([4, 0], [2, 1])).toEqual([
+      '4:2027-02-05',
+      '4:2027-02-06',
+      '2:2027-02-05',
+      '2:2027-02-06',
+    ])
+  })
+
+  it('works backwards', () => {
+    expect(area([2, 4], [4, 1])).toEqual(area([4, 1], [2, 4]))
+    expect(area([4, 3], [4, 0])).toEqual(area([4, 0], [4, 3]))
+  })
+
+  it('may end on a day or a person that cannot be selected', () => {
+    expect(area([4, 1], [4, 2])).toEqual(['4:2027-02-06'])
+    expect(area([4, 0], [7, 0])).toEqual(['4:2027-02-05'])
+  })
+})
+
+describe('withCells', () => {
+  it('adds to the selection or takes away from it', () => {
+    const selected = new Set(['1:a', '1:b'])
+
+    expect([...withCells(selected, ['1:b', '1:c'], true)]).toEqual(['1:a', '1:b', '1:c'])
+    expect([...withCells(selected, ['1:b', '1:c'], false)]).toEqual(['1:a'])
+    expect(selected.size).toBe(2)
   })
 })
