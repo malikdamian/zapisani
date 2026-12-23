@@ -22,4 +22,11 @@ export interface ServiceBulkRequest {
    * @nullable
    */
   resource_type?: number | null
+  /**
+   * Null: the services have no return interval.
+   * @minimum 1
+   * @maximum 52
+   * @nullable
+   */
+  return_weeks?: number | null
 }

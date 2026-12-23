@@ -27,7 +27,7 @@ from core.api import (
 from core.ordering import next_position
 from core.permissions import current_membership
 
-from .models import ResourceType, Service, ServiceCategory, ServiceVatRate
+from .models import MAX_RETURN_WEEKS, ResourceType, Service, ServiceCategory, ServiceVatRate
 from .package_vat import check_package_vat
 from .stations_api import STATION_PERMISSIONS
 
@@ -47,6 +47,7 @@ class ServiceSerializer(TenantScopedModelSerializer[Service]):
             "price_max",
             "vat_rate",
             "resource_type",
+            "return_weeks",
             "description",
             "is_online_bookable",
             "requires_consent",
@@ -67,6 +68,11 @@ class ServiceSerializer(TenantScopedModelSerializer[Service]):
                 "help_text": "Set for a price range such as 150-250 zł; higher than the price.",
             },
             "resource_type": {"help_text": "The station type the service needs, if any."},
+            "return_weeks": {
+                "min_value": 1,
+                "max_value": MAX_RETURN_WEEKS,
+                "help_text": "Weeks until the client should come back; empty: no interval.",
+            },
             "is_online_bookable": {"help_text": "Stored now, used by online booking (Phase 2)."},
             "requires_consent": {"help_text": "Stored now, used by consent signing (Phase 2)."},
             "external_id": {"help_text": "The code of the service in Beautymanago."},
@@ -241,7 +247,7 @@ class ServiceCategoryViewSet(
 
 
 MAX_BULK = 500
-BULK_FIELDS = ("vat_rate", "requires_consent", "resource_type")
+BULK_FIELDS = ("vat_rate", "requires_consent", "resource_type", "return_weeks")
 
 
 class ServiceBulkSerializer(TenantScopedSerializer[None]):
@@ -255,6 +261,13 @@ class ServiceBulkSerializer(TenantScopedSerializer[None]):
         required=False,
         allow_null=True,
         help_text="Null: the services need no station.",
+    )
+    return_weeks = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        min_value=1,
+        max_value=MAX_RETURN_WEEKS,
+        help_text="Null: the services have no return interval.",
     )
 
     def validate_resource_type(self, station_type: ResourceType | None) -> ResourceType | None:
@@ -305,8 +318,9 @@ class ServiceViewSet(
     @extend_schema(request=ServiceBulkSerializer, responses={204: None})
     @action(detail=False, methods=["post"])
     def bulk(self, request: Request) -> Response:
-        """Sets the VAT rate, the consent or the station type of many services: all of them or
-        none (FIX-8). Items already sold keep the VAT they were sold with."""
+        """Sets the VAT rate, the consent, the station type or the return interval of many
+        services: all of them or none (FIX-8). Items already sold keep the VAT they were sold
+        with."""
         data = ServiceBulkSerializer(data=request.data, context=self.get_serializer_context())
         data.is_valid(raise_exception=True)
         values = data.validated_data

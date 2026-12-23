@@ -8,6 +8,8 @@ from django.utils.translation import pgettext_lazy
 
 from core.models import OrderedModel, TenantScopedModel
 
+MAX_RETURN_WEEKS = 52
+
 
 class ResourceType(OrderedModel):
     """A kind of station, e.g. "Manicure". Its units are the ``Resource`` rows."""
@@ -131,6 +133,10 @@ class Service(OrderedModel):
         verbose_name=_("station type"),
     )
     description = models.TextField(_("description"), blank=True, default="")
+    # After how many weeks the client should come back; empty when there is no rule.
+    return_weeks = models.PositiveSmallIntegerField(
+        _("next visit after (weeks)"), null=True, blank=True
+    )
     # Stored now, used by online booking and consents in Phase 2.
     is_online_bookable = models.BooleanField(_("available online"), default=False)
     requires_consent = models.BooleanField(_("requires consent"), default=False)
@@ -166,6 +172,11 @@ class Service(OrderedModel):
             models.CheckConstraint(
                 condition=Q(duration_minutes__isnull=True) | Q(duration_minutes__gt=0),
                 name="services_service_duration_positive",
+            ),
+            models.CheckConstraint(
+                condition=Q(return_weeks__isnull=True)
+                | Q(return_weeks__gte=1, return_weeks__lte=MAX_RETURN_WEEKS),
+                name="services_service_return_weeks_in_a_year",
             ),
         ]
 

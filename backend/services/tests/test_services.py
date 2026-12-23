@@ -267,6 +267,7 @@ def test_a_new_service_goes_to_the_end_of_its_category(owner, tenant_a):
         "price_max": "250.00",
         "vat_rate": "8",
         "resource_type": manicure.pk,
+            "return_weeks": None,
         "description": "Z zdjęciem hybrydy.",
         "is_online_bookable": True,
         "requires_consent": True,
@@ -475,6 +476,47 @@ def test_a_whole_category_gets_a_vat_rate_consent_and_station_type_at_once(owner
     assert bulk(owner, [first], resource_type=None).status_code == 204
     first.refresh_from_db()
     assert first.resource_type is None
+
+
+def test_a_return_interval_is_set_changed_and_cleared_with_history(owner):
+    service = make_service(owner, add_category(owner, "Paznokcie"), "Manicure")
+    url = detail("service", service)
+    assert service.return_weeks is None
+
+    assert owner.patch(url, {"return_weeks": 3}, format="json").json()["return_weeks"] == 3
+    assert owner.patch(url, {"return_weeks": None}, format="json").json()["return_weeks"] is None
+
+    assert [entry.return_weeks for entry in service.history.all()] == [None, 3, None]
+    entries = owner.get(detail("service", service, "history")).json()
+    assert [(c["label"], c["old"], c["new"]) for c in entries[1]["changes"]] == [
+        ("Kolejna wizyta po (tygodnie)", None, "3")
+    ]
+
+
+@pytest.mark.parametrize(("weeks", "expected"), [(0, 400), (1, 201), (52, 201), (53, 400)])
+def test_a_return_interval_is_from_1_to_52_weeks(owner, weeks, expected):
+    response = add_service(owner, add_category(owner, "Paznokcie"), "Manicure", return_weeks=weeks)
+
+    assert response.status_code == expected
+
+
+def test_a_whole_category_gets_a_return_interval_and_loses_it_again(owner):
+    nails = add_category(owner, "Paznokcie")
+    services = [make_service(owner, nails, "Manicure"), make_service(owner, nails, "Pedicure")]
+    other = make_service(owner, add_category(owner, "Brwi"), "Henna", return_weeks=4)
+
+    def weeks() -> list[int | None]:
+        for service in (*services, other):
+            service.refresh_from_db()
+        return [service.return_weeks for service in (*services, other)]
+
+    assert bulk(owner, services, return_weeks=3).status_code == 204
+    assert weeks() == [3, 3, 4]
+    assert bulk(owner, services, vat_rate="23").status_code == 204
+    assert weeks() == [3, 3, 4]
+    assert bulk(owner, services, return_weeks=53).status_code == 400
+    assert bulk(owner, services, return_weeks=None).status_code == 204
+    assert weeks() == [None, None, 4]
 
 
 def test_a_bulk_change_is_all_or_nothing(owner, api_client_for, tenant_a, tenant_b):
