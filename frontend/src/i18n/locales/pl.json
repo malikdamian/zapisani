@@ -975,12 +975,15 @@
     "removeLine": "Usuń pozycję",
     "addService": "Usługa",
     "addProduct": "Produkt",
-    "addVoucher": "Voucher",
+    "addVoucher": "Sprzedaj voucher",
     "voucherSold": "voucher sprzedany · przychód w dniu sprzedaży",
     "voucherName": "Voucher kwotowy",
     "voucherCode": "Kod vouchera",
     "voucherSearch": "Imię, nazwisko lub kod",
     "voucherPick": "Wybierz voucher",
+    "hasVoucher": "Ma voucher {{amount}}",
+    "hasServiceVoucher": "Ma voucher na usługę: {{service}}",
+    "useVoucher": "Użyj",
     "voucherFor": "dla: {{name}}",
     "voucherBy": "kupiła: {{name}}",
     "voucherTheirs": "tej klientki",
@@ -1022,6 +1025,7 @@
     "receivedBy": "Kto przyjął",
     "revenueHint": "Przychód trafi do Finansów i do dzisiejszej Kasy.",
     "save": "Rozlicz {{amount}}",
+    "saveShort": "Rozlicz",
     "sendThanks": "Wyślij podziękowanie",
     "sendThanksHint": "Wiadomość z linkiem do opinii Google, o czasie z ustawień SMS i e-mail. Można ją też wysłać albo pominąć później w wizycie."
   },
@@ -2108,7 +2112,6 @@
   "finance": {
     "tabs": {
       "dashboard": "Podsumowanie",
-      "cashDesk": "Kasa",
       "revenue": "Przychody",
       "expenses": "Koszty",
       "recurring": "Koszty stałe",
@@ -2180,7 +2183,16 @@
         "left": "Zostawiono na jutro",
         "takenOut": "Wyjęte z kasy",
         "reopen": "Otwórz dzień ponownie",
-        "reopened": "Dzień jest znowu otwarty."
+        "reopened": "Dzień jest znowu otwarty.",
+        "visitsToClose_one": "{{count}} wizyta z tego dnia nie jest rozliczona.",
+        "visitsToClose_few": "{{count}} wizyty z tego dnia nie są rozliczone.",
+        "visitsToClose_many": "{{count}} wizyt z tego dnia nie jest rozliczonych.",
+        "visitsToClose_other": "{{count}} wizyty z tego dnia nie są rozliczone.",
+        "visitsAhead_one": "Tego dnia jest jeszcze {{count}} umówiona wizyta. Po zamknięciu dnia nie będzie można jej rozliczyć.",
+        "visitsAhead_few": "Tego dnia są jeszcze {{count}} umówione wizyty. Po zamknięciu dnia nie będzie można ich rozliczyć.",
+        "visitsAhead_many": "Tego dnia jest jeszcze {{count}} umówionych wizyt. Po zamknięciu dnia nie będzie można ich rozliczyć.",
+        "visitsAhead_other": "Tego dnia jest jeszcze {{count}} umówionej wizyty. Po zamknięciu dnia nie będzie można ich rozliczyć.",
+        "showVisits": "Pokaż wizyty do rozliczenia"
       },
       "history": {
         "title": "Zamknięcia: {{month}}",

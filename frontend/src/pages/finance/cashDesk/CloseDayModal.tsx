@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import {
   Alert,
+  Anchor,
   Button,
   Group,
   Modal,
@@ -14,9 +15,11 @@ import {
 } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
+import { IconAlertTriangle } from '@tabler/icons-react'
 import { useMemo, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { z } from 'zod'
 
 import { apiErrorMessages } from '../../../api/client'
@@ -27,9 +30,17 @@ import type {
   CashDeskOptions,
 } from '../../../api/generated/model'
 import { formatMoney } from '../../../lib/format'
+import { closesVisits } from '../../../auth/access'
 import { useCurrentUser } from '../../../auth/useMe'
 import { amountInputValue, parseAmount } from '../../../lib/money'
-import { apiCents, closePreview, differenceColor, optionItems, typedCents } from './cashDesk'
+import {
+  apiCents,
+  closePreview,
+  differenceColor,
+  openVisitTexts,
+  optionItems,
+  typedCents,
+} from './cashDesk'
 import { Figure } from './Figure'
 import { useRefreshCashDesk } from './queries'
 
@@ -91,6 +102,7 @@ function CloseDayForm({ day, options, date, onDone }: FormProps) {
   const { t } = useTranslation()
   const refresh = useRefreshCashDesk()
   const needsOpening = day.opening_cash_editable
+  const openVisits = openVisitTexts(t, day)
   const schema = useSchema(needsOpening)
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -150,6 +162,20 @@ function CloseDayForm({ day, options, date, onDone }: FormProps) {
   return (
     <form noValidate onSubmit={form.handleSubmit(submit)}>
       <Stack>
+        {openVisits.length > 0 && (
+          <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
+            {openVisits.map((text) => (
+              <Text key={text} size="sm">
+                {text}
+              </Text>
+            ))}
+            {day.visits_to_close > 0 && closesVisits(me) && (
+              <Anchor component={Link} to="/calendar/to-close" size="sm" fw={600}>
+                {t('finance.cashDesk.close.showVisits')}
+              </Anchor>
+            )}
+          </Alert>
+        )}
         {formError && <Alert color="red">{formError}</Alert>}
         {needsOpening ? (
           <TextInput

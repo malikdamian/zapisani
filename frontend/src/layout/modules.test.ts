@@ -7,7 +7,7 @@ const keys = (permissions: PermissionEnum[]) => visibleModules(permissions).map(
 
 describe('visibleModules', () => {
   it('shows every module to a person with all permissions', () => {
-    expect(keys(Object.values(PermissionEnum))).toHaveLength(10)
+    expect(keys(Object.values(PermissionEnum))).toHaveLength(11)
   })
 
   it('leaves staff only the calendar and their schedule by default', () => {
@@ -27,8 +27,11 @@ describe('visibleModules', () => {
     expect(keys(['view_finance', 'view_all_earnings'])).toContain('payroll')
   })
 
-  it.each<PermissionEnum>(['view_finance', 'cash_desk'])('shows finance with %s', (permission) => {
-    expect(keys([permission])).toContain('finance')
+  it('keeps Finanse and Kasa apart', () => {
+    expect(keys(['view_finance'])).toContain('finance')
+    expect(keys(['view_finance'])).not.toContain('cashDesk')
+    expect(keys(['cash_desk'])).toContain('cashDesk')
+    expect(keys(['cash_desk'])).not.toContain('finance')
   })
 })
 
@@ -84,10 +87,10 @@ describe('menuGroups', () => {
     expect(menu(['manage_clients']).salon).not.toContain('messages')
   })
 
-  it('marks Kasa, not Finanse, on its page', () => {
+  it('marks the item of the page', () => {
     const groups = menuGroups(Object.values(PermissionEnum))
 
-    expect(activeMenuItem(groups, '/finance/cash-desk')).toBe('cashDesk')
+    expect(activeMenuItem(groups, '/cash-desk')).toBe('cashDesk')
     expect(activeMenuItem(groups, '/finance/revenue')).toBe('finance')
     expect(activeMenuItem(groups, '/services/stations')).toBe('services')
     expect(activeMenuItem(groups, '/my-earnings')).toBeUndefined()

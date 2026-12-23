@@ -1,6 +1,11 @@
 import dayjs from 'dayjs'
+import type { TFunction } from 'i18next'
 
-import type { CashDeskCategoryOption, CashDeskOption } from '../../../api/generated/model'
+import type {
+  CashDeskCategoryOption,
+  CashDeskDay,
+  CashDeskOption,
+} from '../../../api/generated/model'
 import { parseAmount, toCents } from '../../../lib/money'
 import type { GroupedOptions } from '../expenses/categories'
 
@@ -13,6 +18,21 @@ export function typedCents(text: string): number | null {
 /** Grosze of an API amount, which can be below zero ("-30.50"). */
 export function apiCents(amount: string): number {
   return Math.round(Number(amount) * 100)
+}
+
+/** What to know before closing the day: visits not checked out, and visits still to come. */
+export function openVisitTexts(
+  t: TFunction,
+  day: Pick<CashDeskDay, 'visits_to_close' | 'visits_ahead'>,
+): string[] {
+  return [
+    ...(day.visits_to_close
+      ? [t('finance.cashDesk.close.visitsToClose', { count: day.visits_to_close })]
+      : []),
+    ...(day.visits_ahead
+      ? [t('finance.cashDesk.close.visitsAhead', { count: day.visits_ahead })]
+      : []),
+  ]
 }
 
 type ClosePreview = { expected: number | null; difference: number | null; takenOut: number | null }

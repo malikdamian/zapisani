@@ -102,7 +102,11 @@ export function ToClosePage() {
     queryClient.invalidateQueries({
       predicate: (query) => {
         const key = String(query.queryKey[0])
-        return key.startsWith('/api/sales/') || key.startsWith('/api/bookings/')
+        return (
+          key.startsWith('/api/sales/') ||
+          key.startsWith('/api/bookings/') ||
+          key.startsWith('/api/finance/')
+        )
       },
     })
   const finished = (message: string) => {

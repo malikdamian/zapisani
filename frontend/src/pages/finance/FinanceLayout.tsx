@@ -21,10 +21,7 @@ export function FinanceLayout() {
 
   return (
     <ModuleTabsLayout
-      // The front desk has only Kasa here, so the page is named after it.
-      title={t(
-        tabs.length === 1 && tabs[0].key === 'cashDesk' ? 'modules.cashDesk' : 'modules.finance',
-      )}
+      title={t('modules.finance')}
       tabs={tabs}
       actions={active && <FinancePeriodSwitcher tab={active.key} />}
       // The period chosen on one tab stays when another one opens.

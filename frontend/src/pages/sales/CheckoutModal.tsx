@@ -23,6 +23,7 @@ import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import {
   IconAlertTriangle,
+  IconGift,
   IconLock,
   IconLockOpen,
   IconPlus,
@@ -30,7 +31,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react'
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '../../api/client'
@@ -80,6 +81,7 @@ import {
   saleRequest,
   sendAfterVisit,
   serviceLine,
+  usableVouchers,
   type VoucherInfo,
   voucherCap,
   voucherLine,
@@ -192,6 +194,20 @@ function CheckoutForm({
   const change = changeCents(paying, parts)
   const cashDue = parts.some((part) => part.method === 'cash')
   const incomplete = incompleteLines(lines)
+  const clientId = draft?.client.id ?? buyer?.id ?? null
+  const theirVouchers = useVouchersList(
+    { status: 'active', client: clientId ?? undefined },
+    { query: { enabled: clientId !== null, meta: { errorHandledInline: true } } },
+  )
+  const offered = paysWithVoucher
+    ? []
+    : usableVouchers(theirVouchers.data ?? [], clientId, lines, discount)
+  // On a phone the button is always in sight, so what stops the saving may not be.
+  const problems = useRef<HTMLDivElement>(null)
+  const problemCount = errors.length + warnings.length
+  useEffect(() => {
+    if (problemCount > 0) problems.current?.scrollIntoView({ block: 'center' })
+  }, [problemCount])
   const people = useMemo(
     () => (staff.data ?? []).filter((person) => person.is_active),
     [staff.data],
@@ -218,6 +234,11 @@ function CheckoutForm({
         ? payment.second
         : secondMethods(method)[0],
     })
+  const payWith = (code: string) => {
+    setVoucherCode(code)
+    // The method chosen so far pays the rest.
+    setPart({ method: 'voucher', split: false, second: payment.method })
+  }
   const setPart = (changes: Partial<PaymentState>) =>
     setPayment((current) => ({ ...current, ...changes }))
 
@@ -282,6 +303,8 @@ function CheckoutForm({
     (totals.total === 0 || parts.length > 0) &&
     (!payment.split || paysWithVoucher || parts.length === 2) &&
     (warnings.length === 0 || accept)
+
+  const saveButton = { onClick: save, disabled: !ready, loading: create.isPending }
 
   return (
     <Stack gap="md">
@@ -381,14 +404,44 @@ function CheckoutForm({
         </Group>
       </Paper>
 
-      <Group justify="flex-end" gap="lg" align="baseline">
+      <Group
+        justify="flex-end"
+        gap="lg"
+        align="baseline"
+        visibleFrom={totals.discounts > 0 ? undefined : 'sm'}
+      >
         <Text c="dimmed" size="sm">
           {t('checkout.discountTotal', { amount: formatMoney(fromCents(totals.discounts)) })}
         </Text>
-        <Text fw={700} size="xl">
+        <Text fw={700} size="xl" visibleFrom="sm">
           {t('checkout.total', { amount: formatMoney(fromCents(totals.total)) })}
         </Text>
       </Group>
+
+      {totals.total > 0 &&
+        offered.map((item) => (
+          <Paper key={item.id} p="sm" radius="md" bg="var(--mantine-primary-color-light)">
+            <Group justify="space-between" wrap="nowrap" gap="sm">
+              <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+                <IconGift size={16} style={{ flex: 'none' }} />
+                <div style={{ minWidth: 0 }}>
+                  <Text size="sm" fw={600}>
+                    {item.kind === 'amount'
+                      ? t('checkout.hasVoucher', { amount: formatMoney(item.balance) })
+                      : t('checkout.hasServiceVoucher', { service: item.service_name ?? '' })}
+                  </Text>
+                  <Text size="sm">
+                    {formatCode(item.code)},{' '}
+                    {t('checkout.voucherValidUntil', { date: formatDay(item.valid_until) })}
+                  </Text>
+                </div>
+              </Group>
+              <Button style={{ flex: 'none' }} onClick={() => payWith(item.code)}>
+                {t('checkout.useVoucher')}
+              </Button>
+            </Group>
+          </Paper>
+        ))}
 
       {totals.total > 0 && (
         <Stack gap="xs">
@@ -423,7 +476,7 @@ function CheckoutForm({
               voucher={voucher}
               notFound={lookup.isError && voucherQuery.length >= 3}
               capCents={cap}
-              client={draft?.client.id ?? buyer?.id ?? null}
+              client={clientId}
             />
           )}
           {(payment.split || parts.length === 2) && (
@@ -492,6 +545,7 @@ function CheckoutForm({
         </Stack>
       )}
 
+      <div ref={problems} hidden={problemCount === 0} />
       {warnings.map((message) => (
         <Alert key={message} color="yellow" variant="light">
           <Text size="sm">{message}</Text>
@@ -541,19 +595,40 @@ function CheckoutForm({
         <Text size="sm" c="dimmed" style={{ flex: 1, minWidth: 200 }}>
           {t('checkout.revenueHint')}
         </Text>
-        <Group gap="xs" w={{ base: '100%', sm: 'auto' }} wrap="nowrap">
+        <Group gap="xs" wrap="nowrap" visibleFrom="sm">
           <Button variant="default" onClick={onCancel}>
             {t('common.cancel')}
           </Button>
-          <Button
-            onClick={save}
-            disabled={!ready}
-            loading={create.isPending}
-            flex={{ base: 1, sm: 'none' }}
-          >
+          <Button {...saveButton}>
             {t('checkout.save', { amount: formatMoney(fromCents(totals.total)) })}
           </Button>
         </Group>
+      </Group>
+      <Group
+        hiddenFrom="sm"
+        justify="space-between"
+        wrap="nowrap"
+        py="sm"
+        // Under the thumb however long the form is; the window's X cancels (UXR-5).
+        style={{
+          position: 'sticky',
+          bottom: 0,
+          zIndex: 2,
+          background: 'var(--mantine-color-body)',
+          borderTop: '1px solid var(--mantine-color-default-border)',
+        }}
+      >
+        <div>
+          <Text size="xs" c="dimmed">
+            {t('checkout.columns.price')}
+          </Text>
+          <Text fw={700} size="xl" lh={1.2}>
+            {formatMoney(fromCents(totals.total))}
+          </Text>
+        </div>
+        <Button {...saveButton} size="md" flex="0 1 190px">
+          {t('checkout.saveShort')}
+        </Button>
       </Group>
     </Stack>
   )
