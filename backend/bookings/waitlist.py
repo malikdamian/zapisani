@@ -7,6 +7,7 @@ from rest_framework.exceptions import ValidationError
 
 from clients.merge import on_merge
 from clients.models import Client
+from clients.removal import Person, clear, on_removal
 from core.models import Membership, Perm, Tenant
 
 from .models import Booking, WaitlistEntry, WaitlistStatus
@@ -76,3 +77,12 @@ def move_waitlist_entries(kept: Client, merged: Client) -> None:
     for entry in WaitlistEntry.objects.filter(client=merged):
         entry.client = kept
         entry.save()
+
+
+@on_removal
+def clear_waitlist_entries(person: Person) -> None:
+    entries = WaitlistEntry.objects.filter(client__in=person.ids)
+    for entry in entries.filter(status=WaitlistStatus.WAITING):
+        entry.status = WaitlistStatus.CLOSED
+        entry.save()
+    clear(entries, note="")

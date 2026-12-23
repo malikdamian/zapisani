@@ -1632,6 +1632,7 @@
       "issues": {
         "no_name": "Pusty wiersz albo brak imienia",
         "duplicate_code": "Ten sam kod co we wcześniejszym wierszu",
+        "data_removed": "Dane usunięte na prośbę klientki: nie zostanie zaimportowana",
         "name_one_word": "Tylko jedno słowo: sprawdź imię i nazwisko",
         "name_many_words": "Więcej niż 3 słowa: sprawdź podział na imię i nazwisko",
         "no_contact": "Bez telefonu i e-maila",
@@ -2020,6 +2021,10 @@
     "delete_bookings": {
       "label": "Usuwanie wizyt",
       "description": "Usunięcie wizyty dodanej przez pomyłkę. Zostaje w historii."
+    },
+    "remove_client_data": {
+      "label": "Usuwanie danych klientek",
+      "description": "Trwałe usunięcie danych osobowych na prośbę klientki (RODO). Nie można tego cofnąć."
     },
     "manage_messaging": {
       "label": "Zarządzanie SMS i e-mailami",

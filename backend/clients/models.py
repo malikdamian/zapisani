@@ -163,6 +163,8 @@ class Client(TenantScopedModel):
         related_name="merged_clients",
         verbose_name=_("merged into"),
     )
+    # Set when her personal data was removed on her request (see ``removal.py``).
+    data_removed_at = models.DateTimeField(_("data removed at"), null=True, blank=True)
     # Name, e-mail and phone digits without case and diacritics, for the search.
     search_text = models.TextField(editable=False, default="")
 
@@ -288,6 +290,34 @@ class ClientConsent(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.client} {self.channel} {self.purpose}: {self.granted}"
+
+
+class ClientRemoval(TenantScopedModel):
+    """The log of removed personal data (RODO accountability): no name and no phone."""
+
+    client = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="removals", verbose_name=_("client")
+    )
+    requested_on = models.DateField(_("requested on"))
+    removed_at = models.DateTimeField(_("data removed at"), default=timezone.now)
+    removed_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("removed by"),
+    )
+    # So a second import from Beautymanago does not bring her back (see ``removal.code_hashes``).
+    external_id_hash = models.CharField(max_length=64, blank=True, default="", editable=False)
+
+    class Meta:
+        verbose_name = _("removal of client data")
+        verbose_name_plural = _("removals of client data")
+        ordering = ["-removed_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"#{self.client_id}"
 
 
 class ClientNotDuplicate(TenantScopedModel):

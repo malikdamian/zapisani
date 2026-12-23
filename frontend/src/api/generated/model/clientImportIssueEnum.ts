@@ -8,6 +8,7 @@
 /**
  * * `no_name` - no name
  * * `duplicate_code` - the same code as an earlier row
+ * * `data_removed` - data removed on the client's request
  * * `name_one_word` - only one word in the name
  * * `name_many_words` - more than three words in the name
  * * `no_contact` - no phone and no e-mail
@@ -29,6 +30,7 @@ export type ClientImportIssueEnum =
 export const ClientImportIssueEnum = {
   no_name: 'no_name',
   duplicate_code: 'duplicate_code',
+  data_removed: 'data_removed',
   name_one_word: 'name_one_word',
   name_many_words: 'name_many_words',
   no_contact: 'no_contact',

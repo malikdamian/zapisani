@@ -12,7 +12,7 @@ export const PERMISSION_GROUPS = [
   },
   {
     key: 'clients',
-    permissions: ['manage_clients'],
+    permissions: ['manage_clients', 'remove_client_data'],
   },
   {
     key: 'bookings',

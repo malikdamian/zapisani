@@ -2,10 +2,11 @@
 
 from decimal import Decimal
 
-from django.db.models import Q, Sum
+from django.db.models import Q, QuerySet, Sum
 
 from clients.merge import on_merge
 from clients.models import Client
+from clients.removal import Person, clear, on_removal
 
 from .models import Sale, Voucher
 
@@ -35,3 +36,35 @@ def move_vouchers(kept: Client, merged: Client) -> None:
         if voucher.recipient_id == merged.pk:
             voucher.recipient = kept
         voucher.save()
+
+
+@on_removal
+def clear_sale_notes(person: Person) -> None:
+    sales = Sale.objects.filter(Q(client__in=person.ids) | Q(booking__client__in=person.ids))
+    clear(sales, note="")
+    # Why a sale was voided matters to the accounts, so it goes only when it names her.
+    clear_reasons(sales, person)
+
+
+@on_removal
+def clear_voucher_names(person: Person) -> None:
+    """Her name on vouchers, also typed on one that is not linked to her."""
+    vouchers = Voucher.objects.for_tenant(person.tenant)
+    named = {
+        pk
+        for pk, name in Voucher.history.filter(tenant=person.tenant)
+        .exclude(recipient_name="")
+        .values_list("id", "recipient_name")
+        if person.is_named(name)
+    }
+    clear(vouchers.filter(Q(recipient__in=person.ids) | Q(pk__in=named)), recipient_name="")
+    clear_reasons(vouchers.filter(Q(buyer__in=person.ids) | Q(recipient__in=person.ids)), person)
+
+
+def clear_reasons[M: Sale | Voucher](records: QuerySet[M], person: Person) -> None:
+    named = [
+        pk
+        for pk, reason in records.exclude(void_reason="").values_list("pk", "void_reason")
+        if person.is_mentioned(reason)
+    ]
+    clear(records.model._default_manager.filter(pk__in=named), void_reason="")

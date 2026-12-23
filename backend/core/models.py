@@ -189,13 +189,15 @@ class Perm(models.TextChoices):
     CORRECT_BOOKINGS = "correct_bookings", _("Correct finished visits")
     DELETE_BOOKINGS = "delete_bookings", _("Delete visits made by mistake")
     MANAGE_MESSAGING = "manage_messaging", _("Manage SMS and e-mail messages")
+    REMOVE_CLIENT_DATA = "remove_client_data", _("Remove a client's personal data")
 
 
 # Defaults per role. A person's flags can differ through Membership.permission_overrides.
 ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
     Role.OWNER: frozenset(Perm),
-    # Deleting a visit made by mistake is for the owner (DECISIONS.md "Appointment statuses").
-    Role.MANAGER: frozenset(Perm) - {Perm.DELETE_BOOKINGS},
+    # Deleting a visit made by mistake is for the owner (DECISIONS.md "Appointment statuses"), and
+    # so is removing a client's data, which cannot be undone.
+    Role.MANAGER: frozenset(Perm) - {Perm.DELETE_BOOKINGS, Perm.REMOVE_CLIENT_DATA},
     # Reception books visits for everyone, so it sees who works when.
     Role.RECEPTION: frozenset(
         {

@@ -9,8 +9,8 @@ from core.permissions import HasPerm
 EVERYTHING = set(Perm)
 DEFAULTS = {
     Role.OWNER: EVERYTHING,
-    # Deleting a visit made by mistake is for the owner.
-    Role.MANAGER: EVERYTHING - {Perm.DELETE_BOOKINGS},
+    # Deleting a visit made by mistake and removing a client's data are for the owner.
+    Role.MANAGER: EVERYTHING - {Perm.DELETE_BOOKINGS, Perm.REMOVE_CLIENT_DATA},
     # No finance access and only their own earnings (W03); the front desk runs the cash desk.
     # Everyone adds and edits clients (step 2 spec).
     Role.RECEPTION: {
@@ -79,7 +79,7 @@ def test_overrides_of_removed_flags_are_ignored():
 def test_set_permissions_stores_only_changes_from_the_role_defaults():
     membership = Membership(role=Role.MANAGER)
 
-    membership.set_permissions(EVERYTHING - {Perm.EXPORT_DATA, Perm.DELETE_BOOKINGS})
+    membership.set_permissions(DEFAULTS[Role.MANAGER] - {Perm.EXPORT_DATA})
 
     assert membership.permission_overrides == {"export_data": False}
 

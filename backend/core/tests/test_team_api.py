@@ -245,7 +245,8 @@ def patch(client, membership, **changes):
 
 
 # A manager has every flag except deleting visits, which is for the owner.
-MANAGER_FLAGS = [perm.value for perm in Perm if perm != Perm.DELETE_BOOKINGS]
+OWNER_ONLY = {Perm.DELETE_BOOKINGS, Perm.REMOVE_CLIENT_DATA}
+MANAGER_FLAGS = [perm.value for perm in Perm if perm not in OWNER_ONLY]
 
 
 def membership_of(user) -> Membership:

@@ -41,6 +41,7 @@ from .models import (
     ConsentSource,
     Gender,
 )
+from .removal import code_hashes, removed_code_hashes
 from .text import PLACEHOLDER_PHONE, fold, normalise_phone
 
 MAX_CLIENT_ROWS = 10000
@@ -107,6 +108,7 @@ class ClientImportKind(TextChoices):
 class ClientImportIssue(TextChoices):
     NO_NAME = "no_name", _("no name")
     DUPLICATE_CODE = "duplicate_code", _("the same code as an earlier row")
+    DATA_REMOVED = "data_removed", _("data removed on the client's request")
     NAME_ONE_WORD = "name_one_word", _("only one word in the name")
     NAME_MANY_WORDS = "name_many_words", _("more than three words in the name")
     NO_CONTACT = "no_contact", _("no phone and no e-mail")
@@ -452,6 +454,7 @@ def analyse(tenant: Tenant, rows: Iterable[tuple[int, dict[str, str]]]) -> Clien
             if client.phone:
                 phones.setdefault(client.phone, str(client))
 
+    removed = removed_code_hashes(tenant)
     result: list[ClientImportRow] = []
     seen_codes: set[str] = set()
     for number, fields in rows:
@@ -467,6 +470,10 @@ def analyse(tenant: Tenant, rows: Iterable[tuple[int, dict[str, str]]]) -> Clien
             continue
         if row.external_id:
             seen_codes.add(row.external_id)
+            if removed.intersection(code_hashes(tenant, row.external_id)):
+                row.kind = ClientImportKind.SKIPPED
+                row.issues = [Issue(ClientImportIssue.DATA_REMOVED)]
+                continue
         existing = by_code.get(row.external_id) if row.external_id else None
         if existing is not None:
             row.kind = ClientImportKind.UPDATE

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 03:45+0100\n"
+"POT-Creation-Date: 2026-12-23 08:06+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -121,9 +121,9 @@ msgstr "usługa nieprzypisana do osoby"
 msgid "calendar block"
 msgstr "blokada w kalendarzu"
 
-#: bookings/models.py:69 bookings/models.py:237 clients/models.py:172
-#: clients/models.py:267 clients/models.py:300 messaging/models.py:274
-#: sales/models.py:89
+#: bookings/models.py:69 bookings/models.py:237 clients/models.py:174
+#: clients/models.py:269 clients/models.py:299 clients/models.py:330
+#: messaging/models.py:274 sales/models.py:89
 msgid "client"
 msgstr "klientka"
 
@@ -155,7 +155,7 @@ msgstr "kto zmienił status"
 msgid "note"
 msgstr "notatka"
 
-#: bookings/models.py:89 clients/models.py:272
+#: bookings/models.py:89 clients/models.py:274
 msgid "source"
 msgstr "źródło"
 
@@ -225,7 +225,7 @@ msgstr "cena"
 msgid "highest price"
 msgstr "cena maksymalna"
 
-#: bookings/models.py:189 core/models.py:40 core/models.py:228
+#: bookings/models.py:189 core/models.py:40 core/models.py:230
 msgid "active"
 msgstr "aktywny"
 
@@ -477,16 +477,16 @@ msgstr "Ten powód nie pasuje do statusu."
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
-#: bookings/waitlist.py:30 bookings/waitlist.py:62
+#: bookings/waitlist.py:31 bookings/waitlist.py:63
 msgid "This client is no longer on the waitlist."
 msgstr "Tej klientki nie ma już na liście oczekujących."
 
-#: bookings/waitlist.py:51
+#: bookings/waitlist.py:52
 msgid "Some of these clients are no longer on the waitlist. Refresh the list."
 msgstr "Części tych klientek nie ma już na liście oczekujących. Odśwież listę."
 
 #
-#: bookings/waitlist.py:60
+#: bookings/waitlist.py:61
 msgid "This entry is of another client."
 msgstr "Ten wpis dotyczy innej klientki."
 
@@ -525,193 +525,259 @@ msgid "all"
 msgstr "wszystkie"
 
 #
-#: clients/api.py:79 finance/revenue_api.py:59
+#: clients/api.py:84 finance/revenue_api.py:59
 msgid "A source with this name already exists."
 msgstr "Źródło o tej nazwie już istnieje."
 
-#: clients/api.py:121
+#: clients/api.py:126
 msgid "A tag with this name already exists."
 msgstr "Tag o tej nazwie już istnieje."
 
-#: clients/api.py:273
+#: clients/api.py:280
 msgid "Enter 9 digits or a number with the country code, e.g. +48 601 234 567."
 msgstr "Podaj 9 cyfr albo numer z kierunkowym kraju, np. +48 601 234 567."
 
-#: clients/api.py:282 clients/api.py:449
+#: clients/api.py:289 clients/api.py:484
 msgid "This tag is archived."
 msgstr "Ten tag jest zarchiwizowany."
 
-#: clients/api.py:288
+#: clients/api.py:295
 msgid "Each consent can be given once."
 msgstr "Każdą zgodę można podać tylko raz."
 
-#: clients/api.py:299
+#: clients/api.py:301 clients/merge.py:121
+msgid "This client's data was removed."
+msgstr "Dane tej klientki zostały usunięte."
+
+#: clients/api.py:308
 msgid "Enter a phone number or an e-mail address."
 msgstr "Podaj numer telefonu lub adres e-mail."
 
-#: clients/api.py:308 finance/cash_desk_api.py:172 finance/revenue_api.py:189
+#: clients/api.py:317 finance/cash_desk_api.py:172 finance/revenue_api.py:189
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
-#: clients/api.py:311
+#: clients/api.py:320
 msgid "A client cannot refer herself."
 msgstr "Klientka nie może polecić samej siebie."
 
 #
-#: clients/api.py:314 clients/merge.py:121
+#: clients/api.py:323 clients/merge.py:123 clients/removal.py:183
 msgid "This client was merged into another one."
 msgstr "Ta klientka została połączona z inną."
 
-#: clients/api.py:322
+#: clients/api.py:331
 msgid "Enter both the day and the month of birth."
 msgstr "Podaj dzień i miesiąc urodzenia."
 
-#: clients/api.py:329
+#: clients/api.py:338
 msgid "This day does not exist."
 msgstr "Taki dzień nie istnieje."
 
 #
-#: clients/api.py:395 clients/merge.py:116
+#: clients/api.py:404 clients/merge.py:116
 msgid "Choose another client."
 msgstr "Wybierz inną klientkę."
 
 #
-#: clients/api.py:447
+#: clients/api.py:438
+msgid "This is not the client's name."
+msgstr "To nie jest nazwisko tej klientki."
+
+#: clients/api.py:443
+msgid "This day is in the future."
+msgstr "Ten dzień jest w przyszłości."
+
+#
+#: clients/api.py:482
 msgid "Choose the tag."
 msgstr "Wybierz tag."
 
-#: clients/api.py:497
+#: clients/api.py:532
 msgid "Some of the clients do not exist."
 msgstr "Niektóre klientki nie istnieją."
 
-#: clients/api.py:500
+#: clients/api.py:535
+msgid "The data of some of the clients was removed."
+msgstr "Dane niektórych z tych klientek zostały usunięte."
+
+#: clients/api.py:539
 msgid "Merged clients cannot be restored."
 msgstr "Połączonych klientek nie można przywrócić."
 
-#: clients/bm_import.py:100 services/price_import.py:65
+#: clients/bm_import.py:101 services/price_import.py:65
 msgid "skipped"
 msgstr "pominięta"
 
-#: clients/bm_import.py:101 services/price_import.py:62
+#: clients/bm_import.py:102 services/price_import.py:62
 msgid "update"
 msgstr "aktualizacja"
 
-#: clients/bm_import.py:102 clients/bm_import.py:119 clients/merge.py:57
+#: clients/bm_import.py:103 clients/bm_import.py:121 clients/merge.py:57
 msgid "same phone"
 msgstr "ten sam numer"
 
-#: clients/bm_import.py:103
+#: clients/bm_import.py:104
 msgid "to check"
 msgstr "do sprawdzenia"
 
-#: clients/bm_import.py:104 services/price_import.py:61
+#: clients/bm_import.py:105 services/price_import.py:61
 msgid "new"
 msgstr "nowa"
 
-#: clients/bm_import.py:108 services/price_import.py:70
+#: clients/bm_import.py:109 services/price_import.py:70
 msgid "no name"
 msgstr "brak nazwy"
 
-#: clients/bm_import.py:109
+#: clients/bm_import.py:110
 msgid "the same code as an earlier row"
 msgstr "ten sam kod co we wcześniejszym wierszu"
 
-#: clients/bm_import.py:110
+#: clients/bm_import.py:111
+msgid "data removed on the client's request"
+msgstr "dane usunięte na prośbę klientki"
+
+#: clients/bm_import.py:112
 msgid "only one word in the name"
 msgstr "tylko jedno słowo w imieniu i nazwisku"
 
-#: clients/bm_import.py:111
+#: clients/bm_import.py:113
 msgid "more than three words in the name"
 msgstr "więcej niż trzy słowa w imieniu i nazwisku"
 
-#: clients/bm_import.py:112
+#: clients/bm_import.py:114
 msgid "no phone and no e-mail"
 msgstr "brak telefonu i e-maila"
 
-#: clients/bm_import.py:113
+#: clients/bm_import.py:115
 msgid "invalid phone"
 msgstr "błędny telefon"
 
-#: clients/bm_import.py:114
+#: clients/bm_import.py:116
 msgid "123123123 means no phone"
 msgstr "123123123 oznacza brak telefonu"
 
-#: clients/bm_import.py:115
+#: clients/bm_import.py:117
 msgid "invalid e-mail"
 msgstr "błędny e-mail"
 
-#: clients/bm_import.py:116
+#: clients/bm_import.py:118
 msgid "invalid birthday"
 msgstr "błędne urodziny"
 
-#: clients/bm_import.py:117
+#: clients/bm_import.py:119
 msgid "invalid discount"
 msgstr "błędny rabat"
 
-#: clients/bm_import.py:118
+#: clients/bm_import.py:120
 msgid "invalid date"
 msgstr "błędna data"
 
-#: clients/bm_import.py:120
+#: clients/bm_import.py:122
 msgid "referrer found"
 msgstr "znaleziono polecającą"
 
-#: clients/bm_import.py:121
+#: clients/bm_import.py:123
 msgid "referrer kept as text"
 msgstr "polecająca zapisana jako tekst"
 
-#: clients/bm_import.py:122
+#: clients/bm_import.py:124
 msgid "last staff member kept as text"
 msgstr "ostatni pracownik zapisany jako tekst"
 
-#: clients/bm_import.py:123
+#: clients/bm_import.py:125
 msgid "next visit"
 msgstr "następna wizyta"
 
-#: clients/bm_import.py:261 services/price_import.py:215
+#: clients/bm_import.py:263 services/price_import.py:215
 msgid "The file is empty."
 msgstr "Plik jest pusty."
 
-#: clients/bm_import.py:265
+#: clients/bm_import.py:267
 msgid "The file has no \"Imię i nazwisko\" column. Is it the client export?"
 msgstr "Plik nie ma kolumny „Imię i nazwisko”. Czy to eksport klientów?"
 
-#: clients/bm_import.py:278 services/price_import.py:231
+#: clients/bm_import.py:280 services/price_import.py:231
 #, python-format
 msgid "The file has more than %(max)d rows."
 msgstr "Plik ma więcej niż %(max)d wierszy."
 
-#: clients/bm_import.py:704
+#: clients/bm_import.py:711
 msgid "Next visit"
 msgstr "Następna wizyta"
 
-#: clients/bm_import.py:704
+#: clients/bm_import.py:711
 msgid "Client"
 msgstr "Klientka"
 
-#: clients/bm_import.py:704
+#: clients/bm_import.py:711
 msgid "Phone"
 msgstr "Telefon"
 
-#: clients/bm_import.py:704 clients/models.py:142
+#: clients/bm_import.py:711 clients/models.py:142
 msgid "Beautymanago code"
 msgstr "kod w Beautymanago"
 
-#: clients/exports.py:21
+#: clients/data_copy.py:57 clients/exports.py:33
+msgid "Birthday"
+msgstr "Urodziny"
+
+#: clients/data_copy.py:59
+msgid "Client since"
+msgstr "Klientka od"
+
+#: clients/data_copy.py:60
+msgid "Data"
+msgstr "Dane"
+
+#: clients/data_copy.py:60
+msgid "Field"
+msgstr "Pole"
+
+#: clients/data_copy.py:60
+msgid "Value"
+msgstr "Wartość"
+
+#: clients/data_copy.py:70 clients/data_copy.py:139 clients/exports.py:21
 msgid "yes"
 msgstr "tak"
 
-#: clients/exports.py:21
+#: clients/data_copy.py:70 clients/data_copy.py:139 clients/exports.py:21
 msgid "no"
 msgstr "nie"
+
+#: clients/data_copy.py:76
+msgid "Consents"
+msgstr "Zgody"
+
+#: clients/data_copy.py:111 reports/api.py:155
+msgid "Visits"
+msgstr "Wizyty"
+
+#: clients/data_copy.py:128
+msgid "Payment"
+msgstr "Płatność"
+
+#: clients/data_copy.py:144
+msgid "Purchases"
+msgstr "Zakupy"
+
+#: clients/data_copy.py:162 finance/models.py:419
+msgid "Vouchers"
+msgstr "Vouchery"
+
+#: clients/data_copy.py:183
+msgid "Messages"
+msgstr "Wiadomości"
+
+#: clients/data_copy.py:187
+msgctxt "file name"
+msgid "client-data"
+msgstr "dane-klientki"
 
 #: clients/exports.py:23
 msgid "Consent"
 msgstr "Zgoda"
-
-#: clients/exports.py:33
-msgid "Birthday"
-msgstr "Urodziny"
 
 #: clients/exports.py:52
 msgid "Clients"
@@ -872,81 +938,117 @@ msgstr "zarchiwizowana"
 msgid "merged into"
 msgstr "połączona z"
 
-#: clients/models.py:173
+#: clients/models.py:167 clients/models.py:302
+msgid "data removed at"
+msgstr "dane usunięto"
+
+#: clients/models.py:175
 msgid "clients"
 msgstr "klienci"
 
-#: clients/models.py:215
+#: clients/models.py:217
 msgid "Merged with"
 msgstr "Połączono z"
 
-#: clients/models.py:244 messaging/models.py:51 messaging/models.py:58
+#: clients/models.py:246 messaging/models.py:51 messaging/models.py:58
 msgid "E-mail"
 msgstr "E-mail"
 
-#: clients/models.py:248
+#: clients/models.py:250
 msgid "Notifications"
 msgstr "Przypomnienia"
 
-#: clients/models.py:249
+#: clients/models.py:251
 msgid "Marketing"
 msgstr "Marketing"
 
-#: clients/models.py:253
+#: clients/models.py:255
 msgid "Import from Beautymanago"
 msgstr "Import z Beautymanago"
 
-#: clients/models.py:254
+#: clients/models.py:256
 msgid "At the reception"
 msgstr "W recepcji"
 
-#: clients/models.py:255
+#: clients/models.py:257
 msgid "Form"
 msgstr "Formularz"
 
-#: clients/models.py:256
+#: clients/models.py:258
 msgid "Online"
 msgstr "Online"
 
-#: clients/models.py:269 messaging/models.py:173 messaging/models.py:293
+#: clients/models.py:271 messaging/models.py:173 messaging/models.py:293
 msgid "channel"
 msgstr "kanał"
 
-#: clients/models.py:270
+#: clients/models.py:272
 msgid "purpose"
 msgstr "cel"
 
-#: clients/models.py:271
+#: clients/models.py:273
 msgid "granted"
 msgstr "udzielona"
 
-#: clients/models.py:273
+#: clients/models.py:275
 msgid "recorded at"
 msgstr "data zapisu"
 
-#: clients/models.py:280
+#: clients/models.py:282
 msgid "recorded by"
 msgstr "kto zapisał"
 
-#: clients/models.py:284
+#: clients/models.py:286
 msgid "consent"
 msgstr "zgoda"
 
-#: clients/models.py:285
+#: clients/models.py:287
 msgid "consents"
 msgstr "zgody"
 
-#: clients/models.py:303
+#: clients/models.py:301
+msgid "requested on"
+msgstr "data prośby"
+
+#: clients/models.py:309
+msgid "removed by"
+msgstr "usunął/usunęła"
+
+#: clients/models.py:315
+msgid "removal of client data"
+msgstr "usunięcie danych klientki"
+
+#: clients/models.py:316
+msgid "removals of client data"
+msgstr "usunięcia danych klientek"
+
+#: clients/models.py:333
 msgid "other client"
 msgstr "druga klientka"
 
-#: clients/models.py:307
+#: clients/models.py:337
 msgid "not a duplicate"
 msgstr "nie duplikat"
 
-#: clients/models.py:308
+#: clients/models.py:338
 msgid "not duplicates"
 msgstr "nie duplikaty"
+
+#: clients/removal.py:129
+msgid "The client has a planned visit. Cancel it first."
+msgstr "Klientka ma zaplanowaną wizytę. Najpierw ją odwołaj."
+
+#: clients/removal.py:131
+msgid "The client has a visit to check out. Close it first."
+msgstr "Klientka ma wizytę do rozliczenia. Najpierw ją zamknij."
+
+#: clients/removal.py:181
+msgid "This client's data was already removed."
+msgstr "Dane tej klientki są już usunięte."
+
+#: clients/removal.py:236
+msgid "Removed client"
+msgstr "Klientka usunięta"
 
 #: core/admin.py:17
 msgid "Personal info"
@@ -992,7 +1094,7 @@ msgstr "Zmieniono"
 msgid "Deleted"
 msgstr "Usunięto"
 
-#: core/history.py:125 finance/exports.py:208
+#: core/history.py:125 finance/exports.py:217
 msgid "Yes"
 msgstr "Tak"
 
@@ -1037,7 +1139,7 @@ msgstr "firmy"
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: core/models.py:152 core/models.py:225
+#: core/models.py:152 core/models.py:227
 msgid "user"
 msgstr "użytkownik"
 
@@ -1133,27 +1235,31 @@ msgstr "Usuwanie wizyt dodanych przez pomyłkę"
 msgid "Manage SMS and e-mail messages"
 msgstr "Zarządzanie SMS i e-mailami"
 
-#: core/models.py:227
+#: core/models.py:192
+msgid "Remove a client's personal data"
+msgstr "Usuwanie danych osobowych klientki"
+
+#: core/models.py:229
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:230
+#: core/models.py:232
 msgid "permission overrides"
 msgstr "zmiany uprawnień"
 
-#: core/models.py:235
+#: core/models.py:237
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:236
+#: core/models.py:238
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/models.py:264
+#: core/models.py:266
 msgid "Permissions given"
 msgstr "Nadane uprawnienia"
 
-#: core/models.py:265
+#: core/models.py:267
 msgid "Permissions taken away"
 msgstr "Odebrane uprawnienia"
 
@@ -1285,32 +1391,32 @@ msgstr "Wybierz kategorię."
 msgid "Some of the expenses do not exist."
 msgstr "Niektóre koszty nie istnieją."
 
-#: finance/exports.py:188 finance/exports.py:219 finance/year_summary.py:145
+#: finance/exports.py:197 finance/exports.py:228 finance/year_summary.py:145
 #: reports/api.py:180 reports/api.py:200 reports/api.py:231
 msgid "Total"
 msgstr "Razem"
 
 #
-#: finance/exports.py:190 finance/year_summary.py:100
+#: finance/exports.py:199 finance/year_summary.py:100
 msgid "Expenses"
 msgstr "Koszty"
 
 #
-#: finance/exports.py:190
+#: finance/exports.py:199
 msgctxt "file name"
 msgid "expenses"
 msgstr "koszty"
 
-#: finance/exports.py:200 finance/year_summary.py:129
+#: finance/exports.py:209 finance/year_summary.py:129
 msgid "Margin"
 msgstr "Marża"
 
-#: finance/exports.py:221 finance/year_summary.py:89
+#: finance/exports.py:230 finance/year_summary.py:89
 msgid "Revenue"
 msgstr "Przychody"
 
 #
-#: finance/exports.py:221
+#: finance/exports.py:230
 msgctxt "file name"
 msgid "revenue"
 msgstr "przychody"
@@ -1571,10 +1677,6 @@ msgstr "Zabiegi"
 msgid "Products"
 msgstr "Produkty"
 
-#: finance/models.py:419
-msgid "Vouchers"
-msgstr "Vouchery"
-
 #: finance/models.py:426
 msgid "records the purchase cost"
 msgstr "zapisuje koszt zakupu"
@@ -1809,7 +1911,7 @@ msgstr "Wiadomość próbna"
 msgid "The e-mail was not sent. Check the e-mail settings of the server."
 msgstr "Nie udało się wysłać e-maila. Sprawdź ustawienia e-maila na serwerze."
 
-#: messaging/campaign_sending.py:69 messaging/campaigns_api.py:269
+#: messaging/campaign_sending.py:69 messaging/campaigns_api.py:360
 msgid "This promotion is no longer a draft."
 msgstr "Ta promocja nie jest już szkicem."
 
@@ -1831,7 +1933,9 @@ msgstr "Ten termin już minął."
 msgid ""
 "Promotions do not go in the quiet hours. The next possible time: %(day)s, "
 "%(time)s."
-msgstr "Promocje nie wychodzą w godzinach ciszy. Najbliższy możliwy termin: %(day)s, %(time)s."
+msgstr ""
+"Promocje nie wychodzą w godzinach ciszy. Najbliższy możliwy termin: %(day)s, "
+"%(time)s."
 
 #: messaging/campaign_sending.py:142
 #, python-format
@@ -2598,10 +2702,6 @@ msgstr "Płatności i VAT"
 #: reports/api.py:154
 msgid "Person"
 msgstr "Osoba"
-
-#: reports/api.py:155
-msgid "Visits"
-msgstr "Wizyty"
 
 #: reports/api.py:157
 msgid "Revenue from services"
