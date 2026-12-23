@@ -5,21 +5,28 @@ import { getBookingsFreeSlotsListQueryOptions } from '../../api/generated/bookin
 import type { CalendarShift, StaffMember } from '../../api/generated/model'
 import { getSchedulingCalendarRetrieveQueryOptions } from '../../api/generated/scheduling/scheduling'
 import { APP_TIME_ZONE } from '../../lib/format'
-import { rowOffsets, visitStarts } from './freeStarts'
+import { nearestStart, rowOffsets, visitStarts } from './freeStarts'
 import type { ServiceRow } from './visitForm'
 
 /** How far ahead the next free day is looked for, as "Sprawdź terminy" on the waitlist does. */
 const DAYS_AHEAD = 14
 
 /** A service of the visit that has everything a free start depends on. */
-type Asked = { service: number; person: number; minutes: number; offset: number }
+type Asked = {
+  service: number
+  person: number
+  minutes: number
+  offset: number
+  /** The visit being changed, whose own time counts as free. */
+  booking: number | undefined
+}
 
-function askedRows(rows: readonly ServiceRow[]): Asked[] {
+function askedRows(rows: readonly ServiceRow[], booking: number | undefined): Asked[] {
   const offsets = rowOffsets(rows)
   return rows.flatMap(({ service, person, minutes }, index) =>
     service === null || person === null || !minutes
       ? []
-      : [{ service, person, minutes, offset: offsets[index] }],
+      : [{ service, person, minutes, offset: offsets[index], booking }],
   )
 }
 
@@ -30,6 +37,7 @@ function slotsQuery(asked: Asked, day: string, enabled = true) {
       service: asked.service,
       date: day,
       duration_minutes: asked.minutes,
+      booking: asked.booking,
     },
     { query: { enabled, meta: { errorHandledInline: true } } },
   )
@@ -57,16 +65,26 @@ const worksOn = (shifts: readonly CalendarShift[], person: number, day: string) 
 export type NextDay = { day: string; start: string }
 export type OtherPerson = { person: number; start: string }
 
+type Options = {
+  enabled: boolean
+  /** The visit being changed. */
+  booking: number | undefined
+  /** The chosen time is taken, so other days and people are offered next to the free starts. */
+  taken: boolean
+}
+
 /** The free starts of the whole visit on ``day``, null until they are known, and when there are
- * none, where else it fits: the next day of the same people and other people the same day. */
+ * none or the chosen one is taken, where else it fits: the next day of the same people and other
+ * people the same day, as close to the chosen hour as they can. */
 export function useFreeStarts(
   rows: readonly ServiceRow[],
   day: string,
   people: readonly StaffMember[],
-  enabled: boolean,
+  { enabled, booking, taken }: Options,
 ) {
   const client = useQueryClient()
-  const asked = askedRows(rows)
+  const asked = askedRows(rows, booking)
+  const wanted = rows[0]?.time ?? null
   const slots = useQueries({ queries: asked.map((row) => slotsQuery(row, day, enabled)) })
   const loaded = enabled && asked.length > 0 && slots.every((query) => query.isSuccess)
   const starts = loaded
@@ -79,11 +97,12 @@ export function useFreeStarts(
       )
     : null
   const none = starts !== null && starts.length === 0
+  const elsewhere = none || (taken && starts !== null)
   const key = JSON.stringify(asked)
 
   const nextDay = useQuery({
     queryKey: ['/api/bookings/free-slots/', 'next-day', day, key],
-    enabled: none,
+    enabled: elsewhere,
     meta: { errorHandledInline: true },
     queryFn: async (): Promise<NextDay | null> => {
       const today = dayjs().tz(APP_TIME_ZONE).format('YYYY-MM-DD')
@@ -110,8 +129,15 @@ export function useFreeStarts(
       )
     : []
   const others = useQuery({
-    queryKey: ['/api/bookings/free-slots/', 'others', day, key, candidates.map((item) => item.id)],
-    enabled: none && candidates.length > 0,
+    queryKey: [
+      '/api/bookings/free-slots/',
+      'others',
+      day,
+      key,
+      wanted,
+      candidates.map((item) => item.id),
+    ],
+    enabled: elsewhere && candidates.length > 0,
     meta: { errorHandledInline: true },
     queryFn: async (): Promise<OtherPerson[]> => {
       const shifts = await loadShifts(client, day, day)
@@ -120,7 +146,7 @@ export function useFreeStarts(
           .filter((item) => worksOn(shifts, item.id, day))
           .map(async (item) => {
             const theirs = asked.map((row) => ({ ...row, person: item.id }))
-            const [start] = await loadStarts(client, theirs, day)
+            const start = nearestStart(await loadStarts(client, theirs, day), wanted)
             return start ? [{ person: item.id, start }] : []
           }),
       )
@@ -133,8 +159,8 @@ export function useFreeStarts(
     none,
     /** The one person of the visit, or null when several do it. */
     person: none && single ? person : null,
-    nextDay: nextDay.data ?? null,
-    others: others.data ?? [],
-    searching: none && (nextDay.isFetching || others.isFetching),
+    nextDay: (elsewhere && nextDay.data) || null,
+    others: (elsewhere && others.data) || [],
+    searching: elsewhere && (nextDay.isFetching || others.isFetching),
   }
 }

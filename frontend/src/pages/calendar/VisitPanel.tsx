@@ -9,19 +9,14 @@ import {
   Menu,
   Paper,
   Radio,
+  SimpleGrid,
   Stack,
   Text,
   TextInput,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import {
-  IconAlertTriangle,
-  IconArrowsMove,
-  IconCash,
-  IconHistory,
-  IconRepeat,
-} from '@tabler/icons-react'
+import { IconAlertTriangle, IconCash, IconHistory, IconRepeat } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -51,7 +46,6 @@ import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
 import { ItemPrice } from './ItemPrice'
-import { canDrag } from './move'
 import { PromotionConsent } from './PromotionConsent'
 import { readsVisits } from './refresh'
 import { canBook } from './visitForm'
@@ -76,8 +70,8 @@ type Props = {
   booking: Booking
   onClose: () => void
   onEdit: (booking: Booking) => void
-  /** "Przenieś" on the phone, where tiles cannot be dragged (CAL-10). */
-  onMove?: (booking: Booking) => void
+  /** "Przenieś": the visit's form with its free times (UXR-3). */
+  onMove: (booking: Booking) => void
   /** "Umów ponownie" (CAL-11): a new visit like this one on the chosen day (YYYY-MM-DD). */
   onAgain?: (booking: Booking, day: string) => void
   /** The time the visit left when it was moved (WL-3). */
@@ -125,6 +119,7 @@ export function VisitPanel({
   const layout = actionLayout(booking, me, mayAgain)
   const againInMenu = mayAgain && layout.primary !== 'again'
   const pricing = mayChangePrice(booking, me)
+  const open = booking.status === 'scheduled' || booking.status === 'confirmed'
 
   // The salon cancels when it cannot work then, so nobody is offered that time.
   const freedNow = booking.status === 'cancelled_client' ? freedTimes(booking) : freed
@@ -172,6 +167,7 @@ export function VisitPanel({
   }
   const run = (action: VisitAction) => {
     if (action === 'edit') onEdit(booking)
+    else if (action === 'move') onMove(booking)
     else if (action === 'cancel') setCancelling(true)
     else if (action === 'delete') setDeleting(true)
     else if (action === 'checkout') setCheckoutOpened(true)
@@ -197,6 +193,18 @@ export function VisitPanel({
       },
     )
   }
+
+  const buttons = layout.buttons.map((action) => (
+    <Button
+      key={action}
+      variant="default"
+      c={action === 'cancel' ? 'red.8' : undefined}
+      loading={status.isPending && status.variables?.data.status === statusOf(action)}
+      onClick={() => run(action)}
+    >
+      {t(`visitPanel.actions.${action}`)}
+    </Button>
+  ))
 
   const statusLabel = booking.cancel_reason
     ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
@@ -301,15 +309,6 @@ export function VisitPanel({
           />
         ))}
 
-      {!cancelling && !deleting && !correcting && onMove && canDrag(booking, me) && (
-        <Button
-          variant="light"
-          leftSection={<IconArrowsMove size={16} />}
-          onClick={() => onMove(booking)}
-        >
-          {t('move.title')}
-        </Button>
-      )}
       {!cancelling && !deleting && !correcting && layout.primary && (
         // The next step is one large button (FIX-2).
         <Button
@@ -333,18 +332,14 @@ export function VisitPanel({
             : t(`visitPanel.actions.${layout.primary}`)}
         </Button>
       )}
+      {!cancelling && !deleting && !correcting && open && buttons.length > 0 && (
+        <SimpleGrid cols={2} spacing="xs" verticalSpacing="xs">
+          {buttons}
+        </SimpleGrid>
+      )}
       {!cancelling && !deleting && !correcting && (
-        <Group gap="xs">
-          {layout.buttons.map((action) => (
-            <Button
-              key={action}
-              variant="default"
-              loading={status.isPending && status.variables?.data.status === statusOf(action)}
-              onClick={() => run(action)}
-            >
-              {t(`visitPanel.actions.${action}`)}
-            </Button>
-          ))}
+        <Group gap="xs" justify={open ? 'flex-end' : undefined}>
+          {!open && buttons}
           {cancelled && canBook(me) && (
             <Button
               variant="default"
@@ -425,7 +420,7 @@ export function VisitPanel({
               {t('visitPanel.cancelConfirm')}
             </Button>
             <Button size="xs" variant="default" onClick={() => setCancelling(false)}>
-              {t('common.cancel')}
+              {t('visitPanel.cancelBack')}
             </Button>
           </Group>
         </Stack>
@@ -527,6 +522,7 @@ function statusOf(action: VisitAction | 'again'): BookingStatusEnum | undefined 
   return action === 'again' ||
     action === 'cancel' ||
     action === 'edit' ||
+    action === 'move' ||
     action === 'checkout' ||
     action === 'correctSale'
     ? undefined

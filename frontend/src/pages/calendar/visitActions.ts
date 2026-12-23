@@ -12,6 +12,7 @@ export type VisitAction =
   | 'noShow'
   | 'cancel'
   | 'edit'
+  | 'move'
   | 'restore'
   | 'reopen'
   | 'delete'
@@ -19,7 +20,7 @@ export type VisitAction =
 
 /** The status each action sets; cancelling takes it from the reason, checkout completes the visit. */
 export const ACTION_STATUS: Record<
-  Exclude<VisitAction, 'cancel' | 'edit' | 'checkout' | 'correctSale'>,
+  Exclude<VisitAction, 'cancel' | 'edit' | 'move' | 'checkout' | 'correctSale'>,
   BookingStatusEnum
 > = {
   confirm: 'confirmed',
@@ -87,9 +88,9 @@ export function visitActions(booking: Booking, me: Me, now = new Date()): VisitA
   const deletes: VisitAction[] = me.permissions.includes('delete_bookings') ? ['delete'] : []
   switch (booking.status) {
     case 'scheduled':
-      return ['confirm', ...closes, 'noShow', 'cancel', 'edit', ...deletes]
+      return [...closes, 'move', 'edit', 'cancel', 'confirm', 'noShow', ...deletes]
     case 'confirmed':
-      return [...closes, 'noShow', 'cancel', 'edit', ...deletes]
+      return [...closes, 'move', 'edit', 'cancel', 'noShow', ...deletes]
     case 'cancelled_client':
     case 'cancelled_salon':
       return ['restore', ...deletes]
@@ -113,10 +114,8 @@ export function visitWhen(booking: Booking): string {
   return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${formatTime(start)}–${formatTime(end)} (${formatDuration(minutes)})`
 }
 
-/** How the panel shows its actions: one large main action, the plain buttons under it, and the
- * rest in the "…" menu (UI review W1). The main action is what the person most likely does next
- * (TEST-4); "Rozlicz" stays a button before the visit's day, because the salon did not find it in
- * the menu (FIX-2). */
+/** How the panel shows its actions: "Rozlicz" as the large main one, the everyday ones as equal
+ * buttons under it, and the rest in the "…" menu (UXR-3). */
 export type ActionLayout = {
   /** "again" is "Umów ponownie", the next step after a visit that is over. */
   primary: VisitAction | 'again' | null
@@ -125,18 +124,7 @@ export type ActionLayout = {
 }
 
 // "Usuń" stays last in the menu.
-const MENU_ACTIONS: readonly VisitAction[] = ['noShow', 'cancel', 'delete']
-
-const BEFORE_THE_DAY: readonly VisitAction[] = ['confirm', 'edit', 'checkout']
-const FROM_THE_DAY: readonly VisitAction[] = ['checkout', 'confirm', 'edit']
-
-/** Whether the visit is on a later day than today in the salon. */
-function isLaterDay(booking: Booking, now: Date): boolean {
-  const start = visitStart(booking)
-  return (
-    start !== null && dayjs(start).tz(APP_TIME_ZONE).isAfter(dayjs(now).tz(APP_TIME_ZONE), 'day')
-  )
-}
+const MENU_ACTIONS: readonly VisitAction[] = ['noShow', 'delete']
 
 /** `mayBook`: whether "Umów ponownie" is possible. */
 export function actionLayout(
@@ -147,10 +135,8 @@ export function actionLayout(
 ): ActionLayout {
   const actions = visitActions(booking, me, now)
   const open = booking.status === 'scheduled' || booking.status === 'confirmed'
-  const steps = isLaterDay(booking, now) ? BEFORE_THE_DAY : FROM_THE_DAY
-  const primary =
-    steps.find((action) => actions.includes(action)) ?? (mayBook && !open ? 'again' : null)
-  const menu = MENU_ACTIONS.filter((action) => actions.includes(action) && action !== primary)
+  const primary = actions.includes('checkout') ? 'checkout' : mayBook && !open ? 'again' : null
+  const menu = MENU_ACTIONS.filter((action) => actions.includes(action))
   const buttons = actions.filter((action) => action !== primary && !menu.includes(action))
   return { primary, buttons, menu }
 }

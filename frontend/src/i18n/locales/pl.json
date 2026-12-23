@@ -679,10 +679,11 @@
     "noStart": {
       "person": "{{person}}: brak wolnego terminu {{day}}.",
       "visit": "Brak wolnego terminu na całą wizytę {{day}}.",
-      "noDay": "W ciągu 14 dni też nic nie ma.",
-      "nextDay": "Najbliższy dzień: {{day}} (od {{time}})",
-      "other": "{{person}} (od {{time}})"
+      "noDay": "W ciągu 14 dni też nic nie ma."
     },
+    "otherTimes": "Inny dzień lub osoba:",
+    "nextDay": "{{day}}, {{time}}",
+    "otherPerson": "{{person}}, {{time}}",
     "addService": "Dodaj usługę",
     "addServiceHint": "zaczyna się, kiedy kończy poprzednia; godzinę można zmienić (np. dwie usługi naraz)",
     "moveUp": "Przesuń usługę {{n}} wyżej",
@@ -929,8 +930,10 @@
       "restore": "Przywróć wizytę",
       "reopen": "Cofnij do zaplanowanej",
       "delete": "Usuń",
-      "correctSale": "Popraw rozliczenie"
+      "correctSale": "Popraw rozliczenie",
+      "move": "Przenieś"
     },
+    "cancelBack": "Wróć",
     "notifyClient": "Powiadom klientkę",
     "notifyClientHint": "Wiadomość o odwołaniu, kanałem z ustawień SMS i e-mail."
   },

@@ -41,6 +41,14 @@ export function visitStarts(slots: readonly RowSlots[], now: Date): string[] {
     .map((start) => dayjs(start).tz(APP_TIME_ZONE).format('HH:mm'))
 }
 
+/** The start closest to the hour that was wanted, the first one without a wish. */
+export function nearestStart(starts: readonly string[], wanted: string | null): string | null {
+  const [first = null] = starts
+  if (first === null || wanted === null) return first
+  const away = (start: string) => Math.abs(toMinutes(start) - toMinutes(wanted))
+  return starts.reduce((best, start) => (away(start) < away(best) ? start : best), first)
+}
+
 /** At most ``count`` starts spread over the day: one an hour, the full hour when it is free. */
 export function spreadStarts(starts: readonly string[], count = 8): string[] {
   const byHour = new Map<string, string>()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { placeRows, rowOffsets, spreadStarts, visitStarts } from './freeStarts'
+import { nearestStart, placeRows, rowOffsets, spreadStarts, visitStarts } from './freeStarts'
 import type { ServiceRow } from './visitForm'
 
 const row = (time: string | null, minutes: number | null) => ({ time, minutes }) as ServiceRow
@@ -32,6 +32,17 @@ describe('visitStarts', () => {
 
     expect(visitStarts(slots, new Date('2027-03-15T09:30:00+01:00'))).toEqual(['10:00'])
     expect(visitStarts([], EARLY)).toEqual([])
+  })
+})
+
+describe('nearestStart', () => {
+  it('is the free start closest to the chosen hour, or the first one', () => {
+    const starts = ['09:00', '14:00', '18:00']
+
+    expect(nearestStart(starts, '17:30')).toBe('18:00')
+    expect(nearestStart(starts, '11:30')).toBe('09:00')
+    expect(nearestStart(starts, null)).toBe('09:00')
+    expect(nearestStart([], '10:00')).toBeNull()
   })
 })
 

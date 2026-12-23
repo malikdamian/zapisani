@@ -4,6 +4,7 @@ import type { Booking, BookingItem, Me } from '../../api/generated/model'
 import {
   asksScope,
   canDrag,
+  keepHour,
   mayDropOn,
   type Move,
   movedItems,
@@ -91,6 +92,38 @@ describe('moving a visit with several services', () => {
 
   it('keeps the visit as it was for undo', () => {
     expect(originalItems(both).map((part) => part.starts_at)).toEqual([at('10:00'), at('11:30')])
+  })
+})
+
+describe('keepHour', () => {
+  const moment = (day: string, time: string) => new Date(`2027-03-${day}T${time}:00+01:00`)
+  const times = (moved: Move) => [moved.start, moved.end]
+
+  it('keeps the hour of a tile dragged straight to another person or day', () => {
+    const person = move({ person: 4, start: moment('15', '09:55'), end: moment('15', '11:25') })
+    const day = move({ start: moment('17', '10:05'), end: moment('17', '11:35') })
+
+    expect(times(keepHour(person))).toEqual([moment('15', '10:00'), moment('15', '11:30')])
+    expect(times(keepHour(day))).toEqual([moment('17', '10:00'), moment('17', '11:30')])
+  })
+
+  it('keeps the clock time across the change to summer time', () => {
+    const sunday = move({
+      start: new Date('2027-03-28T09:55:00+02:00'),
+      end: new Date('2027-03-28T11:25:00+02:00'),
+    })
+
+    expect(keepHour(sunday).start).toEqual(new Date('2027-03-28T10:00:00+02:00'))
+  })
+
+  it('leaves a real change of the hour, a step in the same column and a new length', () => {
+    const further = move({ person: 4, start: moment('15', '09:50'), end: moment('15', '11:20') })
+    const step = move({ start: moment('15', '09:55'), end: moment('15', '11:25') })
+    const longer = move({ person: 4, start: moment('15', '09:55'), resize: true })
+
+    expect(keepHour(further)).toBe(further)
+    expect(keepHour(step)).toBe(step)
+    expect(keepHour(longer)).toBe(longer)
   })
 })
 
