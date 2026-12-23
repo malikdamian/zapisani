@@ -514,14 +514,3 @@ def test_another_business_sees_and_uses_nothing(owner, api_client_for, salon, te
     assert stranger.patch(offer_url(offer), {"price": "1"}, format="json").status_code == 404
     refused = stranger.post(OFFERS, offer_data(salon), format="json")
     assert refused.json().keys() == {"services"}
-
-
-def test_a_karnet_cannot_be_sold_yet(owner, salon):
-    body = {
-        "client": salon.zofia.pk,
-        "items": [{"kind": "package", "list_price": "600.00"}],
-        "payments": [{"method": "card", "amount": "600.00"}],
-    }
-
-    assert owner.post(reverse("sale-list"), body, format="json").status_code == 400
-    assert not Sale.objects.exists()

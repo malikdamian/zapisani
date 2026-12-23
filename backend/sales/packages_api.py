@@ -43,6 +43,7 @@ from .models import (
     SaleMethod,
 )
 from .packages import (
+    CENT,
     MONEY,
     ZERO,
     PackageState,
@@ -141,6 +142,11 @@ class PackageOfferSerializer(TenantScopedModelSerializer[PackageOffer]):
             raise serializers.ValidationError(
                 {"services": _("%(name)s is archived.") % {"name": ", ".join(gone)}}
             )
+        price = attrs.get("price", offer.price if offer else ZERO)
+        treatments = attrs.get("treatments", offer.treatments if offer else 1)
+        # Every treatment must be worth something: it is a payment.
+        if price < treatments * CENT:
+            raise serializers.ValidationError({"price": _("Enter the price.")})
         if len(vat_rates(services)) > 1:
             raise serializers.ValidationError(
                 {"services": _("All services of a karnet need the same VAT rate.")}
@@ -188,6 +194,9 @@ class PackageSerializer(TenantScopedModelSerializer[Package]):
     next_value = serializers.SerializerMethodField(
         help_text="What the next treatment is worth; empty when none is left."
     )
+    value_left = serializers.SerializerMethodField(
+        help_text="What all treatments left are worth together."
+    )
     paid = serializers.SerializerMethodField()
     owed = serializers.SerializerMethodField(help_text="What is still to pay.")
 
@@ -206,6 +215,7 @@ class PackageSerializer(TenantScopedModelSerializer[Package]):
             "left",
             "price",
             "next_value",
+            "value_left",
             "paid",
             "owed",
             "vat_rate",
@@ -220,7 +230,9 @@ class PackageSerializer(TenantScopedModelSerializer[Package]):
 
     @cached_property
     def today(self) -> dt.date:
-        return tenant_today(current_membership(self.context["request"]).tenant)
+        """Or the day of the visit in its checkout (``package_day``)."""
+        day: dt.date | None = self.context.get("package_day")
+        return day or tenant_today(current_membership(self.context["request"]).tenant)
 
     def state(self, package: Package) -> PackageState:
         return package_state(package, self.today)
@@ -242,6 +254,10 @@ class PackageSerializer(TenantScopedModelSerializer[Package]):
     def get_next_value(self, package: Package) -> str | None:
         value = self.state(package).next_value
         return None if value is None else f"{value:.2f}"
+
+    @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2))
+    def get_value_left(self, package: Package) -> str:
+        return f"{package.price - self.state(package).used_value:.2f}"
 
     @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2))
     def get_paid(self, package: Package) -> str:

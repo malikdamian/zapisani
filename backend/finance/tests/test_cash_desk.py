@@ -223,6 +223,7 @@ def test_the_forms_offer_active_sources_open_categories_and_active_people(
         "Szkolenia",
         "Sprzedaż kosmetyków",
         "Sprzedaż voucherów",
+        "Karnety",
     ]
     assert [row["name"] for row in data["categories"]] == [
         name for group in default_expense_groups() for name in group.get("cash_desk", [])

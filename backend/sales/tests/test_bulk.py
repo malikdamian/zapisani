@@ -76,7 +76,7 @@ def test_closing_in_bulk_makes_one_sale_per_visit_on_the_visit_day(reception, sa
     )
 
     assert response.status_code == 200, response.json()
-    assert response.json() == {"count": 2}
+    assert response.json() == {"count": 2, "with_package": []}
     sales = {sale.booking_id: sale for sale in Sale.objects.all()}
     assert (sales[first.pk].date, sales[first.pk].total) == (PAST_MONDAY, Decimal(120))
     assert (sales[ranged.pk].date, sales[ranged.pk].total) == (TUESDAY, Decimal(200))
@@ -139,7 +139,7 @@ def test_marking_no_shows_in_bulk(reception, salon):
 
     response = bulk(reception, "bulk-no-show", [entry(first), entry(second)])
 
-    assert response.json() == {"count": 2}
+    assert response.json() == {"count": 2, "with_package": []}
     first.refresh_from_db()
     second.refresh_from_db()
     assert (first.status, second.status) == (BookingStatus.NO_SHOW, BookingStatus.NO_SHOW)

@@ -30,4 +30,11 @@ export interface SalePayment {
   readonly change: string | null
   /** @nullable */
   readonly voucher: number | null
+  /** @nullable */
+  readonly sale_item: number | null
+  /**
+   * The karnet that covers ``sale_item`` (method package).
+   * @nullable
+   */
+  readonly package: number | null
 }

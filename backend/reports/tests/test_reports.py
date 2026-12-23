@@ -251,7 +251,7 @@ def test_the_file_has_polish_headers_and_hides_commission_without_earnings(
     assert rows(full)[-1][:4] == ["Razem", 4, 5, 510]
     assert "Prowizja" not in rows(limited)[0]
     assert rows(payments)[0] == ["Forma płatności", "Razem", "VAT 23%", "VAT 8%"]
-    assert rows(payments)[-1][0] == "Przychód (bez wykorzystanych voucherów)"
+    assert rows(payments)[-1][0] == "Przychód (bez wykorzystanych voucherów i karnetów)"
 
 
 def test_reports_need_view_finance_and_files_export_data(api_client_for, tenant_a):

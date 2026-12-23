@@ -120,6 +120,7 @@ def test_closing_a_visit_completes_it_and_writes_its_revenue(owner, salon):
         "commission_rate": "0.00",
         "commission_amount": "0.00",
         "voucher": None,
+        "package": None,
     }
     booking.refresh_from_db()
     assert (booking.status, booking.version) == (BookingStatus.COMPLETED, 2)

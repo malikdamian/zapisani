@@ -33,6 +33,8 @@ class SaleMethod(models.TextChoices):
     BLIK = "blik", "BLIK"
     TRANSFER = "transfer", _("Bank transfer")
     VOUCHER = "voucher", _("Voucher")
+    # One treatment of a karnet; it covers one service in full (ADR 012).
+    PACKAGE = "package", pgettext_lazy("payment method", "Karnet")
 
 
 class SaleItemKind(models.TextChoices):
@@ -266,7 +268,8 @@ class SaleItem(TenantScopedModel):
 
 
 class SalePayment(TenantScopedModel):
-    """One payment method of a sale; a sale is paid with at most two."""
+    """One payment method of a sale: at most two, and one payment for each service that a karnet
+    covers."""
 
     sale = models.ForeignKey(
         Sale, on_delete=models.PROTECT, related_name="payments", verbose_name=_("sale")
@@ -297,8 +300,25 @@ class SalePayment(TenantScopedModel):
         related_name="uses",
         verbose_name=_("voucher"),
     )
+    # The service a payment of the method package covers, and the treatment it takes.
+    sale_item = models.OneToOneField(
+        SaleItem,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="package_payment",
+        verbose_name=_("sale item"),
+    )
+    package_use = models.OneToOneField(
+        "PackageUse",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payment",
+        verbose_name=_("use of a karnet"),
+    )
 
-    history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "position")
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "position", "sale_item")
 
     class Meta:
         verbose_name = _("sale payment")
@@ -315,6 +335,16 @@ class SalePayment(TenantScopedModel):
                 condition=Q(method=SaleMethod.VOUCHER, voucher__isnull=False)
                 | (~Q(method=SaleMethod.VOUCHER) & Q(voucher__isnull=True)),
                 name="sales_payment_voucher_for_voucher_method",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    method=SaleMethod.PACKAGE, sale_item__isnull=False, package_use__isnull=False
+                )
+                | (
+                    ~Q(method=SaleMethod.PACKAGE)
+                    & Q(sale_item__isnull=True, package_use__isnull=True)
+                ),
+                name="sales_payment_use_for_package_method",
             ),
         ]
 
@@ -507,6 +537,15 @@ class Package(TenantScopedModel):
         related_name="packages",
         verbose_name=_("kind of karnet"),
     )
+    # The sale that sold it; empty for one sold before the switch-over.
+    sale = models.ForeignKey(
+        Sale,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="packages_sold",
+        verbose_name=_("sale"),
+    )
     name = models.CharField(_("name"), max_length=200)
     services = models.ManyToManyField(Service, related_name="+", verbose_name=_("services"))
     treatments = models.PositiveSmallIntegerField(
@@ -538,7 +577,7 @@ class Package(TenantScopedModel):
     )
 
     # The entry itself says who ended the karnet and when.
-    history_hidden_fields: ClassVar[tuple[str, ...]] = ("ended_by", "created_by")
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "ended_by", "created_by")
 
     class Meta:
         verbose_name = _("karnet")

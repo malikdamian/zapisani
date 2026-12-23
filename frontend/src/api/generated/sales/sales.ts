@@ -33,6 +33,7 @@ import type {
   SalesListParams,
   SalesSettings,
   SalesToCloseListParams,
+  ToClose,
   VoidRequest,
 } from '../model'
 
@@ -525,7 +526,8 @@ export const getSalesBulkCloseCreateUrl = () => {
 
 /**
  * Closes the visits at their list prices with one method each, dated on the visit's
- * day. All or nothing: 400 lists the visits that could not be closed.
+ * day; a karnet that fits pays for its services. All or nothing: 400 lists the visits that
+ * could not be closed.
  */
 export const salesBulkCloseCreate = async (
   bulkRequest: BulkRequest,
@@ -586,7 +588,8 @@ export type SalesBulkCloseCreateMutationVariables = { data: BulkRequest }
 
 /**
  * Closes the visits at their list prices with one method each, dated on the visit's
- * day. All or nothing: 400 lists the visits that could not be closed.
+ * day; a karnet that fits pays for its services. All or nothing: 400 lists the visits that
+ * could not be closed.
  */
 export const useSalesBulkCloseCreate = <TError = ErrorType<BulkRefused>, TContext = unknown>(
   options?: {
@@ -1058,8 +1061,8 @@ export const getSalesToCloseListUrl = (params?: SalesToCloseListParams) => {
 export const salesToCloseList = async (
   params?: SalesToCloseListParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<Booking[]> => {
-  return apiFetch<Booking[]>(getSalesToCloseListUrl(params), {
+): Promise<ToClose[]> => {
+  return apiFetch<ToClose[]>(getSalesToCloseListUrl(params), {
     ...options,
     method: 'GET',
   })

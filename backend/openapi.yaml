@@ -5506,7 +5506,8 @@ paths:
       operationId: sales_bulk_close_create
       description: |-
         Closes the visits at their list prices with one method each, dated on the visit's
-        day. All or nothing: 400 lists the visits that could not be closed.
+        day; a karnet that fits pays for its services. All or nothing: 400 lists the visits that
+        could not be closed.
       tags:
       - sales
       requestBody:
@@ -5666,7 +5667,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Booking'
+                  $ref: '#/components/schemas/ToClose'
           description: ''
   /api/scheduling/block-kinds/:
     get:
@@ -8742,8 +8743,14 @@ components:
       properties:
         count:
           type: integer
+        with_package:
+          type: array
+          items:
+            type: integer
+          description: The visits closed with a karnet.
       required:
       - count
+      - with_package
     BulkPriceRequest:
       type: object
       description: |-
@@ -11051,11 +11058,19 @@ components:
           type: string
           description: Why this client will not get that message, e.g. no consent;
             empty when she will.
+        packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Package'
+          description: Her karnety that can be used on the day of the visit or are
+            not paid in full, the one ending first on top. The status is the one on
+            that day.
       required:
       - after_visit_problem
       - booking
       - client
       - items
+      - packages
       - product_discount_pct
       - received_by
       - send_after_visit
@@ -13008,6 +13023,12 @@ components:
           nullable: true
           readOnly: true
           description: What the next treatment is worth; empty when none is left.
+        value_left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What all treatments left are worth together.
         paid:
           type: string
           format: decimal
@@ -13068,6 +13089,7 @@ components:
       - treatments
       - used
       - valid_until
+      - value_left
       - vat_rate
     PackageDetail:
       type: object
@@ -13127,6 +13149,12 @@ components:
           nullable: true
           readOnly: true
           description: What the next treatment is worth; empty when none is left.
+        value_left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What all treatments left are worth together.
         paid:
           type: string
           format: decimal
@@ -13201,6 +13229,7 @@ components:
       - used
       - uses
       - valid_until
+      - value_left
       - vat_rate
     PackageOffer:
       type: object
@@ -15038,11 +15067,15 @@ components:
         revenue:
           allOf:
           - $ref: '#/components/schemas/MethodRow'
-          description: 'All methods but vouchers: the period''s revenue.'
+          description: 'All methods but vouchers and karnety: the period''s revenue.'
         vouchers_used:
           allOf:
           - $ref: '#/components/schemas/MethodRow'
           description: 'Not revenue: it was counted when sold.'
+        packages_used:
+          allOf:
+          - $ref: '#/components/schemas/MethodRow'
+          description: 'Not revenue: it was counted when paid.'
         vouchers_sold_count:
           type: integer
         vouchers_sold:
@@ -15051,6 +15084,7 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
       required:
       - methods
+      - packages_used
       - period
       - rates
       - revenue
@@ -15678,6 +15712,35 @@ components:
       - item
       - resource
       - starts_at
+    PlannedPackage:
+      type: object
+      properties:
+        booking_item:
+          type: integer
+        package:
+          type: integer
+        name:
+          type: string
+        treatments:
+          type: integer
+        number:
+          type: integer
+          description: 3 in "zabieg 3 z 6".
+        left:
+          type: integer
+          description: Treatments left afterwards.
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+      required:
+      - booking_item
+      - left
+      - name
+      - number
+      - package
+      - treatments
+      - value
     Preview:
       type: object
       properties:
@@ -16792,6 +16855,11 @@ components:
           type: integer
           readOnly: true
           nullable: true
+        package:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Karnet
       required:
       - booking_item
       - commission_amount
@@ -16802,6 +16870,7 @@ components:
       - kind
       - list_price
       - name
+      - package
       - position
       - price
       - purchase_cost
@@ -16841,8 +16910,9 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           nullable: true
-          description: Required for a price range and for products; otherwise the
-            price list's.
+          description: 'Required for a price range and for products; otherwise the
+            price list''s. A karnet: the amount paid now, everything owed when empty.
+            Ignored for a service that a karnet pays for.'
         discount:
           type: string
           format: decimal
@@ -16876,7 +16946,8 @@ components:
           type: string
           format: date
           nullable: true
-          description: 'A voucher sold: the salon''s validity from today when empty.'
+          description: 'A voucher or karnet sold: the usual validity from today when
+            empty.'
         recipient_name:
           type: string
           default: ''
@@ -16888,6 +16959,27 @@ components:
           nullable: true
           description: 'A voucher sold for a client: her name is used when recipient_name
             is empty.'
+        package_offer:
+          type: integer
+          nullable: true
+          description: 'A new karnet: its kind.'
+        package:
+          type: integer
+          nullable: true
+          description: 'An instalment: the client''s karnet it is for.'
+        treatments:
+          type: integer
+          maximum: 100
+          minimum: 1
+          nullable: true
+          description: 'A new karnet: as many as its kind has when empty.'
+        package_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'A new karnet: its whole price; the price of its kind when
+            empty.'
       required:
       - kind
     SaleItemKindEnum:
@@ -16909,6 +17001,7 @@ components:
       - blik
       - transfer
       - voucher
+      - package
       type: string
       description: |-
         * `cash` - Cash
@@ -16916,6 +17009,7 @@ components:
         * `blik` - BLIK
         * `transfer` - Bank transfer
         * `voucher` - Voucher
+        * `package` - Karnet
     SalePayment:
       type: object
       description: |-
@@ -16954,15 +17048,29 @@ components:
           type: integer
           readOnly: true
           nullable: true
+        sale_item:
+          type: integer
+          readOnly: true
+          nullable: true
+        package:
+          type: integer
+          readOnly: true
+          nullable: true
+          description: The karnet that covers ``sale_item`` (method package).
       required:
       - amount
       - cash_received
       - change
       - id
       - method
+      - package
+      - sale_item
       - voucher
     SalePaymentInputRequest:
       type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
       properties:
         method:
           $ref: '#/components/schemas/SaleMethodEnum'
@@ -16970,6 +17078,8 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: 'Required, except for a karnet: it always pays the value of
+            one treatment.'
         cash_received:
           type: string
           format: decimal
@@ -16981,8 +17091,23 @@ components:
           default: ''
           description: The code of the voucher that pays (method voucher).
           maxLength: 30
+        item:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: 'Method package: the index in ``items`` of the service the
+            karnet pays for.'
+        package:
+          type: integer
+          nullable: true
+          description: 'Method package: the client''s karnet.'
+        package_item:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: 'Method package: instead of ``package``, the index in ``items``
+            of the karnet sold in this checkout.'
       required:
-      - amount
       - method
     SalesSettings:
       type: object
@@ -18177,6 +18302,114 @@ components:
         * `approved` - Approved
         * `rejected` - Rejected
         * `cancelled` - Cancelled
+    ToClose:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        client:
+          type: integer
+          readOnly: true
+        client_info:
+          allOf:
+          - $ref: '#/components/schemas/BookingClient'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/BookingStatusEnum'
+          readOnly: true
+        cancel_reason:
+          allOf:
+          - $ref: '#/components/schemas/CancelReasonEnum'
+          readOnly: true
+        cancel_note:
+          type: string
+          readOnly: true
+        status_changed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        status_changed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        note:
+          type: string
+          readOnly: true
+        source:
+          allOf:
+          - $ref: '#/components/schemas/BookingSourceEnum'
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        version:
+          type: integer
+          readOnly: true
+        overridden_rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingWarningEnum'
+          readOnly: true
+          description: Warnings the visit was saved despite.
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingItem'
+          readOnly: true
+        sale:
+          allOf:
+          - $ref: '#/components/schemas/BookingSale'
+          nullable: true
+          readOnly: true
+          description: The checkout of a closed visit.
+        first_visit:
+          type: boolean
+          readOnly: true
+          description: The client's first visit here.
+        packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/PlannedPackage'
+          readOnly: true
+          description: Services that a karnet will pay for when the whole list is
+            closed.
+      required:
+      - cancel_note
+      - cancel_reason
+      - client
+      - client_info
+      - created_at
+      - created_by
+      - first_visit
+      - id
+      - items
+      - note
+      - overridden_rules
+      - packages
+      - sale
+      - source
+      - status
+      - status_changed_at
+      - status_changed_by
+      - updated_at
+      - version
     Totals:
       type: object
       properties:

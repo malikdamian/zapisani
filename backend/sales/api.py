@@ -9,7 +9,7 @@ from django.db.models import QuerySet
 from django.utils.translation import gettext as _
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
@@ -42,7 +42,18 @@ from .checkout import (
     sales_settings,
     void_sale,
 )
-from .models import Sale, SaleItem, SaleItemKind, SaleMethod, SalePayment, SalesSettings
+from .models import (
+    MAX_TREATMENTS,
+    Package,
+    PackageOffer,
+    Sale,
+    SaleItem,
+    SaleItemKind,
+    SaleMethod,
+    SalePayment,
+    SalesSettings,
+)
+from .packages_api import PackageSerializer
 
 
 class SalePermission(BasePermission):
@@ -95,6 +106,7 @@ class SaleItemSerializer(TenantScopedModelSerializer[SaleItem]):
             "commission_rate",
             "commission_amount",
             "voucher",
+            "package",
         ]
         read_only_fields = fields
         extra_kwargs = {
@@ -121,10 +133,26 @@ class SalePaymentSerializer(TenantScopedModelSerializer[SalePayment]):
         allow_null=True,
         help_text="Cash received minus the cash to pay.",
     )
+    package = serializers.IntegerField(
+        source="package_use.package_id",
+        read_only=True,
+        allow_null=True,
+        default=None,
+        help_text="The karnet that covers ``sale_item`` (method package).",
+    )
 
     class Meta:
         model = SalePayment
-        fields = ["id", "method", "amount", "cash_received", "change", "voucher"]
+        fields = [
+            "id",
+            "method",
+            "amount",
+            "cash_received",
+            "change",
+            "voucher",
+            "sale_item",
+            "package",
+        ]
         read_only_fields = fields
 
 
@@ -220,6 +248,11 @@ class DraftSerializer(serializers.Serializer[Any]):
     after_visit_problem = serializers.CharField(
         help_text="Why this client will not get that message, e.g. no consent; empty when she will."
     )
+    packages = PackageSerializer(
+        many=True,
+        help_text="Her karnety that can be used on the day of the visit or are not paid in full, "
+        "the one ending first on top. The status is the one on that day.",
+    )
 
 
 class SalesSettingsSerializer(TenantScopedModelSerializer[SalesSettings]):
@@ -260,7 +293,9 @@ class SaleItemInputSerializer(TenantScopedSerializer[None]):
         min_value=Decimal(0),
         required=False,
         allow_null=True,
-        help_text="Required for a price range and for products; otherwise the price list's.",
+        help_text="Required for a price range and for products; otherwise the price list's. A "
+        "karnet: the amount paid now, everything owed when empty. Ignored for a service that a "
+        "karnet pays for.",
     )
     discount = serializers.DecimalField(
         max_digits=10, decimal_places=2, min_value=Decimal(0), required=False, default=Decimal(0)
@@ -286,7 +321,7 @@ class SaleItemInputSerializer(TenantScopedSerializer[None]):
     valid_until = serializers.DateField(
         required=False,
         allow_null=True,
-        help_text="A voucher sold: the salon's validity from today when empty.",
+        help_text="A voucher or karnet sold: the usual validity from today when empty.",
     )
     recipient_name = serializers.CharField(
         max_length=200,
@@ -301,11 +336,44 @@ class SaleItemInputSerializer(TenantScopedSerializer[None]):
         allow_null=True,
         help_text="A voucher sold for a client: her name is used when recipient_name is empty.",
     )
+    package_offer = serializers.PrimaryKeyRelatedField(
+        queryset=PackageOffer.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="A new karnet: its kind.",
+    )
+    package = serializers.PrimaryKeyRelatedField(
+        queryset=Package.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="An instalment: the client's karnet it is for.",
+    )
+    treatments = serializers.IntegerField(
+        min_value=1,
+        max_value=MAX_TREATMENTS,
+        required=False,
+        allow_null=True,
+        help_text="A new karnet: as many as its kind has when empty.",
+    )
+    package_price = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=Decimal("0.01"),
+        required=False,
+        allow_null=True,
+        help_text="A new karnet: its whole price; the price of its kind when empty.",
+    )
 
 
-class SalePaymentInputSerializer(serializers.Serializer[None]):
+class SalePaymentInputSerializer(TenantScopedSerializer[None]):
     method = serializers.ChoiceField(choices=SaleMethod.choices)
-    amount = serializers.DecimalField(max_digits=10, decimal_places=2, min_value=Decimal("0.01"))
+    amount = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=Decimal("0.01"),
+        required=False,
+        help_text="Required, except for a karnet: it always pays the value of one treatment.",
+    )
     cash_received = serializers.DecimalField(
         max_digits=10,
         decimal_places=2,
@@ -321,6 +389,30 @@ class SalePaymentInputSerializer(serializers.Serializer[None]):
         allow_blank=True,
         help_text="The code of the voucher that pays (method voucher).",
     )
+    item = serializers.IntegerField(
+        min_value=0,
+        required=False,
+        allow_null=True,
+        help_text="Method package: the index in ``items`` of the service the karnet pays for.",
+    )
+    package = serializers.PrimaryKeyRelatedField(
+        queryset=Package.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="Method package: the client's karnet.",
+    )
+    package_item = serializers.IntegerField(
+        min_value=0,
+        required=False,
+        allow_null=True,
+        help_text="Method package: instead of ``package``, the index in ``items`` of the karnet "
+        "sold in this checkout.",
+    )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs["method"] != SaleMethod.PACKAGE and "amount" not in attrs:
+            raise serializers.ValidationError({"amount": _("Enter the amount.")})
+        return attrs
 
 
 class SaleInputSerializer(TenantScopedSerializer[None]):
@@ -414,6 +506,39 @@ class BulkSerializer(serializers.Serializer[None]):
 
 class BulkDoneSerializer(serializers.Serializer[dict[str, Any]]):
     count = serializers.IntegerField()
+    with_package = serializers.ListField(
+        child=serializers.IntegerField(), help_text="The visits closed with a karnet."
+    )
+
+
+class PlannedPackageSerializer(serializers.Serializer[Any]):
+    booking_item = serializers.IntegerField()
+    package = serializers.IntegerField(source="use.package.pk")
+    name = serializers.CharField(source="use.package.name")
+    treatments = serializers.IntegerField(source="use.package.treatments")
+    number = serializers.IntegerField(source="use.number", help_text='3 in "zabieg 3 z 6".')
+    left = serializers.IntegerField(source="use.left", help_text="Treatments left afterwards.")
+    value = serializers.DecimalField(source="use.value", max_digits=10, decimal_places=2)
+
+
+class ToCloseSerializer(BookingSerializer):
+    packages = serializers.SerializerMethodField(
+        help_text="Services that a karnet will pay for when the whole list is closed."
+    )
+
+    class Meta(BookingSerializer.Meta):
+        fields = [*BookingSerializer.Meta.fields, "packages"]
+        read_only_fields = fields
+
+    @extend_schema_field(PlannedPackageSerializer(many=True))
+    def get_packages(self, booking: Booking) -> Any:
+        planned = self.context["planned_packages"]
+        uses = [
+            {"booking_item": item.pk, "use": planned[item.pk]}
+            for item in booking.items.all()
+            if item.pk in planned
+        ]
+        return PlannedPackageSerializer(uses, many=True).data
 
 
 class BulkProblemSerializer(serializers.Serializer[Any]):
@@ -459,7 +584,7 @@ class SaleViewSet(
     """Sales, newest first. Never edited or deleted: a wrong one is voided and saved again."""
 
     queryset = Sale.objects.select_related("client", "received_by").prefetch_related(
-        "items__staff_member", "payments"
+        "items__staff_member", "payments__package_use"
     )
     serializer_class = SaleSerializer
     permission_classes = [IsAuthenticated, SalePermission]
@@ -515,7 +640,8 @@ class SaleViewSet(
         )
         query.is_valid(raise_exception=True)
         result = draft(current_membership(request), query.validated_data["booking"])
-        return Response(DraftSerializer(result).data)
+        context = {**self.get_serializer_context(), "package_day": result.day}
+        return Response(DraftSerializer(result, context=context).data)
 
     @extend_schema(methods=["GET"], request=None, responses=SalesSettingsSerializer, filters=False)
     @extend_schema(
@@ -539,7 +665,7 @@ class SaleViewSet(
 
     @extend_schema(
         parameters=[ToCloseQuerySerializer],
-        responses=BookingSerializer(many=True),
+        responses=ToCloseSerializer(many=True),
         filters=False,
     )
     @action(detail=False, methods=["get"], url_path="to-close", pagination_class=None)
@@ -556,9 +682,13 @@ class SaleViewSet(
             values.get("date_before"),
         )
         bookings = with_first_visit(
-            with_sale(bookings.select_related("client").prefetch_related("items__service"))
+            with_sale(
+                bookings.select_related("client", "tenant").prefetch_related("items__service")
+            )
         )
-        return Response(BookingSerializer(bookings, many=True, context=context).data)
+        visits = list(bookings)
+        context = {**context, "planned_packages": bulk.planned_packages(visits)}
+        return Response(ToCloseSerializer(visits, many=True, context=context).data)
 
     @extend_schema(
         request=BulkSerializer, responses={200: BulkDoneSerializer, 400: BulkRefusedSerializer}
@@ -566,8 +696,9 @@ class SaleViewSet(
     @action(detail=False, methods=["post"], url_path="bulk-close")
     def bulk_close(self, request: Request) -> Response:
         """Closes the visits at their list prices with one method each, dated on the visit's
-        day. All or nothing: 400 lists the visits that could not be closed."""
-        return self._bulk(request, bulk.close_visits)
+        day; a karnet that fits pays for its services. All or nothing: 400 lists the visits that
+        could not be closed."""
+        return self._bulk(request, bulk.close_visits, bulk.closed_with_package)
 
     @extend_schema(
         request=BulkSerializer, responses={200: BulkDoneSerializer, 400: BulkRefusedSerializer}
@@ -577,7 +708,7 @@ class SaleViewSet(
         """Marks the visits as "Nie przyszła". All or nothing, like ``bulk-close``."""
         return self._bulk(request, bulk.mark_no_shows)
 
-    def _bulk(self, request: Request, run: Any) -> Response:
+    def _bulk(self, request: Request, run: Any, with_package: Any = None) -> Response:
         data = BulkSerializer(data=request.data, context=self.get_serializer_context())
         data.is_valid(raise_exception=True)
         try:
@@ -588,4 +719,8 @@ class SaleViewSet(
                 BulkRefusedSerializer({"visits": problems}).data,
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        return Response(BulkDoneSerializer({"count": len(done)}).data)
+        return Response(
+            BulkDoneSerializer(
+                {"count": len(done), "with_package": with_package(done) if with_package else []}
+            ).data
+        )

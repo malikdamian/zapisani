@@ -36,6 +36,11 @@ export interface PackageDetail {
    * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
    */
   readonly next_value: string | null
+  /**
+   * What all treatments left are worth together.
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  readonly value_left: string
   /** @pattern ^-?\d{0,8}(?:\.\d{0,2})?$ */
   readonly paid: string
   /**

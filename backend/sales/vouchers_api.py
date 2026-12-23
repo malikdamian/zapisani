@@ -200,7 +200,9 @@ def voucher_history(voucher: Voucher) -> list[dict[str, Any]]:
         events = [_event(timezone.localdate(voucher.created_at, zone), "added", voucher.value)]
     uses = voucher.uses.filter(sale__is_voided=False).select_related("sale")
     for payment in uses.order_by("sale__date", "pk"):
-        items = payment.sale.items.filter(kind=SaleItemKind.SERVICE).select_related("staff_member")
+        items = payment.sale.items.filter(
+            kind=SaleItemKind.SERVICE, package_payment=None
+        ).select_related("staff_member")
         events.append(
             _event(
                 payment.sale.date,

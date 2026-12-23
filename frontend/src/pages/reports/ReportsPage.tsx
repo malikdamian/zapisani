@@ -270,7 +270,8 @@ function PaymentsReport({ query, onQuery }: ReportProps) {
       ]}
       empty={
         data.methods.length === 0 &&
-        Number(data.vouchers_used.total) === 0 && (
+        Number(data.vouchers_used.total) === 0 &&
+        Number(data.packages_used.total) === 0 && (
           <EmptyReport kind="payments" query={query} onQuery={onQuery} />
         )
       }
@@ -281,6 +282,7 @@ function PaymentsReport({ query, onQuery }: ReportProps) {
       )}
       {line('revenue', t('reports.payments.revenue'), data.revenue, { fw: 700, bg: 'gray.0' })}
       {line('used', t('reports.payments.vouchersUsed'), data.vouchers_used)}
+      {line('packages', t('reports.payments.packagesUsed'), data.packages_used)}
       <Table.Tr>
         <Table.Td>
           {t('reports.payments.vouchersSold', { count: data.vouchers_sold_count })}

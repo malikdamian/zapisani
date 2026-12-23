@@ -125,8 +125,11 @@ class PaymentsReportSerializer(serializers.Serializer[dict[str, Any]]):
         help_text='Columns: VAT rates ("23", "8"), "" without a rate, "voucher" for voucher sales.',
     )
     methods = MethodRowSerializer(many=True)
-    revenue = MethodRowSerializer(help_text="All methods but vouchers: the period's revenue.")
+    revenue = MethodRowSerializer(
+        help_text="All methods but vouchers and karnety: the period's revenue."
+    )
     vouchers_used = MethodRowSerializer(help_text="Not revenue: it was counted when sold.")
+    packages_used = MethodRowSerializer(help_text="Not revenue: it was counted when paid.")
     vouchers_sold_count = serializers.IntegerField()
     vouchers_sold = money()
 
@@ -216,6 +219,7 @@ def payments_table(period: Period, report: Any) -> Table:
     labels = dict(SaleMethod.choices)
     rows = [cells(str(labels[row.method]), row) for row in report.methods]
     rows.append(cells(_("Vouchers used"), report.vouchers_used))
+    rows.append(cells(_("Karnety used"), report.packages_used))
     rows.append(
         [
             _("Vouchers sold (%(count)s)") % {"count": report.vouchers_sold_count},
@@ -232,7 +236,7 @@ def payments_table(period: Period, report: Any) -> Table:
             *(Column(rate_header(rate), "money", 16) for rate in report.rates),
         ],
         rows=rows,
-        totals=cells(_("Revenue (without vouchers used)"), report.revenue),
+        totals=cells(_("Revenue (without vouchers and karnety used)"), report.revenue),
     )
 
 

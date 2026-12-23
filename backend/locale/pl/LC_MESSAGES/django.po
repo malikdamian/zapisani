@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:07+0100\n"
+"POT-Creation-Date: 2026-12-23 18:18+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -123,7 +123,7 @@ msgstr "blokada w kalendarzu"
 
 #: bookings/models.py:69 bookings/models.py:237 clients/models.py:174
 #: clients/models.py:269 clients/models.py:299 clients/models.py:330
-#: messaging/models.py:274 sales/models.py:91 sales/models.py:499
+#: messaging/models.py:274 sales/models.py:93 sales/models.py:529
 msgid "client"
 msgstr "klientka"
 
@@ -149,8 +149,8 @@ msgstr "zmiana statusu"
 msgid "status changed by"
 msgstr "kto zmienił status"
 
-#: bookings/models.py:87 bookings/models.py:260 finance/models.py:490
-#: finance/models.py:568 sales/models.py:108 sales/models.py:520
+#: bookings/models.py:87 bookings/models.py:260 finance/models.py:491
+#: finance/models.py:569 sales/models.py:110 sales/models.py:559
 #: scheduling/models.py:142 scheduling/models.py:213
 msgid "note"
 msgstr "notatka"
@@ -159,8 +159,8 @@ msgstr "notatka"
 msgid "source"
 msgstr "źródło"
 
-#: bookings/models.py:97 sales/models.py:126 sales/models.py:411
-#: sales/models.py:537 sales/models.py:598 scheduling/models.py:231
+#: bookings/models.py:97 sales/models.py:128 sales/models.py:441
+#: sales/models.py:576 sales/models.py:637 scheduling/models.py:231
 msgid "created by"
 msgstr "autor"
 
@@ -173,7 +173,7 @@ msgid "saved despite"
 msgstr "zapisano mimo"
 
 #: bookings/models.py:114 bookings/models.py:160 bookings/models.py:273
-#: messaging/models.py:282 sales/models.py:83
+#: messaging/models.py:282 sales/models.py:85
 msgid "visit"
 msgstr "wizyta"
 
@@ -185,13 +185,13 @@ msgstr "wizyty"
 msgid "Saved despite"
 msgstr "Zapisano mimo"
 
-#: bookings/models.py:162 core/models.py:95 sales/models.py:160
-#: sales/models.py:274 scheduling/models.py:187 staff/models.py:51
+#: bookings/models.py:162 core/models.py:95 sales/models.py:162
+#: sales/models.py:277 scheduling/models.py:187 staff/models.py:51
 msgid "position"
 msgstr "pozycja"
 
-#: bookings/models.py:164 bookings/models.py:240 sales/models.py:176
-#: sales/models.py:361 services/models.py:144 staff/models.py:82
+#: bookings/models.py:164 bookings/models.py:240 sales/models.py:178
+#: sales/models.py:391 services/models.py:144 staff/models.py:82
 #: staff/models.py:154
 msgid "service"
 msgstr "usługa"
@@ -217,7 +217,7 @@ msgstr "koniec"
 msgid "duration (min)"
 msgstr "czas (min)"
 
-#: bookings/models.py:184 sales/models.py:460 sales/models.py:516
+#: bookings/models.py:184 sales/models.py:490 sales/models.py:555
 #: services/models.py:114 services/price_import.py:86
 msgid "price"
 msgstr "cena"
@@ -230,7 +230,7 @@ msgstr "cena maksymalna"
 msgid "active"
 msgstr "aktywny"
 
-#: bookings/models.py:194 sales/models.py:168 sales/models.py:581
+#: bookings/models.py:194 sales/models.py:170 sales/models.py:620
 msgid "visit service"
 msgstr "usługa wizyty"
 
@@ -289,7 +289,7 @@ msgid "to hour"
 msgstr "do godziny"
 
 #: bookings/models.py:281 finance/models.py:158 finance/models.py:211
-#: finance/models.py:506 finance/models.py:575
+#: finance/models.py:507 finance/models.py:576
 msgid "added by"
 msgstr "dodał(a)"
 
@@ -751,7 +751,7 @@ msgstr "nie"
 msgid "Consents"
 msgstr "Zgody"
 
-#: clients/data_copy.py:111 reports/api.py:155
+#: clients/data_copy.py:111 reports/api.py:158
 msgid "Visits"
 msgstr "Wizyty"
 
@@ -779,7 +779,7 @@ msgstr "Zapłacono"
 msgid "Status"
 msgstr "Status"
 
-#: clients/data_copy.py:197
+#: clients/data_copy.py:197 finance/models.py:420
 msgid "Karnety"
 msgstr "Karnety"
 
@@ -816,8 +816,8 @@ msgstr "to samo imię i nazwisko, podobny numer"
 
 #: clients/models.py:29 clients/models.py:46 core/models.py:32
 #: finance/models.py:27 finance/models.py:64 finance/models.py:325
-#: finance/models.py:425 messaging/models.py:224 sales/models.py:178
-#: sales/models.py:453 sales/models.py:510 scheduling/models.py:49
+#: finance/models.py:426 messaging/models.py:224 sales/models.py:180
+#: sales/models.py:483 sales/models.py:549 scheduling/models.py:49
 #: scheduling/models.py:182 services/models.py:15 services/models.py:55
 #: services/models.py:83 services/models.py:109 services/price_import.py:84
 msgid "name"
@@ -1332,7 +1332,7 @@ msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować
 msgid "At the cash desk you can only record today."
 msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
 
-#: finance/cash_desk_api.py:121 sales/checkout.py:421 scheduling/shifts.py:106
+#: finance/cash_desk_api.py:121 sales/checkout.py:450 scheduling/shifts.py:106
 #: scheduling/time_off_api.py:90
 msgid "This person is no longer active."
 msgstr "Ta osoba jest już nieaktywna."
@@ -1421,7 +1421,7 @@ msgid "Some of the expenses do not exist."
 msgstr "Niektóre koszty nie istnieją."
 
 #: finance/exports.py:197 finance/exports.py:228 finance/year_summary.py:145
-#: reports/api.py:180 reports/api.py:200 reports/api.py:231
+#: reports/api.py:183 reports/api.py:203 reports/api.py:235
 msgid "Total"
 msgstr "Razem"
 
@@ -1454,7 +1454,7 @@ msgstr "przychody"
 msgid "Staff costs"
 msgstr "Koszty pracowników"
 
-#: finance/models.py:30 finance/models.py:428
+#: finance/models.py:30 finance/models.py:429
 msgid "system key"
 msgstr "klucz systemowy"
 
@@ -1498,13 +1498,13 @@ msgstr "Przelew"
 msgid "Other"
 msgstr "Inna"
 
-#: finance/models.py:115 finance/models.py:459 finance/models.py:539
-#: sales/models.py:94 sales/models.py:574 scheduling/models.py:48
+#: finance/models.py:115 finance/models.py:460 finance/models.py:540
+#: sales/models.py:96 sales/models.py:613 scheduling/models.py:48
 #: scheduling/models.py:94
 msgid "date"
 msgstr "data"
 
-#: finance/models.py:117 finance/models.py:333 finance/models.py:468
+#: finance/models.py:117 finance/models.py:333 finance/models.py:469
 msgid "gross amount"
 msgstr "kwota brutto"
 
@@ -1512,8 +1512,8 @@ msgstr "kwota brutto"
 msgid "net amount"
 msgstr "kwota netto"
 
-#: finance/models.py:128 finance/models.py:336 sales/models.py:198
-#: sales/models.py:518 services/models.py:120 services/price_import.py:88
+#: finance/models.py:128 finance/models.py:336 sales/models.py:200
+#: sales/models.py:557 services/models.py:120 services/price_import.py:88
 msgid "VAT rate"
 msgstr "stawka VAT"
 
@@ -1527,8 +1527,8 @@ msgstr "kategoria"
 msgid "supplier"
 msgstr "dostawca"
 
-#: finance/models.py:138 finance/models.py:340 finance/models.py:480
-#: sales/models.py:275
+#: finance/models.py:138 finance/models.py:340 finance/models.py:481
+#: sales/models.py:278
 msgid "payment method"
 msgstr "forma płatności"
 
@@ -1607,7 +1607,7 @@ msgid "base salary"
 msgstr "podstawa"
 
 #
-#: finance/models.py:254 payroll/models.py:200 sales/models.py:213
+#: finance/models.py:254 payroll/models.py:200 sales/models.py:215
 msgid "commission"
 msgstr "prowizja"
 
@@ -1707,86 +1707,86 @@ msgstr "Zabiegi"
 msgid "Products"
 msgstr "Produkty"
 
-#: finance/models.py:426
+#: finance/models.py:427
 msgid "records the purchase cost"
 msgstr "zapisuje koszt zakupu"
 
-#: finance/models.py:434
+#: finance/models.py:435
 msgid "revenue source"
 msgstr "źródło przychodu"
 
-#: finance/models.py:435
+#: finance/models.py:436
 msgid "revenue sources"
 msgstr "źródła przychodów"
 
 #
-#: finance/models.py:460
+#: finance/models.py:461
 msgid "whole month"
 msgstr "cały miesiąc"
 
-#: finance/models.py:465
+#: finance/models.py:466
 msgctxt "revenue"
 msgid "source"
 msgstr "źródło"
 
-#: finance/models.py:472 sales/models.py:202
+#: finance/models.py:473 sales/models.py:204
 msgid "purchase cost"
 msgstr "koszt zakupu"
 
-#: finance/models.py:488 sales/models.py:103
+#: finance/models.py:489 sales/models.py:105
 msgid "received by"
 msgstr "kto przyjął"
 
-#: finance/models.py:498 sales/models.py:133 sales/models.py:158
-#: sales/models.py:272
+#: finance/models.py:499 sales/models.py:135 sales/models.py:160
+#: sales/models.py:275 sales/models.py:547
 msgid "sale"
 msgstr "sprzedaż"
 
 #
-#: finance/models.py:508
+#: finance/models.py:509
 msgctxt "revenue"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: finance/models.py:513
+#: finance/models.py:514
 msgid "revenue"
 msgstr "przychód"
 
 #
-#: finance/models.py:514
+#: finance/models.py:515
 msgid "revenue entries"
 msgstr "przychody"
 
-#: finance/models.py:541
+#: finance/models.py:542
 msgid "cash at the start of the day"
 msgstr "gotówka na początek dnia"
 
-#: finance/models.py:546
+#: finance/models.py:547
 msgid "expected cash"
 msgstr "gotówka, która powinna być w kasie"
 
-#: finance/models.py:548
+#: finance/models.py:549
 msgid "counted cash"
 msgstr "policzona gotówka"
 
-#: finance/models.py:554
+#: finance/models.py:555
 msgid "cash left for the next day"
 msgstr "gotówka zostawiona na następny dzień"
 
-#: finance/models.py:566
+#: finance/models.py:567
 msgid "closed by"
 msgstr "kto zamknął"
 
-#: finance/models.py:577
+#: finance/models.py:578
 msgctxt "cash day close"
 msgid "reopened"
 msgstr "otwarty ponownie"
 
-#: finance/models.py:582
+#: finance/models.py:583
 msgid "cash day close"
 msgstr "zamknięcie dnia"
 
-#: finance/models.py:583
+#: finance/models.py:584
 msgid "cash day closes"
 msgstr "zamknięcia dnia"
 
@@ -2201,8 +2201,8 @@ msgstr "adres do odpowiedzi"
 msgid "message settings"
 msgstr "ustawienia wiadomości"
 
-#: messaging/models.py:172 messaging/models.py:292 sales/models.py:161
-#: sales/models.py:350 sales/models.py:570 scheduling/models.py:140
+#: messaging/models.py:172 messaging/models.py:292 sales/models.py:163
+#: sales/models.py:380 sales/models.py:609 scheduling/models.py:140
 #: scheduling/models.py:210
 msgid "kind"
 msgstr "rodzaj"
@@ -2650,7 +2650,7 @@ msgstr "miesiąc wynagrodzeń"
 msgid "payroll months"
 msgstr "miesiące wynagrodzeń"
 
-#: payroll/models.py:193 sales/models.py:455 sales/models.py:511
+#: payroll/models.py:193 sales/models.py:485 sales/models.py:550
 #: services/models.py:145
 msgid "services"
 msgstr "usługi"
@@ -2723,104 +2723,108 @@ msgstr "Ten miesiąc jest zatwierdzony. Najpierw otwórz go ponownie."
 msgid "Say why the amount is corrected."
 msgstr "Podaj, dlaczego kwota jest poprawiona."
 
-#: reports/api.py:49 reports/api.py:176
+#: reports/api.py:49 reports/api.py:179
 msgid "People"
 msgstr "Osoby"
 
-#: reports/api.py:50 reports/api.py:156 reports/api.py:189
+#: reports/api.py:50 reports/api.py:159 reports/api.py:192
 msgid "Services"
 msgstr "Usługi"
 
-#: reports/api.py:51 reports/api.py:227
+#: reports/api.py:51 reports/api.py:231
 msgid "Payments and VAT"
 msgstr "Płatności i VAT"
 
-#: reports/api.py:154
+#: reports/api.py:157
 msgid "Person"
 msgstr "Osoba"
 
-#: reports/api.py:157
+#: reports/api.py:160
 msgid "Revenue from services"
 msgstr "Przychód z usług"
 
-#: reports/api.py:158
+#: reports/api.py:161
 msgid "Average per visit"
 msgstr "Średnio na wizytę"
 
-#: reports/api.py:159
+#: reports/api.py:162
 msgid "Commission"
 msgstr "Prowizja"
 
-#: reports/api.py:160
+#: reports/api.py:163
 msgid "No-shows"
 msgstr "Nie przyszła"
 
-#: reports/api.py:177
+#: reports/api.py:180
 msgid "report-people"
 msgstr "raport-osoby"
 
-#: reports/api.py:190
+#: reports/api.py:193
 msgid "report-services"
 msgstr "raport-uslugi"
 
-#: reports/api.py:192
+#: reports/api.py:195
 msgid "Category"
 msgstr "Kategoria"
 
-#: reports/api.py:193
+#: reports/api.py:196
 msgid "Service"
 msgstr "Usługa"
 
-#: reports/api.py:194
+#: reports/api.py:197
 msgid "Times"
 msgstr "Ile razy"
 
-#: reports/api.py:195
+#: reports/api.py:198
 msgctxt "report"
 msgid "Revenue"
 msgstr "Przychód"
 
-#: reports/api.py:196
+#: reports/api.py:199
 msgid "Average price"
 msgstr "Średnia cena"
 
-#: reports/api.py:197
+#: reports/api.py:200
 msgid "Discounts given"
 msgstr "Udzielone rabaty"
 
-#: reports/api.py:206
+#: reports/api.py:209
 msgid "Voucher sales"
 msgstr "Sprzedaż voucherów"
 
-#: reports/api.py:208
+#: reports/api.py:211
 msgid "Without a VAT rate"
 msgstr "Bez stawki VAT"
 
-#: reports/api.py:209
+#: reports/api.py:212
 #, python-format
 msgid "VAT %(rate)s%%"
 msgstr "VAT %(rate)s%%"
 
-#: reports/api.py:218
+#: reports/api.py:221
 msgid "Vouchers used"
 msgstr "Vouchery wykorzystane"
 
-#: reports/api.py:221
+#: reports/api.py:222
+msgid "Karnety used"
+msgstr "Karnety wykorzystane"
+
+#: reports/api.py:225
 #, python-format
 msgid "Vouchers sold (%(count)s)"
 msgstr "Vouchery sprzedane (%(count)s)"
 
-#: reports/api.py:228
+#: reports/api.py:232
 msgid "report-payments"
 msgstr "raport-platnosci"
 
-#: reports/api.py:230
+#: reports/api.py:234
 msgid "Payment method"
 msgstr "Forma płatności"
 
-#: reports/api.py:235
-msgid "Revenue (without vouchers used)"
-msgstr "Przychód (bez wykorzystanych voucherów)"
+#: reports/api.py:239
+msgid "Revenue (without vouchers and karnety used)"
+msgstr "Przychód (bez wykorzystanych voucherów i karnetów)"
 
 #: reports/reports.py:31
 msgid "Month"
@@ -2830,94 +2834,95 @@ msgstr "Miesiąc"
 msgid "Year"
 msgstr "Rok"
 
-#: sales/api.py:490
+#: sales/api.py:414
+msgid "Enter the amount."
+msgstr "Podaj kwotę."
+
+#: sales/api.py:615
 msgid "A sale without a visit needs the cash desk."
 msgstr "Sprzedaż bez wizyty wymaga uprawnienia do kasy."
 
-#: sales/bulk.py:109
+#: sales/bulk.py:110
 msgid "The visit changed meanwhile. Refresh the list."
 msgstr "Wizyta zmieniła się w międzyczasie. Odśwież listę."
 
-#: sales/checkout.py:149
+#: sales/checkout.py:167
 msgid "You can close only your own visits."
 msgstr "Możesz rozliczać tylko swoje wizyty."
 
-#: sales/checkout.py:177
+#: sales/checkout.py:198
 msgid "A service of another visit cannot be closed here."
 msgstr "Tutaj nie można rozliczyć usługi z innej wizyty."
 
-#: sales/checkout.py:184
+#: sales/checkout.py:205
 msgid "Choose the service."
 msgstr "Wybierz usługę."
 
-#: sales/checkout.py:188 sales/checkout.py:238 sales/packages_api.py:142
+#: sales/checkout.py:209 sales/checkout.py:259 sales/package_checkout.py:121
+#: sales/packages_api.py:143
 #, python-format
 msgid "%(name)s is archived."
 msgstr "%(name)s jest w archiwum."
 
-#: sales/checkout.py:199
+#: sales/checkout.py:220
 #, python-format
 msgid "Enter the final price of %(name)s: the price list gives %(range)s."
 msgstr "Wpisz cenę końcową usługi %(name)s: cennik podaje %(range)s."
 
-#: sales/checkout.py:217
+#: sales/checkout.py:238
 msgid "Enter the name of the product."
 msgstr "Podaj nazwę produktu."
 
-#: sales/checkout.py:220
+#: sales/checkout.py:241 sales/package_checkout.py:126
 #, python-format
 msgid "Enter the price of %(name)s."
 msgstr "Podaj cenę: %(name)s."
 
-#: sales/checkout.py:244
+#: sales/checkout.py:265
 msgid "Enter the value of the voucher."
 msgstr "Podaj wartość vouchera."
 
-#: sales/checkout.py:247
+#: sales/checkout.py:268
 msgid "A voucher is sold at its value, without a discount."
 msgstr "Voucher sprzedaje się po jego wartości, bez rabatu."
 
-#: sales/checkout.py:253
+#: sales/checkout.py:274
 msgid "Two vouchers in one sale cannot share a code."
 msgstr "Dwa vouchery w jednej sprzedaży nie mogą mieć tego samego kodu."
 
-#: sales/checkout.py:260
+#: sales/checkout.py:281
 msgid "Enter the first and last name of the person the voucher is for."
 msgstr "Podaj imię i nazwisko osoby, dla której jest voucher."
 
-#: sales/checkout.py:264
+#: sales/checkout.py:285
 msgid "A new voucher must be valid at least until today."
 msgstr "Nowy voucher musi być ważny co najmniej do dziś."
 
-#: sales/checkout.py:267
+#: sales/checkout.py:288
 #, python-format
 msgid "Voucher: %(service)s"
 msgstr "Voucher: %(service)s"
 
-#: sales/checkout.py:269
+#: sales/checkout.py:290
 #, python-format
 msgid "Voucher for %(amount)s"
 msgstr "Voucher na %(amount)s"
 
-#: sales/checkout.py:301
+#: sales/checkout.py:327
 #, python-format
 msgid "There is no voucher with the code %(code)s."
 msgstr "Nie ma vouchera o kodzie %(code)s."
 
-#: sales/checkout.py:347
+#: sales/checkout.py:376
 msgid "A service of the visit is in the checkout twice."
 msgstr "Usługa wizyty jest w rozliczeniu dwa razy."
 
-#: sales/checkout.py:357
-msgid "This item cannot be sold here."
-msgstr "Tej pozycji nie można tu sprzedać."
-
-#: sales/checkout.py:365
+#: sales/checkout.py:393
 #, python-format
 msgid "The discount on %(name)s is larger than its price."
 msgstr "Rabat na %(name)s jest większy niż cena."
 
-#: sales/checkout.py:375
+#: sales/checkout.py:403
 #, python-format
 msgid ""
 "Every service of the visit must be in the checkout (mark it free if it costs "
@@ -2926,63 +2931,63 @@ msgstr ""
 "W rozliczeniu muszą być wszystkie usługi wizyty (jeśli nic nie kosztuje, "
 "zaznacz gratis): %(names)s."
 
-#: sales/checkout.py:381
+#: sales/checkout.py:409
 msgid "Add at least one item."
 msgstr "Dodaj co najmniej jedną pozycję."
 
-#: sales/checkout.py:388
+#: sales/checkout.py:417
 msgid "There is nothing to pay."
 msgstr "Nie ma nic do zapłaty."
 
-#: sales/checkout.py:390
+#: sales/checkout.py:419
 msgid "Choose how the client pays."
 msgstr "Wybierz, jak klientka płaci."
 
-#: sales/checkout.py:392
+#: sales/checkout.py:421
 msgid "A sale can be paid with at most two methods."
 msgstr "Sprzedaż można opłacić najwyżej dwiema formami."
 
-#: sales/checkout.py:394
+#: sales/checkout.py:423
 msgid "Choose two different payment methods."
 msgstr "Wybierz dwie różne formy płatności."
 
-#: sales/checkout.py:398
+#: sales/checkout.py:427
 #, python-format
 msgid "The payments add up to %(paid)s, but the total is %(total)s."
 msgstr "Płatności dają razem %(paid)s, a do zapłaty jest %(total)s."
 
-#: sales/checkout.py:405
+#: sales/checkout.py:434
 msgid "Cash received can be given only for a cash payment."
 msgstr "Otrzymaną gotówkę można podać tylko przy płatności gotówką."
 
-#: sales/checkout.py:407
+#: sales/checkout.py:436
 msgid "The cash received is less than the cash to pay."
 msgstr "Otrzymano mniej gotówki, niż jest do zapłaty."
 
-#: sales/checkout.py:415
+#: sales/checkout.py:444
 msgid "This day is closed in Kasa. Reopen it first to change its money."
 msgstr ""
 "Ten dzień jest zamknięty w Kasie. Otwórz go ponownie, aby zmienić jego "
 "pieniądze."
 
-#: sales/checkout.py:432 sales/vouchers.py:94
+#: sales/checkout.py:461 sales/vouchers.py:94
 #, python-format
 msgid "Voucher %(code)s has only %(balance)s left."
 msgstr "Voucher %(code)s ma tylko %(balance)s zł."
 
-#: sales/checkout.py:458
+#: sales/checkout.py:487
 msgid "Send the version of the visit."
 msgstr "Podaj wersję wizyty."
 
-#: sales/checkout.py:510
+#: sales/checkout.py:547
 msgid "Unticked at checkout."
 msgstr "Odznaczone przy rozliczeniu."
 
-#: sales/checkout.py:521
+#: sales/checkout.py:558
 msgid "This sale is already voided."
 msgstr "Ta sprzedaż jest już unieważniona."
 
-#: sales/checkout.py:529
+#: sales/checkout.py:567
 #, python-format
 msgid "Voucher %(code)s sold in this sale was already used."
 msgstr "Voucher %(code)s sprzedany w tej sprzedaży został już wykorzystany."
@@ -2991,306 +2996,428 @@ msgstr "Voucher %(code)s sprzedany w tej sprzedaży został już wykorzystany."
 msgid "Voucher"
 msgstr "Voucher"
 
-#: sales/models.py:39
+#: sales/models.py:37
+msgctxt "payment method"
+msgid "Karnet"
+msgstr "Karnet"
+
+#: sales/models.py:41
 msgctxt "sale item"
 msgid "Service"
 msgstr "Usługa"
 
-#: sales/models.py:40
+#: sales/models.py:42
 msgctxt "sale item"
 msgid "Product"
 msgstr "Produkt"
 
-#: sales/models.py:41
+#: sales/models.py:43
 msgctxt "sale item"
 msgid "Voucher"
 msgstr "Voucher"
 
-#: sales/models.py:42
+#: sales/models.py:44
 msgctxt "sale item"
 msgid "Karnet"
 msgstr "Karnet"
 
-#: sales/models.py:49
+#: sales/models.py:51
 msgid "voucher validity (months)"
 msgstr "ważność vouchera (miesiące)"
 
-#: sales/models.py:54
+#: sales/models.py:56
 msgid "payment method when closing visits in bulk"
 msgstr "forma płatności przy rozliczaniu zbiorczym"
 
-#: sales/models.py:60
+#: sales/models.py:62
 msgid "free services earn commission"
 msgstr "prowizja od usług gratis"
 
-#: sales/models.py:64 sales/models.py:65
+#: sales/models.py:66 sales/models.py:67
 msgid "checkout settings"
 msgstr "ustawienia rozliczeń"
 
-#: sales/models.py:96
+#: sales/models.py:98
 msgid "service date"
 msgstr "data usługi"
 
-#: sales/models.py:106
+#: sales/models.py:108
 msgid "total"
 msgstr "razem"
 
-#: sales/models.py:109
+#: sales/models.py:111
 msgid "voided"
 msgstr "unieważniona"
 
-#: sales/models.py:110 sales/models.py:395
+#: sales/models.py:112 sales/models.py:425
 msgid "reason for voiding"
 msgstr "powód unieważnienia"
 
-#: sales/models.py:111 sales/models.py:396
+#: sales/models.py:113 sales/models.py:426
 msgid "voided at"
 msgstr "data unieważnienia"
 
-#: sales/models.py:118 sales/models.py:403
+#: sales/models.py:120 sales/models.py:433
 msgid "voided by"
 msgstr "kto unieważnił"
 
-#: sales/models.py:134
+#: sales/models.py:136
 msgid "sales"
 msgstr "sprzedaże"
 
-#: sales/models.py:185
+#: sales/models.py:187
 msgctxt "sale item"
 msgid "person"
 msgstr "osoba"
 
-#: sales/models.py:188
+#: sales/models.py:190
 msgid "list price"
 msgstr "cena z cennika"
 
-#: sales/models.py:191
+#: sales/models.py:193
 msgid "discount"
 msgstr "rabat"
 
-#: sales/models.py:194
+#: sales/models.py:196
 msgid "price to pay"
 msgstr "do zapłaty"
 
-#: sales/models.py:200
+#: sales/models.py:202
 msgid "free"
 msgstr "gratis"
 
-#: sales/models.py:210
+#: sales/models.py:212
 msgid "commission rate (%)"
 msgstr "stawka prowizji (%)"
 
-#: sales/models.py:222 sales/models.py:298 sales/models.py:417
+#: sales/models.py:224 sales/models.py:301 sales/models.py:447
 msgid "voucher"
 msgstr "voucher"
 
-#: sales/models.py:231 sales/models.py:544 sales/models.py:568
+#: sales/models.py:233 sales/models.py:583 sales/models.py:607
 msgid "karnet"
 msgstr "karnet"
 
-#: sales/models.py:237
+#: sales/models.py:239 sales/models.py:310
 msgid "sale item"
 msgstr "pozycja sprzedaży"
 
-#: sales/models.py:238
+#: sales/models.py:240
 msgid "sale items"
 msgstr "pozycje sprzedaży"
 
-#: sales/models.py:277
+#: sales/models.py:280
 msgid "amount"
 msgstr "kwota"
 
-#: sales/models.py:284
+#: sales/models.py:287
 msgid "cash received"
 msgstr "otrzymana gotówka"
 
-#: sales/models.py:304
+#: sales/models.py:318 sales/models.py:643
+msgid "use of a karnet"
+msgstr "wykorzystanie karnetu"
+
+#: sales/models.py:324
 msgid "sale payment"
 msgstr "płatność sprzedaży"
 
-#: sales/models.py:305
+#: sales/models.py:325
 msgid "sale payments"
 msgstr "płatności sprzedaży"
 
-#: sales/models.py:330
+#: sales/models.py:360
 msgid "Amount voucher"
 msgstr "Voucher kwotowy"
 
-#: sales/models.py:331
+#: sales/models.py:361
 msgid "Service voucher"
 msgstr "Voucher na usługę"
 
-#: sales/models.py:335
+#: sales/models.py:365
 msgctxt "voucher status"
 msgid "Active"
 msgstr "Aktywny"
 
-#: sales/models.py:336
+#: sales/models.py:366
 msgctxt "voucher status"
 msgid "Used"
 msgstr "Wykorzystany"
 
-#: sales/models.py:337
+#: sales/models.py:367
 msgctxt "voucher status"
 msgid "Expired"
 msgstr "Wygasł"
 
-#: sales/models.py:338
+#: sales/models.py:368
 msgctxt "voucher status"
 msgid "Voided"
 msgstr "Unieważniony"
 
-#: sales/models.py:348
+#: sales/models.py:378
 msgid "code"
 msgstr "kod"
 
-#: sales/models.py:353 sales/models.py:573
+#: sales/models.py:383 sales/models.py:612
 msgid "value"
 msgstr "wartość"
 
-#: sales/models.py:364
+#: sales/models.py:394
 msgid "balance"
 msgstr "saldo"
 
-#: sales/models.py:366 sales/models.py:519
+#: sales/models.py:396 sales/models.py:558
 msgid "valid until"
 msgstr "ważny do"
 
-#: sales/models.py:373
+#: sales/models.py:403
 msgid "bought by"
 msgstr "kupiła"
 
-#: sales/models.py:375
+#: sales/models.py:405
 msgid "for whom"
 msgstr "dla kogo"
 
-#: sales/models.py:383
+#: sales/models.py:413
 msgid "for client"
 msgstr "dla klientki"
 
-#: sales/models.py:392
+#: sales/models.py:422
 msgid "sold in"
 msgstr "sprzedany w"
 
-#: sales/models.py:394
+#: sales/models.py:424
 msgctxt "voucher"
 msgid "voided"
 msgstr "unieważniony"
 
-#: sales/models.py:418
+#: sales/models.py:448
 msgid "vouchers"
 msgstr "vouchery"
 
-#: sales/models.py:457 sales/models.py:513 sales/models.py:571
+#: sales/models.py:487 sales/models.py:552 sales/models.py:610
 msgid "number of treatments"
 msgstr "liczba zabiegów"
 
-#: sales/models.py:463
+#: sales/models.py:493
 msgid "validity (months)"
 msgstr "ważność (miesiące)"
 
-#: sales/models.py:467
+#: sales/models.py:497
 msgctxt "karnet"
 msgid "archived"
 msgstr "zarchiwizowany"
 
-#: sales/models.py:470 sales/models.py:508
+#: sales/models.py:500 sales/models.py:538
 msgid "kind of karnet"
 msgstr "rodzaj karnetu"
 
-#: sales/models.py:471
+#: sales/models.py:501
 msgid "kinds of karnety"
 msgstr "rodzaje karnetów"
 
-#: sales/models.py:487
+#: sales/models.py:517
 msgctxt "karnet status"
 msgid "Active"
 msgstr "Aktywny"
 
-#: sales/models.py:488
+#: sales/models.py:518
 msgctxt "karnet status"
 msgid "Used"
 msgstr "Wykorzystany"
 
-#: sales/models.py:489
+#: sales/models.py:519
 msgctxt "karnet status"
 msgid "Expired"
 msgstr "Po terminie"
 
-#: sales/models.py:490
+#: sales/models.py:520
 msgctxt "karnet status"
 msgid "Ended"
 msgstr "Zakończony"
 
 #
-#: sales/models.py:521
+#: sales/models.py:560
 msgid "ended at"
 msgstr "zakończony"
 
-#: sales/models.py:528
+#: sales/models.py:567
 msgid "ended by"
 msgstr "zakończył(a)"
 
-#: sales/models.py:530
+#: sales/models.py:569
 msgid "reason for ending"
 msgstr "powód zakończenia"
 
-#: sales/models.py:545
+#: sales/models.py:584
 msgid "karnety"
 msgstr "karnety"
 
-#: sales/models.py:558
+#: sales/models.py:597
 msgctxt "karnet use"
 msgid "Treatment"
 msgstr "Zabieg"
 
-#: sales/models.py:559
+#: sales/models.py:598
 msgctxt "karnet use"
 msgid "No-show"
 msgstr "Nieobecność"
 
-#: sales/models.py:560
+#: sales/models.py:599
 msgctxt "karnet use"
 msgid "Used before the switch-over"
 msgstr "Wykorzystane wcześniej"
 
-#: sales/models.py:561
+#: sales/models.py:600
 msgctxt "karnet use"
 msgid "Correction"
 msgstr "Korekta"
 
-#: sales/models.py:589
+#: sales/models.py:628
 msgctxt "karnet use"
 msgid "person"
 msgstr "osoba"
 
 #
-#: sales/models.py:591
+#: sales/models.py:630
 msgctxt "karnet use"
 msgid "cancelled"
 msgstr "cofnięte"
 
-#: sales/models.py:604
-msgid "use of a karnet"
-msgstr "wykorzystanie karnetu"
-
-#: sales/models.py:605
+#: sales/models.py:644
 msgid "uses of karnety"
 msgstr "wykorzystania karnetów"
 
-#: sales/packages.py:150
+#: sales/package_checkout.py:106
+msgid "Choose the client: a karnet belongs to one person."
+msgstr "Wybierz klientkę: karnet należy do jednej osoby."
+
+#: sales/package_checkout.py:108
+msgid "A karnet has its own price; a discount cannot be added."
+msgstr "Karnet ma własną cenę, nie można dodać rabatu."
+
+#: sales/package_checkout.py:119
+msgid "Choose the kind of karnet."
+msgstr "Wybierz rodzaj karnetu."
+
+#: sales/package_checkout.py:129
+#, python-format
+msgid "The first instalment must be more than 0 and at most %(price)s."
+msgstr "Pierwsza rata musi być większa niż 0 i najwyżej %(price)s."
+
+#: sales/package_checkout.py:134
+msgid "A new karnet must be valid at least until today."
+msgstr "Nowy karnet musi być ważny co najmniej do dziś."
+
+#
+#: sales/package_checkout.py:151 sales/package_checkout.py:202
+#, python-format
+msgid "Karnet %(name)s belongs to another client."
+msgstr "Karnet %(name)s należy do innej klientki."
+
+#: sales/package_checkout.py:153 sales/packages.py:118
+#, python-format
+msgid "Karnet %(name)s is ended."
+msgstr "Karnet %(name)s jest zakończony."
+
+#: sales/package_checkout.py:155
+#, python-format
+msgid "Karnet %(name)s is in the checkout twice."
+msgstr "Karnet %(name)s jest w rozliczeniu dwa razy."
+
+#: sales/package_checkout.py:159
+#, python-format
+msgid "Karnet %(name)s is already paid."
+msgstr "Karnet %(name)s jest już opłacony."
+
+#: sales/package_checkout.py:161
+#, python-format
+msgid "Only %(owed)s is left to pay for karnet %(name)s."
+msgstr "Do zapłaty za karnet %(name)s zostało tylko %(owed)s."
+
+#: sales/package_checkout.py:170
+#, python-format
+msgid "Karnet: %(name)s"
+msgstr "Karnet: %(name)s"
+
+#: sales/package_checkout.py:170
+#, python-format
+msgid "Karnet: %(name)s, instalment"
+msgstr "Karnet: %(name)s, rata"
+
+#: sales/package_checkout.py:181
+msgid "Choose the service the karnet pays for."
+msgstr "Wybierz usługę, za którą płaci karnet."
+
+#: sales/package_checkout.py:185
+msgid "A karnet can pay only for a service."
+msgstr "Karnetem można zapłacić tylko za usługę."
+
+#: sales/package_checkout.py:187
+#, python-format
+msgid "%(name)s is already covered by a karnet."
+msgstr "%(name)s: ta usługa jest już opłacona karnetem."
+
+#: sales/package_checkout.py:189
+#, python-format
+msgid ""
+"%(name)s is paid with a karnet, so it cannot be free or have a discount."
+msgstr "%(name)s: usługa z karnetu nie może być gratis ani mieć rabatu."
+
+#
+#: sales/package_checkout.py:199
+msgid "Choose the karnet."
+msgstr "Wybierz karnet."
+
+#: sales/package_checkout.py:204
+#, python-format
+msgid "Karnet %(name)s does not include %(service)s."
+msgstr "Karnet %(name)s nie obejmuje usługi %(service)s."
+
+#: sales/package_checkout.py:213
+#, python-format
+msgid "A treatment of karnet %(name)s is now worth %(value)s."
+msgstr "Zabieg z karnetu %(name)s jest teraz wart %(value)s. Otwórz rozliczenie jeszcze raz."
+
+#: sales/package_checkout.py:265
+#, python-format
+msgid "Karnet %(name)s is ended, so its sales cannot be voided."
+msgstr "Karnet %(name)s jest zakończony, więc nie można unieważnić jego sprzedaży."
+
+#: sales/package_checkout.py:284
+#, python-format
+msgid "Karnet %(name)s sold in this sale was already used or paid for later."
+msgstr "Karnet %(name)s z tej sprzedaży był już użyty albo opłacony w innej sprzedaży."
+
+#: sales/packages.py:120
+#, python-format
+msgid "Karnet %(name)s has no treatments left."
+msgstr "W karnecie %(name)s nie ma już zabiegów."
+
+#: sales/packages.py:122
+#, python-format
+msgid "Karnet %(name)s expired on %(date)s."
+msgstr "Karnet %(name)s wygasł %(date)s."
+
+#: sales/packages.py:237
 #, python-format
 msgid ""
 "All services of a karnet need the same VAT rate. Change the rate of all "
 "services of these kinds of karnety at once: %(names)s."
-msgstr "Wszystkie usługi karnetu muszą mieć tę samą stawkę VAT. Zmień stawkę naraz we wszystkich usługach tych rodzajów karnetów: %(names)s."
+msgstr ""
+"Wszystkie usługi karnetu muszą mieć tę samą stawkę VAT. Zmień stawkę naraz "
+"we wszystkich usługach tych rodzajów karnetów: %(names)s."
 
-#: sales/packages_api.py:146
+#: sales/packages_api.py:149
+msgid "Enter the price."
+msgstr "Podaj cenę."
+
+#: sales/packages_api.py:152
 msgid "All services of a karnet need the same VAT rate."
 msgstr "Wszystkie usługi karnetu muszą mieć tę samą stawkę VAT."
 
 #
-#: sales/packages_api.py:157
+#: sales/packages_api.py:163
 msgid "A kind of karnet with this name already exists."
 msgstr "Rodzaj karnetu o tej nazwie już istnieje."
 
@@ -3349,11 +3476,11 @@ msgstr "Voucher na usługę wymaga usługi, a kwotowy nie może jej mieć."
 msgid "The balance cannot be higher than the value."
 msgstr "Saldo nie może być wyższe niż wartość."
 
-#: sales/vouchers_api.py:312
+#: sales/vouchers_api.py:314
 msgid "This voucher is already voided."
 msgstr "Ten voucher jest już unieważniony."
 
-#: sales/vouchers_api.py:325
+#: sales/vouchers_api.py:327
 msgid "There is no voucher with this code."
 msgstr "Nie ma vouchera o tym kodzie."
 
@@ -4071,6 +4198,9 @@ msgstr "stawka prowizji"
 #: staff/models.py:170
 msgid "commission rates"
 msgstr "stawki prowizji"
+
+#~ msgid "This item cannot be sold here."
+#~ msgstr "Tej pozycji nie można tu sprzedać."
 
 #~ msgid "Choose at most one own station of each type."
 #~ msgstr "Wybierz najwyżej jedno własne stanowisko każdego typu."

@@ -6,6 +6,7 @@
  */
 import type { DraftClient } from './draftClient'
 import type { DraftItem } from './draftItem'
+import type { Package } from './package'
 
 export interface Draft {
   booking: number
@@ -31,4 +32,6 @@ export interface Draft {
   send_after_visit: boolean
   /** Why this client will not get that message, e.g. no consent; empty when she will. */
   after_visit_problem: string
+  /** Her karnety that can be used on the day of the visit or are not paid in full, the one ending first on top. The status is the one on that day. */
+  packages: Package[]
 }

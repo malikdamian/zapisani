@@ -17,6 +17,7 @@ SOURCES = "revenuesource-list"
 REVENUE = "revenue-list"
 PRODUCTS = "Sprzedaż kosmetyków"
 VOUCHERS = "Sprzedaż voucherów"
+PACKAGES = "Karnety"
 
 
 @pytest.fixture
@@ -52,8 +53,19 @@ def test_a_new_business_starts_with_the_default_sources(owner):
     rows = owner.get(reverse(SOURCES)).json()
 
     assert [row["name"] for row in rows] == [source["name"] for source in default_revenue_sources()]
-    assert [row["name"] for row in rows] == ["Zabiegi", "Szkolenia", PRODUCTS, VOUCHERS]
-    assert [row["name"] for row in rows if row["is_system"]] == ["Zabiegi", PRODUCTS, VOUCHERS]
+    assert [row["name"] for row in rows] == [
+        "Zabiegi",
+        "Szkolenia",
+        PRODUCTS,
+        VOUCHERS,
+        PACKAGES,
+    ]
+    assert [row["name"] for row in rows if row["is_system"]] == [
+        "Zabiegi",
+        PRODUCTS,
+        VOUCHERS,
+        PACKAGES,
+    ]
     assert [row["name"] for row in rows if row["tracks_purchase_cost"]] == [PRODUCTS]
 
 
@@ -63,7 +75,7 @@ def test_a_new_source_goes_to_the_end(owner):
     )
 
     assert response.status_code == 201
-    assert source_names(owner) == ["Zabiegi", "Szkolenia", PRODUCTS, VOUCHERS, "Vouchery"]
+    assert source_names(owner) == ["Zabiegi", "Szkolenia", PRODUCTS, VOUCHERS, PACKAGES, "Vouchery"]
 
 
 def test_source_names_are_unique_ignoring_case(owner, tenant_a, tenant_b):
@@ -82,8 +94,8 @@ def test_archived_sources_stay_in_the_list(owner, tenant_a):
     training = revenue_source(tenant_a, "Szkolenia")
     owner.patch(detail("revenuesource", training), {"is_archived": True}, format="json")
 
-    assert source_names(owner) == ["Zabiegi", PRODUCTS, VOUCHERS]
-    assert len(owner.get(reverse(SOURCES)).json()) == 4
+    assert source_names(owner) == ["Zabiegi", PRODUCTS, VOUCHERS, PACKAGES]
+    assert len(owner.get(reverse(SOURCES)).json()) == 5
 
 
 def test_checkout_sources_can_be_renamed_but_not_archived(owner, tenant_a):
@@ -107,7 +119,7 @@ def test_moving_swaps_sources(owner, tenant_a):
     response = owner.post(detail("revenuesource", products, "move"), {"direction": "up"})
 
     assert response.status_code == 204
-    assert source_names(owner) == ["Zabiegi", PRODUCTS, "Szkolenia", VOUCHERS]
+    assert source_names(owner) == ["Zabiegi", PRODUCTS, "Szkolenia", VOUCHERS, PACKAGES]
 
 
 # --- Permissions -------------------------------------------------------------------------------
@@ -404,4 +416,4 @@ def test_other_businesses_revenue_is_not_counted(owner, tenant_b, november):
     body = owner.get(reverse("revenue-summary"), {"is_archived": "false"}).json()
 
     assert (body["count"], body["gross_total"]) == (5, "19990.00")
-    assert RevenueSource.objects.filter(tenant=tenant_b).count() == 4
+    assert RevenueSource.objects.filter(tenant=tenant_b).count() == 5

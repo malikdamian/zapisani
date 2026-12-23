@@ -108,7 +108,9 @@ def last_services(client: Client) -> list[LastService]:
         .prefetch_related(
             Prefetch(
                 "sale_items",
-                queryset=SaleItem.objects.filter(sale__is_voided=False),
+                queryset=SaleItem.objects.filter(sale__is_voided=False).select_related(
+                    "package_payment"
+                ),
                 to_attr="sold",
             )
         )
@@ -126,7 +128,9 @@ def last_services(client: Client) -> list[LastService]:
 def _paid(item: BookingItem) -> Decimal | None:
     sold: list[SaleItem] = getattr(item, "sold", [])
     if sold:
-        return None if sold[0].is_free else sold[0].list_price
+        # What a karnet covered has the value of its treatment, not the service's price.
+        priced = not sold[0].is_free and not hasattr(sold[0], "package_payment")
+        return sold[0].list_price if priced else None
     # Completed before checkout existed: a range does not say what was paid.
     return item.price if item.price_max is None else None
 

@@ -17,7 +17,7 @@ from django.utils.translation import gettext_lazy as _
 from bookings.models import BookingItem, BookingStatus
 from core.models import Tenant
 from sales.models import Sale, SaleItem, SaleItemKind, SaleMethod
-from sales.revenue import split
+from sales.revenue import PREPAID, split
 from staff.models import StaffMember
 
 ZERO = Decimal(0)
@@ -218,6 +218,7 @@ class PaymentsReport:
     methods: list[MethodRow]
     revenue: MethodRow
     vouchers_used: MethodRow
+    packages_used: MethodRow
     vouchers_sold_count: int
     vouchers_sold: Decimal
 
@@ -227,7 +228,7 @@ RATE_ORDER = ["23", "8", NO_RATE, VOUCHER_SALES]
 
 def payments_report(tenant: Tenant, period: Period) -> PaymentsReport:
     """Each payment shared over its sale's items by price, so a split payment lands on the
-    VAT rates of what it paid for."""
+    VAT rates of what it paid for. A karnet pays for one item only."""
     sums: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
     sold_count, sold = 0, ZERO
     sales = Sale.objects.filter(
@@ -235,7 +236,15 @@ def payments_report(tenant: Tenant, period: Period) -> PaymentsReport:
     ).prefetch_related("items", "payments")
     for sale in sales:
         weights: dict[str, Decimal] = defaultdict(Decimal)
+        covered = {
+            payment.sale_item_id: payment.amount
+            for payment in sale.payments.all()
+            if payment.method == SaleMethod.PACKAGE
+        }
         for item in sale.items.all():
+            if item.pk in covered:
+                sums[SaleMethod.PACKAGE][item.vat_rate or NO_RATE] += covered[item.pk]
+                continue
             if item.kind == SaleItemKind.VOUCHER:
                 weights[VOUCHER_SALES] += item.price
                 sold_count += 1
@@ -243,11 +252,13 @@ def payments_report(tenant: Tenant, period: Period) -> PaymentsReport:
             else:
                 weights[item.vat_rate or NO_RATE] += item.price
         for payment in sale.payments.all():
+            if payment.method == SaleMethod.PACKAGE:
+                continue
             for rate, part in split(payment.amount, weights).items():
                 sums[payment.method][rate] += part
     used = {rate for parts in sums.values() for rate, amount in parts.items() if amount}
     rates = [rate for rate in RATE_ORDER if rate in used]
-    paid = [method for method in SaleMethod.values if method != SaleMethod.VOUCHER]
+    paid = [method for method in SaleMethod.values if method not in PREPAID]
     methods = [
         MethodRow(method, {rate: sums[method].get(rate, ZERO) for rate in rates})
         for method in paid
@@ -256,7 +267,8 @@ def payments_report(tenant: Tenant, period: Period) -> PaymentsReport:
     revenue = MethodRow(
         "", {rate: sum((row.by_rate[rate] for row in methods), ZERO) for rate in rates}
     )
-    vouchers = MethodRow(
-        SaleMethod.VOUCHER, {rate: sums[SaleMethod.VOUCHER].get(rate, ZERO) for rate in rates}
+    vouchers, packages = (
+        MethodRow(method, {rate: sums[method].get(rate, ZERO) for rate in rates})
+        for method in PREPAID
     )
-    return PaymentsReport(rates, methods, revenue, vouchers, sold_count, sold)
+    return PaymentsReport(rates, methods, revenue, vouchers, packages, sold_count, sold)

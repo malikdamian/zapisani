@@ -1013,7 +1013,8 @@
       "card": "Karta",
       "blik": "BLIK",
       "transfer": "Przelew",
-      "voucher": "Voucher"
+      "voucher": "Voucher",
+      "package": "Karnet"
     },
     "split": "Podziel na dwie formy",
     "oneMethod": "Jedna forma",
@@ -1361,10 +1362,11 @@
       "vat": "VAT {{rate}}%",
       "noRate": "Bez stawki VAT",
       "voucherSales": "Sprzedaż voucherów",
-      "revenue": "Przychód (bez wykorzystanych voucherów)",
+      "revenue": "Przychód (bez wykorzystanych voucherów i karnetów)",
       "vouchersUsed": "Vouchery wykorzystane",
+      "packagesUsed": "Karnety wykorzystane",
       "vouchersSold": "Vouchery sprzedane ({{count}})",
-      "note": "Dla księgowej: sumy brutto według formy płatności i stawki VAT, według dnia sprzedaży. Wykorzystanie vouchera nie jest przychodem, bo przychód był w dniu sprzedaży. Raport liczy sprzedaż z rozliczeń, bez przychodów wpisanych ręcznie w Finansach."
+      "note": "Dla księgowej: sumy brutto według formy płatności i stawki VAT, według dnia sprzedaży. Wykorzystanie vouchera lub karnetu nie jest przychodem, bo przychód był w dniu zapłaty za niego. Raport liczy sprzedaż z rozliczeń, bez przychodów wpisanych ręcznie w Finansach."
     }
   },
   "quickSearch": {
