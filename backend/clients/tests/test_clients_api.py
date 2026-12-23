@@ -21,13 +21,14 @@ def owner(api_client_for, tenant_a):
 
 @pytest.fixture
 def staff(api_client_for, tenant_a):
-    return api_client_for(tenant_a, role=Role.STAFF)
+    """A staff member with manage_clients switched on."""
+    return api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.MANAGE_CLIENTS])
 
 
 @pytest.fixture
 def viewer(api_client_for, tenant_a):
-    """A member without manage_clients and export_data."""
-    return api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.EDIT_OWN_SCHEDULE])
+    """Sees every client, without manage_clients and export_data."""
+    return api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.VIEW_ALL_BOOKINGS])
 
 
 def detail(item, action="detail", name="client") -> str:
@@ -61,6 +62,19 @@ def test_staff_add_and_edit_clients(staff):
     client = Client.objects.get(pk=response.json()["id"])
     response = staff.patch(detail(client), {"alert": "Uczulenie na lateks"}, format="json")
     assert response.status_code == 200
+
+
+def test_by_default_staff_read_no_clients(api_client_for, tenant_a):
+    client = make_client(tenant_a)
+    staff = api_client_for(tenant_a, role=Role.STAFF)
+    books = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.MANAGE_OWN_BOOKINGS])
+
+    for api in (staff, books):
+        assert api.get(reverse(CLIENTS)).status_code == 403
+        assert api.get(detail(client)).status_code == 403
+        assert api.get(detail(client, "history")).status_code == 403
+        assert api.get(detail(client, "consent-history")).status_code == 403
+        assert api.get(reverse("client-duplicates")).status_code == 403
 
 
 def test_without_manage_clients_a_person_only_reads(viewer, tenant_a):

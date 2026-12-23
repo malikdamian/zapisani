@@ -9,6 +9,7 @@ from rest_framework.test import APIClient
 
 from bookings.models import BookingItem, BookingStatus
 from core.models import Role
+from core.tests.helpers import BOOKING_STAFF
 from sales.tests.conftest import at, visit
 
 pytestmark = pytest.mark.django_db
@@ -86,7 +87,9 @@ def test_a_client_without_visits_another_salon_and_permissions(
 
     assert last(owner, salon.iwona).json() == []
     assert last(api_client_for(tenant_b), salon.zofia).status_code == 400
-    assert last(api_client_for(tenant_a, role=Role.STAFF), salon.zofia).status_code == 200
+    books = api_client_for(tenant_a, role=Role.STAFF, permissions=BOOKING_STAFF)
+    assert last(books, salon.zofia).status_code == 200
+    assert last(api_client_for(tenant_a, role=Role.STAFF), salon.zofia).status_code == 403
     assert last(api_client_for(None), salon.zofia).status_code == 403
     assert last(APIClient(), salon.zofia).status_code in (401, 403)
 

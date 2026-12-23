@@ -6,10 +6,11 @@ from dataclasses import dataclass, field
 from zoneinfo import ZoneInfo
 
 from core.models import Membership, Perm
+from core.permissions import sees_everyone
 from scheduling.blocks import Occurrence, occurrences
 from scheduling.models import ClosedDay, TimeOffStatus
 from scheduling.opening import opening
-from scheduling.shifts import shifts_between
+from scheduling.shifts import own_people, shifts_between
 from scheduling.time_off import between
 
 from .models import ACTIVE_STATUSES, BookingItem
@@ -65,6 +66,8 @@ def month_days(membership: Membership, first: dt.date, last: dt.date) -> list[Mo
     are away or have visits. Counts and free time use only visits that take time (ADR 003)."""
     tenant = membership.tenant
     zone = ZoneInfo(tenant.time_zone)
+    # Without the right to everyone's visits: only the member's own days.
+    shown = None if sees_everyone(membership) else own_people(membership)
 
     def moment(date: dt.date, time: dt.time) -> dt.datetime:
         return dt.datetime.combine(date, time, zone)
@@ -125,6 +128,8 @@ def month_days(membership: Membership, first: dt.date, last: dt.date) -> list[Mo
         ]
         day.free_minutes = _free_minutes(shifts[date, staff_member], taken)
 
+    if shown is not None:
+        people = {key: day for key, day in people.items() if key[1] in shown}
     hours = opening(tenant, first, last)
     names = dict(
         ClosedDay.objects.for_tenant(tenant)

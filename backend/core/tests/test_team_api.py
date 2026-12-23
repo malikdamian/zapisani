@@ -48,7 +48,7 @@ def test_owner_invites_a_new_person(owner_client, tenant_a, mailoutbox):
         "first_name": "Ewa",
         "last_name": "Nowak",
         "role": "staff",
-        "permissions": ["edit_own_schedule", "cash_desk", "manage_clients", "manage_own_bookings"],
+        "permissions": [],
         "is_active": True,
         "status": "invited",
         "staff_member": None,
@@ -192,15 +192,7 @@ def test_role_defaults_need_a_membership(client, api_client_for):
 
 
 def test_manage_staff_can_be_given_to_anyone(api_client_for, tenant_a):
-    # The new person gets the staff defaults, so the inviter needs them too.
-    permissions = [
-        Perm.EDIT_OWN_SCHEDULE,
-        Perm.CASH_DESK,
-        Perm.MANAGE_CLIENTS,
-        Perm.MANAGE_OWN_BOOKINGS,
-        Perm.MANAGE_STAFF,
-    ]
-    client = api_client_for(tenant_a, role=Role.RECEPTION, permissions=permissions)
+    client = api_client_for(tenant_a, role=Role.RECEPTION, permissions=[Perm.MANAGE_STAFF])
 
     assert client.get(reverse("membership-list")).status_code == 200
     assert invite(client).status_code == 201
@@ -264,20 +256,14 @@ def test_role_defaults_list_the_roles_a_person_can_be_given(owner_client):
                 "edit_own_schedule",
                 "view_all_schedules",
                 "cash_desk",
+                "close_visits",
+                "view_all_bookings",
                 "manage_clients",
                 "manage_own_bookings",
                 "manage_all_bookings",
             ],
         },
-        {
-            "role": "staff",
-            "permissions": [
-                "edit_own_schedule",
-                "cash_desk",
-                "manage_clients",
-                "manage_own_bookings",
-            ],
-        },
+        {"role": "staff", "permissions": []},
     ]
 
 
@@ -287,25 +273,13 @@ def test_owner_gives_a_person_an_extra_permission(owner_client, make_member, ten
     response = patch(
         owner_client,
         person,
-        permissions=[
-            "edit_own_schedule",
-            "cash_desk",
-            "manage_clients",
-            "manage_own_bookings",
-            "view_finance",
-        ],
+        permissions=["manage_own_bookings", "close_visits"],
     )
 
     assert response.status_code == 200
-    assert response.json()["permissions"] == [
-        "view_finance",
-        "edit_own_schedule",
-        "cash_desk",
-        "manage_clients",
-        "manage_own_bookings",
-    ]
+    assert response.json()["permissions"] == ["close_visits", "manage_own_bookings"]
     person.refresh_from_db()
-    assert person.permission_overrides == {"view_finance": True}
+    assert person.permission_overrides == {"manage_own_bookings": True, "close_visits": True}
 
 
 def test_a_new_role_resets_permissions_to_its_defaults(owner_client, make_member, tenant_a):

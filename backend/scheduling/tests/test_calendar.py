@@ -4,7 +4,15 @@ import pytest
 from django.urls import reverse
 
 from core.models import Membership, Perm, Role
-from scheduling.models import ClosedDay, TimeOff, TimeOffKind, TimeOffStatus, WorkShift
+from scheduling.models import (
+    BlockKind,
+    CalendarBlock,
+    ClosedDay,
+    TimeOff,
+    TimeOffKind,
+    TimeOffStatus,
+    WorkShift,
+)
 from staff.models import StaffMember
 
 pytestmark = pytest.mark.django_db
@@ -45,8 +53,8 @@ def people(tenant_a):
 
 @pytest.fixture
 def staff_client(api_client_for, tenant_a, people):
-    """Ania's own account: staff see only their own month schedule, but the whole calendar."""
-    client = api_client_for(tenant_a, role=Role.STAFF)
+    """Ania's own account, which sees everyone's visits."""
+    client = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.VIEW_ALL_BOOKINGS])
     people[0].membership = Membership.objects.get(user=client.user)
     people[0].save()
     return client
@@ -77,7 +85,7 @@ def test_the_week_has_opening_hours_and_closed_days(staff_client, tenant_a):
     assert (days[6]["opens_at"], days[6]["closed_day"]) == (None, None)
 
 
-def test_staff_see_everyones_shifts_and_absences_but_only_their_own_kind(staff_client, people):
+def test_who_sees_everyone_reads_the_kind_of_only_her_own_absence(staff_client, people):
     ania, ola = people
     shift(ania, MONDAY)
     shift(ola, MONDAY, 11, 19)
@@ -105,6 +113,42 @@ def test_staff_see_everyones_shifts_and_absences_but_only_their_own_kind(staff_c
         (ania.pk, "sick_leave"),
         (ola.pk, None),
     ]
+
+
+def test_by_default_staff_get_only_their_own_hours_and_the_teams_blocks(
+    api_client_for, tenant_a, people
+):
+    ania, ola = people
+    api = api_client_for(tenant_a, role=Role.STAFF)
+    ania.membership = Membership.objects.get(user=api.user)
+    ania.save()
+    for person in people:
+        shift(person, MONDAY)
+        day_off(person, MONDAY + dt.timedelta(days=1))
+    kind = BlockKind.objects.create(tenant=tenant_a, name="Przerwa")
+    start = dt.datetime.combine(MONDAY, dt.time(12), dt.UTC)
+    made = {}
+    for title, members in (("Ani", [ania]), ("Oli", [ola]), ("Wszyscy", [])):
+        block = CalendarBlock.objects.create(
+            tenant=tenant_a,
+            title=title,
+            kind=kind,
+            starts_at=start,
+            ends_at=start + dt.timedelta(hours=1),
+            whole_team=not members,
+        )
+        block.staff_members.set(members)
+        made[title] = block.pk
+
+    body = week(api).json()
+    listed = api.get(reverse("block-list")).json()
+    olas = api.get(reverse("block-detail", kwargs={"pk": made["Oli"]}))
+
+    assert [row["staff_member"] for row in body["shifts"]] == [ania.pk]
+    assert [row["staff_member"] for row in body["absences"]] == [ania.pk]
+    assert {row["title"] for row in body["blocks"]} == {"Ani", "Wszyscy"}
+    assert {row["title"] for row in listed} == {"Ani", "Wszyscy"}
+    assert olas.status_code == 404
 
 
 def test_planners_see_the_kind_of_every_absence(api_client_for, tenant_a, people):

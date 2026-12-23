@@ -1102,9 +1102,9 @@ export const getSchedulingCalendarRetrieveUrl = (params?: SchedulingCalendarRetr
 }
 
 /**
- * Opening hours, everyone's shifts, approved absences and block occurrences of the
- * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
- * changed since then.
+ * Opening hours, the shifts, approved absences and block occurrences of the days
+ * (everyone's or one's own), for the calendar's columns and shading; with
+ * ``changed_since`` only the blocks changed since then.
  */
 export const schedulingCalendarRetrieve = async (
   params?: SchedulingCalendarRetrieveParams,
@@ -1155,9 +1155,9 @@ export type SchedulingCalendarRetrieveQueryResult = NonNullable<
 export type SchedulingCalendarRetrieveQueryError = ErrorType<unknown>
 
 /**
- * Opening hours, everyone's shifts, approved absences and block occurrences of the
- * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
- * changed since then.
+ * Opening hours, the shifts, approved absences and block occurrences of the days
+ * (everyone's or one's own), for the calendar's columns and shading; with
+ * ``changed_since`` only the blocks changed since then.
  */
 export function useSchedulingCalendarRetrieve<
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
@@ -1181,9 +1181,9 @@ export function useSchedulingCalendarRetrieve<
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Opening hours, everyone's shifts, approved absences and block occurrences of the
- * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
- * changed since then.
+ * Opening hours, the shifts, approved absences and block occurrences of the days
+ * (everyone's or one's own), for the calendar's columns and shading; with
+ * ``changed_since`` only the blocks changed since then.
  */
 export function useSchedulingCalendarRetrieve<
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
@@ -1207,9 +1207,9 @@ export function useSchedulingCalendarRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Opening hours, everyone's shifts, approved absences and block occurrences of the
- * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
- * changed since then.
+ * Opening hours, the shifts, approved absences and block occurrences of the days
+ * (everyone's or one's own), for the calendar's columns and shading; with
+ * ``changed_since`` only the blocks changed since then.
  */
 export function useSchedulingCalendarRetrieve<
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
@@ -1225,9 +1225,9 @@ export function useSchedulingCalendarRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * Opening hours, everyone's shifts, approved absences and block occurrences of the
- * days, for the calendar's columns and shading; with ``changed_since`` only the blocks
- * changed since then.
+ * Opening hours, the shifts, approved absences and block occurrences of the days
+ * (everyone's or one's own), for the calendar's columns and shading; with
+ * ``changed_since`` only the blocks changed since then.
  */
 export function useSchedulingCalendarRetrieve<
   TData = Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,

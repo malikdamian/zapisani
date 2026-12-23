@@ -29,8 +29,12 @@ export function ItemPrice({ booking, item, service, editable }: Props) {
   const save = useBookingsPricePartialUpdate({ mutation: { meta: { errorHandledInline: true } } })
   const name = service?.name ?? ''
   const charged = chargedPrice(booking, item)
-  const shown = charged === null ? formatPrice(item.price, item.price_max) : formatPrice(charged)
+  const price = charged ?? item.price
   const catalog = service && charged === null ? formatPrice(service.price, service.price_max) : null
+
+  // The API leaves the price out for whoever may not see it.
+  if (price === null) return null
+  const shown = formatPrice(price, charged === null ? item.price_max : null)
 
   const submit = () => {
     // Enter saves, and leaving the field then would save again.

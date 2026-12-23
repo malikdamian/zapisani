@@ -129,12 +129,8 @@ def test_a_person_requests_time_off_only_for_herself(api_client_for, tenant_a, o
     assert not TimeOff.objects.exists()
 
 
-@pytest.mark.parametrize("linked", [True, False])
-def test_without_a_schedule_flag_or_a_person_nobody_requests(api_client_for, tenant_a, ola, linked):
-    if linked:
-        client = own_client(api_client_for, tenant_a, ola, permissions=[])
-    else:
-        client = api_client_for(tenant_a, role=Role.RECEPTION)
+def test_requests_need_an_account_linked_to_a_person(api_client_for, tenant_a, ola):
+    client = api_client_for(tenant_a, role=Role.RECEPTION)
 
     assert request(client, ola, feb(3)).status_code == 403
 

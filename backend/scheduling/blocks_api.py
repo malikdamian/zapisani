@@ -1,15 +1,15 @@
 """Calendar blocks and their kinds (BLK-1, DECISIONS.md "Calendar blocks").
 
-Everyone reads blocks, as everyone sees the calendar. Blocks for other people or the whole team
-need ``edit_all_schedules``; with ``edit_own_schedule`` a person changes blocks for herself
-only. Kinds are a setting (``manage_settings``).
+Whoever sees the whole calendar reads every block, others their own and the team's. Blocks for
+other people or the whole team need ``edit_all_schedules``; with ``edit_own_schedule`` a person
+changes blocks for herself only. Kinds are a setting (``manage_settings``).
 """
 
 import datetime as dt
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from django.db.models import ProtectedError, QuerySet
+from django.db.models import ProtectedError, Q, QuerySet
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import mixins, serializers, status, viewsets
@@ -35,7 +35,7 @@ from .blocks import (
     parse_rule,
 )
 from .models import BlockKind, CalendarBlock
-from .shifts import editable_people
+from .shifts import editable_people, own_people, sees_whole_calendar
 
 # Longer absences are time off; a block is at most a day.
 MAX_LENGTH = dt.timedelta(days=1)
@@ -247,6 +247,14 @@ class CalendarBlockViewSet(
     serializer_class = CalendarBlockSerializer
     permission_classes = [IsAuthenticated]
     pagination_class = None
+
+    def get_queryset(self) -> QuerySet[CalendarBlock]:
+        blocks = super().get_queryset()
+        membership = current_membership(self.request)
+        if sees_whole_calendar(membership):
+            return blocks
+        mine = CalendarBlock.objects.filter(staff_members__in=own_people(membership))
+        return blocks.filter(Q(whole_team=True) | Q(pk__in=mine.values("pk")))
 
     def perform_create(self, serializer: BaseSerializer[CalendarBlock]) -> None:
         membership = current_membership(self.request)

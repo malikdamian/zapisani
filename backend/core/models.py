@@ -182,6 +182,8 @@ class Perm(models.TextChoices):
     MANAGE_SETTINGS = "manage_settings", _("Manage settings")
     EXPORT_DATA = "export_data", _("Export data")
     CASH_DESK = "cash_desk", _("Use the cash desk")
+    CLOSE_VISITS = "close_visits", _("Check out visits and use vouchers")
+    VIEW_ALL_BOOKINGS = "view_all_bookings", _("See everyone's visits and all clients")
     MANAGE_CLIENTS = "manage_clients", _("Manage clients")
     MANAGE_OWN_BOOKINGS = "manage_own_bookings", _("Book and change own visits")
     MANAGE_ALL_BOOKINGS = "manage_all_bookings", _("Book and change everyone's visits")
@@ -204,15 +206,15 @@ ROLE_PERMISSIONS: dict[str, frozenset[Perm]] = {
             Perm.EDIT_OWN_SCHEDULE,
             Perm.VIEW_ALL_SCHEDULES,
             Perm.CASH_DESK,
+            Perm.CLOSE_VISITS,
+            Perm.VIEW_ALL_BOOKINGS,
             Perm.MANAGE_CLIENTS,
             Perm.MANAGE_OWN_BOOKINGS,
             Perm.MANAGE_ALL_BOOKINGS,
         }
     ),
-    # Staff close their own visits; ``cash_desk`` opens only today's Kasa, never Finance.
-    Role.STAFF: frozenset(
-        {Perm.EDIT_OWN_SCHEDULE, Perm.CASH_DESK, Perm.MANAGE_CLIENTS, Perm.MANAGE_OWN_BOOKINGS}
-    ),
+    # Staff see their own day and nothing else; the owner switches on more for one person.
+    Role.STAFF: frozenset(),
 }
 
 

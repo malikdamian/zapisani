@@ -8,6 +8,7 @@ from rest_framework.test import APIClient
 
 from bookings.models import BookingItem, BookingStatus
 from core.models import Role
+from core.tests.helpers import BOOKING_STAFF
 from sales.tests.conftest import PAST_MONDAY, at, link, visit
 
 pytestmark = pytest.mark.django_db
@@ -44,13 +45,13 @@ def test_the_price_replaces_the_copied_price_and_range(api_client_for, tenant_a,
 def test_staff_change_the_price_of_their_own_visits_also_after_the_start(
     api_client_for, tenant_a, salon
 ):
-    ania = api_client_for(tenant_a, role=Role.STAFF)
+    ania = api_client_for(tenant_a, role=Role.STAFF, permissions=BOOKING_STAFF)
     link(ania, salon.ania)
     past = visit(salon, start=at(10, date=PAST_MONDAY))
     olas = visit(salon, person=salon.ola)
 
     assert set_price(ania, past).status_code == 200
-    assert set_price(ania, olas).status_code == 403
+    assert set_price(ania, olas).status_code == 404
 
 
 def test_a_closed_visit_another_service_and_an_old_version_are_refused(

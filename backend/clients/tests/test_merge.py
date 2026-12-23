@@ -235,7 +235,7 @@ def test_clients_of_another_business_cannot_be_merged(owner, tenant_a, tenant_b)
 
 
 def test_merging_needs_manage_clients(api_client_for, tenant_a):
-    viewer = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.EDIT_OWN_SCHEDULE])
+    viewer = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.VIEW_ALL_BOOKINGS])
     zofia, copy = make(tenant_a, "Zofia"), make(tenant_a, "Zosia")
 
     assert viewer.get(reverse(DUPLICATES)).status_code == 200

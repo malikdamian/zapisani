@@ -1,6 +1,8 @@
 import re
 import secrets
 
+from core.models import Perm
+
 LINK = re.compile(r"(?P<url>\S+/set-password\?uid=(?P<uid>[^&\s]+)&token=(?P<token>\S+))")
 
 
@@ -17,3 +19,6 @@ def random_password() -> str:
 
 
 DEFAULT_PASSWORD = random_password()
+
+# What the owner switches on for a staff member who books and checks out her own visits.
+BOOKING_STAFF = [Perm.EDIT_OWN_SCHEDULE, Perm.MANAGE_OWN_BOOKINGS, Perm.CLOSE_VISITS]

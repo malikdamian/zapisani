@@ -97,7 +97,7 @@ def test_the_owner_and_reception_read_everyones_month(api_client_for, tenant_a, 
 def test_staff_read_only_their_own_shifts(api_client_for, tenant_a, ola, ewa):
     mine = shift(ola, feb(1), t(8), t(16))
     shift(ewa, feb(1), t(12), t(19))
-    client = own_client(api_client_for, tenant_a, ola)
+    client = own_client(api_client_for, tenant_a, ola, permissions=[Perm.EDIT_OWN_SCHEDULE])
     nobody = api_client_for(tenant_a, role=Role.STAFF)
 
     listed = client.get(reverse(SHIFTS), {"month": "2027-02"}).json()
@@ -248,7 +248,7 @@ def test_the_month_must_be_valid(owner, ola):
 
 
 def test_staff_change_only_their_own_row(api_client_for, tenant_a, ola, ewa):
-    client = own_client(api_client_for, tenant_a, ola)
+    client = own_client(api_client_for, tenant_a, ola, permissions=[Perm.EDIT_OWN_SCHEDULE])
 
     assert changes(client, cell(ola, feb(1), ("08:00", "16:00"))).status_code == 200
     response = changes(client, cell(ewa, feb(1), ("08:00", "16:00")))
@@ -370,7 +370,7 @@ def test_copy_previous_month(owner, ola):
 
 
 def test_staff_copy_only_their_own_row(api_client_for, tenant_a, ola, ewa):
-    client = own_client(api_client_for, tenant_a, ola)
+    client = own_client(api_client_for, tenant_a, ola, permissions=[Perm.EDIT_OWN_SCHEDULE])
     shift(ola, feb(1), t(8), t(16))
     shift(ewa, feb(1), t(8), t(16))
 

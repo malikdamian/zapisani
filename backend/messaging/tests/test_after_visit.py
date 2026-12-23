@@ -9,7 +9,7 @@ from django.utils import timezone
 from bookings.models import BookingStatus
 from bookings.tests.conftest import WARSAW, at
 from clients.models import ConsentChannel
-from core.models import Role
+from core.models import Perm, Role
 from messaging import providers
 from messaging.after_visit import (
     create_due_after_visit_messages,
@@ -413,14 +413,17 @@ def test_send_now_needs_consent_and_a_closed_visit(owner, salon):
     }
 
 
-def test_everyone_sees_the_messages_but_only_who_can_change_the_visit_acts(
+def test_who_sees_the_visit_sees_the_messages_but_only_who_can_change_it_acts(
     owner, api_client_for, tenant_a, salon, zofia
 ):
     booking = closed(owner, salon, person=salon.ola)
-    staff = api_client_for(tenant_a, role=Role.STAFF)
+    viewer = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.VIEW_ALL_BOOKINGS])
+    books = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.MANAGE_OWN_BOOKINGS])
 
-    assert panel(staff, booking).status_code == 200
-    assert act(staff, booking, send=False).status_code == 403
+    assert panel(viewer, booking).status_code == 200
+    assert panel(books, booking).status_code == 404
+    assert panel(api_client_for(tenant_a, role=Role.STAFF), booking).status_code == 403
+    assert act(viewer, booking, send=False).status_code == 403
     assert (
         act(api_client_for(tenant_a, role=Role.RECEPTION), booking, send=False).status_code == 200
     )

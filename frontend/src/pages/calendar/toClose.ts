@@ -17,7 +17,7 @@ export function needsCheckout(booking: Booking): boolean {
 export function rowPrice(booking: Booking, typed: number | null | undefined): number | null {
   const [item] = booking.items
   if (booking.items.length === 1 && item?.price_max) return typed ?? null
-  return booking.items.reduce((sum, part) => sum + toCents(part.price), 0)
+  return booking.items.reduce((sum, part) => sum + toCents(part.price ?? '0'), 0)
 }
 
 export function hasRange(booking: Booking): boolean {

@@ -425,8 +425,19 @@ def test_a_paper_voucher_needs_a_consistent_kind_and_balance(owner, salon):
     assert too_much.json() == {"balance": ["Saldo nie może być wyższe niż wartość."]}
 
 
-def test_vouchers_need_the_cash_desk_or_finance(api_client_for, tenant_a, salon):
+def test_the_sums_of_vouchers_need_view_finance(api_client_for, tenant_a, reception):
+    finance = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.VIEW_FINANCE])
+
+    assert reception.get(VOUCHERS).status_code == 200
+    assert reception.get(reverse("voucher-summary")).status_code == 403
+    assert finance.get(reverse("voucher-summary")).status_code == 200
+
+
+def test_vouchers_need_checkout_the_cash_desk_or_finance(api_client_for, tenant_a, salon):
+    closes = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.CLOSE_VISITS])
     nobody = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.EDIT_OWN_SCHEDULE])
+
+    assert closes.get(VOUCHERS).status_code == 200
 
     assert nobody.get(VOUCHERS).status_code == 403
     assert nobody.get(reverse("voucher-summary")).status_code == 403

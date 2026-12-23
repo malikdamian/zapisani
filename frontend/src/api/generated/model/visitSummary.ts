@@ -11,8 +11,9 @@ export interface VisitSummary {
   completed: number
   no_shows: number
   /**
-   * Prices of completed visits.
+   * Prices of completed visits; null without view_finance.
+   * @nullable
    * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
    */
-  spent: string
+  spent: string | null
 }

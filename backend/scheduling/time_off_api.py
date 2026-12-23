@@ -1,4 +1,4 @@
-"""Time off (SVC-7). A person requests and cancels her own with ``edit_own_schedule``;
+"""Time off (SVC-7). Everyone requests and cancels their own;
 ``edit_all_schedules`` adds anyone's and approves or rejects requests.
 
 Without ``edit_all_schedules`` a person sees only her own time off. The schedule grid reads
@@ -31,7 +31,7 @@ from core.models import Membership, Perm
 from core.permissions import current_membership
 
 from .models import TimeOff, TimeOffKind, TimeOffStatus
-from .shifts import editable_people, month_range, sees_all_schedules
+from .shifts import month_range, own_people, sees_all_schedules
 from .shifts_api import MONTH
 from .time_off import ACTIVE, between, decide, overlaps, request_time_off
 
@@ -154,13 +154,14 @@ class TimeOffViewSet(
         """Requests time off. It waits for approval when the business wants that and the author
         does not plan everyone's schedule; otherwise it is approved at once."""
         membership = current_membership(request)
-        allowed = editable_people(membership)
-        if allowed is not None and not allowed.exists():
+        # Asking for one's own time off needs no flag; it changes no shift.
+        allowed = None if _plans_everyone(membership) else own_people(membership)
+        if allowed is not None and not allowed:
             raise PermissionDenied(_("You cannot request time off."))
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         person = serializer.validated_data["staff_member"]
-        if allowed is not None and not allowed.filter(pk=person.pk).exists():
+        if allowed is not None and person.pk not in allowed:
             raise PermissionDenied(_("You can request time off only for yourself."))
         time_off = request_time_off(membership, TimeOff(**serializer.validated_data))
         return Response(self.get_serializer(time_off).data, status=status.HTTP_201_CREATED)
@@ -225,8 +226,7 @@ class TimeOffViewSet(
         membership = current_membership(request)
         time_off = self.get_object()
         planner = _plans_everyone(membership)
-        own = _is_own(membership, time_off) and membership.has_perm(Perm.EDIT_OWN_SCHEDULE)
-        if not (planner or own):
+        if not (planner or _is_own(membership, time_off)):
             raise PermissionDenied(_("You can cancel only your own time off."))
         if time_off.status not in ACTIVE:
             raise serializers.ValidationError(_("This time off is already rejected or cancelled."))

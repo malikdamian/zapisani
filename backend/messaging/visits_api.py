@@ -1,5 +1,6 @@
-"""The messages of a visit, for the visit panel (DECISIONS.md "SMS / e-mail"): anyone who sees a
-visit sees its messages; anyone who can change it can send or skip its message after the visit."""
+"""The messages of a visit, for the visit panel (DECISIONS.md "SMS / e-mail"): anyone who sees
+the visit and the client's phone sees its messages; anyone who can change it can send or skip
+its message after the visit."""
 
 from typing import Any
 
@@ -8,15 +9,16 @@ from django.shortcuts import get_object_or_404
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from bookings.models import Booking, BookingStatus
-from bookings.visits import check_may_change
+from bookings.visits import check_may_change, visible_visits
 from core.api import TenantScopedModelSerializer
-from core.permissions import current_membership
+from core.permissions import current_membership, sees_visit_details
 
 from .after_visit import after_visit_messages, planned, send_after_visit_now, skip_after_visit
 from .models import Message, MessageStatus
@@ -76,9 +78,12 @@ class VisitMessagesView(APIView):
     permission_classes = [IsAuthenticated]
 
     def booking(self, request: Request, booking_id: int) -> Booking:
-        visits = Booking.objects.filter(tenant=current_membership(request).tenant).exclude(
-            status=BookingStatus.DELETED
-        )
+        membership = current_membership(request)
+        if not sees_visit_details(membership):
+            raise PermissionDenied(_("You cannot see the messages of visits."))
+        visits = visible_visits(
+            membership, Booking.objects.filter(tenant=membership.tenant)
+        ).exclude(status=BookingStatus.DELETED)
         return get_object_or_404(visits, pk=booking_id)
 
     @extend_schema(responses=VisitMessagesSerializer)

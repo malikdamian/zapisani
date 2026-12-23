@@ -2004,6 +2004,14 @@
       "label": "Kasa",
       "description": "Wpłaty i koszty z kasy z bieżącego dnia, bez reszty finansów."
     },
+    "close_visits": {
+      "label": "Rozliczanie wizyt",
+      "description": "Rozliczanie wizyt i płatność voucherem, bez podglądu kasy. Swoich, a z „Wizyty wszystkich” całego zespołu."
+    },
+    "view_all_bookings": {
+      "label": "Podgląd wizyt i klientów",
+      "description": "Kalendarz całego zespołu i lista klientów. Bez tego widać tylko własne wizyty."
+    },
     "view_finance": {
       "label": "Podgląd finansów",
       "description": "Przychody, koszty i wynik salonu."
@@ -2050,7 +2058,7 @@
     },
     "manage_own_bookings": {
       "label": "Własne wizyty",
-      "description": "Zapisywanie, przenoszenie i odwoływanie swoich przyszłych wizyt."
+      "description": "Zapisywanie, przenoszenie i odwoływanie swoich przyszłych wizyt. Widać wtedy telefon klientki i cenę."
     },
     "manage_all_bookings": {
       "label": "Wizyty wszystkich",
