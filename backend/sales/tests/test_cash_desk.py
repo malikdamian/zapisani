@@ -2,14 +2,16 @@
 
 import datetime as dt
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 from django.urls import reverse
 
+from bookings.models import Booking, BookingStatus
 from finance.models import CashDayClose, Expense, ExpenseCategory, Revenue, RevenueSource
 from finance.recurring import tenant_today
 
-from .conftest import visit
+from .conftest import MONDAY, at, visit
 
 pytestmark = pytest.mark.django_db
 
@@ -105,3 +107,38 @@ def test_the_day_close_counts_cash_from_checkout_and_manual_entries(reception, o
     assert [row["payment_method"] for row in day["payment_methods"]] == ["cash", "card"]
     assert closed.status_code == 201, closed.json()
     assert (closed.json()["expected_cash"], closed.json()["difference"]) == ("160.00", "0.00")
+
+
+def test_kasa_counts_the_visits_of_the_day_that_are_not_checked_out(
+    reception, salon, tenant_b, monkeypatch
+):
+    monkeypatch.setattr("finance.cash_desk_api.tenant_today", lambda tenant: MONDAY)
+    monkeypatch.setattr("bookings.visits.timezone", SimpleNamespace(now=lambda: at(17)))
+    visit(salon, start=at(0))
+    visit(salon, person=salon.ola, start=at(16), status=BookingStatus.SCHEDULED)
+    visit(salon, start=at(18))
+    visit(salon, start=at(10), status=BookingStatus.COMPLETED)
+    visit(salon, start=at(11), status=BookingStatus.NO_SHOW)
+    visit(salon, start=at(19), status=BookingStatus.CANCELLED_CLIENT)
+    visit(salon, start=at(23, date=MONDAY - dt.timedelta(days=1)))
+    visit(salon, start=at(0, date=MONDAY + dt.timedelta(days=1)))
+    other = visit(salon, start=at(12))
+    Booking.objects.filter(pk=other.pk).update(tenant=tenant_b)
+
+    day = reception.get(reverse("cash-desk-day")).json()
+
+    assert (day["visits_to_close"], day["visits_ahead"]) == (2, 1)
+
+
+def test_open_visits_do_not_block_closing_the_day(reception, salon, monkeypatch):
+    monkeypatch.setattr("finance.cash_desk_api.tenant_today", lambda tenant: MONDAY)
+    monkeypatch.setattr("bookings.visits.timezone", SimpleNamespace(now=lambda: at(17)))
+    visit(salon, start=at(10))
+
+    closed = reception.post(
+        reverse("cash-day-close-list"),
+        {"opening_cash": "0.00", "counted_cash": "0.00", "left_cash": "0.00"},
+        format="json",
+    )
+
+    assert closed.status_code == 201, closed.json()

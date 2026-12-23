@@ -118,7 +118,9 @@
   someone with `manage_finance` reopens it (the close is archived, never deleted), fixes it and
   closes it again. The first closed day keeps its opening cash then, and it can be corrected
   (TEST-6). The regular Przychody and Koszty forms are not locked. People with
-  `view_finance` see the month's closes under the day in Kasa.
+  `view_finance` see the month's closes under the day in Kasa. The window says how many of the
+  day's visits are not checked out, with a link to them, and how many are still to come. It counts
+  the whole team's visits, warns and does not block (UXR-5).
 - Dashboard (Finanse > Podsumowanie, the first tab): revenue, expenses, profit ("what's left") and
   margin (profit as a percentage of revenue); a monthly chart from the first to the last month
   with entries; expenses by group and category (the "Pracownicy" group by person) and revenue by

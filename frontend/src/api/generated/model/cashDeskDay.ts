@@ -42,4 +42,8 @@ export interface CashDeskDay {
    * @pattern ^-?\d{0,10}(?:\.\d{0,2})?$
    */
   cash_change: string
+  /** Visits of the day that have started and are not checked out, of the whole team. */
+  visits_to_close: number
+  /** Visits of the day still to come; once the day is closed they cannot be checked out. */
+  visits_ahead: number
 }
