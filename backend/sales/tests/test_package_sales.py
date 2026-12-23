@@ -198,6 +198,10 @@ def test_an_instalment_with_a_visit_and_without_one(owner, salon):
     }
     assert revenue(alone.json()["id"]) == {(RevenueKey.PACKAGES, "card"): Decimal(250)}
     assert state(package).owed == 0
+    package.sale = package.sale_items.earliest("pk").sale
+    package.save()
+    body = owner.get(reverse("package-detail", kwargs={"pk": package.pk})).json()
+    assert [payment["is_sale"] for payment in body["payments"]] == [True, False, False]
     again = post(owner, items=[rest], payments=[card("1.00")], client=salon.zofia.pk)
     assert again.json().keys() == {"items"}
 

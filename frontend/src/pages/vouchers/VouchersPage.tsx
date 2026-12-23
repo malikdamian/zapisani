@@ -10,7 +10,6 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from '@mantine/core'
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { IconSearch } from '@tabler/icons-react'
@@ -55,11 +54,8 @@ export function VouchersPage() {
 
   return (
     <Stack>
-      <Group justify="space-between">
-        <Title order={1} size="h2">
-          {t('modules.vouchers')}
-        </Title>
-        <Group gap="xs">
+      {(canManage || canSell) && (
+        <Group gap="xs" justify="flex-end">
           {canManage && (
             <Button variant="default" onClick={() => setAddingPaper(true)}>
               {t('vouchers.addPaper')}
@@ -69,7 +65,7 @@ export function VouchersPage() {
             <MainAction onClick={() => setSelling(true)}>{t('vouchers.sell.button')}</MainAction>
           )}
         </Group>
-      </Group>
+      )}
 
       {seesSums && (
         <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">

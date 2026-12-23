@@ -307,8 +307,14 @@ class PackagePaymentSerializer(serializers.Serializer[Any]):
     sale = serializers.IntegerField(source="sale_id")
     date = serializers.DateField(source="sale.date")
     amount = serializers.DecimalField(max_digits=10, decimal_places=2, source="price")
+    is_sale = serializers.SerializerMethodField(
+        help_text="The sale of the karnet; the others are instalments."
+    )
     methods = serializers.SerializerMethodField()
     received_by_name = serializers.SerializerMethodField()
+
+    def get_is_sale(self, item: Any) -> bool:
+        return bool(item.sale_id == item.package.sale_id)
 
     @extend_schema_field(
         serializers.ListField(child=serializers.ChoiceField(choices=SaleMethod.choices))
@@ -341,7 +347,7 @@ class PackageDetailSerializer(PackageSerializer):
     def get_payments(self, package: Package) -> Any:
         items = (
             package.sale_items.filter(sale__is_voided=False)
-            .select_related("sale__received_by")
+            .select_related("package", "sale__received_by")
             .prefetch_related("sale__payments")
             .order_by("sale__date", "pk")
         )

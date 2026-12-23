@@ -1,0 +1,61 @@
+import type {
+  Me,
+  PackageDetail,
+  PackagePayment,
+  PackageStatusEnum,
+  PackageUse,
+} from '../../api/generated/model'
+
+export const PACKAGE_STATUS_COLOR: Record<PackageStatusEnum, string> = {
+  active: 'teal',
+  used: 'gray',
+  expired: 'yellow',
+  ended: 'red',
+}
+
+/** Selling a karnet and taking an instalment without a visit. */
+export const sellsPackages = (me: Pick<Me, 'permissions'>) =>
+  me.permissions.includes('cash_desk') && me.permissions.includes('close_visits')
+
+/** The price of one treatment in grosze; null when the number or the price is missing. */
+export function treatmentCents(priceCents: number | null, treatments: number | null) {
+  return priceCents && treatments ? Math.round(priceCents / treatments) : null
+}
+
+export type PackageEvent =
+  | { kind: 'use'; date: string; use: PackageUse }
+  | { kind: 'payment'; date: string; payment: PackagePayment }
+
+/** Uses and payments together, newest first; on one day the treatment is above its payment. */
+export function packageHistory(detail: Pick<PackageDetail, 'uses' | 'payments'>): PackageEvent[] {
+  const uses = detail.uses.map((use): PackageEvent => ({ kind: 'use', date: use.date, use }))
+  const payments = detail.payments.map((payment): PackageEvent => ({
+    kind: 'payment',
+    date: payment.date,
+    payment,
+  }))
+  return [...uses.reverse(), ...payments.reverse()].sort((a, b) => b.date.localeCompare(a.date))
+}
+
+export type SaleTerms = {
+  treatments: number | null
+  priceCents: number | null
+  /** Null: the client pays the whole price now. */
+  firstCents: number | null
+  instalments: boolean
+}
+
+export const MAX_TREATMENTS = 100
+
+/** What is wrong with the terms of a karnet being sold; null when it can be sold. */
+export function termsProblem(terms: SaleTerms) {
+  const { treatments, priceCents, firstCents, instalments } = terms
+  if (!treatments || !Number.isInteger(treatments) || treatments > MAX_TREATMENTS) {
+    return 'treatments'
+  }
+  // Every treatment has to be worth at least 0,01 zł.
+  if (!priceCents || priceCents < treatments) return 'price'
+  if (instalments && !firstCents) return 'first'
+  if (instalments && firstCents && firstCents > priceCents) return 'firstTooHigh'
+  return null
+}

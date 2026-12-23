@@ -293,6 +293,11 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
                 onChange={field.onChange}
                 data={VAT_RATES.map((rate) => ({ value: rate, label: `${rate}%` }))}
               />
+              {errors.vat_rate && (
+                <Text size="xs" c="red" role="alert">
+                  {errors.vat_rate.message}
+                </Text>
+              )}
             </Stack>
           )}
         />
