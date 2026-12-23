@@ -27,11 +27,14 @@ export function ClientSection({
   onClient,
   newClient,
   onNewClient,
+  marked = false,
 }: {
   client: VisitClient | null
   onClient: (client: VisitClient | null) => void
   newClient: NewClient | null
   onNewClient: (client: NewClient | null) => void
+  /** Marks what is still missing, after a try to save. */
+  marked?: boolean
 }) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
@@ -87,7 +90,10 @@ export function ClientSection({
                 label={t('clients.form.firstName')}
                 value={newClient.first_name}
                 onChange={(event) => edit({ first_name: event.currentTarget.value })}
+                error={marked && !newClient.first_name.trim()}
                 required
+                // Focused also when it replaces the search field.
+                autoFocus
                 data-autofocus
               />
               <TextInput
@@ -99,6 +105,7 @@ export function ClientSection({
                 label={t('clients.form.phone')}
                 value={newClient.phone}
                 onChange={(event) => edit({ phone: event.currentTarget.value })}
+                error={marked && !newClient.phone.trim()}
                 required
               />
               <TextInput
@@ -143,6 +150,7 @@ export function ClientSection({
         leftSection={<IconSearch size={16} />}
         value={search}
         onChange={(event) => setSearch(event.currentTarget.value)}
+        error={marked}
         data-autofocus
       />
       {query.length >= 2 && (

@@ -666,8 +666,15 @@
     }
   },
   "visit": {
-    "freeTimes": "Wolne starty dla pierwszej usługi:",
+    "freeTimes": "Wolne godziny:",
     "freeTimesVisit": "Wolne godziny dla całej wizyty:",
+    "noStart": {
+      "person": "{{person}}: brak wolnego terminu {{day}}.",
+      "visit": "Brak wolnego terminu na całą wizytę {{day}}.",
+      "noDay": "W ciągu 14 dni też nic nie ma.",
+      "nextDay": "Najbliższy dzień: {{day}} (od {{time}})",
+      "other": "{{person}} (od {{time}})"
+    },
     "addService": "Dodaj usługę",
     "addServiceHint": "zaczyna się, kiedy kończy poprzednia; godzinę można zmienić (np. dwie usługi naraz)",
     "moveUp": "Przesuń usługę {{n}} wyżej",
@@ -682,7 +689,8 @@
       "client": "klientki",
       "service": "usługi",
       "person": "osoby",
-      "time": "godziny"
+      "time": "godziny",
+      "minutes": "czasu"
     },
     "title": "Nowa wizyta",
     "editTitle": "Edycja wizyty",
@@ -696,7 +704,8 @@
     "marketingConsent": "Zgoda na marketing",
     "service": "Usługa",
     "serviceSearch": "Usługa lub kategoria, np. pedi",
-    "noServices": "Brak usług.",
+    "noServices": "Brak takiej usługi.",
+    "othersServices": "Wykonują inne osoby",
     "noServicesOfPerson": "Ta osoba nie wykonuje takiej usługi.",
     "allServices": "Pokaż wszystkie usługi",
     "last": "ostatnio: {{price}} · {{minutes}} min · {{day}}",
@@ -771,7 +780,7 @@
     "allServices": "Wszystkie usługi",
     "everyone": "Wszystkie osoby",
     "add": "Dopisz klientkę",
-    "fromVisit": "Dopisz do listy",
+    "fromVisit": "Dopisz do oczekujących",
     "edit": "Edytuj",
     "remove": "Zdejmij z listy",
     "prolong": "Przedłuż o 4 tygodnie",
@@ -831,7 +840,7 @@
     "removedMany_other": "Zdjęto z listy {{count}} klientki.",
     "prolonged": "Przedłużono o 4 tygodnie: {{client}}.",
     "form": {
-      "title": "Dopisz do listy oczekujących",
+      "title": "Dopisz do oczekujących",
       "editTitle": "Zmień wpis na liście",
       "people": "Do kogo",
       "anyone": "Dowolna",
@@ -857,7 +866,7 @@
       "notePlaceholder": "np. może przyjść z dnia na dzień",
       "noteHint": "Bez informacji o zdrowiu.",
       "summary": "Czeka na: {{service}}, {{who}}, {{when}}, {{range}}",
-      "save": "Dopisz do listy",
+      "save": "Dopisz do oczekujących",
       "clientMissing": "Wybierz klientkę albo dodaj nową.",
       "serviceMissing": "Wybierz usługę.",
       "hoursWrong": "Godzina końca musi być późniejsza niż początku.",

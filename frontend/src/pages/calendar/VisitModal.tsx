@@ -32,7 +32,6 @@ import {
   bookingsCheckCreate,
   useBookingsCalendarList,
   useBookingsCreate,
-  useBookingsFreeSlotsList,
   useBookingsPartialUpdate,
 } from '../../api/generated/bookings/bookings'
 import type {
@@ -60,7 +59,11 @@ import { clientName } from '../clients/clients'
 import { isActive, staffName, visitStart } from './calendar'
 import { ClientSection } from './ClientSection'
 import { EMPTY_CLIENT, type NewClient, useSaveClient, type VisitClient } from './newClient'
-import { serviceFilter } from './serviceFilter'
+import { placeRows, spreadStarts } from './freeStarts'
+import { NoFreeStart } from './NoFreeStart'
+import { type ServiceOption, serviceFilterWithOthers } from './serviceFilter'
+import { TimeSelect } from './TimeSelect'
+import { useFreeStarts } from './useFreeStarts'
 import {
   lastChanges,
   lastDay,
@@ -71,10 +74,10 @@ import {
   changeRow,
   checkRequest,
   choosePerson,
-  defaultPerson,
+  freePerson,
   missingFields,
   moveRowUp,
-  nearestStarts,
+  othersServices,
   removeRow,
   rowEnd,
   rowsOf,
@@ -82,7 +85,7 @@ import {
   rowServiceIds,
   serviceGroups,
   type ServiceRow,
-  timeOptions,
+  timeLabel,
   toMinutes,
   visitSummary,
   worksBetween,
@@ -123,7 +126,7 @@ type Props = {
 export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)')
-  // "Dopisz do listy": the waitlist form takes over what was already chosen here (WL-2).
+  // "Dopisz do oczekujących": the waitlist form takes over what was already chosen here (WL-2).
   const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
   return (
     <>
@@ -154,28 +157,19 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
   )
 }
 
-const TIMES = timeOptions()
 function firstRow(draft: VisitDraft, services: readonly Service[]): ServiceRow {
   const service = services.find((item) => item.id === draft.waiting?.service)
   return {
     key: 0,
     service: service?.id ?? null,
     person: draft.staffMember ?? null,
-    autoPerson: false,
+    autoPerson: draft.staffMember === undefined,
     time: draft.start ? dayjs(draft.start).tz(APP_TIME_ZONE).format('HH:mm') : null,
     minutes: draft.waiting?.duration_minutes ?? service?.duration_minutes ?? null,
     resource: null,
     price: service?.price ?? null,
     priceMax: service?.price_max ?? null,
   }
-}
-
-/** Minutes from the first row's start to the last end, or null while a row has no time. */
-function visitSpan(rows: readonly ServiceRow[]): number | null {
-  const ends = rows.map(rowEnd)
-  const first = rows[0]?.time
-  if (!first || ends.some((end) => end === null)) return null
-  return Math.max(...(ends as number[])) - toMinutes(first)
 }
 
 /** Minutes of ``day`` in the salon, or null for a moment on another day. */
@@ -227,16 +221,17 @@ function VisitForm({
   const dayVisits = useBookingsCalendarList({ start: day, end: day })
   const works = (id: number) =>
     (schedule.data?.shifts ?? []).some((shift) => shift.staff_member === id && shift.date === day)
-  // Without a clicked column the first row goes to the logged-in person if she works that day,
-  // else to the first one working; a person the user may not book for is never kept.
+  // A person the user may not book for is never kept. Without one the service chooses her (it may
+  // be there from the start, from the waitlist), unless the user can book only for herself.
   const bookable = (id: number | null) => id !== null && people.some((item) => item.id === id)
-  const resolved = rows.map((row, index) => ({
+  const withoutPerson = (row: ServiceRow) => {
+    if (people.length === 1) return people[0].id
+    if (row.service === null || !row.autoPerson) return null
+    return choosePerson(row.service, null, people, 0, 0, works, [])
+  }
+  const resolved = rows.map((row) => ({
     ...row,
-    person: bookable(row.person)
-      ? row.person
-      : index === 0
-        ? defaultPerson(people, me, works)
-        : null,
+    person: bookable(row.person) ? row.person : withoutPerson(row),
   }))
   const [note, setNote] = useState(editing?.note ?? '')
   const [override, setOverride] = useState(false)
@@ -287,33 +282,24 @@ function VisitForm({
     service: resolved.every((row) => row.service !== null),
     person: resolved.every((row) => row.person !== null),
     time: resolved.every((row) => row.time !== null),
+    minutes: resolved.every((row) => Boolean(row.minutes)),
   })
   const [triedSaving, setTriedSaving] = useState(false)
-  // Opened from the button, not a slot: the nearest free starts of the first service.
-  // and when moving or booking a visit again, the free starts for all of it.
+  const form = useRef<HTMLDivElement>(null)
+  /** After the next render, which may still add or mark the field. */
+  const focusField = (selector: string) =>
+    requestAnimationFrame(() => {
+      const field = form.current?.querySelector<HTMLElement>(selector)
+      field?.scrollIntoView({ block: 'center' })
+      field?.focus({ preventScroll: true })
+    })
+  // Opened from the button, not a slot: the free starts of the day for the whole visit.
   const fromButton = (!editing && !draft.start) || Boolean(draft.moving)
-  const wholeVisit = Boolean(draft.moving || draft.again)
   // Booking again keeps the hour; the free starts show only when it is not free (CAL-11).
   const showStarts = fromButton && (!draft.again || conflicts.length > 0 || warnings.length > 0)
-  const first = resolved[0]
-  const slots = useBookingsFreeSlotsList(
-    {
-      staff_member: first.person ?? 0,
-      service: first.service ?? 0,
-      date: day,
-      duration_minutes: (wholeVisit ? visitSpan(resolved) : first.minutes) ?? undefined,
-    },
-    {
-      query: {
-        enabled: showStarts && first.person !== null && first.service !== null,
-        meta: { errorHandledInline: true },
-      },
-    },
-  )
-  const suggestions = nearestStarts(
-    (slots.data ?? []).map((slot) => slot.starts_at),
-    new Date(),
-  )
+  const [first] = resolved
+  const free = useFreeStarts(resolved, day, people, showStarts)
+  const suggestions = spreadStarts(free.starts ?? [])
   const summary = visitSummary(resolved)
 
   /** Other visits of the day and the rows above, for choosing a free person. */
@@ -335,34 +321,70 @@ function VisitForm({
     return [...visits, ...above]
   }
 
-  const pickService = (index: number, service: Service | null) => {
+  /** ``switchPerson``: the service is another person's, found in the search. */
+  const pickService = (index: number, service: Service | null, switchPerson = false) => {
     const row = resolved[index]
     const minutes = service?.duration_minutes ?? null
-    let person = row.person
-    if (service && row.autoPerson && row.time !== null) {
-      const from = toMinutes(row.time)
-      const to = from + (minutes ?? 0)
+    let { person, autoPerson } = row
+    if (service && (row.autoPerson || person === null || switchPerson)) {
+      const from = row.time === null ? null : toMinutes(row.time)
+      const to = (from ?? 0) + (minutes ?? 0)
       person = choosePerson(
         service.id,
-        index > 0 ? resolved[index - 1].person : row.person,
+        index > 0 ? resolved[index - 1].person : person,
         people,
-        from,
+        from ?? 0,
         to,
-        (id) => worksBetween(schedule.data, id, day, from, to),
-        busyBefore(index),
+        from === null ? works : (id) => worksBetween(schedule.data, id, day, from, to),
+        from === null ? [] : busyBefore(index),
       )
+      autoPerson = true
     }
     update(
       changeRow(rows, index, {
         service: service?.id ?? null,
         minutes,
         person,
+        autoPerson,
         resource: null,
         price: service?.price ?? null,
         priceMax: service?.price_max ?? null,
         ownPrice: false,
       }),
     )
+  }
+
+  const pickTime = (index: number, time: string | null) => {
+    const row = resolved[index]
+    if (time === null || row.service === null || !row.minutes || !row.autoPerson) {
+      update(changeRow(rows, index, { time }))
+      return
+    }
+    const from = toMinutes(time)
+    const to = from + row.minutes
+    const person = freePerson(
+      row.service,
+      row.person,
+      people,
+      from,
+      to,
+      (id) => worksBetween(schedule.data, id, day, from, to),
+      busyBefore(index),
+    )
+    const resource = person === row.person ? row.resource : null
+    update(changeRow(rows, index, { time, person, resource }))
+  }
+
+  const toWaitlist = () => {
+    const chosen = services.data?.find((item) => item.id === first.service)
+    onWaitlist({
+      client,
+      newClient,
+      service: first.service,
+      // The service's own length stays its own when the price list changes.
+      minutes: first.minutes === chosen?.duration_minutes ? null : first.minutes,
+      person: first.service === null ? null : first.person,
+    })
   }
 
   const save = async () => {
@@ -415,7 +437,7 @@ function VisitForm({
   }
 
   return (
-    <Stack>
+    <Stack ref={form}>
       <ShiftDayModal target={shiftTarget} onClose={() => setShiftTarget(null)} />
       {draft.again && (
         <Text size="sm" c="dimmed">
@@ -424,9 +446,14 @@ function VisitForm({
       )}
       <ClientSection
         client={client}
-        onClient={setClient}
+        onClient={(chosen) => {
+          setClient(chosen)
+          // The search field with the focus is gone: go on with the first service.
+          if (chosen && first.service === null) focusField('[data-field="service"]')
+        }}
         newClient={newClient}
         onNewClient={setNewClient}
+        marked={triedSaving}
       />
 
       <Group gap="sm" align="flex-end">
@@ -443,21 +470,36 @@ function VisitForm({
         {showStarts && suggestions.length > 0 && (
           <Group gap={6} pb={6}>
             <Text size="sm" c="dimmed">
-              {t(wholeVisit ? 'visit.freeTimesVisit' : 'visit.freeTimes')}
+              {t(resolved.length > 1 ? 'visit.freeTimesVisit' : 'visit.freeTimes')}
             </Text>
             {suggestions.map((start) => (
               <Button
                 key={start}
                 size="compact-sm"
                 variant={start === first.time ? 'light' : 'default'}
-                onClick={() => update(changeRow(rows, 0, { time: start }))}
+                onClick={() => update(placeRows(resolved, start))}
               >
-                {start}
+                {timeLabel(start)}
               </Button>
             ))}
           </Group>
         )}
       </Group>
+      {free.none && (
+        <NoFreeStart
+          day={day}
+          people={people}
+          free={free}
+          onDay={(next) => {
+            setDay(next)
+            resetCheck()
+          }}
+          onPerson={(person) =>
+            update(resolved.map((row) => ({ ...row, person, autoPerson: false, resource: null })))
+          }
+          onWaitlist={editing || draft.waiting ? undefined : toWaitlist}
+        />
+      )}
 
       <Stack gap="xs">
         {resolved.map((row, index) => (
@@ -472,7 +514,10 @@ function VisitForm({
             last={
               client ? lastServices.data?.find((item) => item.service === row.service) : undefined
             }
-            onService={(service) => pickService(index, service)}
+            marked={triedSaving}
+            opensAt={schedule.data?.days.find((item) => item.date === day)?.opens_at ?? null}
+            onService={(service, others) => pickService(index, service, others)}
+            onTime={(time) => pickTime(index, time)}
             onChange={(changes) => update(changeRow(rows, index, changes))}
             onMoveUp={() => update(moveRowUp(rows, index))}
             onRemove={() => update(removeRow(rows, index))}
@@ -521,13 +566,6 @@ function VisitForm({
         </Alert>
       ))}
 
-      {triedSaving && missing.length > 0 && (
-        <Text size="sm" c="red" ta="right">
-          {t('visit.missing', {
-            fields: missing.map((field) => t(`visit.missingFields.${field}`)).join(', '),
-          })}
-        </Text>
-      )}
       <Group
         justify="space-between"
         py="sm"
@@ -540,6 +578,13 @@ function VisitForm({
           borderTop: '1px solid var(--mantine-color-default-border)',
         }}
       >
+        {triedSaving && missing.length > 0 && (
+          <Text size="sm" c="red" w="100%" role="alert">
+            {t('visit.missing', {
+              fields: missing.map((field) => t(`visit.missingFields.${field}`)).join(', '),
+            })}
+          </Text>
+        )}
         <Text fw={600}>
           {summary
             ? t('visit.summary', {
@@ -552,21 +597,7 @@ function VisitForm({
         </Text>
         <Group>
           {!editing && !draft.waiting && (
-            <Button
-              variant="subtle"
-              onClick={() => {
-                const [row] = resolved
-                const chosen = services.data?.find((item) => item.id === row.service)
-                onWaitlist({
-                  client,
-                  newClient,
-                  service: row.service,
-                  // The service's own length stays its own when the price list changes.
-                  minutes: row.minutes === chosen?.duration_minutes ? null : row.minutes,
-                  person: row.service === null ? null : row.person,
-                })
-              }}
-            >
+            <Button variant="subtle" onClick={toWaitlist}>
               {t('waitlist.fromVisit')}
             </Button>
           )}
@@ -575,8 +606,10 @@ function VisitForm({
           </Button>
           <Button
             onClick={() => {
-              if (missing.length > 0) setTriedSaving(true)
-              else void save()
+              if (missing.length > 0) {
+                setTriedSaving(true)
+                focusField('[aria-invalid="true"]')
+              } else void save()
             }}
             disabled={missing.length === 0 && !ready}
             loading={saveClient.isPending || createBooking.isPending || updateBooking.isPending}
@@ -599,7 +632,10 @@ function ServiceRowFields({
   services,
   plan,
   last,
+  marked,
+  opensAt,
   onService,
+  onTime,
   onChange,
   onMoveUp,
   onRemove,
@@ -613,7 +649,13 @@ function ServiceRowFields({
   plan: Plan | undefined
   /** What the client had the last time she had this service (UX-4). */
   last: LastService | undefined
-  onService: (service: Service | null) => void
+  /** Marks what is still missing, after a try to save. */
+  marked: boolean
+  /** When the salon opens that day. */
+  opensAt: string | null
+  /** ``others``: the row's person does not do the service. */
+  onService: (service: Service | null, others: boolean) => void
+  onTime: (time: string | null) => void
   onChange: (changes: Partial<ServiceRow>) => void
   onMoveUp: () => void
   onRemove: () => void
@@ -629,10 +671,22 @@ function ServiceRowFields({
   const service = services.find((item) => item.id === row.service) ?? null
   const person = people.find((item) => item.id === row.person)
   const only = rowServiceIds(person, row.service, allServices)
-  const groups = serviceGroups(categories.data ?? [], services, '', only).map((group) => ({
-    group: group.category.name,
-    items: group.services.map((item) => ({ value: String(item.id), label: item.name })),
-  }))
+  const others = othersServices(services, people, only)
+  const othersHeading = t('visit.othersServices')
+  const groups = [
+    ...serviceGroups(categories.data ?? [], services, '', only).map((group) => ({
+      group: group.category.name,
+      items: group.services.map((item) => ({ value: String(item.id), label: item.name })),
+    })),
+    {
+      group: othersHeading,
+      items: others.map((item): ServiceOption => ({
+        value: String(item.id),
+        label: item.name,
+        category: categories.data?.find((category) => category.id === item.category)?.name,
+      })),
+    },
+  ]
   const planned = plan?.items.find((item) => item.item === index)
   const conflicts = (plan?.item_conflicts ?? []).filter((item) => item.item === index)
   const warnings = (plan?.warnings ?? []).filter((item) => item.item === index)
@@ -657,15 +711,23 @@ function ServiceRowFields({
               <Select
                 label={label(t('visit.service'))}
                 aria-label={t('visit.service')}
+                data-field="service"
                 placeholder={t('visit.serviceSearch')}
                 data={groups}
                 value={row.service === null ? null : String(row.service)}
                 onChange={(value) =>
-                  onService(services.find((item) => String(item.id) === value) ?? null)
+                  onService(
+                    services.find((item) => String(item.id) === value) ?? null,
+                    others.some((item) => String(item.id) === value),
+                  )
                 }
-                filter={serviceFilter}
+                error={marked && row.service === null}
+                filter={serviceFilterWithOthers(othersHeading)}
                 searchable
-                nothingFoundMessage={t(only ? 'visit.noServicesOfPerson' : 'visit.noServices')}
+                selectFirstOptionOnChange
+                nothingFoundMessage={t(
+                  only && people.length === 1 ? 'visit.noServicesOfPerson' : 'visit.noServices',
+                )}
                 maxDropdownHeight={280}
               />
               {person && (
@@ -684,6 +746,7 @@ function ServiceRowFields({
               <Select
                 label={label(t('visit.person'))}
                 aria-label={t('visit.person')}
+                error={marked && row.person === null}
                 data={people.map((item) => ({ value: String(item.id), label: staffName(item) }))}
                 value={row.person === null ? null : String(row.person)}
                 onChange={(value) =>
@@ -709,14 +772,13 @@ function ServiceRowFields({
               />
             </Grid.Col>
             <Grid.Col span={{ base: 6, sm: 2 }}>
-              <Select
+              <TimeSelect
                 label={label(t('visit.time'))}
                 aria-label={t('visit.time')}
-                data={TIMES}
+                opensAt={opensAt}
                 value={row.time}
-                onChange={(value) => onChange({ time: value })}
-                searchable
-                maxDropdownHeight={240}
+                onChange={onTime}
+                error={marked && row.time === null}
               />
             </Grid.Col>
             <Grid.Col span={{ base: 6, sm: 2 }}>
@@ -724,6 +786,7 @@ function ServiceRowFields({
                 label={label(t('visit.duration'))}
                 aria-label={t('visit.duration')}
                 value={row.minutes ?? ''}
+                error={marked && !row.minutes}
                 onChange={(value) =>
                   onChange({ minutes: typeof value === 'number' ? value : null })
                 }

@@ -30,6 +30,21 @@ export function timeOptions(): TimeOption[] {
   return options
 }
 
+/** "09:30" → "9:30", as the list of hours shows it. */
+export function timeLabel(time: string): string {
+  return time.replace(/^0/, '')
+}
+
+/** Whether a typed hour finds "9:30": "9", "9:3", "09:30", "9.30" and "930" do. */
+export function matchesTime(label: string, typed: string): boolean {
+  const wanted = typed
+    .trim()
+    .replace(/[.,\s]/g, ':')
+    .replace(/^0(?=\d)/, '')
+  if (/^\d{3,4}$/.test(wanted)) return label.replace(':', '').startsWith(wanted)
+  return label.startsWith(/^\d{2}$/.test(wanted) ? `${wanted}:` : wanted)
+}
+
 /** "2027-03-15" and "09:30" in the salon as an ISO moment, whatever the device's time zone. */
 export function startsAt(day: string, time: string): string {
   return dayjs.tz(`${day}T${time}`, APP_TIME_ZONE).toISOString()
@@ -89,6 +104,19 @@ export function rowServiceIds(
   return service === null || own.includes(service) ? own : [...own, service]
 }
 
+/** What the row's search also finds (TEST-1): services its person does not do and others do. */
+export function othersServices(
+  services: readonly Service[],
+  people: readonly Pick<StaffMember, 'services'>[],
+  only: readonly number[] | undefined,
+): Service[] {
+  if (only === undefined) return []
+  const done = new Set(people.flatMap((person) => person.services ?? []))
+  return services.filter(
+    (service) => !service.is_archived && done.has(service.id) && !only.includes(service.id),
+  )
+}
+
 export function canBook(me: Me): boolean {
   return (
     me.permissions.includes('manage_own_bookings') || me.permissions.includes('manage_all_bookings')
@@ -110,7 +138,7 @@ export type ServiceRow = {
   key: number
   service: number | null
   person: number | null
-  /** A new row's person follows its service until the user picks one. */
+  /** The person follows the service and the hour until the user picks one. */
   autoPerson: boolean
   /** "HH:mm" in the salon. */
   time: string | null
@@ -156,6 +184,15 @@ function moveChain(rows: ServiceRow[], index: number, end: number, delta: number
   return rows
 }
 
+/** Rows without a time start when the one above ends. */
+function fillTimes(rows: ServiceRow[]): ServiceRow[] {
+  rows.forEach((row, index) => {
+    const end = index > 0 ? rowEnd(rows[index - 1]) : null
+    if (row.time === null && end !== null) rows[index] = { ...row, time: fromMinutes(end) }
+  })
+  return rows
+}
+
 /** Changes one row; the rows below move with its end only while they were back to back, so a
  * gap the user set stays. */
 export function changeRow(
@@ -168,8 +205,8 @@ export function changeRow(
   next[index] = { ...before, ...changes }
   const oldEnd = rowEnd(before)
   const newEnd = rowEnd(next[index])
-  if (oldEnd === null || newEnd === null || oldEnd === newEnd) return next
-  return moveChain(next, index, oldEnd, newEnd - oldEnd)
+  if (oldEnd === null || newEnd === null || oldEnd === newEnd) return fillTimes(next)
+  return fillTimes(moveChain(next, index, oldEnd, newEnd - oldEnd))
 }
 
 /** A row under the last one, starting when it ends, with the same person for now. */
@@ -347,6 +384,24 @@ export function choosePerson(
   return doing.find((person) => free(person.id))?.id ?? doing[0]?.id ?? above
 }
 
+/** The person of a row at a new hour: the same one while she is free, otherwise the first free
+ * one who does the service, otherwise still the same. */
+export function freePerson(
+  service: number,
+  current: number | null,
+  people: readonly Pick<StaffMember, 'id' | 'services'>[],
+  from: number,
+  to: number,
+  works: (person: number) => boolean,
+  busy: readonly BusySpan[],
+): number | null {
+  const free = (id: number) =>
+    works(id) && !busy.some((span) => span.person === id && span.from < to && from < span.to)
+  if (current !== null && free(current)) return current
+  const doing = people.filter((person) => (person.services ?? []).includes(service))
+  return doing.find((person) => free(person.id))?.id ?? current
+}
+
 /** First name and last name from a search for someone who is not in the base yet. */
 export function nameFromSearch(query: string): { first_name: string; last_name: string } {
   if (/\d/.test(query)) return { first_name: '', last_name: '' }
@@ -358,33 +413,13 @@ export function phoneFromSearch(query: string): string {
   return query.replace(/\D/g, '').length >= 3 ? query.trim() : ''
 }
 
-/** The person a new visit starts with when no column was clicked: the logged-in person if she
- * works that day, else the first person working that day (UI review N3). */
-export function defaultPerson(
-  people: readonly Pick<StaffMember, 'id'>[],
-  me: Pick<Me, 'staff_member'>,
-  works: (person: number) => boolean,
-): number | null {
-  if (people.length === 1) return people[0].id
-  const own = people.find((item) => item.id === me.staff_member)
-  if (own && works(own.id)) return own.id
-  return people.find((item) => works(item.id))?.id ?? null
-}
-
-export type MissingField = 'client' | 'service' | 'person' | 'time'
+export type MissingField = 'client' | 'service' | 'person' | 'time' | 'minutes'
 
 /** What the form still needs before it can be saved, in the order of the form. */
 export function missingFields(filled: Record<MissingField, boolean>): MissingField[] {
-  return (['client', 'service', 'person', 'time'] as const).filter((field) => !filled[field])
-}
-
-/** The nearest free starts as "HH:mm" in the salon's time zone: later than ``now``, at most
- * ``count``. */
-export function nearestStarts(starts: readonly string[], now: Date, count = 5): string[] {
-  return starts
-    .filter((start) => new Date(start) > now)
-    .slice(0, count)
-    .map((start) => dayjs(start).tz(APP_TIME_ZONE).format('HH:mm'))
+  return (['client', 'service', 'person', 'time', 'minutes'] as const).filter(
+    (field) => !filled[field],
+  )
 }
 
 // "Umów ponownie" (CAL-11)
