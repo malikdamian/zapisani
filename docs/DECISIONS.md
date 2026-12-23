@@ -288,10 +288,13 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   discount, final gross price, VAT rate copied, free flag, purchase cost for products, commission
   rate and amount stored at save time) and payments (`SalePayment`: method, amount, voucher, cash
   received). A visit has at most one active sale; a front-desk sale has none.
-- "Rozlicz" in the visit panel replaces "Zakończona": saving the sale completes the visit. It is
-  the panel's large main button whenever the person may close the visit, also before its day
-  (FIX-2). The client's discounts from her card are filled in and can be removed. A price range
-  asks for the final price.
+- "Rozlicz" in the visit panel replaces "Zakończona": saving the sale completes the visit. The
+  panel's large main button is the most likely next step (TEST-4): "Potwierdź" (then "Edytuj")
+  before the visit's day, "Rozlicz" from that day on, "Umów ponownie" when the visit is over or
+  cancelled. Before the day "Rozlicz" is a plain button, never in the menu (FIX-2). After the
+  checkout the panel shows the prices charged. When today is closed in Kasa, checkout says so at
+  once and lets whoever has `manage_finance` open the day again. The client's discounts from her
+  card are filled in and can be removed. A price range asks for the final price.
 - Any service price can be changed (FIX-3): by clicking the price in the visit panel (it replaces
   the copied price and range, for whoever may change or close the visit; the change is in the
   visit's history) and at checkout, also for a fixed price. A price other than the price list

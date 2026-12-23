@@ -927,6 +927,8 @@
     "loadFailed": "Nie udało się wczytać wizyty do rozliczenia.",
     "saved": "Rozliczono: {{total}}.",
     "changedMeanwhile": "Ktoś w międzyczasie zmienił tę wizytę. Zamknij okno i otwórz rozliczenie jeszcze raz.",
+    "dayClosed": "Dzisiejszy dzień jest już zamknięty w Kasie. Żeby coś rozliczyć, trzeba go otworzyć ponownie.",
+    "dayClosedAsk": "Może to zrobić osoba, która zarządza finansami.",
     "columns": {
       "item": "Pozycja",
       "person": "Osoba",

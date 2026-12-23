@@ -144,33 +144,58 @@ describe('visitWhen', () => {
 })
 
 describe('actionLayout', () => {
-  const TOMORROW = '2027-03-16T10:00:00+01:00'
+  const TOMORROW = '2027-03-16T00:15:00+01:00'
 
-  it('makes "Rozlicz" the main action whenever the visit may be closed, also before its day', () => {
-    const tomorrow = booking('scheduled', 2, TOMORROW)
-    const today = booking('scheduled')
+  it('confirms or edits a visit on a later day, with "Rozlicz" as a button', () => {
+    expect(actionLayout(booking('scheduled', 2, TOMORROW), OWNER, true, NOW)).toEqual({
+      primary: 'confirm',
+      buttons: ['checkout', 'edit'],
+      menu: ['noShow', 'cancel', 'delete'],
+    })
+    expect(actionLayout(booking('confirmed', 2, TOMORROW), OWNER, true, NOW)).toEqual({
+      primary: 'edit',
+      buttons: ['checkout'],
+      menu: ['noShow', 'cancel', 'delete'],
+    })
+  })
 
-    expect(actionLayout(visitActions(tomorrow, OWNER, NOW))).toEqual({
+  it('checks out from the day of the visit', () => {
+    expect(actionLayout(booking('scheduled'), OWNER, true, NOW)).toEqual({
       primary: 'checkout',
       buttons: ['confirm', 'edit'],
       menu: ['noShow', 'cancel', 'delete'],
     })
-    expect(actionLayout(visitActions(today, OWNER, NOW))).toEqual(
-      actionLayout(visitActions(tomorrow, OWNER, NOW)),
-    )
+    expect(actionLayout(booking('confirmed', 2, PAST), OWNER, true, NOW).primary).toBe('checkout')
   })
 
-  it('confirms when the visit may not be closed', () => {
-    expect(actionLayout(['confirm', 'noShow', 'cancel', 'edit']).primary).toBe('confirm')
-    expect(actionLayout(['noShow', 'cancel', 'edit']).primary).toBeNull()
+  it('confirms or edits when the person may not close the visit', () => {
+    const books = me(['manage_all_bookings'])
+
+    expect(actionLayout(booking('scheduled'), books, true, NOW).primary).toBe('confirm')
+    expect(actionLayout(booking('confirmed'), books, true, NOW).primary).toBe('edit')
   })
 
-  it('makes the only change of a finished visit the main action', () => {
-    expect(actionLayout(['correctSale'])).toEqual({
-      primary: 'correctSale',
-      buttons: [],
+  it('books again after a visit that is over, with the correction as a button', () => {
+    expect(actionLayout(booking('completed', 2, PAST, SALE), OWNER, true, NOW)).toEqual({
+      primary: 'again',
+      buttons: ['correctSale'],
       menu: [],
     })
+    expect(actionLayout(booking('cancelled_client'), OWNER, true, NOW)).toEqual({
+      primary: 'again',
+      buttons: ['restore'],
+      menu: ['delete'],
+    })
+    expect(actionLayout(booking('no_show', 2, PAST), OWNER, true, NOW)).toEqual({
+      primary: 'again',
+      buttons: ['reopen'],
+      menu: [],
+    })
+  })
+
+  it('has no main action when nothing can be done', () => {
+    expect(actionLayout(booking('cancelled_client'), OWNER, false, NOW).primary).toBeNull()
+    expect(actionLayout(booking('scheduled', 3), STAFF, true, NOW).primary).toBeNull()
   })
 })
 

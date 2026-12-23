@@ -22,13 +22,24 @@ import {
 } from '@mantine/core'
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconPlus, IconSearch, IconTrash } from '@tabler/icons-react'
+import {
+  IconAlertTriangle,
+  IconLock,
+  IconLockOpen,
+  IconPlus,
+  IconSearch,
+  IconTrash,
+} from '@tabler/icons-react'
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 import { ApiError } from '../../api/client'
+import {
+  useFinanceCashDeskClosesReopenCreate,
+  useFinanceCashDeskDayRetrieve,
+} from '../../api/generated/finance/finance'
 import type {
   Booking,
   Draft,
@@ -41,11 +52,13 @@ import { useSalesCreate, useSalesDraftRetrieve } from '../../api/generated/sales
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useVouchersList, useVouchersLookupRetrieve } from '../../api/generated/vouchers/vouchers'
+import { useCurrentUser } from '../../auth/useMe'
 import { formatDay, formatMoney, formatPhone, formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { staffName } from '../calendar/calendar'
 import { visitWhen } from '../calendar/visitActions'
 import { clientName } from '../clients/clients'
+import { useRefreshCashDesk } from '../finance/cashDesk/queries'
 import { RecipientField } from '../vouchers/RecipientField'
 import { formatCode, normaliseCode } from '../vouchers/vouchers'
 import { ClientPicker, type PickedClient } from './ClientPicker'
@@ -65,6 +78,7 @@ import {
   paymentParts,
   productLine,
   saleRequest,
+  sendAfterVisit,
   serviceLine,
   type VoucherInfo,
   voucherCap,
@@ -127,6 +141,11 @@ function CheckoutForm({
   const queryClient = useQueryClient()
   const staff = useStaffMembersList()
   const services = useServicesList()
+  // Money taken now belongs to today, also for an earlier visit.
+  const today = useFinanceCashDeskDayRetrieve(undefined, {
+    query: { meta: { errorHandledInline: true } },
+  })
+  const close = today.data?.close
   const create = useSalesCreate({ mutation: { meta: { errorHandledInline: true } } })
   const [lines, setLines] = useState<CheckoutLine[]>(() => (draft ? linesFromDraft(draft) : []))
   const servicePct = Number(draft?.service_discount_pct ?? 0)
@@ -223,7 +242,7 @@ function CheckoutForm({
           booking: draft ? { id: draft.booking, version: draft.version } : undefined,
           client: buyer?.id ?? null,
           acceptWarnings: accept,
-          sendAfterVisit: draft?.send_after_visit ? sendThanks : undefined,
+          sendAfterVisit: sendAfterVisit(draft, sendThanks),
         }),
       },
       {
@@ -253,6 +272,7 @@ function CheckoutForm({
 
   const client = draft?.client
   const ready =
+    !close &&
     lines.length > 0 &&
     incomplete.length === 0 &&
     (totals.total === 0 || parts.length > 0) &&
@@ -261,6 +281,7 @@ function CheckoutForm({
 
   return (
     <Stack gap="md">
+      {close && <DayClosedAlert close={close.id} />}
       {booking && client && (
         <Stack gap={4}>
           <Text size="sm" c="dimmed">
@@ -482,8 +503,13 @@ function CheckoutForm({
       {draft?.send_after_visit && (
         <Checkbox
           label={t('checkout.sendThanks')}
-          description={t('checkout.sendThanksHint')}
-          checked={sendThanks}
+          description={
+            draft.after_visit_problem
+              ? t('visitMessages.willSkip', { reason: draft.after_visit_problem })
+              : t('checkout.sendThanksHint')
+          }
+          disabled={Boolean(draft.after_visit_problem)}
+          checked={sendThanks && !draft.after_visit_problem}
           onChange={(event) => setSendThanks(event.currentTarget.checked)}
         />
       )}
@@ -531,6 +557,42 @@ function CheckoutForm({
   function newServiceLine(person: number | null): CheckoutLine {
     return { ...productLine(), kind: 'service', staffMember: person, listCents: 0 }
   }
+}
+
+/** Today is closed in Kasa, so no sale can be saved until the day is opened again. */
+function DayClosedAlert({ close }: { close: number }) {
+  const { t } = useTranslation()
+  const me = useCurrentUser()
+  const refresh = useRefreshCashDesk()
+  const reopen = useFinanceCashDeskClosesReopenCreate({
+    mutation: {
+      onSuccess: () => {
+        notifications.show({ color: 'green', message: t('finance.cashDesk.close.reopened') })
+        void refresh()
+      },
+    },
+  })
+  const canReopen = me.permissions.includes('manage_finance')
+  return (
+    <Alert color="orange" variant="light" icon={<IconLock size={16} />}>
+      <Stack gap="xs" align="flex-start">
+        <Text size="sm">
+          {t('checkout.dayClosed')} {!canReopen && t('checkout.dayClosedAsk')}
+        </Text>
+        {canReopen && (
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconLockOpen size={16} />}
+            loading={reopen.isPending}
+            onClick={() => reopen.mutate({ id: close })}
+          >
+            {t('finance.cashDesk.close.reopen')}
+          </Button>
+        )}
+      </Stack>
+    </Alert>
+  )
 }
 
 type LineProps = {

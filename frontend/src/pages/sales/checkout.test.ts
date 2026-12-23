@@ -14,6 +14,7 @@ import {
   paymentParts,
   productLine,
   saleRequest,
+  sendAfterVisit,
   voucherCap,
   type VoucherInfo,
   voucherLine,
@@ -292,5 +293,21 @@ describe('vouchers', () => {
       { method: 'voucher', amount: '120.00', cash_received: null, voucher_code: 'K7P4M2XQ' },
       { method: 'card', amount: '20.00', cash_received: null, voucher_code: undefined },
     ])
+  })
+})
+
+describe('sendAfterVisit', () => {
+  it('sends the tick only when the thank-you can go', () => {
+    const offered = { send_after_visit: true, after_visit_problem: '' }
+
+    expect(sendAfterVisit(offered, true)).toBe(true)
+    expect(sendAfterVisit(offered, false)).toBe(false)
+    expect(
+      sendAfterVisit({ ...offered, after_visit_problem: 'Brak zgody na powiadomienia SMS.' }, true),
+    ).toBeUndefined()
+    expect(
+      sendAfterVisit({ send_after_visit: false, after_visit_problem: '' }, true),
+    ).toBeUndefined()
+    expect(sendAfterVisit(undefined, true)).toBeUndefined()
   })
 })

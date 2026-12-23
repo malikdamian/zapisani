@@ -278,6 +278,15 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
 }
 
 /** A typed amount ("120,5" or 120.5) in grosze; null for an empty field. */
+/** "Wyślij podziękowanie" for the API: nothing when it is not offered or cannot go anyway, so the
+ * visit keeps the real reason instead of "unticked at checkout". */
+export function sendAfterVisit(
+  draft: Pick<Draft, 'send_after_visit' | 'after_visit_problem'> | undefined,
+  ticked: boolean,
+): boolean | undefined {
+  return draft?.send_after_visit && !draft.after_visit_problem ? ticked : undefined
+}
+
 export function centsOf(value: string | number): number | null {
   if (value === '' || Number.isNaN(Number(value))) return null
   return Math.round(Number(value) * 100)
