@@ -26,7 +26,9 @@ import type {
   CampaignPreview,
   CampaignPreviewInputRequest,
   CampaignRequest,
+  CampaignTestRequest,
   ClientMessages,
+  ConfirmRequest,
   ConnectionStatus,
   DraftRequest,
   HistoryEntry,
@@ -624,6 +626,99 @@ export const useMessagingCampaignsDestroy = <TError = ErrorType<unknown>, TConte
 > => {
   return useMutation(getMessagingCampaignsDestroyMutationOptions(options), queryClient)
 }
+export const getMessagingCampaignsConfirmCreateUrl = (id: number) => {
+  return `/api/messaging/campaigns/${id}/confirm/`
+}
+
+/**
+ * Creates one message per client, which the outbox sends. 409 with the new numbers when
+ * the recipients are not as many as the person saw.
+ */
+export const messagingCampaignsConfirmCreate = async (
+  id: number,
+  confirmRequest: ConfirmRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Campaign> => {
+  return apiFetch<Campaign>(getMessagingCampaignsConfirmCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(confirmRequest),
+  })
+}
+
+export const getMessagingCampaignsConfirmCreateMutationKey = () =>
+  ['messagingCampaignsConfirmCreate'] as const
+
+export const getMessagingCampaignsConfirmCreateMutationOptions = <
+  TError = ErrorType<CampaignPreview>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCampaignsConfirmCreate>>,
+    TError,
+    MessagingCampaignsConfirmCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCampaignsConfirmCreate>>,
+  TError,
+  MessagingCampaignsConfirmCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCampaignsConfirmCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCampaignsConfirmCreate>>,
+    MessagingCampaignsConfirmCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return messagingCampaignsConfirmCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCampaignsConfirmCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsConfirmCreate>>
+>
+export type MessagingCampaignsConfirmCreateMutationBody = ConfirmRequest
+export type MessagingCampaignsConfirmCreateMutationError = ErrorType<CampaignPreview>
+export type MessagingCampaignsConfirmCreateMutationVariables = { id: number; data: ConfirmRequest }
+
+/**
+ * Creates one message per client, which the outbox sends. 409 with the new numbers when
+ * the recipients are not as many as the person saw.
+ */
+export const useMessagingCampaignsConfirmCreate = <
+  TError = ErrorType<CampaignPreview>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCampaignsConfirmCreate>>,
+      TError,
+      MessagingCampaignsConfirmCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCampaignsConfirmCreate>>,
+  TError,
+  MessagingCampaignsConfirmCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCampaignsConfirmCreateMutationOptions(options), queryClient)
+}
 export const getMessagingCampaignsHistoryListUrl = (id: number) => {
   return `/api/messaging/campaigns/${id}/history/`
 }
@@ -927,6 +1022,178 @@ export function useMessagingCampaignsRecipientsList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getMessagingCampaignsStopCreateUrl = (id: number) => {
+  return `/api/messaging/campaigns/${id}/stop/`
+}
+
+/**
+ * Cancels the messages that have not gone yet; the sent ones stay.
+ */
+export const messagingCampaignsStopCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Campaign> => {
+  return apiFetch<Campaign>(getMessagingCampaignsStopCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getMessagingCampaignsStopCreateMutationKey = () =>
+  ['messagingCampaignsStopCreate'] as const
+
+export const getMessagingCampaignsStopCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCampaignsStopCreate>>,
+    TError,
+    MessagingCampaignsStopCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCampaignsStopCreate>>,
+  TError,
+  MessagingCampaignsStopCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCampaignsStopCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCampaignsStopCreate>>,
+    MessagingCampaignsStopCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return messagingCampaignsStopCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCampaignsStopCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsStopCreate>>
+>
+
+export type MessagingCampaignsStopCreateMutationError = ErrorType<unknown>
+export type MessagingCampaignsStopCreateMutationVariables = { id: number }
+
+/** Cancels the messages that have not gone yet; the sent ones stay. */
+export const useMessagingCampaignsStopCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCampaignsStopCreate>>,
+      TError,
+      MessagingCampaignsStopCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCampaignsStopCreate>>,
+  TError,
+  MessagingCampaignsStopCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCampaignsStopCreateMutationOptions(options), queryClient)
+}
+export const getMessagingCampaignsTestCreateUrl = (id: number) => {
+  return `/api/messaging/campaigns/${id}/test/`
+}
+
+/**
+ * Sends the text to one number, now, marked as a test. It is not in the results.
+ */
+export const messagingCampaignsTestCreate = async (
+  id: number,
+  campaignTestRequest: CampaignTestRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TestMessage> => {
+  return apiFetch<TestMessage>(getMessagingCampaignsTestCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(campaignTestRequest),
+  })
+}
+
+export const getMessagingCampaignsTestCreateMutationKey = () =>
+  ['messagingCampaignsTestCreate'] as const
+
+export const getMessagingCampaignsTestCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCampaignsTestCreate>>,
+    TError,
+    MessagingCampaignsTestCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCampaignsTestCreate>>,
+  TError,
+  MessagingCampaignsTestCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCampaignsTestCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCampaignsTestCreate>>,
+    MessagingCampaignsTestCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return messagingCampaignsTestCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCampaignsTestCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsTestCreate>>
+>
+export type MessagingCampaignsTestCreateMutationBody = CampaignTestRequest
+export type MessagingCampaignsTestCreateMutationError = ErrorType<unknown>
+export type MessagingCampaignsTestCreateMutationVariables = {
+  id: number
+  data: CampaignTestRequest
+}
+
+/** Sends the text to one number, now, marked as a test. It is not in the results. */
+export const useMessagingCampaignsTestCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCampaignsTestCreate>>,
+      TError,
+      MessagingCampaignsTestCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCampaignsTestCreate>>,
+  TError,
+  MessagingCampaignsTestCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCampaignsTestCreateMutationOptions(options), queryClient)
+}
 export const getMessagingCampaignsPreviewCreateUrl = () => {
   return `/api/messaging/campaigns/preview/`
 }

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 02:45+0100\n"
+"POT-Creation-Date: 2026-12-23 03:45+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -1785,15 +1785,15 @@ msgstr ""
 msgid "A template cannot be empty."
 msgstr "Szablon nie może być pusty."
 
-#: messaging/api.py:335
+#: messaging/api.py:323
 msgid "Enter a phone number."
 msgstr "Podaj numer telefonu."
 
-#: messaging/api.py:346
+#: messaging/api.py:352
 msgid "SMSAPI did not send the SMS. Try again later."
 msgstr "SMSAPI nie wysłało SMS. Spróbuj ponownie później."
 
-#: messaging/api.py:348
+#: messaging/api.py:354
 #, python-format
 msgid ""
 "SMSAPI did not send the SMS (error %(code)d). Check the number, the sender "
@@ -1801,51 +1801,90 @@ msgid ""
 msgstr ""
 "SMSAPI nie wysłało SMS (błąd %(code)d). Sprawdź numer, nazwę nadawcy i saldo."
 
-#: messaging/api.py:389
+#: messaging/api.py:398
 msgid "Test message"
 msgstr "Wiadomość próbna"
 
-#: messaging/api.py:398
+#: messaging/api.py:407
 msgid "The e-mail was not sent. Check the e-mail settings of the server."
 msgstr "Nie udało się wysłać e-maila. Sprawdź ustawienia e-maila na serwerze."
 
-#: messaging/campaigns.py:51
+#: messaging/campaign_sending.py:69 messaging/campaigns_api.py:269
+msgid "This promotion is no longer a draft."
+msgstr "Ta promocja nie jest już szkicem."
+
+#: messaging/campaign_sending.py:76
+msgid "Nobody would get this promotion."
+msgstr "Nikt nie dostanie tej promocji."
+
+#: messaging/campaign_sending.py:109 messaging/manual.py:169
+msgid "Write the message."
+msgstr "Wpisz treść wiadomości."
+
+#
+#: messaging/campaign_sending.py:118 messaging/manual.py:175
+msgid "This time has already passed."
+msgstr "Ten termin już minął."
+
+#: messaging/campaign_sending.py:128
+#, python-format
+msgid ""
+"Promotions do not go in the quiet hours. The next possible time: %(day)s, "
+"%(time)s."
+msgstr "Promocje nie wychodzą w godzinach ciszy. Najbliższy możliwy termin: %(day)s, %(time)s."
+
+#: messaging/campaign_sending.py:142
+#, python-format
+msgid "The SMSAPI balance is too low: %(missing)s zł are missing."
+msgstr "Za mało środków na koncie SMSAPI. Brakuje %(missing)s zł."
+
+#: messaging/campaign_sending.py:156
+msgid "There is nothing left to stop."
+msgstr "Nie ma już czego zatrzymać."
+
+#: messaging/campaign_sending.py:162
+#, python-format
+msgid "Stopped by %(name)s."
+msgstr "Zatrzymane przez: %(name)s."
+
+#: messaging/campaigns.py:52
 msgid "Any time"
 msgstr "Kiedykolwiek"
 
-#: messaging/campaigns.py:52
+#: messaging/campaigns.py:53
 msgid "More than the given days ago"
 msgstr "Ponad podaną liczbę dni temu"
 
 #
-#: messaging/campaigns.py:53
+#: messaging/campaigns.py:54
 msgid "In the last given days"
 msgstr "W ciągu podanej liczby ostatnich dni"
 
-#: messaging/campaigns.py:59
+#: messaging/campaigns.py:60
 msgid "No marketing consent"
 msgstr "Brak zgody marketingowej"
 
-#: messaging/campaigns.py:60
+#: messaging/campaigns.py:61
 msgid "No phone number"
 msgstr "Brak numeru telefonu"
 
-#: messaging/campaigns.py:61
+#: messaging/campaigns.py:62
 msgid "Had a promotion recently"
 msgstr "Niedawno miała promocję"
 
-#: messaging/campaigns.py:62
+#: messaging/campaigns.py:63
 msgid "Left out by hand"
 msgstr "Odznaczona ręcznie"
 
 #
-#: messaging/campaigns.py:63
+#: messaging/campaigns.py:64
 msgid "Same phone as another client"
 msgstr "Ten sam telefon co inna klientka"
 
-#: messaging/campaigns_api.py:248
-msgid "This promotion is no longer a draft."
-msgstr "Ta promocja nie jest już szkicem."
+#
+#: messaging/campaigns.py:252
+msgid "The client was merged into another one."
+msgstr "Klientka została scalona z inną."
 
 #: messaging/log_api.py:170
 msgid "Only a planned message can be cancelled."
@@ -1871,15 +1910,6 @@ msgstr "Nie możesz wysyłać wiadomości do klientów."
 #: messaging/manual.py:167
 msgid "Only people who manage messages can send without consent."
 msgstr "Bez zgody może wysłać tylko osoba zarządzająca wiadomościami."
-
-#: messaging/manual.py:169
-msgid "Write the message."
-msgstr "Wpisz treść wiadomości."
-
-#
-#: messaging/manual.py:175
-msgid "This time has already passed."
-msgstr "Ten termin już minął."
 
 #: messaging/models.py:24
 msgid "Reminder"
@@ -2219,36 +2249,49 @@ msgstr "wysłał(a)"
 msgid "messages"
 msgstr "wiadomości"
 
-#: messaging/outbox.py:287
+#: messaging/outbox.py:293
 msgid "Reminders are turned off."
 msgstr "Przypomnienia są wyłączone."
 
-#: messaging/outbox.py:289 messaging/outbox.py:303
+#: messaging/outbox.py:295 messaging/outbox.py:309
 #: messaging/visit_changes.py:75
 msgid "The visit was cancelled."
 msgstr "Wizyta została odwołana."
 
 #
-#: messaging/outbox.py:292
+#: messaging/outbox.py:298
 msgid "The visit has already started."
 msgstr "Wizyta już się zaczęła."
 
-#: messaging/outbox.py:294
+#: messaging/outbox.py:300
 msgid "The visit was moved."
 msgstr "Wizyta została przeniesiona."
 
 #
-#: messaging/outbox.py:300
+#: messaging/outbox.py:306
 msgid "The visit is not closed any more."
 msgstr "Wizyta nie jest już rozliczona."
 
-#: messaging/outbox.py:305 messaging/visit_changes.py:58
+#: messaging/outbox.py:311 messaging/visit_changes.py:58
 msgid "The visit was changed again."
 msgstr "Wizyta została zmieniona ponownie."
 
-#: messaging/outbox.py:308
+#: messaging/outbox.py:314
 msgid "The visit was restored."
 msgstr "Wizyta została przywrócona."
+
+#: messaging/outbox.py:318
+msgid "The promotion was stopped."
+msgstr "Promocja została zatrzymana."
+
+#
+#: messaging/outbox.py:320
+msgid "The client is archived."
+msgstr "Klientka jest w archiwum."
+
+#: messaging/outbox.py:334
+msgid "Another client with this phone gets the promotion."
+msgstr "Promocję dostaje inna klientka z tym numerem."
 
 #: messaging/providers.py:129
 msgid "SMSAPI did not answer."

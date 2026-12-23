@@ -313,6 +313,17 @@ class MessagingStatusView(APIView):
 TEST_TEXT = "Wiadomość próbna z Zapisani. {salon}"
 
 
+def checked_phone(value: str) -> str:
+    """The number a test SMS goes to, or a validation error."""
+    try:
+        phone = normalise_phone(value)
+    except ValueError:
+        phone = ""
+    if not phone:
+        raise serializers.ValidationError({"phone": _("Enter a phone number.")})
+    return phone
+
+
 class TestMessageInputSerializer(serializers.Serializer[None]):
     channel = serializers.ChoiceField(choices=Channel.choices)
     subject = serializers.CharField(required=False, allow_blank=True, default="")
@@ -327,12 +338,7 @@ class TestMessageInputSerializer(serializers.Serializer[None]):
         except serializers.ValidationError as error:
             raise serializers.ValidationError({"text": error.detail}) from None
         if attrs["channel"] == Channel.SMS:
-            try:
-                attrs["phone"] = normalise_phone(attrs["phone"])
-            except ValueError:
-                attrs["phone"] = ""
-            if not attrs["phone"]:
-                raise serializers.ValidationError({"phone": _("Enter a phone number.")})
+            attrs["phone"] = checked_phone(attrs["phone"])
         return attrs
 
 
@@ -355,6 +361,18 @@ class TestMessageSerializer(serializers.Serializer[dict[str, Any]]):
     text = serializers.CharField()
 
 
+def send_test_sms(phone: str, text: str, settings: MessagingSettings) -> str:
+    """Sends a filled-in text to the person who tries it and returns it as it went. It is not
+    logged: it is about no client."""
+    sms = Sms(to=phone, text=sms_text(text, settings.strip_diacritics), sender=settings.sms_sender)
+    try:
+        get_sms_provider().send(sms)
+    except SmsError as error:
+        logger.warning("A test SMS failed: %s", error)
+        raise serializers.ValidationError({"detail": sms_failed(error.code)}) from None
+    return sms.text
+
+
 class MessagingTestView(APIView):
     """Sends a test message with the sample visit, now: an SMS to the given number, an e-mail to
     the person's own address. It is not logged: it is about no client."""
@@ -374,17 +392,8 @@ class MessagingTestView(APIView):
         if empty := empty_variables(values, given["subject"], text):
             raise serializers.ValidationError({"text": [empty_variables_text(empty)]})
         if given["channel"] == Channel.SMS:
-            sms = Sms(
-                to=given["phone"],
-                text=sms_text(render(text, values), settings.strip_diacritics),
-                sender=settings.sms_sender,
-            )
-            try:
-                get_sms_provider().send(sms)
-            except SmsError as error:
-                logger.warning("A test SMS failed: %s", error)
-                raise serializers.ValidationError({"detail": sms_failed(error.code)}) from None
-            sent = {"to": sms.to, "text": sms.text}
+            text = send_test_sms(given["phone"], render(text, values), settings)
+            sent = {"to": given["phone"], "text": text}
         else:
             subject = render(given["subject"], values) or _("Test message")
             body = email_body(text, values)

@@ -13,6 +13,7 @@ from typing import Any
 from django.db.models import Exists, Max, OuterRef, Q, QuerySet, TextChoices
 from django.db.models.functions import Coalesce
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from bookings.models import BookingItem, BookingStatus
@@ -232,6 +233,24 @@ def _sms(
     rendered = render(text, {**salon, "imie": first_name})
     sent = sms_text(rendered, settings.strip_diacritics)
     return CampaignSms(first_name=first_name, text=sent, count=count_sms(sent))
+
+
+@on_merge
+def move_messages(kept: Client, merged: Client) -> None:
+    """The merged client's messages become the kept client's. A campaign has one message per
+    client: when both had one, the second one still waiting does not go."""
+    in_campaigns = set(
+        Message.objects.filter(client=kept, campaign__isnull=False).values_list(
+            "campaign", flat=True
+        )
+    )
+    for message in Message.objects.select_for_update().filter(client=merged):
+        if message.campaign_id not in in_campaigns:
+            message.client = kept
+        elif message.status == MessageStatus.SCHEDULED:
+            message.status = MessageStatus.CANCELLED
+            message.error = gettext("The client was merged into another one.")
+        message.save()
 
 
 @on_merge
