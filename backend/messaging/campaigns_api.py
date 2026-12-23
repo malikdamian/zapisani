@@ -4,7 +4,7 @@ from typing import Any
 
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, extend_schema_field
-from rest_framework import mixins, serializers, viewsets
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.relations import PrimaryKeyRelatedField
 from rest_framework.request import Request
@@ -23,7 +23,15 @@ from core.tenancy import request_tenant
 from services.models import Service, ServiceCategory
 from staff.models import StaffMember
 
-from .api import MESSAGING_PERMISSIONS, SmsCountSerializer, check_variables, sms_count_data
+from .api import (
+    MESSAGING_PERMISSIONS,
+    SmsCountSerializer,
+    TestMessageSerializer,
+    check_variables,
+    checked_phone,
+    sms_count_data,
+)
+from .campaign_sending import CampaignChanged, confirm_campaign, send_test, stop_campaign
 from .campaigns import (
     Audience,
     CampaignPlan,
@@ -200,6 +208,19 @@ class CampaignRecipientSerializer(serializers.Serializer[PlannedClient]):
     )
 
 
+class ConfirmSerializer(serializers.Serializer[None]):
+    recipients = serializers.IntegerField(
+        min_value=0, help_text="How many clients the person saw; 409 when it changed meanwhile."
+    )
+
+
+class CampaignTestSerializer(serializers.Serializer[None]):
+    phone = serializers.CharField()
+
+    def validate_phone(self, value: str) -> str:
+        return checked_phone(value)
+
+
 def preview_data(plan: CampaignPlan, settings: MessagingSettings) -> dict[str, Any]:
     def sms(example: CampaignSms) -> dict[str, Any]:
         return {
@@ -274,6 +295,50 @@ class CampaignViewSet(
         plan = plan_campaign(tenant, audience, given["text"], given["send_at"])
         preview = preview_data(plan, messaging_settings(tenant))
         return Response(CampaignPreviewSerializer(preview).data)
+
+    @extend_schema(
+        request=ConfirmSerializer,
+        responses={200: CampaignSerializer, 409: CampaignPreviewSerializer},
+    )
+    @action(detail=True, methods=["post"])
+    def confirm(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Creates one message per client, which the outbox sends. 409 with the new numbers when
+        the recipients are not as many as the person saw."""
+        campaign = self.get_object()
+        data = ConfirmSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        membership = current_membership(request)
+        try:
+            confirm_campaign(campaign, membership.user, data.validated_data["recipients"])
+        except CampaignChanged as changed:
+            preview = preview_data(changed.plan, messaging_settings(membership.tenant))
+            return Response(
+                CampaignPreviewSerializer(preview).data, status=status.HTTP_409_CONFLICT
+            )
+        return self.current(campaign)
+
+    @extend_schema(request=None, responses=CampaignSerializer)
+    @action(detail=True, methods=["post"])
+    def stop(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Cancels the messages that have not gone yet; the sent ones stay."""
+        campaign = self.get_object()
+        stop_campaign(campaign, current_membership(request).user)
+        return self.current(campaign)
+
+    @extend_schema(request=CampaignTestSerializer, responses=TestMessageSerializer)
+    @action(detail=True, methods=["post"])
+    def test(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Sends the text to one number, now, marked as a test. It is not in the results."""
+        campaign = self.get_object()
+        data = CampaignTestSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        phone = data.validated_data["phone"]
+        sent = {"to": phone, "text": send_test(campaign, phone)}
+        return Response(TestMessageSerializer(sent).data)
+
+    def current(self, campaign: Campaign) -> Response:
+        """The campaign as it is after the change."""
+        return Response(self.get_serializer(self.get_queryset().get(pk=campaign.pk)).data)
 
     @extend_schema(responses=CampaignRecipientSerializer(many=True), filters=False)
     @action(detail=True, methods=["get"], pagination_class=MessagePagination)

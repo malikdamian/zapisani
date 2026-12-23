@@ -12,14 +12,16 @@ from smtplib import SMTPException
 from zoneinfo import ZoneInfo
 
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, Min, OuterRef, QuerySet
+from django.db.models import Case, Exists, Min, OuterRef, QuerySet, Value, When
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from bookings.models import Booking, BookingStatus
+from clients.models import ConsentPurpose
 from sales.models import Sale
 
 from .models import (
+    CampaignStatus,
     Channel,
     ChannelChoice,
     Message,
@@ -259,8 +261,8 @@ def create_due_reminders(now: dt.datetime | None = None) -> int:
 
 
 def claim_due_messages(now: dt.datetime, limit: int = BATCH_SIZE) -> list[Message]:
-    """Marks a batch of due rows as sending and returns them. ``skip_locked`` lets two workers
-    run at once without taking the same row."""
+    """Marks a batch of due rows as sending and returns them, messages about visits before
+    campaigns. ``skip_locked`` lets two workers run at once without taking the same row."""
     with transaction.atomic():
         stale = Message.objects.select_for_update(skip_locked=True).filter(
             status=MessageStatus.SENDING, updated_at__lt=timezone.now() - STALE_SENDING
@@ -271,7 +273,11 @@ def claim_due_messages(now: dt.datetime, limit: int = BATCH_SIZE) -> list[Messag
         rows = list(
             Message.objects.select_for_update(skip_locked=True)
             .filter(status=MessageStatus.SCHEDULED, due_at__lte=now)
-            .order_by("due_at", "pk")[:limit]
+            .order_by(
+                Case(When(kind=MessageKind.CAMPAIGN, then=Value(1)), default=Value(0)),
+                "due_at",
+                "pk",
+            )[:limit]
         )
         for row in rows:
             row.status = MessageStatus.SENDING
@@ -306,11 +312,26 @@ def check_before_sending(message: Message, now: dt.datetime) -> tuple[str, str] 
     restored = booking is not None and booking.status != BookingStatus.CANCELLED_SALON
     if message.kind == MessageKind.CANCELLED and restored:
         return MessageStatus.CANCELLED, _("The visit was restored.")
+    campaign = message.campaign
+    if campaign is not None:
+        if campaign.status != CampaignStatus.CONFIRMED:
+            return MessageStatus.CANCELLED, _("The promotion was stopped.")
+        if message.client.is_archived:
+            return MessageStatus.SKIPPED, _("The client is archived.")
+    is_campaign = message.kind == MessageKind.CAMPAIGN
     recipient = recipient_for(
-        message.client, message.channel, ignore_consent=message.consent_overridden
+        message.client,
+        message.channel,
+        purpose=ConsentPurpose.MARKETING if is_campaign else ConsentPurpose.NOTIFICATIONS,
+        ignore_consent=message.consent_overridden,
     )
     if isinstance(recipient, Skip):
         return MessageStatus.SKIPPED, recipient.reason
+    if campaign is not None and recipient.address != message.recipient:
+        # Her phone changed after confirming, to one that gets this campaign already.
+        same_phone = Message.objects.filter(campaign=campaign, recipient=recipient.address)
+        if same_phone.exclude(pk=message.pk).exists():
+            return MessageStatus.SKIPPED, _("Another client with this phone gets the promotion.")
     message.recipient = recipient.address
     return None
 
@@ -328,6 +349,14 @@ def cancel_all(messages: QuerySet[Message], reason: str) -> None:
 
 
 def send_message(message: Message, provider: SmsProvider, now: dt.datetime) -> None:
+    if message.kind == MessageKind.CAMPAIGN:
+        # A long campaign, or a retry, can reach the quiet hours: the rest goes in the morning.
+        zone = ZoneInfo(message.tenant.time_zone)
+        allowed = after_quiet_hours(now, messaging_settings(message.tenant), zone)
+        if allowed != now:
+            message.due_at = allowed
+            finish(message, MessageStatus.SCHEDULED)
+            return
     problem = check_before_sending(message, now)
     if problem is not None:
         finish(message, *problem)
@@ -377,17 +406,18 @@ def retry_or_fail(message: Message, error: str, permanent: bool, now: dt.datetim
 
 def send_due_messages(now: dt.datetime | None = None, provider: SmsProvider | None = None) -> int:
     """Sends every due row, batch after batch; returns how many rows were handled."""
-    now = now or timezone.now()
     provider = provider or get_sms_provider()
     handled = 0
-    while batch := claim_due_messages(now):
+    # The clock is read again and again: a campaign can take many minutes.
+    while batch := claim_due_messages(now or timezone.now()):
         for message in batch:
+            moment = now or timezone.now()
             try:
-                send_message(message, provider, now)
+                send_message(message, provider, moment)
             except Exception as error:
                 # One broken row must not stop the others; it is tried again later.
                 logger.exception("Sending message %s failed", message.pk)
-                retry_or_fail(message, f"{type(error).__name__}: {error}", False, now)
+                retry_or_fail(message, f"{type(error).__name__}: {error}", False, moment)
         handled += len(batch)
     return handled
 
@@ -397,6 +427,6 @@ def run_outbox(now: dt.datetime | None = None) -> tuple[int, int]:
     # Imported here: the after-visit module builds on this one.
     from .after_visit import create_due_after_visit_messages
 
-    now = now or timezone.now()
-    created = create_due_reminders(now) + create_due_after_visit_messages(now)
+    started = now or timezone.now()
+    created = create_due_reminders(started) + create_due_after_visit_messages(started)
     return created, send_due_messages(now)

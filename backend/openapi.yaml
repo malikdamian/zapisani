@@ -3553,6 +3553,48 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/messaging/campaigns/{id}/confirm/:
+    post:
+      operationId: messaging_campaigns_confirm_create
+      description: |-
+        Creates one message per client, which the outbox sends. 409 with the new numbers when
+        the recipients are not as many as the person saw.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConfirmRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConfirmRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignPreview'
+          description: ''
   /api/messaging/campaigns/{id}/history/:
     get:
       operationId: messaging_campaigns_history_list
@@ -3611,6 +3653,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PaginatedCampaignRecipientList'
+          description: ''
+  /api/messaging/campaigns/{id}/stop/:
+    post:
+      operationId: messaging_campaigns_stop_create
+      description: Cancels the messages that have not gone yet; the sent ones stay.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/messaging/campaigns/{id}/test/:
+    post:
+      operationId: messaging_campaigns_test_create
+      description: Sends the text to one number, now, marked as a test. It is not
+        in the results.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignTestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignTestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignTestRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestMessage'
           description: ''
   /api/messaging/campaigns/preview/:
     post:
@@ -8662,6 +8761,14 @@ components:
         * `draft` - Draft
         * `confirmed` - Confirmed
         * `stopped` - Stopped
+    CampaignTestRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+      required:
+      - phone
     CancelReasonEnum:
       enum:
       - client
@@ -9942,6 +10049,15 @@ components:
       - end
       - start
       - until
+    ConfirmRequest:
+      type: object
+      properties:
+        recipients:
+          type: integer
+          minimum: 0
+          description: How many clients the person saw; 409 when it changed meanwhile.
+      required:
+      - recipients
     Conflict:
       type: object
       properties:
