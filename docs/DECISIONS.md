@@ -8,8 +8,8 @@
   2. **Salon MVP** – used by staff, built in steps: (1) services, stations and team; (2) clients;
      (3) calendar; (4) checkout and pay; (5) SMS and e-mail; (6) waitlist, brought forward from
      Phase 2 because it replaces a paper notebook; (7) SMS campaigns, also brought forward;
-     (8) karnety (prepaid series), as Beautymanago has them. The switch-over from Beautymanago runs
-     alongside.
+     (8) karnety (prepaid series), as Beautymanago has them; (9) time for the next visit. The
+     switch-over from Beautymanago runs alongside.
   3. **Phase 2** – online booking via link, service add-ons, consent signing on a tablet,
      full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
@@ -235,7 +235,8 @@ CalendarBlockException, Voucher, PackageOffer, Package, PackageUse, MessageTempl
 - "Umów ponownie" (visit details "…" menu, client card): a date picker, then Nowa wizyta with the
   same client, services and people on that day; the same hour if it is free, otherwise the free
   starts of that day. Nothing is saved until "Zapisz wizytę". The fixed week chips were dropped
-  after the salon test (FIX-2): the next date depends on the client, not on a rule.
+  after the salon test (FIX-2): the next date depends on the client, not on a rule. A service with
+  a return interval adds one button with its day above the picker (see "Time for the next visit").
 
 ### Calendar blocks
 - An internal time block (W75): kind, title (the kind's name by default), colour, start and end or
@@ -636,6 +637,39 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
   answer from SMSAPI only warns.
 - Results: sent, delivered, failed, skipped, real cost, and clients with a visit created within 14
   days after the SMS, shown as information, not as proof that the SMS worked.
+
+## Time for the next visit
+Rules marked (to confirm) are assumptions the salon has not confirmed yet.
+
+- A service may have a return interval in whole weeks (`return_weeks`, 1–52, empty = none), set in
+  the service form or in bulk. The salon's values: manicure and brows 3, most face treatments such
+  as RF 4, laser 5–12 depending on the body area. A second price list import does not change it.
+- The return date is the day of the client's completed visit plus the interval. In each category
+  only her latest service counts, also when that one has no interval. Nothing is stored: one module
+  works it out for the suggested day, the list, the tab's number and the SMS.
+- "Umów ponownie" shows "Za 3 tygodnie: śr, 13 stycznia" above the date picker, counted from the
+  day of that visit. With several services the shortest interval counts. A day already past is not
+  offered. The interval only suggests; any day can be picked.
+- Klienci › Czas na wizytę lists clients from `return_lead_days` (7, to confirm) before their date
+  until 8 weeks after it: one row per client, the earliest date first. Left out: clients with any
+  scheduled or confirmed future visit (to confirm), with a waiting entry in Oczekujące, archived.
+- "Pomiń" hides the client until her next completed visit, "Przypomnij za tydzień" for 7 days. Both are
+  `ReturnDecision` rows for that visit and can be undone.
+- The list, booking from it, hiding and a single SMS need `manage_all_bookings`.
+- The automatic SMS "Czas na kolejną wizytę" (`return_visit`) is off until someone with
+  `manage_messaging` switches it on. It goes `return_lead_days` before the date at
+  `return_send_time` (11:00), but never earlier than halfway between the visit and the date.
+- It is an invitation to buy, so it needs the marketing consent for SMS and nobody can skip it (a
+  lawyer should confirm this and the rules for phone calls). The last line is "Rezygnacja:
+  {telefon_salonu}", as in campaigns. SMS only.
+- One per visit. It shares the limit of `campaign_min_days` with campaigns, in both directions (to
+  confirm). For an SMS sent by hand from the list the limit only warns.
+- An SMS that could not go within 3 days of its time is not created any more, so switching it on or
+  setting intervals does not send a wave of old reminders. Clients who cannot get it are not logged
+  as skipped; the list shows the reason.
+- The outbox checks again before sending: consent, no future visit, not hidden, visit still
+  completed. Visit messages go first; quiet hours apply.
+- Visits before the switch-over do not count: Beautymanago's last visit has no service.
 
 ## Waitlist
 - Replaces the salon's paper notebook: a client who wants a taken time is written down, and the app
