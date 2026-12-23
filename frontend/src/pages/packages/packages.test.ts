@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Package, PackagePayment, PackageUse } from '../../api/generated/model'
-import { byState, packageHistory, sellsPackages, termsProblem, treatmentCents } from './packages'
+import {
+  byState,
+  earlierProblem,
+  packageHistory,
+  sellsPackages,
+  termsProblem,
+  treatmentCents,
+} from './packages'
 
 const use = (id: number, date: string): PackageUse => ({
   id,
@@ -32,13 +39,18 @@ describe('packageHistory', () => {
     const history = packageHistory({
       uses: [use(1, '2026-09-14'), use(2, '2026-12-09')],
       payments: [payment(1, '2026-09-14'), payment(2, '2026-12-09')],
+      refund: { date: '2026-12-09', amount: '300.00', method: 'cash' },
     })
 
     expect(
       history.map((event) =>
-        event.kind === 'use' ? `use ${event.use.id}` : `payment ${event.payment.sale}`,
+        event.kind === 'use'
+          ? `use ${event.use.id}`
+          : event.kind === 'payment'
+            ? `payment ${event.payment.sale}`
+            : 'refund',
       ),
-    ).toEqual(['use 2', 'payment 2', 'use 1', 'payment 1'])
+    ).toEqual(['refund', 'use 2', 'payment 2', 'use 1', 'payment 1'])
   })
 })
 
@@ -85,4 +97,17 @@ it('keeps a used karnet open while money is owed', () => {
     [1, 2],
     [3, 4],
   ])
+})
+
+it('checks a karnet sold before the switch-over', () => {
+  const terms = { treatments: 6, used: 2, priceCents: 60000, owedCents: 15000 }
+
+  expect(earlierProblem(terms)).toBeNull()
+  expect(earlierProblem({ ...terms, used: 5, owedCents: 60000 })).toBeNull()
+  expect(earlierProblem({ ...terms, treatments: null })).toBe('treatments')
+  expect(earlierProblem({ ...terms, priceCents: null })).toBe('price')
+  expect(earlierProblem({ ...terms, used: 6 })).toBe('used')
+  expect(earlierProblem({ ...terms, used: null })).toBe('used')
+  expect(earlierProblem({ ...terms, owedCents: 60001 })).toBe('owed')
+  expect(earlierProblem({ ...terms, owedCents: null })).toBe('owed')
 })

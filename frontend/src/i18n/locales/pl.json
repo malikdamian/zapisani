@@ -1228,6 +1228,7 @@
       "services": "Usługi",
       "price": "Cena",
       "paid": "Zapłacone",
+      "paidBefore": "w tym wcześniej {{amount}}",
       "oneTreatment": "Jeden zabieg"
     },
     "history": {
@@ -1240,7 +1241,64 @@
       "takenOff": "Korekta: odjęto {{count}}",
       "givenBack": "Korekta: dodano {{count}}",
       "sale": "Sprzedaż · {{methods}}",
-      "instalment": "Rata · {{methods}}"
+      "instalment": "Rata · {{methods}}",
+      "refund": "Zakończony, zwrot · {{method}}"
+    },
+    "extend": {
+      "button": "Przedłuż",
+      "title": "Przedłuż karnet",
+      "day": "Nowa data ważności",
+      "now": "Teraz ważny do {{date}}",
+      "save": "Przedłuż",
+      "saved": "Karnet jest ważny do {{date}}."
+    },
+    "correct": {
+      "button": "Popraw liczbę",
+      "title": "Popraw liczbę zabiegów",
+      "left": "Ile zabiegów ma zostać",
+      "range": "Od 0 do {{total}}",
+      "note": "Dlaczego",
+      "notePlaceholder": "np. zabieg bez wizyty w kalendarzu",
+      "saved_one": "Poprawiono: został {{count}} zabieg.",
+      "saved_few": "Poprawiono: zostały {{count}} zabiegi.",
+      "saved_many": "Poprawiono: zostało {{count}} zabiegów.",
+      "saved_other": "Poprawiono: zostało {{count}} zabiegu."
+    },
+    "end": {
+      "button": "Zakończ",
+      "title": "Zakończyć karnet?",
+      "question": "{{name}} nie wykorzysta już pozostałych zabiegów.",
+      "refund": "Zwrot dla klientki",
+      "refundHint": "Zapłacone minus wartość wykorzystanych zabiegów. Możesz wpisać inną kwotę albo 0.",
+      "tooMuch": "Klientka zapłaciła {{amount}}.",
+      "method": "Jak oddajesz pieniądze",
+      "methods": {
+        "cash": "Gotówka z kasy",
+        "transfer": "Przelew"
+      },
+      "reason": "Powód",
+      "reasonPlaceholder": "np. klientka zrezygnowała",
+      "save": "Zakończ karnet",
+      "saved": "Zakończono karnet.",
+      "savedRefund": "Zakończono karnet. Zwrot {{amount}} zapisano w kosztach."
+    },
+    "earlier": {
+      "button": "Dodaj wcześniejszy karnet",
+      "title": "Dodaj wcześniejszy karnet",
+      "intro": "Karnet sprzedany przed przejściem na Zapisani. Nie tworzy sprzedaży ani przychodu.",
+      "other": "Inny, wpiszę nazwę i usługi",
+      "treatments": "Liczba zabiegów",
+      "used": "Już wykorzystane",
+      "owed": "Do dopłaty",
+      "note": "Notatka (opcjonalnie)",
+      "save": "Dodaj karnet",
+      "saved": "Dodano karnet.",
+      "problems": {
+        "treatments": "Wpisz liczbę zabiegów od 1 do 100.",
+        "price": "Wpisz cenę karnetu.",
+        "used": "Musi zostać co najmniej jeden zabieg.",
+        "owed": "Dopłata nie może być wyższa niż cena karnetu."
+      }
     },
     "instalment": {
       "button": "Przyjmij ratę",

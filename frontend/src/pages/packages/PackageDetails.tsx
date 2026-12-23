@@ -10,15 +10,19 @@ import {
   Stack,
   Text,
 } from '@mantine/core'
+import { useDisclosure } from '@mantine/hooks'
+import { IconHistory } from '@tabler/icons-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { PackageDetail, PackageUse } from '../../api/generated/model'
-import { usePackagesRetrieve } from '../../api/generated/packages/packages'
+import { usePackagesHistoryList, usePackagesRetrieve } from '../../api/generated/packages/packages'
 import { useCurrentUser } from '../../auth/useMe'
+import { HistoryDrawer } from '../../components/HistoryDrawer'
 import { formatDay, formatPrice } from '../../lib/format'
 import { ClientLink } from '../clients/ClientLink'
 import { InstalmentForm } from './InstalmentForm'
+import { type PackageChange, PackageChangeModal } from './PackageChangeModal'
 import { PackageDots } from './PackageDots'
 import {
   owesMoney,
@@ -36,6 +40,9 @@ export function PackageDetails({ id, onClose }: Props) {
   const me = useCurrentUser()
   const karnet = usePackagesRetrieve(id, { query: { meta: { errorHandledInline: true } } })
   const [paying, setPaying] = useState(false)
+  const [change, setChange] = useState<PackageChange | null>(null)
+  const [historyOpened, historyState] = useDisclosure()
+  const changes = usePackagesHistoryList(id, { query: { enabled: historyOpened } })
 
   if (karnet.isPending) return <Loader size="sm" />
   if (karnet.isError) {
@@ -83,7 +90,14 @@ export function PackageDetails({ id, onClose }: Props) {
       <Stack gap={6}>
         <Line label={t('packages.details.services')}>{data.service_names.join(', ')}</Line>
         <Line label={t('packages.details.price')}>{formatPrice(data.price)}</Line>
-        <Line label={t('packages.details.paid')}>{formatPrice(data.paid)}</Line>
+        <Line label={t('packages.details.paid')}>
+          {formatPrice(data.paid)}
+          {Number(data.paid_before) > 0 && (
+            <Text size="xs" c="dimmed">
+              {t('packages.details.paidBefore', { amount: formatPrice(data.paid_before) })}
+            </Text>
+          )}
+        </Line>
         {data.next_value !== null && (
           <Line label={t('packages.details.oneTreatment')}>{formatPrice(data.next_value)}</Line>
         )}
@@ -107,6 +121,36 @@ export function PackageDetails({ id, onClose }: Props) {
       {paying && <InstalmentForm karnet={data} onDone={() => setPaying(false)} />}
       <Divider />
       <History karnet={data} />
+      <Divider />
+      <Group gap="xs">
+        {me.permissions.includes('manage_finance') && data.status !== 'ended' && (
+          <>
+            <Button variant="default" onClick={() => setChange('extend')}>
+              {t('packages.extend.button')}
+            </Button>
+            <Button variant="default" onClick={() => setChange('correct')}>
+              {t('packages.correct.button')}
+            </Button>
+            <Button variant="default" c="red.8" onClick={() => setChange('end')}>
+              {t('packages.end.button')}
+            </Button>
+          </>
+        )}
+        <Button
+          variant="subtle"
+          leftSection={<IconHistory size={16} />}
+          onClick={historyState.open}
+        >
+          {t('history.title')}
+        </Button>
+      </Group>
+      <PackageChangeModal karnet={data} change={change} onClose={() => setChange(null)} />
+      <HistoryDrawer
+        opened={historyOpened}
+        onClose={historyState.close}
+        subject={data.name}
+        history={changes}
+      />
     </Stack>
   )
 }
@@ -117,7 +161,7 @@ function Line({ label, children }: { label: string; children: ReactNode }) {
       <Text size="sm" c="dimmed" style={{ flexShrink: 0 }}>
         {label}
       </Text>
-      <Text size="sm" ta="right">
+      <Text size="sm" ta="right" component="div">
         {children}
       </Text>
     </Group>
@@ -137,7 +181,13 @@ function History({ karnet }: { karnet: PackageDetail }) {
       )}
       {history.map((event) => (
         <Group
-          key={event.kind === 'use' ? `use-${event.use.id}` : `payment-${event.payment.sale}`}
+          key={
+            event.kind === 'use'
+              ? `use-${event.use.id}`
+              : event.kind === 'payment'
+                ? `payment-${event.payment.sale}`
+                : 'refund'
+          }
           gap="sm"
           wrap="nowrap"
           align="flex-start"
@@ -146,9 +196,11 @@ function History({ karnet }: { karnet: PackageDetail }) {
             {formatDay(event.date)}
           </Text>
           <EventText event={event} treatments={karnet.treatments} />
-          {event.kind === 'payment' && (
+          {event.kind !== 'use' && (
             <Text size="sm" fw={600} style={{ whiteSpace: 'nowrap' }}>
-              {formatPrice(event.payment.amount)}
+              {event.kind === 'payment'
+                ? formatPrice(event.payment.amount)
+                : `−${formatPrice(event.refund.amount)}`}
             </Text>
           )}
         </Group>
@@ -174,10 +226,15 @@ function EventText({ event, treatments }: { event: PackageEvent; treatments: num
     what = describeUse(event.use)
     const { use } = event
     const marked =
-      use.kind === 'no_show' &&
+      (use.kind === 'no_show' || use.kind === 'correction') &&
       use.created_by_name &&
       t('packages.history.markedBy', { name: use.created_by_name })
-    who = [use.service_name, use.staff_member_name, marked].filter(Boolean).join(' · ')
+    who = [use.service_name, use.staff_member_name, use.note, marked].filter(Boolean).join(' · ')
+  } else if (event.kind === 'refund') {
+    what = t('packages.history.refund', {
+      method: t(`checkout.methods.${event.refund.method}`),
+    })
+    who = null
   } else {
     const { payment } = event
     // In a checkout a karnet can pay for a service of the same sale, never for another karnet.
