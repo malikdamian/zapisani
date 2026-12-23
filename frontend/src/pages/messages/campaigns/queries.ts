@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router'
 
 import {
   getMessagingCampaignsListQueryKey,
+  getMessagingCampaignsMessagesListQueryKey,
   getMessagingCampaignsRetrieveQueryKey,
   messagingCampaignsPartialUpdate,
   messagingCampaignsPreviewCreate,
@@ -17,7 +18,14 @@ import type {
   PatchedCampaignRequest,
 } from '../../../api/generated/model'
 import { todayInApp } from '../../vouchers/vouchers'
-import { type CampaignDraft, draftDay, draftRequest, newCampaign, startDraft } from './campaigns'
+import {
+  type CampaignDraft,
+  copyOf,
+  draftDay,
+  draftRequest,
+  newCampaign,
+  startDraft,
+} from './campaigns'
 
 const SAVE_AFTER = 600
 export const PREVIEW_KEY = 'campaign-preview'
@@ -29,6 +37,9 @@ export function useKeepCampaign(): (campaign: Campaign) => void {
     (campaign) => {
       queryClient.setQueryData(getMessagingCampaignsRetrieveQueryKey(campaign.id), campaign)
       void queryClient.invalidateQueries({ queryKey: getMessagingCampaignsListQueryKey() })
+      void queryClient.invalidateQueries({
+        queryKey: getMessagingCampaignsMessagesListQueryKey(campaign.id),
+      })
     },
     [queryClient],
   )
@@ -49,6 +60,8 @@ export function useNewCampaign() {
   })
   return {
     isPending: create.isPending,
+    copy: (campaign: Campaign) =>
+      create.mutate({ data: copyOf(campaign, t('campaigns.results.copySuffix')) }),
     open: (picked?: number[]) =>
       create.mutate({
         data: newCampaign(t('campaigns.defaultName', { day: draftDay(todayInApp()) }), picked),

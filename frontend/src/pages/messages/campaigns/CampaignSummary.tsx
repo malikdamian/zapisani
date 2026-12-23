@@ -1,4 +1,5 @@
 import {
+  Alert,
   Anchor,
   Badge,
   Button,
@@ -15,11 +16,21 @@ import { IconChevronLeft } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { useMessagingCampaignsStopCreate } from '../../../api/generated/messaging/messaging'
+import {
+  useMessagingCampaignsMessagesList,
+  useMessagingCampaignsStopCreate,
+} from '../../../api/generated/messaging/messaging'
 import type { Campaign } from '../../../api/generated/model'
-import { formatHour, formatMoney, formatNumber, formatWeekdayDate } from '../../../lib/format'
-import { campaignState, STATE_COLORS } from './campaigns'
-import { useKeepCampaign, useNotifySaved } from './queries'
+import {
+  formatHour,
+  formatMoney,
+  formatNumber,
+  formatPercent,
+  formatWeekdayDate,
+} from '../../../lib/format'
+import { CampaignMessages } from './CampaignMessages'
+import { bookedShare, campaignState, FIRST_MESSAGES, STATE_COLORS } from './campaigns'
+import { useKeepCampaign, useNewCampaign, useNotifySaved } from './queries'
 import { useAudienceText } from './useAudienceText'
 
 /** A confirmed promotion: what went, what it cost, and "Zatrzymaj" for what has not gone. */
@@ -29,6 +40,9 @@ export function CampaignSummary({ campaign }: { campaign: Campaign }) {
   const state = campaignState(campaign)
   const results = campaign.results
   const moment = campaign.send_at ?? campaign.confirmed_at
+  const create = useNewCampaign()
+  // The page of the list that opens first, so nothing more is asked for.
+  const sample = useMessagingCampaignsMessagesList(campaign.id, FIRST_MESSAGES).data?.results[0]
   if (!results) return null
 
   const cards = [
@@ -38,9 +52,13 @@ export function CampaignSummary({ campaign }: { campaign: Campaign }) {
       detail: t('campaigns.results.ofSent', { count: results.sent }),
     },
     {
-      label: t('campaigns.results.waiting'),
-      value: formatNumber(results.waiting),
-      detail: t('campaigns.results.ofAll', { count: results.recipients }),
+      label: t('campaigns.columns.booked'),
+      value: formatNumber(results.booked),
+      detail: results.sent
+        ? t('campaigns.results.bookedShare', {
+            percent: formatPercent(bookedShare(results)),
+          })
+        : t('campaigns.results.nothingSent'),
     },
     {
       label: t('campaigns.results.cost'),
@@ -72,8 +90,25 @@ export function CampaignSummary({ campaign }: { campaign: Campaign }) {
             })}
           </Text>
         )}
-        <Group ml="auto">{results.waiting > 0 && <StopButton campaign={campaign} />}</Group>
+        <Group ml="auto" gap="sm">
+          <Button
+            variant="default"
+            loading={create.isPending}
+            onClick={() => create.copy(campaign)}
+          >
+            {t('campaigns.results.copy')}
+          </Button>
+          {results.waiting > 0 && <StopButton campaign={campaign} />}
+        </Group>
       </Group>
+      {results.waiting > 0 && (
+        <Alert color="blue">
+          {t('campaigns.results.waiting', {
+            waiting: formatNumber(results.waiting),
+            all: formatNumber(results.recipients),
+          })}
+        </Alert>
+      )}
       <SimpleGrid cols={{ base: 2, md: 4 }} spacing="sm">
         {cards.map((card) => (
           <Paper key={card.label} withBorder radius="md" px="md" py="sm">
@@ -89,17 +124,23 @@ export function CampaignSummary({ campaign }: { campaign: Campaign }) {
           </Paper>
         ))}
       </SimpleGrid>
-      <Paper withBorder radius="md" p="md" maw={420}>
-        <Stack gap="xs">
-          <Text size="sm" c="dimmed">
-            {t('campaigns.results.text')}
-          </Text>
-          <SmsBubble text={campaign.text ?? ''} />
-          <Text size="sm" c="dimmed">
-            {t('campaigns.results.audience', { audience: audienceText(campaign) })}
-          </Text>
-        </Stack>
-      </Paper>
+      <Text size="sm" c="dimmed">
+        {t('campaigns.results.notProof')}
+      </Text>
+      <Group align="flex-start" gap="lg">
+        <CampaignMessages campaign={campaign} />
+        <Paper withBorder radius="md" p="md" w={{ base: '100%', md: 300 }}>
+          <Stack gap="xs">
+            <Text size="sm" c="dimmed">
+              {t('campaigns.results.text')}
+            </Text>
+            <SmsBubble text={sample?.text ?? campaign.text ?? ''} />
+            <Text size="sm" c="dimmed">
+              {t('campaigns.results.audience', { audience: audienceText(campaign) })}
+            </Text>
+          </Stack>
+        </Paper>
+      </Group>
     </Stack>
   )
 }
