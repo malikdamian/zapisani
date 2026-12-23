@@ -24,10 +24,12 @@ import {
   IconCalendarPlus,
   IconCheck,
   IconCopy,
+  IconDownload,
   IconArrowLeft,
   IconPencil,
   IconPhone,
   IconRestore,
+  IconUserX,
 } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
@@ -35,7 +37,9 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 
 import { ApiError } from '../../api/client'
+import { useDownload } from '../../api/download'
 import {
+  getClientsDataCopyRetrieveUrl,
   useClientsHistoryList,
   useClientsPartialUpdate,
   useClientsRetrieve,
@@ -60,6 +64,7 @@ import { birthdayLabel, clientName } from './clients'
 import { ClientTags } from './ClientTags'
 import { ClientMessages } from './ClientMessages'
 import { ConsentsSection } from './ConsentsSection'
+import { RemoveDataModal } from './RemoveDataModal'
 import { useRefreshClients } from './queries'
 
 /** The client card at /clients/:clientId: alert, contact, data, consents and history. */
@@ -119,6 +124,12 @@ function ClientCard({ client }: { client: Client }) {
   const history = useClientsHistoryList(client.id)
   const [editOpened, editState] = useDisclosure()
   const [mergeOpened, mergeState] = useDisclosure()
+  const [removeOpened, removeState] = useDisclosure()
+  const download = useDownload()
+  const removed = Boolean(client.data_removed_at)
+  const canEdit = canManage && !removed
+  const canExport = me.permissions.includes('export_data') && !removed
+  const canRemove = me.permissions.includes('remove_client_data') && !removed
   const [bookOpened, bookState] = useDisclosure()
   const bookable = canBook(me)
   const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
@@ -180,22 +191,24 @@ function ClientCard({ client }: { client: Client }) {
                   </Button>
                 </>
               )}
-              {canManage && (
+              {(canEdit || canExport || canRemove) && (
                 <Group gap="xs">
-                  <Button
-                    variant="default"
-                    leftSection={<IconPencil size={16} />}
-                    onClick={editState.open}
-                  >
-                    {t('clients.card.edit')}
-                  </Button>
+                  {canEdit && (
+                    <Button
+                      variant="default"
+                      leftSection={<IconPencil size={16} />}
+                      onClick={editState.open}
+                    >
+                      {t('clients.card.edit')}
+                    </Button>
+                  )}
                   {!client.merged_into && (
                     <Menu position="bottom-end" withinPortal>
                       <Menu.Target>
                         <MoreButton label={t('clients.card.menu', { name: clientName(client) })} />
                       </Menu.Target>
                       <Menu.Dropdown>
-                        {!client.is_archived && (
+                        {canEdit && !client.is_archived && (
                           <Menu.Item
                             leftSection={<IconArrowMerge size={16} />}
                             onClick={mergeState.open}
@@ -203,25 +216,50 @@ function ClientCard({ client }: { client: Client }) {
                             {t('clients.card.merge')}
                           </Menu.Item>
                         )}
-                        <Menu.Item
-                          color={client.is_archived ? undefined : 'red'}
-                          leftSection={
-                            client.is_archived ? (
-                              <IconRestore size={16} />
-                            ) : (
-                              <IconArchive size={16} />
-                            )
-                          }
-                          disabled={archive.isPending}
-                          onClick={() =>
-                            archive.mutate({
-                              id: client.id,
-                              data: { is_archived: !client.is_archived },
-                            })
-                          }
-                        >
-                          {client.is_archived ? t('common.restore') : t('common.archive')}
-                        </Menu.Item>
+                        {canExport && (
+                          <Menu.Item
+                            leftSection={<IconDownload size={16} />}
+                            disabled={download.isPending}
+                            onClick={() =>
+                              download.mutate(getClientsDataCopyRetrieveUrl(client.id))
+                            }
+                          >
+                            {t('clients.card.dataCopy')}
+                          </Menu.Item>
+                        )}
+                        {canEdit && (
+                          <Menu.Item
+                            color={client.is_archived ? undefined : 'red'}
+                            leftSection={
+                              client.is_archived ? (
+                                <IconRestore size={16} />
+                              ) : (
+                                <IconArchive size={16} />
+                              )
+                            }
+                            disabled={archive.isPending}
+                            onClick={() =>
+                              archive.mutate({
+                                id: client.id,
+                                data: { is_archived: !client.is_archived },
+                              })
+                            }
+                          >
+                            {client.is_archived ? t('common.restore') : t('common.archive')}
+                          </Menu.Item>
+                        )}
+                        {canRemove && (
+                          <>
+                            <Menu.Divider />
+                            <Menu.Item
+                              color="red"
+                              leftSection={<IconUserX size={16} />}
+                              onClick={removeState.open}
+                            >
+                              {t('clients.card.removeData')}
+                            </Menu.Item>
+                          </>
+                        )}
                       </Menu.Dropdown>
                     </Menu>
                   )}
@@ -229,6 +267,12 @@ function ClientCard({ client }: { client: Client }) {
               )}
             </Group>
           </Group>
+
+          {client.data_removed_at && (
+            <Alert color="gray">
+              {t('clients.card.dataRemoved', { date: formatDate(client.data_removed_at) })}
+            </Alert>
+          )}
 
           {client.merged_into && (
             <Alert color="gray">
@@ -264,7 +308,7 @@ function ClientCard({ client }: { client: Client }) {
         <Tabs.Panel value="data" pt="md">
           <SimpleGrid cols={{ base: 1, md: 2 }}>
             <DataSection client={client} />
-            <ConsentsSection client={client} canManage={canManage} />
+            <ConsentsSection client={client} canManage={canEdit} />
           </SimpleGrid>
         </Tabs.Panel>
         <Tabs.Panel value="visits" pt="md">
@@ -281,6 +325,7 @@ function ClientCard({ client }: { client: Client }) {
       </Tabs>
 
       <VisitModal opened={bookOpened} draft={{ client }} onClose={bookState.close} />
+      <RemoveDataModal opened={removeOpened} client={client} onClose={removeState.close} />
       <WaitlistModal draft={waitlist} onClose={() => setWaitlist(null)} />
       <MergeModal
         opened={mergeOpened}
@@ -295,7 +340,7 @@ function ClientCard({ client }: { client: Client }) {
         opened={editOpened}
         client={client}
         tags={tags.data ?? []}
-        readOnly={!canManage}
+        readOnly={!canEdit}
         onClose={editState.close}
         onOpenClient={(other) => {
           editState.close()
