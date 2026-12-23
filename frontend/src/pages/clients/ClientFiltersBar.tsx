@@ -47,6 +47,13 @@ export function ClientFiltersBar({ filters, tags, onChange }: Props) {
         <Chip size="sm" checked={filters.withAlert} onChange={(withAlert) => change({ withAlert })}>
           {t('clients.filters.withAlert')}
         </Chip>
+        <Chip
+          size="sm"
+          checked={filters.noSmsMarketing}
+          onChange={(noSmsMarketing) => change({ noSmsMarketing })}
+        >
+          {t('clients.filters.noSmsMarketing')}
+        </Chip>
         {shownTags.map((tag) => (
           <Chip
             key={tag.id}

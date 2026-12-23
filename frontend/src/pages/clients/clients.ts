@@ -39,6 +39,8 @@ export type ClientFilters = {
   search: string
   tags: number[]
   withAlert: boolean
+  /** "Bez zgody na promocje (SMS)": whom to ask (CMP-5). */
+  noSmsMarketing: boolean
   archived: boolean
   page: number
   order: ClientOrder
@@ -53,6 +55,7 @@ export function parseFilters(params: URLSearchParams): ClientFilters {
       .map(Number)
       .filter((id) => Number.isInteger(id) && id > 0),
     withAlert: params.get('alert') === '1',
+    noSmsMarketing: params.get('noSmsMarketing') === '1',
     archived: params.get('archived') === '1',
     page: Number.isInteger(page) && page > 1 ? page : 1,
     order: CLIENT_ORDERS.find((order) => order === params.get('order')) ?? 'name',
@@ -64,6 +67,7 @@ export function filtersToSearchParams(filters: ClientFilters): URLSearchParams {
   if (filters.search) params.set('search', filters.search)
   for (const tag of filters.tags) params.append('tag', String(tag))
   if (filters.withAlert) params.set('alert', '1')
+  if (filters.noSmsMarketing) params.set('noSmsMarketing', '1')
   if (filters.archived) params.set('archived', '1')
   if (filters.page > 1) params.set('page', String(filters.page))
   if (filters.order !== 'name') params.set('order', filters.order)
@@ -76,6 +80,7 @@ export function apiParams(filters: ClientFilters): ClientsListParams {
     search: filters.search.trim() || undefined,
     tag: filters.tags.length ? filters.tags : undefined,
     has_alert: filters.withAlert || undefined,
+    sms_marketing: filters.noSmsMarketing ? false : undefined,
     is_archived: filters.archived,
     page: filters.page,
     page_size: PAGE_SIZE,
@@ -105,6 +110,14 @@ export function consentValues(client: Client | undefined): ConsentValues {
   const values = Object.fromEntries(CONSENT_KINDS.map((kind) => [consentKey(kind), false]))
   for (const consent of client?.consents ?? []) values[consentKey(consent)] = consent.granted
   return values as ConsentValues
+}
+
+/** Whether nobody has asked the client about promotions by SMS yet: a refusal is an answer too. */
+export function neverAskedForPromotions(client: Pick<Client, 'consents'>): boolean {
+  const consent = client.consents?.find(
+    (item) => item.channel === 'sms' && item.purpose === 'marketing',
+  )
+  return !consent?.recorded_at
 }
 
 /** Only the answers that changed, so an untouched box records nobody's answer. */
@@ -149,8 +162,8 @@ export function monthOptions(): { value: string; label: string }[] {
 
 /** The export takes the list filters without the page. */
 export function exportParams(filters: ClientFilters): ClientsExportRetrieveParams {
-  const { search, tag, has_alert, is_archived } = apiParams(filters)
-  return { search, tag, has_alert, is_archived }
+  const { search, tag, has_alert, sms_marketing, is_archived } = apiParams(filters)
+  return { search, tag, has_alert, sms_marketing, is_archived }
 }
 
 const isOpen = (booking: Booking) =>
