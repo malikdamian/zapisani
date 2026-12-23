@@ -7,6 +7,7 @@ from .api import (
     MessagingStatusView,
     MessagingTestView,
 )
+from .campaigns_api import CampaignViewSet
 from .log_api import MessageViewSet, MessagingSummaryView
 from .reports import DeliveryReportView
 from .send_api import ClientMessagesView, SendPreviewView, SendView
@@ -14,6 +15,7 @@ from .visits_api import AfterVisitActionView, VisitMessagesView
 
 router = SimpleRouter()
 router.register("messaging/templates", MessageTemplateViewSet, basename="message-template")
+router.register("messaging/campaigns", CampaignViewSet, basename="campaign")
 router.register("messaging/messages", MessageViewSet, basename="message")
 
 urlpatterns = [

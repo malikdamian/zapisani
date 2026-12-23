@@ -22,17 +22,24 @@ import type {
 
 import type {
   AfterVisitActionRequest,
+  Campaign,
+  CampaignPreview,
+  CampaignPreviewInputRequest,
+  CampaignRequest,
   ClientMessages,
   ConnectionStatus,
   DraftRequest,
   HistoryEntry,
   LogMessage,
   MessageTemplate,
+  MessagingCampaignsRecipientsListParams,
   MessagingMessagesListParams,
   MessagingSettings,
   MessagingSummary,
   MessagingSummaryRetrieveParams,
+  PaginatedCampaignRecipientList,
   PaginatedLogMessageList,
+  PatchedCampaignRequest,
   PatchedMessageTemplateRequest,
   PatchedMessagingSettingsRequest,
   Preview,
@@ -100,6 +107,911 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
+export const getMessagingCampaignsListUrl = () => {
+  return `/api/messaging/campaigns/`
+}
+
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ */
+export const messagingCampaignsList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Campaign[]> => {
+  return apiFetch<Campaign[]>(getMessagingCampaignsListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingCampaignsListQueryKey = () => {
+  return [`/api/messaging/campaigns/`] as const
+}
+
+export const getMessagingCampaignsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingCampaignsList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsList>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingCampaignsListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingCampaignsList>>> = ({ signal }) =>
+    messagingCampaignsList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof messagingCampaignsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MessagingCampaignsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsList>>
+>
+export type MessagingCampaignsListQueryError = ErrorType<unknown>
+
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingCampaignsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingCampaignsCreateUrl = () => {
+  return `/api/messaging/campaigns/`
+}
+
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ */
+export const messagingCampaignsCreate = async (
+  campaignRequest: CampaignRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Campaign> => {
+  return apiFetch<Campaign>(getMessagingCampaignsCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(campaignRequest),
+  })
+}
+
+export const getMessagingCampaignsCreateMutationKey = () => ['messagingCampaignsCreate'] as const
+
+export const getMessagingCampaignsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCampaignsCreate>>,
+    TError,
+    MessagingCampaignsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCampaignsCreate>>,
+  TError,
+  MessagingCampaignsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCampaignsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCampaignsCreate>>,
+    MessagingCampaignsCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return messagingCampaignsCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCampaignsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsCreate>>
+>
+export type MessagingCampaignsCreateMutationBody = CampaignRequest
+export type MessagingCampaignsCreateMutationError = ErrorType<unknown>
+export type MessagingCampaignsCreateMutationVariables = { data: CampaignRequest }
+
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export const useMessagingCampaignsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCampaignsCreate>>,
+      TError,
+      MessagingCampaignsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCampaignsCreate>>,
+  TError,
+  MessagingCampaignsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCampaignsCreateMutationOptions(options), queryClient)
+}
+export const getMessagingCampaignsRetrieveUrl = (id: number) => {
+  return `/api/messaging/campaigns/${id}/`
+}
+
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ */
+export const messagingCampaignsRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Campaign> => {
+  return apiFetch<Campaign>(getMessagingCampaignsRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingCampaignsRetrieveQueryKey = (id: number) => {
+  return [`/api/messaging/campaigns/${id}/`] as const
+}
+
+export const getMessagingCampaignsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingCampaignsRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingCampaignsRetrieve>>> = ({
+    signal,
+  }) => messagingCampaignsRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type MessagingCampaignsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsRetrieve>>
+>
+export type MessagingCampaignsRetrieveQueryError = ErrorType<unknown>
+
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingCampaignsRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingCampaignsPartialUpdateUrl = (id: number) => {
+  return `/api/messaging/campaigns/${id}/`
+}
+
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ */
+export const messagingCampaignsPartialUpdate = async (
+  id: number,
+  patchedCampaignRequest?: PatchedCampaignRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Campaign> => {
+  return apiFetch<Campaign>(getMessagingCampaignsPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedCampaignRequest),
+  })
+}
+
+export const getMessagingCampaignsPartialUpdateMutationKey = () =>
+  ['messagingCampaignsPartialUpdate'] as const
+
+export const getMessagingCampaignsPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCampaignsPartialUpdate>>,
+    TError,
+    MessagingCampaignsPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCampaignsPartialUpdate>>,
+  TError,
+  MessagingCampaignsPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCampaignsPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCampaignsPartialUpdate>>,
+    MessagingCampaignsPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return messagingCampaignsPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCampaignsPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsPartialUpdate>>
+>
+export type MessagingCampaignsPartialUpdateMutationBody = PatchedCampaignRequest | undefined
+export type MessagingCampaignsPartialUpdateMutationError = ErrorType<unknown>
+export type MessagingCampaignsPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedCampaignRequest
+}
+
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export const useMessagingCampaignsPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCampaignsPartialUpdate>>,
+      TError,
+      MessagingCampaignsPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCampaignsPartialUpdate>>,
+  TError,
+  MessagingCampaignsPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCampaignsPartialUpdateMutationOptions(options), queryClient)
+}
+export const getMessagingCampaignsDestroyUrl = (id: number) => {
+  return `/api/messaging/campaigns/${id}/`
+}
+
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ */
+export const messagingCampaignsDestroy = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getMessagingCampaignsDestroyUrl(id), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export const getMessagingCampaignsDestroyMutationKey = () => ['messagingCampaignsDestroy'] as const
+
+export const getMessagingCampaignsDestroyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCampaignsDestroy>>,
+    TError,
+    MessagingCampaignsDestroyMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCampaignsDestroy>>,
+  TError,
+  MessagingCampaignsDestroyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCampaignsDestroyMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCampaignsDestroy>>,
+    MessagingCampaignsDestroyMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return messagingCampaignsDestroy(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCampaignsDestroyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsDestroy>>
+>
+
+export type MessagingCampaignsDestroyMutationError = ErrorType<unknown>
+export type MessagingCampaignsDestroyMutationVariables = { id: number }
+
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export const useMessagingCampaignsDestroy = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCampaignsDestroy>>,
+      TError,
+      MessagingCampaignsDestroyMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCampaignsDestroy>>,
+  TError,
+  MessagingCampaignsDestroyMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCampaignsDestroyMutationOptions(options), queryClient)
+}
+export const getMessagingCampaignsHistoryListUrl = (id: number) => {
+  return `/api/messaging/campaigns/${id}/history/`
+}
+
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ */
+export const messagingCampaignsHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getMessagingCampaignsHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingCampaignsHistoryListQueryKey = (id: number) => {
+  return [`/api/messaging/campaigns/${id}/history/`] as const
+}
+
+export const getMessagingCampaignsHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingCampaignsHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingCampaignsHistoryList>>> = ({
+    signal,
+  }) => messagingCampaignsHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type MessagingCampaignsHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsHistoryList>>
+>
+export type MessagingCampaignsHistoryListQueryError = ErrorType<unknown>
+
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsHistoryList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsHistoryList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsHistoryList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+export function useMessagingCampaignsHistoryList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingCampaignsHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingCampaignsRecipientsListUrl = (
+  id: number,
+  params?: MessagingCampaignsRecipientsListParams,
+) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/messaging/campaigns/${id}/recipients/?${stringifiedParams}`
+    : `/api/messaging/campaigns/${id}/recipients/`
+}
+
+/**
+ * The clients a draft is for, by name, each with the reason when she is left out.
+ */
+export const messagingCampaignsRecipientsList = async (
+  id: number,
+  params?: MessagingCampaignsRecipientsListParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PaginatedCampaignRecipientList> => {
+  return apiFetch<PaginatedCampaignRecipientList>(
+    getMessagingCampaignsRecipientsListUrl(id, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  )
+}
+
+export const getMessagingCampaignsRecipientsListQueryKey = (
+  id: number,
+  params?: MessagingCampaignsRecipientsListParams,
+) => {
+  return [`/api/messaging/campaigns/${id}/recipients/`, ...(params ? [params] : [])] as const
+}
+
+export const getMessagingCampaignsRecipientsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: MessagingCampaignsRecipientsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingCampaignsRecipientsListQueryKey(id, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>> = ({
+    signal,
+  }) => messagingCampaignsRecipientsList(id, params, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MessagingCampaignsRecipientsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>
+>
+export type MessagingCampaignsRecipientsListQueryError = ErrorType<unknown>
+
+/** The clients a draft is for, by name, each with the reason when she is left out. */
+export function useMessagingCampaignsRecipientsList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params: undefined | MessagingCampaignsRecipientsListParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The clients a draft is for, by name, each with the reason when she is left out. */
+export function useMessagingCampaignsRecipientsList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: MessagingCampaignsRecipientsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The clients a draft is for, by name, each with the reason when she is left out. */
+export function useMessagingCampaignsRecipientsList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: MessagingCampaignsRecipientsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The clients a draft is for, by name, each with the reason when she is left out. */
+export function useMessagingCampaignsRecipientsList<
+  TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  params?: MessagingCampaignsRecipientsListParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingCampaignsRecipientsListQueryOptions(id, params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingCampaignsPreviewCreateUrl = () => {
+  return `/api/messaging/campaigns/preview/`
+}
+
+/**
+ * Who would get the SMS, why others would not, and the price. Nothing is saved.
+ */
+export const messagingCampaignsPreviewCreate = async (
+  campaignPreviewInputRequest: CampaignPreviewInputRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CampaignPreview> => {
+  return apiFetch<CampaignPreview>(getMessagingCampaignsPreviewCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(campaignPreviewInputRequest),
+  })
+}
+
+export const getMessagingCampaignsPreviewCreateMutationKey = () =>
+  ['messagingCampaignsPreviewCreate'] as const
+
+export const getMessagingCampaignsPreviewCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCampaignsPreviewCreate>>,
+    TError,
+    MessagingCampaignsPreviewCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCampaignsPreviewCreate>>,
+  TError,
+  MessagingCampaignsPreviewCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCampaignsPreviewCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCampaignsPreviewCreate>>,
+    MessagingCampaignsPreviewCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return messagingCampaignsPreviewCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCampaignsPreviewCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCampaignsPreviewCreate>>
+>
+export type MessagingCampaignsPreviewCreateMutationBody = CampaignPreviewInputRequest
+export type MessagingCampaignsPreviewCreateMutationError = ErrorType<unknown>
+export type MessagingCampaignsPreviewCreateMutationVariables = { data: CampaignPreviewInputRequest }
+
+/** Who would get the SMS, why others would not, and the price. Nothing is saved. */
+export const useMessagingCampaignsPreviewCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCampaignsPreviewCreate>>,
+      TError,
+      MessagingCampaignsPreviewCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCampaignsPreviewCreate>>,
+  TError,
+  MessagingCampaignsPreviewCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCampaignsPreviewCreateMutationOptions(options), queryClient)
+}
 export const getMessagingClientsRetrieveUrl = (clientId: number) => {
   return `/api/messaging/clients/${clientId}/`
 }

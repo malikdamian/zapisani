@@ -1,6 +1,7 @@
 """SMS i e-mail > Szablony and Ustawienia (DECISIONS.md "SMS / e-mail"): ``manage_messaging``."""
 
 import logging
+from collections.abc import Collection
 from smtplib import SMTPException
 from typing import Any
 
@@ -46,13 +47,13 @@ MESSAGING_PERMISSIONS: list[type[BasePermission]] = [
 ]
 
 
-def check_variables(*texts: str) -> None:
-    unknown = unknown_variables(*texts)
+def check_variables(*texts: str, allowed: Collection[str] = VARIABLES) -> None:
+    unknown = unknown_variables(*texts, allowed=allowed)
     if unknown:
         names = ", ".join(f"{{{name}}}" for name in unknown)
         raise serializers.ValidationError(
             _("Unknown variables: %(names)s. Use: %(variables)s.")
-            % {"names": names, "variables": ", ".join(f"{{{name}}}" for name in VARIABLES)}
+            % {"names": names, "variables": ", ".join(f"{{{name}}}" for name in allowed)}
         )
 
 
@@ -74,6 +75,7 @@ class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]
             "moved_channel",
             "cancelled_channel",
             "automatic_confirmations",
+            "campaign_min_days",
             "quiet_hours_start",
             "quiet_hours_end",
             "strip_diacritics",

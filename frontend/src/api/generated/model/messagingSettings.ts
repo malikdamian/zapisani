@@ -33,6 +33,11 @@ export interface MessagingSettings {
   moved_channel?: MessageChannelChoiceEnum
   cancelled_channel?: MessageChannelChoiceEnum
   automatic_confirmations?: boolean
+  /**
+   * @minimum 0
+   * @maximum 365
+   */
+  campaign_min_days?: number
   quiet_hours_start?: string
   quiet_hours_end?: string
   strip_diacritics?: boolean

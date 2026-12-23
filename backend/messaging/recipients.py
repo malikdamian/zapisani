@@ -1,7 +1,8 @@
-"""Who a message about a visit can go to (DECISIONS.md "SMS / e-mail").
+"""Who a message can go to (DECISIONS.md "SMS / e-mail" and "SMS campaigns").
 
-It needs the client's notification consent for the channel and a usable phone or e-mail;
-otherwise the message is logged as skipped with the reason.
+It needs the client's consent for the channel (to notifications for a message about a visit, to
+marketing for a campaign) and a usable phone or e-mail; otherwise the message is logged as skipped
+with the reason.
 """
 
 from dataclasses import dataclass
@@ -24,26 +25,37 @@ class Skip:
     reason: str
 
 
-def has_notification_consent(client: Client, channel: str) -> bool:
+def has_consent(client: Client, channel: str, purpose: str) -> bool:
     return any(
-        consent.channel == channel
-        and consent.purpose == ConsentPurpose.NOTIFICATIONS
-        and consent.granted
+        consent.channel == channel and consent.purpose == purpose and consent.granted
         for consent in client.current_consents
     )
 
 
+def no_consent_reason(channel: str, purpose: str) -> str:
+    if purpose == ConsentPurpose.MARKETING:
+        return _("No consent to marketing.")
+    if channel == Channel.SMS:
+        return _("No consent to SMS notifications.")
+    return _("No consent to e-mail notifications.")
+
+
 def recipient_for(
-    client: Client, channel: str, *, ignore_consent: bool = False
+    client: Client,
+    channel: str,
+    *,
+    purpose: str = ConsentPurpose.NOTIFICATIONS,
+    ignore_consent: bool = False,
 ) -> Recipient | Skip:
     """The client's phone or e-mail for the channel, or why the message cannot go.
 
     ``ignore_consent`` is for a manual message that someone with ``manage_messaging`` confirmed.
+    Marketing without consent is against the law, so nobody can skip that one.
     """
-    if not ignore_consent and not has_notification_consent(client, channel):
-        if channel == Channel.SMS:
-            return Skip(_("No consent to SMS notifications."))
-        return Skip(_("No consent to e-mail notifications."))
+    if ignore_consent and purpose == ConsentPurpose.MARKETING:
+        raise ValueError("The marketing consent cannot be skipped.")
+    if not ignore_consent and not has_consent(client, channel, purpose):
+        return Skip(no_consent_reason(channel, purpose))
     if channel == Channel.SMS:
         # Imported clients may still have Beautymanago's placeholder for "no phone".
         if not client.phone or client.phone == PLACEHOLDER_PHONE:
