@@ -177,6 +177,7 @@ def planned(booking: Booking, now: dt.datetime | None = None) -> Planned | None:
         if due is not None and now - due > TOO_LATE:
             due = None
     problem = choice.recipient.reason if isinstance(choice.recipient, Skip) else ""
+    # By hand ("Wyślij teraz") the limit of days does not count.
     if not problem and due is not None and recent_thanks(booking, settings, now):
         problem = limit_reason(settings)
     return Planned(due_at=due, channel=choice.channel, problem=problem)
@@ -264,10 +265,23 @@ def cancel_after_visit(booking: Booking) -> None:
     cancel_all(waiting, _("The sale was voided."))
 
 
-def checkout_offers_thanks(booking: Booking) -> bool:
-    """Whether checkout shows "Wyślij podziękowanie" (ticked): the mode and the template are on."""
+@dataclass(frozen=True)
+class CheckoutThanks:
+    """ "Wyślij podziękowanie" at checkout."""
+
+    offered: bool  # the mode and the template are on
+    problem: str = ""  # why this client will not get it, e.g. no consent
+
+
+def checkout_thanks(booking: Booking) -> CheckoutThanks:
     settings = messaging_settings(booking.tenant)
     if settings.after_visit_mode == AfterVisitMode.OFF:
-        return False
+        return CheckoutThanks(offered=False)
     choice = choose_channel(booking, MessageKind.AFTER_VISIT, settings.after_visit_channel)
-    return choice is not None
+    if choice is None:
+        return CheckoutThanks(offered=False)
+    if isinstance(choice.recipient, Skip):
+        return CheckoutThanks(offered=True, problem=choice.recipient.reason)
+    if recent_thanks(booking, settings, timezone.now()):
+        return CheckoutThanks(offered=True, problem=limit_reason(settings))
+    return CheckoutThanks(offered=True)

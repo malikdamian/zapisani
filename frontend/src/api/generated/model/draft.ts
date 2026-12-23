@@ -27,6 +27,8 @@ export interface Draft {
    * @nullable
    */
   received_by: number | null
-  /** Show "Wyślij podziękowanie", ticked: the salon sends a message after visits. */
+  /** Show "Wyślij podziękowanie": the salon sends a message after visits. */
   send_after_visit: boolean
+  /** Why this client will not get that message, e.g. no consent; empty when she will. */
+  after_visit_problem: string
 }

@@ -213,7 +213,10 @@ class DraftSerializer(serializers.Serializer[Any]):
         source="received_by.pk", allow_null=True, help_text="The person of the account, if any."
     )
     send_after_visit = serializers.BooleanField(
-        help_text='Show "Wyślij podziękowanie", ticked: the salon sends a message after visits.'
+        help_text='Show "Wyślij podziękowanie": the salon sends a message after visits.'
+    )
+    after_visit_problem = serializers.CharField(
+        help_text="Why this client will not get that message, e.g. no consent; empty when she will."
     )
 
 

@@ -53,6 +53,7 @@ const draft: Draft = {
   product_discount_pct: '5.00',
   received_by: null,
   send_after_visit: false,
+  after_visit_problem: '',
 }
 const off: ClientDiscount = { on: false, servicePct: 10, productPct: 5 }
 const on: ClientDiscount = { ...off, on: true }

@@ -11,7 +11,12 @@ from bookings.tests.conftest import WARSAW, at
 from clients.models import ConsentChannel
 from core.models import Role
 from messaging import providers
-from messaging.after_visit import create_due_after_visit_messages, planned, planned_time
+from messaging.after_visit import (
+    create_due_after_visit_messages,
+    limit_reason,
+    planned,
+    planned_time,
+)
 from messaging.models import Message, MessageStatus, MessagingSettings
 from messaging.outbox import run_outbox, send_due_messages
 from messaging.templates import messaging_settings, template_for
@@ -255,6 +260,35 @@ def test_checkout_offers_the_thank_you_when_the_mode_is_on(owner, salon):
     off = draft(owner, booking)["send_after_visit"]
 
     assert (on, off) == (True, False)
+
+
+def test_checkout_says_why_the_client_gets_no_thank_you(owner, salon, zofia):
+    booking = visit(salon)
+    ready = draft(owner, booking)
+
+    consent(zofia, "sms", granted=False)
+    refused = draft(owner, booking)
+    zofia.phone = ""
+    zofia.save()
+    no_phone = draft(owner, booking)
+
+    assert (ready["send_after_visit"], ready["after_visit_problem"]) == (True, "")
+    assert refused["send_after_visit"] is True
+    assert refused["after_visit_problem"]
+    assert no_phone["after_visit_problem"]
+
+
+def test_checkout_says_that_the_client_got_a_thank_you_lately(owner, salon, zofia):
+    settings = messaging_settings(salon.tenant)
+    settings.after_visit_min_days = 30
+    settings.save()
+    earlier = visit(salon)
+    checkout(owner, earlier)
+    assert act(owner, earlier, True).status_code == 200
+
+    body = draft(owner, visit(salon, start=at(14)))
+
+    assert body["after_visit_problem"] == limit_reason(settings)
 
 
 def test_unticked_at_checkout_the_visit_gets_no_thank_you(owner, salon, zofia):
