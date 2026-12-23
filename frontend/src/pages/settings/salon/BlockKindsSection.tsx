@@ -1,6 +1,7 @@
 import {
   ActionIcon,
   Badge,
+  Box,
   Button,
   ColorInput,
   ColorSwatch,
@@ -15,6 +16,7 @@ import {
   TextInput,
   VisuallyHidden,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconArrowDown, IconArrowUp, IconPencil, IconPlus } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -37,6 +39,7 @@ const SWATCHES = ['#C8B6E2', '#9AA7B8', '#F2C48D', '#CBD5E1', '#B5E3D8', '#F4C7C
 /** Ustawienia > Kalendarz > Rodzaje blokad (BLK-2): the kinds the calendar's block form offers. */
 export function BlockKindsSection() {
   const { t } = useTranslation()
+  const isPhone = useMediaQuery('(max-width: 48em)')
   const queryClient = useQueryClient()
   const kinds = useSchedulingBlockKindsList()
   const [editing, setEditing] = useState<BlockKind | 'new' | null>(null)
@@ -45,6 +48,8 @@ export function BlockKindsSection() {
     queryClient.invalidateQueries({ queryKey: getSchedulingBlockKindsListQueryKey() })
   const archive = useSchedulingBlockKindsPartialUpdate({ mutation: { onSuccess: refresh } })
   const list = kinds.data ?? []
+  const length = (kind: BlockKind) =>
+    kind.default_minutes ? formatDuration(kind.default_minutes) : t('salon.blockKinds.noLength')
 
   /** Swaps the kind with its neighbour and numbers the list again. */
   const move = async (index: number, step: -1 | 1) => {
@@ -81,12 +86,12 @@ export function BlockKindsSection() {
       ) : kinds.isPending ? (
         <Loader size="sm" />
       ) : (
-        <Table.ScrollContainer minWidth={420}>
-          <Table verticalSpacing="xs">
+        <Box>
+          <Table verticalSpacing="xs" horizontalSpacing={isPhone ? 4 : 'xs'}>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t('salon.blockKinds.name')}</Table.Th>
-                <Table.Th>{t('salon.blockKinds.length')}</Table.Th>
+                <Table.Th visibleFrom="sm">{t('salon.blockKinds.length')}</Table.Th>
                 <Table.Th>{t('salon.blockKinds.active')}</Table.Th>
                 <Table.Th>
                   <VisuallyHidden>{t('salon.blockKinds.actions')}</VisuallyHidden>
@@ -106,12 +111,13 @@ export function BlockKindsSection() {
                         </Badge>
                       )}
                     </Group>
+                    <Text size="xs" c="dimmed" hiddenFrom="sm">
+                      {length(kind)}
+                    </Text>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td visibleFrom="sm">
                     <Text size="sm" c={kind.default_minutes ? undefined : 'dimmed'}>
-                      {kind.default_minutes
-                        ? formatDuration(kind.default_minutes)
-                        : t('salon.blockKinds.noLength')}
+                      {length(kind)}
                     </Text>
                   </Table.Td>
                   <Table.Td>
@@ -127,7 +133,7 @@ export function BlockKindsSection() {
                     />
                   </Table.Td>
                   <Table.Td>
-                    <Group gap={4} justify="flex-end" wrap="nowrap">
+                    <Group gap={isPhone ? 0 : 4} justify="flex-end" wrap="nowrap">
                       <ActionIcon
                         variant="subtle"
                         color="gray"
@@ -160,7 +166,7 @@ export function BlockKindsSection() {
               ))}
             </Table.Tbody>
           </Table>
-        </Table.ScrollContainer>
+        </Box>
       )}
       <Modal
         opened={editing !== null}

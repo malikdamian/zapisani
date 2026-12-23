@@ -17,6 +17,7 @@ import {
   Title,
 } from '@mantine/core'
 import { TimeInput } from '@mantine/dates'
+import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
@@ -72,6 +73,7 @@ export function MessagingSettingsPage() {
 
 function SettingsForm({ saved }: { saved: Settings }) {
   const { t } = useTranslation()
+  const isPhone = useMediaQuery('(max-width: 48em)') ?? false
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState(saved)
   const [testChannel, setTestChannel] = useState<'sms' | 'email' | null>(null)
@@ -141,7 +143,8 @@ function SettingsForm({ saved }: { saved: Settings }) {
 
           <Card title={t('messaging.settings.after.title')}>
             <SegmentedControl
-              w="fit-content"
+              w={isPhone ? '100%' : 'fit-content'}
+              orientation={isPhone ? 'vertical' : 'horizontal'}
               value={draft.after_visit_mode}
               onChange={(value) => set({ after_visit_mode: value as AfterVisitModeEnum })}
               data={AFTER_VISIT_MODES.map((mode) => ({

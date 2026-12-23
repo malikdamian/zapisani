@@ -2,6 +2,7 @@ import {
   Alert,
   Anchor,
   Badge,
+  Box,
   Button,
   Chip,
   Group,
@@ -173,16 +174,20 @@ export function MessageLogPage() {
       {!messages.data && !messages.isError && <Skeleton h={240} />}
       {messages.data && (
         <Paper withBorder radius="md">
-          <Table.ScrollContainer minWidth={860}>
+          <Box>
             <Table verticalSpacing="sm" highlightOnHover>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th w={130}>{t('messageLog.columns.when')}</Table.Th>
-                  <Table.Th w={170}>{t('messageLog.columns.client')}</Table.Th>
-                  <Table.Th w={140}>{t('messageLog.columns.kind')}</Table.Th>
-                  <Table.Th w={70}>{t('messageLog.columns.channel')}</Table.Th>
-                  <Table.Th>{t('messageLog.columns.text')}</Table.Th>
-                  <Table.Th w={150}>{t('messageLog.columns.status')}</Table.Th>
+                  <Table.Th w={{ base: 90, sm: 130 }}>{t('messageLog.columns.when')}</Table.Th>
+                  <Table.Th w={{ lg: 170 }}>{t('messageLog.columns.client')}</Table.Th>
+                  <Table.Th w={140} visibleFrom="sm">
+                    {t('messageLog.columns.kind')}
+                  </Table.Th>
+                  <Table.Th w={70} visibleFrom="sm">
+                    {t('messageLog.columns.channel')}
+                  </Table.Th>
+                  <Table.Th visibleFrom="lg">{t('messageLog.columns.text')}</Table.Th>
+                  <Table.Th w={{ base: 120, sm: 150 }}>{t('messageLog.columns.status')}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -207,7 +212,7 @@ export function MessageLogPage() {
                 )}
               </Table.Tbody>
             </Table>
-          </Table.ScrollContainer>
+          </Box>
         </Paper>
       )}
       {messages.data && messages.data.count > PAGE_SIZE && (
@@ -301,10 +306,19 @@ function LogRow({ row, opened, onToggle }: RowProps) {
       <Table.Td>
         {day ? `${t(`messageLog.days.${day}`)} ${moment.format('H:mm')}` : messageTime(moment)}
       </Table.Td>
-      <Table.Td fw={600}>{clientName(row.client)}</Table.Td>
-      <Table.Td>{t(`visitMessages.kinds.${row.kind}`)}</Table.Td>
-      <Table.Td>{t(`messaging.channels.${row.channel}`)}</Table.Td>
-      <Table.Td maw={0}>
+      <Table.Td>
+        <Text size="sm" fw={600}>
+          {clientName(row.client)}
+        </Text>
+        {/* A phone has no room for these columns. */}
+        <Text size="xs" c="dimmed" hiddenFrom="sm">
+          {t(`visitMessages.kinds.${row.kind}`)} · {t(`messaging.channels.${row.channel}`)}
+        </Text>
+      </Table.Td>
+      <Table.Td visibleFrom="sm">{t(`visitMessages.kinds.${row.kind}`)}</Table.Td>
+      <Table.Td visibleFrom="sm">{t(`messaging.channels.${row.channel}`)}</Table.Td>
+      {/* A tap on the row shows the whole text. */}
+      <Table.Td maw={0} visibleFrom="lg">
         <Text size="sm" c="dimmed" truncate="end">
           {row.text || '–'}
         </Text>

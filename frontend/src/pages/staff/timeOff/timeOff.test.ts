@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Me, StaffMember, TimeOff } from '../../../api/generated/model'
 import { monthDays } from '../schedule/schedule'
-import { canCancel, dayCount, daysOffByCell, requestablePeople } from './timeOff'
+import { canCancel, dayCount, daysOffByCell, requestablePeople, startPerson } from './timeOff'
 
 function row(
   person: number,
@@ -65,6 +65,15 @@ describe('requestablePeople', () => {
     ])
     expect(requestablePeople(me([], 2), people).map((p) => p.id)).toEqual([2])
     expect(requestablePeople(me([], null), people)).toEqual([])
+  })
+})
+
+describe('startPerson', () => {
+  it('is the person chosen in Grafik, or the only one', () => {
+    expect(startPerson([person(1), person(2)], 2)).toBe(2)
+    expect(startPerson([person(1), person(2)], undefined)).toBeUndefined()
+    expect(startPerson([person(1), person(2)], 9)).toBeUndefined()
+    expect(startPerson([person(1)], 9)).toBe(1)
   })
 })
 

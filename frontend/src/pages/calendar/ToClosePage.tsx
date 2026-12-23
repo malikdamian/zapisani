@@ -415,6 +415,7 @@ export function ToClosePage() {
               render: (booking) => (
                 <Stack gap={2}>
                   <Text size="sm">{serviceList(booking, serviceOf)}</Text>
+                  <Box hiddenFrom="lg">{peopleOf(booking)}</Box>
                   {problemsOf(booking)}
                 </Stack>
               ),
@@ -422,6 +423,7 @@ export function ToClosePage() {
             {
               accessor: 'person',
               title: t('toClose.columns.person'),
+              visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.lg})`,
               render: peopleOf,
             },
             {

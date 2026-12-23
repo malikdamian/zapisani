@@ -195,92 +195,101 @@ export function PayrollPage() {
 
       <Group align="flex-start" gap="md" wrap="nowrap">
         <Box style={{ flex: 1, minWidth: 0 }}>
-          <DataTable<PayrollEntry>
-            records={entries}
-            fetching={payroll.isPending}
-            minHeight={entries.length ? undefined : 160}
-            noRecordsText={t('payroll.month.empty')}
-            withTableBorder
-            borderRadius="md"
-            highlightOnHover
-            verticalSpacing="sm"
-            onRowClick={({ record }) => setSelectedId(record.id)}
-            rowStyle={(record) =>
-              record.id === selectedId
-                ? { backgroundColor: 'var(--mantine-color-teal-0)' }
-                : undefined
-            }
-            columns={[
-              {
-                accessor: 'staff_member_name',
-                title: t('payroll.month.columns.person'),
-                render: (entry) => (
-                  <div>
-                    <Text size="sm" fw={600}>
-                      {entry.staff_member_name}
+          {data && entries.length === 0 ? (
+            // The table is wider than a phone and would cut the text off.
+            <Paper withBorder p="xl" radius="md">
+              <Text size="sm" c="dimmed" ta="center">
+                {t('payroll.month.empty')}
+              </Text>
+            </Paper>
+          ) : (
+            <DataTable<PayrollEntry>
+              records={entries}
+              fetching={payroll.isPending}
+              minHeight={entries.length ? undefined : 160}
+              noRecordsText=""
+              withTableBorder
+              borderRadius="md"
+              highlightOnHover
+              verticalSpacing="sm"
+              onRowClick={({ record }) => setSelectedId(record.id)}
+              rowStyle={(record) =>
+                record.id === selectedId
+                  ? { backgroundColor: 'var(--mantine-color-teal-0)' }
+                  : undefined
+              }
+              columns={[
+                {
+                  accessor: 'staff_member_name',
+                  title: t('payroll.month.columns.person'),
+                  render: (entry) => (
+                    <div>
+                      <Text size="sm" fw={600}>
+                        {entry.staff_member_name}
+                      </Text>
+                      <Text size="xs" c="dimmed">
+                        <ContractLabel entry={entry} />
+                      </Text>
+                    </div>
+                  ),
+                  footer: (
+                    <Text size="sm" fw={700}>
+                      {t('payroll.month.total')}
                     </Text>
-                    <Text size="xs" c="dimmed">
-                      <ContractLabel entry={entry} />
+                  ),
+                },
+                {
+                  accessor: 'services_count',
+                  title: t('payroll.month.columns.services'),
+                  visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.md})`,
+                  render: (entry) => (
+                    <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
+                      {entry.services_count} · {formatMoney(entry.services_value)}
                     </Text>
-                  </div>
-                ),
-                footer: (
-                  <Text size="sm" fw={700}>
-                    {t('payroll.month.total')}
-                  </Text>
-                ),
-              },
-              {
-                accessor: 'services_count',
-                title: t('payroll.month.columns.services'),
-                visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.md})`,
-                render: (entry) => (
-                  <Text size="sm" style={{ whiteSpace: 'nowrap' }}>
-                    {entry.services_count} · {formatMoney(entry.services_value)}
-                  </Text>
-                ),
-                footer: (
-                  <Text size="sm" fw={700}>
-                    {totals?.services_count ?? ''}
-                  </Text>
-                ),
-              },
-              ...(
-                [
-                  ['base_salary', 'sm'],
-                  ['commission', 'sm'],
-                  ['gross', 'md'],
-                ] as const
-              ).map(([field, breakpoint]) => ({
-                accessor: field,
-                title: t(`payroll.month.columns.${field}`),
-                textAlign: 'right' as const,
-                visibleMediaQuery: (theme: { breakpoints: Record<string, string> }) =>
-                  `(min-width: ${theme.breakpoints[breakpoint]})`,
-                render: (entry: PayrollEntry) => amount(entry[field]),
-                footer: total(totals?.[field]),
-              })),
-              ...(['zus', 'tax', 'net'] as const).map((field) => ({
-                accessor: field,
-                title: t(`payroll.month.columns.${field}`),
-                textAlign: 'right' as const,
-                render: (entry: PayrollEntry) =>
-                  amount(entry[field], entry[`${field}_correction`] != null),
-                footer: total(totals?.[field]),
-              })),
-              {
-                accessor: 'cost',
-                title: t('payroll.month.columns.cost'),
-                textAlign: 'right',
-                render: (entry) => (
-                  <Text size="sm" fw={700} ta="right" style={{ whiteSpace: 'nowrap' }}>
-                    {formatMoney(entry.cost)}
-                  </Text>
-                ),
-                footer: total(totals?.cost),
-              },
-            ]}
-          />
+                  ),
+                  footer: (
+                    <Text size="sm" fw={700}>
+                      {totals?.services_count ?? ''}
+                    </Text>
+                  ),
+                },
+                ...(
+                  [
+                    ['base_salary', 'sm'],
+                    ['commission', 'sm'],
+                    ['gross', 'md'],
+                  ] as const
+                ).map(([field, breakpoint]) => ({
+                  accessor: field,
+                  title: t(`payroll.month.columns.${field}`),
+                  textAlign: 'right' as const,
+                  visibleMediaQuery: (theme: { breakpoints: Record<string, string> }) =>
+                    `(min-width: ${theme.breakpoints[breakpoint]})`,
+                  render: (entry: PayrollEntry) => amount(entry[field]),
+                  footer: total(totals?.[field]),
+                })),
+                ...(['zus', 'tax', 'net'] as const).map((field) => ({
+                  accessor: field,
+                  title: t(`payroll.month.columns.${field}`),
+                  textAlign: 'right' as const,
+                  render: (entry: PayrollEntry) =>
+                    amount(entry[field], entry[`${field}_correction`] != null),
+                  footer: total(totals?.[field]),
+                })),
+                {
+                  accessor: 'cost',
+                  title: t('payroll.month.columns.cost'),
+                  textAlign: 'right',
+                  render: (entry) => (
+                    <Text size="sm" fw={700} ta="right" style={{ whiteSpace: 'nowrap' }}>
+                      {formatMoney(entry.cost)}
+                    </Text>
+                  ),
+                  footer: total(totals?.cost),
+                },
+              ]}
+            />
+          )}
           <Text size="xs" c="dimmed" mt="xs">
             {t('payroll.month.note')}
           </Text>

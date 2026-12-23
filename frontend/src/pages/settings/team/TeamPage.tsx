@@ -118,8 +118,8 @@ export function TeamPage() {
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t('team.columns.person')}</Table.Th>
-                <Table.Th visibleFrom="sm">{t('team.columns.role')}</Table.Th>
-                <Table.Th visibleFrom="sm">{t('team.columns.status')}</Table.Th>
+                <Table.Th visibleFrom="lg">{t('team.columns.role')}</Table.Th>
+                <Table.Th visibleFrom="lg">{t('team.columns.status')}</Table.Th>
                 <Table.Th w={60}>
                   <VisuallyHidden>{t('team.columns.actions')}</VisuallyHidden>
                 </Table.Th>
@@ -186,14 +186,14 @@ function MemberRow({ member, actions, onAction }: RowProps) {
             {member.email}
           </Text>
         )}
-        {/* Phones have no room for the role and status columns. */}
-        <Group gap="xs" mt={4} hiddenFrom="sm">
+        {/* Phones and tablets have no room for the role and status columns. */}
+        <Group gap="xs" mt={4} hiddenFrom="lg">
           <Text size="sm">{role}</Text>
           {status}
         </Group>
       </Table.Td>
-      <Table.Td visibleFrom="sm">{role}</Table.Td>
-      <Table.Td visibleFrom="sm">{status}</Table.Td>
+      <Table.Td visibleFrom="lg">{role}</Table.Td>
+      <Table.Td visibleFrom="lg">{status}</Table.Td>
       <Table.Td>
         {actions.length > 0 && (
           <Menu position="bottom-end" withinPortal>

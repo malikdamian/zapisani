@@ -8,10 +8,12 @@ import {
   canEdit,
   cellErrors,
   changeCells,
+  chosenPerson,
   hourLabel,
   minutesByPerson,
   monthDays,
   monthOpening,
+  personSearch,
   peopleByDay,
   presets,
   scheduledPeople,
@@ -257,5 +259,13 @@ describe('withCells', () => {
     expect([...withCells(selected, ['1:b', '1:c'], true)]).toEqual(['1:a', '1:b', '1:c'])
     expect([...withCells(selected, ['1:b', '1:c'], false)]).toEqual(['1:a'])
     expect(selected.size).toBe(2)
+  })
+})
+
+describe('chosenPerson', () => {
+  it('reads the person from the address, and nothing else', () => {
+    expect(chosenPerson(new URLSearchParams(personSearch(3)))).toBe(3)
+    expect(chosenPerson(new URLSearchParams(personSearch(undefined)))).toBeUndefined()
+    expect(chosenPerson(new URLSearchParams('?person=ania'))).toBeUndefined()
   })
 })

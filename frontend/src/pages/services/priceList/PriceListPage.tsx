@@ -20,7 +20,8 @@ import {
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconChevronDown, IconChevronRight, IconSearch } from '@tabler/icons-react'
-import { useState } from 'react'
+import type { TFunction } from 'i18next'
+import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { MoveDirectionEnum, Service, ServiceCategory } from '../../../api/generated/model'
@@ -322,13 +323,14 @@ function CategorySection({
     actions,
     services: category.services,
   }
+  const reordering = useContext(ReorderContext)
   const ids = services.map((service) => service.id)
   const tickedHere = ids.filter((id) => selection?.ids.has(id)).length
 
   return (
     <Paper withBorder p="md">
       <Group justify="space-between" wrap="nowrap">
-        <Group gap="xs" wrap="nowrap">
+        <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
           {selection && ids.length > 0 && (
             <Checkbox
               size="xs"
@@ -349,10 +351,15 @@ function CategorySection({
           >
             {expanded ? <IconChevronDown size={16} /> : <IconChevronRight size={16} />}
           </ActionIcon>
-          <Text fw={600} size="lg" c={category.is_archived ? 'dimmed' : undefined}>
+          <Text
+            fw={600}
+            size="lg"
+            c={category.is_archived ? 'dimmed' : undefined}
+            style={{ minWidth: 0, overflowWrap: 'anywhere' }}
+          >
             {category.name}
           </Text>
-          <Text size="sm" c="dimmed">
+          <Text size="sm" c="dimmed" style={{ flex: 'none' }}>
             {t('services.count', { count: active })}
           </Text>
           {category.is_archived && (
@@ -389,13 +396,18 @@ function CategorySection({
                   <Table.Tr>
                     {selection && <Table.Th w={36} />}
                     <Table.Th>{t('services.columns.name')}</Table.Th>
-                    <Table.Th w={110}>{t('services.columns.duration')}</Table.Th>
+                    <Table.Th w={110} visibleFrom="lg">
+                      {t('services.columns.duration')}
+                    </Table.Th>
                     <Table.Th w={130} ta="right">
                       {t('services.columns.price')}
                     </Table.Th>
-                    <Table.Th w={160}>{t('services.columns.station')}</Table.Th>
-                    <Table.Th w={160}>{t('services.columns.staff')}</Table.Th>
-                    <Table.Th w={120} />
+                    <Table.Th w={160} visibleFrom="lg">
+                      {t('services.columns.station')}
+                    </Table.Th>
+                    <Table.Th w={{ base: 155, lg: 200 }}>{t('services.columns.staff')}</Table.Th>
+                    {/* Room for the arrows of "Zmień kolejność" at their touch size. */}
+                    <Table.Th w={reordering ? 160 : 68} />
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -507,6 +519,16 @@ function StaffCount({
   )
 }
 
+/** The duration and station in one line, for screens without their columns. */
+function serviceDetails(t: TFunction, service: Service, station: string | undefined): string {
+  return [
+    service.duration_minutes ? formatDuration(service.duration_minutes) : t('services.noDuration'),
+    station,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
 function ServiceTableRow(props: RowProps) {
   const { service, stationNames } = props
   const { t, menu, moves, edit } = useServiceRow(props)
@@ -521,13 +543,17 @@ function ServiceTableRow(props: RowProps) {
       )}
       <Table.Td>
         <ServiceName service={service} />
+        {/* A tablet has no room for the duration and station columns (UXR-7). */}
+        <Text size="xs" c="dimmed" hiddenFrom="lg">
+          {serviceDetails(t, service, station)}
+        </Text>
         {service.description && (
           <Text size="xs" c="dimmed" lineClamp={1}>
             {service.description}
           </Text>
         )}
       </Table.Td>
-      <Table.Td style={{ whiteSpace: 'nowrap' }}>
+      <Table.Td visibleFrom="lg" style={{ whiteSpace: 'nowrap' }}>
         {service.duration_minutes ? (
           formatDuration(service.duration_minutes)
         ) : (
@@ -539,7 +565,7 @@ function ServiceTableRow(props: RowProps) {
       <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
         {formatPrice(service.price, service.price_max)}
       </Table.Td>
-      <Table.Td>{station ?? ''}</Table.Td>
+      <Table.Td visibleFrom="lg">{station ?? ''}</Table.Td>
       <Table.Td>
         <StaffCount service={service} names={props.staffNames} />
       </Table.Td>
@@ -557,10 +583,6 @@ function ServiceCardRow(props: RowProps) {
   const { service, stationNames } = props
   const { t, menu, moves, edit } = useServiceRow(props)
   const station = service.resource_type ? stationNames.get(service.resource_type) : undefined
-  const details = [
-    service.duration_minutes ? formatDuration(service.duration_minutes) : t('services.noDuration'),
-    station,
-  ].filter(Boolean)
 
   return (
     <Group
@@ -579,7 +601,7 @@ function ServiceCardRow(props: RowProps) {
         <ServiceName service={service} />
         <Group gap="xs">
           <Text size="xs" c="dimmed">
-            {details.join(' · ')}
+            {serviceDetails(t, service, station)}
           </Text>
           <StaffCount service={service} names={props.staffNames} size="xs" />
         </Group>

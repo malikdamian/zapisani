@@ -97,6 +97,7 @@ function Phone({ client }: { client: Client }) {
           color="yellow"
           variant="light"
           size="sm"
+          style={{ flex: 'none' }}
           title={client.same_phone.map(clientName).join(', ')}
         >
           {t('clients.samePhone')}

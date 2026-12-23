@@ -16,6 +16,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import { ApiError, apiErrorMessages } from '../../../api/client'
 import type { CopyReport, ShiftCellRequest } from '../../../api/generated/model'
@@ -41,6 +42,7 @@ import {
   canEdit,
   cellKey,
   cellErrors,
+  chosenPerson,
   fullName,
   minutesByPerson,
   monthDays,
@@ -59,6 +61,8 @@ export function SchedulePage() {
   const queryClient = useQueryClient()
   const [month, setMonth] = useState(() => dayjs().format('YYYY-MM'))
   const [errors, setErrors] = useState<string[]>([])
+  const [params, setParams] = useSearchParams()
+  const choosePerson = (person: number) => setParams({ person: String(person) }, { replace: true })
   const people = useStaffMembersList()
   const hours = useSchedulingOpeningHoursList()
   const closedDays = useSchedulingClosedDaysList()
@@ -242,11 +246,17 @@ export function SchedulePage() {
           <Box visibleFrom="sm" key={`grid-${month}`}>
             <ScheduleGrid
               {...view}
+              onPerson={choosePerson}
               perDay={seesAllSchedules(me) ? peopleByDay(worked) : undefined}
             />
           </Box>
           <Box hiddenFrom="sm">
-            <PersonMonth {...view} ownPerson={me.staff_member} />
+            <PersonMonth
+              {...view}
+              key={month}
+              chosen={chosenPerson(params) ?? me.staff_member}
+              onChoose={choosePerson}
+            />
           </Box>
         </>
       )}
