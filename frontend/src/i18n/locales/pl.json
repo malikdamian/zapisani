@@ -488,6 +488,7 @@
       "edit": "Zmień grafik: {{name}}",
       "fromWarning": "Zmień grafik"
     },
+    "moreTools": "Więcej: blokada, filtry i pomoc",
     "hideSide": "Ukryj kalendarz miesiąca",
     "showSide": "Pokaż kalendarz miesiąca",
     "part": "Usługa {{index}} z {{count}} tej wizyty",
@@ -512,7 +513,6 @@
       "people": "Czyj miesiąc pokazać",
       "everyone": "Wszyscy",
       "closed": "nieczynne",
-      "count": "{{name}} {{count}}",
       "absence": "{{name}} · {{absence}}",
       "summary": "{{visits}} · {{free}}",
       "free": "wolne {{time}}",
@@ -529,6 +529,8 @@
       "cancelled": "Odwołane"
     },
     "peopleFilter": {
+      "short": "Osoby",
+      "shortSome": "{{count}} z {{total}}",
       "label": "Osoby w widoku dnia",
       "all": "Wszystkie osoby",
       "some": "Osoby: {{count}} z {{total}}",
@@ -553,6 +555,7 @@
     "legend": {
       "title": "Statusy",
       "open": "Pomoc: statusy i przesuwanie wizyt",
+      "help": "Pomoc",
       "scheduled": "Zaplanowana",
       "confirmed": "Potwierdzona",
       "completed": "Zakończona (wyblakła)",

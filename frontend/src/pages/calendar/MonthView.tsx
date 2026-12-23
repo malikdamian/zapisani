@@ -123,7 +123,7 @@ function DayCell({ day, today, lines, onOpen }: CellProps) {
   const text = (line: MonthLine) => {
     switch (line.kind) {
       case 'visits':
-        return t('calendar.monthView.count', { name: line.person.first_name, count: line.visits })
+        return line.person.first_name
       case 'absent':
         return t('calendar.monthView.absence', {
           name: line.person.first_name,
@@ -183,6 +183,12 @@ function DayCell({ day, today, lines, onOpen }: CellProps) {
           <Text size="xs" truncate>
             {text(line)}
           </Text>
+          {/* Apart from the name, so a long one never hides it. */}
+          {line.kind === 'visits' && (
+            <Text size="xs" fw={600} style={{ flex: 'none' }}>
+              {line.visits}
+            </Text>
+          )}
         </Group>
       ))}
     </UnstyledButton>

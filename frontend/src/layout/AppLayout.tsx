@@ -23,13 +23,22 @@ export function AppLayout() {
   const me = useCurrentUser()
   const [menuOpened, menu] = useDisclosure()
   const queryClient = useQueryClient()
-  // Folded to icons on a laptop to give the calendar more width (FIX-5, UX-2); remembered per
-  // person. A phone opens the whole menu.
-  const menuKey = `zapisani.menuHidden.${me.id}`
-  const [menuHidden, setMenuHidden] = useState(() => localStorage.getItem(menuKey) === '1')
+  // Folded to icons to give the calendar more width (FIX-5, UX-2); remembered per person, apart
+  // for a tablet in portrait, where it starts folded (UXR-2). A phone opens the whole menu.
+  const narrow = useMediaQuery('(max-width: 64em)', false, { getInitialValueInEffect: false })
+  const keys = {
+    wide: `zapisani.menuHidden.${me.id}`,
+    narrow: `zapisani.menuHidden.narrow.${me.id}`,
+  }
+  const [folded, setFolded] = useState(() => ({
+    wide: localStorage.getItem(keys.wide) === '1',
+    narrow: localStorage.getItem(keys.narrow) !== '0',
+  }))
+  const size = narrow ? 'narrow' : 'wide'
+  const menuHidden = folded[size]
   const toggleMenu = () => {
-    localStorage.setItem(menuKey, menuHidden ? '0' : '1')
-    setMenuHidden(!menuHidden)
+    localStorage.setItem(keys[size], menuHidden ? '0' : '1')
+    setFolded({ ...folded, [size]: !menuHidden })
   }
   const isPhone = useMediaQuery('(max-width: 48em)') ?? false
   const rail = menuHidden && !isPhone

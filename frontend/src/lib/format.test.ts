@@ -19,6 +19,7 @@ import {
   formatMonthTitle,
   formatMonthRange,
   formatPercent,
+  formatShortWeek,
   formatPersonName,
   formatPhone,
   formatPrice,
@@ -62,6 +63,12 @@ describe('dates', () => {
     expect(formatDayTitle('2026-12-12')).toBe('Sobota, 12 grudnia 2026')
     expect(formatDayHeading('2026-12-12', '2026-12-22')).toBe('Sobota, 12 grudnia')
     expect(formatDayHeading('2027-01-01', '2026-12-22')).toBe('Piątek, 1 stycznia 2027')
+    expect(formatDayHeading('2026-12-12', '2026-12-22', { short: true })).toBe('So, 12 grudnia')
+  })
+
+  it('shortens a week', () => {
+    expect(formatShortWeek('2026-12-21', '2026-12-27')).toBe('21–27.12')
+    expect(formatShortWeek('2026-12-28', '2027-01-03')).toBe('28.12–3.01')
   })
 
   it('shows dates in the Warsaw time zone', () => {

@@ -13,6 +13,19 @@
   border-radius: var(--mantine-radius-sm);
 }
 
+/* A team of five fits a tablet in portrait; more people scroll sideways. */
+@media (max-width: 75em) {
+  .calendar :global(.rbc-time-view-resources .rbc-day-slot),
+  .calendar :global(.rbc-time-view-resources .rbc-time-header-content) {
+    /* A pixel more than the column: the headers overlap by their border. */
+    min-width: 117px;
+  }
+
+  .calendar :global(.rbc-time-view-resources .rbc-header) {
+    width: 100%;
+  }
+}
+
 /* Visits are never all-day, so the row under the column headers stays empty. */
 .calendar :global(.rbc-allday-cell) {
   display: none;

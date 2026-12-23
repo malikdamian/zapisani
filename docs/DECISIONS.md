@@ -595,9 +595,15 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - The grid gets the most room (FIX-5, UX-1): tabs, actions and the toolbar fit in two compact
   rows, also at 1366 px with the menu open, and the grid ends at the bottom of the window, so the
   page does not scroll. The status filter is in "Filtry", which names a filter other than all;
-  the help for dragging is in the "?" legend. The shown day is large and opens a date picker, and
-  the month picker column can be hidden and the main menu folded to icons (remembered per person). The month view
-  picks its person in a list, like the other views. The app name in the header opens the calendar and reloads its data.
+  the help for dragging is in the "?" legend. The shown day is large and opens a date picker;
+  the month picker column is hidden until somebody shows it, and the main menu can be folded to
+  icons (both remembered per person). The month view picks its person in a list, like the other
+  views. The app name in the header opens the calendar and reloads its data.
+- Tablet in portrait (UXR-2): the main menu starts folded (remembered apart from the wide screen),
+  the toolbar is one row with short names, and "Dodaj blokadę", the status filter and the legend are
+  in its "…" menu. Five people fit at 820 px; more scroll sideways inside the grid.
+- A tap or a click on a free slot opens the same menu ("Nowa wizyta", "Dodaj blokadę") with the
+  day, the quarter of an hour and the person filled in; scrolling does not open it.
 - A click on a person's column header (day view) opens that day's shift, for whoever may edit
   her schedule; a "no shift" or "outside the schedule" warning in the visit form offers the same
   editor (FIX-6). Shifts and visits are half-open ranges: a visit may end when the shift ends.
