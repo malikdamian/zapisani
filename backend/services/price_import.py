@@ -26,6 +26,7 @@ from core.models import Tenant
 from core.ordering import next_position
 
 from .models import ResourceType, Service, ServiceCategory, ServiceVatRate
+from .package_vat import check_package_vat
 
 MAX_IMPORT_SIZE = 5 * 1024 * 1024
 MAX_IMPORT_ROWS = 2000
@@ -425,6 +426,7 @@ def apply_import(tenant: Tenant, rows: list[dict[str, Any]]) -> ImportReport:
     tenant. A service is found by its code, otherwise by its category and name.
     """
     report = ImportReport()
+    updated: list[int] = []
     with transaction.atomic():
         categories = {
             key(category.name): category
@@ -465,8 +467,10 @@ def apply_import(tenant: Tenant, rows: list[dict[str, Any]]) -> ImportReport:
                 report.created += 1
             elif _update(service, category, row):
                 report.updated += 1
+                updated.append(service.pk)
             else:
                 report.unchanged += 1
+        check_package_vat(tenant, updated, "rows")
     return report
 
 

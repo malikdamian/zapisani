@@ -12,4 +12,6 @@ export interface RemovalState {
   visits_to_check_out: number
   /** Codes of vouchers she can still use: a warning, they stay valid by the code. */
   unused_vouchers: string[]
+  /** Names of karnety with treatments left: a warning, nobody will find them by her name. */
+  active_packages: string[]
 }

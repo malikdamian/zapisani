@@ -488,3 +488,27 @@ ROWS_AS_PREVIEW = [
 def test_anonymous_people_cannot_import(client):
     assert client.post(PREVIEW).status_code in (401, 403)
     assert client.post(IMPORT).status_code in (401, 403)
+
+
+def test_an_import_cannot_mix_the_vat_rates_of_a_karnet(owner, cabinet, tenant_a):
+    from sales.models import PackageOffer
+
+    rows = chosen(preview(owner))
+    run_import(owner, rows)
+    services = list(Service.objects.order_by("pk")[:2])
+    for service in services:
+        service.vat_rate = "8"
+        service.save()
+    offer = PackageOffer.objects.create(tenant=tenant_a, name="Duet", treatments=4, price=400)
+    offer.services.set(services)
+    codes = {service.external_id for service in services}
+    of_offer = [row | {"vat_rate": "8"} for row in rows if row["external_id"] in codes]
+    one = [of_offer[0] | {"vat_rate": "23"}, of_offer[1]]
+
+    refused = owner.post(IMPORT, {"rows": one}, format="json")
+
+    assert "Duet" in refused.json()["rows"][0]
+    assert set(Service.objects.filter(pk__in=[s.pk for s in services]).values_list("vat_rate")) == {
+        ("8",)
+    }
+    run_import(owner, [row | {"vat_rate": "23"} for row in of_offer])

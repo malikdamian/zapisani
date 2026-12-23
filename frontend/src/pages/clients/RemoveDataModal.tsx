@@ -82,16 +82,25 @@ function Content({ client, onClose }: Omit<Props, 'opened'>) {
       </Stack>
     )
   }
-  return <RemovalForm client={client} vouchers={state.data.unused_vouchers} onClose={onClose} />
+  return (
+    <RemovalForm
+      client={client}
+      vouchers={state.data.unused_vouchers}
+      packages={state.data.active_packages}
+      onClose={onClose}
+    />
+  )
 }
 
 function RemovalForm({
   client,
   vouchers,
+  packages,
   onClose,
 }: {
   client: Client
   vouchers: RemovalState['unused_vouchers']
+  packages: RemovalState['active_packages']
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -145,6 +154,14 @@ function RemovalForm({
             {t('clients.removeData.vouchers', {
               count: vouchers.length,
               codes: vouchers.join(', '),
+            })}
+          </Alert>
+        )}
+        {packages.length > 0 && (
+          <Alert color="orange">
+            {t('clients.removeData.packages', {
+              count: packages.length,
+              names: packages.join(', '),
             })}
           </Alert>
         )}

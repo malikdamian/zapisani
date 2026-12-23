@@ -121,6 +121,7 @@ class RemovalState:
     planned_visits: int
     visits_to_check_out: int
     unused_vouchers: list[str]
+    active_packages: list[str]
 
     @property
     def problems(self) -> list[str]:
@@ -137,22 +138,26 @@ def removal_state(client: Client) -> RemovalState:
     from bookings.models import Booking
     from bookings.visits import EDITABLE_STATUSES
     from finance.recurring import tenant_today
-    from sales.models import Voucher, VoucherStatus
+    from sales.models import Package, Voucher, VoucherStatus
+    from sales.packages import active, with_counts
     from sales.vouchers import with_status
 
     open_visits = Booking.objects.filter(client=client, status__in=EDITABLE_STATUSES)
     planned = open_visits.filter(items__starts_at__gte=timezone.now()).distinct().count()
+    today = tenant_today(client.tenant)
+    packages = active(with_counts(Package.objects.filter(client=client)), today)
     vouchers = with_status(
         Voucher.objects.filter(
             Q(recipient=client) | Q(buyer=client, recipient=None, recipient_name="")
         ),
         VoucherStatus.ACTIVE,
-        tenant_today(client.tenant),
+        today,
     )
     return RemovalState(
         planned_visits=planned,
         visits_to_check_out=open_visits.count() - planned,
         unused_vouchers=list(vouchers.order_by("code").values_list("code", flat=True)),
+        active_packages=list(packages.order_by("valid_until", "pk").values_list("name", flat=True)),
     )
 
 
