@@ -9,6 +9,7 @@ import {
   clientName,
   consentValues,
   exportParams,
+  neverAskedForPromotions,
   filtersToSearchParams,
   monthOptions,
   parseFilters,
@@ -26,6 +27,7 @@ describe('filters', () => {
       search: 'lucja',
       tags: [3, 5],
       withAlert: true,
+      noSmsMarketing: false,
       archived: true,
       page: 2,
       order: '-last_visit_at' as const,
@@ -42,6 +44,7 @@ describe('filters', () => {
       search: '',
       tags: [],
       withAlert: false,
+      noSmsMarketing: false,
       archived: false,
       page: 1,
       order: 'name',
@@ -149,7 +152,37 @@ describe('birthday', () => {
   })
 })
 
+describe('neverAskedForPromotions', () => {
+  const answer = (granted: boolean, recorded_at: string | null) =>
+    client({
+      consents: [
+        { channel: 'sms', purpose: 'marketing', granted, recorded_at, recorded_by: null },
+        {
+          channel: 'sms',
+          purpose: 'notifications',
+          granted: true,
+          recorded_at: '2026-12-01T10:00:00Z',
+          recorded_by: null,
+        },
+      ],
+    })
+
+  it('is true only until the client answers, also with a no', () => {
+    expect(neverAskedForPromotions(answer(false, null))).toBe(true)
+    expect(neverAskedForPromotions(answer(false, '2026-12-01T10:00:00Z'))).toBe(false)
+    expect(neverAskedForPromotions(answer(true, '2026-12-01T10:00:00Z'))).toBe(false)
+  })
+})
+
 describe('exportParams', () => {
+  it('exports only the clients without the consent when the list shows them', () => {
+    const filters = parseFilters(new URLSearchParams('noSmsMarketing=1'))
+
+    expect(filtersToSearchParams(filters).toString()).toBe('noSmsMarketing=1')
+    expect(apiParams(filters).sms_marketing).toBe(false)
+    expect(exportParams(filters).sms_marketing).toBe(false)
+  })
+
   it('exports what the list shows, on every page', () => {
     const filters = parseFilters(new URLSearchParams('search=lis&tag=2&page=3'))
 

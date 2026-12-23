@@ -874,6 +874,11 @@
     }
   },
   "visitPanel": {
+    "promotions": {
+      "ask": "Zapytaj o zgodę na promocje SMS-em",
+      "agrees": "Zgadza się",
+      "refuses": "Nie zgadza się"
+    },
     "more": "Więcej działań: {{name}}",
     "price": "Cena",
     "changePrice": "Zmień cenę: {{service}}",
@@ -1360,6 +1365,7 @@
     "searchHint": "Szukanie pomija wielkość liter i polskie znaki oraz działa na fragmencie numeru (np. ostatnie 4 cyfry).",
     "filters": {
       "withAlert": "Z ważną informacją",
+      "noSmsMarketing": "Bez zgody na promocje (SMS)",
       "tag": "Tag: {{name}}",
       "archived": "Archiwalne"
     },

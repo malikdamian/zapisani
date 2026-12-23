@@ -52,6 +52,7 @@ import { staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
 import { ItemPrice } from './ItemPrice'
 import { canDrag } from './move'
+import { PromotionConsent } from './PromotionConsent'
 import { readsVisits } from './refresh'
 import { canBook } from './visitForm'
 import { VisitMessages } from './VisitMessages'
@@ -287,6 +288,7 @@ export function VisitPanel({
       )}
 
       {booking.sale && <SaleSummary sale={booking.sale} />}
+      <PromotionConsent booking={booking} />
 
       {canBook(me) &&
         booking.status !== 'cancelled_salon' &&
