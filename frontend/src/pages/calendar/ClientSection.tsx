@@ -15,7 +15,10 @@ import { IconAlertTriangle, IconPlus, IconSearch } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useBookingsQuickSearchList } from '../../api/generated/bookings/bookings'
 import { useClientsList } from '../../api/generated/clients/clients'
+import { readsClients } from '../../auth/access'
+import { useCurrentUser } from '../../auth/useMe'
 import { formatPhone } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import type { NewClient, VisitClient } from './newClient'
@@ -39,10 +42,22 @@ export function ClientSection({
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [query] = useDebouncedValue(search.trim(), 250)
+  const me = useCurrentUser()
+  const searching = !client && query.length >= 2
+  const listed = readsClients(me)
   const found = useClientsList(
     { search: query, is_archived: false, page_size: 5 },
-    { query: { enabled: !client && query.length >= 2 } },
+    { query: { enabled: searching && listed } },
   )
+  // Whoever books only her own visits has the search, but not the client list (UXR-4).
+  const quick = useBookingsQuickSearchList(
+    { q: query },
+    { query: { enabled: searching && !listed } },
+  )
+  const results: (VisitClient & { visit_count?: number })[] = listed
+    ? (found.data?.results ?? [])
+    : (quick.data ?? []).map((result) => result.client)
+  const canAdd = me.permissions.includes('manage_clients')
   const phone = phoneFromSearch(search)
   const edit = (changes: Partial<NewClient>) =>
     newClient && onNewClient({ ...newClient, ...changes })
@@ -156,7 +171,7 @@ export function ClientSection({
       {query.length >= 2 && (
         <Paper withBorder>
           <Stack gap={0}>
-            {(found.data?.results ?? []).map((item) => (
+            {results.map((item) => (
               <UnstyledButton key={item.id} p="xs" onClick={() => onClient(item)}>
                 <Group justify="space-between" wrap="nowrap">
                   <Text size="sm" fw={500}>
@@ -166,33 +181,42 @@ export function ClientSection({
                     <Text size="sm" c="dimmed">
                       {item.phone ? formatPhone(item.phone) : ''}
                     </Text>
-                    <Text size="xs" c="dimmed">
-                      {t('visit.clientVisits', { count: item.visit_count })}
-                    </Text>
+                    {item.visit_count !== undefined && (
+                      <Text size="xs" c="dimmed">
+                        {t('visit.clientVisits', { count: item.visit_count })}
+                      </Text>
+                    )}
                   </Group>
                 </Group>
               </UnstyledButton>
             ))}
-            <UnstyledButton
-              p="xs"
-              onClick={() =>
-                onNewClient({
-                  ...nameFromSearch(search),
-                  phone,
-                  email: '',
-                  alert: '',
-                  sms: true,
-                  marketing: false,
-                })
-              }
-            >
-              <Group gap={6}>
-                <IconPlus size={16} />
-                <Text size="sm" c="brand.7" fw={500}>
-                  {phone ? t('visit.newClientWithPhone', { phone }) : t('visit.newClient')}
-                </Text>
-              </Group>
-            </UnstyledButton>
+            {!canAdd && (
+              <Text size="xs" c="dimmed" p="xs">
+                {t('visit.newClientAsk')}
+              </Text>
+            )}
+            {canAdd && (
+              <UnstyledButton
+                p="xs"
+                onClick={() =>
+                  onNewClient({
+                    ...nameFromSearch(search),
+                    phone,
+                    email: '',
+                    alert: '',
+                    sms: true,
+                    marketing: false,
+                  })
+                }
+              >
+                <Group gap={6}>
+                  <IconPlus size={16} />
+                  <Text size="sm" c="brand.7" fw={500}>
+                    {phone ? t('visit.newClientWithPhone', { phone }) : t('visit.newClient')}
+                  </Text>
+                </Group>
+              </UnstyledButton>
+            )}
           </Stack>
         </Paper>
       )}

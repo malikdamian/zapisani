@@ -1,4 +1,5 @@
 import type { PermissionEnum } from '../api/generated/model'
+import { BOOKS_VISITS, READS_CLIENTS } from '../auth/access'
 import { financeTabs } from '../pages/finance/tabs'
 
 export type ModuleKey =
@@ -27,8 +28,13 @@ export type AppModule = {
 // Modules add their permissions and `ready` when they are built; menuGroups orders the menu.
 export const modules: AppModule[] = [
   { key: 'calendar', path: '/calendar', ready: true },
-  { key: 'clients', path: '/clients', ready: true },
-  { key: 'services', path: '/services', ready: true },
+  { key: 'clients', path: '/clients', anyOf: READS_CLIENTS, ready: true },
+  {
+    key: 'services',
+    path: '/services',
+    anyOf: ['manage_services', 'view_all_bookings', ...BOOKS_VISITS],
+    ready: true,
+  },
   { key: 'staff', path: '/staff', ready: true },
   {
     key: 'payroll',
@@ -79,22 +85,30 @@ export function visibleModules(permissions: readonly PermissionEnum[]): AppModul
   )
 }
 
-export type MenuItem = Omit<AppModule, 'key'> & { key: ModuleKey | 'cashDesk' }
+/** Whoever plans or manages the team; for others the module holds only their own schedule. */
+export const TEAM: PermissionEnum[] = ['view_all_schedules', 'edit_all_schedules', 'manage_staff']
+
+export type MenuItem = Omit<AppModule, 'key'> & { key: ModuleKey | 'cashDesk' | 'mySchedule' }
 export type MenuGroup = { key: 'daily' | 'salon' | 'money' | 'settings'; items: MenuItem[] }
 
 // What people open every day comes first (UX-2).
 const MENU: { key: MenuGroup['key']; items: MenuItem['key'][] }[] = [
   { key: 'daily', items: ['calendar', 'clients', 'cashDesk', 'vouchers'] },
-  { key: 'salon', items: ['services', 'staff', 'messages'] },
+  { key: 'salon', items: ['services', 'staff', 'mySchedule', 'messages'] },
   { key: 'money', items: ['finance', 'payroll', 'reports'] },
   { key: 'settings', items: ['settings'] },
 ]
 
 /** The side menu: the groups with something the person may open. */
 export function menuGroups(permissions: readonly PermissionEnum[]): MenuGroup[] {
-  const items: MenuItem[] = visibleModules(permissions)
+  const items = visibleModules(permissions)
     // With Kasa alone, Finanse would lead to the same page as the Kasa entry.
     .filter((module) => module.key !== 'finance' || permissions.includes('view_finance'))
+    .map((module): MenuItem =>
+      module.key === 'staff' && !hasAnyPermission(permissions, TEAM)
+        ? { ...module, key: 'mySchedule' }
+        : module,
+    )
   if (hasAnyPermission(permissions, financeTabs.cashDesk.anyOf)) {
     items.push({ key: 'cashDesk', path: financeTabs.cashDesk.path, ready: true })
   }

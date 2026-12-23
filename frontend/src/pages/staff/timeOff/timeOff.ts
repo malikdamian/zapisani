@@ -40,7 +40,6 @@ export const plansEveryone = (me: Me) => me.permissions.includes('edit_all_sched
 export function requestablePeople(me: Me, people: readonly StaffMember[]): StaffMember[] {
   const active = people.filter((person) => person.is_active)
   if (plansEveryone(me)) return active
-  if (!me.permissions.includes('edit_own_schedule')) return []
   return active.filter((person) => person.id === me.staff_member)
 }
 
@@ -49,6 +48,7 @@ export function requestablePeople(me: Me, people: readonly StaffMember[]): Staff
 export function canCancel(me: Me, row: TimeOff, today: string): boolean {
   if (row.status !== 'requested' && row.status !== 'approved') return false
   if (plansEveryone(me)) return true
-  const own = me.permissions.includes('edit_own_schedule') && me.staff_member === row.staff_member
-  return own && (row.status === 'requested' || row.first_day > today)
+  return (
+    me.staff_member === row.staff_member && (row.status === 'requested' || row.first_day > today)
+  )
 }

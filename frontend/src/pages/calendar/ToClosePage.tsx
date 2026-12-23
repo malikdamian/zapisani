@@ -35,6 +35,8 @@ import {
 } from '../../api/generated/sales/sales'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
+import { seesEveryone } from '../../auth/access'
+import { useCurrentUser } from '../../auth/useMe'
 import { formatDayHeading, formatMoney, formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { clientName } from '../clients/clients'
@@ -77,6 +79,7 @@ export function ToClosePage() {
   const closeMany = useSalesBulkCloseCreate({ mutation: { meta: { errorHandledInline: true } } })
   const markMany = useSalesBulkNoShowCreate({ mutation: { meta: { errorHandledInline: true } } })
 
+  const me = useCurrentUser()
   const method = settings.data?.bulk_payment_method ?? 'card'
   const today = todayInApp()
   const days = groupByDay(visits.data ?? [])
@@ -226,15 +229,17 @@ export function ToClosePage() {
         <Text c="dimmed" size="sm" style={{ flex: '1 1 320px' }}>
           {t('toClose.intro')}
         </Text>
-        <Select
-          aria-label={t('toClose.person')}
-          placeholder={t('toClose.everyone')}
-          data={people.map((entry) => ({ value: String(entry.id), label: staffName(entry) }))}
-          value={person === null ? null : String(person)}
-          onChange={(value) => setPerson(value ? Number(value) : null)}
-          clearable
-          w={{ base: '100%', xs: 200 }}
-        />
+        {seesEveryone(me) && (
+          <Select
+            aria-label={t('toClose.person')}
+            placeholder={t('toClose.everyone')}
+            data={people.map((entry) => ({ value: String(entry.id), label: staffName(entry) }))}
+            value={person === null ? null : String(person)}
+            onChange={(value) => setPerson(value ? Number(value) : null)}
+            clearable
+            w={{ base: '100%', xs: 200 }}
+          />
+        )}
         <DatePickerInput
           aria-label={t('toClose.until')}
           valueFormat="[do] DD.MM.YYYY"

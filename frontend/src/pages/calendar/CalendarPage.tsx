@@ -38,6 +38,7 @@ import { useBookingsCalendarList } from '../../api/generated/bookings/bookings'
 import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
+import { seesEveryone } from '../../auth/access'
 import { useCurrentUser } from '../../auth/useMe'
 import { formatShortDay } from '../../lib/format'
 
@@ -203,8 +204,11 @@ export function CalendarPage() {
   const staff = useStaffMembersList({ query: inline })
   const services = useServicesList({ query: inline })
 
+  // Without the right to everyone's visits the calendar is one person's own (UXR-4).
+  const everyone = seesEveryone(me)
   const people = (staff.data ?? [])
     .filter((item) => item.is_active !== false && item.takes_bookings !== false)
+    .filter((item) => everyone || item.id === me.staff_member)
     .sort((first, second) => first.position - second.position)
   const ids = people.map((item) => item.id)
   const works = (id: number) => personDay(schedule.data, id, start).hours.length > 0
@@ -241,7 +245,7 @@ export function CalendarPage() {
     opened: event.booking.id === selectedId,
     icons: tileIcons(event.booking, now, event.short),
   }))
-  const columns: PersonColumn[] = dayColumns(people, prefs.hidden).map((item) => {
+  const columns: PersonColumn[] = dayColumns(people, everyone ? prefs.hidden : []).map((item) => {
     const day = personDay(schedule.data, item.id, start)
     const absence = day.kind ? t(`staff.timeOff.kinds.${day.kind}`) : t('calendar.absent')
     return {
@@ -401,6 +405,7 @@ export function CalendarPage() {
             onPrefs={updatePrefs}
             people={people}
             person={person}
+            everyone={everyone}
             tablet={tablet}
             bookable={bookable}
             onBlock={blocking ? addBlock : undefined}
@@ -410,7 +415,7 @@ export function CalendarPage() {
               date={date}
               people={people}
               person={
-                prefs.monthPerson !== null && ids.includes(prefs.monthPerson)
+                everyone && prefs.monthPerson !== null && ids.includes(prefs.monthPerson)
                   ? prefs.monthPerson
                   : null
               }
@@ -440,9 +445,11 @@ export function CalendarPage() {
                   ) : prefs.view === 'day' && columns.length === 0 ? (
                     <Center h="100%">
                       <Stack gap={4} align="center">
-                        <Text fw={500}>{t('calendar.nobodyShown')}</Text>
+                        <Text fw={500}>
+                          {t(everyone ? 'calendar.nobodyShown' : 'calendar.noOwnColumn')}
+                        </Text>
                         <Text size="sm" c="dimmed">
-                          {t('calendar.nobodyShownHint')}
+                          {t(everyone ? 'calendar.nobodyShownHint' : 'calendar.noOwnColumnHint')}
                         </Text>
                       </Stack>
                     </Center>

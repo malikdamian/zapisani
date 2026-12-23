@@ -39,14 +39,14 @@ const me = (permissions: Me['permissions'], staff_member: number | null = 2) =>
   ({ permissions, staff_member }) as Me
 
 const OWNER = me([
-  'cash_desk',
+  'close_visits',
   'manage_own_bookings',
   'manage_all_bookings',
   'correct_bookings',
   'delete_bookings',
 ])
-const RECEPTION = me(['cash_desk', 'manage_own_bookings', 'manage_all_bookings'])
-const STAFF = me(['cash_desk', 'manage_own_bookings'])
+const RECEPTION = me(['close_visits', 'manage_own_bookings', 'manage_all_bookings'])
+const STAFF = me(['close_visits', 'manage_own_bookings'])
 const SALE = {
   id: 9,
   date: '2027-03-15',
@@ -67,7 +67,7 @@ describe('mayChange', () => {
 })
 
 describe('mayClose', () => {
-  it('needs the cash desk and lets staff close their own visits, also past ones', () => {
+  it('needs close_visits and lets staff close their own visits, also past ones', () => {
     expect(mayClose(booking('confirmed', 2, PAST), STAFF)).toBe(true)
     expect(mayClose(booking('confirmed', 3), STAFF)).toBe(false)
     expect(mayClose(booking('confirmed', 3), RECEPTION)).toBe(true)
@@ -80,7 +80,7 @@ describe('mayMessage', () => {
     expect(mayMessage(booking('completed', 2, PAST), STAFF)).toBe(true)
     expect(mayMessage(booking('completed', 3, PAST), STAFF)).toBe(false)
     expect(mayMessage(booking('completed', 3, PAST), RECEPTION)).toBe(true)
-    expect(mayMessage(booking('completed', 2, PAST), me(['cash_desk']))).toBe(false)
+    expect(mayMessage(booking('completed', 2, PAST), me(['close_visits']))).toBe(false)
   })
 })
 
@@ -162,6 +162,14 @@ describe('actionLayout', () => {
       'edit',
       'cancel',
     ])
+  })
+
+  it('has nothing for a staff member with the default rights', () => {
+    expect(actionLayout(booking('scheduled'), me([]), false, NOW)).toEqual({
+      primary: null,
+      buttons: [],
+      menu: [],
+    })
   })
 
   it('shows only what the person may do', () => {

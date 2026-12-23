@@ -77,6 +77,8 @@ type Props = {
   people: readonly StaffMember[]
   /** The person of the week view. */
   person: number | undefined
+  /** Whether the user sees everyone's visits; otherwise there is nobody to choose. */
+  everyone: boolean
   /** One row on a tablet in portrait, with the rarer tools in a menu (UXR-2). */
   tablet: boolean
   bookable: boolean
@@ -85,7 +87,8 @@ type Props = {
 }
 
 export function CalendarToolbar(props: Props) {
-  const { date, onDate, prefs, onPrefs, people, person, tablet, bookable, onBlock } = props
+  const { date, onDate, prefs, onPrefs, people, person, everyone, tablet, bookable, onBlock } =
+    props
   const { t } = useTranslation()
   const [first, last] = viewRange(date, prefs.view)
   const month = prefs.view === 'month'
@@ -140,13 +143,15 @@ export function CalendarToolbar(props: Props) {
         />
       </Group>
       <Group gap={tablet ? 'xs' : 'sm'} justify="flex-end" wrap="nowrap" style={{ flex: 'none' }}>
-        {prefs.view === 'day' && (
+        {everyone && prefs.view === 'day' && (
           <PeopleFilter people={people} prefs={prefs} onPrefs={onPrefs} short={tablet} />
         )}
-        {prefs.view === 'week' && (
+        {everyone && prefs.view === 'week' && (
           <WeekPerson people={people} person={person} onPrefs={onPrefs} width={width} />
         )}
-        {month && <MonthPeople people={people} prefs={prefs} onPrefs={onPrefs} width={width} />}
+        {everyone && month && (
+          <MonthPeople people={people} prefs={prefs} onPrefs={onPrefs} width={width} />
+        )}
         {!month && !tablet && (
           <StatusFilterButton filter={prefs.filter} onChange={(filter) => onPrefs({ filter })} />
         )}
