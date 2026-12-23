@@ -10,6 +10,7 @@ from typing import ClassVar
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
+from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
@@ -38,6 +39,7 @@ class SaleItemKind(models.TextChoices):
     SERVICE = "service", pgettext_lazy("sale item", "Service")
     PRODUCT = "product", pgettext_lazy("sale item", "Product")
     VOUCHER = "voucher", pgettext_lazy("sale item", "Voucher")
+    PACKAGE = "package", pgettext_lazy("sale item", "Karnet")
 
 
 class SalesSettings(TenantScopedModel):
@@ -149,7 +151,8 @@ class Sale(TenantScopedModel):
 
 
 class SaleItem(TenantScopedModel):
-    """A service, product or voucher sold, with the prices and commission at the time of sale."""
+    """A service, product, voucher or karnet sold, with the prices and commission at the time of
+    sale. An item of the kind package is money for a karnet: its whole price or an instalment."""
 
     sale = models.ForeignKey(
         Sale, on_delete=models.PROTECT, related_name="items", verbose_name=_("sale")
@@ -218,6 +221,15 @@ class SaleItem(TenantScopedModel):
         related_name="+",
         verbose_name=_("voucher"),
     )
+    # The karnet an item of the kind package paid for.
+    package = models.ForeignKey(
+        "Package",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="sale_items",
+        verbose_name=_("karnet"),
+    )
 
     history_hidden_fields: ClassVar[tuple[str, ...]] = ("sale", "position")
 
@@ -241,6 +253,11 @@ class SaleItem(TenantScopedModel):
                 condition=Q(kind=SaleItemKind.VOUCHER, voucher__isnull=False)
                 | (~Q(kind=SaleItemKind.VOUCHER) & Q(voucher__isnull=True)),
                 name="sales_item_voucher_for_voucher_kind",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind=SaleItemKind.PACKAGE, package__isnull=False)
+                | (~Q(kind=SaleItemKind.PACKAGE) & Q(package__isnull=True)),
+                name="sales_item_package_for_package_kind",
             ),
         ]
 
@@ -424,3 +441,180 @@ class Voucher(TenantScopedModel):
         if self.valid_until < day:
             return VoucherStatus.EXPIRED
         return VoucherStatus.ACTIVE
+
+
+MAX_TREATMENTS = 100
+one_to_max_treatments = [MinValueValidator(1), MaxValueValidator(MAX_TREATMENTS)]
+
+
+class PackageOffer(TenantScopedModel):
+    """A kind of karnet the salon sells (DECISIONS.md "Karnety"). Archived, never deleted."""
+
+    name = models.CharField(_("name"), max_length=200)
+    # All with one VAT rate: a karnet is sold with a single rate (packages.check_offer_vat).
+    services = models.ManyToManyField(Service, related_name="+", verbose_name=_("services"))
+    treatments = models.PositiveSmallIntegerField(
+        _("number of treatments"), validators=one_to_max_treatments
+    )
+    price = models.DecimalField(
+        _("price"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    validity_months = models.PositiveSmallIntegerField(
+        _("validity (months)"),
+        default=18,
+        validators=[MinValueValidator(1), MaxValueValidator(120)],
+    )
+    is_archived = models.BooleanField(pgettext_lazy("karnet", "archived"), default=False)
+
+    class Meta:
+        verbose_name = _("kind of karnet")
+        verbose_name_plural = _("kinds of karnety")
+        ordering = [Lower("name"), "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                "tenant",
+                Lower("name"),
+                condition=Q(is_archived=False),
+                name="sales_packageoffer_unique_active_name",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class PackageStatus(models.TextChoices):
+    ACTIVE = "active", pgettext_lazy("karnet status", "Active")
+    USED = "used", pgettext_lazy("karnet status", "Used")
+    EXPIRED = "expired", pgettext_lazy("karnet status", "Expired")
+    ENDED = "ended", pgettext_lazy("karnet status", "Ended")
+
+
+class Package(TenantScopedModel):
+    """A karnet: treatments one client pays for up front. The terms are copied from the offer at
+    the sale. Treatments left, the amount paid and the status are counted, never stored
+    (``packages.with_counts``)."""
+
+    client = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="packages", verbose_name=_("client")
+    )
+    # Empty for a karnet sold before the switch-over that matches no kind.
+    offer = models.ForeignKey(
+        PackageOffer,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="packages",
+        verbose_name=_("kind of karnet"),
+    )
+    name = models.CharField(_("name"), max_length=200)
+    services = models.ManyToManyField(Service, related_name="+", verbose_name=_("services"))
+    treatments = models.PositiveSmallIntegerField(
+        _("number of treatments"), validators=one_to_max_treatments
+    )
+    price = models.DecimalField(
+        _("price"), max_digits=10, decimal_places=2, validators=[MinValueValidator(Decimal("0.01"))]
+    )
+    vat_rate = models.CharField(_("VAT rate"), max_length=5, choices=ServiceVatRate.choices)
+    valid_until = models.DateField(_("valid until"))
+    note = models.TextField(_("note"), blank=True, default="")
+    ended_at = models.DateTimeField(_("ended at"), null=True, blank=True)
+    ended_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("ended by"),
+    )
+    end_reason = models.CharField(_("reason for ending"), max_length=500, blank=True, default="")
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("created by"),
+    )
+
+    # The entry itself says who ended the karnet and when.
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("ended_by", "created_by")
+
+    class Meta:
+        verbose_name = _("karnet")
+        verbose_name_plural = _("karnety")
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(treatments__gte=1), name="sales_package_has_treatments"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class PackageUseKind(models.TextChoices):
+    TREATMENT = "treatment", pgettext_lazy("karnet use", "Treatment")
+    NO_SHOW = "no_show", pgettext_lazy("karnet use", "No-show")
+    EARLIER = "earlier", pgettext_lazy("karnet use", "Used before the switch-over")
+    CORRECTION = "correction", pgettext_lazy("karnet use", "Correction")
+
+
+class PackageUse(TenantScopedModel):
+    """Treatments taken from a karnet; a correction below zero gives some back."""
+
+    package = models.ForeignKey(
+        Package, on_delete=models.PROTECT, related_name="uses", verbose_name=_("karnet")
+    )
+    kind = models.CharField(_("kind"), max_length=10, choices=PackageUseKind.choices)
+    count = models.SmallIntegerField(_("number of treatments"), default=1)
+    # Kept, so the values of all treatments add up to the price whatever is corrected later.
+    value = models.DecimalField(_("value"), max_digits=10, decimal_places=2)
+    date = models.DateField(_("date"))
+    booking_item = models.ForeignKey(
+        BookingItem,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="package_uses",
+        verbose_name=_("visit service"),
+    )
+    staff_member = models.ForeignKey(
+        StaffMember,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=pgettext_lazy("karnet use", "person"),
+    )
+    is_cancelled = models.BooleanField(pgettext_lazy("karnet use", "cancelled"), default=False)
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("created by"),
+    )
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("package", "created_by")
+
+    class Meta:
+        verbose_name = _("use of a karnet")
+        verbose_name_plural = _("uses of karnety")
+        ordering = ["date", "pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(count__gte=1) | (Q(kind=PackageUseKind.CORRECTION) & Q(count__lte=-1)),
+                name="sales_packageuse_count_not_zero",
+            ),
+            models.UniqueConstraint(
+                fields=["booking_item"],
+                condition=Q(is_cancelled=False),
+                name="sales_packageuse_one_per_visit_service",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.count}"

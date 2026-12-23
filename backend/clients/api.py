@@ -425,6 +425,11 @@ class RemovalStateSerializer(serializers.Serializer[RemovalState]):
         child=serializers.CharField(),
         help_text="Codes of vouchers she can still use: a warning, they stay valid by the code.",
     )
+    active_packages = serializers.ListField(
+        child=serializers.CharField(),
+        help_text="Names of karnety with treatments left: a warning, nobody will find them by "
+        "her name.",
+    )
 
 
 class RemovalSerializer(serializers.Serializer[None]):

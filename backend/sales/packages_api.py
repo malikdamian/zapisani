@@ -1,0 +1,439 @@
+"""Karnety (PKG-1): the kinds the salon sells and the karnety of its clients. Kinds are changed
+with ``manage_services``. Karnety are read with ``close_visits`` or ``view_finance``; they are sold
+and used through ``POST /api/sales/``."""
+
+import datetime as dt
+from decimal import Decimal
+from functools import cached_property
+from typing import Any
+
+from django.db.models import DecimalField, F, Prefetch, QuerySet, Sum
+from django.db.models.functions import Greatest
+from django.utils.translation import gettext_lazy as _
+from drf_spectacular.utils import extend_schema, extend_schema_field
+from rest_framework import mixins, serializers, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.serializers import BaseSerializer
+from rest_framework.views import APIView
+
+from clients.models import Client
+from core.api import (
+    HistoryViewSetMixin,
+    PartialUpdateMixin,
+    TenantScopedModelSerializer,
+    TenantScopedSerializer,
+    TenantScopedViewSetMixin,
+)
+from core.models import Perm
+from core.permissions import current_membership
+from core.tenancy import request_membership
+from finance.recurring import tenant_today
+from services.models import Service, ServiceVatRate
+
+from .models import (
+    Package,
+    PackageOffer,
+    PackageStatus,
+    PackageUse,
+    PackageUseKind,
+    SaleItem,
+    SaleMethod,
+)
+from .packages import (
+    MONEY,
+    ZERO,
+    PackageState,
+    active,
+    ending,
+    finished,
+    fitting,
+    owing,
+    package_state,
+    search,
+    treatments_value,
+    vat_rates,
+    with_counts,
+)
+
+PACKAGE_FILTERS = [
+    ("active", "Active"),
+    ("ending", "Active, ending in 30 days"),
+    ("owed", "Not paid in full"),
+    ("finished", "Used, expired or ended"),
+    ("all", "All"),
+]
+
+
+class OfferPermission(BasePermission):
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        membership = request_membership(request)
+        if membership is None:
+            return False
+        return membership.has_perm(Perm.MANAGE_SERVICES) or (
+            request.method in SAFE_METHODS and membership.has_perm(Perm.CLOSE_VISITS)
+        )
+
+
+class PackagePermission(BasePermission):
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        membership = request_membership(request)
+        if membership is None:
+            return False
+        if membership.has_perm(Perm.VIEW_FINANCE):
+            return True
+        # Sums are finance data.
+        return getattr(view, "action", None) != "summary" and membership.has_perm(Perm.CLOSE_VISITS)
+
+
+# --- Kinds ---------------------------------------------------------------------------------------
+
+
+class PackageOfferSerializer(TenantScopedModelSerializer[PackageOffer]):
+    services = serializers.PrimaryKeyRelatedField(
+        many=True,
+        queryset=Service.objects.all(),
+        allow_empty=False,
+        help_text="At least one; all with the same VAT rate. Saving sends the full list.",
+    )
+    service_names = serializers.SerializerMethodField()
+    vat_rate = serializers.SerializerMethodField(help_text="The rate its services have today.")
+    treatment_price = serializers.SerializerMethodField(help_text="The price of one treatment.")
+
+    class Meta:
+        model = PackageOffer
+        fields = [
+            "id",
+            "name",
+            "services",
+            "service_names",
+            "treatments",
+            "price",
+            "treatment_price",
+            "vat_rate",
+            "validity_months",
+            "is_archived",
+        ]
+        extra_kwargs = {"validity_months": {"help_text": "18 when not sent."}}
+
+    def get_service_names(self, offer: PackageOffer) -> list[str]:
+        return [service.name for service in offer.services.all()]
+
+    @extend_schema_field(serializers.ChoiceField(choices=ServiceVatRate.choices, allow_null=True))
+    def get_vat_rate(self, offer: PackageOffer) -> str | None:
+        return next(iter(vat_rates(offer.services.all())), None)
+
+    @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2))
+    def get_treatment_price(self, offer: PackageOffer) -> str:
+        return f"{treatments_value(offer.price, offer.treatments):.2f}"
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        offer = self.instance
+        archived = attrs.get("is_archived", offer.is_archived if offer else False)
+        if archived:
+            return attrs
+        kept = set(offer.services.all()) if offer else set()
+        services = set(attrs["services"]) if "services" in attrs else kept
+        gone = sorted(service.name for service in services - kept if service.is_archived)
+        if gone:
+            raise serializers.ValidationError(
+                {"services": _("%(name)s is archived.") % {"name": ", ".join(gone)}}
+            )
+        if len(vat_rates(services)) > 1:
+            raise serializers.ValidationError(
+                {"services": _("All services of a karnet need the same VAT rate.")}
+            )
+        name = attrs.get("name", offer.name if offer else "")
+        tenant = current_membership(self.context["request"]).tenant
+        same_name = PackageOffer.objects.for_tenant(tenant).filter(
+            is_archived=False, name__iexact=name
+        )
+        if offer is not None:
+            same_name = same_name.exclude(pk=offer.pk)
+        if same_name.exists():
+            raise serializers.ValidationError(
+                {"name": _("A kind of karnet with this name already exists.")}
+            )
+        return attrs
+
+
+class PackageOfferViewSet(
+    TenantScopedViewSetMixin[PackageOffer],
+    HistoryViewSetMixin[PackageOffer],
+    PartialUpdateMixin[PackageOffer],
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.CreateModelMixin,
+    viewsets.GenericViewSet[PackageOffer],
+):
+    """The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
+    touch karnety already sold."""
+
+    queryset = PackageOffer.objects.prefetch_related("services")
+    serializer_class = PackageOfferSerializer
+    permission_classes = [IsAuthenticated, OfferPermission]
+
+
+# --- Karnety -------------------------------------------------------------------------------------
+
+
+class PackageSerializer(TenantScopedModelSerializer[Package]):
+    client_name = serializers.CharField(source="client.__str__", read_only=True)
+    service_names = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
+    used = serializers.SerializerMethodField()
+    left = serializers.SerializerMethodField(help_text="Treatments left.")
+    next_value = serializers.SerializerMethodField(
+        help_text="What the next treatment is worth; empty when none is left."
+    )
+    paid = serializers.SerializerMethodField()
+    owed = serializers.SerializerMethodField(help_text="What is still to pay.")
+
+    class Meta:
+        model = Package
+        fields = [
+            "id",
+            "client",
+            "client_name",
+            "offer",
+            "name",
+            "services",
+            "service_names",
+            "treatments",
+            "used",
+            "left",
+            "price",
+            "next_value",
+            "paid",
+            "owed",
+            "vat_rate",
+            "valid_until",
+            "status",
+            "note",
+            "ended_at",
+            "end_reason",
+            "created_at",
+        ]
+        read_only_fields = fields
+
+    @cached_property
+    def today(self) -> dt.date:
+        return tenant_today(current_membership(self.context["request"]).tenant)
+
+    def state(self, package: Package) -> PackageState:
+        return package_state(package, self.today)
+
+    def get_service_names(self, package: Package) -> list[str]:
+        return [service.name for service in package.services.all()]
+
+    @extend_schema_field(serializers.ChoiceField(choices=PackageStatus.choices))
+    def get_status(self, package: Package) -> str:
+        return self.state(package).status
+
+    def get_used(self, package: Package) -> int:
+        return self.state(package).used
+
+    def get_left(self, package: Package) -> int:
+        return self.state(package).left
+
+    @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True))
+    def get_next_value(self, package: Package) -> str | None:
+        value = self.state(package).next_value
+        return None if value is None else f"{value:.2f}"
+
+    @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2))
+    def get_paid(self, package: Package) -> str:
+        return f"{self.state(package).paid:.2f}"
+
+    @extend_schema_field(serializers.DecimalField(max_digits=10, decimal_places=2))
+    def get_owed(self, package: Package) -> str:
+        return f"{self.state(package).owed:.2f}"
+
+
+class PackageUseSerializer(TenantScopedModelSerializer[PackageUse]):
+    kind = serializers.ChoiceField(choices=PackageUseKind.choices, read_only=True)
+    service_name = serializers.SerializerMethodField()
+    staff_member_name = serializers.SerializerMethodField()
+    number = serializers.SerializerMethodField(
+        help_text='How many treatments were used after this one: 3 in "zabieg 3 z 6".'
+    )
+
+    class Meta:
+        model = PackageUse
+        fields = [
+            "id",
+            "kind",
+            "count",
+            "number",
+            "value",
+            "date",
+            "booking_item",
+            "service_name",
+            "staff_member",
+            "staff_member_name",
+        ]
+        read_only_fields = fields
+
+    def get_service_name(self, use: PackageUse) -> str | None:
+        return use.booking_item.service.name if use.booking_item else None
+
+    def get_staff_member_name(self, use: PackageUse) -> str | None:
+        return str(use.staff_member) if use.staff_member else None
+
+    def get_number(self, use: PackageUse) -> int:
+        number: int = getattr(use, "number", 0)
+        return number
+
+
+class PackagePaymentSerializer(serializers.Serializer[Any]):
+    sale = serializers.IntegerField(source="sale_id")
+    date = serializers.DateField(source="sale.date")
+    amount = serializers.DecimalField(max_digits=10, decimal_places=2, source="price")
+    methods = serializers.SerializerMethodField()
+    received_by_name = serializers.SerializerMethodField()
+
+    @extend_schema_field(
+        serializers.ListField(child=serializers.ChoiceField(choices=SaleMethod.choices))
+    )
+    def get_methods(self, item: SaleItem) -> list[str]:
+        return [payment.method for payment in item.sale.payments.all()]
+
+    def get_received_by_name(self, item: SaleItem) -> str | None:
+        return str(item.sale.received_by) if item.sale.received_by else None
+
+
+class PackageDetailSerializer(PackageSerializer):
+    uses = serializers.SerializerMethodField(help_text="Oldest first, without cancelled ones.")
+    payments = serializers.SerializerMethodField(help_text="Oldest first, of active sales.")
+
+    class Meta(PackageSerializer.Meta):
+        fields = [*PackageSerializer.Meta.fields, "uses", "payments"]
+        read_only_fields = fields
+
+    @extend_schema_field(PackageUseSerializer(many=True))
+    def get_uses(self, package: Package) -> Any:
+        uses = [use for use in package.uses.all() if not use.is_cancelled]
+        used = 0
+        for use in uses:
+            used += use.count
+            use.number = used  # type: ignore[attr-defined]
+        return PackageUseSerializer(uses, many=True, context=self.context).data
+
+    @extend_schema_field(PackagePaymentSerializer(many=True))
+    def get_payments(self, package: Package) -> Any:
+        items = (
+            package.sale_items.filter(sale__is_voided=False)
+            .select_related("sale__received_by")
+            .prefetch_related("sale__payments")
+            .order_by("sale__date", "pk")
+        )
+        return PackagePaymentSerializer(items, many=True).data
+
+
+class PackageQuerySerializer(serializers.Serializer[None]):
+    status = serializers.ChoiceField(choices=PACKAGE_FILTERS, required=False, default="all")
+    q = serializers.CharField(required=False, help_text="The client or the karnet's name.")
+    client = serializers.IntegerField(required=False, help_text="Only this client's karnety.")
+
+
+class FittingQuerySerializer(TenantScopedSerializer[None]):
+    client = serializers.PrimaryKeyRelatedField(queryset=Client.objects.all())
+    service = serializers.PrimaryKeyRelatedField(queryset=Service.objects.all())
+    date = serializers.DateField(required=False, help_text="The day of the visit; today if empty.")
+
+
+class PackageSummarySerializer(serializers.Serializer[dict[str, Any]]):
+    active_count = serializers.IntegerField()
+    open_total = serializers.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        help_text="Paid for treatments not done yet: what the salon owes its clients.",
+    )
+    owed_total = serializers.DecimalField(
+        max_digits=12, decimal_places=2, help_text="What clients still have to pay."
+    )
+
+
+class PackageViewSet(
+    TenantScopedViewSetMixin[Package],
+    HistoryViewSetMixin[Package],
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet[Package],
+):
+    """Karnety of the clients, newest first."""
+
+    queryset = Package.objects.select_related("client").prefetch_related("services")
+    serializer_class = PackageSerializer
+    permission_classes = [IsAuthenticated, PackagePermission]
+
+    def get_serializer_class(self) -> type[BaseSerializer[Package]]:
+        return PackageDetailSerializer if self.action == "retrieve" else PackageSerializer
+
+    def today(self) -> dt.date:
+        return tenant_today(current_membership(self.request).tenant)
+
+    def get_queryset(self) -> QuerySet[Package]:
+        packages = with_counts(super().get_queryset())
+        if self.action == "retrieve":
+            uses = PackageUse.objects.select_related("booking_item__service", "staff_member")
+            return packages.prefetch_related(Prefetch("uses", queryset=uses))
+        if self.action != "list":
+            return packages
+        query = PackageQuerySerializer(data=self.request.query_params)
+        query.is_valid(raise_exception=True)
+        values = query.validated_data
+        if values["status"] == "active":
+            packages = active(packages, self.today())
+        elif values["status"] == "ending":
+            packages = ending(packages, self.today()).order_by("valid_until", "pk")
+        elif values["status"] == "owed":
+            packages = owing(packages)
+        elif values["status"] == "finished":
+            packages = finished(packages, self.today())
+        if "client" in values:
+            packages = packages.filter(client=values["client"])
+        return search(packages, values.get("q", ""))
+
+    @extend_schema(parameters=[PackageQuerySerializer])
+    def list(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        return super().list(request, *args, **kwargs)
+
+    @extend_schema(
+        parameters=[FittingQuerySerializer], responses=PackageSerializer(many=True), filters=False
+    )
+    @action(detail=False, methods=["get"])
+    def fitting(self, request: Request) -> Response:
+        """The client's karnety that can pay for the service that day, the one ending first on
+        top."""
+        query = FittingQuerySerializer(
+            data=request.query_params, context=self.get_serializer_context()
+        )
+        query.is_valid(raise_exception=True)
+        values = query.validated_data
+        packages = fitting(values["client"], values["service"], values.get("date") or self.today())
+        rows = packages.select_related("client").prefetch_related("services")
+        return Response(self.get_serializer(rows, many=True).data)
+
+    @extend_schema(responses=PackageSummarySerializer, filters=False)
+    @action(detail=False, methods=["get"])
+    def summary(self, request: Request) -> Response:
+        """The sums above the list."""
+        packages = self.get_queryset().order_by()
+        running = active(packages, self.today())
+        unused = Greatest(F("paid_total") - F("used_value"), ZERO, output_field=MONEY)
+        total = DecimalField(max_digits=12, decimal_places=2)
+        data = {
+            "active_count": running.count(),
+            "open_total": running.aggregate(sum=Sum(unused, output_field=total))["sum"],
+            "owed_total": owing(packages).aggregate(
+                sum=Sum(F("price") - F("paid_total"), output_field=total)
+            )["sum"],
+        }
+        return Response(
+            PackageSummarySerializer(
+                {name: Decimal(0) if value is None else value for name, value in data.items()}
+            ).data
+        )

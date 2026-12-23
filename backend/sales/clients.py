@@ -8,7 +8,7 @@ from clients.merge import on_merge
 from clients.models import Client
 from clients.removal import Person, clear, on_removal
 
-from .models import Sale, Voucher
+from .models import Package, Sale, Voucher
 
 ZERO = Decimal(0)
 
@@ -38,6 +38,14 @@ def move_vouchers(kept: Client, merged: Client) -> None:
         voucher.save()
 
 
+@on_merge
+def move_packages(kept: Client, merged: Client) -> None:
+    """The merged client's karnety become the kept client's."""
+    for package in Package.objects.filter(client=merged):
+        package.client = kept
+        package.save()
+
+
 @on_removal
 def clear_sale_notes(person: Person) -> None:
     sales = Sale.objects.filter(Q(client__in=person.ids) | Q(booking__client__in=person.ids))
@@ -59,6 +67,18 @@ def clear_voucher_names(person: Person) -> None:
     }
     clear(vouchers.filter(Q(recipient__in=person.ids) | Q(pk__in=named)), recipient_name="")
     clear_reasons(vouchers.filter(Q(buyer__in=person.ids) | Q(recipient__in=person.ids)), person)
+
+
+@on_removal
+def clear_package_notes(person: Person) -> None:
+    packages = Package.objects.filter(client__in=person.ids)
+    clear(packages, note="")
+    named = [
+        pk
+        for pk, reason in packages.exclude(end_reason="").values_list("pk", "end_reason")
+        if person.is_mentioned(reason)
+    ]
+    clear(Package.objects.filter(pk__in=named), end_reason="")
 
 
 def clear_reasons[M: Sale | Voucher](records: QuerySet[M], person: Person) -> None:

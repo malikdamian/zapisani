@@ -28,6 +28,7 @@ from core.ordering import next_position
 from core.permissions import current_membership
 
 from .models import ResourceType, Service, ServiceCategory, ServiceVatRate
+from .package_vat import check_package_vat
 from .stations_api import STATION_PERMISSIONS
 
 DURATION_STEP = 5
@@ -290,10 +291,13 @@ class ServiceViewSet(
     def perform_update(self, serializer: BaseSerializer[Service]) -> None:
         category: ServiceCategory | None = serializer.validated_data.get("category")
         service = serializer.instance
-        if category is not None and service is not None and category.pk != service.category_id:
-            serializer.save(position=next_position(category.services.all()))
-        else:
-            serializer.save()
+        with transaction.atomic():
+            if category is not None and service is not None and category.pk != service.category_id:
+                service = serializer.save(position=next_position(category.services.all()))
+            else:
+                service = serializer.save()
+            if "vat_rate" in serializer.validated_data:
+                check_package_vat(service.tenant, [service.pk], "vat_rate")
 
     def siblings(self, item: Service) -> QuerySet[Service]:
         return item.category.services.all()
@@ -324,4 +328,6 @@ class ServiceViewSet(
                     setattr(service, field, value)
                 # Saved one by one, so the history of each service records the change.
                 service.save()
+            if "vat_rate" in changes:
+                check_package_vat(tenant, ids, "vat_rate")
         return Response(status=status.HTTP_204_NO_CONTENT)

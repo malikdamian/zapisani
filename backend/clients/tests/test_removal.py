@@ -23,7 +23,7 @@ from clients.removal import remove_client_data
 from core.models import Perm, Role
 from finance.recurring import tenant_today
 from messaging.models import Message, MessageKind, MessageStatus
-from sales.models import Sale, SaleItem, SalePayment, Voucher
+from sales.models import Package, Sale, SaleItem, SalePayment, Voucher
 from sales.tests.conftest import PAST_MONDAY, visit
 
 pytestmark = pytest.mark.django_db
@@ -118,6 +118,14 @@ def zofia(salon, owner):
         Voucher.objects.create(
             tenant=tenant, code=code, value=Decimal(100), balance=Decimal(100),
             valid_until=dt.date(2099, 1, 1), **fields,
+        )  # fmt: skip
+    for name, until, fields in (
+        ("Laser łydki", dt.date(2099, 1, 1), {"note": "Śliwińska płaci w ratach"}),
+        ("Laser pachy", PAST_MONDAY, {"end_reason": "Śliwińska wyjechała"}),
+    ):
+        Package.objects.create(
+            tenant=tenant, client=client, name=name, treatments=6, price=Decimal(600),
+            vat_rate="8", valid_until=until, **fields,
         )  # fmt: skip
     salon.iwona.referred_by_text = "Zofia Śliwińska"
     salon.iwona.save()
@@ -313,7 +321,11 @@ def test_another_business_is_never_touched(owner, zofia, tenant_b):
 def test_an_open_visit_stops_the_removal(owner, zofia, salon, start, state):
     visit(salon, start=start, client=zofia)
 
-    assert owner.get(url(zofia)).json() == {**state, "unused_vouchers": ["HERS"]}
+    assert owner.get(url(zofia)).json() == {
+        **state,
+        "unused_vouchers": ["HERS"],
+        "active_packages": ["Laser łydki"],
+    }
     assert remove(owner, zofia).status_code == 400
 
     zofia.refresh_from_db()
@@ -480,12 +492,22 @@ def test_the_copy_has_everything_about_her(owner, zofia, salon):
         )
         for sheet in book
     }
-    assert list(sheets) == ["Dane", "Zgody", "Wizyty", "Zakupy", "Vouchery", "Wiadomości"]
+    assert list(sheets) == [
+        "Dane",
+        "Zgody",
+        "Wizyty",
+        "Zakupy",
+        "Vouchery",
+        "Karnety",
+        "Wiadomości",
+    ]
     assert all(text in sheets["Dane"] for text in (PHONE, EMAIL, "lateks", "VIP", "05.06.1990"))
     assert "Marketing | tak" in sheets["Zgody"]
     assert "Śliwińska prosi o ciszę" in sheets["Wizyty"]
     assert book["Wizyty"].max_row == 3
     assert "Manicure hybrydowy" in sheets["Zakupy"]
     assert "HERS" in sheets["Vouchery"]
+    assert "Laser łydki | 6 | 6 | 600" in sheets["Karnety"]
+    assert "płaci w ratach" in sheets["Karnety"]
     assert "zapraszamy" in sheets["Wiadomości"]
     assert "Śliwińska" not in response["Content-Disposition"]

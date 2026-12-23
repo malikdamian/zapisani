@@ -4445,6 +4445,281 @@ paths:
               schema:
                 $ref: '#/components/schemas/VisitMessages'
           description: ''
+  /api/package-offers/:
+    get:
+      operationId: package_offers_list
+      description: |-
+        The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
+        touch karnety already sold.
+      tags:
+      - package-offers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PackageOffer'
+          description: ''
+    post:
+      operationId: package_offers_create
+      description: |-
+        The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
+        touch karnety already sold.
+      tags:
+      - package-offers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageOfferRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PackageOfferRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PackageOfferRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageOffer'
+          description: ''
+  /api/package-offers/{id}/:
+    get:
+      operationId: package_offers_retrieve
+      description: |-
+        The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
+        touch karnety already sold.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this kind of karnet.
+        required: true
+      tags:
+      - package-offers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageOffer'
+          description: ''
+    patch:
+      operationId: package_offers_partial_update
+      description: |-
+        The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
+        touch karnety already sold.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this kind of karnet.
+        required: true
+      tags:
+      - package-offers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageOfferRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageOfferRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPackageOfferRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageOffer'
+          description: ''
+  /api/package-offers/{id}/history/:
+    get:
+      operationId: package_offers_history_list
+      description: |-
+        The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
+        touch karnety already sold.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this kind of karnet.
+        required: true
+      tags:
+      - package-offers
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/packages/:
+    get:
+      operationId: packages_list
+      description: Karnety of the clients, newest first.
+      parameters:
+      - in: query
+        name: client
+        schema:
+          type: integer
+        description: Only this client's karnety.
+      - in: query
+        name: q
+        schema:
+          type: string
+          minLength: 1
+        description: The client or the karnet's name.
+      - in: query
+        name: status
+        schema:
+          enum:
+          - active
+          - ending
+          - owed
+          - finished
+          - all
+          type: string
+          default: all
+          minLength: 1
+        description: |-
+          * `active` - Active
+          * `ending` - Active, ending in 30 days
+          * `owed` - Not paid in full
+          * `finished` - Used, expired or ended
+          * `all` - All
+      tags:
+      - packages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Package'
+          description: ''
+  /api/packages/{id}/:
+    get:
+      operationId: packages_retrieve
+      description: Karnety of the clients, newest first.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this karnet.
+        required: true
+      tags:
+      - packages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageDetail'
+          description: ''
+  /api/packages/{id}/history/:
+    get:
+      operationId: packages_history_list
+      description: Karnety of the clients, newest first.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this karnet.
+        required: true
+      tags:
+      - packages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/packages/fitting/:
+    get:
+      operationId: packages_fitting_list
+      description: |-
+        The client's karnety that can pay for the service that day, the one ending first on
+        top.
+      parameters:
+      - in: query
+        name: client
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: The day of the visit; today if empty.
+      - in: query
+        name: service
+        schema:
+          type: integer
+        required: true
+      tags:
+      - packages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Package'
+          description: ''
+  /api/packages/summary/:
+    get:
+      operationId: packages_summary_retrieve
+      description: The sums above the list.
+      tags:
+      - packages
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageSummary'
+          description: ''
   /api/payroll/agreements/:
     get:
       operationId: payroll_agreements_list
@@ -12675,6 +12950,497 @@ components:
       required:
       - id
       - weekday
+    Package:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        client:
+          type: integer
+          readOnly: true
+        client_name:
+          type: string
+          readOnly: true
+        offer:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Kind of karnet
+        name:
+          type: string
+          readOnly: true
+        services:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+        service_names:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        treatments:
+          type: integer
+          readOnly: true
+          title: Number of treatments
+        used:
+          type: integer
+          readOnly: true
+        left:
+          type: integer
+          readOnly: true
+          description: Treatments left.
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        next_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: What the next treatment is worth; empty when none is left.
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        owed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What is still to pay.
+        vat_rate:
+          allOf:
+          - $ref: '#/components/schemas/ServiceVatRateEnum'
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PackageStatusEnum'
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        ended_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        end_reason:
+          type: string
+          readOnly: true
+          title: Reason for ending
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - client
+      - client_name
+      - created_at
+      - end_reason
+      - ended_at
+      - id
+      - left
+      - name
+      - next_value
+      - note
+      - offer
+      - owed
+      - paid
+      - price
+      - service_names
+      - services
+      - status
+      - treatments
+      - used
+      - valid_until
+      - vat_rate
+    PackageDetail:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        client:
+          type: integer
+          readOnly: true
+        client_name:
+          type: string
+          readOnly: true
+        offer:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Kind of karnet
+        name:
+          type: string
+          readOnly: true
+        services:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+        service_names:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        treatments:
+          type: integer
+          readOnly: true
+          title: Number of treatments
+        used:
+          type: integer
+          readOnly: true
+        left:
+          type: integer
+          readOnly: true
+          description: Treatments left.
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        next_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: What the next treatment is worth; empty when none is left.
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        owed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What is still to pay.
+        vat_rate:
+          allOf:
+          - $ref: '#/components/schemas/ServiceVatRateEnum'
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PackageStatusEnum'
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        ended_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        end_reason:
+          type: string
+          readOnly: true
+          title: Reason for ending
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        uses:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackageUse'
+          readOnly: true
+          description: Oldest first, without cancelled ones.
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackagePayment'
+          readOnly: true
+          description: Oldest first, of active sales.
+      required:
+      - client
+      - client_name
+      - created_at
+      - end_reason
+      - ended_at
+      - id
+      - left
+      - name
+      - next_value
+      - note
+      - offer
+      - owed
+      - paid
+      - payments
+      - price
+      - service_names
+      - services
+      - status
+      - treatments
+      - used
+      - uses
+      - valid_until
+      - vat_rate
+    PackageOffer:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        services:
+          type: array
+          items:
+            type: integer
+          description: At least one; all with the same VAT rate. Saving sends the
+            full list.
+        service_names:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        treatments:
+          type: integer
+          maximum: 100
+          minimum: 1
+          title: Number of treatments
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        treatment_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: The price of one treatment.
+        vat_rate:
+          description: The rate its services have today.
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/ServiceVatRateEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        validity_months:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Validity (months)
+          description: 18 when not sent.
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - id
+      - name
+      - price
+      - service_names
+      - services
+      - treatment_price
+      - treatments
+      - vat_rate
+    PackageOfferRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        services:
+          type: array
+          items:
+            type: integer
+          description: At least one; all with the same VAT rate. Saving sends the
+            full list.
+        treatments:
+          type: integer
+          maximum: 100
+          minimum: 1
+          title: Number of treatments
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        validity_months:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Validity (months)
+          description: 18 when not sent.
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - name
+      - price
+      - services
+      - treatments
+    PackagePayment:
+      type: object
+      properties:
+        sale:
+          type: integer
+        date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        methods:
+          type: array
+          items:
+            $ref: '#/components/schemas/SaleMethodEnum'
+          readOnly: true
+        received_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - amount
+      - date
+      - methods
+      - received_by_name
+      - sale
+    PackageStatusEnum:
+      enum:
+      - active
+      - used
+      - expired
+      - ended
+      type: string
+      description: |-
+        * `active` - Active
+        * `used` - Used
+        * `expired` - Expired
+        * `ended` - Ended
+    PackageSummary:
+      type: object
+      properties:
+        active_count:
+          type: integer
+        open_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: 'Paid for treatments not done yet: what the salon owes its
+            clients.'
+        owed_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: What clients still have to pay.
+      required:
+      - active_count
+      - open_total
+      - owed_total
+    PackageUse:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/PackageUseKindEnum'
+          readOnly: true
+        count:
+          type: integer
+          readOnly: true
+          title: Number of treatments
+        number:
+          type: integer
+          readOnly: true
+          description: 'How many treatments were used after this one: 3 in "zabieg
+            3 z 6".'
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        date:
+          type: string
+          format: date
+          readOnly: true
+        booking_item:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Visit service
+        service_name:
+          type: string
+          nullable: true
+          readOnly: true
+        staff_member:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Person
+        staff_member_name:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - booking_item
+      - count
+      - date
+      - id
+      - kind
+      - number
+      - service_name
+      - staff_member
+      - staff_member_name
+      - value
+    PackageUseKindEnum:
+      enum:
+      - treatment
+      - no_show
+      - earlier
+      - correction
+      type: string
+      description: |-
+        * `treatment` - Treatment
+        * `no_show` - No-show
+        * `earlier` - Used before the switch-over
+        * `correction` - Correction
     PaginatedBookingList:
       type: object
       required:
@@ -13503,6 +14269,42 @@ components:
         is_closed:
           type: boolean
           title: Closed
+    PatchedPackageOfferRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        services:
+          type: array
+          items:
+            type: integer
+          description: At least one; all with the same VAT rate. Saving sends the
+            full list.
+        treatments:
+          type: integer
+          maximum: 100
+          minimum: 1
+          title: Number of treatments
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        validity_months:
+          type: integer
+          maximum: 120
+          minimum: 1
+          title: Validity (months)
+          description: 18 when not sent.
+        is_archived:
+          type: boolean
+          title: Archived
     PatchedPayrollEntryRequest:
       type: object
       description: |-
@@ -15374,7 +16176,14 @@ components:
             type: string
           description: 'Codes of vouchers she can still use: a warning, they stay
             valid by the code.'
+        active_packages:
+          type: array
+          items:
+            type: string
+          description: 'Names of karnety with treatments left: a warning, nobody will
+            find them by her name.'
       required:
+      - active_packages
       - planned_visits
       - unused_vouchers
       - visits_to_check_out
@@ -16086,11 +16895,13 @@ components:
       - service
       - product
       - voucher
+      - package
       type: string
       description: |-
         * `service` - Service
         * `product` - Product
         * `voucher` - Voucher
+        * `package` - Karnet
     SaleMethodEnum:
       enum:
       - cash

@@ -35,7 +35,7 @@ CLIENT_FIELDS = (
 
 def client_copy(client: Client) -> bytes:
     """An XLSX file with a sheet per kind of data."""
-    kinds = (_data, _consents, _visits, _purchases, _vouchers, _messages)
+    kinds = (_data, _consents, _visits, _purchases, _vouchers, _packages, _messages)
     return tables_xlsx(kind(client) for kind in kinds)
 
 
@@ -160,6 +160,41 @@ def _vouchers(client: Client) -> Table:
         for item in vouchers
     ]
     return _table(_("Vouchers"), columns, rows)
+
+
+def _packages(client: Client) -> Table:
+    from finance.recurring import tenant_today
+    from sales.models import Package
+    from sales.packages import package_state, with_counts
+
+    today = tenant_today(client.tenant)
+    packages = with_counts(Package.objects.filter(client=client)).order_by("pk")
+    columns = [
+        Column(header(Package, "name"), width=32),
+        Column(header(Package, "treatments")),
+        Column(_("Treatments left")),
+        Column(header(Package, "price"), "money"),
+        Column(_("Paid"), "money"),
+        Column(header(Package, "valid_until"), "date"),
+        Column(_("Status"), width=18),
+        Column(header(Package, "note"), width=40),
+    ]
+    rows: list[list[Cell]] = []
+    for package in packages:
+        state = package_state(package, today)
+        rows.append(
+            [
+                package.name,
+                str(package.treatments),
+                str(state.left),
+                package.price,
+                state.paid,
+                package.valid_until,
+                str(state.status.label),
+                package.note,
+            ]
+        )
+    return _table(_("Karnety"), columns, rows)
 
 
 def _messages(client: Client) -> Table:

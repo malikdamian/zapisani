@@ -9,7 +9,7 @@ from clients.merge import _hooks, on_merge, similar_phones
 from clients.models import Client, ClientConsent, ClientNotDuplicate, ClientTag
 from core.models import Perm, Role
 from finance.recurring import add_months, tenant_today
-from sales.models import Voucher
+from sales.models import Package, Voucher
 
 pytestmark = pytest.mark.django_db
 
@@ -258,3 +258,16 @@ def test_merging_moves_the_vouchers_bought_by_or_for_the_client(api_client_for, 
     bought.refresh_from_db()
     gift.refresh_from_db()
     assert (bought.buyer, gift.recipient) == (kept, kept)
+
+
+def test_merging_moves_the_karnety(owner, tenant_a):
+    kept, other = make(tenant_a, "Zofia", "Lis"), make(tenant_a, "Zosia", "Lis")
+    until = add_months(tenant_today(tenant_a), 6)
+    package = Package.objects.create(
+        tenant=tenant_a, client=other, name="Laser", treatments=6, price=600, vat_rate="8",
+        valid_until=until,
+    )  # fmt: skip
+
+    assert merge(owner, kept, other).status_code == 200
+    package.refresh_from_db()
+    assert package.client == kept
