@@ -480,15 +480,28 @@ export function itemPart(booking: Pick<Booking, 'items'>, item: Pick<BookingItem
   return { index: index + 1, count: booking.items.length }
 }
 
-/** The price of the whole visit; a range when one of its services has a range. */
-export function visitPrice(booking: Pick<Booking, 'items'>): {
+/** What the client paid for a service of a checked-out visit; null before the checkout. */
+export function chargedPrice(
+  booking: Partial<Pick<Booking, 'sale'>>,
+  item: Pick<BookingItem, 'id'>,
+): string | null {
+  return booking.sale?.items.find((entry) => entry.booking_item === item.id)?.price ?? null
+}
+
+/** The price of the visit's services: the charged one after the checkout, before it a range when
+ * one of them has a range. */
+export function visitPrice(booking: Pick<Booking, 'items'> & Partial<Pick<Booking, 'sale'>>): {
   price: string
   priceMax: string | null
 } {
   const cents = (value: string) => Math.round(Number(value) * 100)
-  const price = booking.items.reduce((sum, item) => sum + cents(item.price), 0)
-  const ranged = booking.items.some((item) => item.price_max)
-  const priceMax = booking.items.reduce((sum, item) => sum + cents(item.price_max ?? item.price), 0)
+  const items = booking.items.map((item) => {
+    const charged = chargedPrice(booking, item)
+    return charged === null ? item : { price: charged, price_max: null }
+  })
+  const price = items.reduce((sum, item) => sum + cents(item.price), 0)
+  const ranged = items.some((item) => item.price_max)
+  const priceMax = items.reduce((sum, item) => sum + cents(item.price_max ?? item.price), 0)
   return {
     price: (price / 100).toFixed(2),
     priceMax: ranged ? (priceMax / 100).toFixed(2) : null,

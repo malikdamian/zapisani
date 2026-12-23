@@ -11,6 +11,7 @@ import type { Booking, BookingItem, Service } from '../../api/generated/model'
 import { formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { centsOf } from '../sales/checkout'
+import { chargedPrice } from './calendar'
 
 type Props = {
   booking: Booking
@@ -27,8 +28,9 @@ export function ItemPrice({ booking, item, service, editable }: Props) {
   const [error, setError] = useState<string>()
   const save = useBookingsPricePartialUpdate({ mutation: { meta: { errorHandledInline: true } } })
   const name = service?.name ?? ''
-  const shown = formatPrice(item.price, item.price_max)
-  const catalog = service ? formatPrice(service.price, service.price_max) : null
+  const charged = chargedPrice(booking, item)
+  const shown = charged === null ? formatPrice(item.price, item.price_max) : formatPrice(charged)
+  const catalog = service && charged === null ? formatPrice(service.price, service.price_max) : null
 
   const submit = () => {
     // Enter saves, and leaving the field then would save again.

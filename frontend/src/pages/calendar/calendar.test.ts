@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import { describe, expect, it } from 'vitest'
 
-import type { Booking, ScheduleCalendar, StaffMember } from '../../api/generated/model'
+import type { Booking, BookingSale, ScheduleCalendar, StaffMember } from '../../api/generated/model'
 import { formatTime } from '../../lib/format'
 import {
   dayAgenda,
@@ -11,6 +11,7 @@ import {
   visitEnd,
   visitItems,
   visitPeople,
+  chargedPrice,
   visitPrice,
   visitStart,
   dayColumns,
@@ -433,6 +434,18 @@ describe('a visit with several services', () => {
         ]),
       ),
     ).toEqual({ price: '290.00', priceMax: '340.00' })
+  })
+
+  it('is what the client paid once the visit is checked out', () => {
+    const closed = visit([
+      part(1, 1, 5, '10:00', '11:30', '140.00'),
+      part(2, 2, 7, '11:30', '13:00', '180.00', '220.00'),
+    ])
+    const sale = { items: [{ booking_item: 2, price: '200.00' }] } as unknown as BookingSale
+
+    expect(visitPrice({ ...closed, sale })).toEqual({ price: '340.00', priceMax: null })
+    expect(chargedPrice({ sale }, { id: 2 })).toBe('200.00')
+    expect(chargedPrice({ sale: null }, { id: 2 })).toBeNull()
   })
 })
 

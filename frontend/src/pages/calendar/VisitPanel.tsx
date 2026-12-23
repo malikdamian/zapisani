@@ -67,7 +67,6 @@ import {
   cancelStatus,
   mayChangePrice,
   type VisitAction,
-  visitActions,
   visitStart,
   visitWhen,
 } from './visitActions'
@@ -121,7 +120,9 @@ export function VisitPanel({
   const client = booking.client_info
   const items = visitItems(booking)
   const total = visitPrice(booking)
-  const layout = actionLayout(visitActions(booking, me))
+  const mayAgain = Boolean(onAgain) && canBook(me)
+  const layout = actionLayout(booking, me, mayAgain)
+  const againInMenu = mayAgain && layout.primary !== 'again'
   const pricing = mayChangePrice(booking, me)
 
   // The salon cancels when it cannot work then, so nobody is offered that time.
@@ -308,15 +309,26 @@ export function VisitPanel({
         </Button>
       )}
       {!cancelling && !deleting && !correcting && layout.primary && (
-        // The next step is one large button (FIX-2), "Rozlicz" whenever the visit can be closed.
+        // The next step is one large button (FIX-2).
         <Button
           size="md"
           fullWidth
-          leftSection={layout.primary === 'checkout' ? <IconCash size={18} /> : undefined}
+          leftSection={
+            layout.primary === 'checkout' ? (
+              <IconCash size={18} />
+            ) : layout.primary === 'again' ? (
+              <IconRepeat size={18} />
+            ) : undefined
+          }
           loading={status.isPending && status.variables?.data.status === statusOf(layout.primary)}
-          onClick={() => layout.primary && run(layout.primary)}
+          onClick={() => {
+            if (layout.primary === 'again') setAgainOpened(true)
+            else if (layout.primary) run(layout.primary)
+          }}
         >
-          {t(`visitPanel.actions.${layout.primary}`)}
+          {layout.primary === 'again'
+            ? t('again.button')
+            : t(`visitPanel.actions.${layout.primary}`)}
         </Button>
       )}
       {!cancelling && !deleting && !correcting && (
@@ -353,7 +365,7 @@ export function VisitPanel({
                   {t(`visitPanel.actions.${action}`)}
                 </Menu.Item>
               ))}
-              {onAgain && canBook(me) && (
+              {againInMenu && (
                 <Menu.Item
                   leftSection={<IconRepeat size={16} />}
                   onClick={() => setAgainOpened(true)}
@@ -361,7 +373,7 @@ export function VisitPanel({
                   {t('again.button')}
                 </Menu.Item>
               )}
-              {(layout.menu.length > 0 || (onAgain && canBook(me))) && <Menu.Divider />}
+              {(layout.menu.length > 0 || againInMenu) && <Menu.Divider />}
               <Menu.Item leftSection={<IconHistory size={16} />} onClick={historyState.open}>
                 {t('history.title')}
               </Menu.Item>
@@ -509,8 +521,9 @@ function isAhead(booking: Booking): boolean {
   return start !== null && start > new Date()
 }
 
-function statusOf(action: VisitAction): BookingStatusEnum | undefined {
-  return action === 'cancel' ||
+function statusOf(action: VisitAction | 'again'): BookingStatusEnum | undefined {
+  return action === 'again' ||
+    action === 'cancel' ||
     action === 'edit' ||
     action === 'checkout' ||
     action === 'correctSale'
