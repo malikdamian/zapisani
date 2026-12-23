@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 
 import type { Booking, BulkVisitRequest, PaymentMethodEnum } from '../../api/generated/model'
-import { APP_TIME_ZONE } from '../../lib/format'
+import { APP_TIME_ZONE, formatHour } from '../../lib/format'
 import { fromCents, toCents } from '../../lib/money'
 import { visitStart } from './calendar'
 
@@ -46,16 +46,28 @@ export function bulkVisits(
   })
 }
 
-/** "Śr 9.12, 17:00". */
+/** "9:00": the day is in the heading of its group. */
 export function rowWhen(booking: Booking): string {
   const start = visitStart(booking)
-  if (!start) return ''
-  const text = dayjs(start).tz(APP_TIME_ZONE).format('dd D.MM, HH:mm')
-  return text.charAt(0).toUpperCase() + text.slice(1)
+  return start ? formatHour(start) : ''
 }
 
-/** Visits from before today, which the list marks. */
-export function fromEarlierDay(booking: Booking, today: string): boolean {
+function rowDay(booking: Booking): string {
   const start = visitStart(booking)
-  return Boolean(start) && dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD') < today
+  return start ? dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD') : ''
+}
+
+export type DayRows = { day: string; bookings: Booking[] }
+
+/** The list by day, newest first (TEST-5): today's visits are the ones people come here for. In a
+ * day the visits stay in their order. */
+export function groupByDay(bookings: readonly Booking[]): DayRows[] {
+  const days = new Map<string, Booking[]>()
+  for (const booking of bookings) {
+    const day = rowDay(booking)
+    days.set(day, [...(days.get(day) ?? []), booking])
+  }
+  return [...days]
+    .map(([day, rows]) => ({ day, bookings: rows }))
+    .sort((a, b) => b.day.localeCompare(a.day))
 }

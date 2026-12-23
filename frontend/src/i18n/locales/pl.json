@@ -1051,6 +1051,7 @@
       "balance": "Saldo",
       "validUntil": "Ważny do",
       "buyer": "Kupiła",
+      "recipient": "Dla kogo",
       "status": "Status"
     },
     "summary": {
@@ -1082,7 +1083,8 @@
       "codeHint": "Pusty: aplikacja nada nowy kod.",
       "save": "Sprzedaj za {{amount}}",
       "saveEmpty": "Sprzedaj",
-      "sold": "Sprzedano voucher za {{amount}}."
+      "sold": "Sprzedano voucher za {{amount}}.",
+      "soldNoCode": "Sprzedano voucher. Jego kod jest na liście voucherów."
     },
     "paper": {
       "title": "Dodaj papierowy voucher",

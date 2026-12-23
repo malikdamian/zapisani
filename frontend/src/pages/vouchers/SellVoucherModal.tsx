@@ -14,7 +14,6 @@ import {
 } from '@mantine/core'
 import { DatePickerInput } from '@mantine/dates'
 import { useMediaQuery } from '@mantine/hooks'
-import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -31,6 +30,7 @@ import { staffName } from '../calendar/calendar'
 import { centsOf } from '../sales/checkout'
 import { ClientPicker, type PickedClient } from '../sales/ClientPicker'
 import { type Recipient, RecipientField } from './RecipientField'
+import { useSoldNotice } from './useSoldNotice'
 import { defaultValidUntil, hasFullName, normaliseCode, todayInApp } from './vouchers'
 
 type Props = { opened: boolean; onClose: () => void; onSold?: (sale: Sale) => void }
@@ -64,6 +64,7 @@ function SellForm({ onCancel, onSold }: { onCancel: () => void; onSold: (sale: S
   const services = useServicesList()
   const staff = useStaffMembersList()
   const create = useSalesCreate({ mutation: { meta: { errorHandledInline: true } } })
+  const showSold = useSoldNotice()
   const [kind, setKind] = useState<'amount' | 'service'>('amount')
   const [amount, setAmount] = useState<number | null>(null)
   const [service, setService] = useState<number | null>(null)
@@ -116,10 +117,7 @@ function SellForm({ onCancel, onSold }: { onCancel: () => void; onSold: (sale: S
       },
       {
         onSuccess: (sale) => {
-          notifications.show({
-            color: 'green',
-            message: t('vouchers.sell.sold', { amount: formatMoney(sale.total) }),
-          })
+          void showSold(sale)
           void queryClient.invalidateQueries({
             predicate: (query) => {
               const key = String(query.queryKey[0])

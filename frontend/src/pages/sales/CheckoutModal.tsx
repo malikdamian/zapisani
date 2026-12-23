@@ -60,6 +60,7 @@ import { visitWhen } from '../calendar/visitActions'
 import { clientName } from '../clients/clients'
 import { useRefreshCashDesk } from '../finance/cashDesk/queries'
 import { RecipientField } from '../vouchers/RecipientField'
+import { useSoldNotice } from '../vouchers/useSoldNotice'
 import { formatCode, normaliseCode } from '../vouchers/vouchers'
 import { ClientPicker, type PickedClient } from './ClientPicker'
 import {
@@ -146,6 +147,7 @@ function CheckoutForm({
     query: { meta: { errorHandledInline: true } },
   })
   const close = today.data?.close
+  const showSold = useSoldNotice()
   const create = useSalesCreate({ mutation: { meta: { errorHandledInline: true } } })
   const [lines, setLines] = useState<CheckoutLine[]>(() => (draft ? linesFromDraft(draft) : []))
   const servicePct = Number(draft?.service_discount_pct ?? 0)
@@ -251,6 +253,7 @@ function CheckoutForm({
             color: 'green',
             message: t('checkout.saved', { total: formatMoney(sale.total) }),
           })
+          void showSold(sale)
           void refresh()
           onDone(sale)
         },
