@@ -1,10 +1,10 @@
 import type { PermissionEnum } from '../api/generated/model'
 import { BOOKS_VISITS, READS_CLIENTS } from '../auth/access'
-import { financeTabs } from '../pages/finance/tabs'
 
 export type ModuleKey =
   | 'calendar'
   | 'clients'
+  | 'cashDesk'
   | 'services'
   | 'staff'
   | 'payroll'
@@ -42,7 +42,8 @@ export const modules: AppModule[] = [
     allOf: ['view_finance', 'view_all_earnings'],
     ready: true,
   },
-  { key: 'finance', path: '/finance', anyOf: ['view_finance', 'cash_desk'], ready: true },
+  { key: 'finance', path: '/finance', anyOf: ['view_finance'], ready: true },
+  { key: 'cashDesk', path: '/cash-desk', anyOf: ['cash_desk'], ready: true },
   { key: 'vouchers', path: '/vouchers', anyOf: ['cash_desk', 'view_finance'], ready: true },
   { key: 'messages', path: '/messages', anyOf: ['manage_messaging'], ready: true },
   { key: 'reports', path: '/reports', anyOf: ['view_finance'], ready: true },
@@ -88,7 +89,7 @@ export function visibleModules(permissions: readonly PermissionEnum[]): AppModul
 /** Whoever plans or manages the team; for others the module holds only their own schedule. */
 export const TEAM: PermissionEnum[] = ['view_all_schedules', 'edit_all_schedules', 'manage_staff']
 
-export type MenuItem = Omit<AppModule, 'key'> & { key: ModuleKey | 'cashDesk' | 'mySchedule' }
+export type MenuItem = Omit<AppModule, 'key'> & { key: ModuleKey | 'mySchedule' }
 export type MenuGroup = { key: 'daily' | 'salon' | 'money' | 'settings'; items: MenuItem[] }
 
 // What people open every day comes first (UX-2).
@@ -101,27 +102,20 @@ const MENU: { key: MenuGroup['key']; items: MenuItem['key'][] }[] = [
 
 /** The side menu: the groups with something the person may open. */
 export function menuGroups(permissions: readonly PermissionEnum[]): MenuGroup[] {
-  const items = visibleModules(permissions)
-    // With Kasa alone, Finanse would lead to the same page as the Kasa entry.
-    .filter((module) => module.key !== 'finance' || permissions.includes('view_finance'))
-    .map((module): MenuItem =>
-      module.key === 'staff' && !hasAnyPermission(permissions, TEAM)
-        ? { ...module, key: 'mySchedule' }
-        : module,
-    )
-  if (hasAnyPermission(permissions, financeTabs.cashDesk.anyOf)) {
-    items.push({ key: 'cashDesk', path: financeTabs.cashDesk.path, ready: true })
-  }
+  const items = visibleModules(permissions).map((module): MenuItem =>
+    module.key === 'staff' && !hasAnyPermission(permissions, TEAM)
+      ? { ...module, key: 'mySchedule' }
+      : module,
+  )
   return MENU.map((group) => ({
     key: group.key,
     items: group.items.flatMap((key) => items.filter((item) => item.key === key)),
   })).filter((group) => group.items.length > 0)
 }
 
-/** The menu item of the page address: the longest path, so Kasa wins over Finanse. */
+/** The menu item of the page address. */
 export function activeMenuItem(groups: readonly MenuGroup[], pathname: string) {
   return groups
     .flatMap((group) => group.items)
-    .filter((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))
-    .sort((first, second) => second.path.length - first.path.length)[0]?.key
+    .find((item) => pathname === item.path || pathname.startsWith(`${item.path}/`))?.key
 }

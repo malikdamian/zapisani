@@ -1,13 +1,33 @@
 import { describe, expect, it } from 'vitest'
 
+import i18n from '../../../i18n'
 import {
   apiCents,
   categoryGroups,
   closePreview,
   monthOf,
+  openVisitTexts,
   optionItems,
   typedCents,
 } from './cashDesk'
+
+describe('openVisitTexts', () => {
+  const texts = (visits_to_close: number, visits_ahead: number) =>
+    openVisitTexts(i18n.t, { visits_to_close, visits_ahead })
+
+  it('says nothing when every visit is checked out', () => {
+    expect(texts(0, 0)).toEqual([])
+  })
+
+  it('counts the visits not checked out and those still to come', () => {
+    expect(texts(1, 0)).toEqual(['1 wizyta z tego dnia nie jest rozliczona.'])
+    expect(texts(3, 0)).toEqual(['3 wizyty z tego dnia nie są rozliczone.'])
+    expect(texts(5, 2)).toEqual([
+      '5 wizyt z tego dnia nie jest rozliczonych.',
+      'Tego dnia są jeszcze 2 umówione wizyty. Po zamknięciu dnia nie będzie można ich rozliczyć.',
+    ])
+  })
+})
 
 describe('categoryGroups', () => {
   it('keeps the order and puts each category under its group', () => {

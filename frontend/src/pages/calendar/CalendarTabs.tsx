@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 
 import { useSalesToCloseList } from '../../api/generated/sales/sales'
 import { useWaitlistList } from '../../api/generated/waitlist/waitlist'
+import { closesVisits } from '../../auth/access'
 import { useCurrentUser } from '../../auth/useMe'
 import { canBook } from './visitForm'
 
@@ -20,7 +21,7 @@ export function CalendarTabs({ active }: { active: keyof typeof PATHS }) {
   const me = useCurrentUser()
   const navigate = useNavigate()
   const books = canBook(me)
-  const closes = books && me.permissions.includes('close_visits')
+  const closes = closesVisits(me)
   // Without an answer the tabs have no number, which says enough.
   const inline = { meta: { errorHandledInline: true } }
   const open = useSalesToCloseList(undefined, { query: { enabled: closes, ...inline } })

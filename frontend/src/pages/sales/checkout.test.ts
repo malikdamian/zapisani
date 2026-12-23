@@ -15,6 +15,7 @@ import {
   productLine,
   saleRequest,
   sendAfterVisit,
+  usableVouchers,
   voucherCap,
   type VoucherInfo,
   voucherLine,
@@ -222,6 +223,20 @@ describe('vouchers', () => {
     expect(voucherCap(pedicure, [manicure], off)).toBe(14000)
     expect(voucherCap(pedicure, [{ ...manicure, listCents: 20000 }], off)).toBe(0)
     expect(voucherCap({ ...amount, status: 'expired' }, [manicure], off)).toBe(0)
+  })
+
+  it('offers the client her own vouchers that fit, the first to expire first', () => {
+    const later = { ...amount, code: 'LATER', recipient: 1, valid_until: '2028-01-01' }
+    const sooner = { ...amount, code: 'SOONER', recipient: 1, valid_until: '2027-01-01' }
+    const gift = { ...amount, code: 'GIFT', recipient: 2 }
+    const unknown = { ...amount, code: 'PAPER', recipient: null }
+    const used = { ...amount, code: 'USED', recipient: 1, status: 'used' as const }
+    const tooDear = { ...pedicure, code: 'DEAR', recipient: 1 }
+    const all = [later, sooner, gift, unknown, used, tooDear]
+    const dear = { ...manicure, listCents: 20000 }
+
+    expect(usableVouchers(all, 1, [dear], off).map(({ code }) => code)).toEqual(['SOONER', 'LATER'])
+    expect(usableVouchers(all, null, [dear], off)).toEqual([])
   })
 
   it('cannot pay for a voucher sold in the same sale', () => {

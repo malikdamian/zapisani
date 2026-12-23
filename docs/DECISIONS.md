@@ -15,9 +15,8 @@
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
 - The side menu has icons and groups (UX-2): daily (Kalendarz, Klienci, Kasa, Vouchery), salon
   (Usługi, Pracownicy i grafik, SMS i e-mail), money (Finanse, Wynagrodzenia, Raporty) and
-  Ustawienia at the bottom. Permissions decide what shows; an empty group has no heading. Kasa has
-  its own entry with `cash_desk` and stays a tab of Finanse; without `view_finance` there is no
-  Finanse entry. Stanowiska is a tab of Usługi. Folded, the menu is a rail of icons with tooltips.
+  Ustawienia at the bottom. Permissions decide what shows; an empty group has no heading. Kasa is
+  a page of its own with `cash_desk`, not a tab of Finanse (UXR-5); Finanse needs `view_finance`. Stanowiska is a tab of Usługi. Folded, the menu is a rail of icons with tooltips.
   A module not built yet is greyed out with "wkrótce" and cannot be opened. The start page
   is the calendar once it is built; until then the first built module the person may open
   (Finanse for the owner).
@@ -93,7 +92,7 @@
   can record the purchase cost (on for product sales), so the margin is shown. The purchase cost
   is information only and never counts as an expense: the purchase itself is entered as an
   expense when the salon pays for it.
-- Kasa (Finanse > Kasa) replaces the salon's paper notebook. Usually one account ("Recepcja") is
+- Kasa (its own menu entry) replaces the salon's paper notebook. Usually one account ("Recepcja") is
   logged in on the salon laptop, so each entry says which person received or paid the money
   ("Kto przyjął", "Kto zapłacił") instead of relying on who is logged in. It needs `cash_desk`
   (on by default for owner, manager and reception, off for staff: employees on their own phones
@@ -300,7 +299,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   each only for whoever may use it; the rest is in the "…" menu (UXR-3, instead of TEST-4). After the
   checkout the panel shows the prices charged. When today is closed in Kasa, checkout says so at
   once and lets whoever has `manage_finance` open the day again. The client's discounts from her
-  card are filled in and can be removed. A price range asks for the final price.
+  card are filled in and can be removed. A price range asks for the final price. On a phone the
+  amount and "Rozlicz" stay at the bottom of the screen. When the client has an active voucher that
+  fits, checkout says so with "Użyj": the voucher pays first and the chosen method the rest (UXR-5).
 - Any service price can be changed (FIX-3): by clicking the price in the visit panel (it replaces
   the copied price and range, for whoever may change or close the visit; the change is in the
   visit's history) and at checkout, also for a fixed price. A price other than the price list

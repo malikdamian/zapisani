@@ -17,6 +17,10 @@ export const seesEveryone = (me: Member) => hasOne(me, SEES_EVERYONE)
 /** The client list and the client card. */
 export const readsClients = (me: Member) => hasOne(me, READS_CLIENTS)
 
+/** Checking out the visits one books. */
+export const closesVisits = (me: Member) =>
+  hasOne(me, BOOKS_VISITS) && me.permissions.includes('close_visits')
+
 /** The client's phone, prices, history and messages of a visit. */
 export const seesVisitDetails = (me: Member) =>
   seesEveryone(me) || me.permissions.includes('manage_own_bookings')

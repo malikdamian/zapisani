@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, Outlet, redirect, type RouteObject } from 'react-router'
 
 import { BOOKS_VISITS } from './auth/access'
 import { GuestOnly } from './auth/GuestOnly'
@@ -36,6 +36,14 @@ function tabRoute(tab: ModuleTab, Component: () => Promise<ComponentType>): Rout
 
 // Modules that are built have their own routes; the others show "Wkrótce".
 const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
+  cashDesk: [
+    {
+      index: true,
+      lazy: {
+        Component: async () => (await import('./pages/finance/cashDesk/CashDeskPage')).CashDeskPage,
+      },
+    },
+  ],
   finance: [
     {
       element: <FinanceLayout />,
@@ -44,10 +52,6 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
         tabRoute(
           financeTabs.dashboard,
           async () => (await import('./pages/finance/dashboard/DashboardPage')).DashboardPage,
-        ),
-        tabRoute(
-          financeTabs.cashDesk,
-          async () => (await import('./pages/finance/cashDesk/CashDeskPage')).CashDeskPage,
         ),
         tabRoute(
           financeTabs.revenue,
@@ -314,6 +318,11 @@ export const router = createBrowserRouter([
               {
                 path: '/stations',
                 element: <Navigate to={servicesTabs.stations.path} replace />,
+              },
+              // Kasa was a tab of Finanse before it got its own page (UXR-5).
+              {
+                path: '/finance/cash-desk',
+                loader: ({ request }) => redirect('/cash-desk' + new URL(request.url).search),
               },
               {
                 path: '*',

@@ -90,7 +90,11 @@ export function CashDeskPage() {
     size: 'md',
     variant: 'default',
     leftSection: <IconLock size={16} />,
-    onClick: () => setClosing(true),
+    onClick: () => {
+      // The page may be open since the morning, and visits were checked out elsewhere.
+      void day.refetch()
+      setClosing(true)
+    },
     children: t('finance.cashDesk.closeDay'),
   } as const
 
@@ -98,7 +102,10 @@ export function CashDeskPage() {
     <Stack gap="lg">
       <Group justify="space-between" align="flex-start">
         <Stack gap={4}>
-          <Title order={3} fz="h4">
+          <Title order={1} size="h2">
+            {t('modules.cashDesk')}
+          </Title>
+          <Title order={2} fz="h4">
             {data && formatDayTitle(data.date)}
           </Title>
           <Text c="dimmed" size="sm" maw={620}>

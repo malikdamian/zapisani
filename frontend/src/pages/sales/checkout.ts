@@ -195,6 +195,19 @@ export function voucherCap(
   return match ? linePrice(match, discount) : 0
 }
 
+/** The client's own vouchers that can pay for something here, the first to expire first. */
+export function usableVouchers<V extends VoucherInfo & Pick<Voucher, 'recipient'>>(
+  vouchers: readonly V[],
+  client: number | null,
+  lines: readonly CheckoutLine[],
+  discount: ClientDiscount,
+): V[] {
+  if (client === null) return []
+  return vouchers
+    .filter((voucher) => voucher.recipient === client && voucherCap(voucher, lines, discount) > 0)
+    .sort((a, b) => a.valid_until.localeCompare(b.valid_until))
+}
+
 export function paymentParts(
   state: PaymentState,
   totalCents: number,
