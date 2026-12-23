@@ -670,6 +670,7 @@ def test_the_visit_shows_its_checkout(owner, salon):
         "total": "120.00",
         "received_by_name": "Ola Nowak",
         "payments": [{"method": "card", "amount": "120.00", "cash_received": None, "change": None}],
+        "items": [{"booking_item": booking.items.get().pk, "price": "120.00"}],
     }
 
 
@@ -682,3 +683,24 @@ def test_the_client_card_spend_counts_sales_that_are_not_voided(owner, salon):
 
     assert kept["total"] == "120.00"
     assert (body["completed"], body["spent"]) == (1, "120.00")
+
+
+def test_a_closed_visit_shows_the_prices_charged_for_its_services(owner, salon):
+    booking = visit(salon, price="180", price_max="220")
+    item = booking.items.get()
+    body = {
+        "booking": booking.pk,
+        "version": booking.version,
+        "items": [
+            {"kind": "service", "booking_item": item.pk, "list_price": "210", "discount": "10"},
+            {"kind": "product", "name": "Krem do rąk", "list_price": "45.00"},
+        ],
+        "payments": [{"method": "card", "amount": "245.00"}],
+    }
+
+    assert owner.post(SALES, body, format="json").status_code == 201
+    url = reverse("booking-detail", kwargs={"pk": booking.pk})
+    sale = owner.get(url).json()["sale"]
+
+    assert sale["total"] == "245.00"
+    assert sale["items"] == [{"booking_item": item.pk, "price": "200.00"}]

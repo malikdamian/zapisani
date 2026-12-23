@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { BookingSaleItem } from './bookingSaleItem'
 import type { BookingSalePayment } from './bookingSalePayment'
 
 /**
@@ -17,4 +18,6 @@ export interface BookingSale {
   /** @nullable */
   received_by_name: string | null
   payments: BookingSalePayment[]
+  /** The visit's services with the prices charged; without what was added. */
+  readonly items: readonly BookingSaleItem[]
 }

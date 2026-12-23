@@ -7795,12 +7795,33 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BookingSalePayment'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingSaleItem'
+          readOnly: true
+          description: The visit's services with the prices charged; without what
+            was added.
       required:
       - date
       - id
+      - items
       - payments
       - received_by_name
       - total
+    BookingSaleItem:
+      type: object
+      properties:
+        booking_item:
+          type: integer
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: What the client paid, after discounts.
+      required:
+      - booking_item
+      - price
     BookingSalePayment:
       type: object
       properties:
@@ -9795,9 +9816,14 @@ components:
           description: The person of the account, if any.
         send_after_visit:
           type: boolean
-          description: 'Show "Wyślij podziękowanie", ticked: the salon sends a message
-            after visits.'
+          description: 'Show "Wyślij podziękowanie": the salon sends a message after
+            visits.'
+        after_visit_problem:
+          type: string
+          description: Why this client will not get that message, e.g. no consent;
+            empty when she will.
       required:
+      - after_visit_problem
       - booking
       - client
       - items

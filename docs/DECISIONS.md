@@ -483,7 +483,8 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   less than 3 h before its start. Created when due, from the visit as it is then.
 - After the visit: off, right after checkout, or N hours after the end (default 2 h); only for
   visits closed through checkout; at most once per client in 30 days (setting). Checkout has
-  "Wyślij podziękowanie" (ticked by default); the visit panel has "Wyślij teraz" and "Pomiń".
+  "Wyślij podziękowanie" (ticked by default; off and disabled with the reason when the client
+  cannot get it, e.g. no consent); the visit panel has "Wyślij teraz" and "Pomiń".
 - Moved visit: a message only if a reminder for the old time was already sent, 2 minutes after the
   last change (so "Cofnij" sends nothing). Cancelled by the salon: "Powiadom klientkę", ticked by
   default; client-side cancellations send nothing.

@@ -19,7 +19,7 @@ from clients.models import Client
 from core.models import Membership, Perm, Tenant
 from finance.cash_desk_api import active_closes
 from finance.recurring import add_months, tenant_today
-from messaging.after_visit import cancel_after_visit, checkout_offers_thanks, skip_after_visit
+from messaging.after_visit import cancel_after_visit, checkout_thanks, skip_after_visit
 from payroll.locks import check_pay_open
 from services.models import Service, ServiceVatRate
 from staff.commission import commission_rate
@@ -104,7 +104,8 @@ class Draft:
     service_discount_pct: Decimal
     product_discount_pct: Decimal
     received_by: StaffMember | None
-    send_after_visit: bool  # whether to show "Wyślij podziękowanie" (ticked)
+    send_after_visit: bool  # whether to show "Wyślij podziękowanie"
+    after_visit_problem: str  # why the client will not get it; empty when she will
 
 
 @dataclass
@@ -151,13 +152,15 @@ def check_may_close(membership: Membership, booking: Booking) -> None:
 def draft(membership: Membership, booking: Booking) -> Draft:
     check_may_close(membership, booking)
     client = booking.client
+    thanks = checkout_thanks(booking)
     return Draft(
         booking=booking,
         items=list(booking.items.select_related("service", "staff_member").order_by("position")),
         service_discount_pct=client.service_discount_pct,
         product_discount_pct=client.product_discount_pct,
         received_by=own_staff_member(membership),
-        send_after_visit=checkout_offers_thanks(booking),
+        send_after_visit=thanks.offered,
+        after_visit_problem=thanks.problem,
     )
 
 
@@ -503,7 +506,7 @@ def create_sale(
                 voucher=used,
             )
         write_revenue(sale)
-        if booking is not None and not data.send_after_visit and checkout_offers_thanks(booking):
+        if booking is not None and not data.send_after_visit and checkout_thanks(booking).offered:
             skip_after_visit(booking, membership.user, _("Unticked at checkout."))
     return sale
 
