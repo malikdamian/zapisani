@@ -264,6 +264,8 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
                 label={t('services.form.duration')}
                 description={t('services.form.durationHint')}
                 rightSection="min"
+                rightSectionWidth={52}
+                rightSectionPointerEvents="none"
                 step={DURATION_STEP}
                 min={DURATION_STEP}
                 max={MAX_DURATION}
@@ -317,11 +319,7 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
           {...form.register('description')}
           error={errors.description?.message}
         />
-        <Checkbox
-          label={t('services.form.consent')}
-          description={t('services.form.laterPhase')}
-          {...form.register('requires_consent')}
-        />
+        <Checkbox label={t('services.form.consent')} {...form.register('requires_consent')} />
         <StickyFooter justify="flex-end">
           <Button variant="default" onClick={onDone}>
             {t('common.cancel')}

@@ -35,6 +35,7 @@ export function VouchersPage() {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const wide = useMediaQuery('(min-width: 75em)')
+  const isPhone = useMediaQuery('(max-width: 48em)')
   const [status, setStatus] = useState<VouchersListStatus>('active')
   const [search, setSearch] = useState('')
   const [query] = useDebouncedValue(search.trim(), 250)
@@ -103,6 +104,7 @@ export function VouchersPage() {
           w={{ base: '100%', sm: 320 }}
         />
         <SegmentedControl
+          size={isPhone ? 'xs' : 'sm'}
           value={status}
           onChange={(value) => setStatus(value as VouchersListStatus)}
           data={FILTERS.map((value) => ({ value, label: t(`vouchers.filters.${value}`) }))}

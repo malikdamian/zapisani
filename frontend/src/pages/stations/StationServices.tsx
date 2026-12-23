@@ -63,7 +63,11 @@ function CategoryChips({
     tt: 'none',
     fw: 500,
     maw: '100%',
-    style: { cursor: 'pointer' },
+    // A long name takes two lines instead of being cut off.
+    styles: {
+      root: { cursor: 'pointer', height: 'auto', minHeight: 26, paddingBlock: 2 },
+      label: { whiteSpace: 'normal', textAlign: 'left' },
+    },
   } as const
 
   return (

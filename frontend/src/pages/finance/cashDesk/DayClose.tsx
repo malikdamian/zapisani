@@ -122,18 +122,21 @@ export function ClosesHistory({ day, onPick }: { day: string; onPick: (day: stri
           {
             accessor: 'staff_member_name',
             title: t('finance.cashDesk.history.closedBy'),
+            visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.sm})`,
             render: (close) => close.staff_member_name ?? '',
           },
           {
             accessor: 'expected_cash',
             title: t('finance.cashDesk.close.expectedCash'),
             textAlign: 'right',
+            visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.lg})`,
             render: (close) => money(close.expected_cash),
           },
           {
             accessor: 'counted_cash',
             title: t('finance.cashDesk.close.counted'),
             textAlign: 'right',
+            visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.sm})`,
             render: (close) => money(close.counted_cash),
           },
           {
@@ -155,6 +158,7 @@ export function ClosesHistory({ day, onPick }: { day: string; onPick: (day: stri
             accessor: 'taken_out',
             title: t('finance.cashDesk.close.takenOut'),
             textAlign: 'right',
+            visibleMediaQuery: (theme) => `(min-width: ${theme.breakpoints.sm})`,
             render: (close) => money(close.taken_out),
           },
           {

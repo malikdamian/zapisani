@@ -19,6 +19,7 @@ import { IconCheck, IconChevronLeft, IconChevronRight, IconPlus, IconX } from '@
 import dayjs from 'dayjs'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router'
 
 import type {
   SchedulingTimeOffListStatus,
@@ -38,7 +39,7 @@ import { useCurrentUser } from '../../../auth/useMe'
 import { HistoryDrawer } from '../../../components/HistoryDrawer'
 import { MoreButton } from '../../../components/MoreButton'
 import { formatDate, formatDayRange, formatMonth, formatPersonName } from '../../../lib/format'
-import { addMonths, fullName } from '../schedule/schedule'
+import { addMonths, chosenPerson, fullName } from '../schedule/schedule'
 import { useRefreshTimeOff } from './queries'
 import { canCancel, dayCount, plansEveryone, requestablePeople, STATUSES } from './timeOff'
 import { TimeOffModal } from './TimeOffModal'
@@ -57,6 +58,7 @@ export function TimeOffPage() {
   const planner = plansEveryone(me)
   const today = dayjs().format('YYYY-MM-DD')
   const [month, setMonth] = useState(() => dayjs().format('YYYY-MM'))
+  const [params] = useSearchParams()
   const [person, setPerson] = useState<string | null>(null)
   const [status, setStatus] = useState<string | null>(null)
   const [formKey, setFormKey] = useState(0)
@@ -229,6 +231,7 @@ export function TimeOffPage() {
         opened={requestOpened}
         formKey={formKey}
         people={requestable}
+        person={chosenPerson(params)}
         needsApproval={needsApproval}
         onClose={requestState.close}
       />

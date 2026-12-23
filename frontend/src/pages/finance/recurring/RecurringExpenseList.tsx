@@ -114,7 +114,7 @@ export function RecurringExpenseList({ records, categories, fetching, canManage,
               accessor: 'actions',
               title: '',
               textAlign: 'right',
-              width: 50,
+              width: 66,
               render: menu,
             },
           ]}

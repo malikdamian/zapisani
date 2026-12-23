@@ -115,7 +115,7 @@ export function RevenueList({ records, sourceNames, fetching, canManage, actions
               accessor: 'actions',
               title: '',
               textAlign: 'right',
-              width: 50,
+              width: 66,
               render: menu,
             },
           ]}

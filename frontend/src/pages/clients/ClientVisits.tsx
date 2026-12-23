@@ -2,6 +2,7 @@ import dayjs from 'dayjs'
 import {
   Alert,
   Badge,
+  Box,
   Center,
   Group,
   Loader,
@@ -156,14 +157,14 @@ function VisitsTable({
   return (
     <Stack gap="xs">
       <Text fw={600}>{title}</Text>
-      <Table.ScrollContainer minWidth={560}>
+      <Box>
         <Table verticalSpacing="xs">
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('clients.visits.when')}</Table.Th>
-              <Table.Th>{t('visit.service')}</Table.Th>
-              <Table.Th>{t('visit.person')}</Table.Th>
-              <Table.Th>{t('visitPanel.status')}</Table.Th>
+              <Table.Th visibleFrom="sm">{t('visit.service')}</Table.Th>
+              <Table.Th visibleFrom="lg">{t('visit.person')}</Table.Th>
+              <Table.Th visibleFrom="sm">{t('visitPanel.status')}</Table.Th>
               <Table.Th ta="right">{t('visitPanel.price')}</Table.Th>
               {onAgain && <Table.Th w={48} aria-label={t('clients.columns.actions')} />}
             </Table.Tr>
@@ -173,21 +174,40 @@ function VisitsTable({
               const start = visitStart(booking)
               const price = visitPrice(booking)
               const open = isUnpaid(booking, now)
+              const people = visitPeople(booking).map(person).join(', ')
+              const status = (
+                <Badge color={open ? 'orange' : statusColor(booking.status)} variant="light">
+                  {open
+                    ? t('clients.visits.unpaid')
+                    : booking.cancel_reason
+                      ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
+                      : t(`visitStatus.${booking.status}`)}
+                </Badge>
+              )
               return (
                 <Table.Tr key={booking.id}>
-                  <Table.Td>{start ? formatDateTime(start) : '–'}</Table.Td>
-                  <Table.Td>{serviceList(booking, serviceName)}</Table.Td>
-                  <Table.Td>{visitPeople(booking).map(person).join(', ')}</Table.Td>
                   <Table.Td>
-                    <Badge color={open ? 'orange' : statusColor(booking.status)} variant="light">
-                      {open
-                        ? t('clients.visits.unpaid')
-                        : booking.cancel_reason
-                          ? t(`visitPanel.cancelled.${booking.cancel_reason}`)
-                          : t(`visitStatus.${booking.status}`)}
-                    </Badge>
+                    {start ? formatDateTime(start) : '–'}
+                    {/* Narrower screens show the missing columns under the others (UXR-7). */}
+                    <Box hiddenFrom="sm">
+                      <Text size="sm">{serviceList(booking, serviceName)}</Text>
+                      <Text size="xs" c="dimmed">
+                        {people}
+                      </Text>
+                      {status}
+                    </Box>
                   </Table.Td>
-                  <Table.Td ta="right">{formatPrice(price.price, price.priceMax)}</Table.Td>
+                  <Table.Td visibleFrom="sm">
+                    {serviceList(booking, serviceName)}
+                    <Text size="xs" c="dimmed" hiddenFrom="lg">
+                      {people}
+                    </Text>
+                  </Table.Td>
+                  <Table.Td visibleFrom="lg">{people}</Table.Td>
+                  <Table.Td visibleFrom="sm">{status}</Table.Td>
+                  <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
+                    {formatPrice(price.price, price.priceMax)}
+                  </Table.Td>
                   {onAgain && (
                     <Table.Td ta="right">
                       <Menu position="bottom-end" withinPortal>
@@ -214,7 +234,7 @@ function VisitsTable({
             })}
           </Table.Tbody>
         </Table>
-      </Table.ScrollContainer>
+      </Box>
     </Stack>
   )
 }

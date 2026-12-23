@@ -1,40 +1,91 @@
-import { Button, Group, Modal, Select, Stack, Text, UnstyledButton } from '@mantine/core'
+import { Button, Checkbox, Group, Modal, Select, Stack, Text, UnstyledButton } from '@mantine/core'
 import { TimePicker } from '@mantine/dates'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { StaffMember } from '../../../api/generated/model'
 import { formatDuration, formatLongDay, formatShortDay } from '../../../lib/format'
-import { type ScheduleViewProps } from './ScheduleGrid'
-import { cellKey, changeCells, type Fill, fullName, shiftLabel, shortTime } from './schedule'
+import { type ScheduleViewProps, SelectionActions } from './ScheduleGrid'
+import {
+  cellKey,
+  changeCells,
+  type Fill,
+  fullName,
+  shiftLabel,
+  shortTime,
+  withCells,
+} from './schedule'
 
-/** On a phone: one person's month as a list of days, by default the user's own ("Mój grafik"). */
-export function PersonMonth(props: ScheduleViewProps & { ownPerson: number | null }) {
-  const { days, people, opening, cells, daysOff, totals, canEdit, ownPerson } = props
+type Props = ScheduleViewProps & {
+  chosen: number | null
+  onChoose: (person: number) => void
+}
+
+/** On a phone: one person's month as a list of days. A tap opens a day; with "Zaznacz dni" it
+ * selects days, which get hours or are cleared together (UXR-7). */
+export function PersonMonth(props: Props) {
+  const { days, people, opening, cells, daysOff, totals, canEdit, chosen, onChoose } = props
   const { t } = useTranslation()
-  const [chosen, setChosen] = useState<number | null>(ownPerson)
   const [editing, setEditing] = useState<string>()
+  // The selected dates; undefined while a tap opens a day.
+  const [selected, setSelected] = useState<ReadonlySet<string>>()
   const person = people.find((item) => item.id === chosen) ?? people[0]
 
   if (!person) return <Text c="dimmed">{t('staff.schedule.noPeople')}</Text>
   const editable = canEdit(person)
+  const stopSelecting = () => setSelected(undefined)
+  const toggle = (date: string) =>
+    setSelected((current) => current && withCells(current, [date], !current.has(date)))
 
   return (
     <Stack gap="xs">
       {people.length > 1 && (
         <Select
-          label={
-            person.id === ownPerson ? t('staff.schedule.mySchedule') : t('staff.schedule.person')
-          }
+          label={t('staff.schedule.person')}
           data={people.map((item) => ({ value: String(item.id), label: fullName(item) }))}
           value={String(person.id)}
-          onChange={(value) => value && setChosen(Number(value))}
+          onChange={(value) => {
+            if (!value) return
+            stopSelecting()
+            onChoose(Number(value))
+          }}
           allowDeselect={false}
         />
       )}
-      <Text size="sm" c="dimmed">
-        {t('staff.schedule.monthTotal', { hours: formatDuration(totals.get(person.id) ?? 0) })}
-      </Text>
+      <Group justify="space-between">
+        <Text size="sm" c="dimmed">
+          {t('staff.schedule.monthTotal', { hours: formatDuration(totals.get(person.id) ?? 0) })}
+        </Text>
+        {editable && (
+          <Button
+            size="xs"
+            variant="default"
+            onClick={() => (selected ? stopSelecting() : setSelected(new Set()))}
+          >
+            {t(selected ? 'common.cancel' : 'staff.schedule.selectDays')}
+          </Button>
+        )}
+      </Group>
+      {selected && selected.size === 0 && (
+        <Text size="sm">{t('staff.schedule.selectDaysHint')}</Text>
+      )}
+      {selected && selected.size > 0 && (
+        <SelectionActions
+          {...props}
+          count={selected.size}
+          apply={(fill) =>
+            props.save(
+              changeCells(
+                [...selected].map((date) => ({ person: person.id, date })),
+                fill,
+                opening,
+              ),
+              stopSelecting,
+            )
+          }
+          unselect={() => setSelected(new Set())}
+        />
+      )}
       <Stack gap={0}>
         {days.map((day) => {
           const open = opening.get(day.date)
@@ -54,14 +105,20 @@ export function PersonMonth(props: ScheduleViewProps & { ownPerson: number | nul
             <UnstyledButton
               key={day.date}
               disabled={!editable || !open}
-              onClick={() => setEditing(day.date)}
+              aria-pressed={selected && selected.has(day.date)}
+              onClick={() => (selected ? toggle(day.date) : setEditing(day.date))}
               py="xs"
               style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}
             >
               <Group justify="space-between">
-                <Text size="sm" c={open ? undefined : 'dimmed'}>
-                  {formatShortDay(day.date)}
-                </Text>
+                <Group gap="sm" wrap="nowrap">
+                  {selected && (
+                    <Checkbox.Indicator checked={selected.has(day.date)} disabled={!open} />
+                  )}
+                  <Text size="sm" c={open ? undefined : 'dimmed'}>
+                    {formatShortDay(day.date)}
+                  </Text>
+                </Group>
                 <Text
                   size="sm"
                   fw={shifts.length || off ? 500 : undefined}

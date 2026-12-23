@@ -43,6 +43,15 @@ export function requestablePeople(me: Me, people: readonly StaffMember[]): Staff
   return active.filter((person) => person.id === me.staff_member)
 }
 
+/** Who a new request starts with: the only person, or the one chosen before in Grafik. */
+export function startPerson(
+  people: readonly StaffMember[],
+  chosen: number | undefined,
+): number | undefined {
+  if (people.length === 1) return people[0].id
+  return people.find((person) => person.id === chosen)?.id
+}
+
 /** Whether the user may cancel ``row`` (the backend checks it too). A person cancels her own
  * time off only until it starts. */
 export function canCancel(me: Me, row: TimeOff, today: string): boolean {

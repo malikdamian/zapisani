@@ -12,7 +12,7 @@ import type { StaffMember } from '../../../api/generated/model'
 import { useSchedulingTimeOffCreate } from '../../../api/generated/scheduling/scheduling'
 import { fullName } from '../schedule/schedule'
 import { useRefreshTimeOff } from './queries'
-import { KINDS } from './timeOff'
+import { KINDS, startPerson } from './timeOff'
 
 // The length of TimeOff.note.
 const NOTE_MAX_LENGTH = 500
@@ -23,6 +23,8 @@ type Props = {
   formKey: number
   /** Who the user may request time off for. */
   people: StaffMember[]
+  /** Filled in at the start, when it is one of ``people``. */
+  person?: number
   /** Whether the request waits for approval. */
   needsApproval: boolean
   onClose: () => void
@@ -40,9 +42,10 @@ export function TimeOffModal({ opened, formKey, onClose, ...props }: Props) {
 
 function TimeOffForm({
   people,
+  person,
   needsApproval,
   onDone,
-}: Pick<Props, 'people' | 'needsApproval'> & { onDone: () => void }) {
+}: Pick<Props, 'people' | 'person' | 'needsApproval'> & { onDone: () => void }) {
   const { t } = useTranslation()
   const refresh = useRefreshTimeOff()
   const schema = useMemo(
@@ -64,7 +67,7 @@ function TimeOffForm({
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      staff_member: people.length === 1 ? String(people[0].id) : '',
+      staff_member: String(startPerson(people, person) ?? ''),
       days: [null, null],
       kind: 'vacation',
       note: '',
@@ -119,7 +122,7 @@ function TimeOffForm({
           render={({ field }) => (
             <Select
               label={t('staff.timeOff.person')}
-              data={people.map((person) => ({ value: String(person.id), label: fullName(person) }))}
+              data={people.map((item) => ({ value: String(item.id), label: fullName(item) }))}
               value={field.value || null}
               onChange={(value) => field.onChange(value ?? '')}
               readOnly={people.length === 1}
@@ -173,7 +176,7 @@ function TimeOffForm({
             {t('common.cancel')}
           </Button>
           <Button type="submit" loading={create.isPending}>
-            {t('staff.timeOff.send')}
+            {needsApproval ? t('staff.timeOff.send') : t('common.save')}
           </Button>
         </Group>
       </Stack>

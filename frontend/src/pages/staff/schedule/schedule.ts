@@ -224,4 +224,12 @@ export function cellErrors(
   })
 }
 
+/** The person chosen in Grafik, kept in the address ("?person=3"). */
+export function chosenPerson(params: URLSearchParams): number | undefined {
+  const id = Number(params.get('person'))
+  return Number.isInteger(id) && id > 0 ? id : undefined
+}
+
+export const personSearch = (person: number | undefined) => (person ? `?person=${person}` : '')
+
 export const fullName = (person: StaffMember) => `${person.first_name} ${person.last_name}`.trim()

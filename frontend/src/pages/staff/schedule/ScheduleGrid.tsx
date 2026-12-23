@@ -54,7 +54,13 @@ const DAY_WIDTH = 30
 
 /** The month as people × days. Selected days get hours or are cleared together.
  * ``perDay`` (people at work each day) only when the user sees the whole team. */
-export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<string, number> }) {
+export function ScheduleGrid(
+  props: ScheduleViewProps & {
+    perDay?: ReadonlyMap<string, number>
+    /** A click on a person's name. */
+    onPerson: (person: number) => void
+  },
+) {
   const { days, people, opening, cells, daysOff, totals, perDay, canEdit } = props
   const { t } = useTranslation()
   const editable = new Set(people.filter(canEdit).map((person) => person.id))
@@ -144,7 +150,10 @@ export function ScheduleGrid(props: ScheduleViewProps & { perDay?: ReadonlyMap<s
                   <Table.Td className={classes.name}>
                     <UnstyledButton
                       disabled={!editable.has(person.id)}
-                      onClick={() => toggle(rowKeys, !rowSelected)}
+                      onClick={() => {
+                        toggle(rowKeys, !rowSelected)
+                        props.onPerson(person.id)
+                      }}
                       aria-label={t('staff.schedule.selectRow', { name })}
                     >
                       <Group gap={6} wrap="nowrap">
@@ -260,7 +269,8 @@ type ActionsProps = Pick<ScheduleViewProps, 'presets' | 'saving'> & {
   unselect: () => void
 }
 
-function SelectionActions({ presets, saving, count, apply, unselect }: ActionsProps) {
+/** What to do with the selected days: the opening hours, usual or typed times, or nothing. */
+export function SelectionActions({ presets, saving, count, apply, unselect }: ActionsProps) {
   const { t } = useTranslation()
   const [start, setStart] = useState('')
   const [end, setEnd] = useState('')
@@ -291,7 +301,7 @@ function SelectionActions({ presets, saving, count, apply, unselect }: ActionsPr
             {shiftLabel(preset.start, preset.end)}
           </Button>
         ))}
-        <Group gap={4} wrap="nowrap">
+        <Group gap={4}>
           <TimePicker
             size="xs"
             value={start}
