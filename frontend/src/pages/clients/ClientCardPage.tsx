@@ -63,6 +63,7 @@ import { MergeModal } from './MergeModal'
 import { birthdayLabel, clientName } from './clients'
 import { ClientTags } from './ClientTags'
 import { ClientMessages } from './ClientMessages'
+import { ClientPackages } from './ClientPackages'
 import { ConsentsSection } from './ConsentsSection'
 import { RemoveDataModal } from './RemoveDataModal'
 import { useRefreshClients } from './queries'
@@ -297,6 +298,7 @@ function ClientCard({ client }: { client: Client }) {
       </Paper>
 
       {bookable && <ClientWaitlist client={client} />}
+      <ClientPackages client={client} />
 
       <Tabs defaultValue="visits" keepMounted={false}>
         <Tabs.List>

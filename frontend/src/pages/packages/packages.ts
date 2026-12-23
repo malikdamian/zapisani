@@ -1,5 +1,6 @@
 import type {
   Me,
+  Package,
   PackageDetail,
   PackagePayment,
   PackageStatusEnum,
@@ -16,6 +17,20 @@ export const PACKAGE_STATUS_COLOR: Record<PackageStatusEnum, string> = {
 /** Selling a karnet and taking an instalment without a visit. */
 export const sellsPackages = (me: Pick<Me, 'permissions'>) =>
   me.permissions.includes('cash_desk') && me.permissions.includes('close_visits')
+
+/** Seeing karnety; the API checks the same. */
+export const readsPackages = (me: Pick<Me, 'permissions'>) =>
+  me.permissions.includes('close_visits') || me.permissions.includes('view_finance')
+
+/** Nobody pays for a karnet that was ended. */
+export const owesMoney = (item: Pick<Package, 'status' | 'owed'>) =>
+  item.status !== 'ended' && Number(item.owed) > 0
+
+/** One with money still to pay stays open, also when it is used up. */
+export function byState(packages: readonly Package[]) {
+  const isOpen = (item: Package) => item.status === 'active' || owesMoney(item)
+  return { open: packages.filter(isOpen), finished: packages.filter((item) => !isOpen(item)) }
+}
 
 /** The price of one treatment in grosze; null when the number or the price is missing. */
 export function treatmentCents(priceCents: number | null, treatments: number | null) {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { PackagePayment, PackageUse } from '../../api/generated/model'
-import { packageHistory, sellsPackages, termsProblem, treatmentCents } from './packages'
+import type { Package, PackagePayment, PackageUse } from '../../api/generated/model'
+import { byState, packageHistory, sellsPackages, termsProblem, treatmentCents } from './packages'
 
 const use = (id: number, date: string): PackageUse => ({
   id,
@@ -69,4 +69,19 @@ it('counts the price of one treatment to the grosz', () => {
 it('lets people sell karnety only with the cash desk and checkout', () => {
   expect(sellsPackages({ permissions: ['cash_desk', 'close_visits'] })).toBe(true)
   expect(sellsPackages({ permissions: ['close_visits'] })).toBe(false)
+})
+
+it('keeps a used karnet open while money is owed', () => {
+  const karnety = [
+    { id: 1, status: 'active', owed: '0.00' },
+    { id: 2, status: 'used', owed: '100.00' },
+    { id: 3, status: 'expired', owed: '0.00' },
+    { id: 4, status: 'ended', owed: '50.00' },
+  ] as Package[]
+  const { open, finished } = byState(karnety)
+
+  expect([open.map(({ id }) => id), finished.map(({ id }) => id)]).toEqual([
+    [1, 2],
+    [3, 4],
+  ])
 })

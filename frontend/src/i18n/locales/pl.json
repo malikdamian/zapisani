@@ -888,6 +888,16 @@
     }
   },
   "visitPanel": {
+    "noShow": {
+      "title": "Klientka nie przyszła",
+      "take": "Odlicz zabieg z karnetu",
+      "takeFor": "Odlicz zabieg z karnetu: {{service}}",
+      "after": "{{name}}: zostanie {{left}}",
+      "taken": "Odliczono z karnetu.",
+      "givenBack": "Zabieg wrócił na karnet.",
+      "takenFrom": "Odliczono z karnetu",
+      "now": "{{name}}: zostało {{left}}"
+    },
     "treatments": {
       "title": "Poprzednie zabiegi",
       "empty": "To pierwsza wizyta w tym salonie.",
@@ -1189,6 +1199,12 @@
       "leftOf_other": "Karnet {{name}}: zostało {{count}} z {{treatments}}",
       "short": "Umówione wizyty potrzebują: {{needed}}, a na karnecie zostało: {{left}}."
     },
+    "onCard": {
+      "title": "Karnety",
+      "empty": "Nie ma teraz aktywnego karnetu.",
+      "until": "Ważny do",
+      "finished": "Zakończone ({{count}})"
+    },
     "endedBecause": "Zakończony: {{reason}}",
     "filters": {
       "active": "Aktywne",
@@ -1219,6 +1235,7 @@
       "empty": "Jeszcze nic się nie wydarzyło.",
       "treatment": "Zabieg {{number}} z {{count}}",
       "noShow": "Nieobecność, zabieg {{number}} z {{count}}",
+      "markedBy": "wpis: {{name}}",
       "earlier": "Wykorzystane wcześniej: {{count}}",
       "takenOff": "Korekta: odjęto {{count}}",
       "givenBack": "Korekta: dodano {{count}}",

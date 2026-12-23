@@ -33,6 +33,7 @@ import type {
   BookingStatusEnum,
   CancelReasonEnum,
 } from '../../api/generated/model'
+import { usePackagesFittingList } from '../../api/generated/packages/packages'
 import { useSalesVoidCreate } from '../../api/generated/sales/sales'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
@@ -51,10 +52,12 @@ import {
 import { ClientLink } from '../clients/ClientLink'
 import { clientName } from '../clients/clients'
 import { PackageHint } from '../packages/PackageHint'
+import { noShowOffers } from '../packages/outlook'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { isActive, staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
 import { ItemPrice } from './ItemPrice'
+import { NoShowForm } from './NoShowForm'
 import { PreviousTreatments } from './PreviousTreatments'
 import { PromotionConsent } from './PromotionConsent'
 import { readsVisits } from './refresh'
@@ -109,6 +112,7 @@ export function VisitPanel({
   const units = useStationsUnitsList({ query: { enabled: details } })
   const [cancelling, setCancelling] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [missing, setMissing] = useState(false)
   const [checkoutOpened, setCheckoutOpened] = useState(false)
   const [againOpened, setAgainOpened] = useState(false)
   const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
@@ -139,8 +143,25 @@ export function VisitPanel({
   const freedNow = booking.status === 'cancelled_client' ? freedTimes(booking) : freed
   const cancelled = booking.status === 'cancelled_client' || booking.status === 'cancelled_salon'
 
+  const start = visitStart(booking)
+  const karnety = usePackagesFittingList(
+    { client: client.id, date: dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD') },
+    {
+      query: {
+        enabled: me.permissions.includes('close_visits') && start !== null && !booking.sale,
+        meta: { errorHandledInline: true },
+      },
+    },
+  )
+
+  const busy = cancelling || deleting || correcting || missing
+
   const refresh = () => queryClient.invalidateQueries({ predicate: readsVisits })
-  const change = (next: BookingStatusEnum, cancelReason: CancelReasonEnum | '' = '') => {
+  const change = (
+    next: BookingStatusEnum,
+    cancelReason: CancelReasonEnum | '' = '',
+    packageItems: number[] = [],
+  ) => {
     setError(undefined)
     status.mutate(
       {
@@ -151,17 +172,23 @@ export function VisitPanel({
           cancel_reason: cancelReason,
           cancel_note: cancelReason ? note : '',
           notify_client: next === 'cancelled_salon' && notify,
+          package_items: packageItems,
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: (saved) => {
           setCancelling(false)
           setDeleting(false)
+          setMissing(false)
           setReason(null)
           setNote('')
           notifications.show({
             color: 'green',
-            message: t('visitPanel.changed', { status: t(`visitStatus.${next}`) }),
+            message: [
+              t('visitPanel.changed', { status: t(`visitStatus.${next}`) }),
+              ...(saved.no_show_packages.length ? [t('visitPanel.noShow.taken')] : []),
+              ...(booking.no_show_packages.length ? [t('visitPanel.noShow.givenBack')] : []),
+            ].join(' '),
           })
           void refresh()
           if (next === 'deleted') onClose()
@@ -179,11 +206,13 @@ export function VisitPanel({
       },
     )
   }
+  const mayTakeOff = karnety.isLoading || noShowOffers(items, karnety.data ?? [], []).length > 0
   const run = (action: VisitAction) => {
     if (action === 'edit') onEdit(booking)
     else if (action === 'move') onMove(booking)
     else if (action === 'cancel') setCancelling(true)
     else if (action === 'delete') setDeleting(true)
+    else if (action === 'noShow' && mayTakeOff) setMissing(true)
     else if (action === 'checkout') setCheckoutOpened(true)
     else if (action === 'correctSale') setCorrecting(true)
     else change(ACTION_STATUS[action])
@@ -321,6 +350,18 @@ export function VisitPanel({
       {details && !readsClients(me) && <PreviousTreatments booking={booking.id} />}
 
       {booking.sale && <SaleSummary sale={booking.sale} />}
+      {booking.no_show_packages.length > 0 && (
+        <Detail label={t('visitPanel.noShow.takenFrom')}>
+          {booking.no_show_packages.map(({ name, left, treatments }, index) => (
+            <div key={index}>
+              {t('visitPanel.noShow.now', {
+                name,
+                left: t('packages.left', { left, count: treatments }),
+              })}
+            </div>
+          ))}
+        </Detail>
+      )}
       <PromotionConsent booking={booking} />
 
       {canBook(me) &&
@@ -334,7 +375,7 @@ export function VisitPanel({
           />
         ))}
 
-      {!cancelling && !deleting && !correcting && layout.primary && (
+      {!busy && layout.primary && (
         // The next step is one large button (FIX-2).
         <Button
           size="md"
@@ -357,12 +398,12 @@ export function VisitPanel({
             : t(`visitPanel.actions.${layout.primary}`)}
         </Button>
       )}
-      {!cancelling && !deleting && !correcting && open && buttons.length > 0 && (
+      {!busy && open && buttons.length > 0 && (
         <SimpleGrid cols={2} spacing="xs" verticalSpacing="xs">
           {buttons}
         </SimpleGrid>
       )}
-      {!cancelling && !deleting && !correcting && (
+      {!busy && (
         <Group gap="xs" justify={open ? 'flex-end' : undefined}>
           {!open && buttons}
           {cancelled && canBook(me) && (
@@ -453,6 +494,16 @@ export function VisitPanel({
             </Button>
           </Group>
         </Stack>
+      )}
+
+      {missing && (
+        <NoShowForm
+          items={items}
+          packages={karnety.isLoading ? undefined : (karnety.data ?? [])}
+          loading={status.isPending}
+          onConfirm={(taken) => change('no_show', '', taken)}
+          onCancel={() => setMissing(false)}
+        />
       )}
 
       {deleting && (

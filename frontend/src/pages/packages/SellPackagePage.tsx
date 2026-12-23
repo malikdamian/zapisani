@@ -20,9 +20,10 @@ import { notifications } from '@mantine/notifications'
 import { IconChevronLeft } from '@tabler/icons-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import { apiErrorMessages } from '../../api/client'
+import { useClientsRetrieve } from '../../api/generated/clients/clients'
 import type { PackageOffer, PaymentMethodEnum } from '../../api/generated/model'
 import { usePackageOffersList } from '../../api/generated/package-offers/package-offers'
 import { useSalesCreate } from '../../api/generated/sales/sales'
@@ -44,6 +45,10 @@ import { useRefreshPackages } from './queries'
 export function SellPackagePage() {
   const { t } = useTranslation()
   const offers = usePackageOffersList()
+  // From the client card, with the client filled in.
+  const [params] = useSearchParams()
+  const clientId = Number(params.get('client')) || 0
+  const client = useClientsRetrieve(clientId, { query: { enabled: clientId > 0 } })
 
   return (
     <Stack>
@@ -58,25 +63,28 @@ export function SellPackagePage() {
           {t('packages.sell.title')}
         </Title>
       </div>
-      {offers.isPending ? (
+      {offers.isPending || (clientId > 0 && client.isPending) ? (
         <Loader />
       ) : offers.isError ? (
         <Alert color="red">{t('packages.sell.loadFailed')}</Alert>
       ) : (
-        <SellForm offers={offers.data.filter((offer) => !offer.is_archived)} />
+        <SellForm
+          offers={offers.data.filter((offer) => !offer.is_archived)}
+          buyer={client.data ?? null}
+        />
       )}
     </Stack>
   )
 }
 
-function SellForm({ offers }: { offers: PackageOffer[] }) {
+function SellForm({ offers, buyer }: { offers: PackageOffer[]; buyer: PickedClient | null }) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const navigate = useNavigate()
   const refresh = useRefreshPackages()
   const staff = useStaffMembersList()
   const create = useSalesCreate({ mutation: { meta: { errorHandledInline: true } } })
-  const [client, setClient] = useState<PickedClient | null>(null)
+  const [client, setClient] = useState<PickedClient | null>(buyer)
   const [offer, setOffer] = useState<PackageOffer | null>(null)
   const [treatments, setTreatments] = useState<number | null>(null)
   const [price, setPrice] = useState<number | null>(null)
