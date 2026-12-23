@@ -285,6 +285,7 @@ class PackageUseSerializer(TenantScopedModelSerializer[PackageUse]):
     kind = serializers.ChoiceField(choices=PackageUseKind.choices, read_only=True)
     service_name = serializers.SerializerMethodField()
     staff_member_name = serializers.SerializerMethodField()
+    created_by_name = serializers.SerializerMethodField(help_text="Who marked the no-show.")
     number = serializers.SerializerMethodField(
         help_text='How many treatments were used after this one: 3 in "zabieg 3 z 6".'
     )
@@ -302,6 +303,7 @@ class PackageUseSerializer(TenantScopedModelSerializer[PackageUse]):
             "service_name",
             "staff_member",
             "staff_member_name",
+            "created_by_name",
         ]
         read_only_fields = fields
 
@@ -310,6 +312,10 @@ class PackageUseSerializer(TenantScopedModelSerializer[PackageUse]):
 
     def get_staff_member_name(self, use: PackageUse) -> str | None:
         return str(use.staff_member) if use.staff_member else None
+
+    def get_created_by_name(self, use: PackageUse) -> str | None:
+        user = use.created_by
+        return (user.get_full_name() or user.email) if user else None
 
     def get_number(self, use: PackageUse) -> int:
         number: int = getattr(use, "number", 0)
@@ -417,7 +423,9 @@ class PackageViewSet(
     def get_queryset(self) -> QuerySet[Package]:
         packages = with_counts(super().get_queryset())
         if self.action == "retrieve":
-            uses = PackageUse.objects.select_related("booking_item__service", "staff_member")
+            uses = PackageUse.objects.select_related(
+                "booking_item__service", "staff_member", "created_by"
+            )
             return packages.prefetch_related(Prefetch("uses", queryset=uses))
         if self.action != "list":
             return packages

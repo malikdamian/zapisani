@@ -5,7 +5,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface BookingSalePackage {
+export interface BookingPackage {
   name: string
   treatments: number
   /** Treatments left now. */

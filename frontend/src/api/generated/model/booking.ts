@@ -6,6 +6,7 @@
  */
 import type { BookingClient } from './bookingClient'
 import type { BookingItem } from './bookingItem'
+import type { BookingPackage } from './bookingPackage'
 import type { BookingSale } from './bookingSale'
 import type { BookingSourceEnum } from './bookingSourceEnum'
 import type { BookingStatusEnum } from './bookingStatusEnum'
@@ -43,4 +44,6 @@ export interface Booking {
   readonly sale: BookingSale | null
   /** The client's first visit here. */
   readonly first_visit: boolean
+  /** The karnety a no-show took a treatment from, one entry for each treatment. Empty for whoever has no close_visits. */
+  readonly no_show_packages: readonly BookingPackage[]
 }

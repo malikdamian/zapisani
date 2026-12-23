@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 18:18+0100\n"
+"POT-Creation-Date: 2026-12-23 18:44+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -16,16 +16,20 @@ msgstr ""
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
-#: bookings/api.py:464 bookings/api.py:802 scheduling/calendar_api.py:47
+#: bookings/api.py:502
+msgid "Only a no-show takes a treatment from a karnet."
+msgstr "Zabieg z karnetu można odliczyć tylko przy nieobecności."
+
+#: bookings/api.py:545 bookings/api.py:884 scheduling/calendar_api.py:47
 msgid "Give the first and the last day."
 msgstr "Podaj pierwszy i ostatni dzień."
 
-#: bookings/api.py:467 scheduling/calendar_api.py:50
+#: bookings/api.py:548 scheduling/calendar_api.py:50
 #, python-format
 msgid "Choose at most %(days)d days."
 msgstr "Wybierz najwyżej %(days)d dni."
 
-#: bookings/api.py:908 bookings/rules.py:118
+#: bookings/api.py:990 bookings/rules.py:118
 msgid "Enter the length of the visit."
 msgstr "Podaj czas trwania wizyty."
 
@@ -412,69 +416,73 @@ msgstr "%(person)s ma blokadę: %(title)s %(span)s."
 msgid "%(person)s does not do %(service)s."
 msgstr "%(person)s nie wykonuje usługi %(service)s."
 
-#: bookings/visits.py:127
+#: bookings/visits.py:128
 msgid "You can change only your own visits."
 msgstr "Możesz zmieniać tylko swoje wizyty."
 
-#: bookings/visits.py:129
+#: bookings/visits.py:130
 msgid "Only people who manage all visits can change past visits."
 msgstr ""
 "Minione wizyty może zmieniać tylko osoba, która zarządza wszystkimi wizytami."
 
-#: bookings/visits.py:141
+#: bookings/visits.py:142
 msgid "You cannot save a visit despite the warnings."
 msgstr "Nie możesz zapisać wizyty mimo ostrzeżeń."
 
-#: bookings/visits.py:223
+#: bookings/visits.py:224
 msgid "This time has just been booked by someone else."
 msgstr "Ktoś właśnie zajął ten termin."
 
-#: bookings/visits.py:274
+#: bookings/visits.py:280
 msgid "A deleted visit cannot be changed."
 msgstr "Usuniętej wizyty nie można zmienić."
 
-#: bookings/visits.py:278
+#: bookings/visits.py:284
 msgid "Only planned visits can be moved. Restore the visit first."
 msgstr "Przenieść można tylko zaplanowaną wizytę. Najpierw ją przywróć."
 
-#: bookings/visits.py:335
+#: bookings/visits.py:341
 msgid "Only the price of a planned visit can be changed."
 msgstr "Cenę można zmienić tylko w zaplanowanej wizycie."
 
-#: bookings/visits.py:339
+#: bookings/visits.py:345
 msgid "This service is not on the visit."
 msgstr "Tej usługi nie ma w wizycie."
 
-#: bookings/visits.py:364
+#: bookings/visits.py:368
+msgid "Only people who close visits can use a karnet."
+msgstr "Z karnetu może skorzystać tylko osoba, która rozlicza wizyty."
+
+#: bookings/visits.py:377
 msgid "A visit is completed by closing it (Rozlicz)."
 msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
 
-#: bookings/visits.py:367
+#: bookings/visits.py:380
 msgid "Correct the checkout first: voiding it reopens the visit."
 msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
 
-#: bookings/visits.py:371
+#: bookings/visits.py:384
 msgid "Only people who correct visits can change this one."
 msgstr "Tę wizytę może zmienić tylko osoba, która poprawia zakończone wizyty."
 
-#: bookings/visits.py:376
+#: bookings/visits.py:389
 #, python-format
 msgid "A visit with the status “%(old)s” cannot become “%(new)s”."
 msgstr "Wizyty o statusie „%(old)s” nie można zmienić na „%(new)s”."
 
-#: bookings/visits.py:382
+#: bookings/visits.py:395
 msgid "Only the owner can delete a visit."
 msgstr "Wizytę może usunąć tylko właściciel."
 
-#: bookings/visits.py:391
+#: bookings/visits.py:404
 msgid "Choose why the visit is cancelled."
 msgstr "Wybierz powód odwołania."
 
-#: bookings/visits.py:394
+#: bookings/visits.py:407
 msgid "This reason does not fit the status."
 msgstr "Ten powód nie pasuje do statusu."
 
-#: bookings/visits.py:423
+#: bookings/visits.py:440
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
@@ -1332,7 +1340,7 @@ msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować
 msgid "At the cash desk you can only record today."
 msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
 
-#: finance/cash_desk_api.py:121 sales/checkout.py:450 scheduling/shifts.py:106
+#: finance/cash_desk_api.py:121 sales/checkout.py:444 scheduling/shifts.py:106
 #: scheduling/time_off_api.py:90
 msgid "This person is no longer active."
 msgstr "Ta osoba jest już nieaktywna."
@@ -2842,87 +2850,87 @@ msgstr "Podaj kwotę."
 msgid "A sale without a visit needs the cash desk."
 msgstr "Sprzedaż bez wizyty wymaga uprawnienia do kasy."
 
-#: sales/bulk.py:110
+#: sales/bulk.py:109
 msgid "The visit changed meanwhile. Refresh the list."
 msgstr "Wizyta zmieniła się w międzyczasie. Odśwież listę."
 
-#: sales/checkout.py:167
+#: sales/checkout.py:161
 msgid "You can close only your own visits."
 msgstr "Możesz rozliczać tylko swoje wizyty."
 
-#: sales/checkout.py:198
+#: sales/checkout.py:192
 msgid "A service of another visit cannot be closed here."
 msgstr "Tutaj nie można rozliczyć usługi z innej wizyty."
 
-#: sales/checkout.py:205
+#: sales/checkout.py:199
 msgid "Choose the service."
 msgstr "Wybierz usługę."
 
-#: sales/checkout.py:209 sales/checkout.py:259 sales/package_checkout.py:121
-#: sales/packages_api.py:143
+#: sales/checkout.py:203 sales/checkout.py:253 sales/package_checkout.py:121
+#: sales/packages_api.py:144
 #, python-format
 msgid "%(name)s is archived."
 msgstr "%(name)s jest w archiwum."
 
-#: sales/checkout.py:220
+#: sales/checkout.py:214
 #, python-format
 msgid "Enter the final price of %(name)s: the price list gives %(range)s."
 msgstr "Wpisz cenę końcową usługi %(name)s: cennik podaje %(range)s."
 
-#: sales/checkout.py:238
+#: sales/checkout.py:232
 msgid "Enter the name of the product."
 msgstr "Podaj nazwę produktu."
 
-#: sales/checkout.py:241 sales/package_checkout.py:126
+#: sales/checkout.py:235 sales/package_checkout.py:126
 #, python-format
 msgid "Enter the price of %(name)s."
 msgstr "Podaj cenę: %(name)s."
 
-#: sales/checkout.py:265
+#: sales/checkout.py:259
 msgid "Enter the value of the voucher."
 msgstr "Podaj wartość vouchera."
 
-#: sales/checkout.py:268
+#: sales/checkout.py:262
 msgid "A voucher is sold at its value, without a discount."
 msgstr "Voucher sprzedaje się po jego wartości, bez rabatu."
 
-#: sales/checkout.py:274
+#: sales/checkout.py:268
 msgid "Two vouchers in one sale cannot share a code."
 msgstr "Dwa vouchery w jednej sprzedaży nie mogą mieć tego samego kodu."
 
-#: sales/checkout.py:281
+#: sales/checkout.py:275
 msgid "Enter the first and last name of the person the voucher is for."
 msgstr "Podaj imię i nazwisko osoby, dla której jest voucher."
 
-#: sales/checkout.py:285
+#: sales/checkout.py:279
 msgid "A new voucher must be valid at least until today."
 msgstr "Nowy voucher musi być ważny co najmniej do dziś."
 
-#: sales/checkout.py:288
+#: sales/checkout.py:282
 #, python-format
 msgid "Voucher: %(service)s"
 msgstr "Voucher: %(service)s"
 
-#: sales/checkout.py:290
+#: sales/checkout.py:284
 #, python-format
 msgid "Voucher for %(amount)s"
 msgstr "Voucher na %(amount)s"
 
-#: sales/checkout.py:327
+#: sales/checkout.py:321
 #, python-format
 msgid "There is no voucher with the code %(code)s."
 msgstr "Nie ma vouchera o kodzie %(code)s."
 
-#: sales/checkout.py:376
+#: sales/checkout.py:370
 msgid "A service of the visit is in the checkout twice."
 msgstr "Usługa wizyty jest w rozliczeniu dwa razy."
 
-#: sales/checkout.py:393
+#: sales/checkout.py:387
 #, python-format
 msgid "The discount on %(name)s is larger than its price."
 msgstr "Rabat na %(name)s jest większy niż cena."
 
-#: sales/checkout.py:403
+#: sales/checkout.py:397
 #, python-format
 msgid ""
 "Every service of the visit must be in the checkout (mark it free if it costs "
@@ -2931,63 +2939,63 @@ msgstr ""
 "W rozliczeniu muszą być wszystkie usługi wizyty (jeśli nic nie kosztuje, "
 "zaznacz gratis): %(names)s."
 
-#: sales/checkout.py:409
+#: sales/checkout.py:403
 msgid "Add at least one item."
 msgstr "Dodaj co najmniej jedną pozycję."
 
-#: sales/checkout.py:417
+#: sales/checkout.py:411
 msgid "There is nothing to pay."
 msgstr "Nie ma nic do zapłaty."
 
-#: sales/checkout.py:419
+#: sales/checkout.py:413
 msgid "Choose how the client pays."
 msgstr "Wybierz, jak klientka płaci."
 
-#: sales/checkout.py:421
+#: sales/checkout.py:415
 msgid "A sale can be paid with at most two methods."
 msgstr "Sprzedaż można opłacić najwyżej dwiema formami."
 
-#: sales/checkout.py:423
+#: sales/checkout.py:417
 msgid "Choose two different payment methods."
 msgstr "Wybierz dwie różne formy płatności."
 
-#: sales/checkout.py:427
+#: sales/checkout.py:421
 #, python-format
 msgid "The payments add up to %(paid)s, but the total is %(total)s."
 msgstr "Płatności dają razem %(paid)s, a do zapłaty jest %(total)s."
 
-#: sales/checkout.py:434
+#: sales/checkout.py:428
 msgid "Cash received can be given only for a cash payment."
 msgstr "Otrzymaną gotówkę można podać tylko przy płatności gotówką."
 
-#: sales/checkout.py:436
+#: sales/checkout.py:430
 msgid "The cash received is less than the cash to pay."
 msgstr "Otrzymano mniej gotówki, niż jest do zapłaty."
 
-#: sales/checkout.py:444
+#: sales/checkout.py:438
 msgid "This day is closed in Kasa. Reopen it first to change its money."
 msgstr ""
 "Ten dzień jest zamknięty w Kasie. Otwórz go ponownie, aby zmienić jego "
 "pieniądze."
 
-#: sales/checkout.py:461 sales/vouchers.py:94
+#: sales/checkout.py:455 sales/vouchers.py:94
 #, python-format
 msgid "Voucher %(code)s has only %(balance)s left."
 msgstr "Voucher %(code)s ma tylko %(balance)s zł."
 
-#: sales/checkout.py:487
+#: sales/checkout.py:481
 msgid "Send the version of the visit."
 msgstr "Podaj wersję wizyty."
 
-#: sales/checkout.py:547
+#: sales/checkout.py:542
 msgid "Unticked at checkout."
 msgstr "Odznaczone przy rozliczeniu."
 
-#: sales/checkout.py:558
+#: sales/checkout.py:553
 msgid "This sale is already voided."
 msgstr "Ta sprzedaż jest już unieważniona."
 
-#: sales/checkout.py:567
+#: sales/checkout.py:562
 #, python-format
 msgid "Voucher %(code)s sold in this sale was already used."
 msgstr "Voucher %(code)s sprzedany w tej sprzedaży został już wykorzystany."
@@ -3288,6 +3296,21 @@ msgstr "cofnięte"
 msgid "uses of karnety"
 msgstr "wykorzystania karnetów"
 
+#: sales/no_shows.py:29
+msgid "Choose services of this visit."
+msgstr "Wybierz usługi z tej wizyty."
+
+#
+#: sales/no_shows.py:36
+#, python-format
+msgid "The client has no karnet for %(names)s now."
+msgstr "Klientka nie ma teraz karnetu na: %(names)s."
+
+#: sales/no_shows.py:61
+#, python-format
+msgid "Karnet %(name)s is ended, so this no-show cannot be undone."
+msgstr "Karnet %(name)s jest zakończony, więc tej nieobecności nie można cofnąć."
+
 #: sales/package_checkout.py:106
 msgid "Choose the client: a karnet belongs to one person."
 msgstr "Wybierz klientkę: karnet należy do jednej osoby."
@@ -3315,7 +3338,7 @@ msgstr "Nowy karnet musi być ważny co najmniej do dziś."
 msgid "Karnet %(name)s belongs to another client."
 msgstr "Karnet %(name)s należy do innej klientki."
 
-#: sales/package_checkout.py:153 sales/packages.py:118
+#: sales/package_checkout.py:153 sales/packages.py:128
 #, python-format
 msgid "Karnet %(name)s is ended."
 msgstr "Karnet %(name)s jest zakończony."
@@ -3377,29 +3400,34 @@ msgstr "Karnet %(name)s nie obejmuje usługi %(service)s."
 #: sales/package_checkout.py:213
 #, python-format
 msgid "A treatment of karnet %(name)s is now worth %(value)s."
-msgstr "Zabieg z karnetu %(name)s jest teraz wart %(value)s. Otwórz rozliczenie jeszcze raz."
+msgstr ""
+"Zabieg z karnetu %(name)s jest teraz wart %(value)s. Otwórz rozliczenie "
+"jeszcze raz."
 
 #: sales/package_checkout.py:265
 #, python-format
 msgid "Karnet %(name)s is ended, so its sales cannot be voided."
-msgstr "Karnet %(name)s jest zakończony, więc nie można unieważnić jego sprzedaży."
+msgstr ""
+"Karnet %(name)s jest zakończony, więc nie można unieważnić jego sprzedaży."
 
 #: sales/package_checkout.py:284
 #, python-format
 msgid "Karnet %(name)s sold in this sale was already used or paid for later."
-msgstr "Karnet %(name)s z tej sprzedaży był już użyty albo opłacony w innej sprzedaży."
+msgstr ""
+"Karnet %(name)s z tej sprzedaży był już użyty albo opłacony w innej "
+"sprzedaży."
 
-#: sales/packages.py:120
+#: sales/packages.py:130
 #, python-format
 msgid "Karnet %(name)s has no treatments left."
 msgstr "W karnecie %(name)s nie ma już zabiegów."
 
-#: sales/packages.py:122
+#: sales/packages.py:132
 #, python-format
 msgid "Karnet %(name)s expired on %(date)s."
 msgstr "Karnet %(name)s wygasł %(date)s."
 
-#: sales/packages.py:237
+#: sales/packages.py:275
 #, python-format
 msgid ""
 "All services of a karnet need the same VAT rate. Change the rate of all "
@@ -3408,16 +3436,16 @@ msgstr ""
 "Wszystkie usługi karnetu muszą mieć tę samą stawkę VAT. Zmień stawkę naraz "
 "we wszystkich usługach tych rodzajów karnetów: %(names)s."
 
-#: sales/packages_api.py:149
+#: sales/packages_api.py:150
 msgid "Enter the price."
 msgstr "Podaj cenę."
 
-#: sales/packages_api.py:152
+#: sales/packages_api.py:153
 msgid "All services of a karnet need the same VAT rate."
 msgstr "Wszystkie usługi karnetu muszą mieć tę samą stawkę VAT."
 
 #
-#: sales/packages_api.py:163
+#: sales/packages_api.py:164
 msgid "A kind of karnet with this name already exists."
 msgstr "Rodzaj karnetu o tej nazwie już istnieje."
 

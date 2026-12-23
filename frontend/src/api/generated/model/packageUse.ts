@@ -29,4 +29,9 @@ export interface PackageUse {
   readonly staff_member: number | null
   /** @nullable */
   readonly staff_member_name: string | null
+  /**
+   * Who marked the no-show.
+   * @nullable
+   */
+  readonly created_by_name: string | null
 }

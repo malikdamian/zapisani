@@ -14,7 +14,7 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import APIException
 
 from bookings.models import Booking, BookingItem, BookingStatus
-from bookings.visits import EDITABLE_STATUSES, VersionConflict, change_status
+from bookings.visits import EDITABLE_STATUSES, VersionConflict, change_status, visit_day
 from core.models import Membership, Perm
 from staff.models import StaffMember
 
@@ -24,7 +24,6 @@ from .checkout import (
     SaleInput,
     create_sale,
     own_staff_member,
-    visit_day,
 )
 from .models import Sale, SaleItemKind, SaleMethod, SalePayment
 from .packages import PlannedUse, plan_uses

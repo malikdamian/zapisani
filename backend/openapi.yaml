@@ -8493,6 +8493,13 @@ components:
           type: boolean
           readOnly: true
           description: The client's first visit here.
+        no_show_packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingPackage'
+          readOnly: true
+          description: The karnety a no-show took a treatment from, one entry for
+            each treatment. Empty for whoever has no close_visits.
       required:
       - cancel_note
       - cancel_reason
@@ -8503,6 +8510,7 @@ components:
       - first_visit
       - id
       - items
+      - no_show_packages
       - note
       - overridden_rules
       - sale
@@ -8620,6 +8628,20 @@ components:
       - service_name
       - staff_member
       - starts_at
+    BookingPackage:
+      type: object
+      properties:
+        name:
+          type: string
+        treatments:
+          type: integer
+        left:
+          type: integer
+          description: Treatments left now.
+      required:
+      - left
+      - name
+      - treatments
     BookingSale:
       type: object
       description: What the visit panel shows about the visit's checkout.
@@ -8669,20 +8691,6 @@ components:
       required:
       - booking_item
       - price
-    BookingSalePackage:
-      type: object
-      properties:
-        name:
-          type: string
-        treatments:
-          type: integer
-        left:
-          type: integer
-          description: Treatments left now.
-      required:
-      - left
-      - name
-      - treatments
     BookingSalePayment:
       type: object
       properties:
@@ -8706,7 +8714,7 @@ components:
           nullable: true
         package:
           allOf:
-          - $ref: '#/components/schemas/BookingSalePackage'
+          - $ref: '#/components/schemas/BookingPackage'
           nullable: true
           readOnly: true
           description: The karnet that paid.
@@ -13606,9 +13614,15 @@ components:
           type: string
           nullable: true
           readOnly: true
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Who marked the no-show.
       required:
       - booking_item
       - count
+      - created_by_name
       - date
       - id
       - kind
@@ -18291,6 +18305,12 @@ components:
           default: false
           description: '"Powiadom klientkę": a message when the salon cancels a visit
             that is ahead.'
+        package_items:
+          type: array
+          items:
+            type: integer
+          description: '"Odlicz zabieg z karnetu", only with the status no_show: the
+            visit services for which a treatment is taken from the client''s karnet.'
       required:
       - status
       - version
@@ -18542,6 +18562,13 @@ components:
           type: boolean
           readOnly: true
           description: The client's first visit here.
+        no_show_packages:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingPackage'
+          readOnly: true
+          description: The karnety a no-show took a treatment from, one entry for
+            each treatment. Empty for whoever has no close_visits.
         packages:
           type: array
           items:
@@ -18559,6 +18586,7 @@ components:
       - first_visit
       - id
       - items
+      - no_show_packages
       - note
       - overridden_rules
       - packages

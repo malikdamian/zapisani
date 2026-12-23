@@ -45,7 +45,15 @@ from core.permissions import (
     sees_visit_details,
 )
 from core.tenancy import request_membership
-from sales.models import Package, Sale, SaleItem, SaleMethod, SalePayment
+from sales.models import (
+    Package,
+    PackageUse,
+    PackageUseKind,
+    Sale,
+    SaleItem,
+    SaleMethod,
+    SalePayment,
+)
 from sales.packages import package_state, with_counts
 from scheduling.blocks import Occurrence
 from scheduling.models import TimeOffKind
@@ -156,10 +164,16 @@ class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
         }
 
 
-class BookingSalePackageSerializer(serializers.Serializer[Any]):
+class BookingPackageSerializer(serializers.Serializer[Any]):
     name = serializers.CharField()
     treatments = serializers.IntegerField()
     left = serializers.IntegerField(help_text="Treatments left now.")
+
+
+def describe_package(use: PackageUse) -> dict[str, Any]:
+    package = use.package
+    left = package_state(package, dt.date.min).left
+    return {"name": package.name, "treatments": package.treatments, "left": left}
 
 
 class BookingSalePaymentSerializer(serializers.Serializer[SalePayment]):
@@ -174,13 +188,9 @@ class BookingSalePaymentSerializer(serializers.Serializer[SalePayment]):
     change = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
     package = serializers.SerializerMethodField(help_text="The karnet that paid.")
 
-    @extend_schema_field(BookingSalePackageSerializer(allow_null=True))
+    @extend_schema_field(BookingPackageSerializer(allow_null=True))
     def get_package(self, payment: SalePayment) -> Any:
-        if payment.package_use is None:
-            return None
-        package = payment.package_use.package
-        left = package_state(package, dt.date.min).left
-        return {"name": package.name, "treatments": package.treatments, "left": left}
+        return None if payment.package_use is None else describe_package(payment.package_use)
 
 
 class BookingSaleItemSerializer(serializers.Serializer[SaleItem]):
@@ -228,10 +238,20 @@ def with_payments(sales: QuerySet[Sale]) -> QuerySet[Sale]:
     )
 
 
+def no_show_uses() -> QuerySet[PackageUse]:
+    return PackageUse.objects.filter(
+        kind=PackageUseKind.NO_SHOW, is_cancelled=False
+    ).prefetch_related(Prefetch("package", queryset=with_counts(Package.objects.all())))
+
+
 def with_sale[Q: QuerySet[Booking]](bookings: Q) -> Q:
-    """Loads each visit's sale that is not voided, for ``BookingSerializer.sale``."""
+    """Loads each visit's sale that is not voided and the karnety its no-show used, for
+    ``BookingSerializer``. Call it after the visit's items are prefetched."""
     active = with_payments(Sale.objects.filter(is_voided=False))
-    return bookings.prefetch_related(Prefetch("sales", queryset=active, to_attr="active_sales"))
+    return bookings.prefetch_related(
+        Prefetch("sales", queryset=active, to_attr="active_sales"),
+        Prefetch("items__package_uses", queryset=no_show_uses(), to_attr="no_show_uses"),
+    )
 
 
 def with_first_visit[B: QuerySet[Booking]](bookings: B) -> B:
@@ -260,6 +280,10 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
     )
     sale = serializers.SerializerMethodField(help_text="The checkout of a closed visit.")
     first_visit = serializers.SerializerMethodField(help_text="The client's first visit here.")
+    no_show_packages = serializers.SerializerMethodField(
+        help_text="The karnety a no-show took a treatment from, one entry for each treatment. "
+        "Empty for whoever has no close_visits."
+    )
 
     class Meta:
         model = Booking
@@ -282,6 +306,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "items",
             "sale",
             "first_visit",
+            "no_show_packages",
         ]
         read_only_fields = fields
 
@@ -309,6 +334,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "created_by": None,
             "overridden_rules": [],
             "first_visit": False,
+            "no_show_packages": [],
         }
 
     def get_first_visit(self, booking: Booking) -> bool:
@@ -317,6 +343,19 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             found = with_first_visit(Booking.objects.filter(pk=booking.pk)).get()
             marked = getattr(found, "first_visit", False)
         return bool(marked)
+
+    @extend_schema_field(BookingPackageSerializer(many=True))
+    def get_no_show_packages(self, booking: Booking) -> Any:
+        membership = request_membership(self.context.get("request"))
+        if booking.status != BookingStatus.NO_SHOW or (
+            membership is not None and not membership.has_perm(Perm.CLOSE_VISITS)
+        ):
+            return []
+        uses: list[PackageUse] = []
+        for item in booking.items.all():
+            loaded: list[PackageUse] | None = getattr(item, "no_show_uses", None)
+            uses += no_show_uses().filter(booking_item=item) if loaded is None else loaded
+        return BookingPackageSerializer([describe_package(use) for use in uses], many=True).data
 
     @extend_schema_field(BookingSaleSerializer(allow_null=True))
     def get_sale(self, booking: Booking) -> dict[str, Any] | None:
@@ -449,6 +488,20 @@ class StatusChangeSerializer(serializers.Serializer[None]):
         default=False,
         help_text='"Powiadom klientkę": a message when the salon cancels a visit that is ahead.',
     )
+    package_items = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        default=list,
+        help_text='"Odlicz zabieg z karnetu", only with the status no_show: the visit services for '
+        "which a treatment is taken from the client's karnet.",
+    )
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if attrs["package_items"] and attrs["status"] != BookingStatus.NO_SHOW:
+            raise serializers.ValidationError(
+                {"package_items": _("Only a no-show takes a treatment from a karnet.")}
+            )
+        return attrs
 
 
 class PriceChangeSerializer(serializers.Serializer[None]):
@@ -746,6 +799,7 @@ class BookingViewSet(
                 values["cancel_reason"],
                 values["cancel_note"],
                 values["notify_client"],
+                values["package_items"],
             )
         except VersionConflict as conflict:
             return self._conflict(conflict)
