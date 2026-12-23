@@ -27,6 +27,7 @@ import {
   personDay,
   phoneStatus,
   savePrefs,
+  slotStart,
   shiftDate,
   viewRange,
   visitCount,
@@ -91,7 +92,7 @@ describe('prefs', () => {
       hidden: [2, 5],
       person: 3,
       monthPerson: 4,
-      sidePanel: false,
+      sidePanel: true,
     }
     savePrefs(7, prefs, fake)
 
@@ -114,6 +115,46 @@ describe('prefs', () => {
     expect(moved).toMatchObject({ view: 'week', filter: 'all', hidden: [] })
     expect(loadPrefs(7, fake).filter).toBe('active')
     expect(DEFAULT_PREFS.filter).toBe('all')
+  })
+})
+
+describe('the month column', () => {
+  it('is hidden by default, also for people who never hid it, until they show it', () => {
+    const storage = new Map([
+      ['zapisani.calendar.7', '{"version":2,"filter":"active","sidePanel":true}'],
+    ])
+    const fake = {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    } as unknown as Storage
+
+    const moved = loadPrefs(7, fake)
+    expect(moved).toMatchObject({ filter: 'active', sidePanel: false })
+    savePrefs(7, { ...moved, sidePanel: true }, fake)
+    expect(loadPrefs(7, fake).sidePanel).toBe(true)
+  })
+})
+
+describe('slotStart', () => {
+  const day = new Date(2027, 2, 15, 13, 40)
+  const grid = [new Date(2027, 2, 15, 8), new Date(2027, 2, 15, 18)] as const
+
+  it('is the quarter of an hour under the finger', () => {
+    expect(slotStart(day, grid, 0)).toEqual(new Date(2027, 2, 15, 8))
+    expect(slotStart(day, grid, 0.5)).toEqual(new Date(2027, 2, 15, 13))
+    // 9:29 is still the quarter from 9:15.
+    expect(slotStart(day, grid, 89 / 600)).toEqual(new Date(2027, 2, 15, 9, 15))
+  })
+
+  it('stays on the grid, also when the day ends at 23:59', () => {
+    expect(slotStart(day, grid, 1)).toEqual(new Date(2027, 2, 15, 17, 45))
+    const late = [new Date(2027, 2, 15, 20), new Date(2027, 2, 15, 23, 59)] as const
+    expect(slotStart(day, late, 0.75)).toEqual(new Date(2027, 2, 15, 23))
+  })
+
+  it('keeps the clock time on the day summer time starts', () => {
+    const sunday = new Date(2027, 2, 28)
+    expect(slotStart(sunday, grid, 0.2)).toEqual(new Date(2027, 2, 28, 10))
   })
 })
 

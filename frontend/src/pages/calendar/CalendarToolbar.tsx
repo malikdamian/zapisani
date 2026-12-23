@@ -5,6 +5,9 @@ import {
   Checkbox,
   ColorSwatch,
   Group,
+  Indicator,
+  Menu,
+  Modal,
   Popover,
   Radio,
   SegmentedControl,
@@ -15,13 +18,16 @@ import {
 } from '@mantine/core'
 import { DatePicker, MonthPicker } from '@mantine/dates'
 import {
+  IconCheck,
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
   IconFilter,
+  IconDots,
   IconHelp,
   IconLayoutSidebarRightCollapse,
   IconLayoutSidebarRightExpand,
+  IconLock,
   IconUsers,
 } from '@tabler/icons-react'
 import dayjs from 'dayjs'
@@ -29,7 +35,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { StaffMember } from '../../api/generated/model'
-import { formatDayHeading, formatDayRange, formatMonthTitle } from '../../lib/format'
+import {
+  formatDayHeading,
+  formatDayRange,
+  formatMonthTitle,
+  formatShortWeek,
+} from '../../lib/format'
 import {
   type CalendarPrefs,
   type CalendarView,
@@ -56,6 +67,7 @@ const EVERYONE = 'everyone'
 // Room for a long name. The person control comes first on the right side, so its width moves
 // nothing after it when the view changes (FIX-1).
 const PERSON_WIDTH = 220
+const PERSON_WIDTH_TABLET = 160
 
 type Props = {
   date: Date
@@ -65,25 +77,35 @@ type Props = {
   people: readonly StaffMember[]
   /** The person of the week view. */
   person: number | undefined
+  /** One row on a tablet in portrait, with the rarer tools in a menu (UXR-2). */
+  tablet: boolean
+  bookable: boolean
+  /** Absent when the user may not add blocks. */
+  onBlock?: () => void
 }
 
 export function CalendarToolbar(props: Props) {
-  const { date, onDate, prefs, onPrefs, people, person } = props
+  const { date, onDate, prefs, onPrefs, people, person, tablet, bookable, onBlock } = props
   const { t } = useTranslation()
   const [first, last] = viewRange(date, prefs.view)
   const month = prefs.view === 'month'
   const title =
     prefs.view === 'day'
-      ? formatDayHeading(first, dayjs(toCalendarTime(new Date())).format('YYYY-MM-DD'))
+      ? formatDayHeading(first, dayjs(toCalendarTime(new Date())).format('YYYY-MM-DD'), {
+          short: tablet,
+        })
       : month
         ? formatMonthTitle(dayjs(date).format('YYYY-MM-DD'))
-        : formatDayRange(first, last)
+        : tablet
+          ? formatShortWeek(first, last)
+          : formatDayRange(first, last)
+  const width = tablet ? PERSON_WIDTH_TABLET : PERSON_WIDTH
   const step = prefs.view === 'day' ? 'Day' : month ? 'Month' : 'Week'
 
   return (
-    <Group justify="space-between" gap="sm">
+    <Group justify="space-between" gap={tablet ? 'xs' : 'sm'} wrap={tablet ? 'nowrap' : 'wrap'}>
       {/* A long date is cut before the row wraps, which would push the grid down (UX-1). */}
-      <Group gap="xs" wrap="nowrap" style={{ flex: '1 1 400px', minWidth: 0 }}>
+      <Group gap="xs" wrap="nowrap" style={{ flex: tablet ? 1 : '1 1 380px', minWidth: 0 }}>
         <ActionIcon
           variant="default"
           size="lg"
@@ -109,13 +131,23 @@ export function CalendarToolbar(props: Props) {
         >
           <IconChevronRight size={16} />
         </ActionIcon>
-        <DateButton title={title} date={date} month={month} onDate={onDate} />
+        <DateButton
+          title={title}
+          date={date}
+          month={month}
+          size={tablet ? 'lg' : 'xl'}
+          onDate={onDate}
+        />
       </Group>
-      <Group gap="sm" justify="flex-end" wrap="nowrap">
-        {prefs.view === 'day' && <PeopleFilter people={people} prefs={prefs} onPrefs={onPrefs} />}
-        {prefs.view === 'week' && <WeekPerson people={people} person={person} onPrefs={onPrefs} />}
-        {month && <MonthPeople people={people} prefs={prefs} onPrefs={onPrefs} />}
-        {!month && (
+      <Group gap={tablet ? 'xs' : 'sm'} justify="flex-end" wrap="nowrap" style={{ flex: 'none' }}>
+        {prefs.view === 'day' && (
+          <PeopleFilter people={people} prefs={prefs} onPrefs={onPrefs} short={tablet} />
+        )}
+        {prefs.view === 'week' && (
+          <WeekPerson people={people} person={person} onPrefs={onPrefs} width={width} />
+        )}
+        {month && <MonthPeople people={people} prefs={prefs} onPrefs={onPrefs} width={width} />}
+        {!month && !tablet && (
           <StatusFilterButton filter={prefs.filter} onChange={(filter) => onPrefs({ filter })} />
         )}
         {!month && (
@@ -144,8 +176,70 @@ export function CalendarToolbar(props: Props) {
             { value: 'month', label: t('calendar.month') },
           ]}
         />
+        {tablet && !month && (
+          <MoreTools prefs={prefs} onPrefs={onPrefs} bookable={bookable} onBlock={onBlock} />
+        )}
       </Group>
     </Group>
+  )
+}
+
+type MoreToolsProps = Pick<Props, 'prefs' | 'onPrefs' | 'bookable' | 'onBlock'>
+
+/** What the laptop has as buttons of their own: a block, the status filter and the legend. */
+function MoreTools({ prefs, onPrefs, bookable, onBlock }: MoreToolsProps) {
+  const { t } = useTranslation()
+  const [legend, setLegend] = useState(false)
+  const filtered = prefs.filter !== 'all'
+  return (
+    <>
+      <Menu position="bottom-end" withinPortal>
+        <Menu.Target>
+          <Indicator disabled={!filtered} size={10} offset={3}>
+            <ActionIcon
+              variant="default"
+              size="lg"
+              aria-label={
+                filtered
+                  ? t('calendar.filter.active', { filter: t(`calendar.filters.${prefs.filter}`) })
+                  : t('calendar.moreTools')
+              }
+            >
+              <IconDots size={16} />
+            </ActionIcon>
+          </Indicator>
+        </Menu.Target>
+        <Menu.Dropdown>
+          {onBlock && (
+            <>
+              <Menu.Item leftSection={<IconLock size={16} />} onClick={onBlock}>
+                {t('blocks.add')}
+              </Menu.Item>
+              <Menu.Divider />
+            </>
+          )}
+          <Menu.Label>{t('calendar.filter.label')}</Menu.Label>
+          {STATUS_FILTERS.map((item) => (
+            <Menu.Item
+              key={item}
+              role="menuitemradio"
+              aria-checked={item === prefs.filter}
+              rightSection={item === prefs.filter ? <IconCheck size={16} /> : undefined}
+              onClick={() => onPrefs({ filter: item })}
+            >
+              {t(`calendar.filters.${item}`)}
+            </Menu.Item>
+          ))}
+          <Menu.Divider />
+          <Menu.Item leftSection={<IconHelp size={16} />} onClick={() => setLegend(true)}>
+            {t('calendar.legend.open')}
+          </Menu.Item>
+        </Menu.Dropdown>
+      </Menu>
+      <Modal opened={legend} onClose={() => setLegend(false)} title={t('calendar.legend.help')}>
+        <LegendContent bookable={bookable} />
+      </Modal>
+    </>
   )
 }
 
@@ -156,13 +250,16 @@ type PickerProps = {
 }
 
 /** Who the day view shows: everyone by default; the user can hide people (FIX-1). */
-function PeopleFilter({ people, prefs, onPrefs }: PickerProps) {
+function PeopleFilter({ people, prefs, onPrefs, short }: PickerProps & { short: boolean }) {
   const { t } = useTranslation()
   const shown = people.filter((item) => !prefs.hidden.includes(item.id))
   const label =
     shown.length === people.length
-      ? t('calendar.peopleFilter.all')
-      : t('calendar.peopleFilter.some', { count: shown.length, total: people.length })
+      ? t(short ? 'calendar.peopleFilter.short' : 'calendar.peopleFilter.all')
+      : t(short ? 'calendar.peopleFilter.shortSome' : 'calendar.peopleFilter.some', {
+          count: shown.length,
+          total: people.length,
+        })
   return (
     <Popover position="bottom-end" width={260} withArrow shadow="md">
       <Popover.Target>
@@ -210,9 +307,9 @@ function PeopleFilter({ people, prefs, onPrefs }: PickerProps) {
   )
 }
 
-type WeekPersonProps = Omit<PickerProps, 'prefs'> & { person: number | undefined }
+type WeekPersonProps = Omit<PickerProps, 'prefs'> & { person: number | undefined; width: number }
 
-function WeekPerson({ people, person, onPrefs }: WeekPersonProps) {
+function WeekPerson({ people, person, onPrefs, width }: WeekPersonProps) {
   const { t } = useTranslation()
   const shown = people.find((item) => item.id === person)
   return (
@@ -228,12 +325,12 @@ function WeekPerson({ people, person, onPrefs }: WeekPersonProps) {
       styles={{
         input: { fontWeight: 600, borderColor: 'var(--mantine-color-brand-7)', borderWidth: 2 },
       }}
-      w={PERSON_WIDTH}
+      w={width}
     />
   )
 }
 
-function MonthPeople({ people, prefs, onPrefs }: PickerProps) {
+function MonthPeople({ people, prefs, onPrefs, width }: PickerProps & { width: number }) {
   const { t } = useTranslation()
   // A person who left the list shows everyone, as the month view does.
   const shown = people.find((item) => item.id === prefs.monthPerson)
@@ -254,7 +351,7 @@ function MonthPeople({ people, prefs, onPrefs }: PickerProps) {
           <IconUsers size={16} />
         )
       }
-      w={PERSON_WIDTH}
+      w={width}
     />
   )
 }
@@ -263,11 +360,12 @@ type DateButtonProps = {
   title: string
   date: Date
   month: boolean
+  size: 'lg' | 'xl'
   onDate: (date: Date) => void
 }
 
 /** The shown day, week or month; a click picks another one, so the right column can stay hidden. */
-function DateButton({ title, date, month, onDate }: DateButtonProps) {
+function DateButton({ title, date, month, size, onDate }: DateButtonProps) {
   const { t } = useTranslation()
   const [opened, setOpened] = useState(false)
   const value = dayjs(date).format('YYYY-MM-DD')
@@ -285,7 +383,7 @@ function DateButton({ title, date, month, onDate }: DateButtonProps) {
           onClick={() => setOpened((current) => !current)}
         >
           <Group gap={4} wrap="nowrap">
-            <Text fw={700} size="xl" lh={1.2} truncate>
+            <Text fw={700} size={size} lh={1.2} truncate>
               {title}
             </Text>
             <IconChevronDown size={16} style={{ flex: 'none' }} />
@@ -352,37 +450,46 @@ export function CalendarLegend({ bookable }: { bookable: boolean }) {
         </ActionIcon>
       </Popover.Target>
       <Popover.Dropdown>
-        <Text size="sm" fw={600} mb="xs">
-          {t('calendar.legend.title')}
-        </Text>
-        <Stack gap={6}>
-          {LEGEND.map(([status, color]) => (
-            <Group key={status} gap="xs" wrap="nowrap">
-              <Box w={12} h={12} bg={color} style={{ borderRadius: 3, flex: 'none' }} />
-              <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
-            </Group>
-          ))}
-        </Stack>
-        <Text size="sm" fw={600} mt="sm" mb="xs">
-          {t('calendar.icons.title')}
-        </Text>
-        <Stack gap={6}>
-          {TILE_ICONS.map((icon) => (
-            <Group key={icon} gap="xs" wrap="nowrap">
-              <VisitIcon name={icon} named={false} />
-              <Text size="sm">{t(`calendar.icons.${icon}`)}</Text>
-            </Group>
-          ))}
-        </Stack>
-        <Text size="xs" c="dimmed" mt="sm">
-          {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
-        </Text>
-        {bookable && (
-          <Text size="xs" c="dimmed" mt="xs">
-            {t('move.hint')}
-          </Text>
-        )}
+        <LegendContent bookable={bookable} />
       </Popover.Dropdown>
     </Popover>
+  )
+}
+
+function LegendContent({ bookable }: { bookable: boolean }) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <Text size="sm" fw={600} mb="xs">
+        {t('calendar.legend.title')}
+      </Text>
+      <Stack gap={6}>
+        {LEGEND.map(([status, color]) => (
+          <Group key={status} gap="xs" wrap="nowrap">
+            <Box w={12} h={12} bg={color} style={{ borderRadius: 3, flex: 'none' }} />
+            <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
+          </Group>
+        ))}
+      </Stack>
+      <Text size="sm" fw={600} mt="sm" mb="xs">
+        {t('calendar.icons.title')}
+      </Text>
+      <Stack gap={6}>
+        {TILE_ICONS.map((icon) => (
+          <Group key={icon} gap="xs" wrap="nowrap">
+            <VisitIcon name={icon} named={false} />
+            <Text size="sm">{t(`calendar.icons.${icon}`)}</Text>
+          </Group>
+        ))}
+      </Stack>
+      <Text size="xs" c="dimmed" mt="sm">
+        {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
+      </Text>
+      {bookable && (
+        <Text size="xs" c="dimmed" mt="xs">
+          {t('move.hint')}
+        </Text>
+      )}
+    </>
   )
 }

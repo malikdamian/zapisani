@@ -96,9 +96,10 @@ export function formatDayInText(value: string): string {
   return dayjs(value).format('D MMMM YYYY')
 }
 
-/** A day title without the year of today: "Sobota, 12 grudnia", but "Piątek, 1 stycznia 2027". */
-export function formatDayHeading(value: string, today: string): string {
-  const title = formatDayTitle(value)
+/** A day title without the year of today: "Sobota, 12 grudnia", but "Piątek, 1 stycznia 2027";
+ * with ``short``, "So, 12 grudnia". */
+export function formatDayHeading(value: string, today: string, { short = false } = {}): string {
+  const title = short ? dayjs(value).format('dd, D MMMM YYYY') : formatDayTitle(value)
   return dayjs(value).isSame(today, 'year') ? title.replace(/ \d{4}$/, '') : title
 }
 
@@ -184,6 +185,12 @@ export function formatDayRange(start: string, end: string): string {
   if (first.isSame(last, 'month')) return `${first.format('D')}–${full}`
   if (first.isSame(last, 'year')) return `${first.format('D MMMM')} – ${full}`
   return `${first.format('D MMMM YYYY')} – ${full}`
+}
+
+/** "21–27.12" or "28.12–3.01", a week where the full range has no room. */
+export function formatShortWeek(start: string, end: string): string {
+  const [first, last] = [dayjs(start), dayjs(end)]
+  return `${first.format(first.isSame(last, 'month') ? 'D' : 'D.MM')}–${last.format('D.MM')}`
 }
 
 const decimal = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })

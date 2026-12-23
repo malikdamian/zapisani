@@ -29,7 +29,7 @@ export type CalendarPrefs = {
   person: number | null
   /** The person of the month view; null shows everyone. */
   monthPerson: number | null
-  /** The right column with the month picker; hidden, the grid takes its room (FIX-5). */
+  /** The right column with the month picker; the date in the header opens it too (UXR-2). */
   sidePanel: boolean
 }
 
@@ -39,7 +39,7 @@ export const DEFAULT_PREFS: CalendarPrefs = {
   hidden: [],
   person: null,
   monthPerson: null,
-  sidePanel: true,
+  sidePanel: false,
 }
 
 const ACTIVE: readonly BookingStatusEnum[] = ['scheduled', 'confirmed', 'completed']
@@ -49,8 +49,8 @@ const SHORT_VISIT_MINUTES = 45
 const DEFAULT_HOURS = ['08:00:00', '19:00:00'] as const
 
 // Prefs saved before version 2 had "Aktywne" as the default filter; they move to "Wszystkie"
-// once (FIX-1), and a later choice of "Aktywne" stays.
-const PREFS_VERSION = 2
+// once (FIX-1), and a later choice of "Aktywne" stays. Version 3 hides the month column once.
+const PREFS_VERSION = 3
 
 function prefsKey(userId: number): string {
   return `zapisani.calendar.${userId}`
@@ -61,18 +61,19 @@ export function loadPrefs(userId: number, storage: Storage = localStorage): Cale
     const saved: unknown = JSON.parse(storage.getItem(prefsKey(userId)) ?? '{}')
     if (typeof saved !== 'object' || saved === null) return DEFAULT_PREFS
     const values = saved as Partial<CalendarPrefs> & { version?: number }
+    const version = values.version ?? 1
     const filter = STATUS_FILTERS.includes(values.filter as StatusFilter)
       ? (values.filter as StatusFilter)
       : DEFAULT_PREFS.filter
     return {
       view: values.view === 'week' || values.view === 'month' ? values.view : 'day',
-      filter: values.version !== PREFS_VERSION && filter === 'active' ? 'all' : filter,
+      filter: version < 2 && filter === 'active' ? 'all' : filter,
       hidden: Array.isArray(values.hidden)
         ? values.hidden.filter((id): id is number => typeof id === 'number')
         : [],
       person: typeof values.person === 'number' ? values.person : null,
       monthPerson: typeof values.monthPerson === 'number' ? values.monthPerson : null,
-      sidePanel: values.sidePanel !== false,
+      sidePanel: version >= 3 && values.sidePanel === true,
     }
   } catch {
     return DEFAULT_PREFS
@@ -177,6 +178,19 @@ export function gridBounds(
   // 23:59.
   const end = Math.min(Math.ceil(last / 60) * 60, DAY_MINUTES - 1)
   return [day.add(Math.floor(first / 60) * 60, 'minute').toDate(), day.add(end, 'minute').toDate()]
+}
+
+/** The quarter of an hour at a point of a day column, given as the part of its height. */
+export function slotStart(day: Date, [min, max]: readonly [Date, Date], part: number): Date {
+  const first = dayjs(min).hour() * 60 + dayjs(min).minute()
+  const last = dayjs(max).hour() * 60 + dayjs(max).minute()
+  // The grid draws whole hours, also when the day ends at 23:59.
+  const height = Math.ceil((last - first) / 60) * 60
+  const minute = first + Math.floor((height * part) / 15) * 15
+  return dayjs(day)
+    .startOf('day')
+    .minute(Math.min(Math.max(minute, first), first + height - 15))
+    .toDate()
 }
 
 export type PersonDay = {

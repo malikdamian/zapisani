@@ -21,7 +21,14 @@ import { useInterval, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { createContext, useContext, useRef, useState } from 'react'
+import {
+  createContext,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent,
+  useContext,
+  useRef,
+  useState,
+} from 'react'
 import { Calendar, type EventProps, type ResourceHeaderProps } from 'react-big-calendar'
 import dragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop'
 import { useTranslation } from 'react-i18next'
@@ -48,6 +55,7 @@ import {
   loadState,
   personDay,
   savePrefs,
+  slotStart,
   startPerson,
   staffName,
   toCalendarTime,
@@ -104,11 +112,8 @@ function CalendarTile(props: EventProps<CalendarItem>) {
   )
 }
 
-/** The quarter an hour a click on the grid starts at: the grid has 5-minute slots for moving. */
-function quarter(slot: Date): Date {
-  const start = new Date(slot)
-  start.setMinutes(start.getMinutes() - (start.getMinutes() % 15), 0, 0)
-  return start
+function dayColumnElements(): Element[] {
+  return [...document.querySelectorAll('.rbc-time-content > .rbc-day-slot')]
 }
 
 /** A column of the day view, with what its header shows. */
@@ -179,6 +184,8 @@ export function CalendarPage() {
   }
   // Below the tablet breakpoint the calendar is one person's day as a list (CAL-5).
   const phone = useMediaQuery('(max-width: 48em)') ?? false
+  // A tablet in portrait: one row of tools, the rarer ones in a menu (UXR-2).
+  const tablet = (useMediaQuery('(max-width: 64em)') ?? false) && !phone
   const view = phone ? 'day' : prefs.view
   const [start, end] = viewRange(date, view)
   // The month view reads its own summary (CAL-12), not every visit of six weeks.
@@ -267,8 +274,7 @@ export function CalendarPage() {
     const slot = document
       .elementsFromPoint(pointer.clientX, pointer.clientY)
       .find((element) => element.classList.contains('rbc-day-slot'))
-    const all = [...document.querySelectorAll('.rbc-time-content > .rbc-day-slot')]
-    const index = slot ? all.indexOf(slot) : -1
+    const index = slot ? dayColumnElements().indexOf(slot) : -1
     dragTarget.current = prefs.view === 'day' ? (columns[index]?.id ?? null) : (person ?? null)
   }
   const stopTracking = () => {
@@ -311,6 +317,34 @@ export function CalendarPage() {
       target === event.resourceId
     if (!same) void beginMove(move)
   }
+  // react-big-calendar takes a tap for the start of a long press and drops it, so the page reads
+  // the free slot itself. The browser sends no click after scrolling.
+  const press = useRef<{ column: Element; x: number; y: number } | null>(null)
+  const pressSlot = (event: PointerEvent) => {
+    const target = event.target as Element
+    const column = target.closest('.rbc-day-slot')
+    press.current =
+      column && !target.closest('.rbc-event')
+        ? { column, x: event.clientX, y: event.clientY }
+        : null
+  }
+  const openSlot = (event: ReactMouseEvent) => {
+    const from = press.current
+    press.current = null
+    if (!from?.column.contains(event.target as Node)) return
+    const index = dayColumnElements().indexOf(from.column)
+    const box = from.column.getBoundingClientRect()
+    const day = prefs.view === 'week' ? dayjs(start).add(index, 'day').toDate() : date
+    const target = prefs.view === 'day' ? columns[index]?.id : person
+    const begin = fromCalendarTime(slotStart(day, [min, max], (from.y - box.top) / box.height))
+    if (blocking) setSlotMenu({ x: from.x, y: from.y, start: begin, person: target })
+    else if (bookable) setDraft({ start: begin, staffMember: target })
+  }
+  const addBlock = () =>
+    setBlockDraft({
+      day: dayjs(date).format('YYYY-MM-DD'),
+      person: prefs.view === 'week' ? person : undefined,
+    })
   const queries = [schedule, bookings, staff, services]
   const state = loadState(queries)
   const retry = () => {
@@ -321,18 +355,9 @@ export function CalendarPage() {
     // Tabs, actions and the toolbar in two compact rows, so the grid starts high (FIX-5).
     <Stack gap="xs">
       <CalendarHeader active="day">
-        {!phone && view !== 'month' && <CalendarLegend bookable={bookable} />}
-        {blocking && !phone && (
-          <Button
-            variant="default"
-            leftSection={<IconLock size={16} />}
-            onClick={() =>
-              setBlockDraft({
-                day: dayjs(date).format('YYYY-MM-DD'),
-                person: prefs.view === 'week' ? person : undefined,
-              })
-            }
-          >
+        {!phone && !tablet && view !== 'month' && <CalendarLegend bookable={bookable} />}
+        {blocking && !phone && !tablet && (
+          <Button variant="default" leftSection={<IconLock size={16} />} onClick={addBlock}>
             {t('blocks.add')}
           </Button>
         )}
@@ -376,6 +401,9 @@ export function CalendarPage() {
             onPrefs={updatePrefs}
             people={people}
             person={person}
+            tablet={tablet}
+            bookable={bookable}
+            onBlock={blocking ? addBlock : undefined}
           />
           {view === 'month' ? (
             <MonthView
@@ -398,6 +426,8 @@ export function CalendarPage() {
                   withBorder
                   className={`${classes.calendar} ${prefs.view === 'week' ? classes.week : ''}`}
                   style={{ flex: 1, minWidth: 0 }}
+                  onPointerDown={pressSlot}
+                  onClick={openSlot}
                 >
                   {state === 'failed' ? (
                     <Box p="md">
@@ -455,27 +485,6 @@ export function CalendarPage() {
                         toolbar={false}
                         events={items}
                         resources={prefs.view === 'day' ? columns : undefined}
-                        selectable={bookable || blocking}
-                        onSelectSlot={(slot) => {
-                          const target =
-                            typeof slot.resourceId === 'number'
-                              ? slot.resourceId
-                              : prefs.view === 'week'
-                                ? person
-                                : undefined
-                          const begin = fromCalendarTime(quarter(slot.start))
-                          if (!blocking) {
-                            setDraft({ start: begin, staffMember: target })
-                            return
-                          }
-                          const point = slot.box ?? slot.bounds
-                          setSlotMenu({
-                            x: point ? ('clientX' in point ? point.clientX : point.left) : 0,
-                            y: point ? ('clientY' in point ? point.clientY : point.top) : 0,
-                            start: begin,
-                            person: target,
-                          })
-                        }}
                         resourceIdAccessor="id"
                         resourceTitleAccessor="name"
                         titleAccessor={(event) =>
@@ -561,7 +570,7 @@ export function CalendarPage() {
                     </ShiftEdit.Provider>
                   )}
                 </Paper>
-                {prefs.sidePanel && (
+                {(prefs.sidePanel || (wide && panel)) && (
                   // A long visit scrolls here, not the whole page.
                   <Stack w={300} visibleFrom="lg" style={{ flex: 'none', overflowY: 'auto' }}>
                     {wide && panel ? (
@@ -586,7 +595,7 @@ export function CalendarPage() {
         </>
       )}
       <Drawer
-        opened={Boolean(panel) && (wide === false || !prefs.sidePanel)}
+        opened={Boolean(panel) && wide === false}
         onClose={() => setSelectedId(null)}
         position={phone ? 'bottom' : 'right'}
         withCloseButton={false}
