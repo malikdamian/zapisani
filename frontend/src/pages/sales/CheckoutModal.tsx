@@ -1,7 +1,6 @@
 import {
   ActionIcon,
   Alert,
-  Anchor,
   Badge,
   Button,
   Checkbox,
@@ -33,7 +32,6 @@ import {
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { ApiError } from '../../api/client'
 import {
@@ -57,6 +55,7 @@ import { formatDay, formatMoney, formatPhone, formatPrice } from '../../lib/form
 import { fromCents } from '../../lib/money'
 import { staffName } from '../calendar/calendar'
 import { visitWhen } from '../calendar/visitActions'
+import { ClientLink } from '../clients/ClientLink'
 import { clientName } from '../clients/clients'
 import { useRefreshCashDesk } from '../finance/cashDesk/queries'
 import { RecipientField } from '../vouchers/RecipientField'
@@ -142,9 +141,11 @@ function CheckoutForm({
   const queryClient = useQueryClient()
   const staff = useStaffMembersList()
   const services = useServicesList()
-  // Money taken now belongs to today, also for an earlier visit.
+  const me = useCurrentUser()
+  // Money taken now belongs to today, also for an earlier visit. Without the right to Kasa only
+  // saving says that the day is closed.
   const today = useFinanceCashDeskDayRetrieve(undefined, {
-    query: { meta: { errorHandledInline: true } },
+    query: { enabled: me.permissions.includes('cash_desk'), meta: { errorHandledInline: true } },
   })
   const close = today.data?.close
   const showSold = useSoldNotice()
@@ -289,9 +290,9 @@ function CheckoutForm({
         <Stack gap={4}>
           <Text size="sm" c="dimmed">
             {visitWhen(booking)} ·{' '}
-            <Anchor component={Link} to={`/clients/${client.id}`} size="sm">
+            <ClientLink id={client.id} size="sm">
               {clientName(client)}
-            </Anchor>
+            </ClientLink>
             {client.phone && ` · ${formatPhone(client.phone)}`}
           </Text>
           {client.alert && (

@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router'
 
+import { BOOKS_VISITS } from './auth/access'
 import { GuestOnly } from './auth/GuestOnly'
 import { RequireAuth } from './auth/RequireAuth'
 import { RequirePermission } from './auth/RequirePermission'
@@ -121,12 +122,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
         Component: async () => (await import('./pages/calendar/CalendarPage')).CalendarPage,
       },
     },
-    {
-      path: 'to-close',
-      lazy: {
-        Component: async () => (await import('./pages/calendar/ToClosePage')).ToClosePage,
-      },
-    },
+    tabRoute(
+      { path: 'to-close', allOf: ['close_visits'], anyOf: BOOKS_VISITS },
+      async () => (await import('./pages/calendar/ToClosePage')).ToClosePage,
+    ),
     {
       path: 'waitlist',
       lazy: {

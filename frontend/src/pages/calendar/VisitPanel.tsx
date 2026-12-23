@@ -20,7 +20,6 @@ import { IconAlertTriangle, IconCash, IconHistory, IconRepeat } from '@tabler/ic
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 
 import { ApiError, apiErrorMessages } from '../../api/client'
 import {
@@ -37,15 +36,18 @@ import { useSalesVoidCreate } from '../../api/generated/sales/sales'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useStationsUnitsList } from '../../api/generated/stations/stations'
+import { readsClients, seesVisitDetails } from '../../auth/access'
 import { useCurrentUser } from '../../auth/useMe'
 import { HistoryDrawer } from '../../components/HistoryDrawer'
 import { MoreButton } from '../../components/MoreButton'
 import { formatMoney, formatPhone, formatPrice, formatTimeRange } from '../../lib/format'
+import { ClientLink } from '../clients/ClientLink'
 import { clientName } from '../clients/clients'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
 import { ItemPrice } from './ItemPrice'
+import { PreviousTreatments } from './PreviousTreatments'
 import { PromotionConsent } from './PromotionConsent'
 import { readsVisits } from './refresh'
 import { canBook } from './visitForm'
@@ -119,6 +121,8 @@ export function VisitPanel({
   const layout = actionLayout(booking, me, mayAgain)
   const againInMenu = mayAgain && layout.primary !== 'again'
   const pricing = mayChangePrice(booking, me)
+  const details = seesVisitDetails(me)
+  const hasMenu = details || layout.menu.length > 0 || againInMenu
   const open = booking.status === 'scheduled' || booking.status === 'confirmed'
 
   // The salon cancels when it cannot work then, so nobody is offered that time.
@@ -217,9 +221,9 @@ export function VisitPanel({
           <Text size="sm" c="dimmed">
             {visitWhen(booking)}
           </Text>
-          <Anchor component={Link} to={`/clients/${client.id}`} fw={700} size="lg">
+          <ClientLink id={client.id} fw={700} size="lg">
             {clientName(client)}
-          </Anchor>
+          </ClientLink>
           {client.phone && (
             <Anchor href={`tel:${client.phone}`} size="sm">
               {formatPhone(client.phone)}
@@ -271,7 +275,7 @@ export function VisitPanel({
           )
         })}
       </Stack>
-      {items.length > 1 && (
+      {details && items.length > 1 && (
         <Group
           justify="space-between"
           pt={8}
@@ -294,6 +298,8 @@ export function VisitPanel({
       {booking.cancel_note && (
         <Detail label={t('visitPanel.cancelNote')}>{booking.cancel_note}</Detail>
       )}
+      {/* Whoever opens the client card reads them there. */}
+      {!readsClients(me) && <PreviousTreatments booking={booking.id} />}
 
       {booking.sale && <SaleSummary sale={booking.sale} />}
       <PromotionConsent booking={booking} />
@@ -348,34 +354,38 @@ export function VisitPanel({
               {t('waitlist.fromVisit')}
             </Button>
           )}
-          <Menu position="bottom-end" withinPortal>
-            <Menu.Target>
-              <MoreButton label={t('visitPanel.more', { name: clientName(client) })} />
-            </Menu.Target>
-            <Menu.Dropdown>
-              {layout.menu.map((action) => (
-                <Menu.Item
-                  key={action}
-                  color={action === 'delete' ? 'red' : undefined}
-                  onClick={() => run(action)}
-                >
-                  {t(`visitPanel.actions.${action}`)}
-                </Menu.Item>
-              ))}
-              {againInMenu && (
-                <Menu.Item
-                  leftSection={<IconRepeat size={16} />}
-                  onClick={() => setAgainOpened(true)}
-                >
-                  {t('again.button')}
-                </Menu.Item>
-              )}
-              {(layout.menu.length > 0 || againInMenu) && <Menu.Divider />}
-              <Menu.Item leftSection={<IconHistory size={16} />} onClick={historyState.open}>
-                {t('history.title')}
-              </Menu.Item>
-            </Menu.Dropdown>
-          </Menu>
+          {hasMenu && (
+            <Menu position="bottom-end" withinPortal>
+              <Menu.Target>
+                <MoreButton label={t('visitPanel.more', { name: clientName(client) })} />
+              </Menu.Target>
+              <Menu.Dropdown>
+                {layout.menu.map((action) => (
+                  <Menu.Item
+                    key={action}
+                    color={action === 'delete' ? 'red' : undefined}
+                    onClick={() => run(action)}
+                  >
+                    {t(`visitPanel.actions.${action}`)}
+                  </Menu.Item>
+                ))}
+                {againInMenu && (
+                  <Menu.Item
+                    leftSection={<IconRepeat size={16} />}
+                    onClick={() => setAgainOpened(true)}
+                  >
+                    {t('again.button')}
+                  </Menu.Item>
+                )}
+                {details && (layout.menu.length > 0 || againInMenu) && <Menu.Divider />}
+                {details && (
+                  <Menu.Item leftSection={<IconHistory size={16} />} onClick={historyState.open}>
+                    {t('history.title')}
+                  </Menu.Item>
+                )}
+              </Menu.Dropdown>
+            </Menu>
+          )}
         </Group>
       )}
 
@@ -484,7 +494,7 @@ export function VisitPanel({
 
       {error && <Alert color="red">{error}</Alert>}
 
-      <VisitMessages booking={booking} />
+      {details && <VisitMessages booking={booking} />}
       <WaitlistModal draft={waitlist} onClose={() => setWaitlist(null)} />
 
       {onAgain && (

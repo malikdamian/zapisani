@@ -43,6 +43,7 @@ const PAGE_SIZE = 50
 /** The four counters of the card (mockup "Karta"). */
 export function ClientCounters({ client }: { client: Client }) {
   const { t } = useTranslation()
+  const me = useCurrentUser()
   const summary = useBookingsSummaryRetrieve({ client: client.id })
   const data = summary.data
   const values = {
@@ -51,9 +52,12 @@ export function ClientCounters({ client }: { client: Client }) {
     spent: data?.spent ? formatMoney(data.spent) : '–',
     noShows: data ? String(data.no_shows) : '–',
   }
+  const counters = (['nextVisit', 'completedVisits', 'spent', 'noShows'] as const).filter(
+    (key) => key !== 'spent' || me.permissions.includes('view_finance'),
+  )
   return (
-    <SimpleGrid cols={{ base: 2, sm: 4 }}>
-      {(['nextVisit', 'completedVisits', 'spent', 'noShows'] as const).map((key) => (
+    <SimpleGrid cols={{ base: 2, sm: counters.length }}>
+      {counters.map((key) => (
         <Paper key={key} bg="var(--mantine-color-gray-0)" p="sm">
           <Text size="xs" c="dimmed">
             {t(`clients.card.counters.${key}`)}

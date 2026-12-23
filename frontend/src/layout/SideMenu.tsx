@@ -2,6 +2,7 @@ import { AppShell, Badge, Divider, NavLink, Stack, Text, Tooltip } from '@mantin
 import {
   type Icon,
   IconCalendar,
+  IconCalendarUser,
   IconCash,
   IconChartPie,
   IconGift,
@@ -26,6 +27,7 @@ const ICONS: Record<MenuItem['key'], Icon> = {
   vouchers: IconGift,
   services: IconScissors,
   staff: IconUsersGroup,
+  mySchedule: IconCalendarUser,
   messages: IconMessage,
   finance: IconChartPie,
   payroll: IconWallet,

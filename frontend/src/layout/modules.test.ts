@@ -10,12 +10,8 @@ describe('visibleModules', () => {
     expect(keys(Object.values(PermissionEnum))).toHaveLength(10)
   })
 
-  it('hides finance and settings from staff by default', () => {
-    const shown = keys(['edit_own_schedule'])
-
-    expect(shown).not.toContain('finance')
-    expect(shown).not.toContain('settings')
-    expect(shown).toContain('calendar')
+  it('leaves staff only the calendar and their schedule by default', () => {
+    expect(keys([])).toEqual(['calendar', 'staff'])
   })
 
   it.each<PermissionEnum>(['manage_settings', 'manage_staff'])(
@@ -67,15 +63,23 @@ describe('menuGroups', () => {
     })
   })
 
+  it('gives staff "Mój grafik" instead of the team', () => {
+    expect(menu([])).toEqual({ daily: ['calendar'], salon: ['mySchedule'] })
+    expect(menu(['manage_own_bookings', 'close_visits'])).toEqual({
+      daily: ['calendar'],
+      salon: ['services', 'mySchedule'],
+    })
+  })
+
   it('gives the front desk Kasa instead of Finanse, and no empty groups', () => {
-    expect(menu(['cash_desk'])).toEqual({
+    expect(menu(['cash_desk', 'view_all_bookings', 'view_all_schedules'])).toEqual({
       daily: ['calendar', 'clients', 'cashDesk', 'vouchers'],
       salon: ['services', 'staff'],
     })
   })
 
   it('shows Kasa only with cash_desk, and messages only to those who manage them', () => {
-    expect(menu(['view_finance']).daily).toEqual(['calendar', 'clients', 'vouchers'])
+    expect(menu(['view_finance']).daily).toEqual(['calendar', 'vouchers'])
     expect(menu(['manage_messaging']).salon).toContain('messages')
     expect(menu(['manage_clients']).salon).not.toContain('messages')
   })

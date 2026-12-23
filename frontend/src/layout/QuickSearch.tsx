@@ -21,6 +21,7 @@ import { useBookingsQuickSearchList } from '../api/generated/bookings/bookings'
 import type { NextVisit } from '../api/generated/model'
 import { useServicesList } from '../api/generated/services/services'
 import { useStaffMembersList } from '../api/generated/staff/staff'
+import { readsClients } from '../auth/access'
 import { useCurrentUser } from '../auth/useMe'
 import { APP_TIME_ZONE, formatPhone, formatTime } from '../lib/format'
 import { staffName } from '../pages/calendar/calendar'
@@ -154,16 +155,18 @@ export function QuickSearch() {
                           {t('clients.card.book')}
                         </Button>
                       )}
-                      <Button
-                        size="compact-sm"
-                        variant="default"
-                        onClick={() => {
-                          close()
-                          void navigate(`/clients/${result.client.id}`)
-                        }}
-                      >
-                        {t('quickSearch.card')}
-                      </Button>
+                      {readsClients(me) && (
+                        <Button
+                          size="compact-sm"
+                          variant="default"
+                          onClick={() => {
+                            close()
+                            void navigate(`/clients/${result.client.id}`)
+                          }}
+                        >
+                          {t('quickSearch.card')}
+                        </Button>
+                      )}
                     </Group>
                   </Stack>
                 </Fragment>

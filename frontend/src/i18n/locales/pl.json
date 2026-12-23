@@ -77,6 +77,7 @@
     "clients": "Klienci",
     "services": "Usługi",
     "staff": "Pracownicy i grafik",
+    "mySchedule": "Mój grafik",
     "cashDesk": "Kasa",
     "payroll": "Wynagrodzenia",
     "finance": "Finanse",
@@ -541,6 +542,8 @@
     "visitCount": "{{count}} wiz.",
     "nobodyShown": "Nikt nie jest wybrany.",
     "nobodyShownHint": "Wybierz osoby w polu „Osoby” nad kalendarzem.",
+    "noOwnColumn": "Nie masz własnej kolumny w kalendarzu.",
+    "noOwnColumnHint": "Twoje konto musi być połączone z osobą, która przyjmuje wizyty. Poproś o to właściciela salonu.",
     "loadFailed": "Nie udało się wczytać kalendarza.",
     "loading": "Wczytywanie kalendarza",
     "phone": {
@@ -674,6 +677,7 @@
     }
   },
   "visit": {
+    "newClientAsk": "Nie ma jej na liście? Nową klientkę doda recepcja.",
     "freeTimes": "Wolne godziny:",
     "freeTimesVisit": "Wolne godziny dla całej wizyty:",
     "noStart": {
@@ -883,6 +887,11 @@
     }
   },
   "visitPanel": {
+    "treatments": {
+      "title": "Poprzednie zabiegi",
+      "empty": "To pierwsza wizyta w tym salonie.",
+      "loadFailed": "Nie udało się wczytać poprzednich zabiegów."
+    },
     "promotions": {
       "ask": "Zapytaj o zgodę na promocje SMS-em",
       "agrees": "Zgadza się",

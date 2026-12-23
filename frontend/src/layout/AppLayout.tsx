@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, Outlet } from 'react-router'
 
+import { findsClients } from '../auth/access'
 import { useCurrentUser } from '../auth/useMe'
 import { startPath } from './modules'
 import { QuickSearch } from './QuickSearch'
@@ -92,7 +93,7 @@ export function AppLayout() {
             </UnstyledButton>
           </Group>
           <Group gap="sm" wrap="nowrap">
-            <QuickSearch />
+            {findsClients(me) && <QuickSearch />}
             <UserMenu />
           </Group>
         </Group>

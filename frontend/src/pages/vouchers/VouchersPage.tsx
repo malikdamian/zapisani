@@ -42,8 +42,9 @@ export function VouchersPage() {
   const [selling, setSelling] = useState(false)
   const [addingPaper, setAddingPaper] = useState(false)
   const vouchers = useVouchersList({ status, q: query || undefined })
-  const summary = useVouchersSummaryRetrieve()
-  const canSell = me.permissions.includes('cash_desk')
+  const seesSums = me.permissions.includes('view_finance')
+  const summary = useVouchersSummaryRetrieve(undefined, { query: { enabled: seesSums } })
+  const canSell = me.permissions.includes('cash_desk') && me.permissions.includes('close_visits')
   const canManage = me.permissions.includes('manage_finance')
   const today = todayInApp()
   const rows = vouchers.data ?? []
@@ -69,26 +70,28 @@ export function VouchersPage() {
         </Group>
       </Group>
 
-      <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">
-        <Stat
-          label={t('vouchers.summary.sold')}
-          value={summary.data ? formatMoney(summary.data.sold_total) : '–'}
-          hint={t('vouchers.summary.soldHint', { count: summary.data?.sold_count ?? 0 })}
-        />
-        <Stat
-          label={t('vouchers.summary.open')}
-          value={summary.data ? formatMoney(summary.data.open_total) : '–'}
-          hint={t('vouchers.summary.openHint')}
-        />
-        <Stat
-          label={t('vouchers.summary.expiring')}
-          value={String(summary.data?.expiring_count ?? '–')}
-          hint={t('vouchers.summary.expiringHint', {
-            amount: formatMoney(summary.data?.expiring_total ?? '0'),
-          })}
-          warn={Boolean(summary.data?.expiring_count)}
-        />
-      </SimpleGrid>
+      {seesSums && (
+        <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">
+          <Stat
+            label={t('vouchers.summary.sold')}
+            value={summary.data ? formatMoney(summary.data.sold_total) : '–'}
+            hint={t('vouchers.summary.soldHint', { count: summary.data?.sold_count ?? 0 })}
+          />
+          <Stat
+            label={t('vouchers.summary.open')}
+            value={summary.data ? formatMoney(summary.data.open_total) : '–'}
+            hint={t('vouchers.summary.openHint')}
+          />
+          <Stat
+            label={t('vouchers.summary.expiring')}
+            value={String(summary.data?.expiring_count ?? '–')}
+            hint={t('vouchers.summary.expiringHint', {
+              amount: formatMoney(summary.data?.expiring_total ?? '0'),
+            })}
+            warn={Boolean(summary.data?.expiring_count)}
+          />
+        </SimpleGrid>
+      )}
 
       <Group gap="sm" wrap="wrap">
         <TextInput

@@ -134,24 +134,26 @@ export function PhoneDay(props: Props) {
         })}
       </Group>
 
-      <ScrollArea scrollbars="x" type="never">
-        <Group gap={6} wrap="nowrap">
-          {people.map((item) => (
-            <Button
-              key={item.id}
-              size="xs"
-              // The row scrolls sideways instead of cutting the names.
-              style={{ flex: 'none' }}
-              variant={item.id === person ? 'light' : 'default'}
-              leftSection={<ColorSwatch color={item.color ?? NO_COLOR} size={10} />}
-              aria-pressed={item.id === person}
-              onClick={() => onPerson(item.id)}
-            >
-              {pickerName(item, people)}
-            </Button>
-          ))}
-        </Group>
-      </ScrollArea>
+      {people.length > 1 && (
+        <ScrollArea scrollbars="x" type="never">
+          <Group gap={6} wrap="nowrap">
+            {people.map((item) => (
+              <Button
+                key={item.id}
+                size="xs"
+                // The row scrolls sideways instead of cutting the names.
+                style={{ flex: 'none' }}
+                variant={item.id === person ? 'light' : 'default'}
+                leftSection={<ColorSwatch color={item.color ?? NO_COLOR} size={10} />}
+                aria-pressed={item.id === person}
+                onClick={() => onPerson(item.id)}
+              >
+                {pickerName(item, people)}
+              </Button>
+            ))}
+          </Group>
+        </ScrollArea>
+      )}
 
       <Group justify="space-between">
         <Text size="sm" c="dimmed">

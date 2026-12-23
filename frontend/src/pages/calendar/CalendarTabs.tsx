@@ -13,14 +13,14 @@ const PATHS = {
   waitlist: '/calendar/waitlist',
 } as const
 
-/** "Dzień", "Do rozliczenia (N)" for people at the cash desk, and "Oczekujące (N)" for everyone
+/** "Dzień", "Do rozliczenia (N)" for people who check out visits, and "Oczekujące (N)" for everyone
  * who books visits (WL-2). */
 export function CalendarTabs({ active }: { active: keyof typeof PATHS }) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const navigate = useNavigate()
-  const closes = me.permissions.includes('cash_desk')
   const books = canBook(me)
+  const closes = books && me.permissions.includes('close_visits')
   // Without an answer the tabs have no number, which says enough.
   const inline = { meta: { errorHandledInline: true } }
   const open = useSalesToCloseList(undefined, { query: { enabled: closes, ...inline } })

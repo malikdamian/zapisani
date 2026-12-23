@@ -40,7 +40,7 @@ import { useRefreshClients } from './queries'
 
 type Dialog = { kind: 'client'; client?: Client } | { kind: 'history'; client: Client }
 
-/** Klienci: everyone in the salon sees the clients; manage_clients adds and changes them. */
+/** Klienci: whoever sees everyone's visits reads them; manage_clients adds and changes them. */
 export function ClientsPage() {
   const { t } = useTranslation()
   const me = useCurrentUser()

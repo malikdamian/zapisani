@@ -1,6 +1,5 @@
 import {
   Alert,
-  Anchor,
   Box,
   Button,
   Center,
@@ -19,7 +18,7 @@ import { IconPhone } from '@tabler/icons-react'
 import { DataTable } from 'mantine-datatable'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate } from 'react-router'
+import { Navigate } from 'react-router'
 
 import type { WaitlistEntry } from '../../../api/generated/model'
 import { useStaffMembersList } from '../../../api/generated/staff/staff'
@@ -28,6 +27,7 @@ import { useCurrentUser } from '../../../auth/useMe'
 import { MainAction } from '../../../components/MainAction'
 import { MoreButton } from '../../../components/MoreButton'
 import { formatPhone } from '../../../lib/format'
+import { ClientLink } from '../../clients/ClientLink'
 import { clientName } from '../../clients/clients'
 import { staffName } from '../calendar'
 import { CalendarHeader } from '../CalendarHeader'
@@ -192,9 +192,9 @@ function Waitlist() {
               title: t('clients.columns.name'),
               render: (entry) => (
                 <>
-                  <Anchor component={Link} to={`/clients/${entry.client}`} size="sm" fw={600}>
+                  <ClientLink id={entry.client} size="sm" fw={600}>
                     {clientName(entry.client_info)}
-                  </Anchor>
+                  </ClientLink>
                   <Text size="sm" c="dimmed">
                     {entry.client_info.phone
                       ? formatPhone(entry.client_info.phone)
@@ -336,9 +336,9 @@ function EntryCards({ entries, checked, onCheck, onEdit, onBook }: CardsProps) {
           <Paper key={entry.id} withBorder p="sm" radius="md">
             <Stack gap={6}>
               <Group justify="space-between" wrap="nowrap" align="baseline">
-                <Anchor component={Link} to={`/clients/${entry.client}`} fw={600} c="dark">
+                <ClientLink id={entry.client} fw={600} c="dark">
                   {clientName(entry.client_info)}
-                </Anchor>
+                </ClientLink>
                 <Text size="xs" c="dimmed" style={{ flex: 'none' }}>
                   {texts.waits(entry)}
                 </Text>

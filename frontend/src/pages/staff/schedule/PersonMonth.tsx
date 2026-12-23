@@ -21,15 +21,17 @@ export function PersonMonth(props: ScheduleViewProps & { ownPerson: number | nul
 
   return (
     <Stack gap="xs">
-      <Select
-        label={
-          person.id === ownPerson ? t('staff.schedule.mySchedule') : t('staff.schedule.person')
-        }
-        data={people.map((item) => ({ value: String(item.id), label: fullName(item) }))}
-        value={String(person.id)}
-        onChange={(value) => value && setChosen(Number(value))}
-        allowDeselect={false}
-      />
+      {people.length > 1 && (
+        <Select
+          label={
+            person.id === ownPerson ? t('staff.schedule.mySchedule') : t('staff.schedule.person')
+          }
+          data={people.map((item) => ({ value: String(item.id), label: fullName(item) }))}
+          value={String(person.id)}
+          onChange={(value) => value && setChosen(Number(value))}
+          allowDeselect={false}
+        />
+      )}
       <Text size="sm" c="dimmed">
         {t('staff.schedule.monthTotal', { hours: formatDuration(totals.get(person.id) ?? 0) })}
       </Text>
