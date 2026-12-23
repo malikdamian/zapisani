@@ -2,7 +2,6 @@ import 'react-big-calendar/lib/css/react-big-calendar.css'
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css'
 
 import {
-  Alert,
   Box,
   Button,
   Center,
@@ -46,6 +45,7 @@ import {
   isAbsent,
   isOffTime,
   loadPrefs,
+  loadState,
   personDay,
   savePrefs,
   startPerson,
@@ -69,6 +69,7 @@ import { type VisitDraft, VisitModal } from './VisitModal'
 import { PhoneDay } from './PhoneDay'
 import { useCalendarSync } from './sync'
 import { VisitPanel } from './VisitPanel'
+import { LoadFailed } from './LoadFailed'
 import { MonthView } from './MonthView'
 import { VisitTile } from './VisitTile'
 import { bookablePeople, canBook } from './visitForm'
@@ -181,11 +182,19 @@ export function CalendarPage() {
   const view = phone ? 'day' : prefs.view
   const [start, end] = viewRange(date, view)
   // The month view reads its own summary (CAL-12), not every visit of six weeks.
-  const keep = { query: { placeholderData: keepPreviousData, enabled: view !== 'month' } }
+  // The grid keeps the previous days while the next ones load; the phone shows a placeholder.
+  const inline = { meta: { errorHandledInline: true } }
+  const keep = {
+    query: {
+      ...inline,
+      placeholderData: phone ? undefined : keepPreviousData,
+      enabled: view !== 'month',
+    },
+  }
   const schedule = useSchedulingCalendarRetrieve({ start, end }, keep)
   const bookings = useBookingsCalendarList({ start, end }, keep)
-  const staff = useStaffMembersList()
-  const services = useServicesList()
+  const staff = useStaffMembersList({ query: inline })
+  const services = useServicesList({ query: inline })
 
   const people = (staff.data ?? [])
     .filter((item) => item.is_active !== false && item.takes_bookings !== false)
@@ -302,8 +311,11 @@ export function CalendarPage() {
       target === event.resourceId
     if (!same) void beginMove(move)
   }
-  const failed = schedule.isError || bookings.isError || staff.isError
-  const loading = schedule.isPending || bookings.isPending || staff.isPending
+  const queries = [schedule, bookings, staff, services]
+  const state = loadState(queries)
+  const retry = () => {
+    for (const query of queries) if (query.isError || query.isPending) void query.refetch()
+  }
 
   return (
     // Tabs, actions and the toolbar in two compact rows, so the grid starts high (FIX-5).
@@ -348,6 +360,8 @@ export function CalendarPage() {
             (event) => event.block,
           )}
           serviceName={(id) => serviceNames.get(id) ?? ''}
+          state={state}
+          onRetry={retry}
           onOpen={(booking) => setSelectedId(booking.id)}
           onBook={
             bookablePeople(people, me).some((item) => item.id === person) ? setDraft : undefined
@@ -385,25 +399,11 @@ export function CalendarPage() {
                   className={`${classes.calendar} ${prefs.view === 'week' ? classes.week : ''}`}
                   style={{ flex: 1, minWidth: 0 }}
                 >
-                  {failed ? (
-                    <Alert color="red" m="md">
-                      <Group justify="space-between">
-                        {t('calendar.loadFailed')}
-                        <Button
-                          variant="white"
-                          color="red"
-                          size="xs"
-                          onClick={() => {
-                            void schedule.refetch()
-                            void bookings.refetch()
-                            void staff.refetch()
-                          }}
-                        >
-                          {t('common.retry')}
-                        </Button>
-                      </Group>
-                    </Alert>
-                  ) : loading ? (
+                  {state === 'failed' ? (
+                    <Box p="md">
+                      <LoadFailed onRetry={retry} />
+                    </Box>
+                  ) : state === 'loading' ? (
                     <Center h="100%">
                       <Loader />
                     </Center>

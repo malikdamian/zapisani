@@ -17,21 +17,26 @@ declare module '@tanstack/react-query' {
   }
 }
 
-function onRequestError(error: unknown, meta: RequestMeta | undefined) {
+function onRequestError(error: unknown, meta: RequestMeta | undefined, loading = false) {
   if (meta?.errorHandledInline) return
   if (error instanceof ApiError && error.status === 403) {
     // Maybe the session ended: <RequireAuth> sends the person to the login page if /me fails.
     void queryClient.invalidateQueries({ queryKey: getAuthMeRetrieveQueryKey() })
   }
+  const message = apiErrorMessages(error).message ?? i18n.t('errors.generic')
   notifications.show({
+    // A page loads several things at once; while a message is open, the same one is not repeated.
+    ...(loading ? { id: `load:${message}` } : {}),
     color: 'red',
     title: i18n.t('errors.title'),
-    message: apiErrorMessages(error).message ?? i18n.t('errors.generic'),
+    message,
   })
 }
 
 export const queryClient = new QueryClient({
-  queryCache: new QueryCache({ onError: (error, query) => onRequestError(error, query.meta) }),
+  queryCache: new QueryCache({
+    onError: (error, query) => onRequestError(error, query.meta, true),
+  }),
   mutationCache: new MutationCache({
     onError: (error, _variables, _context, mutation) => onRequestError(error, mutation.meta),
   }),

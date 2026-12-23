@@ -7,6 +7,7 @@ import {
   Group,
   Paper,
   ScrollArea,
+  Skeleton,
   Stack,
   Text,
   UnstyledButton,
@@ -29,7 +30,9 @@ import {
   dayAgenda,
   isActive,
   itemPart,
-  personDay,
+  type LoadState,
+  type PhoneStatus,
+  phoneStatus,
   shiftDate,
   pickerName,
   statusColor,
@@ -37,12 +40,14 @@ import {
   viewRange,
   visitItems,
 } from './calendar'
+import { LoadFailed } from './LoadFailed'
 import { VisitIcon } from './VisitIcons'
 import type { VisitDraft } from './VisitModal'
 
 // A sideways move this long changes the day.
 const SWIPE_PX = 60
 const NO_COLOR = '#E9ECEF'
+const PLACEHOLDER_HEIGHTS = [64, 40, 64, 64]
 
 type Props = {
   date: Date
@@ -55,6 +60,8 @@ type Props = {
   /** The person's block occurrences of the day. */
   blocks: readonly BlockOccurrence[]
   serviceName: (id: number) => string
+  state: LoadState
+  onRetry: () => void
   onOpen: (booking: Booking) => void
   /** Absent when the user may not book for this person. */
   onBook?: (draft: VisitDraft) => void
@@ -62,8 +69,8 @@ type Props = {
 
 /** The calendar on a phone (CAL-5): one person's day as a list (mockup "KalendarzTelefon"). */
 export function PhoneDay(props: Props) {
-  const { date, onDate, people, person, onPerson, schedule, bookings, blocks, onOpen, onBook } =
-    props
+  const { date, onDate, people, person, onPerson, schedule, bookings, blocks, state } = props
+  const { onRetry, onOpen, onBook } = props
   const { t } = useTranslation()
   const touch = useRef<{ x: number; y: number } | null>(null)
   const day = dayjs(date).format('YYYY-MM-DD')
@@ -71,19 +78,21 @@ export function PhoneDay(props: Props) {
   const week = Array.from({ length: 7 }, (_, index) => dayjs(monday).add(index, 'day'))
   const chosen = people.find((item) => item.id === person)
   const color = chosen?.color ?? NO_COLOR
-  const salon = schedule?.days.find((entry) => entry.date === day)
-  const own = person === undefined ? undefined : personDay(schedule, person, day)
   const agenda = person === undefined ? [] : dayAgenda(schedule, bookings, person, day, blocks)
   const label = dayjs(date).format('dd D MMMM')
-  const status = !salon?.opens_at
-    ? salon?.closed_day || t('calendar.phone.closed')
-    : own?.absent
-      ? own.kind
-        ? t(`staff.timeOff.kinds.${own.kind}`)
-        : t('calendar.absent')
-      : own?.hours.length
-        ? t('calendar.phone.shift', { hours: own.hours.join(', ') })
-        : t('calendar.phone.notWorking')
+  const statusText = (status: PhoneStatus) => {
+    switch (status.kind) {
+      case 'closed':
+        return status.name || t('calendar.phone.closed')
+      case 'absent':
+        return status.absence ? t(`staff.timeOff.kinds.${status.absence}`) : t('calendar.absent')
+      case 'shift':
+        return t('calendar.phone.shift', { hours: status.hours.join(', ') })
+      case 'notWorking':
+        return t('calendar.phone.notWorking')
+    }
+  }
+  const status = state === 'ready' ? phoneStatus(schedule, person, day) : null
 
   const onTouchStart = (event: TouchEvent) => {
     const point = event.touches[0]
@@ -146,7 +155,7 @@ export function PhoneDay(props: Props) {
 
       <Group justify="space-between">
         <Text size="sm" c="dimmed">
-          {label} · {status}
+          {[label, status && statusText(status)].filter(Boolean).join(' · ')}
         </Text>
         <Button size="compact-xs" variant="subtle" onClick={() => onDate(new Date())}>
           {t('calendar.today')}
@@ -154,7 +163,15 @@ export function PhoneDay(props: Props) {
       </Group>
 
       <Stack gap={6} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} mih={240} pb={72}>
-        {agenda.map((entry) => {
+        {state === 'failed' && <LoadFailed onRetry={onRetry} />}
+        {state === 'loading' && (
+          <Stack gap={6} role="status" aria-label={t('calendar.loading')}>
+            {PLACEHOLDER_HEIGHTS.map((height, index) => (
+              <Skeleton key={index} height={height} radius="md" />
+            ))}
+          </Stack>
+        )}
+        {(state === 'ready' ? agenda : []).map((entry) => {
           if (entry.kind === 'block') {
             const { block } = entry
             return (
@@ -288,7 +305,7 @@ export function PhoneDay(props: Props) {
             </UnstyledButton>
           )
         })}
-        {agenda.length === 0 && (
+        {state === 'ready' && agenda.length === 0 && (
           <Text size="sm" c="dimmed" ta="center" py="xl">
             {t('calendar.phone.empty')}
           </Text>

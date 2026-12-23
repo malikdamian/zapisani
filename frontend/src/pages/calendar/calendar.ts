@@ -1,3 +1,4 @@
+import type { UseQueryResult } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { dayjsLocalizer } from 'react-big-calendar'
 import type { CSSProperties } from 'react'
@@ -204,6 +205,43 @@ export function personDay(
     .filter((shift) => shift.staff_member === person && shift.date === day)
     .map((shift) => `${shortTime(shift.start_time)}–${shortTime(shift.end_time)}`)
   return { hours: absence ? [] : hours, absent: Boolean(absence), kind: absence?.kind ?? null }
+}
+
+export type LoadState = 'failed' | 'loading' | 'ready'
+
+type LoadedQuery = Pick<
+  UseQueryResult,
+  'isError' | 'isPending' | 'isPlaceholderData' | 'fetchStatus'
+>
+
+/** Whether everything the calendar needs is there. Offline, a request waits without an error, so
+ * a range that was never loaded counts as failed. */
+export function loadState(queries: readonly LoadedQuery[]): LoadState {
+  const offline = (query: LoadedQuery) =>
+    query.fetchStatus === 'paused' && (query.isPending || query.isPlaceholderData)
+  if (queries.some((query) => query.isError || offline(query))) return 'failed'
+  return queries.some((query) => query.isPending) ? 'loading' : 'ready'
+}
+
+export type PhoneStatus =
+  | { kind: 'closed'; name: string }
+  | { kind: 'absent'; absence: TimeOffKindEnum | null }
+  | { kind: 'shift'; hours: string[] }
+  | { kind: 'notWorking' }
+
+/** What the phone says about the person's day; null when the schedule does not cover the day. */
+export function phoneStatus(
+  schedule: ScheduleCalendar | undefined,
+  person: number | undefined,
+  day: string,
+): PhoneStatus | null {
+  const salon = schedule?.days.find((entry) => entry.date === day)
+  if (!salon) return null
+  if (!salon.opens_at) return { kind: 'closed', name: salon.closed_day ?? '' }
+  if (person === undefined) return { kind: 'notWorking' }
+  const own = personDay(schedule, person, day)
+  if (own.absent) return { kind: 'absent', absence: own.kind }
+  return own.hours.length > 0 ? { kind: 'shift', hours: own.hours } : { kind: 'notWorking' }
 }
 
 /** People in the day view: everyone who takes bookings, also without a shift or a visit that day
