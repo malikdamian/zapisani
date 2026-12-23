@@ -116,9 +116,10 @@ def test_a_new_business_gets_the_seeded_kinds(owner):
 def test_kinds_are_a_setting_and_a_used_kind_is_archived_not_deleted(
     owner, api_client_for, tenant_a, meeting
 ):
-    staff = api_client_for(tenant_a, role=Role.STAFF)
-    assert staff.get(reverse(KINDS)).status_code == 200
-    assert staff.post(reverse(KINDS), {"name": "Sprzątanie"}).status_code == 403
+    reception = api_client_for(tenant_a, role=Role.RECEPTION)
+    assert reception.get(reverse(KINDS)).status_code == 200
+    assert reception.post(reverse(KINDS), {"name": "Sprzątanie"}).status_code == 403
+    assert api_client_for(tenant_a, role=Role.STAFF).get(reverse(KINDS)).status_code == 403
 
     created = owner.post(reverse(KINDS), {"name": "Sprzątanie", "color": "#12b886"})
     used = owner.delete(reverse("block-kind-detail", kwargs={"pk": meeting["kind"]}))

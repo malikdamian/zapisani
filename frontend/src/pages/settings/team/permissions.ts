@@ -4,7 +4,13 @@ import type { Me, Membership, PermissionEnum } from '../../../api/generated/mode
 export const PERMISSION_GROUPS = [
   {
     key: 'finance',
-    permissions: ['cash_desk', 'view_finance', 'manage_finance', 'view_all_earnings'],
+    permissions: [
+      'cash_desk',
+      'view_finance',
+      'manage_finance',
+      'view_own_earnings',
+      'view_all_earnings',
+    ],
   },
   {
     key: 'schedule',

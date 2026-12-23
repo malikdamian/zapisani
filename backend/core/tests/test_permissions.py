@@ -16,6 +16,7 @@ DEFAULTS = {
     # No finance access and only their own earnings (W03); the front desk runs the cash desk.
     Role.RECEPTION: {
         Perm.EDIT_OWN_SCHEDULE,
+        Perm.VIEW_OWN_EARNINGS,
         Perm.VIEW_ALL_SCHEDULES,
         Perm.CASH_DESK,
         Perm.CLOSE_VISITS,
@@ -24,7 +25,7 @@ DEFAULTS = {
         Perm.MANAGE_OWN_BOOKINGS,
         Perm.MANAGE_ALL_BOOKINGS,
     },
-    # Staff see only their own day; more is switched on for one person (UXR-4).
+    # Staff see only their calendar; more is switched on for one person (UXR-8).
     Role.STAFF: set(),
 }
 
@@ -130,13 +131,16 @@ def test_has_perm_with_write_needs_both_permissions_for_changes(method, permissi
 @pytest.mark.parametrize(
     "method, permissions, membership, allowed",
     [
-        ("GET", [], True, True),
+        ("GET", [Perm.CASH_DESK], True, True),
+        ("GET", [], True, False),
         ("GET", [], False, False),
         ("POST", [], True, False),
         ("PATCH", [Perm.MANAGE_SERVICES], True, True),
     ],
 )
-def test_has_perm_with_only_write_lets_every_member_read(method, permissions, membership, allowed):
+def test_has_perm_with_only_write_lets_whoever_has_a_flag_read(
+    method, permissions, membership, allowed
+):
     member = Membership(role=Role.STAFF)
     member.set_permissions(permissions)
     fake_request = cast(

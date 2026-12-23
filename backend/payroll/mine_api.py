@@ -1,5 +1,5 @@
-"""Moje zarobki (PAY-3): the earnings of the person linked to the account. It needs no flags
-and takes no person, so nobody sees another person's pay here."""
+"""Moje zarobki (PAY-3): the earnings of the person linked to the account, with
+``view_own_earnings``. It takes no person, so nobody sees another person's pay here."""
 
 from typing import Any
 
@@ -7,26 +7,19 @@ from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers
 from rest_framework.exceptions import NotFound
-from rest_framework.permissions import BasePermission, IsAuthenticated
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from core.permissions import current_membership
-from core.tenancy import request_membership
+from core.models import Perm
+from core.permissions import HasPerm, current_membership
 from finance.recurring import tenant_today
 from sales.checkout import own_staff_member
 
 from .api import money
 from .mine import my_pay
 from .models import ContractType
-
-
-class IsMember(BasePermission):
-    """Any member of the business."""
-
-    def has_permission(self, request: Request, view: APIView) -> bool:
-        return request_membership(request) is not None
 
 
 class RateLineSerializer(serializers.Serializer[Any]):
@@ -74,7 +67,7 @@ class MyPaySerializer(serializers.Serializer[Any]):
 
 
 class MyPayView(APIView):
-    permission_classes = [IsAuthenticated, IsMember]
+    permission_classes = [IsAuthenticated, HasPerm(Perm.VIEW_OWN_EARNINGS)]
 
     @extend_schema(responses=MyPaySerializer, operation_id="payroll_my_retrieve")
     def get(self, request: Request) -> Response:

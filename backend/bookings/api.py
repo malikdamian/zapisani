@@ -89,15 +89,17 @@ QUICK_SEARCH_LIMIT = 8
 
 
 class CanBook(BasePermission):
-    """Everyone sees visits, at least their own (``visits.visible_visits``); booking needs
-    ``manage_own_bookings`` or ``manage_all_bookings`` (which visits exactly is checked in
-    ``visits.check_may_change``)."""
+    """Everyone sees the calendar, at least with their own visits (``visits.visible_visits``);
+    the actions in ``READING`` need more. Booking needs ``manage_own_bookings`` or
+    ``manage_all_bookings`` (which visits exactly is checked in ``visits.check_may_change``)."""
 
     READING: dict[str, Callable[[Membership], bool]] = {
         "summary": reads_clients,
         "quick_search": finds_clients,
         "last_services": finds_clients,
         "history": sees_visit_details,
+        "list": sees_visit_details,
+        "previous_treatments": sees_visit_details,
     }
 
     def has_permission(self, request: Request, view: APIView) -> bool:
@@ -126,12 +128,19 @@ class BookingClientSerializer(serializers.ModelSerializer[Client]):
 
 
 class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
+    service_name = serializers.CharField(
+        source="service.name",
+        read_only=True,
+        help_text="For the calendar of people who cannot read the price list.",
+    )
+
     class Meta:
         model = BookingItem
         fields = [
             "id",
             "position",
             "service",
+            "service_name",
             "staff_member",
             "resource",
             "starts_at",
@@ -245,15 +254,30 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
         read_only_fields = fields
 
     def to_representation(self, instance: Booking) -> dict[str, Any]:
-        """Without the right to details: no phone, prices or payment (UXR-4)."""
+        """Without the right to details: only the hour, the client's name and alert, and the
+        person's own services (UXR-8). The status stays, so nobody prepares for a cancelled
+        visit."""
         data: dict[str, Any] = super().to_representation(instance)
         membership = request_membership(self.context.get("request"))
-        if membership is None or not sees_visit_details(membership):
-            data["client_info"]["phone"] = ""
-            data["sale"] = None
-            for item in data["items"]:
-                item["price"] = item["price_max"] = None
-        return data
+        if membership is not None and sees_visit_details(membership):
+            return data
+        own = getattr(membership, "staff_member", None)
+        data["client_info"]["phone"] = ""
+        data["items"] = [
+            item | {"resource": None, "price": None, "price_max": None}
+            for item in data["items"]
+            if own is not None and item["staff_member"] == own.pk
+        ]
+        return data | {
+            "sale": None,
+            "note": "",
+            "cancel_reason": "",
+            "cancel_note": "",
+            "status_changed_by": None,
+            "created_by": None,
+            "overridden_rules": [],
+            "first_visit": False,
+        }
 
     def get_first_visit(self, booking: Booking) -> bool:
         marked: bool | None = getattr(booking, "first_visit", None)
@@ -605,7 +629,7 @@ class BookingViewSet(
     """Visits (CAL-1). The calendar reads ``calendar/``; the plain list is for a client's card."""
 
     queryset = with_first_visit(
-        with_sale(Booking.objects.select_related("client").prefetch_related("items"))
+        with_sale(Booking.objects.select_related("client").prefetch_related("items__service"))
     )
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated, CanBook]
@@ -760,7 +784,7 @@ class BookingViewSet(
             bookings = bookings.exclude(status=BookingStatus.DELETED).filter(
                 pk__in=in_range.values("booking_id")
             )
-        bookings = with_sale(bookings.select_related("client").prefetch_related("items"))
+        bookings = with_sale(bookings.select_related("client").prefetch_related("items__service"))
         bookings = with_first_visit(bookings).order_by("pk")
         return Response(self.get_serializer(bookings, many=True).data)
 

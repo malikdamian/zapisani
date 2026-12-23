@@ -55,10 +55,11 @@ def names(category) -> list[str]:
         (Role.MANAGER, None, True),
         (Role.STAFF, [Perm.MANAGE_SERVICES], True),
         (Role.RECEPTION, None, False),
+        (Role.STAFF, [Perm.MANAGE_OWN_BOOKINGS], False),
         (Role.STAFF, None, False),
     ],
 )
-def test_every_member_reads_and_changes_need_manage_services(
+def test_reading_needs_a_flag_and_changes_need_manage_services(
     role, permissions, can_change, owner, api_client_for, tenant_a
 ):
     nails = add_category(owner, "Paznokcie")
@@ -89,7 +90,9 @@ def test_every_member_reads_and_changes_need_manage_services(
         ),
     ]
 
-    assert {response.status_code for response in reads} == {200}
+    # Staff without any flag have only their calendar (UXR-8).
+    bare = role == Role.STAFF and permissions is None
+    assert {response.status_code for response in reads} == {403 if bare else 200}
     assert {response.status_code for response in changes} == (
         {201, 200, 204} if can_change else {403}
     )

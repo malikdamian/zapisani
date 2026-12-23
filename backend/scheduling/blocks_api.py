@@ -21,7 +21,7 @@ from rest_framework.serializers import BaseSerializer
 
 from core.api import PartialUpdateMixin, TenantScopedModelSerializer, TenantScopedViewSetMixin
 from core.models import Membership, Perm
-from core.permissions import HasPerm, current_membership
+from core.permissions import HasAnyFlag, HasPerm, current_membership
 from core.tenancy import request_tenant
 from staff.models import StaffMember
 
@@ -245,7 +245,7 @@ class CalendarBlockViewSet(
 
     queryset = CalendarBlock.objects.filter(is_archived=False).prefetch_related("staff_members")
     serializer_class = CalendarBlockSerializer
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, HasAnyFlag]
     pagination_class = None
 
     def get_queryset(self) -> QuerySet[CalendarBlock]:

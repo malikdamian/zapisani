@@ -141,12 +141,19 @@ def test_by_default_staff_get_only_their_own_hours_and_the_teams_blocks(
         made[title] = block.pk
 
     body = week(api).json()
+    refused = [
+        api.get(reverse("block-list")),
+        api.get(reverse("block-detail", kwargs={"pk": made["Ani"]})),
+    ]
+    ania.membership.set_permissions([Perm.EDIT_OWN_SCHEDULE])
+    ania.membership.save()
     listed = api.get(reverse("block-list")).json()
     olas = api.get(reverse("block-detail", kwargs={"pk": made["Oli"]}))
 
     assert [row["staff_member"] for row in body["shifts"]] == [ania.pk]
     assert [row["staff_member"] for row in body["absences"]] == [ania.pk]
     assert {row["title"] for row in body["blocks"]} == {"Ani", "Wszyscy"}
+    assert {response.status_code for response in refused} == {403}
     assert {row["title"] for row in listed} == {"Ani", "Wszyscy"}
     assert olas.status_code == 404
 

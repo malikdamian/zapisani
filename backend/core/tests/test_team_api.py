@@ -253,6 +253,7 @@ def test_role_defaults_list_the_roles_a_person_can_be_given(owner_client):
         {
             "role": "reception",
             "permissions": [
+                "view_own_earnings",
                 "edit_own_schedule",
                 "view_all_schedules",
                 "cash_desk",

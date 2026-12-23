@@ -250,16 +250,18 @@ def test_settings_require_approval_by_default_and_change(owner, tenant_a):
     assert ScheduleSettings.objects.count() == 1
 
 
-@pytest.mark.parametrize("role", [Role.RECEPTION, Role.STAFF])
-def test_everyone_reads_and_changes_need_manage_settings(api_client_for, tenant_a, role):
+@pytest.mark.parametrize("role, reads", [(Role.RECEPTION, 200), (Role.STAFF, 403)])
+def test_reading_needs_a_flag_and_changes_need_manage_settings(
+    api_client_for, tenant_a, role, reads
+):
     client = api_client_for(tenant_a, role=role)
     opening_hours(tenant_a)
     monday = day(tenant_a, Weekday.MONDAY)
     closed = ClosedDay.objects.create(tenant=tenant_a, date=MONDAY)
 
-    assert client.get(reverse(HOURS)).status_code == 200
-    assert client.get(reverse(CLOSED_DAYS)).status_code == 200
-    assert client.get(reverse(SETTINGS)).status_code == 200
+    assert client.get(reverse(HOURS)).status_code == reads
+    assert client.get(reverse(CLOSED_DAYS)).status_code == reads
+    assert client.get(reverse(SETTINGS)).status_code == reads
     changes = [
         client.patch(
             reverse("opening-hours-detail", kwargs={"pk": monday.pk}),

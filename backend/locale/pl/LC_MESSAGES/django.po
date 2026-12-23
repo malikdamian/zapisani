@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 11:14+0100\n"
+"POT-Creation-Date: 2026-12-23 17:55+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -16,16 +16,16 @@ msgstr ""
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
-#: bookings/api.py:440 bookings/api.py:778 scheduling/calendar_api.py:47
+#: bookings/api.py:465 bookings/api.py:803 scheduling/calendar_api.py:47
 msgid "Give the first and the last day."
 msgstr "Podaj pierwszy i ostatni dzień."
 
-#: bookings/api.py:443 scheduling/calendar_api.py:50
+#: bookings/api.py:468 scheduling/calendar_api.py:50
 #, python-format
 msgid "Choose at most %(days)d days."
 msgstr "Wybierz najwyżej %(days)d dni."
 
-#: bookings/api.py:884 bookings/rules.py:118
+#: bookings/api.py:909 bookings/rules.py:118
 msgid "Enter the length of the visit."
 msgstr "Podaj czas trwania wizyty."
 
@@ -225,7 +225,7 @@ msgstr "cena"
 msgid "highest price"
 msgstr "cena maksymalna"
 
-#: bookings/models.py:189 core/models.py:40 core/models.py:232
+#: bookings/models.py:189 core/models.py:40 core/models.py:234
 msgid "active"
 msgstr "aktywny"
 
@@ -411,69 +411,69 @@ msgstr "%(person)s ma blokadę: %(title)s %(span)s."
 msgid "%(person)s does not do %(service)s."
 msgstr "%(person)s nie wykonuje usługi %(service)s."
 
-#: bookings/visits.py:105
+#: bookings/visits.py:127
 msgid "You can change only your own visits."
 msgstr "Możesz zmieniać tylko swoje wizyty."
 
-#: bookings/visits.py:107
+#: bookings/visits.py:129
 msgid "Only people who manage all visits can change past visits."
 msgstr ""
 "Minione wizyty może zmieniać tylko osoba, która zarządza wszystkimi wizytami."
 
-#: bookings/visits.py:119
+#: bookings/visits.py:141
 msgid "You cannot save a visit despite the warnings."
 msgstr "Nie możesz zapisać wizyty mimo ostrzeżeń."
 
-#: bookings/visits.py:201
+#: bookings/visits.py:223
 msgid "This time has just been booked by someone else."
 msgstr "Ktoś właśnie zajął ten termin."
 
-#: bookings/visits.py:252
+#: bookings/visits.py:274
 msgid "A deleted visit cannot be changed."
 msgstr "Usuniętej wizyty nie można zmienić."
 
-#: bookings/visits.py:256
+#: bookings/visits.py:278
 msgid "Only planned visits can be moved. Restore the visit first."
 msgstr "Przenieść można tylko zaplanowaną wizytę. Najpierw ją przywróć."
 
-#: bookings/visits.py:313
+#: bookings/visits.py:335
 msgid "Only the price of a planned visit can be changed."
 msgstr "Cenę można zmienić tylko w zaplanowanej wizycie."
 
-#: bookings/visits.py:317
+#: bookings/visits.py:339
 msgid "This service is not on the visit."
 msgstr "Tej usługi nie ma w wizycie."
 
-#: bookings/visits.py:342
+#: bookings/visits.py:364
 msgid "A visit is completed by closing it (Rozlicz)."
 msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
 
-#: bookings/visits.py:345
+#: bookings/visits.py:367
 msgid "Correct the checkout first: voiding it reopens the visit."
 msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
 
-#: bookings/visits.py:349
+#: bookings/visits.py:371
 msgid "Only people who correct visits can change this one."
 msgstr "Tę wizytę może zmienić tylko osoba, która poprawia zakończone wizyty."
 
-#: bookings/visits.py:354
+#: bookings/visits.py:376
 #, python-format
 msgid "A visit with the status “%(old)s” cannot become “%(new)s”."
 msgstr "Wizyty o statusie „%(old)s” nie można zmienić na „%(new)s”."
 
-#: bookings/visits.py:360
+#: bookings/visits.py:382
 msgid "Only the owner can delete a visit."
 msgstr "Wizytę może usunąć tylko właściciel."
 
-#: bookings/visits.py:369
+#: bookings/visits.py:391
 msgid "Choose why the visit is cancelled."
 msgstr "Wybierz powód odwołania."
 
-#: bookings/visits.py:372
+#: bookings/visits.py:394
 msgid "This reason does not fit the status."
 msgstr "Ten powód nie pasuje do statusu."
 
-#: bookings/visits.py:401
+#: bookings/visits.py:423
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
@@ -553,7 +553,7 @@ msgstr "Dane tej klientki zostały usunięte."
 msgid "Enter a phone number or an e-mail address."
 msgstr "Podaj numer telefonu lub adres e-mail."
 
-#: clients/api.py:317 finance/cash_desk_api.py:172 finance/revenue_api.py:189
+#: clients/api.py:317 finance/cash_desk_api.py:173 finance/revenue_api.py:189
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
@@ -1078,7 +1078,7 @@ msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 msgid "Invalid e-mail or password."
 msgstr "Nieprawidłowy e-mail lub hasło."
 
-#: core/auth_api.py:136 core/permissions.py:38
+#: core/auth_api.py:136 core/permissions.py:49
 msgid "Your account is not active in any business."
 msgstr "Twoje konto nie jest aktywne w żadnej firmie."
 
@@ -1139,7 +1139,7 @@ msgstr "firmy"
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: core/models.py:152 core/models.py:229
+#: core/models.py:152 core/models.py:231
 msgid "user"
 msgstr "użytkownik"
 
@@ -1176,98 +1176,102 @@ msgid "View everyone's earnings"
 msgstr "Podgląd zarobków wszystkich osób"
 
 #: core/models.py:177
+msgid "View own earnings"
+msgstr "Podgląd własnych zarobków"
+
+#: core/models.py:178
 msgid "Edit own schedule"
 msgstr "Edycja własnego grafiku"
 
-#: core/models.py:178
+#: core/models.py:179
 msgid "View everyone's schedules"
 msgstr "Podgląd grafików wszystkich osób"
 
-#: core/models.py:179
+#: core/models.py:180
 msgid "Edit everyone's schedules"
 msgstr "Edycja grafików wszystkich osób"
 
-#: core/models.py:180
+#: core/models.py:181
 msgid "Manage staff and their permissions"
 msgstr "Zarządzanie zespołem i uprawnieniami"
 
-#: core/models.py:181
+#: core/models.py:182
 msgid "Manage services"
 msgstr "Zarządzanie usługami"
 
-#: core/models.py:182
+#: core/models.py:183
 msgid "Manage settings"
 msgstr "Zarządzanie ustawieniami"
 
-#: core/models.py:183
+#: core/models.py:184
 msgid "Export data"
 msgstr "Eksport danych"
 
-#: core/models.py:184
+#: core/models.py:185
 msgid "Use the cash desk"
 msgstr "Obsługa kasy"
 
-#: core/models.py:185
+#: core/models.py:186
 msgid "Check out visits and use vouchers"
 msgstr "Rozliczanie wizyt i vouchery"
 
-#: core/models.py:186
+#: core/models.py:187
 msgid "See everyone's visits and all clients"
 msgstr "Podgląd wizyt wszystkich osób i klientów"
 
-#: core/models.py:187
+#: core/models.py:188
 msgid "Manage clients"
 msgstr "Zarządzanie klientami"
 
-#: core/models.py:188
+#: core/models.py:189
 msgid "Book and change own visits"
 msgstr "Zapisywanie i zmiana własnych wizyt"
 
-#: core/models.py:189
+#: core/models.py:190
 msgid "Book and change everyone's visits"
 msgstr "Zapisywanie i zmiana wizyt wszystkich osób"
 
-#: core/models.py:190
+#: core/models.py:191
 msgid "Save visits despite warnings"
 msgstr "Zapisywanie wizyt mimo ostrzeżeń"
 
-#: core/models.py:191
+#: core/models.py:192
 msgid "Correct finished visits"
 msgstr "Poprawianie zakończonych wizyt"
 
-#: core/models.py:192
+#: core/models.py:193
 msgid "Delete visits made by mistake"
 msgstr "Usuwanie wizyt dodanych przez pomyłkę"
 
-#: core/models.py:193
+#: core/models.py:194
 msgid "Manage SMS and e-mail messages"
 msgstr "Zarządzanie SMS i e-mailami"
 
-#: core/models.py:194
+#: core/models.py:195
 msgid "Remove a client's personal data"
 msgstr "Usuwanie danych osobowych klientki"
 
-#: core/models.py:231
+#: core/models.py:233
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:234
+#: core/models.py:236
 msgid "permission overrides"
 msgstr "zmiany uprawnień"
 
-#: core/models.py:239
+#: core/models.py:241
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:240
+#: core/models.py:242
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/models.py:268
+#: core/models.py:270
 msgid "Permissions given"
 msgstr "Nadane uprawnienia"
 
-#: core/models.py:269
+#: core/models.py:271
 msgid "Permissions taken away"
 msgstr "Odebrane uprawnienia"
 
@@ -1307,41 +1311,41 @@ msgstr "Grupa o tej nazwie już istnieje."
 msgid "This group is filled in automatically and cannot be archived."
 msgstr "Ta grupa jest uzupełniana automatycznie i nie można jej zarchiwizować."
 
-#: finance/cash_desk_api.py:112
+#: finance/cash_desk_api.py:113
 msgid "At the cash desk you can only record today."
 msgstr "W kasie można wpisywać tylko dzisiejsze wpisy."
 
-#: finance/cash_desk_api.py:120 sales/checkout.py:421 scheduling/shifts.py:92
-#: scheduling/time_off_api.py:85
+#: finance/cash_desk_api.py:121 sales/checkout.py:421 scheduling/shifts.py:106
+#: scheduling/time_off_api.py:90
 msgid "This person is no longer active."
 msgstr "Ta osoba jest już nieaktywna."
 
-#: finance/cash_desk_api.py:133
+#: finance/cash_desk_api.py:134
 msgid "This day is closed."
 msgstr "Ten dzień jest zamknięty."
 
-#: finance/cash_desk_api.py:209
+#: finance/cash_desk_api.py:210
 msgid "This category is not available at the cash desk."
 msgstr "Ta kategoria nie jest dostępna w kasie."
 
 #
-#: finance/cash_desk_api.py:350
+#: finance/cash_desk_api.py:351
 msgid "This day is already closed."
 msgstr "Ten dzień jest już zamknięty."
 
-#: finance/cash_desk_api.py:353
+#: finance/cash_desk_api.py:354
 msgid "You cannot leave more cash than you counted."
 msgstr "Nie można zostawić więcej gotówki, niż policzono."
 
-#: finance/cash_desk_api.py:362
+#: finance/cash_desk_api.py:363
 msgid "Enter the cash that was in the box when the day started."
 msgstr "Wpisz, ile gotówki było w kasie na początku dnia."
 
-#: finance/cash_desk_api.py:369
+#: finance/cash_desk_api.py:370
 msgid "The cash at the start of the day comes from the last close."
 msgstr "Gotówka na początek dnia wynika z ostatniego zamknięcia."
 
-#: finance/cash_desk_api.py:495
+#: finance/cash_desk_api.py:503
 msgid "At the cash desk you can only see today."
 msgstr "W kasie widać tylko dzisiejszy dzień."
 
@@ -1822,7 +1826,7 @@ msgstr "Ten wpis pochodzi z rozliczenia. Popraw rozliczenie."
 msgid "This source does not record the purchase cost."
 msgstr "To źródło nie zapisuje kosztu zakupu."
 
-#: finance/staff_costs_api.py:39 scheduling/shifts_api.py:41
+#: finance/staff_costs_api.py:39 scheduling/shifts_api.py:42
 msgid "Enter a month as YYYY-MM."
 msgstr "Podaj miesiąc w formacie RRRR-MM."
 
@@ -2463,8 +2467,8 @@ msgstr "Ta wizyta nie ma wiadomości po wizycie do pominięcia."
 msgid "Skipped by hand."
 msgstr "Pominięte ręcznie."
 
-#: payroll/api.py:156 scheduling/shifts_api.py:193
-#: scheduling/time_off_api.py:145 staff/commission_api.py:93
+#: payroll/api.py:156 scheduling/shifts_api.py:194
+#: scheduling/time_off_api.py:150 staff/commission_api.py:93
 msgid "Enter a number."
 msgstr "Podaj liczbę."
 
@@ -2484,7 +2488,7 @@ msgstr ""
 "Wynagrodzenia za ten miesiąc są zatwierdzone. Otwórz je ponownie w module "
 "Wynagrodzenia, aby zmienić sprzedaż z tego miesiąca."
 
-#: payroll/mine_api.py:85
+#: payroll/mine_api.py:78
 msgid "Your account is not linked to a person in Zespół."
 msgstr "Twoje konto nie jest połączone z osobą w Zespole."
 
@@ -3543,96 +3547,96 @@ msgstr "wyjątek blokady"
 msgid "block exceptions"
 msgstr "wyjątki blokady"
 
-#: scheduling/shifts.py:97
+#: scheduling/shifts.py:111
 msgid "A shift must end after it starts."
 msgstr "Zmiana musi kończyć się później, niż się zaczyna."
 
-#: scheduling/shifts.py:99
+#: scheduling/shifts.py:113
 msgid "The salon is closed on this day."
 msgstr "W tym dniu salon jest zamknięty."
 
-#: scheduling/shifts.py:102
+#: scheduling/shifts.py:116
 #, python-format
 msgid "On this day the salon is open from %(opens)s to %(closes)s."
 msgstr "W tym dniu salon jest otwarty od %(opens)s do %(closes)s."
 
-#: scheduling/shifts.py:106
+#: scheduling/shifts.py:120
 msgid "Shifts of one person cannot overlap."
 msgstr "Zmiany jednej osoby nie mogą na siebie nachodzić."
 
-#: scheduling/shifts_api.py:82
+#: scheduling/shifts_api.py:83
 #, python-format
 msgid "A person can have at most %(count)s shifts a day."
 msgstr "Jedna osoba może mieć najwyżej %(count)s zmiany dziennie."
 
-#: scheduling/shifts_api.py:106
+#: scheduling/shifts_api.py:107
 msgid "The day is not in this month."
 msgstr "Ten dzień nie należy do tego miesiąca."
 
-#: scheduling/shifts_api.py:108
+#: scheduling/shifts_api.py:109
 msgid "This day of this person is sent twice."
 msgstr "Ten dzień tej osoby został wysłany dwa razy."
 
-#: scheduling/shifts_api.py:135
+#: scheduling/shifts_api.py:136
 msgid "Choose a Monday."
 msgstr "Wybierz poniedziałek."
 
-#: scheduling/shifts_api.py:137
+#: scheduling/shifts_api.py:138
 msgid "The week is not in this month."
 msgstr "Ten tydzień nie należy do tego miesiąca."
 
-#: scheduling/shifts_api.py:157 scheduling/shifts_api.py:224
+#: scheduling/shifts_api.py:158 scheduling/shifts_api.py:225
 msgid "You can change only your own schedule."
 msgstr "Możesz zmieniać tylko swój grafik."
 
-#: scheduling/shifts_api.py:217
+#: scheduling/shifts_api.py:218
 msgid "You cannot change the schedule."
 msgstr "Nie możesz zmieniać grafiku."
 
 #
-#: scheduling/time_off_api.py:77
+#: scheduling/time_off_api.py:82
 msgid "The last day cannot be before the first day."
 msgstr "Ostatni dzień nie może być wcześniejszy niż pierwszy."
 
-#: scheduling/time_off_api.py:81
+#: scheduling/time_off_api.py:86
 msgid "Time off can last at most a year."
 msgstr "Wolne może trwać najwyżej rok."
 
 #
-#: scheduling/time_off_api.py:89
+#: scheduling/time_off_api.py:94
 msgid "This person already has time off on some of these days."
 msgstr "Ta osoba ma już wolne w części tych dni."
 
-#: scheduling/time_off_api.py:149
+#: scheduling/time_off_api.py:154
 msgid "Choose a valid status."
 msgstr "Wybierz poprawny status."
 
-#: scheduling/time_off_api.py:160
+#: scheduling/time_off_api.py:164
 msgid "You cannot request time off."
 msgstr "Nie możesz zgłaszać wolnego."
 
-#: scheduling/time_off_api.py:165
+#: scheduling/time_off_api.py:169
 msgid "You can request time off only for yourself."
 msgstr "Możesz zgłaszać wolne tylko dla siebie."
 
-#: scheduling/time_off_api.py:202
+#: scheduling/time_off_api.py:206
 msgid "Only people who plan everyone's schedule decide on it."
 msgstr "Decyzję podejmują tylko osoby, które planują grafik wszystkich."
 
-#: scheduling/time_off_api.py:205
+#: scheduling/time_off_api.py:209
 msgid "This request has already been decided."
 msgstr "Ten wniosek został już rozpatrzony."
 
-#: scheduling/time_off_api.py:230
+#: scheduling/time_off_api.py:234
 msgid "You can cancel only your own time off."
 msgstr "Możesz anulować tylko swoje wolne."
 
 #
-#: scheduling/time_off_api.py:232
+#: scheduling/time_off_api.py:236
 msgid "This time off is already rejected or cancelled."
 msgstr "To wolne jest już odrzucone albo anulowane."
 
-#: scheduling/time_off_api.py:237
+#: scheduling/time_off_api.py:241
 msgid ""
 "Ask the person who plans the schedule to cancel time off that has started."
 msgstr ""
@@ -3834,34 +3838,34 @@ msgstr ""
 msgid "A station type with this name already exists."
 msgstr "Typ stanowiska o tej nazwie już istnieje."
 
-#: staff/api.py:98
+#: staff/api.py:101
 msgid ""
 "Only active accounts of people who accepted the invitation can be linked."
 msgstr "Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
 
 #
-#: staff/api.py:105 staff/api.py:156
+#: staff/api.py:108 staff/api.py:159
 msgid "This account is already linked to another person."
 msgstr "To konto jest już połączone z inną osobą."
 
-#: staff/api.py:115
+#: staff/api.py:118
 msgid "Archived services cannot be assigned."
 msgstr "Zarchiwizowanych usług nie można przypisać."
 
-#: staff/api.py:120
+#: staff/api.py:123
 msgid "Archived stations cannot be assigned."
 msgstr "Zarchiwizowanych stanowisk nie można przypisać."
 
-#: staff/api.py:129
+#: staff/api.py:132
 msgid "Choose an existing account or send an invitation, not both."
 msgstr "Wybierz istniejące konto albo wyślij zaproszenie, nie oba naraz."
 
 #
-#: staff/api.py:133
+#: staff/api.py:136
 msgid "This person already has an account in the app."
 msgstr "Ta osoba ma już konto w aplikacji."
 
-#: staff/api.py:147
+#: staff/api.py:150
 msgid "This account is deactivated."
 msgstr "To konto jest nieaktywne."
 

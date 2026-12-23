@@ -51,17 +51,18 @@ def test_staff_get_only_their_own_visits(account, visits):
 
     assert ids(api.get(reverse("booking-calendar"), DAY)) == [own.pk]
     assert ids(api.get(reverse("booking-calendar"), since)) == [own.pk]
-    assert ids(api.get(reverse("booking-list"))) == [own.pk]
-    assert ids(api.get(reverse("booking-list"), {"client": olas.client_id})) == [own.pk]
     assert api.get(detail(own)).status_code == 200
     assert api.get(detail(olas)).status_code == 404
-    assert api.get(detail(olas, "previous-treatments")).status_code == 404
 
 
-def test_staff_see_what_the_service_needs_but_no_phone_or_price(account, visits, salon):
+def test_staff_see_only_the_hour_the_client_and_the_service(account, visits, salon):
     salon.zofia.alert = "Uczulenie na lateks"
     salon.zofia.save()
     own, _olas = visits
+    own.note = "Zapłaci za koleżankę"
+    own.cancel_note = "Chora"
+    own.save()
+    item = own.items.get()
 
     for body in (
         account().get(detail(own)).json(),
@@ -70,8 +71,40 @@ def test_staff_see_what_the_service_needs_but_no_phone_or_price(account, visits,
         assert body["client_info"]["first_name"] == "Zofia"
         assert body["client_info"]["alert"] == "Uczulenie na lateks"
         assert body["client_info"]["phone"] == ""
-        assert {(item["price"], item["price_max"]) for item in body["items"]} == {(None, None)}
-        assert body["sale"] is None
+        assert body["items"] == [
+            {
+                "id": item.pk,
+                "position": item.position,
+                "service": item.service_id,
+                "service_name": item.service.name,
+                "staff_member": salon.ania.pk,
+                "resource": None,
+                "starts_at": body["items"][0]["starts_at"],
+                "ends_at": body["items"][0]["ends_at"],
+                "duration_minutes": item.duration_minutes,
+                "price": None,
+                "price_max": None,
+            }
+        ]
+        assert (body["note"], body["cancel_note"], body["cancel_reason"]) == ("", "", "")
+        assert (body["created_by"], body["status_changed_by"], body["sale"]) == (None, None, None)
+        assert (body["first_visit"], body["overridden_rules"]) == (False, [])
+
+
+def test_a_shared_visit_shows_staff_only_their_own_services(account, salon):
+    shared = visit(salon, start=at(10))
+    item = shared.items.get()
+    item.pk, item.position, item.staff_member = None, 1, salon.ola
+    item.starts_at, item.ends_at = at(11), at(12)
+    item.save()
+
+    for flags, people in (
+        ([], [salon.ania.pk]),
+        ([Perm.VIEW_OWN_EARNINGS], [salon.ania.pk]),
+        ([Perm.MANAGE_OWN_BOOKINGS], [salon.ania.pk, salon.ola.pk]),
+    ):
+        items = account(*flags).get(detail(shared)).json()["items"]
+        assert [row["staff_member"] for row in items] == people
 
 
 def test_whoever_books_sees_the_phone_and_the_price_of_her_own_visits(account, visits):
@@ -94,7 +127,9 @@ def test_the_previous_treatments_have_only_dates_and_services(account, salon):
     visit(salon, start=at(10, date=later), status=BookingStatus.COMPLETED)
     own = visit(salon, start=at(10))
 
-    rows = account().get(detail(own, "previous-treatments")).json()
+    rows = account(Perm.MANAGE_OWN_BOOKINGS).get(detail(own, "previous-treatments")).json()
+
+    assert account().get(detail(own, "previous-treatments")).status_code == 403
 
     assert len(rows) == 1
     assert rows[0].keys() == {"starts_at", "services"}
@@ -104,6 +139,7 @@ def test_the_previous_treatments_have_only_dates_and_services(account, salon):
 @pytest.mark.parametrize(
     "name",
     [
+        "booking-list",
         "booking-quick-search",
         "booking-summary",
         "booking-last-services",
@@ -123,9 +159,25 @@ def test_the_previous_treatments_have_only_dates_and_services(account, salon):
         "payroll-month-for-month",
         "message-list",
         "messaging-summary",
+        "service-list",
+        "service-category-list",
+        "station-type-list",
+        "station-list",
+        "client-tag-list",
+        "client-source-list",
+        "shift-list",
+        "time-off-list",
+        "time-off-absences",
+        "opening-hours-list",
+        "closed-day-list",
+        "schedule-settings",
+        "block-list",
+        "block-kind-list",
+        "commission-rate-list",
+        "payroll-my",
     ],
 )
-def test_nothing_about_clients_sales_or_totals_is_open_to_staff(account, visits, name):
+def test_every_other_screen_is_closed_to_staff(account, visits, name):
     assert account().get(reverse(name)).status_code == 403
 
 

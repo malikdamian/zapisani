@@ -275,10 +275,10 @@ def test_the_history_shows_changes(owner, tenant_a):
         (Role.MANAGER, None, True),
         (Role.RECEPTION, [Perm.MANAGE_STAFF], True),
         (Role.MANAGER, [Perm.VIEW_FINANCE, Perm.VIEW_ALL_EARNINGS], False),
-        (Role.STAFF, None, False),
+        (Role.STAFF, [Perm.CASH_DESK], False),
     ],
 )
-def test_everyone_reads_people_and_changes_need_manage_staff(
+def test_a_flag_reads_people_and_changes_need_manage_staff(
     role, permissions, allowed, api_client_for, tenant_a
 ):
     client = api_client_for(tenant_a, role=role, permissions=permissions)
@@ -297,3 +297,17 @@ def test_everyone_reads_people_and_changes_need_manage_staff(
 
     assert {response.status_code for response in reads} == {200}
     assert {response.status_code for response in changes} == ({200, 201, 204} if allowed else {403})
+
+
+def test_without_a_flag_a_person_reads_only_her_own_row(api_client_for, tenant_a):
+    client = api_client_for(tenant_a, role=Role.STAFF)
+    own = StaffMember.objects.create(
+        tenant=tenant_a, first_name="Ola", membership=Membership.objects.get(user=client.user)
+    )
+    other = StaffMember.objects.create(tenant=tenant_a, first_name="Ewa")
+
+    assert [row["id"] for row in client.get(reverse(MEMBERS)).json()] == [own.pk]
+    assert client.get(detail(own)).status_code == 200
+    assert client.get(detail(other)).status_code == 404
+    assert client.get(detail(own, "history")).status_code == 403
+    assert client.patch(detail(own), {"first_name": "X"}, format="json").status_code == 403

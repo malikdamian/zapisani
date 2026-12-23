@@ -2033,13 +2033,17 @@
       "label": "Zarządzanie finansami",
       "description": "Dodawanie i zmiana kosztów i przychodów."
     },
+    "view_own_earnings": {
+      "label": "Własne zarobki",
+      "description": "Ekran „Moje zarobki”: bieżący miesiąc i zatwierdzone wypłaty."
+    },
     "view_all_earnings": {
       "label": "Zarobki wszystkich",
       "description": "Wynagrodzenia całego zespołu, nie tylko własne."
     },
     "edit_own_schedule": {
       "label": "Własny grafik",
-      "description": "Zmiana swoich godzin pracy."
+      "description": "Ekran „Mój grafik”: zmiana swoich godzin pracy i wnioski o wolne."
     },
     "view_all_schedules": {
       "label": "Podgląd grafiku wszystkich",

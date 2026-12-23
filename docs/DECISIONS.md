@@ -365,8 +365,8 @@ CalendarBlockException, Voucher, PackageOffer, Package, PackageUse, MessageTempl
   commission in proportion to their gross amounts, ZUS = all ZUS parts plus health insurance,
   tax = the tax advance; their sum is the cost to the salon. A typed-in staff cost for that month
   is replaced after a confirmation. Reopening unlocks the month and its sales.
-- Owner and manager see all earnings; staff see only their own ("Moje zarobki": the current month
-  so far and approved months, with the list of services).
+- Owner and manager see all earnings; `view_own_earnings` shows a person her own ("Moje zarobki":
+  the current month so far and approved months, with the list of services).
 
 ## Vouchers
 - Code, monetary value or a specific service, expiry date, balance, buyer.
@@ -440,9 +440,9 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
 ## Roles and permissions
 - Roles: owner, manager, reception, staff. The role gives default permission flags; the owner (or anyone
   with `manage_staff`) changes them for each person.
-- Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`,
-  `view_all_schedules`, `edit_all_schedules`, `manage_staff`, `manage_services`, `manage_settings`,
-  `export_data`, `cash_desk`, `close_visits` (check out visits and use vouchers),
+- Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `view_own_earnings`,
+  `edit_own_schedule`, `view_all_schedules`, `edit_all_schedules`, `manage_staff`,
+  `manage_services`, `manage_settings`, `export_data`, `cash_desk`, `close_visits` (check out visits and use vouchers),
   `view_all_bookings` (everyone's visits and all clients), `manage_clients`,
   `manage_own_bookings`, `manage_all_bookings`,
   `override_booking_rules`, `correct_bookings`, `delete_bookings`, `manage_messaging` (step 5),
@@ -450,14 +450,18 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
   Modules add their own flags when they are built.
 - Defaults: the owner has all flags, the manager all but `delete_bookings` (deleting a visit made
   by mistake is for the owner) and `remove_client_data` (it cannot be undone); reception
-  `edit_own_schedule`, `view_all_schedules` (it books visits for everyone), `cash_desk`,
-  `close_visits`, `view_all_bookings`, `manage_clients`, `manage_own_bookings` and
-  `manage_all_bookings`; staff have none (UXR-4, 2026-12-23, until the salon confirms).
-- Staff see the smallest view by default: their own visits, shifts and blocks (also the whole
-  team's blocks), read-only. In a visit they see what the service needs: the time, service, station,
-  the client's name, "Ważna informacja", the note and her previous treatments (dates and
-  services), but no phone, price, history or messages. They request and cancel their own time off
-  and see their own earnings; neither needs a flag. The API enforces all of it.
+  `edit_own_schedule`, `view_own_earnings`, `view_all_schedules` (it books visits for everyone),
+  `cash_desk`, `close_visits`, `view_all_bookings`, `manage_clients`, `manage_own_bookings` and
+  `manage_all_bookings`; staff have none (UXR-8, 2026-12-23).
+- Staff have only their calendar by default, read-only: their own visits, working hours, days off
+  and blocks (also the whole team's blocks). In a visit they see the hour, the client's first and
+  last name, their own services (not those of another person in the same visit) and "Ważna
+  informacja", which whoever sees a visit always sees, because it keeps the service safe. No phone,
+  price, station, notes, previous treatments, history or messages. Cancelled visits look
+  cancelled, so nobody prepares for them. Every other screen and endpoint is refused, also the
+  price list and the stations; the API enforces all of it.
+- The month schedule and time-off requests need `edit_own_schedule` (seeing everyone's:
+  `view_all_schedules` or `edit_all_schedules`), own earnings `view_own_earnings`.
 - More is switched on for one person: `manage_own_bookings` with `close_visits` lets her book and
   check out her own visits, with the client's phone and prices, and without Kasa. She finds
   clients by name or phone when booking; the client list and card need `view_all_bookings`,

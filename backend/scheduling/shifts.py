@@ -16,9 +16,13 @@ from django.db import transaction
 from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from rest_framework.permissions import BasePermission
+from rest_framework.request import Request
+from rest_framework.views import APIView
 
 from core.models import Membership, Perm, Tenant
 from core.permissions import sees_everyone
+from core.tenancy import request_membership
 from staff.models import StaffMember
 
 from .models import WorkShift
@@ -45,6 +49,16 @@ def sees_all_schedules(membership: Membership) -> bool:
     return membership.has_perm(Perm.VIEW_ALL_SCHEDULES) or membership.has_perm(
         Perm.EDIT_ALL_SCHEDULES
     )
+
+
+class ReadsSchedule(BasePermission):
+    """The month schedule and time off; the calendar shows one's own hours without a flag."""
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        membership = request_membership(request)
+        return membership is not None and (
+            sees_all_schedules(membership) or membership.has_perm(Perm.EDIT_OWN_SCHEDULE)
+        )
 
 
 def own_people(membership: Membership) -> set[int]:

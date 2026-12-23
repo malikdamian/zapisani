@@ -13,7 +13,8 @@ def HasPerm(*perms: Perm, write: Perm | None = None) -> type[BasePermission]:
 
     Several flags are all needed. With ``write``, changes (POST, PATCH, ...) need that permission
     as well, e.g. ``HasPerm(Perm.VIEW_FINANCE, write=Perm.MANAGE_FINANCE)``.
-    ``HasPerm(write=Perm.MANAGE_SERVICES)`` lets every member of the business read.
+    ``HasPerm(write=Perm.MANAGE_SERVICES)`` lets every member with at least one flag read:
+    without any flag a person sees only her calendar (UXR-8).
     """
     if not perms and write is None:
         raise ValueError("HasPerm needs at least one permission.")
@@ -23,12 +24,22 @@ def HasPerm(*perms: Perm, write: Perm | None = None) -> type[BasePermission]:
             membership = request_membership(request)
             if membership is None or not all(membership.has_perm(perm) for perm in perms):
                 return False
-            return write is None or request.method in SAFE_METHODS or membership.has_perm(write)
+            if write is not None and request.method not in SAFE_METHODS:
+                return membership.has_perm(write)
+            return bool(perms) or bool(membership.permissions)
 
     flags = [perm.value for perm in perms] + ([f"write={write.value}"] if write else [])
     name = f"HasPerm({', '.join(flags)})"
     HasPermission.__name__ = HasPermission.__qualname__ = name
     return HasPermission
+
+
+class HasAnyFlag(BasePermission):
+    """For whoever has something beyond the bare calendar of staff (UXR-8)."""
+
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        membership = request_membership(request)
+        return membership is not None and bool(membership.permissions)
 
 
 def current_membership(request: Request) -> Membership:
@@ -56,8 +67,8 @@ def reads_clients(membership: Membership) -> bool:
 
 
 def sees_visit_details(membership: Membership) -> bool:
-    """The client's phone, prices and the history of a visit: for whoever books or watches
-    visits. Others see only what they need to do the service."""
+    """Everything about a visit: for whoever books or watches visits. Others see only the hour,
+    the client's name and alert and their own services (UXR-8)."""
     return sees_everyone(membership) or membership.has_perm(Perm.MANAGE_OWN_BOOKINGS)
 
 
