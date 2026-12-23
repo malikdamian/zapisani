@@ -102,6 +102,8 @@ export interface Client {
    * @nullable
    */
   readonly merged_into: number | null
+  /** @nullable */
+  readonly data_removed_at: string | null
   /** Other active clients with the same phone: a warning, saving is allowed. */
   readonly same_phone: readonly ClientRef[]
   /** For imported clients, the date added in Beautymanago. */

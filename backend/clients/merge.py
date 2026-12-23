@@ -117,6 +117,8 @@ def merge_clients(kept: Client, merged: Client, take: Iterable[str]) -> Client:
     with transaction.atomic():
         locked = Client.objects.select_for_update().in_bulk([kept.pk, merged.pk])
         kept, merged = locked[kept.pk], locked[merged.pk]
+        if kept.data_removed_at or merged.data_removed_at:
+            raise ValidationError({"other": [_("This client's data was removed.")]})
         if kept.merged_into_id or merged.merged_into_id:
             raise ValidationError({"other": [_("This client was merged into another one.")]})
         groups = set(take)

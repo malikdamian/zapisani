@@ -815,6 +815,88 @@ paths:
                 items:
                   $ref: '#/components/schemas/Consent'
           description: ''
+  /api/clients/{id}/data-copy/:
+    get:
+      operationId: clients_data_copy_retrieve
+      description: Everything the salon keeps about the client, as an XLSX file for
+        her.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/clients/{id}/data-removal/:
+    get:
+      operationId: clients_data_removal_retrieve
+      description: What stops removing the client's data, and what to know before
+        it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RemovalState'
+          description: ''
+    post:
+      operationId: clients_data_removal_create
+      description: |-
+        Removes her personal data for good, also from the change history and the records merged
+        into her. Visits, sales and payments stay without it.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemovalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RemovalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RemovalRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
   /api/clients/{id}/history/:
     get:
       operationId: clients_history_list
@@ -9575,6 +9657,11 @@ components:
           readOnly: true
           nullable: true
           description: The client this duplicate was merged into.
+        data_removed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
         same_phone:
           type: array
           items:
@@ -9589,6 +9676,7 @@ components:
           description: For imported clients, the date added in Beautymanago.
       required:
       - created_at
+      - data_removed_at
       - external_id
       - first_name
       - id
@@ -9669,6 +9757,7 @@ components:
       enum:
       - no_name
       - duplicate_code
+      - data_removed
       - name_one_word
       - name_many_words
       - no_contact
@@ -9687,6 +9776,7 @@ components:
       description: |-
         * `no_name` - no name
         * `duplicate_code` - the same code as an earlier row
+        * `data_removed` - data removed on the client's request
         * `name_one_word` - only one word in the name
         * `name_many_words` - more than three words in the name
         * `no_contact` - no phone and no e-mail
@@ -14598,6 +14688,7 @@ components:
       - correct_bookings
       - delete_bookings
       - manage_messaging
+      - remove_client_data
       type: string
       description: |-
         * `view_finance` - View finance
@@ -14618,6 +14709,7 @@ components:
         * `correct_bookings` - Correct finished visits
         * `delete_bookings` - Delete visits made by mistake
         * `manage_messaging` - Manage SMS and e-mail messages
+        * `remove_client_data` - Remove a client's personal data
     PersonRow:
       type: object
       properties:
@@ -15199,6 +15291,40 @@ components:
         * `24h` - 24 hours before
         * `48h` - 48 hours before
         * `day_before_18` - The day before at 18:00
+    RemovalRequest:
+      type: object
+      properties:
+        typed_name:
+          type: string
+          minLength: 1
+          description: The client's last name (the first name when there is no other),
+            to confirm.
+        requested_on:
+          type: string
+          format: date
+          description: The day the client asked for it.
+      required:
+      - requested_on
+      - typed_name
+    RemovalState:
+      type: object
+      properties:
+        planned_visits:
+          type: integer
+          description: They stop the removal.
+        visits_to_check_out:
+          type: integer
+          description: They stop the removal.
+        unused_vouchers:
+          type: array
+          items:
+            type: string
+          description: 'Codes of vouchers she can still use: a warning, they stay
+            valid by the code.'
+      required:
+      - planned_visits
+      - unused_vouchers
+      - visits_to_check_out
     Rendered:
       type: object
       properties:

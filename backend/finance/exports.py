@@ -74,21 +74,30 @@ def table_file(table: Table, *, file_type: str) -> bytes:
 
 
 def table_xlsx(table: Table) -> bytes:
+    return tables_xlsx([table])
+
+
+def tables_xlsx(tables: Iterable[Table]) -> bytes:
+    """One file with a sheet per table."""
     workbook = Workbook()
-    sheet = workbook.active
-    assert sheet is not None
-    sheet.title = table.title
+    assert workbook.active is not None
+    workbook.remove(workbook.active)
+    for table in tables:
+        _write_sheet(workbook.create_sheet(table.title), table)
+    return save(workbook)
+
+
+def _write_sheet(sheet: Worksheet, table: Table) -> None:
     sheet.append([column.header for column in table.columns])
     for cell in sheet[1]:
         cell.font = Font(bold=True)
     for row in table.rows:
         write_row(sheet, table.columns, row)
-    if table.rows:
+    if table.rows and table.totals:
         write_row(sheet, table.columns, table.totals, bold=True)
     for index, column in enumerate(table.columns, start=1):
         sheet.column_dimensions[get_column_letter(index)].width = column.width
     sheet.freeze_panes = "A2"
-    return save(workbook)
 
 
 def write_row(

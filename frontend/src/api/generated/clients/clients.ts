@@ -43,6 +43,8 @@ import type {
   PatchedClientRequest,
   PatchedClientSourceRequest,
   PatchedClientTagRequest,
+  RemovalRequest,
+  RemovalState,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -668,6 +670,369 @@ export function useClientsConsentHistoryList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getClientsDataCopyRetrieveUrl = (id: number) => {
+  return `/api/clients/${id}/data-copy/`
+}
+
+/**
+ * Everything the salon keeps about the client, as an XLSX file for her.
+ */
+export const clientsDataCopyRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getClientsDataCopyRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getClientsDataCopyRetrieveQueryKey = (id: number) => {
+  return [`/api/clients/${id}/data-copy/`] as const
+}
+
+export const getClientsDataCopyRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getClientsDataCopyRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof clientsDataCopyRetrieve>>> = ({
+    signal,
+  }) => clientsDataCopyRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type ClientsDataCopyRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof clientsDataCopyRetrieve>>
+>
+export type ClientsDataCopyRetrieveQueryError = ErrorType<unknown>
+
+/** Everything the salon keeps about the client, as an XLSX file for her. */
+export function useClientsDataCopyRetrieve<
+  TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof clientsDataCopyRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Everything the salon keeps about the client, as an XLSX file for her. */
+export function useClientsDataCopyRetrieve<
+  TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof clientsDataCopyRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Everything the salon keeps about the client, as an XLSX file for her. */
+export function useClientsDataCopyRetrieve<
+  TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Everything the salon keeps about the client, as an XLSX file for her. */
+export function useClientsDataCopyRetrieve<
+  TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getClientsDataCopyRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getClientsDataRemovalRetrieveUrl = (id: number) => {
+  return `/api/clients/${id}/data-removal/`
+}
+
+/**
+ * What stops removing the client's data, and what to know before it.
+ */
+export const clientsDataRemovalRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RemovalState> => {
+  return apiFetch<RemovalState>(getClientsDataRemovalRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getClientsDataRemovalRetrieveQueryKey = (id: number) => {
+  return [`/api/clients/${id}/data-removal/`] as const
+}
+
+export const getClientsDataRemovalRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getClientsDataRemovalRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>> = ({
+    signal,
+  }) => clientsDataRemovalRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type ClientsDataRemovalRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>
+>
+export type ClientsDataRemovalRetrieveQueryError = ErrorType<unknown>
+
+/** What stops removing the client's data, and what to know before it. */
+export function useClientsDataRemovalRetrieve<
+  TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What stops removing the client's data, and what to know before it. */
+export function useClientsDataRemovalRetrieve<
+  TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What stops removing the client's data, and what to know before it. */
+export function useClientsDataRemovalRetrieve<
+  TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What stops removing the client's data, and what to know before it. */
+export function useClientsDataRemovalRetrieve<
+  TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getClientsDataRemovalRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getClientsDataRemovalCreateUrl = (id: number) => {
+  return `/api/clients/${id}/data-removal/`
+}
+
+/**
+ * Removes her personal data for good, also from the change history and the records merged
+ * into her. Visits, sales and payments stay without it.
+ */
+export const clientsDataRemovalCreate = async (
+  id: number,
+  removalRequest: RemovalRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Client> => {
+  return apiFetch<Client>(getClientsDataRemovalCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(removalRequest),
+  })
+}
+
+export const getClientsDataRemovalCreateMutationKey = () => ['clientsDataRemovalCreate'] as const
+
+export const getClientsDataRemovalCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsDataRemovalCreate>>,
+    TError,
+    ClientsDataRemovalCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsDataRemovalCreate>>,
+  TError,
+  ClientsDataRemovalCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsDataRemovalCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsDataRemovalCreate>>,
+    ClientsDataRemovalCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return clientsDataRemovalCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsDataRemovalCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsDataRemovalCreate>>
+>
+export type ClientsDataRemovalCreateMutationBody = RemovalRequest
+export type ClientsDataRemovalCreateMutationError = ErrorType<unknown>
+export type ClientsDataRemovalCreateMutationVariables = { id: number; data: RemovalRequest }
+
+/**
+ * Removes her personal data for good, also from the change history and the records merged
+ * into her. Visits, sales and payments stay without it.
+ */
+export const useClientsDataRemovalCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsDataRemovalCreate>>,
+      TError,
+      ClientsDataRemovalCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsDataRemovalCreate>>,
+  TError,
+  ClientsDataRemovalCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsDataRemovalCreateMutationOptions(options), queryClient)
+}
 export const getClientsHistoryListUrl = (id: number) => {
   return `/api/clients/${id}/history/`
 }

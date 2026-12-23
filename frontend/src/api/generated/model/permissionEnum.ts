@@ -24,6 +24,7 @@
  * * `correct_bookings` - Correct finished visits
  * * `delete_bookings` - Delete visits made by mistake
  * * `manage_messaging` - Manage SMS and e-mail messages
+ * * `remove_client_data` - Remove a client's personal data
  */
 export type PermissionEnum = (typeof PermissionEnum)[keyof typeof PermissionEnum]
 
@@ -46,4 +47,5 @@ export const PermissionEnum = {
   correct_bookings: 'correct_bookings',
   delete_bookings: 'delete_bookings',
   manage_messaging: 'manage_messaging',
+  remove_client_data: 'remove_client_data',
 } as const

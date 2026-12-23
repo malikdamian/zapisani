@@ -6,6 +6,7 @@ Everyone in the salon reads all clients (staff need the alert during a visit); c
 
 import calendar
 from collections import defaultdict
+from datetime import date
 from typing import Any, cast
 
 from django.db import transaction
@@ -36,8 +37,11 @@ from core.models import Perm, Tenant, User
 from core.ordering import next_position
 from core.permissions import HasPerm, current_membership
 from core.tenancy import request_tenant
+from finance.exports import XLSX_TYPE, file_response
+from finance.recurring import tenant_today
 
 from .consents import record_consents
+from .data_copy import client_copy, copy_file_name
 from .exports import client_csv
 from .filters import ClientFilter
 from .merge import (
@@ -54,7 +58,8 @@ from .models import (
     ClientSource,
     ClientTag,
 )
-from .text import normalise_phone
+from .removal import RemovalState, removal_state, remove_client_data, typed_name
+from .text import fold, normalise_phone
 from .visits import with_visit_dates
 
 CLIENT_PERMISSIONS: list[type[BasePermission]] = [
@@ -226,6 +231,7 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
             "legacy_last_staff_text",
             "is_archived",
             "merged_into",
+            "data_removed_at",
             "same_phone",
             "created_at",
         ]
@@ -235,6 +241,7 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
             "legacy_last_staff",
             "legacy_last_staff_text",
             "merged_into",
+            "data_removed_at",
             "created_at",
         ]
         extra_kwargs = {
@@ -290,6 +297,8 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         client = self.instance
+        if client is not None and client.data_removed_at:
+            raise serializers.ValidationError(_("This client's data was removed."))
 
         def value(field: str) -> Any:
             return attrs[field] if field in attrs else getattr(client, field, None)
@@ -409,6 +418,32 @@ class MergeSerializer(TenantClientsSerializer):
     )
 
 
+class RemovalStateSerializer(serializers.Serializer[RemovalState]):
+    planned_visits = serializers.IntegerField(help_text="They stop the removal.")
+    visits_to_check_out = serializers.IntegerField(help_text="They stop the removal.")
+    unused_vouchers = serializers.ListField(
+        child=serializers.CharField(),
+        help_text="Codes of vouchers she can still use: a warning, they stay valid by the code.",
+    )
+
+
+class RemovalSerializer(serializers.Serializer[None]):
+    typed_name = serializers.CharField(
+        help_text="The client's last name (the first name when there is no other), to confirm."
+    )
+    requested_on = serializers.DateField(help_text="The day the client asked for it.")
+
+    def validate_typed_name(self, name: str) -> str:
+        if fold(name).split() != fold(typed_name(self.context["client"])).split():
+            raise serializers.ValidationError(_("This is not the client's name."))
+        return name
+
+    def validate_requested_on(self, day: date) -> date:
+        if day > tenant_today(self.context["client"].tenant):
+            raise serializers.ValidationError(_("This day is in the future."))
+        return day
+
+
 class ClientPagination(PageNumberPagination):
     page_size = 50
     page_size_query_param = "page_size"
@@ -495,6 +530,10 @@ class ClientViewSet(
             clients = list(Client.objects.for_tenant(tenant).filter(pk__in=ids).select_for_update())
             if len(clients) != len(ids):
                 raise serializers.ValidationError({"ids": [_("Some of the clients do not exist.")]})
+            if any(client.data_removed_at for client in clients):
+                raise serializers.ValidationError(
+                    {"ids": [_("The data of some of the clients was removed.")]}
+                )
             if bulk_action == ClientBulkAction.RESTORE and any(c.merged_into_id for c in clients):
                 raise serializers.ValidationError(
                     {"ids": [_("Merged clients cannot be restored.")]}
@@ -563,6 +602,44 @@ class ClientViewSet(
         Without the alert and notes, which may hold health information.
         """
         return client_csv(self.filter_queryset(self.get_queryset()))
+
+    @extend_schema(responses={(200, XLSX_TYPE): OpenApiTypes.BINARY})
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="data-copy",
+        permission_classes=[IsAuthenticated, HasPerm(Perm.EXPORT_DATA)],
+    )
+    def data_copy(self, request: Request, *args: Any, **kwargs: Any) -> HttpResponse:
+        """Everything the salon keeps about the client, as an XLSX file for her."""
+        client = self.get_object()
+        return file_response(client_copy(client), name=copy_file_name(client), file_type="xlsx")
+
+    @extend_schema(responses=RemovalStateSerializer)
+    @action(
+        detail=True,
+        methods=["get"],
+        url_path="data-removal",
+        permission_classes=[IsAuthenticated, HasPerm(Perm.REMOVE_CLIENT_DATA)],
+    )
+    def data_removal(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """What stops removing the client's data, and what to know before it."""
+        return Response(RemovalStateSerializer(removal_state(self.get_object())).data)
+
+    @extend_schema(request=RemovalSerializer, responses=ClientSerializer)
+    @data_removal.mapping.post
+    def remove_data(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Removes her personal data for good, also from the change history and the records merged
+        into her. Visits, sales and payments stay without it."""
+        client = self.get_object()
+        data = RemovalSerializer(data=request.data, context={"request": request, "client": client})
+        data.is_valid(raise_exception=True)
+        remove_client_data(
+            client,
+            requested_on=data.validated_data["requested_on"],
+            user=current_membership(request).user,
+        )
+        return Response(self.get_serializer(self.get_queryset().get(pk=client.pk)).data)
 
     @extend_schema(responses=ConsentSerializer(many=True), filters=False)
     @action(detail=True, methods=["get"], url_path="consent-history", pagination_class=None)

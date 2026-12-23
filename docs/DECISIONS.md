@@ -383,10 +383,11 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
 - Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`,
   `view_all_schedules`, `edit_all_schedules`, `manage_staff`, `manage_services`, `manage_settings`,
   `export_data`, `cash_desk`, `manage_clients`, `manage_own_bookings`, `manage_all_bookings`,
-  `override_booking_rules`, `correct_bookings`, `delete_bookings`, `manage_messaging` (step 5).
+  `override_booking_rules`, `correct_bookings`, `delete_bookings`, `manage_messaging` (step 5),
+  `remove_client_data`.
   Modules add their own flags when they are built.
 - Defaults: the owner has all flags, the manager all but `delete_bookings` (deleting a visit made
-  by mistake is for the owner); reception `edit_own_schedule`, `view_all_schedules`
+  by mistake is for the owner) and `remove_client_data` (it cannot be undone); reception `edit_own_schedule`, `view_all_schedules`
   (it books visits for everyone), `cash_desk`, `manage_clients`, `manage_own_bookings` and
   `manage_all_bookings`; staff `edit_own_schedule`, `manage_clients`, `manage_own_bookings` and
   `cash_desk` (they close their own visits; `cash_desk` opens only today's Kasa, never Finance;
@@ -444,7 +445,21 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   newest row is the current state; no row means no consent.
 - Clients are archived, never deleted from the screens. Merging duplicates keeps one client,
   moves visits, combines tags and consents (newest consent wins) and archives the other with
-  `merged_into`. Anonymisation on request (RODO) is an owner action built later.
+  `merged_into`.
+- Removing a client's data on her request (RODO, one month to answer) needs `remove_client_data`
+  and cannot be undone. Her name becomes "Klientka usunięta"; contact, birthday, address, alert,
+  notes, tags, referral, discounts and the Beautymanago data are cleared, also in the clients
+  merged into her, together with the notes of her visits and sales, waitlist notes, the numbers
+  and texts of her messages and her name on vouchers. The change history is cleaned too: it is the
+  only place where old versions change. Visits, sales, payments and consents stay, so reports and
+  Kasa do not change.
+- An open visit stops the removal; an unused voucher only warns, it stays valid by its code.
+- `ClientRemoval` logs the request date, who removed it and when, with the client's id and no
+  personal data. A keyed hash of the Beautymanago code stops a second import from bringing her
+  back. Notes of other clients that mention her are not searched. After a restored backup the
+  removals are repeated: `docs/client-data-removal.md`.
+- The copy of a client's data (`export_data`) is one XLSX file: data with the alert and notes,
+  consents, visits, purchases, vouchers and messages.
 - No-show count and spend are calculated from visits, not stored. Spend is the sum of the final
   prices of her active sales (vouchers she bought included); before step 4 it was the sum of the
   prices of completed visits.

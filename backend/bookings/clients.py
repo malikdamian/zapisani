@@ -10,6 +10,7 @@ from django.utils import timezone
 
 from clients.merge import on_merge
 from clients.models import Client
+from clients.removal import Person, clear, on_removal
 from sales.clients import client_spend
 from sales.models import SaleItem
 
@@ -119,3 +120,8 @@ def move_visits(kept: Client, merged: Client) -> None:
         booking.client = kept
         booking.version += 1
         booking.save()
+
+
+@on_removal
+def clear_visit_notes(person: Person) -> None:
+    clear(Booking.objects.filter(client__in=person.ids), note="", cancel_note="")
