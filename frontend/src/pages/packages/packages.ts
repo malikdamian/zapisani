@@ -3,6 +3,7 @@ import type {
   Package,
   PackageDetail,
   PackagePayment,
+  PackageRefund,
   PackageStatusEnum,
   PackageUse,
 } from '../../api/generated/model'
@@ -40,16 +41,25 @@ export function treatmentCents(priceCents: number | null, treatments: number | n
 export type PackageEvent =
   | { kind: 'use'; date: string; use: PackageUse }
   | { kind: 'payment'; date: string; payment: PackagePayment }
+  | { kind: 'refund'; date: string; refund: PackageRefund }
 
-/** Uses and payments together, newest first; on one day the treatment is above its payment. */
-export function packageHistory(detail: Pick<PackageDetail, 'uses' | 'payments'>): PackageEvent[] {
+/** Uses, payments and the refund together, newest first; on one day the treatment is above its
+ * payment. */
+export function packageHistory(
+  detail: Pick<PackageDetail, 'uses' | 'payments' | 'refund'>,
+): PackageEvent[] {
   const uses = detail.uses.map((use): PackageEvent => ({ kind: 'use', date: use.date, use }))
   const payments = detail.payments.map((payment): PackageEvent => ({
     kind: 'payment',
     date: payment.date,
     payment,
   }))
-  return [...uses.reverse(), ...payments.reverse()].sort((a, b) => b.date.localeCompare(a.date))
+  const { refund } = detail
+  // The refund ends the karnet, so nothing comes after it.
+  const last: PackageEvent[] = refund ? [{ kind: 'refund', date: refund.date, refund }] : []
+  return [...last, ...uses.reverse(), ...payments.reverse()].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  )
 }
 
 export type SaleTerms = {
@@ -72,5 +82,21 @@ export function termsProblem(terms: SaleTerms) {
   if (!priceCents || priceCents < treatments) return 'price'
   if (instalments && !firstCents) return 'first'
   if (instalments && firstCents && firstCents > priceCents) return 'firstTooHigh'
+  return null
+}
+
+export type EarlierTerms = {
+  treatments: number | null
+  used: number | null
+  priceCents: number | null
+  owedCents: number | null
+}
+
+/** What is wrong with a karnet sold before the switch-over; the API checks the same. */
+export function earlierProblem({ treatments, used, priceCents, owedCents }: EarlierTerms) {
+  const terms = termsProblem({ treatments, priceCents, firstCents: null, instalments: false })
+  if (terms === 'treatments' || terms === 'price') return terms
+  if (used === null || used >= (treatments ?? 0)) return 'used'
+  if (owedCents === null || owedCents > (priceCents ?? 0)) return 'owed'
   return null
 }

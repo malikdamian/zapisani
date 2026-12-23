@@ -1,5 +1,6 @@
 import {
   Box,
+  Button,
   Chip,
   Drawer,
   Group,
@@ -21,6 +22,7 @@ import type { Package, PackagesListStatus } from '../../api/generated/model'
 import { usePackagesList } from '../../api/generated/packages/packages'
 import { useCurrentUser } from '../../auth/useMe'
 import { MainAction } from '../../components/MainAction'
+import { EarlierPackageModal } from './EarlierPackageModal'
 import { Owed, PackageName, TreatmentsLeft, ValidUntil } from './PackageCells'
 import { PackageDetails } from './PackageDetails'
 import { sellsPackages } from './packages'
@@ -43,6 +45,7 @@ export function PackagesPage() {
     setParams(id === null ? {} : { id: String(id) }, { replace: true })
   const [status, setStatus] = useState<Filter>('active')
   const [search, setSearch] = useState('')
+  const [adding, setAdding] = useState(false)
   const [query] = useDebouncedValue(search.trim(), 250)
   const packages = usePackagesList({ status, q: query || undefined })
   const rows = packages.data ?? []
@@ -72,11 +75,18 @@ export function PackagesPage() {
             </Group>
           </Chip.Group>
         </Group>
-        {sellsPackages(me) && (
-          <MainAction onClick={() => void navigate('/vouchers/packages/sell')}>
-            {t('packages.sell.title')}
-          </MainAction>
-        )}
+        <Group gap="xs">
+          {me.permissions.includes('manage_finance') && (
+            <Button variant="default" onClick={() => setAdding(true)}>
+              {t('packages.earlier.button')}
+            </Button>
+          )}
+          {sellsPackages(me) && (
+            <MainAction onClick={() => void navigate('/vouchers/packages/sell')}>
+              {t('packages.sell.title')}
+            </MainAction>
+          )}
+        </Group>
       </Group>
 
       <Group align="flex-start" gap="md" wrap="nowrap">
@@ -175,6 +185,14 @@ export function PackagesPage() {
           {details}
         </Drawer>
       )}
+      <EarlierPackageModal
+        opened={adding}
+        onClose={() => setAdding(false)}
+        onAdded={(karnet) => {
+          setAdding(false)
+          select(karnet.id)
+        }}
+      />
     </Stack>
   )
 }
