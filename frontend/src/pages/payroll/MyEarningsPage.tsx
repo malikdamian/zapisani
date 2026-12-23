@@ -19,6 +19,7 @@ import {
   formatDayMonth,
   formatMoney,
   formatMonth,
+  formatMonthTitle,
   formatNumber,
   formatRate,
 } from '../../lib/format'
@@ -65,11 +66,11 @@ export function MyEarningsPage() {
 
 function ThisMonth({ pay }: { pay: MyPay }) {
   const { t } = useTranslation()
-  const month = formatMonth(pay.month.slice(0, 7))
+  const month = formatMonthTitle(pay.month)
   return (
     <Stack gap="md">
       <Paper bg="teal.8" c="white" p="md" radius="md">
-        <Text size="sm" opacity={0.85} tt="capitalize">
+        <Text size="sm" opacity={0.85}>
           {t('payroll.mine.soFar', { month, day: formatDayMonth(pay.today) })}
         </Text>
         <Text fw={700} fz={32}>

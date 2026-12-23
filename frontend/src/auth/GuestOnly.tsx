@@ -8,7 +8,9 @@ export function GuestOnly() {
   const [searchParams] = useSearchParams()
   const me = useMe()
 
-  if (me.isPending) return <FullPageLoader />
+  // isFetched, not isPending: without data every refetch (e.g. on window focus) is pending again,
+  // and the loader would take away a half-filled login form.
+  if (!me.isFetched) return <FullPageLoader />
   // isSuccess, not data: after a failed refetch the old data is still there.
   if (me.isSuccess) return <Navigate to={safeNextPath(searchParams.get('next'))} replace />
   return <Outlet />
