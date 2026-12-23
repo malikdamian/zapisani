@@ -2749,7 +2749,8 @@
       "cancelled": "Odwołanie",
       "confirmation": "Potwierdzenie",
       "freed_time": "Zwolniony termin",
-      "manual": "Wiadomość"
+      "manual": "Wiadomość",
+      "campaign": "Promocja"
     },
     "statuses": {
       "scheduled": "zaplanowane",

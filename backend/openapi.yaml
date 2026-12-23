@@ -3427,6 +3427,207 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/messaging/campaigns/:
+    get:
+      operationId: messaging_campaigns_list
+      description: SMS campaigns, newest first. Only a draft can be changed or deleted.
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Campaign'
+          description: ''
+    post:
+      operationId: messaging_campaigns_create
+      description: SMS campaigns, newest first. Only a draft can be changed or deleted.
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+  /api/messaging/campaigns/{id}/:
+    get:
+      operationId: messaging_campaigns_retrieve
+      description: SMS campaigns, newest first. Only a draft can be changed or deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+    patch:
+      operationId: messaging_campaigns_partial_update
+      description: SMS campaigns, newest first. Only a draft can be changed or deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCampaignRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Campaign'
+          description: ''
+    delete:
+      operationId: messaging_campaigns_destroy
+      description: SMS campaigns, newest first. Only a draft can be changed or deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/messaging/campaigns/{id}/history/:
+    get:
+      operationId: messaging_campaigns_history_list
+      description: SMS campaigns, newest first. Only a draft can be changed or deleted.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/messaging/campaigns/{id}/recipients/:
+    get:
+      operationId: messaging_campaigns_recipients_list
+      description: The clients a draft is for, by name, each with the reason when
+        she is left out.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this promotion.
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCampaignRecipientList'
+          description: ''
+  /api/messaging/campaigns/preview/:
+    post:
+      operationId: messaging_campaigns_preview_create
+      description: Who would get the SMS, why others would not, and the price. Nothing
+        is saved.
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CampaignPreviewInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CampaignPreviewInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CampaignPreviewInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CampaignPreview'
+          description: ''
   /api/messaging/clients/{client_id}/:
     get:
       operationId: messaging_clients_retrieve
@@ -3488,6 +3689,7 @@ paths:
             type: string
             enum:
             - after_visit
+            - campaign
             - cancelled
             - confirmation
             - freed_time
@@ -3502,6 +3704,7 @@ paths:
           * `confirmation` - Confirmation
           * `freed_time` - Freed time
           * `manual` - Manual message
+          * `campaign` - Promotion
         explode: true
         style: form
       - name: page
@@ -7452,6 +7655,84 @@ components:
       description: |-
         * `archive` - Archive them with the category
         * `move` - Move them to another category
+    Audience:
+      type: object
+      description: The filters; a client has to fit all of them.
+      properties:
+        last_visit:
+          allOf:
+          - $ref: '#/components/schemas/LastVisitFilterEnum'
+          default: any
+        last_visit_days:
+          type: integer
+          maximum: 3650
+          minimum: 1
+          default: 60
+        services:
+          type: array
+          items:
+            type: integer
+          description: Had one of these services, or one of the categories, in Zapisani.
+        categories:
+          type: array
+          items:
+            type: integer
+        staff_members:
+          type: array
+          items:
+            type: integer
+          description: Was served by one of them in Zapisani.
+        tags:
+          type: array
+          items:
+            type: integer
+          description: Has any of them.
+        no_upcoming_visit:
+          type: boolean
+          default: false
+    AudienceModeEnum:
+      enum:
+      - filters
+      - picked
+      type: string
+      description: |-
+        * `filters` - By filters
+        * `picked` - Chosen clients
+    AudienceRequest:
+      type: object
+      description: The filters; a client has to fit all of them.
+      properties:
+        last_visit:
+          allOf:
+          - $ref: '#/components/schemas/LastVisitFilterEnum'
+          default: any
+        last_visit_days:
+          type: integer
+          maximum: 3650
+          minimum: 1
+          default: 60
+        services:
+          type: array
+          items:
+            type: integer
+          description: Had one of these services, or one of the categories, in Zapisani.
+        categories:
+          type: array
+          items:
+            type: integer
+        staff_members:
+          type: array
+          items:
+            type: integer
+          description: Was served by one of them in Zapisani.
+        tags:
+          type: array
+          items:
+            type: integer
+          description: Has any of them.
+        no_upcoming_visit:
+          type: boolean
+          default: false
     BlankEnum:
       enum:
       - ''
@@ -8123,6 +8404,252 @@ components:
       - end_time
       - staff_member
       - start_time
+    Campaign:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        text:
+          type: string
+          description: Without the line about resigning, which the app adds.
+        audience_mode:
+          allOf:
+          - $ref: '#/components/schemas/AudienceModeEnum'
+          title: Recipients
+        audience:
+          $ref: '#/components/schemas/Audience'
+        picked_clients:
+          type: array
+          items:
+            type: integer
+        excluded_clients:
+          type: array
+          items:
+            type: integer
+          description: Left out by hand; only for the filters.
+        send_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Empty: right after confirming.'
+        status:
+          allOf:
+          - $ref: '#/components/schemas/CampaignStatusEnum'
+          readOnly: true
+        confirmed_by_name:
+          type: string
+          readOnly: true
+        confirmed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        estimated_parts:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Estimated SMS parts
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - confirmed_at
+      - confirmed_by_name
+      - created_at
+      - estimated_parts
+      - id
+      - name
+      - status
+      - updated_at
+    CampaignPreview:
+      type: object
+      properties:
+        matching:
+          type: integer
+          description: Receiving plus everyone left out.
+        receiving:
+          type: integer
+        left_out:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeftOut'
+          description: Every client has one reason.
+        recent_campaign:
+          type: integer
+          description: Chosen clients who get the SMS although they had a promotion
+            recently.
+        parts:
+          type: integer
+          description: SMS parts of all recipients together.
+        cost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        sample:
+          allOf:
+          - $ref: '#/components/schemas/CampaignSms'
+          description: The SMS of the first recipient; of a made-up client when there
+            is none.
+        longest:
+          allOf:
+          - $ref: '#/components/schemas/CampaignSms'
+          description: The longest SMS among the recipients.
+        empty_variables:
+          type: array
+          items:
+            type: string
+          description: 'Salon data missing in the settings: the campaign cannot go
+            without it.'
+      required:
+      - cost
+      - empty_variables
+      - left_out
+      - longest
+      - matching
+      - parts
+      - receiving
+      - recent_campaign
+      - sample
+    CampaignPreviewInputRequest:
+      type: object
+      properties:
+        text:
+          type: string
+        audience_mode:
+          $ref: '#/components/schemas/AudienceModeEnum'
+        audience:
+          $ref: '#/components/schemas/AudienceRequest'
+        picked_clients:
+          type: array
+          items:
+            type: integer
+        excluded_clients:
+          type: array
+          items:
+            type: integer
+        send_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - audience_mode
+      - text
+    CampaignRecipient:
+      type: object
+      properties:
+        id:
+          type: integer
+        first_name:
+          type: string
+        last_name:
+          type: string
+        phone:
+          type: string
+        last_visit_at:
+          type: string
+          format: date-time
+          nullable: true
+        reason:
+          nullable: true
+          description: |-
+            Empty: she gets the SMS.
+
+            * `no_consent` - No marketing consent
+            * `no_phone` - No phone number
+            * `recent_campaign` - Had a promotion recently
+            * `excluded` - Left out by hand
+            * `same_phone` - Same phone as another client
+          oneOf:
+          - $ref: '#/components/schemas/LeftOutReasonEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        recent_campaign_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Another promotion within the limit of days.
+      required:
+      - first_name
+      - id
+      - last_name
+      - last_visit_at
+      - phone
+      - reason
+      - recent_campaign_at
+    CampaignRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        text:
+          type: string
+          description: Without the line about resigning, which the app adds.
+        audience_mode:
+          allOf:
+          - $ref: '#/components/schemas/AudienceModeEnum'
+          title: Recipients
+        audience:
+          $ref: '#/components/schemas/AudienceRequest'
+        picked_clients:
+          type: array
+          items:
+            type: integer
+        excluded_clients:
+          type: array
+          items:
+            type: integer
+          description: Left out by hand; only for the filters.
+        send_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Empty: right after confirming.'
+      required:
+      - name
+    CampaignSms:
+      type: object
+      properties:
+        first_name:
+          type: string
+        text:
+          type: string
+          description: As it is sent, with the line about resigning.
+        sms:
+          $ref: '#/components/schemas/SmsCount'
+      required:
+      - first_name
+      - sms
+      - text
+    CampaignStatusEnum:
+      enum:
+      - draft
+      - confirmed
+      - stopped
+      type: string
+      description: |-
+        * `draft` - Draft
+        * `confirmed` - Confirmed
+        * `stopped` - Stopped
     CancelReasonEnum:
       enum:
       - client
@@ -10626,6 +11153,40 @@ components:
       - service
       - staff_member
       - starts_at
+    LastVisitFilterEnum:
+      enum:
+      - any
+      - before
+      - within
+      type: string
+      description: |-
+        * `any` - Any time
+        * `before` - More than the given days ago
+        * `within` - In the last given days
+    LeftOut:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/LeftOutReasonEnum'
+        count:
+          type: integer
+      required:
+      - count
+      - reason
+    LeftOutReasonEnum:
+      enum:
+      - no_consent
+      - no_phone
+      - recent_campaign
+      - excluded
+      - same_phone
+      type: string
+      description: |-
+        * `no_consent` - No marketing consent
+        * `no_phone` - No phone number
+        * `recent_campaign` - Had a promotion recently
+        * `excluded` - Left out by hand
+        * `same_phone` - Same phone as another client
     LogClient:
       type: object
       properties:
@@ -10926,6 +11487,7 @@ components:
       - confirmation
       - freed_time
       - manual
+      - campaign
       type: string
       description: |-
         * `reminder` - Reminder
@@ -10935,6 +11497,7 @@ components:
         * `confirmation` - Confirmation
         * `freed_time` - Freed time
         * `manual` - Manual message
+        * `campaign` - Promotion
     MessageStatusEnum:
       enum:
       - scheduled
@@ -11045,6 +11608,11 @@ components:
         automatic_confirmations:
           type: boolean
           title: Confirm new visits automatically
+        campaign_min_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          title: Days between two promotions to one client
         quiet_hours_start:
           type: string
           format: time
@@ -11710,6 +12278,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Booking'
+    PaginatedCampaignRecipientList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CampaignRecipient'
     PaginatedClientList:
       type: object
       required:
@@ -11975,6 +12566,41 @@ components:
             FREQ=MONTHLY;BYMONTHDAY=1 or FREQ=MONTHLY;BYDAY=-1MO; with an optional
             UNTIL=YYYYMMDD.'
           maxLength: 200
+    PatchedCampaignRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        text:
+          type: string
+          description: Without the line about resigning, which the app adds.
+        audience_mode:
+          allOf:
+          - $ref: '#/components/schemas/AudienceModeEnum'
+          title: Recipients
+        audience:
+          $ref: '#/components/schemas/AudienceRequest'
+        picked_clients:
+          type: array
+          items:
+            type: integer
+        excluded_clients:
+          type: array
+          items:
+            type: integer
+          description: Left out by hand; only for the filters.
+        send_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Empty: right after confirming.'
     PatchedCashDeskExpenseRequest:
       type: object
       description: |-
@@ -12368,6 +12994,11 @@ components:
         automatic_confirmations:
           type: boolean
           title: Confirm new visits automatically
+        campaign_min_days:
+          type: integer
+          maximum: 365
+          minimum: 0
+          title: Days between two promotions to one client
         quiet_hours_start:
           type: string
           format: time

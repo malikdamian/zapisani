@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from bookings.models import Booking, BookingStatus, WaitlistEntry
-from clients.models import Client
+from clients.models import Client, ConsentPurpose
 from core.api import TenantScopedSerializer
 from core.permissions import current_membership
 from staff.models import StaffMember
@@ -21,7 +21,7 @@ from staff.models import StaffMember
 from .api import SmsCountSerializer, check_variables, sms_count_data
 from .manual import Draft, Offer, check_may_send, preview, send, template_text
 from .models import TEMPLATE_KIND_CHOICES, Channel, Message
-from .recipients import has_notification_consent
+from .recipients import has_consent
 from .templates import DEFAULTS, messaging_settings
 from .visits_api import VisitMessageSerializer
 
@@ -196,8 +196,8 @@ class ClientMessagesView(APIView):
                 {
                     "messages": Message.objects.filter(client=client).order_by("-due_at", "-pk"),
                     "consents": {
-                        "sms": has_notification_consent(client, Channel.SMS),
-                        "email": has_notification_consent(client, Channel.EMAIL),
+                        "sms": has_consent(client, Channel.SMS, ConsentPurpose.NOTIFICATIONS),
+                        "email": has_consent(client, Channel.EMAIL, ConsentPurpose.NOTIFICATIONS),
                     },
                 }
             ).data

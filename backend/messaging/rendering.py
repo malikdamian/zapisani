@@ -29,6 +29,8 @@ VARIABLES = (
     "adres_salonu",
     "link_opinii",
 )
+# A campaign is not about a visit.
+CAMPAIGN_VARIABLES = ("imie", "salon", "telefon_salonu", "adres_salonu")
 # The variables that come from the message settings, with their fields.
 SETTINGS_VARIABLES = {
     "telefon_salonu": "salon_phone",
@@ -56,12 +58,12 @@ LONGEST_FALLBACK = {
 Values = Mapping[str, str]
 
 
-def unknown_variables(*texts: str) -> list[str]:
-    """The ``{names}`` in the texts that are not template variables, in order of appearance."""
+def unknown_variables(*texts: str, allowed: Iterable[str] = VARIABLES) -> list[str]:
+    """The ``{names}`` in the texts that are not ``allowed``, in order of appearance."""
     found: list[str] = []
     for text in texts:
         for name in VARIABLE.findall(text):
-            if name not in VARIABLES and name not in found:
+            if name not in allowed and name not in found:
                 found.append(name)
     return found
 

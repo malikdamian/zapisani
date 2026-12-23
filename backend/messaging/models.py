@@ -28,6 +28,7 @@ class MessageKind(models.TextChoices):
     CONFIRMATION = "confirmation", _("Confirmation")
     FREED_TIME = "freed_time", _("Freed time")
     MANUAL = "manual", _("Manual message")
+    CAMPAIGN = "campaign", _("Promotion")
 
 
 # The kinds the outbox creates by itself, at most once per visit and channel.
@@ -126,6 +127,12 @@ class MessagingSettings(TenantScopedModel):
     automatic_confirmations = models.BooleanField(
         _("confirm new visits automatically"), default=False
     )
+    # 0 turns the limit off (DECISIONS.md "SMS campaigns").
+    campaign_min_days = models.PositiveSmallIntegerField(
+        _("days between two promotions to one client"),
+        default=14,
+        validators=[MaxValueValidator(365)],
+    )
     quiet_hours_start = models.TimeField(_("quiet hours from"), default=dt.time(21))
     quiet_hours_end = models.TimeField(_("quiet hours until"), default=dt.time(8))
     strip_diacritics = models.BooleanField(_("send SMS without Polish letters"), default=True)
@@ -197,6 +204,69 @@ def new_idx() -> str:
     return uuid.uuid4().hex
 
 
+class CampaignStatus(models.TextChoices):
+    """What a person did with it. Whether a confirmed campaign waits, is being sent or was sent is
+    worked out from its messages."""
+
+    DRAFT = "draft", pgettext_lazy("campaign status", "Draft")
+    CONFIRMED = "confirmed", pgettext_lazy("campaign status", "Confirmed")
+    STOPPED = "stopped", pgettext_lazy("campaign status", "Stopped")
+
+
+class AudienceMode(models.TextChoices):
+    FILTERS = "filters", _("By filters")
+    PICKED = "picked", _("Chosen clients")
+
+
+class Campaign(TenantScopedModel):
+    """One SMS to many clients (DECISIONS.md "SMS campaigns")."""
+
+    name = models.CharField(_("name"), max_length=100)
+    # Without the line about resigning, which the app adds (campaigns.campaign_text).
+    text = models.TextField(_("text"), blank=True, default="")
+    audience_mode = models.CharField(
+        _("recipients"),
+        max_length=10,
+        choices=AudienceMode.choices,
+        default=AudienceMode.FILTERS,
+    )
+    # The filters, as campaigns_api.AudienceSerializer validates them.
+    audience = models.JSONField(_("filters"), blank=True, default=dict)
+    picked_clients = models.ManyToManyField(
+        Client, blank=True, related_name="+", verbose_name=_("chosen clients")
+    )
+    # Only for the filters: a client left out by hand.
+    excluded_clients = models.ManyToManyField(
+        Client, blank=True, related_name="+", verbose_name=_("clients left out")
+    )
+    # Empty: right after confirming.
+    send_at = models.DateTimeField(_("send at"), null=True, blank=True)
+    status = models.CharField(
+        _("status"), max_length=20, choices=CampaignStatus.choices, default=CampaignStatus.DRAFT
+    )
+    confirmed_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("confirmed by"),
+    )
+    confirmed_at = models.DateTimeField(_("confirmed at"), null=True, blank=True)
+    estimated_parts = models.PositiveIntegerField(_("estimated SMS parts"), null=True, blank=True)
+
+    # Ids of services, people and tags say nothing to a reader.
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("audience",)
+
+    class Meta:
+        verbose_name = _("promotion")
+        verbose_name_plural = _("promotions")
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class Message(TenantScopedModel):
     """One SMS or e-mail: what was (or will be) sent, to whom, and what happened to it."""
 
@@ -210,6 +280,14 @@ class Message(TenantScopedModel):
         blank=True,
         related_name="messages",
         verbose_name=_("visit"),
+    )
+    campaign = models.ForeignKey(
+        Campaign,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="messages",
+        verbose_name=_("promotion"),
     )
     kind = models.CharField(_("kind"), max_length=20, choices=MessageKind.choices)
     channel = models.CharField(_("channel"), max_length=10, choices=Channel.choices)
@@ -270,6 +348,15 @@ class Message(TenantScopedModel):
                 fields=["booking", "kind", "channel"],
                 condition=Q(kind__in=AUTOMATIC_KINDS) & ~Q(status="cancelled"),
                 name="messaging_one_automatic_message_per_visit",
+            ),
+            # A second click or a repeated request cannot send a campaign twice.
+            models.UniqueConstraint(
+                fields=["campaign", "client"], name="messaging_one_campaign_message_per_client"
+            ),
+            models.UniqueConstraint(
+                fields=["campaign", "recipient"],
+                condition=~Q(recipient=""),
+                name="messaging_one_campaign_message_per_phone",
             ),
         ]
 

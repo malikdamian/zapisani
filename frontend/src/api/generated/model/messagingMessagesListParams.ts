@@ -27,6 +27,7 @@ export type MessagingMessagesListParams = {
    * * `confirmation` - Confirmation
    * * `freed_time` - Freed time
    * * `manual` - Manual message
+   * * `campaign` - Promotion
    */
   kind?: MessagingMessagesListKindItem[]
   /** A page number within the paginated result set. */
