@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Czas na kolejną wizytę</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 640px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="UmowPonownie.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="CzasNaWizyte.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery i karnety</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="UstawieniaPowrotow.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Czas na kolejną wizytę</h1>
+
+
+<div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap">
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; flex: 1 1 560px; min-width: 0; box-sizing: border-box; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+<label style="display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input type="checkbox" checked="{{on}}" onChange="{{toggle}}" style="width: 20px; height: 20px; margin: 2px 0 0"><span><strong style="font-size: 17px">SMS: czas na kolejną wizytę</strong><span style="display: block; color: #5f5f5a; font-size: 13px; margin-top: 3px; line-height: 1.5">Dostają go klientki ze zgodą na promocje, które nic nie umówiły. Najwyżej jeden na 14 dni, razem z promocjami.</span></span></label>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; opacity: {{op}}"><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px; width: 200px">Ile dni przed terminem<input inputmode="numeric" value="{{lead}}" onInput="{{setLead}}" style="box-sizing: border-box; height: 40px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%"></label><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px; width: 200px">O której<select style="box-sizing: border-box; height: 40px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%"><option>11:00</option><option>12:00</option><option>17:00</option></select></label></div>
+<label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">Treść<textarea rows="4" value="{{text}}" onInput="{{setText}}" style="box-sizing: border-box; height: 40px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; height: 112px; padding: 10px 12px; line-height: 1.5; font-family: inherit"></textarea></label>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{vars}}" as="v" hint-placeholder-count="4"><button onClick="{{v.go}}" style="box-sizing: border-box; height: 40px; padding: 0 14px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; height: 36px">{{v.l}}</button></sc-for></div>
+<div style="display: flex; justify-content: space-between; color: #5f5f5a; font-size: 13px"><span>Ostatniej linii nie można usunąć.</span><span>{{count}}</span></div>
+</section>
+<aside style="flex: 0 0 320px; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px; box-sizing: border-box"><strong>Podgląd</strong><div style="margin-top: 12px; background: #eceae4; border-radius: 16px 16px 16px 4px; padding: 12px 14px; line-height: 1.45; white-space: pre-line">{{preview}}</div></div>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px"><strong>Usługi z odstępem: 46 z 118</strong><span style="color: #5f5f5a; font-size: 13px; line-height: 1.5">Bez odstępu aplikacja nie wie, kiedy klientka powinna wrócić.</span><a href="#" style="font-weight: 600">Ustaw w Usługach</a></div>
+</aside></div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":640}}'>
+
+class Component extends DCLogic {
+  state = { on: false, lead: '7', text: '{imie}, zbliża się czas na kolejną wizytę: {usluga}. Zapraszamy do zapisów! {salon}' };
+  renderVals() {
+    const st = this.state, set = (o) => this.setState(o);
+    const V = { '{imie}': 'Patrycja', '{usluga}': 'manicure hybrydowy', '{salon}': 'Salon Demo', '{telefon_salonu}': '221234567' };
+    const pl = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z' };
+    const full = st.text + '\nRezygnacja: {telefon_salonu}';
+    const out = full.replace(/\{\w+\}/g, (k) => V[k] || k).replace(/[ąćęłńóśźż]/gi, (c) => { const r = pl[c.toLowerCase()]; return c === c.toLowerCase() ? r : r.toUpperCase(); });
+    const parts = out.length <= 160 ? 1 : Math.ceil(out.length / 153);
+    return { on: st.on, toggle: () => set({ on: !st.on }), op: st.on ? '1' : '0.55', lead: st.lead, setLead: (e) => set({ lead: e.target.value }), text: st.text, setText: (e) => set({ text: e.target.value }), vars: Object.keys(V).map((k) => ({ l: k, go: () => set({ text: st.text + ' ' + k }) })), preview: out, count: out.length + ' znaków, ' + parts + ' SMS' };
+  }
+}
+
+</script>
+</body>
+</html>
