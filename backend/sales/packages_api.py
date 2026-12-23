@@ -56,6 +56,7 @@ from .packages import (
     search,
     treatments_value,
     vat_rates,
+    with_booked,
     with_counts,
 )
 
@@ -268,6 +269,18 @@ class PackageSerializer(TenantScopedModelSerializer[Package]):
         return f"{self.state(package).owed:.2f}"
 
 
+class FittingPackageSerializer(PackageSerializer):
+    booked = serializers.IntegerField(
+        source="booked_count",
+        read_only=True,
+        help_text="Services this karnet includes in all open visits of the client, past ones too.",
+    )
+
+    class Meta(PackageSerializer.Meta):
+        fields = [*PackageSerializer.Meta.fields, "booked"]
+        read_only_fields = fields
+
+
 class PackageUseSerializer(TenantScopedModelSerializer[PackageUse]):
     kind = serializers.ChoiceField(choices=PackageUseKind.choices, read_only=True)
     service_name = serializers.SerializerMethodField()
@@ -362,7 +375,11 @@ class PackageQuerySerializer(serializers.Serializer[None]):
 
 class FittingQuerySerializer(TenantScopedSerializer[None]):
     client = serializers.PrimaryKeyRelatedField(queryset=Client.objects.all())
-    service = serializers.PrimaryKeyRelatedField(queryset=Service.objects.all())
+    service = serializers.PrimaryKeyRelatedField(
+        queryset=Service.objects.all(),
+        required=False,
+        help_text="Only karnety with this service.",
+    )
     date = serializers.DateField(required=False, help_text="The day of the visit; today if empty.")
 
 
@@ -424,20 +441,23 @@ class PackageViewSet(
         return super().list(request, *args, **kwargs)
 
     @extend_schema(
-        parameters=[FittingQuerySerializer], responses=PackageSerializer(many=True), filters=False
+        parameters=[FittingQuerySerializer],
+        responses=FittingPackageSerializer(many=True),
+        filters=False,
     )
     @action(detail=False, methods=["get"])
     def fitting(self, request: Request) -> Response:
-        """The client's karnety that can pay for the service that day, the one ending first on
-        top."""
+        """The client's karnety that can be used that day, the one ending first on top."""
         query = FittingQuerySerializer(
             data=request.query_params, context=self.get_serializer_context()
         )
         query.is_valid(raise_exception=True)
         values = query.validated_data
-        packages = fitting(values["client"], values["service"], values.get("date") or self.today())
+        day = values.get("date") or self.today()
+        packages = with_booked(fitting(values["client"], day, values.get("service")))
         rows = packages.select_related("client").prefetch_related("services")
-        return Response(self.get_serializer(rows, many=True).data)
+        context = {**self.get_serializer_context(), "package_day": day}
+        return Response(FittingPackageSerializer(rows, many=True, context=context).data)
 
     @extend_schema(responses=PackageSummarySerializer, filters=False)
     @action(detail=False, methods=["get"])

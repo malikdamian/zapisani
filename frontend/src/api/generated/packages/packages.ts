@@ -18,6 +18,7 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  FittingPackage,
   HistoryEntry,
   Package,
   PackageDetail,
@@ -448,14 +449,13 @@ export const getPackagesFittingListUrl = (params: PackagesFittingListParams) => 
 }
 
 /**
- * The client's karnety that can pay for the service that day, the one ending first on
- * top.
+ * The client's karnety that can be used that day, the one ending first on top.
  */
 export const packagesFittingList = async (
   params: PackagesFittingListParams,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<Package[]> => {
-  return apiFetch<Package[]>(getPackagesFittingListUrl(params), {
+): Promise<FittingPackage[]> => {
+  return apiFetch<FittingPackage[]>(getPackagesFittingListUrl(params), {
     ...options,
     method: 'GET',
   })
@@ -494,10 +494,7 @@ export type PackagesFittingListQueryResult = NonNullable<
 >
 export type PackagesFittingListQueryError = ErrorType<unknown>
 
-/**
- * The client's karnety that can pay for the service that day, the one ending first on
- * top.
- */
+/** The client's karnety that can be used that day, the one ending first on top. */
 export function usePackagesFittingList<
   TData = Awaited<ReturnType<typeof packagesFittingList>>,
   TError = ErrorType<unknown>,
@@ -519,10 +516,7 @@ export function usePackagesFittingList<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * The client's karnety that can pay for the service that day, the one ending first on
- * top.
- */
+/** The client's karnety that can be used that day, the one ending first on top. */
 export function usePackagesFittingList<
   TData = Awaited<ReturnType<typeof packagesFittingList>>,
   TError = ErrorType<unknown>,
@@ -544,10 +538,7 @@ export function usePackagesFittingList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * The client's karnety that can pay for the service that day, the one ending first on
- * top.
- */
+/** The client's karnety that can be used that day, the one ending first on top. */
 export function usePackagesFittingList<
   TData = Awaited<ReturnType<typeof packagesFittingList>>,
   TError = ErrorType<unknown>,
@@ -559,10 +550,7 @@ export function usePackagesFittingList<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * The client's karnety that can pay for the service that day, the one ending first on
- * top.
- */
+/** The client's karnety that can be used that day, the one ending first on top. */
 export function usePackagesFittingList<
   TData = Awaited<ReturnType<typeof packagesFittingList>>,
   TError = ErrorType<unknown>,

@@ -45,7 +45,8 @@ from core.permissions import (
     sees_visit_details,
 )
 from core.tenancy import request_membership
-from sales.models import Sale, SaleItem, SaleMethod, SalePayment
+from sales.models import Package, Sale, SaleItem, SaleMethod, SalePayment
+from sales.packages import package_state, with_counts
 from scheduling.blocks import Occurrence
 from scheduling.models import TimeOffKind
 from services.models import Resource, Service
@@ -155,6 +156,12 @@ class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
         }
 
 
+class BookingSalePackageSerializer(serializers.Serializer[Any]):
+    name = serializers.CharField()
+    treatments = serializers.IntegerField()
+    left = serializers.IntegerField(help_text="Treatments left now.")
+
+
 class BookingSalePaymentSerializer(serializers.Serializer[SalePayment]):
     method = serializers.ChoiceField(choices=SaleMethod.choices)
     amount = serializers.DecimalField(max_digits=10, decimal_places=2)
@@ -165,6 +172,15 @@ class BookingSalePaymentSerializer(serializers.Serializer[SalePayment]):
         help_text='What the client handed over in cash, for "otrzymano X · reszta Y".',
     )
     change = serializers.DecimalField(max_digits=10, decimal_places=2, allow_null=True)
+    package = serializers.SerializerMethodField(help_text="The karnet that paid.")
+
+    @extend_schema_field(BookingSalePackageSerializer(allow_null=True))
+    def get_package(self, payment: SalePayment) -> Any:
+        if payment.package_use is None:
+            return None
+        package = payment.package_use.package
+        left = package_state(package, dt.date.min).left
+        return {"name": package.name, "treatments": package.treatments, "left": left}
 
 
 class BookingSaleItemSerializer(serializers.Serializer[SaleItem]):
@@ -181,10 +197,20 @@ class BookingSaleSerializer(serializers.Serializer[Sale]):
     date = serializers.DateField()
     total = serializers.DecimalField(max_digits=10, decimal_places=2)
     received_by_name = serializers.CharField(source="received_by", allow_null=True)
-    payments = BookingSalePaymentSerializer(many=True)
+    payments = serializers.SerializerMethodField(
+        help_text="Without karnety for whoever has no close_visits."
+    )
     items = serializers.SerializerMethodField(
         help_text="The visit's services with the prices charged; without what was added."
     )
+
+    @extend_schema_field(BookingSalePaymentSerializer(many=True))
+    def get_payments(self, sale: Sale) -> Any:
+        payments: Any = sale.payments.all()
+        membership = request_membership(self.context.get("request"))
+        if membership is not None and not membership.has_perm(Perm.CLOSE_VISITS):
+            payments = [payment for payment in payments if payment.method != SaleMethod.PACKAGE]
+        return BookingSalePaymentSerializer(payments, many=True).data
 
     @extend_schema_field(BookingSaleItemSerializer(many=True))
     def get_items(self, sale: Sale) -> Any:
@@ -192,13 +218,19 @@ class BookingSaleSerializer(serializers.Serializer[Sale]):
         return BookingSaleItemSerializer(items, many=True).data
 
 
+def with_payments(sales: QuerySet[Sale]) -> QuerySet[Sale]:
+    """Loads what ``BookingSaleSerializer`` shows, with the counted karnety."""
+    packages = with_counts(Package.objects.all())
+    return sales.select_related("received_by").prefetch_related(
+        "items",
+        "payments__package_use",
+        Prefetch("payments__package_use__package", queryset=packages),
+    )
+
+
 def with_sale[Q: QuerySet[Booking]](bookings: Q) -> Q:
     """Loads each visit's sale that is not voided, for ``BookingSerializer.sale``."""
-    active = (
-        Sale.objects.filter(is_voided=False)
-        .select_related("received_by")
-        .prefetch_related("payments", "items")
-    )
+    active = with_payments(Sale.objects.filter(is_voided=False))
     return bookings.prefetch_related(Prefetch("sales", queryset=active, to_attr="active_sales"))
 
 
@@ -290,12 +322,8 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
     def get_sale(self, booking: Booking) -> dict[str, Any] | None:
         sales: list[Sale] | None = getattr(booking, "active_sales", None)
         if sales is None:
-            sales = list(
-                booking.sales.filter(is_voided=False)
-                .select_related("received_by")
-                .prefetch_related("payments", "items")
-            )
-        return BookingSaleSerializer(sales[0]).data if sales else None
+            sales = list(with_payments(booking.sales.filter(is_voided=False)))
+        return BookingSaleSerializer(sales[0], context=self.context).data if sales else None
 
 
 class PlannedItemSerializer(serializers.Serializer[None]):

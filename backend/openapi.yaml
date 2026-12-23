@@ -4672,9 +4672,8 @@ paths:
   /api/packages/fitting/:
     get:
       operationId: packages_fitting_list
-      description: |-
-        The client's karnety that can pay for the service that day, the one ending first on
-        top.
+      description: The client's karnety that can be used that day, the one ending
+        first on top.
       parameters:
       - in: query
         name: client
@@ -4691,7 +4690,7 @@ paths:
         name: service
         schema:
           type: integer
-        required: true
+        description: Only karnety with this service.
       tags:
       - packages
       security:
@@ -4703,7 +4702,7 @@ paths:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Package'
+                  $ref: '#/components/schemas/FittingPackage'
           description: ''
   /api/packages/summary/:
     get:
@@ -8641,6 +8640,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BookingSalePayment'
+          readOnly: true
+          description: Without karnety for whoever has no close_visits.
         items:
           type: array
           items:
@@ -8668,6 +8669,20 @@ components:
       required:
       - booking_item
       - price
+    BookingSalePackage:
+      type: object
+      properties:
+        name:
+          type: string
+        treatments:
+          type: integer
+        left:
+          type: integer
+          description: Treatments left now.
+      required:
+      - left
+      - name
+      - treatments
     BookingSalePayment:
       type: object
       properties:
@@ -8689,11 +8704,18 @@ components:
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
           nullable: true
+        package:
+          allOf:
+          - $ref: '#/components/schemas/BookingSalePackage'
+          nullable: true
+          readOnly: true
+          description: The karnet that paid.
       required:
       - amount
       - cash_received
       - change
       - method
+      - package
     BookingSourceEnum:
       enum:
       - staff
@@ -11578,6 +11600,138 @@ components:
       - count
       - gross_total
       - vat_total
+    FittingPackage:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        client:
+          type: integer
+          readOnly: true
+        client_name:
+          type: string
+          readOnly: true
+        offer:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Kind of karnet
+        name:
+          type: string
+          readOnly: true
+        services:
+          type: array
+          items:
+            type: integer
+          readOnly: true
+        service_names:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        treatments:
+          type: integer
+          readOnly: true
+          title: Number of treatments
+        used:
+          type: integer
+          readOnly: true
+        left:
+          type: integer
+          readOnly: true
+          description: Treatments left.
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        next_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: What the next treatment is worth; empty when none is left.
+        value_left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What all treatments left are worth together.
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        owed:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What is still to pay.
+        vat_rate:
+          allOf:
+          - $ref: '#/components/schemas/ServiceVatRateEnum'
+          readOnly: true
+        valid_until:
+          type: string
+          format: date
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PackageStatusEnum'
+          readOnly: true
+        note:
+          type: string
+          readOnly: true
+        ended_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        end_reason:
+          type: string
+          readOnly: true
+          title: Reason for ending
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        booked:
+          type: integer
+          readOnly: true
+          description: Services this karnet includes in all open visits of the client,
+            past ones too.
+      required:
+      - booked
+      - client
+      - client_name
+      - created_at
+      - end_reason
+      - ended_at
+      - id
+      - left
+      - name
+      - next_value
+      - note
+      - offer
+      - owed
+      - paid
+      - price
+      - service_names
+      - services
+      - status
+      - treatments
+      - used
+      - valid_until
+      - value_left
+      - vat_rate
     FreeSlot:
       type: object
       properties:

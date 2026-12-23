@@ -9,12 +9,13 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
+from bookings.models import BookingStatus
 from core.models import Perm, Role
 from finance.recurring import tenant_today
 from sales.models import Package, PackageOffer, PackageUse, Sale, SaleItem, SalePayment
 from sales.packages import fitting, package_state, treatments_value
 
-from .conftest import visit
+from .conftest import at, visit
 
 pytestmark = pytest.mark.django_db
 
@@ -310,13 +311,27 @@ def test_the_karnet_ending_first_fits_first(owner, salon, today):
     assert ids(owner.get(FITTING, query)) == [first.pk, later.pk]
     in_a_month = today + dt.timedelta(days=30)
     assert ids(owner.get(FITTING, query | {"date": in_a_month})) == [later.pk]
-    assert list(fitting(salon.zofia, salon.consultation, today)) == []
+    assert list(fitting(salon.zofia, today, salon.consultation)) == []
+
+
+def test_all_karnety_of_the_client_with_how_many_booked_visits_need_them(owner, salon):
+    both = make_package(salon, days=10, services=[salon.pedicure, salon.manicure])
+    pedicure = make_package(salon, days=20, services=[salon.pedicure])
+    visit(salon)
+    visit(salon, start=at(12), status=BookingStatus.SCHEDULED)
+    visit(salon, start=at(14), service=salon.pedicure)
+    visit(salon, start=at(16), status=BookingStatus.CANCELLED_CLIENT)
+    visit(salon, start=at(18), client=salon.iwona)
+
+    body = owner.get(FITTING, {"client": salon.zofia.pk}).json()
+
+    assert [(row["id"], row["booked"]) for row in body] == [(both.pk, 3), (pedicure.pk, 1)]
 
 
 def test_fitting_needs_a_client_and_service_of_the_business(owner, api_client_for, salon, tenant_b):
     query = {"client": salon.zofia.pk, "service": salon.manicure.pk}
 
-    assert owner.get(FITTING).json().keys() == {"client", "service"}
+    assert owner.get(FITTING).json().keys() == {"client"}
     assert api_client_for(tenant_b).get(FITTING, query).json().keys() == {"client", "service"}
 
 

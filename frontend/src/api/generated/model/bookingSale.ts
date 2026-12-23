@@ -17,7 +17,8 @@ export interface BookingSale {
   total: string
   /** @nullable */
   received_by_name: string | null
-  payments: BookingSalePayment[]
+  /** Without karnety for whoever has no close_visits. */
+  readonly payments: readonly BookingSalePayment[]
   /** The visit's services with the prices charged; without what was added. */
   readonly items: readonly BookingSaleItem[]
 }
