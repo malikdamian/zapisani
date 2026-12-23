@@ -14,6 +14,7 @@ import {
   monthOptions,
   parseFilters,
   resolveTags,
+  isTypedName,
   isUnpaid,
   splitVisits,
 } from './clients'
@@ -223,5 +224,22 @@ describe('splitVisits', () => {
     expect(isUnpaid(visit(2, 'scheduled', '2027-01-10T10:00:00+01:00'), now)).toBe(false)
     expect(isUnpaid(visit(3, 'completed', past), now)).toBe(false)
     expect(isUnpaid(visit(4, 'no_show', past), now)).toBe(false)
+  })
+})
+
+describe('isTypedName', () => {
+  const client = { first_name: 'Łucja', last_name: 'Śliwińska Nowak' }
+
+  it('needs the last name, in any case and without Polish characters too', () => {
+    expect(isTypedName(client, 'Śliwińska Nowak')).toBe(true)
+    expect(isTypedName(client, '  sliwinska  NOWAK ')).toBe(true)
+    expect(isTypedName(client, 'Śliwińska')).toBe(false)
+    expect(isTypedName(client, 'Łucja')).toBe(false)
+    expect(isTypedName(client, ' ')).toBe(false)
+  })
+
+  it('takes the first name of a client without a last one', () => {
+    expect(isTypedName({ first_name: 'Łucja', last_name: '' }, 'lucja')).toBe(true)
+    expect(isTypedName({ first_name: 'Łucja', last_name: '' }, '')).toBe(false)
   })
 })

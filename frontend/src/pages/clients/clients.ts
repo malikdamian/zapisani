@@ -191,3 +191,24 @@ export function splitVisits(
       .sort((first, second) => start(second).localeCompare(start(first))),
   }
 }
+
+/** What to type to confirm removing her data: the last name, or the first without one. */
+export const nameToType = (client: Pick<Client, 'first_name' | 'last_name'>): string =>
+  client.last_name || client.first_name
+
+/** Whether the typed name is hers, without case, diacritics and extra spaces (as the backend). */
+export function isTypedName(
+  client: Pick<Client, 'first_name' | 'last_name'>,
+  typed: string,
+): boolean {
+  const fold = (text: string) =>
+    text
+      .toLowerCase()
+      .replaceAll('ł', 'l')
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .trim()
+      .split(/\s+/)
+      .join(' ')
+  return fold(typed) !== '' && fold(typed) === fold(nameToType(client))
+}
