@@ -7,4 +7,6 @@
 
 export interface BulkDone {
   count: number
+  /** The visits closed with a karnet. */
+  with_package: number[]
 }

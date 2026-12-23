@@ -2,7 +2,7 @@
 one fits a visit. Everything is counted from the uses and the sale items."""
 
 import datetime as dt
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
@@ -11,6 +11,7 @@ from django.db.models import DecimalField, F, IntegerField, OuterRef, Q, QuerySe
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext as _
 
+from bookings.models import Booking
 from clients.models import Client
 from clients.text import fold
 from core.models import Tenant
@@ -86,6 +87,92 @@ def package_state(package: Package, day: dt.date) -> PackageState:
         paid=paid,
         owed=max(ZERO, package.price - paid),
         status=status,
+    )
+
+
+@dataclass
+class Balance:
+    """What is left of a karnet while treatments are taken from it one by one, before anything is
+    saved."""
+
+    package: Package
+    left: int
+    value_left: Decimal
+
+    @classmethod
+    def of(cls, package: Package, day: dt.date) -> Balance:
+        state = package_state(package, day)
+        return cls(package, state.left, package.price - state.used_value)
+
+    def take(self) -> Decimal:
+        value = treatments_value(self.value_left, self.left)
+        self.left -= 1
+        self.value_left -= value
+        return value
+
+
+def unusable(balance: Balance, day: dt.date) -> str | None:
+    """Why the karnet cannot pay for a treatment on ``day``; None when it can."""
+    package = balance.package
+    if package.ended_at is not None:
+        return _("Karnet %(name)s is ended.") % {"name": package.name}
+    if balance.left <= 0:
+        return _("Karnet %(name)s has no treatments left.") % {"name": package.name}
+    if package.valid_until < day:
+        return _("Karnet %(name)s expired on %(date)s.") % {
+            "name": package.name,
+            "date": package.valid_until.strftime("%d.%m.%Y"),
+        }
+    return None
+
+
+@dataclass(frozen=True)
+class PlannedUse:
+    package: Package
+    value: Decimal
+    number: int  # 3 in "zabieg 3 z 6"
+    left: int  # after this one
+
+
+def plan_uses(visits: Iterable[tuple[Booking, dt.date]]) -> dict[int, PlannedUse]:
+    """Which karnet covers which service of the visits, by the visit service's id. The visits take
+    their treatments in the given order, so two of them never count on the same last one."""
+    visits = list(visits)
+    packages = (
+        with_counts(Package.objects.filter(client__in={visit.client_id for visit, _day in visits}))
+        .filter(ended_at=None)
+        .prefetch_related("services")
+        .order_by("valid_until", "pk")
+    )
+    balances = [
+        (Balance.of(package, dt.date.min), {service.pk for service in package.services.all()})
+        for package in packages
+    ]
+    planned: dict[int, PlannedUse] = {}
+    for visit, day in visits:
+        for item in sorted(visit.items.all(), key=lambda item: (item.position, item.pk)):
+            for balance, services in balances:
+                package = balance.package
+                if (
+                    package.client_id == visit.client_id
+                    and item.service_id in services
+                    and unusable(balance, day) is None
+                ):
+                    value = balance.take()
+                    number = package.treatments - balance.left
+                    planned[item.pk] = PlannedUse(package, value, number, balance.left)
+                    break
+    return planned
+
+
+def open_packages(client: Client, day: dt.date) -> CountedPackages:
+    """What a checkout can use or take an instalment for, the one ending first on top."""
+    mine = with_counts(Package.objects.for_tenant(client.tenant).filter(client=client))
+    usable = Q(valid_until__gte=day, used_count__lt=F("treatments"))
+    return (
+        mine.filter(ended_at=None)
+        .filter(usable | Q(paid_total__lt=F("price")))
+        .order_by("valid_until", "pk")
     )
 
 

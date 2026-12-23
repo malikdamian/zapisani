@@ -26,7 +26,8 @@ from .checkout import (
     own_staff_member,
     visit_day,
 )
-from .models import Sale, SaleItemKind
+from .models import Sale, SaleItemKind, SaleMethod, SalePayment
+from .packages import PlannedUse, plan_uses
 
 ZERO = Decimal(0)
 
@@ -117,19 +118,48 @@ def _run(visits: Sequence[BulkVisit], save: Any) -> list[Any]:
     return results
 
 
+def planned_packages(bookings: Iterable[Booking]) -> dict[int, PlannedUse]:
+    """The karnety that will cover the visits' services, by the visit service's id."""
+    return plan_uses([(booking, visit_day(booking)) for booking in bookings])
+
+
+def closed_with_package(sales: Iterable[Sale]) -> list[int]:
+    """The visits of the sales that a karnet covered, at least in part."""
+    payments = SalePayment.objects.filter(sale__in=list(sales), method=SaleMethod.PACKAGE)
+    return list(
+        payments.order_by("sale__booking").values_list("sale__booking", flat=True).distinct()
+    )
+
+
 def close_visits(membership: Membership, visits: Iterable[BulkVisit]) -> list[Sale]:
-    """One sale per visit at its list prices (a range uses the typed price) and one method,
-    dated on the visit's day, so its revenue lands on that day in Kasa."""
+    """One sale per visit, dated on the visit's day, so its revenue lands on that day in Kasa.
+    A karnet that fits covers its services; the others are paid at their list prices (a range
+    uses the typed price) with one method."""
     received_by = own_staff_member(membership)
 
     def close(visit: BulkVisit) -> Sale:
         booking = visit.booking
         items = list(booking.items.order_by("position", "pk"))
+        covered = planned_packages([booking])
         prices = [
             visit.prices.get(item.pk) if item.price_max is not None else item.price
             for item in items
         ]
-        total = sum((price or ZERO for price in prices), ZERO)
+        total = sum(
+            (
+                price or ZERO
+                for item, price in zip(items, prices, strict=True)
+                if item.pk not in covered
+            ),
+            ZERO,
+        )
+        payments = [
+            PaymentInput(SaleMethod.PACKAGE, item=index, package=covered[item.pk].package)
+            for index, item in enumerate(items)
+            if item.pk in covered
+        ]
+        if total > 0:
+            payments.append(PaymentInput(visit.method, total))
         data = SaleInput(
             items=[
                 ItemInput(
@@ -139,7 +169,7 @@ def close_visits(membership: Membership, visits: Iterable[BulkVisit]) -> list[Sa
                 )
                 for item, price in zip(items, prices, strict=True)
             ],
-            payments=[PaymentInput(visit.method, total)] if total > 0 else [],
+            payments=payments,
             received_by=received_by,
             booking=booking,
             version=visit.version,

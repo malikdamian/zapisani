@@ -417,6 +417,7 @@ class RevenueKey(models.TextChoices):
     TREATMENTS = "treatments", _("Treatments")
     PRODUCTS = "products", _("Products")
     VOUCHERS = "vouchers", _("Vouchers")
+    PACKAGES = "packages", _("Karnety")
 
 
 class RevenueSource(OrderedModel):

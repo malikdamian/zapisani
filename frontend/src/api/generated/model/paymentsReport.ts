@@ -12,10 +12,12 @@ export interface PaymentsReport {
   /** Columns: VAT rates ("23", "8"), "" without a rate, "voucher" for voucher sales. */
   rates: string[]
   methods: MethodRow[]
-  /** All methods but vouchers: the period's revenue. */
+  /** All methods but vouchers and karnety: the period's revenue. */
   revenue: MethodRow
   /** Not revenue: it was counted when sold. */
   vouchers_used: MethodRow
+  /** Not revenue: it was counted when paid. */
+  packages_used: MethodRow
   vouchers_sold_count: number
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   vouchers_sold: string

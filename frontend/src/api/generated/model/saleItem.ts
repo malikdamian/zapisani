@@ -51,4 +51,6 @@ export interface SaleItem {
   readonly commission_amount: string
   /** @nullable */
   readonly voucher: number | null
+  /** @nullable */
+  readonly package: number | null
 }

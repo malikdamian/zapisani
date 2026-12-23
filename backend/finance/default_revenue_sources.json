@@ -2,5 +2,6 @@
   { "name": "Zabiegi", "system_key": "treatments" },
   { "name": "Szkolenia" },
   { "name": "Sprzedaż kosmetyków", "tracks_purchase_cost": true, "system_key": "products" },
-  { "name": "Sprzedaż voucherów", "system_key": "vouchers" }
+  { "name": "Sprzedaż voucherów", "system_key": "vouchers" },
+  { "name": "Karnety", "system_key": "packages" }
 ]

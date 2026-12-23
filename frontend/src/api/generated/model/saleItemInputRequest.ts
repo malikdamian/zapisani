@@ -35,7 +35,7 @@ export interface SaleItemInputRequest {
    */
   staff_member?: number | null
   /**
-   * Required for a price range and for products; otherwise the price list's.
+   * Required for a price range and for products; otherwise the price list's. A karnet: the amount paid now, everything owed when empty. Ignored for a service that a karnet pays for.
    * @nullable
    * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
    */
@@ -61,7 +61,7 @@ export interface SaleItemInputRequest {
    */
   voucher_code?: string
   /**
-   * A voucher sold: the salon's validity from today when empty.
+   * A voucher or karnet sold: the usual validity from today when empty.
    * @nullable
    */
   valid_until?: string | null
@@ -75,4 +75,27 @@ export interface SaleItemInputRequest {
    * @nullable
    */
   recipient?: number | null
+  /**
+   * A new karnet: its kind.
+   * @nullable
+   */
+  package_offer?: number | null
+  /**
+   * An instalment: the client's karnet it is for.
+   * @nullable
+   */
+  package?: number | null
+  /**
+   * A new karnet: as many as its kind has when empty.
+   * @minimum 1
+   * @maximum 100
+   * @nullable
+   */
+  treatments?: number | null
+  /**
+   * A new karnet: its whole price; the price of its kind when empty.
+   * @nullable
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  package_price?: string | null
 }

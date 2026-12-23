@@ -4,7 +4,7 @@ Saving a sale, completing its visit and writing its revenue entries happen in on
 """
 
 import datetime as dt
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
 
@@ -26,6 +26,8 @@ from staff.commission import commission_rate
 from staff.models import StaffMember
 
 from .models import (
+    Package,
+    PackageOffer,
     Sale,
     SaleItem,
     SaleItemKind,
@@ -35,6 +37,8 @@ from .models import (
     Voucher,
     VoucherKind,
 )
+from .package_checkout import PackageDesk, void_packages
+from .packages import CountedPackages, open_packages
 from .revenue import write_revenue
 from .vouchers import (
     check_use,
@@ -72,14 +76,26 @@ class ItemInput:
     valid_until: dt.date | None = None
     recipient_name: str = ""
     recipient: Client | None = None
+    # A karnet: a new one of a kind (its terms may be changed) or an instalment for one she has.
+    # The list price is the amount paid now; empty means everything that is owed.
+    package_offer: PackageOffer | None = None
+    package: Package | None = None
+    treatments: int | None = None
+    package_price: Decimal | None = None
 
 
 @dataclass
 class PaymentInput:
     method: str
-    amount: Decimal
+    # Empty only for a karnet: the value of the treatment is counted here.
+    amount: Decimal = ZERO
     cash_received: Decimal | None = None
     voucher_code: str = ""
+    # A karnet pays for one item, given by its index in the checkout. It is one the client has, or
+    # the one sold by the item with the index ``package_item``.
+    item: int | None = None
+    package: Package | None = None
+    package_item: int | None = None
 
 
 @dataclass
@@ -106,6 +122,8 @@ class Draft:
     received_by: StaffMember | None
     send_after_visit: bool  # whether to show "Wyślij podziękowanie"
     after_visit_problem: str  # why the client will not get it; empty when she will
+    packages: CountedPackages  # what can pay for the visit or is not paid in full
+    day: dt.date  # the day of the visit
 
 
 @dataclass
@@ -152,6 +170,7 @@ def check_may_close(membership: Membership, booking: Booking) -> None:
 def draft(membership: Membership, booking: Booking) -> Draft:
     check_may_close(membership, booking)
     client = booking.client
+    day = visit_day(booking)
     thanks = checkout_thanks(booking)
     return Draft(
         booking=booking,
@@ -161,6 +180,8 @@ def draft(membership: Membership, booking: Booking) -> Draft:
         received_by=own_staff_member(membership),
         send_after_visit=thanks.offered,
         after_visit_problem=thanks.problem,
+        packages=open_packages(client, day).select_related("client").prefetch_related("services"),
+        day=day,
     )
 
 
@@ -284,9 +305,14 @@ def _voucher_item(
 
 
 def _check_vouchers(
-    tenant: Tenant, payments: list[PaymentInput], built: _Built, day: dt.date
+    tenant: Tenant,
+    payments: list[PaymentInput],
+    items: list[SaleItem],
+    built: _Built,
+    day: dt.date,
 ) -> None:
-    """Finds the vouchers that pay and checks what each may pay (``vouchers.check_use``)."""
+    """Finds the vouchers that pay and checks what each may pay (``vouchers.check_use``).
+    ``items`` are those no karnet covers."""
     errors: list[str] = []
     for index, payment in enumerate(payments):
         if payment.method != SaleMethod.VOUCHER:
@@ -304,7 +330,7 @@ def _check_vouchers(
         if problem:
             errors.append(problem)
             continue
-        found = check_use(voucher, payment.amount, built.items)
+        found = check_use(voucher, payment.amount, items)
         errors.extend(found.errors)
         built.warnings.extend(found.warnings)
         built.used[index] = voucher
@@ -333,15 +359,18 @@ def _build_items(
     settings: SalesSettings,
     tenant: Tenant,
     day: dt.date,
+    desk: PackageDesk,
 ) -> _Built:
-    built = _Built()
+    built = _Built(errors=list(desk.item_errors))
     visit_items = (
         {item.pk: item for item in booking.items.select_related("service", "staff_member")}
         if booking is not None
         else {}
     )
     used: set[int] = set()
-    for entry in data.items:
+    for index, entry in enumerate(data.items):
+        if index in desk.uses:
+            entry = replace(entry, list_price=desk.uses[index].value)
         if entry.booking_item is not None:
             if entry.booking_item.pk in used:
                 built.errors.append(_("A service of the visit is in the checkout twice."))
@@ -354,8 +383,7 @@ def _build_items(
         elif entry.kind == SaleItemKind.PRODUCT:
             item = _product_item(entry, built)
         else:
-            built.errors.append(_("This item cannot be sold here."))
-            continue
+            item = desk.sold[index].item if index in desk.sold else None
         if item is None:
             continue
         item.is_free = entry.is_free
@@ -383,6 +411,7 @@ def _build_items(
 
 
 def _check_payments(payments: list[PaymentInput], total: Decimal) -> None:
+    """The payments other than karnety, which must cover what no karnet covers."""
     errors: list[str] = []
     if total == 0 and payments:
         errors.append(_("There is nothing to pay."))
@@ -459,15 +488,22 @@ def create_sale(
     _check_received_by(data.received_by)
     day = on_date or tenant_today(tenant)
     performed_on = visit_day(booking) if booking is not None else day
-    built = _build_items(data, booking, performed_on, sales_settings(tenant), tenant, day)
-    if built.errors:
-        raise ValidationError({"items": built.errors})
-    total = sum((item.price for item in built.items), ZERO)
-    _check_payments(data.payments, total)
-    _check_vouchers(tenant, data.payments, built, day)
-    if built.warnings and not accept_warnings:
-        raise ValidationError({"warnings": built.warnings})
+    client = booking.client if booking is not None else data.client
+    payments = [payment for payment in data.payments if payment.method != SaleMethod.PACKAGE]
     with transaction.atomic():
+        desk = PackageDesk(client, day, performed_on, data.items, data.payments)
+        # A karnet that cannot be sold cannot be used either: say why it cannot be sold.
+        if desk.payment_errors and not desk.item_errors:
+            raise ValidationError({"payments": desk.payment_errors})
+        built = _build_items(data, booking, performed_on, sales_settings(tenant), tenant, day, desk)
+        if built.errors:
+            raise ValidationError({"items": built.errors})
+        total = sum((item.price for item in built.items), ZERO)
+        _check_payments(payments, total - desk.covered_total)
+        payable = [item for index, item in enumerate(built.items) if index not in desk.uses]
+        _check_vouchers(tenant, payments, payable, built, day)
+        if built.warnings and not accept_warnings:
+            raise ValidationError({"warnings": built.warnings})
         _check_day_open(tenant, day)
         check_pay_open(tenant, performed_on)
         if booking is not None and data.version is not None:
@@ -475,7 +511,7 @@ def create_sale(
         sale = Sale.objects.create(
             tenant=tenant,
             booking=booking,
-            client=booking.client if booking is not None else data.client,
+            client=client,
             date=day,
             performed_on=performed_on,
             received_by=data.received_by,
@@ -483,6 +519,7 @@ def create_sale(
             note=data.note,
             created_by=membership.user,
         )
+        desk.save_sold(sale, membership.user)
         sold = {id(item): voucher for item, voucher in built.sold}
         for position, item in enumerate(built.items):
             voucher = sold.get(id(item))
@@ -494,12 +531,13 @@ def create_sale(
                 item.voucher = voucher
             item.tenant, item.sale, item.position = tenant, sale, position
             item.save()
-        for position, payment in enumerate(data.payments):
-            used = _take_from_voucher(built.used.get(position), payment.amount, day)
+        by_karnet = desk.save_uses(sale, built.items, membership.user)
+        for index, payment in enumerate(payments):
+            used = _take_from_voucher(built.used.get(index), payment.amount, day)
             SalePayment.objects.create(
                 tenant=tenant,
                 sale=sale,
-                position=position,
+                position=by_karnet + index,
                 method=payment.method,
                 amount=payment.amount,
                 cash_received=payment.cash_received,
@@ -513,14 +551,15 @@ def create_sale(
 
 def void_sale(membership: Membership, sale: Sale, reason: str) -> Sale:
     """Voids the sale (``correct_bookings``): its revenue entries are archived, the vouchers it
-    used get their balance back, a voucher it sold is voided (only if unused) and its visit
-    is open again, so it can be closed anew."""
+    used get their balance back and the karnety their treatments, a voucher or karnet it sold is
+    voided or ended (only if unused) and its visit is open again, so it can be closed anew."""
     with transaction.atomic():
         sale = Sale.objects.select_for_update().get(pk=sale.pk)
         if sale.is_voided:
             raise ValidationError({"sale": [_("This sale is already voided.")]})
         _check_day_open(sale.tenant, sale.date)
         check_pay_open(sale.tenant, sale.performed_on)
+        void_packages(sale, membership.user, reason)
         for voucher in Voucher.objects.select_for_update().filter(sale=sale):
             if used_in_active_sales(voucher):
                 raise ValidationError(

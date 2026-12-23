@@ -11,6 +11,7 @@
  * * `blik` - BLIK
  * * `transfer` - Bank transfer
  * * `voucher` - Voucher
+ * * `package` - Karnet
  */
 export type SaleMethodEnum = (typeof SaleMethodEnum)[keyof typeof SaleMethodEnum]
 
@@ -20,4 +21,5 @@ export const SaleMethodEnum = {
   blik: 'blik',
   transfer: 'transfer',
   voucher: 'voucher',
+  package: 'package',
 } as const

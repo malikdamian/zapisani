@@ -8,15 +8,18 @@ from clients.merge import on_merge
 from clients.models import Client
 from clients.removal import Person, clear, on_removal
 
-from .models import Package, Sale, Voucher
+from .models import Package, Sale, SaleMethod, SalePayment, Voucher
 
 ZERO = Decimal(0)
 
 
 def client_spend(client: Client) -> Decimal:
-    """The totals of her sales that are not voided, vouchers she bought included."""
-    total = Sale.objects.filter(client=client, is_voided=False).aggregate(total=Sum("total"))
-    return total["total"] or ZERO
+    """The totals of her sales that are not voided, vouchers and karnety she bought included.
+    What a karnet covered is left out: she paid for it when she bought the karnet."""
+    sales = Sale.objects.filter(client=client, is_voided=False)
+    total: Decimal = sales.aggregate(total=Sum("total"))["total"] or ZERO
+    covered = SalePayment.objects.filter(sale__in=sales, method=SaleMethod.PACKAGE)
+    return total - (covered.aggregate(total=Sum("amount"))["total"] or ZERO)
 
 
 @on_merge

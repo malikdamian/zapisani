@@ -6,10 +6,17 @@
  */
 import type { SaleMethodEnum } from './saleMethodEnum'
 
+/**
+ * A plain serializer (e.g. for an action's input) whose related fields accept only records
+ * of the request's tenant, like ``TenantScopedModelSerializer``.
+ */
 export interface SalePaymentInputRequest {
   method: SaleMethodEnum
-  /** @pattern ^-?\d{0,8}(?:\.\d{0,2})?$ */
-  amount: string
+  /**
+   * Required, except for a karnet: it always pays the value of one treatment.
+   * @pattern ^-?\d{0,8}(?:\.\d{0,2})?$
+   */
+  amount?: string
   /**
    * Only for cash.
    * @nullable
@@ -21,4 +28,21 @@ export interface SalePaymentInputRequest {
    * @maxLength 30
    */
   voucher_code?: string
+  /**
+   * Method package: the index in ``items`` of the service the karnet pays for.
+   * @minimum 0
+   * @nullable
+   */
+  item?: number | null
+  /**
+   * Method package: the client's karnet.
+   * @nullable
+   */
+  package?: number | null
+  /**
+   * Method package: instead of ``package``, the index in ``items`` of the karnet sold in this checkout.
+   * @minimum 0
+   * @nullable
+   */
+  package_item?: number | null
 }

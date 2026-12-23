@@ -11,10 +11,13 @@ from .models import Sale, SaleItem, SaleItemKind, SaleMethod, SalePayment
 
 CENT = Decimal("0.01")
 ZERO = Decimal(0)
+# Their money was counted when the voucher or the karnet was sold.
+PREPAID = (SaleMethod.VOUCHER, SaleMethod.PACKAGE)
 KIND_SOURCE = {
     SaleItemKind.SERVICE: RevenueKey.TREATMENTS,
     SaleItemKind.PRODUCT: RevenueKey.PRODUCTS,
     SaleItemKind.VOUCHER: RevenueKey.VOUCHERS,
+    SaleItemKind.PACKAGE: RevenueKey.PACKAGES,
 }
 
 
@@ -43,18 +46,22 @@ def split(amount: Decimal, weights: Mapping[str, Decimal]) -> dict[str, Decimal]
 
 
 def revenue_parts(items: Iterable[SaleItem], payments: Iterable[SalePayment]) -> list[RevenuePart]:
-    """What each payment brings to each source. Voucher payments bring nothing (the voucher was
-    revenue when it was sold) and free items take no part."""
+    """What each payment brings to each source. Prepaid methods bring nothing; free items and
+    services covered by a karnet take no part."""
+    payments = list(payments)
+    covered = {payment.sale_item_id for payment in payments} - {None}
     prices: dict[str, Decimal] = defaultdict(lambda: ZERO)
     costs: dict[str, Decimal] = defaultdict(lambda: ZERO)
     for item in items:
+        if item.pk in covered:
+            continue
         source = KIND_SOURCE[SaleItemKind(item.kind)]
         prices[source] += item.price
         if item.purchase_cost is not None:
             costs[source] += item.purchase_cost
     parts: list[RevenuePart] = []
     for payment in payments:
-        if payment.method == SaleMethod.VOUCHER:
+        if payment.method in PREPAID:
             continue
         for key, amount in split(payment.amount, prices).items():
             if amount > 0:
