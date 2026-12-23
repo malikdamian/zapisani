@@ -6,6 +6,7 @@
  */
 import type { Audience } from './audience'
 import type { AudienceModeEnum } from './audienceModeEnum'
+import type { CampaignResults } from './campaignResults'
 import type { CampaignStatusEnum } from './campaignStatusEnum'
 
 /**
@@ -36,6 +37,8 @@ export interface Campaign {
   readonly confirmed_at: string | null
   /** @nullable */
   readonly estimated_parts: number | null
+  /** Empty for a draft. */
+  readonly results: CampaignResults | null
   readonly created_at: string
   readonly updated_at: string
 }
