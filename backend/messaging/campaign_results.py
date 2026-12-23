@@ -4,6 +4,7 @@ import datetime as dt
 from decimal import Decimal
 
 from django.db.models import (
+    Case,
     Count,
     DecimalField,
     Exists,
@@ -14,6 +15,7 @@ from django.db.models import (
     QuerySet,
     Subquery,
     Sum,
+    When,
 )
 from django.db.models.functions import Coalesce
 
@@ -33,16 +35,36 @@ NOT_KEPT = (
 MONEY = DecimalField(max_digits=14, decimal_places=4)
 
 
-def booked_after() -> Exists:
-    """Of a message: whether its client got a visit written down within 14 days after the SMS."""
-    visits = Booking.objects.filter(
+def visits_after_sms() -> QuerySet[Booking]:
+    """Of a message: the client's visits written down within 14 days after the SMS."""
+    return Booking.objects.filter(
         client=OuterRef("client"),
         created_at__gte=OuterRef("sent_at"),
         created_at__lt=ExpressionWrapper(
             OuterRef("sent_at") + BOOKED_WITHIN, output_field=Booking._meta.get_field("created_at")
         ),
     ).exclude(status__in=NOT_KEPT)
-    return Exists(visits)
+
+
+def booked_after() -> Exists:
+    """Of a message: whether the client got a visit after the SMS."""
+    return Exists(visits_after_sms())
+
+
+def messages_with_visits(campaign: Campaign, show: str | None = None) -> QuerySet[Message]:
+    """The campaign's messages by the client's name, each with the first visit made after it.
+    ``show``: only the "booked" or the "failed" ones."""
+    messages = Message.objects.filter(campaign=campaign)
+    if show == "booked":
+        messages = messages.filter(booked_after(), status__in=WENT)
+    elif show == "failed":
+        messages = messages.filter(status=MessageStatus.FAILED)
+    first = visits_after_sms().order_by("created_at", "pk").values("pk")[:1]
+    return (
+        messages.select_related("client")
+        .annotate(booked_visit=Case(When(status__in=WENT, then=Subquery(first))))
+        .order_by("client__last_name", "client__first_name", "pk")
+    )
 
 
 def with_results(campaigns: QuerySet[Campaign]) -> QuerySet[Campaign]:

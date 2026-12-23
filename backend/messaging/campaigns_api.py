@@ -5,13 +5,14 @@ from typing import Any
 
 from django.db.models import QuerySet
 from django.utils.translation import gettext as _
-from drf_spectacular.utils import extend_schema, extend_schema_field
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.relations import PrimaryKeyRelatedField
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from bookings.models import BookingItem
 from clients.models import Client, ClientTag
 from core.api import (
     HistoryViewSetMixin,
@@ -33,7 +34,7 @@ from .api import (
     checked_phone,
     sms_count_data,
 )
-from .campaign_results import with_results
+from .campaign_results import messages_with_visits, with_results
 from .campaign_sending import CampaignChanged, confirm_campaign, send_test, stop_campaign
 from .campaigns import (
     Audience,
@@ -45,8 +46,14 @@ from .campaigns import (
     audience_of,
     plan_campaign,
 )
-from .log_api import MessagePagination
-from .models import AudienceMode, Campaign, CampaignStatus, MessagingSettings
+from .log_api import LogClientSerializer, MessagePagination
+from .models import (
+    AudienceMode,
+    Campaign,
+    CampaignStatus,
+    Message,
+    MessagingSettings,
+)
 from .rendering import CAMPAIGN_VARIABLES
 from .templates import messaging_settings
 
@@ -250,6 +257,44 @@ class CampaignRecipientSerializer(serializers.Serializer[PlannedClient]):
     )
 
 
+class BookedVisitSerializer(serializers.Serializer[dict[str, Any]]):
+    id = serializers.IntegerField()
+    starts_at = serializers.DateTimeField()
+    services = serializers.ListField(child=serializers.CharField())
+
+
+class CampaignMessageSerializer(serializers.ModelSerializer[Message]):
+    client = LogClientSerializer(read_only=True)
+    visit = serializers.SerializerMethodField(
+        help_text="The first visit written down within 14 days after the SMS, not cancelled."
+    )
+
+    class Meta:
+        model = Message
+        fields = ["id", "client", "recipient", "status", "error", "text", "visit"]
+        read_only_fields = fields
+
+    @extend_schema_field(BookedVisitSerializer(allow_null=True))
+    def get_visit(self, message: Message) -> dict[str, Any] | None:
+        visits: dict[int, dict[str, Any]] = self.context["visits"]
+        visit = visits.get(getattr(message, "booked_visit", None) or 0)
+        return None if visit is None else dict(BookedVisitSerializer(visit).data)
+
+
+def booked_visits(messages: list[Message]) -> dict[int, dict[str, Any]]:
+    """The visits made after these messages: when each starts and its services."""
+    visits: dict[int, dict[str, Any]] = {}
+    items = BookingItem.objects.filter(
+        booking__in={getattr(message, "booked_visit", None) for message in messages} - {None}
+    )
+    for item in items.select_related("service").order_by("starts_at", "pk"):
+        visit = visits.setdefault(
+            item.booking_id, {"id": item.booking_id, "starts_at": item.starts_at, "services": []}
+        )
+        visit["services"].append(item.service.name)
+    return visits
+
+
 class ConfirmSerializer(serializers.Serializer[None]):
     recipients = serializers.IntegerField(
         min_value=0, help_text="How many clients the person saw; 409 when it changed meanwhile."
@@ -381,6 +426,27 @@ class CampaignViewSet(
         phone = data.validated_data["phone"]
         sent = {"to": phone, "text": send_test(campaign, phone)}
         return Response(TestMessageSerializer(sent).data)
+
+    @extend_schema(
+        responses=CampaignMessageSerializer(many=True),
+        filters=False,
+        parameters=[
+            OpenApiParameter(
+                "show",
+                str,
+                enum=["booked", "failed"],
+                description="Only clients with a visit made after the SMS, or whose SMS failed.",
+            )
+        ],
+    )
+    @action(detail=True, methods=["get"], pagination_class=MessagePagination)
+    def messages(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """What happened to the SMS of each client of a confirmed campaign, by name."""
+        messages: Any = messages_with_visits(self.get_object(), request.query_params.get("show"))
+        page: list[Any] = self.paginate_queryset(messages) or []
+        context = {**self.get_serializer_context(), "visits": booked_visits(page)}
+        rows = CampaignMessageSerializer(page, many=True, context=context)
+        return self.get_paginated_response(rows.data)
 
     def current(self, campaign: Campaign) -> Response:
         """The campaign as it is after the change."""

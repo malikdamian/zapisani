@@ -11,8 +11,10 @@ from django.urls import reverse
 from bookings.models import Booking, BookingStatus
 from bookings.tests.conftest import at
 from clients.models import Client
+from core.models import Role
 from messaging.models import Campaign, CampaignStatus, Message, MessageKind, MessageStatus
 from messaging.templates import messaging_settings
+from sales.tests.conftest import visit
 
 pytestmark = pytest.mark.django_db
 
@@ -158,3 +160,69 @@ def test_the_list_needs_as_many_queries_for_many_campaigns(owner, campaign, mess
         assert len(owner.get(LIST).json()) == 5
 
     assert len(many) == len(one)
+
+
+def rows(owner, campaign, **params):
+    url = reverse("campaign-messages", kwargs={"pk": campaign.pk})
+    response = owner.get(url, params)
+    assert response.status_code == 200, response.json()
+    return response.json()["results"]
+
+
+def test_the_messages_show_the_first_visit_made_after_the_sms(owner, campaign, message, salon):
+    sent = message(campaign, text="Czesc Anna!")
+    for start in (at(16), at(10)):
+        booking = visit(salon, client=sent.client, start=start)
+        # The visit made first counts, not the one that is earlier in the calendar.
+        Booking.objects.filter(pk=booking.pk).update(
+            created_at=SENT + dt.timedelta(hours=1 if start == at(16) else 2)
+        )
+    quiet = message(campaign)
+
+    first, second = rows(owner, campaign)
+
+    assert (first["client"]["id"], first["recipient"]) == (sent.client.pk, sent.recipient)
+    assert (first["status"], first["text"]) == ("delivered", "Czesc Anna!")
+    assert dt.datetime.fromisoformat(first["visit"]["starts_at"]) == at(16)
+    assert first["visit"]["services"] == ["Manicure hybrydowy"]
+    assert (second["client"]["id"], second["visit"]) == (quiet.client.pk, None)
+
+
+def test_the_filters_match_the_numbers(owner, campaign, message):
+    came = message(campaign)
+    booked(came, dt.timedelta(days=1))
+    booked(message(campaign), dt.timedelta(days=1), BookingStatus.CANCELLED_CLIENT)
+    lost = message(campaign, MessageStatus.FAILED, error="SMSAPI error 13")
+    # She has a visit, but not because of an SMS that did not go.
+    booked(lost, dt.timedelta(days=1))
+
+    counted = results(owner, campaign)
+
+    assert [row["id"] for row in rows(owner, campaign, show="booked")] == [came.pk]
+    assert [row["id"] for row in rows(owner, campaign, show="failed")] == [lost.pk]
+    assert len(rows(owner, campaign)) == counted["recipients"]
+    assert (counted["booked"], counted["failed"]) == (1, 1)
+
+
+def test_the_log_and_its_cost_include_campaigns(owner, campaign, message):
+    message(campaign, parts=2)
+
+    log = owner.get(reverse("message-list"), {"kind": "campaign"}).json()
+    summary = owner.get(reverse("messaging-summary"), {"month": f"{SENT:%Y-%m}"}).json()
+
+    assert log["count"] == 1
+    assert (summary["sms"], summary["sms_parts"]) == (1, 2)
+
+
+def test_the_messages_need_manage_messaging(api_client_for, tenant_a, campaign):
+    reception = api_client_for(tenant_a, role=Role.RECEPTION)
+    url = reverse("campaign-messages", kwargs={"pk": campaign.pk})
+
+    assert reception.get(url).status_code == 403
+
+
+def test_another_salon_sees_no_messages(api_client_for, tenant_b, campaign, message):
+    message(campaign)
+    url = reverse("campaign-messages", kwargs={"pk": campaign.pk})
+
+    assert api_client_for(tenant_b).get(url).status_code == 404
