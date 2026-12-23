@@ -265,6 +265,7 @@
       "pendingEmpty": "Nic nie czeka na zatwierdzenie.",
       "month": "Wolne w miesiącu",
       "empty": "Nikt nie ma wolnego w tym miesiącu.",
+      "mineEmpty": "Nie masz wolnego w tym miesiącu.",
       "loadFailed": "Nie udało się wczytać urlopów.",
       "previousMonth": "Poprzedni miesiąc",
       "nextMonth": "Następny miesiąc",

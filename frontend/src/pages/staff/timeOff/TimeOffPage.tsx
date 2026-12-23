@@ -218,7 +218,11 @@ export function TimeOffPage() {
             w={180}
           />
         </Group>
-        <Rows query={list} empty={t('staff.timeOff.empty')} render={(row) => card(row)} />
+        <Rows
+          query={list}
+          empty={planner ? t('staff.timeOff.empty') : t('staff.timeOff.mineEmpty')}
+          render={(row) => card(row)}
+        />
       </Stack>
 
       <TimeOffModal
