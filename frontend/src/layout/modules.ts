@@ -1,5 +1,5 @@
 import type { PermissionEnum } from '../api/generated/model'
-import { BOOKS_VISITS, READS_CLIENTS } from '../auth/access'
+import { BOOKS_VISITS, READS_CLIENTS, READS_SCHEDULE } from '../auth/access'
 
 export type ModuleKey =
   | 'calendar'
@@ -35,7 +35,7 @@ export const modules: AppModule[] = [
     anyOf: ['manage_services', 'view_all_bookings', ...BOOKS_VISITS],
     ready: true,
   },
-  { key: 'staff', path: '/staff', ready: true },
+  { key: 'staff', path: '/staff', anyOf: ['manage_staff', ...READS_SCHEDULE], ready: true },
   {
     key: 'payroll',
     path: '/payroll',
@@ -111,6 +111,11 @@ export function menuGroups(permissions: readonly PermissionEnum[]): MenuGroup[] 
     key: group.key,
     items: group.items.flatMap((key) => items.filter((item) => item.key === key)),
   })).filter((group) => group.items.length > 0)
+}
+
+/** One page needs no menu: staff have only their calendar (UXR-8). */
+export function needsMenu(permissions: readonly PermissionEnum[]): boolean {
+  return menuGroups(permissions).flatMap((group) => group.items).length > 1
 }
 
 /** The menu item of the page address. */

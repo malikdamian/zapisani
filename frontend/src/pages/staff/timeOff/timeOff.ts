@@ -36,11 +36,13 @@ export function daysOffByCell(
 
 export const plansEveryone = (me: Me) => me.permissions.includes('edit_all_schedules')
 
+const editsOwn = (me: Me) => me.permissions.includes('edit_own_schedule')
+
 /** The people the user may request time off for: anyone active, or only herself. */
 export function requestablePeople(me: Me, people: readonly StaffMember[]): StaffMember[] {
   const active = people.filter((person) => person.is_active)
   if (plansEveryone(me)) return active
-  return active.filter((person) => person.id === me.staff_member)
+  return active.filter((person) => editsOwn(me) && person.id === me.staff_member)
 }
 
 /** Who a new request starts with: the only person, or the one chosen before in Grafik. */
@@ -58,6 +60,8 @@ export function canCancel(me: Me, row: TimeOff, today: string): boolean {
   if (row.status !== 'requested' && row.status !== 'approved') return false
   if (plansEveryone(me)) return true
   return (
-    me.staff_member === row.staff_member && (row.status === 'requested' || row.first_day > today)
+    editsOwn(me) &&
+    me.staff_member === row.staff_member &&
+    (row.status === 'requested' || row.first_day > today)
   )
 }

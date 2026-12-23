@@ -354,12 +354,24 @@ export type CalendarEvent = VisitEvent & {
   icons: TileIcon[]
 }
 
+/** A visit for a person who does not see its details: every visit that takes place looks the same,
+ * and only cancelled ones and no-shows stand out (UXR-8). */
+export function plainVisit(booking: Booking): Booking {
+  return isActive(booking.status) ? { ...booking, status: 'scheduled' } : booking
+}
+
 /** What a tile says with small icons (UX-3), the most important first. */
 export const TILE_ICONS = ['alert', 'overdue', 'firstVisit', 'note', 'confirmed', 'paid'] as const
 export type TileIcon = (typeof TILE_ICONS)[number]
 const MAX_ICONS = 3
 
-export function tileIcons(booking: Booking, now: Date, short = false): TileIcon[] {
+/** Without the visit's details only the alert (UXR-8). */
+export function tileIcons(
+  booking: Booking,
+  now: Date,
+  { short = false, details = true } = {},
+): TileIcon[] {
+  if (!details) return booking.client_info.alert ? ['alert'] : []
   const active = isActive(booking.status)
   const open = booking.status === 'scheduled' || booking.status === 'confirmed'
   const end = visitEnd(booking)

@@ -8,7 +8,7 @@ import { Link, Navigate, Outlet } from 'react-router'
 
 import { findsClients } from '../auth/access'
 import { useCurrentUser } from '../auth/useMe'
-import { startPath } from './modules'
+import { needsMenu, startPath } from './modules'
 import { QuickSearch } from './QuickSearch'
 import { SideMenu } from './SideMenu'
 import { UserMenu } from './UserMenu'
@@ -43,41 +43,50 @@ export function AppLayout() {
   }
   const isPhone = useMediaQuery('(max-width: 48em)') ?? false
   const rail = menuHidden && !isPhone
+  const hasMenu = needsMenu(me.permissions)
 
   return (
     <AppShell
       header={{ height: 60 }}
-      navbar={{
-        width: menuHidden ? 60 : 230,
-        breakpoint: 'sm',
-        collapsed: { mobile: !menuOpened },
-      }}
+      navbar={
+        hasMenu
+          ? {
+              width: menuHidden ? 60 : 230,
+              breakpoint: 'sm',
+              collapsed: { mobile: !menuOpened },
+            }
+          : undefined
+      }
       padding="lg"
     >
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
-            <Burger
-              opened={menuOpened}
-              onClick={menu.toggle}
-              hiddenFrom="sm"
-              size="sm"
-              aria-label={t('shell.toggleMenu')}
-            />
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              visibleFrom="sm"
-              aria-label={t(menuHidden ? 'shell.showMenu' : 'shell.hideMenu')}
-              aria-pressed={!menuHidden}
-              onClick={toggleMenu}
-            >
-              {menuHidden ? (
-                <IconLayoutSidebarLeftExpand size={16} />
-              ) : (
-                <IconLayoutSidebarLeftCollapse size={16} />
-              )}
-            </ActionIcon>
+            {hasMenu && (
+              <>
+                <Burger
+                  opened={menuOpened}
+                  onClick={menu.toggle}
+                  hiddenFrom="sm"
+                  size="sm"
+                  aria-label={t('shell.toggleMenu')}
+                />
+                <ActionIcon
+                  variant="subtle"
+                  color="gray"
+                  visibleFrom="sm"
+                  aria-label={t(menuHidden ? 'shell.showMenu' : 'shell.hideMenu')}
+                  aria-pressed={!menuHidden}
+                  onClick={toggleMenu}
+                >
+                  {menuHidden ? (
+                    <IconLayoutSidebarLeftExpand size={16} />
+                  ) : (
+                    <IconLayoutSidebarLeftCollapse size={16} />
+                  )}
+                </ActionIcon>
+              </>
+            )}
             <UnstyledButton
               data-touch
               component={Link}
@@ -100,9 +109,11 @@ export function AppLayout() {
         </Group>
       </AppShell.Header>
 
-      <AppShell.Navbar p={rail ? 'xs' : 'sm'}>
-        <SideMenu rail={rail} onOpen={menu.close} />
-      </AppShell.Navbar>
+      {hasMenu && (
+        <AppShell.Navbar p={rail ? 'xs' : 'sm'}>
+          <SideMenu rail={rail} onOpen={menu.close} />
+        </AppShell.Navbar>
+      )}
 
       {/* On a phone the page's main button covers the bottom corner; the page can scroll past it. */}
       <AppShell.Main bg="var(--app-background)" pb={{ base: 80, sm: 'lg' }}>

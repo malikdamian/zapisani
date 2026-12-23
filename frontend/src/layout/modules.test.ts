@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { PermissionEnum } from '../api/generated/model'
-import { activeMenuItem, hasAllPermissions, menuGroups, startPath, visibleModules } from './modules'
+import {
+  activeMenuItem,
+  hasAllPermissions,
+  menuGroups,
+  needsMenu,
+  startPath,
+  visibleModules,
+} from './modules'
 
 const keys = (permissions: PermissionEnum[]) => visibleModules(permissions).map(({ key }) => key)
 
@@ -10,9 +17,17 @@ describe('visibleModules', () => {
     expect(keys(Object.values(PermissionEnum))).toHaveLength(11)
   })
 
-  it('leaves staff only the calendar and their schedule by default', () => {
-    expect(keys([])).toEqual(['calendar', 'staff'])
+  it('leaves staff only the calendar by default', () => {
+    expect(keys([])).toEqual(['calendar'])
+    expect(keys(['view_own_earnings'])).toEqual(['calendar'])
   })
+
+  it.each<PermissionEnum>(['edit_own_schedule', 'view_all_schedules', 'manage_staff'])(
+    'opens the team module with %s',
+    (permission) => {
+      expect(keys([permission])).toContain('staff')
+    },
+  )
 
   it.each<PermissionEnum>(['manage_settings', 'manage_staff'])(
     'shows settings with %s',
@@ -66,9 +81,15 @@ describe('menuGroups', () => {
     })
   })
 
-  it('gives staff "Mój grafik" instead of the team', () => {
-    expect(menu([])).toEqual({ daily: ['calendar'], salon: ['mySchedule'] })
-    expect(menu(['manage_own_bookings', 'close_visits'])).toEqual({
+  it('gives staff no menu until they can open a second page', () => {
+    expect(menu([])).toEqual({ daily: ['calendar'] })
+    expect(needsMenu([])).toBe(false)
+    expect(needsMenu(['edit_own_schedule'])).toBe(true)
+    expect(needsMenu(Object.values(PermissionEnum))).toBe(true)
+  })
+
+  it('gives "Mój grafik" instead of the team to who edits only her own schedule', () => {
+    expect(menu(['edit_own_schedule', 'manage_own_bookings', 'close_visits'])).toEqual({
       daily: ['calendar'],
       salon: ['services', 'mySchedule'],
     })
@@ -84,7 +105,7 @@ describe('menuGroups', () => {
   it('shows Kasa only with cash_desk, and messages only to those who manage them', () => {
     expect(menu(['view_finance']).daily).toEqual(['calendar', 'vouchers'])
     expect(menu(['manage_messaging']).salon).toContain('messages')
-    expect(menu(['manage_clients']).salon).not.toContain('messages')
+    expect(menu(['manage_clients'])).toEqual({ daily: ['calendar', 'clients'] })
   })
 
   it('marks the item of the page', () => {

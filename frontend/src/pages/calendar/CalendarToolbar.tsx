@@ -81,14 +81,16 @@ type Props = {
   everyone: boolean
   /** One row on a tablet in portrait, with the rarer tools in a menu (UXR-2). */
   tablet: boolean
+  /** Whether the user sees the visits' states, which the filter and the legend are about. */
+  details: boolean
   bookable: boolean
   /** Absent when the user may not add blocks. */
   onBlock?: () => void
 }
 
 export function CalendarToolbar(props: Props) {
-  const { date, onDate, prefs, onPrefs, people, person, everyone, tablet, bookable, onBlock } =
-    props
+  const { date, onDate, prefs, onPrefs, people, person, everyone, tablet } = props
+  const { details, bookable, onBlock } = props
   const { t } = useTranslation()
   const [first, last] = viewRange(date, prefs.view)
   const month = prefs.view === 'month'
@@ -152,7 +154,7 @@ export function CalendarToolbar(props: Props) {
         {everyone && month && (
           <MonthPeople people={people} prefs={prefs} onPrefs={onPrefs} width={width} />
         )}
-        {!month && !tablet && (
+        {!month && !tablet && details && (
           <StatusFilterButton filter={prefs.filter} onChange={(filter) => onPrefs({ filter })} />
         )}
         {!month && (
@@ -181,21 +183,27 @@ export function CalendarToolbar(props: Props) {
             { value: 'month', label: t('calendar.month') },
           ]}
         />
-        {tablet && !month && (
-          <MoreTools prefs={prefs} onPrefs={onPrefs} bookable={bookable} onBlock={onBlock} />
+        {tablet && !month && (details || onBlock) && (
+          <MoreTools
+            prefs={prefs}
+            onPrefs={onPrefs}
+            details={details}
+            bookable={bookable}
+            onBlock={onBlock}
+          />
         )}
       </Group>
     </Group>
   )
 }
 
-type MoreToolsProps = Pick<Props, 'prefs' | 'onPrefs' | 'bookable' | 'onBlock'>
+type MoreToolsProps = Pick<Props, 'prefs' | 'onPrefs' | 'details' | 'bookable' | 'onBlock'>
 
 /** What the laptop has as buttons of their own: a block, the status filter and the legend. */
-function MoreTools({ prefs, onPrefs, bookable, onBlock }: MoreToolsProps) {
+function MoreTools({ prefs, onPrefs, details, bookable, onBlock }: MoreToolsProps) {
   const { t } = useTranslation()
   const [legend, setLegend] = useState(false)
-  const filtered = prefs.filter !== 'all'
+  const filtered = details && prefs.filter !== 'all'
   return (
     <>
       <Menu position="bottom-end" withinPortal>
@@ -216,29 +224,31 @@ function MoreTools({ prefs, onPrefs, bookable, onBlock }: MoreToolsProps) {
         </Menu.Target>
         <Menu.Dropdown>
           {onBlock && (
+            <Menu.Item leftSection={<IconLock size={16} />} onClick={onBlock}>
+              {t('blocks.add')}
+            </Menu.Item>
+          )}
+          {details && (
             <>
-              <Menu.Item leftSection={<IconLock size={16} />} onClick={onBlock}>
-                {t('blocks.add')}
-              </Menu.Item>
+              {onBlock && <Menu.Divider />}
+              <Menu.Label>{t('calendar.filter.label')}</Menu.Label>
+              {STATUS_FILTERS.map((item) => (
+                <Menu.Item
+                  key={item}
+                  role="menuitemradio"
+                  aria-checked={item === prefs.filter}
+                  rightSection={item === prefs.filter ? <IconCheck size={16} /> : undefined}
+                  onClick={() => onPrefs({ filter: item })}
+                >
+                  {t(`calendar.filters.${item}`)}
+                </Menu.Item>
+              ))}
               <Menu.Divider />
+              <Menu.Item leftSection={<IconHelp size={16} />} onClick={() => setLegend(true)}>
+                {t('calendar.legend.open')}
+              </Menu.Item>
             </>
           )}
-          <Menu.Label>{t('calendar.filter.label')}</Menu.Label>
-          {STATUS_FILTERS.map((item) => (
-            <Menu.Item
-              key={item}
-              role="menuitemradio"
-              aria-checked={item === prefs.filter}
-              rightSection={item === prefs.filter ? <IconCheck size={16} /> : undefined}
-              onClick={() => onPrefs({ filter: item })}
-            >
-              {t(`calendar.filters.${item}`)}
-            </Menu.Item>
-          ))}
-          <Menu.Divider />
-          <Menu.Item leftSection={<IconHelp size={16} />} onClick={() => setLegend(true)}>
-            {t('calendar.legend.open')}
-          </Menu.Item>
         </Menu.Dropdown>
       </Menu>
       <Modal opened={legend} onClose={() => setLegend(false)} title={t('calendar.legend.help')}>

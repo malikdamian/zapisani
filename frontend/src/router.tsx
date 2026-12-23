@@ -307,13 +307,10 @@ export const router = createBrowserRouter([
                   { index: true, element: <ComingSoonPage moduleKey={module.key} /> },
                 ],
               })),
-              {
-                path: '/my-earnings',
-                lazy: {
-                  Component: async () =>
-                    (await import('./pages/payroll/MyEarningsPage')).MyEarningsPage,
-                },
-              },
+              tabRoute(
+                { path: '/my-earnings', anyOf: ['view_own_earnings'] },
+                async () => (await import('./pages/payroll/MyEarningsPage')).MyEarningsPage,
+              ),
               // Stanowiska was a module of its own before the menu was grouped (UX-2).
               {
                 path: '/stations',

@@ -55,7 +55,7 @@ export function UserMenu() {
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Label>{me.email}</Menu.Label>
-          {me.staff_member != null && (
+          {me.staff_member != null && me.permissions.includes('view_own_earnings') && (
             <Menu.Item onClick={() => void navigate('/my-earnings')}>
               {t('payroll.mine.menu')}
             </Menu.Item>
