@@ -17,7 +17,9 @@ export const PERMISSION_GROUPS = [
   {
     key: 'bookings',
     permissions: [
+      'view_all_bookings',
       'manage_own_bookings',
+      'close_visits',
       'manage_all_bookings',
       'override_booking_rules',
       'correct_bookings',

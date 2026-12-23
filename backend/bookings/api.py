@@ -1,4 +1,5 @@
 import datetime as dt
+from collections.abc import Callable
 from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -36,8 +37,13 @@ from core.api import (
     TenantScopedViewSetMixin,
 )
 from core.history import HistoryEntry, entries_from_rows, history_entries
-from core.models import Perm
-from core.permissions import current_membership
+from core.models import Membership, Perm
+from core.permissions import (
+    current_membership,
+    finds_clients,
+    reads_clients,
+    sees_visit_details,
+)
 from core.tenancy import request_membership
 from sales.models import Sale, SaleItem, SaleMethod, SalePayment
 from scheduling.blocks import Occurrence
@@ -46,7 +52,14 @@ from services.models import Resource, Service
 from staff.models import StaffMember
 
 from . import rules
-from .clients import LastService, VisitSummary, last_services, next_visits, summary
+from .clients import (
+    LastService,
+    VisitSummary,
+    last_services,
+    next_visits,
+    previous_treatments,
+    summary,
+)
 from .models import (
     Booking,
     BookingItem,
@@ -65,6 +78,7 @@ from .visits import (
     change_status,
     create_visit,
     update_visit,
+    visible_visits,
 )
 
 # The longest range the calendar asks for at once: the six weeks of a month grid.
@@ -75,16 +89,28 @@ QUICK_SEARCH_LIMIT = 8
 
 
 class CanBook(BasePermission):
-    """Everyone sees the calendar; booking needs ``manage_own_bookings`` or
-    ``manage_all_bookings`` (which visits exactly is checked in ``visits.check_may_change``)."""
+    """Everyone sees visits, at least their own (``visits.visible_visits``); booking needs
+    ``manage_own_bookings`` or ``manage_all_bookings`` (which visits exactly is checked in
+    ``visits.check_may_change``)."""
+
+    READING: dict[str, Callable[[Membership], bool]] = {
+        "summary": reads_clients,
+        "quick_search": finds_clients,
+        "last_services": finds_clients,
+        "history": sees_visit_details,
+    }
 
     def has_permission(self, request: Request, view: APIView) -> bool:
-        if request.method in SAFE_METHODS:
-            return True
         membership = request_membership(request)
-        return membership is not None and (
-            membership.has_perm(Perm.MANAGE_OWN_BOOKINGS)
-            or membership.has_perm(Perm.MANAGE_ALL_BOOKINGS)
+        if membership is None:
+            return False
+        name = getattr(view, "action", None) or ""
+        if name in self.READING:
+            return self.READING[name](membership)
+        if request.method in SAFE_METHODS and name != "free_slots":
+            return True
+        return membership.has_perm(Perm.MANAGE_OWN_BOOKINGS) or membership.has_perm(
+            Perm.MANAGE_ALL_BOOKINGS
         )
 
 
@@ -115,6 +141,9 @@ class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
             "price_max",
         ]
         read_only_fields = fields
+        extra_kwargs = {
+            "price": {"allow_null": True, "help_text": "Null for whoever only does it."}
+        }
 
 
 class BookingSalePaymentSerializer(serializers.Serializer[SalePayment]):
@@ -214,6 +243,17 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "first_visit",
         ]
         read_only_fields = fields
+
+    def to_representation(self, instance: Booking) -> dict[str, Any]:
+        """Without the right to details: no phone, prices or payment (UXR-4)."""
+        data: dict[str, Any] = super().to_representation(instance)
+        membership = request_membership(self.context.get("request"))
+        if membership is None or not sees_visit_details(membership):
+            data["client_info"]["phone"] = ""
+            data["sale"] = None
+            for item in data["items"]:
+                item["price"] = item["price_max"] = None
+        return data
 
     def get_first_visit(self, booking: Booking) -> bool:
         marked: bool | None = getattr(booking, "first_visit", None)
@@ -419,12 +459,23 @@ class LastServiceSerializer(serializers.Serializer[LastService]):
     )
 
 
+class TreatmentSerializer(serializers.Serializer[Booking]):
+    starts_at = serializers.DateTimeField(source="first_start")
+    services = serializers.SerializerMethodField(help_text="Names, in the order of the visit.")
+
+    def get_services(self, booking: Booking) -> list[str]:
+        return [item.service.name for item in booking.items.all()]
+
+
 class VisitSummarySerializer(serializers.Serializer[VisitSummary]):
     next_visit = serializers.DateTimeField(allow_null=True)
     completed = serializers.IntegerField()
     no_shows = serializers.IntegerField()
     spent = serializers.DecimalField(
-        max_digits=10, decimal_places=2, help_text="Prices of completed visits."
+        max_digits=10,
+        decimal_places=2,
+        allow_null=True,
+        help_text="Prices of completed visits; null without view_finance.",
     )
 
 
@@ -563,7 +614,7 @@ class BookingViewSet(
     filterset_class = BookingFilter
 
     def get_queryset(self) -> QuerySet[Booking]:
-        bookings = super().get_queryset()
+        bookings = visible_visits(current_membership(self.request), super().get_queryset())
         if self.action == "list":
             bookings = (
                 bookings.exclude(status=BookingStatus.DELETED)
@@ -677,6 +728,13 @@ class BookingViewSet(
         entries = visit_history(self.get_object())
         return Response([HistoryEntrySerializer(entry).data for entry in entries])
 
+    @extend_schema(request=None, responses=TreatmentSerializer(many=True), filters=False)
+    @action(detail=True, methods=["get"], url_path="previous-treatments", pagination_class=None)
+    def previous_treatments(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """What the client had done on her last visits, for whoever does this one."""
+        visits = previous_treatments(self.get_object())
+        return Response([TreatmentSerializer(visit).data for visit in visits])
+
     @extend_schema(
         parameters=[CalendarQuerySerializer],
         responses=BookingSerializer(many=True),
@@ -689,8 +747,9 @@ class BookingViewSet(
         query = CalendarQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         values = query.validated_data
-        tenant = current_membership(request).tenant
-        bookings = Booking.objects.for_tenant(tenant)
+        membership = current_membership(request)
+        tenant = membership.tenant
+        bookings = visible_visits(membership, Booking.objects.for_tenant(tenant))
         if "changed_since" in values:
             bookings = bookings.filter(updated_at__gt=values["changed_since"])
         else:
@@ -730,7 +789,10 @@ class BookingViewSet(
             data=request.query_params, context=self.get_serializer_context()
         )
         query.is_valid(raise_exception=True)
-        return Response(VisitSummarySerializer(summary(query.validated_data["client"])).data)
+        counters = summary(query.validated_data["client"])
+        if not current_membership(request).has_perm(Perm.VIEW_FINANCE):
+            counters.spent = None
+        return Response(VisitSummarySerializer(counters).data)
 
     @extend_schema(
         parameters=[ClientQuerySerializer],

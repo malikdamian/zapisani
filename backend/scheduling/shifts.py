@@ -18,6 +18,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from core.models import Membership, Perm, Tenant
+from core.permissions import sees_everyone
 from staff.models import StaffMember
 
 from .models import WorkShift
@@ -44,6 +45,17 @@ def sees_all_schedules(membership: Membership) -> bool:
     return membership.has_perm(Perm.VIEW_ALL_SCHEDULES) or membership.has_perm(
         Perm.EDIT_ALL_SCHEDULES
     )
+
+
+def own_people(membership: Membership) -> set[int]:
+    """The member as a staff member; empty when the account is linked to nobody."""
+    people = StaffMember.objects.for_tenant(membership.tenant).filter(membership=membership)
+    return set(people.values_list("pk", flat=True))
+
+
+def sees_whole_calendar(membership: Membership) -> bool:
+    """Whoever books or plans for others sees everyone's hours and blocks in the calendar."""
+    return sees_everyone(membership) or sees_all_schedules(membership)
 
 
 def visible_shifts(membership: Membership, shifts: QuerySet[WorkShift]) -> QuerySet[WorkShift]:

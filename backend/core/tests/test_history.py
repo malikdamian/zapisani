@@ -14,12 +14,6 @@ from tests_support.models import Note, NoteCategory
 pytestmark = pytest.mark.django_db
 
 
-STAFF_FLAGS = (
-    "Edycja własnego grafiku, Obsługa kasy, Zarządzanie klientami, Zapisywanie i zmiana własnych "
-    "wizyt"
-)
-
-
 def history(client, membership):
     return client.get(reverse("membership-history", kwargs={"pk": membership.pk}))
 
@@ -53,9 +47,12 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
         "Nadane uprawnienia": (
             None,
             "Podgląd finansów, Zarządzanie finansami, Podgląd zarobków wszystkich osób, "
+            "Edycja własnego grafiku, "
             "Podgląd grafików wszystkich osób, Edycja grafików wszystkich osób, "
             "Zarządzanie zespołem i uprawnieniami, "
-            "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych, "
+            "Zarządzanie usługami, Zarządzanie ustawieniami, Eksport danych, Obsługa kasy, "
+            "Rozliczanie wizyt i vouchery, Podgląd wizyt wszystkich osób i klientów, "
+            "Zarządzanie klientami, Zapisywanie i zmiana własnych wizyt, "
             "Zapisywanie i zmiana wizyt wszystkich osób, Zapisywanie wizyt mimo ostrzeżeń, "
             "Poprawianie zakończonych wizyt, Zarządzanie SMS i e-mailami",
         ),
@@ -63,22 +60,21 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
     assert changes(entries[1]) == {
         "Użytkownik": (None, "ewa@example.com"),
         "Rola": (None, "Pracownik"),
-        "Nadane uprawnienia": (None, STAFF_FLAGS),
     }
 
 
 def test_permission_changes_show_the_flags_given_and_taken_away(
     owner_client, make_member, tenant_a
 ):
-    membership = Membership.objects.get(user=make_member(tenant_a, role=Role.STAFF))
-    membership.set_permissions([Perm.VIEW_FINANCE])
+    membership = Membership.objects.get(user=make_member(tenant_a, role=Role.RECEPTION))
+    membership.set_permissions({*membership.permissions, Perm.VIEW_FINANCE} - {Perm.CASH_DESK})
     membership.save()
 
     latest = history(owner_client, membership).json()[0]
 
     assert changes(latest) == {
         "Nadane uprawnienia": (None, "Podgląd finansów"),
-        "Odebrane uprawnienia": (None, STAFF_FLAGS),
+        "Odebrane uprawnienia": (None, "Obsługa kasy"),
     }
 
 

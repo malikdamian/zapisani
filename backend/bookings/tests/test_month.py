@@ -6,7 +6,7 @@ import pytest
 from django.urls import reverse
 from rest_framework.test import APIClient
 
-from core.models import Membership, Role
+from core.models import Membership, Perm, Role
 from scheduling.models import (
     BlockKind,
     CalendarBlock,
@@ -129,7 +129,8 @@ def test_time_off_shows_without_hours_and_its_kind_only_to_who_may_see_it(
     owner, salon, api_client_for, tenant_a
 ):
     away(salon, salon.ania)
-    colleague = api_client_for(tenant_a, role=Role.STAFF)
+    colleague = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.VIEW_ALL_BOOKINGS])
+    nobody = api_client_for(tenant_a, role=Role.STAFF)
     herself = api_client_for(tenant_a, role=Role.STAFF)
     salon.ania.membership = Membership.objects.get(user=herself.user, tenant=tenant_a)
     salon.ania.save()
@@ -142,6 +143,7 @@ def test_time_off_shows_without_hours_and_its_kind_only_to_who_may_see_it(
     assert for_owner["absence_kind"] == for_herself["absence_kind"] == "sick_leave"
     assert for_colleague["absent"] is True
     assert for_colleague["absence_kind"] is None
+    assert people(month(nobody).json()) == {}
 
 
 def test_a_closed_day_has_its_name_and_no_opening_hours(owner, salon):

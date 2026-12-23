@@ -17,6 +17,8 @@
  * * `manage_settings` - Manage settings
  * * `export_data` - Export data
  * * `cash_desk` - Use the cash desk
+ * * `close_visits` - Check out visits and use vouchers
+ * * `view_all_bookings` - See everyone's visits and all clients
  * * `manage_clients` - Manage clients
  * * `manage_own_bookings` - Book and change own visits
  * * `manage_all_bookings` - Book and change everyone's visits
@@ -40,6 +42,8 @@ export const PermissionEnum = {
   manage_settings: 'manage_settings',
   export_data: 'export_data',
   cash_desk: 'cash_desk',
+  close_visits: 'close_visits',
+  view_all_bookings: 'view_all_bookings',
   manage_clients: 'manage_clients',
   manage_own_bookings: 'manage_own_bookings',
   manage_all_bookings: 'manage_all_bookings',

@@ -35,7 +35,7 @@ from core.api import (
 )
 from core.models import Perm, Tenant, User
 from core.ordering import next_position
-from core.permissions import HasPerm, current_membership
+from core.permissions import HasPerm, ReadsClients, current_membership
 from core.tenancy import request_tenant
 from finance.exports import XLSX_TYPE, file_response
 from finance.recurring import tenant_today
@@ -500,7 +500,7 @@ class ClientViewSet(
         "tags", "consents__recorded_by"
     )
     serializer_class = ClientSerializer
-    permission_classes = CLIENT_PERMISSIONS
+    permission_classes = [*CLIENT_PERMISSIONS, ReadsClients]
     pagination_class = ClientPagination
     filter_backends = [DjangoFilterBackend]
     filterset_class = ClientFilter

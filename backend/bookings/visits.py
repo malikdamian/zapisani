@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from django.db import IntegrityError, OperationalError, connection, transaction
+from django.db.models import QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from psycopg.errors import DeadlockDetected
@@ -13,6 +14,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from clients.models import Client
 from core.models import Membership, Perm, User
+from core.permissions import sees_everyone
 from messaging.visit_changes import after_move, after_salon_cancel
 
 from .models import (
@@ -81,6 +83,14 @@ class VisitChanges:
     client: Client | None = None
     items: Sequence[ItemRequest] | None = None
     note: str | None = None
+
+
+def visible_visits[Q: QuerySet[Booking]](membership: Membership, bookings: Q) -> Q:
+    """Everyone's visits, or only those with a service of the member's own."""
+    if sees_everyone(membership):
+        return bookings
+    own = BookingItem.objects.filter(staff_member__membership=membership)
+    return bookings.filter(pk__in=own.values("booking_id"))
 
 
 def check_may_change(
@@ -282,7 +292,7 @@ def _check_may_price(membership: Membership, booking: Booking) -> None:
     people = {request.staff_member.pk for request in current}
     own = getattr(membership, "staff_member", None)
     closes_own = (
-        membership.has_perm(Perm.CASH_DESK)
+        membership.has_perm(Perm.CLOSE_VISITS)
         and membership.has_perm(Perm.MANAGE_OWN_BOOKINGS)
         and own is not None
         and not people - {own.pk}

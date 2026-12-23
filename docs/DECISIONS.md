@@ -377,28 +377,40 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   with a warning), so a later price rise does not cost the client.
 - Expired vouchers cannot be used; `manage_finance` extends or voids them and enters paper
   vouchers sold before the switch-over (no sale, no revenue).
-- Selling and using vouchers needs `cash_desk`.
+- Using vouchers, and selling them with a visit, needs `close_visits`; selling one without a visit
+  also needs `cash_desk`. The sums above the list need `view_finance`.
 
 ## Roles and permissions
 - Roles: owner, manager, reception, staff. The role gives default permission flags; the owner (or anyone
   with `manage_staff`) changes them for each person.
 - Flags: `view_finance`, `manage_finance`, `view_all_earnings`, `edit_own_schedule`,
   `view_all_schedules`, `edit_all_schedules`, `manage_staff`, `manage_services`, `manage_settings`,
-  `export_data`, `cash_desk`, `manage_clients`, `manage_own_bookings`, `manage_all_bookings`,
+  `export_data`, `cash_desk`, `close_visits` (check out visits and use vouchers),
+  `view_all_bookings` (everyone's visits and all clients), `manage_clients`,
+  `manage_own_bookings`, `manage_all_bookings`,
   `override_booking_rules`, `correct_bookings`, `delete_bookings`, `manage_messaging` (step 5),
   `remove_client_data`.
   Modules add their own flags when they are built.
 - Defaults: the owner has all flags, the manager all but `delete_bookings` (deleting a visit made
-  by mistake is for the owner) and `remove_client_data` (it cannot be undone); reception `edit_own_schedule`, `view_all_schedules`
-  (it books visits for everyone), `cash_desk`, `manage_clients`, `manage_own_bookings` and
-  `manage_all_bookings`; staff `edit_own_schedule`, `manage_clients`, `manage_own_bookings` and
-  `cash_desk` (they close their own visits; `cash_desk` opens only today's Kasa, never Finance;
-  no finance access, only their own earnings). A data migration gives existing staff `cash_desk`.
-- Everyone in the salon sees all clients and the whole calendar; the flags decide who may change
-  them. Visits in the past can be changed only with `manage_all_bookings`.
-- The calendar shows every person's working hours to everyone, because staff book and cover for
-  each other. An absence shows there as "Nieobecność"; only `edit_all_schedules` and the person
-  herself see its kind. `view_all_schedules` limits only the month schedule (Grafik) and the
+  by mistake is for the owner) and `remove_client_data` (it cannot be undone); reception
+  `edit_own_schedule`, `view_all_schedules` (it books visits for everyone), `cash_desk`,
+  `close_visits`, `view_all_bookings`, `manage_clients`, `manage_own_bookings` and
+  `manage_all_bookings`; staff have none (UXR-4, 2026-12-23, until the salon confirms).
+- Staff see the smallest view by default: their own visits, shifts and blocks (also the whole
+  team's blocks), read-only. In a visit they see what the service needs: the time, service, station,
+  the client's name, "Ważna informacja", the note and her previous treatments (dates and
+  services), but no phone, price, history or messages. They request and cancel their own time off
+  and see their own earnings; neither needs a flag. The API enforces all of it.
+- More is switched on for one person: `manage_own_bookings` with `close_visits` lets her book and
+  check out her own visits, with the client's phone and prices, and without Kasa. She finds
+  clients by name or phone when booking; the client list and card need `view_all_bookings`,
+  `manage_all_bookings` or `manage_clients`.
+- Everyone's visits need `view_all_bookings` or `manage_all_bookings`. Visits in the past can be
+  changed only with `manage_all_bookings`.
+- What a client spent in total and the sums of vouchers need `view_finance`, also for reception.
+- The calendar shows everyone's working hours to whoever sees everyone's visits or schedules;
+  others see their own. An absence shows there as "Nieobecność"; only `edit_all_schedules` and the
+  person herself see its kind. `view_all_schedules` limits only the month schedule (Grafik) and the
   time-off list.
 - Rules: the owner always has every flag and nobody can change the owner's account; nobody changes their
   own role, flags or status; a person can give or take away only the flags they have.
@@ -416,8 +428,8 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   totals; "copy week" and "copy previous month" create shifts. A shift must fit the opening
   hours of its day and cannot fall on a closed day; a person has no overlapping shifts.
 - In the month schedule, `view_all_schedules` or `edit_all_schedules` sees everyone's shifts and
-  days off; others see only their own (the calendar shows everyone's hours, see Roles and
-  permissions). Staff edit their own row (`edit_own_schedule`); `edit_all_schedules` edits everyone's. Approving
+  days off; others see only their own. `edit_own_schedule` edits one's own row (off for staff by
+  default); `edit_all_schedules` edits everyone's. Approving
   schedule changes and locking a published month are not built (history of changes is enough).
 - Time off: whole days, kind (vacation, sick leave, other), status (requested, approved,
   rejected, cancelled). Whether it needs approval is a business setting, on by default; with it
@@ -438,8 +450,9 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   (e.g. the last 4 digits). The same search runs in the quick search box in the header (W73).
 - The alert ("Ważna informacja") is shown in full on the client card, in the new visit form, in
   the visit details and as an icon on the calendar tile.
-- The alert and notes may hold health information (special category data under RODO). Every
-  logged-in person of the salon sees them, because staff need them during the visit; nobody
+- The alert and notes may hold health information (special category data under RODO). Whoever sees
+  the visit sees the alert, because staff need it during the visit; the client card needs the
+  right to clients (see Roles and permissions). Nobody
   outside the business does. No log of who opened a card in the MVP.
 - Tags (`ClientTag`, many-to-many) replace the groups from Beautymanago.
 - Consents (`ClientConsent`): SMS and e-mail × notifications and marketing, each separate. Every
@@ -530,7 +543,7 @@ CalendarBlockException, Voucher, MessageTemplate, MessageLog.
   the repository.
 - Module "SMS i e-mail" (tabs Wiadomości, Promocje, Szablony, Ustawienia) needs `manage_messaging`
   (owner and manager by default). Anyone who can change a visit can send a manual message about it;
-  anyone who sees a visit sees its messages.
+  anyone who sees a visit with the client's phone sees its messages.
 
 ## SMS campaigns
 - One SMS to chosen clients ("Promocje" tab of SMS i e-mail), for whoever has `manage_messaging`.

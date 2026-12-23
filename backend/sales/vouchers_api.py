@@ -50,7 +50,12 @@ class VoucherPermission(BasePermission):
             return False
         if getattr(view, "action", None) in ("create", "partial_update", "void"):
             return membership.has_perm(Perm.MANAGE_FINANCE)
-        return membership.has_perm(Perm.CASH_DESK) or membership.has_perm(Perm.VIEW_FINANCE)
+        if getattr(view, "action", None) == "summary":
+            return membership.has_perm(Perm.VIEW_FINANCE)
+        return any(
+            membership.has_perm(perm)
+            for perm in (Perm.CLOSE_VISITS, Perm.CASH_DESK, Perm.VIEW_FINANCE)
+        )
 
 
 def _today(serializer: BaseSerializer[Any]) -> dt.date:

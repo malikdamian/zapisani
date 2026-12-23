@@ -139,7 +139,7 @@ def visit_day(booking: Booking) -> dt.date:
 
 
 def check_may_close(membership: Membership, booking: Booking) -> None:
-    """Closing needs ``cash_desk`` (checked by the view) and the right to the visit's people.
+    """Closing needs ``close_visits`` (checked by the view) and the right to the visit's people.
     A visit in the past may be closed: that is when visits are closed."""
     if membership.has_perm(Perm.MANAGE_ALL_BOOKINGS):
         return

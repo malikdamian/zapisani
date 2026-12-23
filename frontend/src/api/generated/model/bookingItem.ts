@@ -21,8 +21,12 @@ export interface BookingItem {
   readonly starts_at: string
   readonly ends_at: string
   readonly duration_minutes: number
-  /** @pattern ^-?\d{0,6}(?:\.\d{0,2})?$ */
-  readonly price: string
+  /**
+   * Null for whoever only does it.
+   * @nullable
+   * @pattern ^-?\d{0,6}(?:\.\d{0,2})?$
+   */
+  readonly price: string | null
   /**
    * @nullable
    * @pattern ^-?\d{0,6}(?:\.\d{0,2})?$

@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
-from django.db.models import Count, Prefetch, Q, Sum
+from django.db.models import Count, Min, Prefetch, Q, Sum
 from django.utils import timezone
 
 from clients.merge import on_merge
@@ -17,6 +17,7 @@ from sales.models import SaleItem
 from .models import Booking, BookingItem, BookingStatus
 
 UPCOMING = (BookingStatus.SCHEDULED, BookingStatus.CONFIRMED)
+TREATMENTS = 10
 
 
 @dataclass
@@ -25,7 +26,7 @@ class VisitSummary:
     completed: int
     no_shows: int
     # Sales not voided, plus the prices of visits completed before checkout existed.
-    spent: Decimal
+    spent: Decimal | None
 
 
 def next_visits(
@@ -45,6 +46,23 @@ def next_visits(
     for item in items:
         found.setdefault(item.booking.client_id, item)
     return found
+
+
+def previous_treatments(booking: Booking) -> list[Booking]:
+    """The client's latest completed visits before this one, whoever did them."""
+    start = booking.items.aggregate(start=Min("starts_at"))["start"]
+    visits = (
+        Booking.objects.filter(
+            tenant=booking.tenant, client=booking.client, status=BookingStatus.COMPLETED
+        )
+        .exclude(pk=booking.pk)
+        .annotate(first_start=Min("items__starts_at"))
+    )
+    if start is not None:
+        visits = visits.filter(first_start__lt=start)
+    return list(
+        visits.order_by("-first_start", "-pk").prefetch_related("items__service")[:TREATMENTS]
+    )
 
 
 def summary(client: Client, now: dt.datetime | None = None) -> VisitSummary:

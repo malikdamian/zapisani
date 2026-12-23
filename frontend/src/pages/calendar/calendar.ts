@@ -546,7 +546,7 @@ export function visitPrice(booking: Pick<Booking, 'items'> & Partial<Pick<Bookin
   price: string
   priceMax: string | null
 } {
-  const cents = (value: string) => Math.round(Number(value) * 100)
+  const cents = (value: string | null) => Math.round(Number(value) * 100)
   const items = booking.items.map((item) => {
     const charged = chargedPrice(booking, item)
     return charged === null ? item : { price: charged, price_max: null }

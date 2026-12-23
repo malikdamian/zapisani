@@ -48,7 +48,7 @@ export function ClientCounters({ client }: { client: Client }) {
   const values = {
     nextVisit: data?.next_visit ? formatDateTime(data.next_visit) : t('clients.visits.none'),
     completedVisits: data ? String(data.completed) : '–',
-    spent: data ? formatMoney(data.spent) : '–',
+    spent: data?.spent ? formatMoney(data.spent) : '–',
     noShows: data ? String(data.no_shows) : '–',
   }
   return (

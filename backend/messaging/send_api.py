@@ -15,7 +15,7 @@ from rest_framework.views import APIView
 from bookings.models import Booking, BookingStatus, WaitlistEntry
 from clients.models import Client, ConsentPurpose
 from core.api import TenantScopedSerializer
-from core.permissions import current_membership
+from core.permissions import ReadsClients, current_membership
 from staff.models import StaffMember
 
 from .api import SmsCountSerializer, check_variables, sms_count_data
@@ -184,7 +184,7 @@ class ClientMessagesSerializer(serializers.Serializer[Any]):
 
 
 class ClientMessagesView(APIView):
-    permission_classes = [IsAuthenticated]
+    permission_classes = [IsAuthenticated, ReadsClients]
 
     @extend_schema(responses=ClientMessagesSerializer)
     def get(self, request: Request, client_id: int) -> Response:

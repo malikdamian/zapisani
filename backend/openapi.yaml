@@ -305,6 +305,31 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/bookings/{id}/previous-treatments/:
+    get:
+      operationId: bookings_previous_treatments_list
+      description: What the client had done on her last visits, for whoever does this
+        one.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this visit.
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Treatment'
+          description: ''
   /api/bookings/{id}/price/:
     patch:
       operationId: bookings_price_partial_update
@@ -5625,9 +5650,9 @@ paths:
     get:
       operationId: scheduling_calendar_retrieve
       description: |-
-        Opening hours, everyone's shifts, approved absences and block occurrences of the
-        days, for the calendar's columns and shading; with ``changed_since`` only the blocks
-        changed since then.
+        Opening hours, the shifts, approved absences and block occurrences of the days
+        (everyone's or one's own), for the calendar's columns and shading; with
+        ``changed_since`` only the blocks changed since then.
       parameters:
       - in: query
         name: changed_since
@@ -8295,6 +8320,8 @@ components:
           format: decimal
           pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
           readOnly: true
+          nullable: true
+          description: Null for whoever only does it.
         price_max:
           type: string
           format: decimal
@@ -14686,6 +14713,8 @@ components:
       - manage_settings
       - export_data
       - cash_desk
+      - close_visits
+      - view_all_bookings
       - manage_clients
       - manage_own_bookings
       - manage_all_bookings
@@ -14707,6 +14736,8 @@ components:
         * `manage_settings` - Manage settings
         * `export_data` - Export data
         * `cash_desk` - Use the cash desk
+        * `close_visits` - Check out visits and use vouchers
+        * `view_all_bookings` - See everyone's visits and all clients
         * `manage_clients` - Manage clients
         * `manage_own_bookings` - Book and change own visits
         * `manage_all_bookings` - Book and change everyone's visits
@@ -17349,6 +17380,21 @@ components:
       - margin
       - profit
       - revenue
+    Treatment:
+      type: object
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        services:
+          type: array
+          items:
+            type: string
+          readOnly: true
+          description: Names, in the order of the visit.
+      required:
+      - services
+      - starts_at
     VatRateEnum:
       enum:
       - '23'
@@ -17486,7 +17532,8 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
-          description: Prices of completed visits.
+          nullable: true
+          description: Prices of completed visits; null without view_finance.
       required:
       - completed
       - next_visit

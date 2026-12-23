@@ -178,7 +178,7 @@ export function ToClosePage() {
     return (
       <NumberInput
         aria-label={t('toClose.columns.price')}
-        placeholder={formatPrice(item.price, item.price_max)}
+        placeholder={formatPrice(item.price ?? '0', item.price_max)}
         value={typed === undefined || typed === null ? '' : typed / 100}
         onChange={(value) => setInput(booking.id, { price: centsOf(value) })}
         min={0}

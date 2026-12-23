@@ -6,6 +6,7 @@ import pytest
 from bookings.models import Booking, BookingItem, BookingStatus
 from bookings.tests.conftest import MONDAY, WARSAW, Salon, at, salon  # noqa: F401
 from core.models import Membership, Role
+from core.tests.helpers import BOOKING_STAFF
 
 PAST_MONDAY = dt.date(2026, 11, 2)
 
@@ -65,7 +66,8 @@ def owner(api_client_for, tenant_a):
 
 @pytest.fixture
 def staff_ania(api_client_for, tenant_a, salon):  # noqa: F811
-    client = api_client_for(tenant_a, role=Role.STAFF)
+    """Ania books and checks out her own visits."""
+    client = api_client_for(tenant_a, role=Role.STAFF, permissions=BOOKING_STAFF)
     link(client, salon.ania)
     return client
 

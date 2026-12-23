@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from bookings.models import Booking, BookingItem, BookingStatus
 from clients.models import Client
-from core.models import Role
+from core.models import Perm, Role
 
 from .conftest import at
 
@@ -107,11 +107,30 @@ def test_quick_search_by_name_leaves_out_archived_and_foreign_clients(owner, sal
     assert owner.get(reverse("booking-quick-search"), {"q": "z"}).status_code == 400
 
 
-def test_everyone_may_search_and_read_the_counters(api_client_for, tenant_a, salon):
-    viewer = api_client_for(tenant_a, role=Role.STAFF, permissions=[])
+@pytest.mark.parametrize(
+    ("permissions", "search", "counters"),
+    [
+        ([], 403, 403),
+        ([Perm.MANAGE_OWN_BOOKINGS], 200, 403),
+        ([Perm.MANAGE_CLIENTS], 200, 200),
+        ([Perm.VIEW_ALL_BOOKINGS], 200, 200),
+    ],
+)
+def test_who_searches_clients_and_reads_the_counters(
+    api_client_for, tenant_a, salon, permissions, search, counters
+):
+    api = api_client_for(tenant_a, role=Role.STAFF, permissions=permissions)
+    client = {"client": salon.zofia.pk}
 
-    assert viewer.get(reverse("booking-quick-search"), {"q": "zof"}).status_code == 200
-    assert viewer.get(reverse("booking-summary"), {"client": salon.zofia.pk}).status_code == 200
+    assert api.get(reverse("booking-quick-search"), {"q": "zof"}).status_code == search
+    assert api.get(reverse("booking-summary"), client).status_code == counters
+
+
+def test_what_a_client_spent_needs_view_finance(api_client_for, tenant_a, salon):
+    reception = api_client_for(tenant_a, role=Role.RECEPTION)
+    client = {"client": salon.zofia.pk}
+
+    assert reception.get(reverse("booking-summary"), client).json()["spent"] is None
 
 
 def test_merging_clients_moves_their_visits(owner, salon):

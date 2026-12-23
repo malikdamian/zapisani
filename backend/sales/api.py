@@ -6,11 +6,13 @@ from decimal import Decimal
 from typing import Any
 
 from django.db.models import QuerySet
+from django.utils.translation import gettext as _
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import SAFE_METHODS, BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -47,12 +49,12 @@ class SalePermission(BasePermission):
     """Flags per action; which visits exactly is checked in ``checkout.check_may_close``."""
 
     NEEDED = {
-        "create": Perm.CASH_DESK,
-        "draft": Perm.CASH_DESK,
+        "create": Perm.CLOSE_VISITS,
+        "draft": Perm.CLOSE_VISITS,
         "void": Perm.CORRECT_BOOKINGS,
-        "to_close": Perm.CASH_DESK,
-        "bulk_close": Perm.CASH_DESK,
-        "bulk_no_show": Perm.CASH_DESK,
+        "to_close": Perm.CLOSE_VISITS,
+        "bulk_close": Perm.CLOSE_VISITS,
+        "bulk_no_show": Perm.CLOSE_VISITS,
     }
 
     def has_permission(self, request: Request, view: APIView) -> bool:
@@ -483,10 +485,11 @@ class SaleViewSet(
         data = SaleInputSerializer(data=request.data, context=self.get_serializer_context())
         data.is_valid(raise_exception=True)
         values = data.validated_data
+        membership = current_membership(request)
+        if values.get("booking") is None and not membership.has_perm(Perm.CASH_DESK):
+            raise PermissionDenied(_("A sale without a visit needs the cash desk."))
         try:
-            sale = create_sale(
-                current_membership(request), sale_input(values), values["accept_warnings"]
-            )
+            sale = create_sale(membership, sale_input(values), values["accept_warnings"])
         except VersionConflict as conflict:
             visit = BookingSerializer(conflict.booking, context=self.get_serializer_context())
             return Response(visit.data, status=status.HTTP_409_CONFLICT)

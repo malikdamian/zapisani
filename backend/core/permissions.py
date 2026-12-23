@@ -37,3 +37,36 @@ def current_membership(request: Request) -> Membership:
     if membership is None:
         raise PermissionDenied(_("Your account is not active in any business."))
     return membership
+
+
+# What a member sees of visits and clients (DECISIONS.md "Roles and permissions"). Whoever may
+# change something has to see it, so those flags count as well.
+
+
+def sees_everyone(membership: Membership) -> bool:
+    """Everyone's visits; without it only her own."""
+    return membership.has_perm(Perm.VIEW_ALL_BOOKINGS) or membership.has_perm(
+        Perm.MANAGE_ALL_BOOKINGS
+    )
+
+
+def reads_clients(membership: Membership) -> bool:
+    """The client list and the client card."""
+    return sees_everyone(membership) or membership.has_perm(Perm.MANAGE_CLIENTS)
+
+
+def sees_visit_details(membership: Membership) -> bool:
+    """The client's phone, prices and the history of a visit: for whoever books or watches
+    visits. Others see only what they need to do the service."""
+    return sees_everyone(membership) or membership.has_perm(Perm.MANAGE_OWN_BOOKINGS)
+
+
+def finds_clients(membership: Membership) -> bool:
+    """Looking a client up by name or phone, which booking needs."""
+    return reads_clients(membership) or membership.has_perm(Perm.MANAGE_OWN_BOOKINGS)
+
+
+class ReadsClients(BasePermission):
+    def has_permission(self, request: Request, view: APIView) -> bool:
+        membership = request_membership(request)
+        return membership is not None and reads_clients(membership)

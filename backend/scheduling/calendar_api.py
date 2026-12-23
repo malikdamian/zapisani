@@ -1,7 +1,7 @@
 """Who works when, for the booking calendar (CAL-2).
 
-The calendar shows everyone's hours to everyone, because staff book and cover for each other
-(DECISIONS.md "Roles and permissions"); ``view_all_schedules`` limits only the month schedule.
+Everyone's hours are for whoever sees everyone's visits or schedules; others get only their own
+(DECISIONS.md "Roles and permissions").
 An absence's kind is shown only to people who plan everyone's schedule and to the person herself.
 """
 
@@ -22,7 +22,7 @@ from core.permissions import current_membership
 from .blocks import occurrences
 from .models import CalendarBlock, ClosedDay, TimeOffStatus
 from .opening import opening
-from .shifts import shifts_between
+from .shifts import own_people, sees_whole_calendar, shifts_between
 from .time_off import between
 from .time_off_api import AbsenceSerializer, _is_own, _plans_everyone
 
@@ -108,9 +108,9 @@ class ScheduleCalendarView(APIView):
 
     @extend_schema(parameters=[ScheduleRangeSerializer], responses=ScheduleCalendarSerializer)
     def get(self, request: Request) -> Response:
-        """Opening hours, everyone's shifts, approved absences and block occurrences of the
-        days, for the calendar's columns and shading; with ``changed_since`` only the blocks
-        changed since then."""
+        """Opening hours, the shifts, approved absences and block occurrences of the days
+        (everyone's or one's own), for the calendar's columns and shading; with
+        ``changed_since`` only the blocks changed since then."""
         query = ScheduleRangeSerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
         membership = current_membership(request)
@@ -150,6 +150,10 @@ class ScheduleCalendarView(APIView):
         )
         planner = _plans_everyone(membership)
         rows = between(tenant, first, last).filter(status=TimeOffStatus.APPROVED)
+        own = None if sees_whole_calendar(membership) else own_people(membership)
+        if own is not None:
+            shifts = shifts.filter(staff_member__in=own)
+            rows = rows.filter(staff_member__in=own)
         absences = [
             {
                 "staff_member": row.staff_member_id,
@@ -181,6 +185,7 @@ class ScheduleCalendarView(APIView):
                 dt.datetime.combine(first, dt.time(), zone),
                 dt.datetime.combine(last + dt.timedelta(days=1), dt.time(), zone),
             )
+            if own is None or any(item.covers(person) for person in own)
         ]
         data = {
             "days": days,

@@ -12,6 +12,7 @@ from bookings.models import Booking, BookingStatus
 from bookings.visits import CORRECTIONS, TRANSITIONS
 from clients.models import Client
 from core.models import Membership, Perm, Role
+from core.tests.helpers import BOOKING_STAFF
 from scheduling.models import ClosedDay, TimeOff, TimeOffKind, TimeOffStatus, WorkShift
 from services.models import Resource, ResourceType
 from staff.models import StaffMember, StaffService, StaffStation
@@ -441,8 +442,8 @@ def test_a_visit_cannot_be_restored_into_a_taken_slot(owner, salon):
 
 @pytest.fixture
 def ania_client(api_client_for, tenant_a, salon):
-    """Ania's own account, with the staff defaults."""
-    client = api_client_for(tenant_a, role=Role.STAFF)
+    """Ania's own account, with booking and checkout switched on."""
+    client = api_client_for(tenant_a, role=Role.STAFF, permissions=BOOKING_STAFF)
     salon.ania.membership = Membership.objects.get(user=client.user)
     salon.ania.save()
     return client
@@ -456,7 +457,8 @@ def test_staff_book_and_change_only_their_own_future_visits(ania_client, owner, 
     assert book(ania_client, salon, start=at(12)).status_code == 201
     assert book(ania_client, salon, start=at(10), person=salon.ola).status_code == 403
     assert book(ania_client, salon, start=at(10, date=past)).status_code == 403
-    assert set_status(ania_client, olas, "cancelled_client", reason="client").status_code == 403
+    # A colleague's visit is not even visible.
+    assert set_status(ania_client, olas, "cancelled_client", reason="client").status_code == 404
 
 
 def test_past_visits_need_manage_all_bookings(api_client_for, tenant_a, salon):

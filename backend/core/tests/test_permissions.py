@@ -1,7 +1,9 @@
+from importlib import import_module
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from django.apps import apps
 
 from core.models import Membership, Perm, Role
 from core.permissions import HasPerm
@@ -12,22 +14,18 @@ DEFAULTS = {
     # Deleting a visit made by mistake and removing a client's data are for the owner.
     Role.MANAGER: EVERYTHING - {Perm.DELETE_BOOKINGS, Perm.REMOVE_CLIENT_DATA},
     # No finance access and only their own earnings (W03); the front desk runs the cash desk.
-    # Everyone adds and edits clients (step 2 spec).
     Role.RECEPTION: {
         Perm.EDIT_OWN_SCHEDULE,
         Perm.VIEW_ALL_SCHEDULES,
         Perm.CASH_DESK,
+        Perm.CLOSE_VISITS,
+        Perm.VIEW_ALL_BOOKINGS,
         Perm.MANAGE_CLIENTS,
         Perm.MANAGE_OWN_BOOKINGS,
         Perm.MANAGE_ALL_BOOKINGS,
     },
-    # Staff close their own visits, so they take payments at the cash desk (step 4 spec).
-    Role.STAFF: {
-        Perm.EDIT_OWN_SCHEDULE,
-        Perm.CASH_DESK,
-        Perm.MANAGE_CLIENTS,
-        Perm.MANAGE_OWN_BOOKINGS,
-    },
+    # Staff see only their own day; more is switched on for one person (UXR-4).
+    Role.STAFF: set(),
 }
 
 
@@ -48,15 +46,12 @@ def test_only_owner_and_manager_manage_messaging_by_default(role, allowed):
 
 def test_overrides_change_single_permissions():
     membership = Membership(
-        role=Role.STAFF, permission_overrides={"view_finance": True, "edit_own_schedule": False}
+        role=Role.RECEPTION, permission_overrides={"view_finance": True, "cash_desk": False}
     )
 
-    assert membership.permissions == [
-        Perm.VIEW_FINANCE,
-        Perm.CASH_DESK,
-        Perm.MANAGE_CLIENTS,
-        Perm.MANAGE_OWN_BOOKINGS,
-    ]
+    assert set(membership.permissions) == (DEFAULTS[Role.RECEPTION] | {Perm.VIEW_FINANCE}) - {
+        Perm.CASH_DESK
+    }
 
 
 def test_owner_always_has_every_permission():
@@ -66,14 +61,9 @@ def test_owner_always_has_every_permission():
 
 
 def test_overrides_of_removed_flags_are_ignored():
-    membership = Membership(role=Role.STAFF, permission_overrides={"old_flag": True})
+    membership = Membership(role=Role.RECEPTION, permission_overrides={"old_flag": True})
 
-    assert membership.permissions == [
-        Perm.EDIT_OWN_SCHEDULE,
-        Perm.CASH_DESK,
-        Perm.MANAGE_CLIENTS,
-        Perm.MANAGE_OWN_BOOKINGS,
-    ]
+    assert set(membership.permissions) == DEFAULTS[Role.RECEPTION]
 
 
 def test_set_permissions_stores_only_changes_from_the_role_defaults():
@@ -161,3 +151,27 @@ def test_has_perm_with_only_write_lets_every_member_read(method, permissions, me
 def test_has_perm_needs_a_flag():
     with pytest.raises(ValueError):
         HasPerm()
+
+
+@pytest.mark.parametrize(
+    ("role", "before", "after"),
+    [
+        # What was taken from one person is now taken from every staff member.
+        ("staff", {"manage_clients": False, "view_finance": True}, {"view_finance": True}),
+        ("staff", {"cash_desk": False}, {}),
+        # Without the cash desk a person could not check out visits either.
+        ("reception", {"cash_desk": False}, {"cash_desk": False, "close_visits": False}),
+        ("manager", {"export_data": False}, {"export_data": False}),
+        ("owner", {"cash_desk": False}, {"cash_desk": False}),
+    ],
+)
+def test_the_migration_keeps_personal_exceptions(make_member, tenant_a, role, before, after):
+    migration = import_module("core.migrations.0007_staff_minimal_view")
+    membership = Membership.objects.get(user=make_member(tenant_a, role=role))
+    membership.permission_overrides = before
+    membership.save()
+
+    migration.keep_exceptions(apps, None)
+
+    membership.refresh_from_db()
+    assert membership.permission_overrides == after

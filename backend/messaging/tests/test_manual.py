@@ -160,7 +160,9 @@ def test_no_phone_cannot_be_confirmed_away(owner, salon):
 
 def test_who_may_send(api_client_for, tenant_a, salon, zofia):
     others = visit(salon, person=salon.ola)
-    staff = api_client_for(tenant_a, role=Role.STAFF)
+    staff = api_client_for(
+        tenant_a, role=Role.STAFF, permissions=[Perm.MANAGE_CLIENTS, Perm.MANAGE_OWN_BOOKINGS]
+    )
     no_clients = api_client_for(tenant_a, role=Role.STAFF, permissions=[Perm.MANAGE_OWN_BOOKINGS])
     body = {"client": zofia.pk, "channel": "sms", "text": "Hej"}
 
@@ -168,7 +170,7 @@ def test_who_may_send(api_client_for, tenant_a, salon, zofia):
     about_client = staff.post(SEND, body)
     not_allowed = no_clients.post(SEND, body)
 
-    # Staff manage clients by default, so they may write to a client from her card.
+    # Whoever manages clients may write to a client from her card.
     assert (about_visit.status_code, about_client.status_code, not_allowed.status_code) == (
         403,
         201,

@@ -40,6 +40,7 @@ import type {
   Plan,
   QuickSearchResult,
   StatusChangeRequest,
+  Treatment,
   VisitRequest,
   VisitSummary,
 } from '../model'
@@ -659,6 +660,145 @@ export function useBookingsHistoryList<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getBookingsHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getBookingsPreviousTreatmentsListUrl = (id: number) => {
+  return `/api/bookings/${id}/previous-treatments/`
+}
+
+/**
+ * What the client had done on her last visits, for whoever does this one.
+ */
+export const bookingsPreviousTreatmentsList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Treatment[]> => {
+  return apiFetch<Treatment[]>(getBookingsPreviousTreatmentsListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getBookingsPreviousTreatmentsListQueryKey = (id: number) => {
+  return [`/api/bookings/${id}/previous-treatments/`] as const
+}
+
+export const getBookingsPreviousTreatmentsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getBookingsPreviousTreatmentsListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>> = ({
+    signal,
+  }) => bookingsPreviousTreatmentsList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BookingsPreviousTreatmentsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>
+>
+export type BookingsPreviousTreatmentsListQueryError = ErrorType<unknown>
+
+/** What the client had done on her last visits, for whoever does this one. */
+export function useBookingsPreviousTreatmentsList<
+  TData = Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What the client had done on her last visits, for whoever does this one. */
+export function useBookingsPreviousTreatmentsList<
+  TData = Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What the client had done on her last visits, for whoever does this one. */
+export function useBookingsPreviousTreatmentsList<
+  TData = Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** What the client had done on her last visits, for whoever does this one. */
+export function useBookingsPreviousTreatmentsList<
+  TData = Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsPreviousTreatmentsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBookingsPreviousTreatmentsListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>
