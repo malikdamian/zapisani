@@ -465,6 +465,38 @@ def test_merged_clients_are_not_restored_in_bulk(owner, tenant_a, base):
 # --- Export ------------------------------------------------------------------------------------
 
 
+def test_the_filter_by_the_sms_marketing_consent(owner, tenant_a):
+    answers = {
+        "Zgoda": [("sms", "marketing", True)],
+        "Odmowa": [("sms", "marketing", False)],
+        "Wycofana": [("sms", "marketing", True), ("sms", "marketing", False)],
+        "Wróciła": [("sms", "marketing", False), ("sms", "marketing", True)],
+        "Inne zgody": [("sms", "notifications", True), ("email", "marketing", True)],
+        "Niepytana": [],
+    }
+    for name, given in answers.items():
+        client = Client.objects.create(tenant=tenant_a, first_name=name)
+        for channel, purpose, granted in given:
+            ClientConsent.objects.create(
+                tenant=tenant_a,
+                client=client,
+                channel=channel,
+                purpose=purpose,
+                granted=granted,
+                source="reception",
+            )
+
+    def found(value):
+        rows = owner.get(reverse(CLIENTS), {"sms_marketing": value}).json()["results"]
+        return {row["first_name"] for row in rows}
+
+    assert found("true") == {"Zgoda", "Wróciła"}
+    assert found("false") == {"Odmowa", "Wycofana", "Inne zgody", "Niepytana"}
+    csv = owner.get(reverse("client-export"), {"sms_marketing": "true"}).content.decode()
+    assert "Wróciła" in csv
+    assert "Odmowa" not in csv
+
+
 def test_the_export_is_a_csv_of_the_filtered_clients_without_health_data(owner, tenant_a, base):
     base.alert = "Cukrzyca"
     base.birth_day, base.birth_month = 14, 3
