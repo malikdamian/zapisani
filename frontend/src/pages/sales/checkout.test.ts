@@ -1,17 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Draft } from '../../api/generated/model'
+import type { Draft, PackageOffer } from '../../api/generated/model'
 import {
   centsOf,
   changeCents,
   checkoutTotals,
   type ClientDiscount,
+  coveredCents,
   incompleteLines,
+  instalmentLine,
+  karnetOfOffer,
+  leftAfter,
   lineDiscount,
   linesFromDraft,
+  newKarnetLine,
   offCatalog,
+  type OwnPackage,
+  owedPackages,
+  payableLines,
   type PaymentState,
   paymentParts,
+  planPackages,
   productLine,
   saleRequest,
   sendAfterVisit,
@@ -325,5 +334,131 @@ describe('sendAfterVisit', () => {
       sendAfterVisit({ send_after_visit: false, after_visit_problem: '' }, true),
     ).toBeUndefined()
     expect(sendAfterVisit(undefined, true)).toBeUndefined()
+  })
+})
+
+describe('karnety', () => {
+  const karnet: OwnPackage = {
+    id: 4,
+    name: 'Manicure',
+    services: [2],
+    treatments: 6,
+    left: 4,
+    value_left: '400.00',
+    valid_until: '2028-03-14',
+    status: 'active',
+    owed: '300.00',
+  }
+  const offer = {
+    id: 9,
+    name: 'Usta',
+    services: [3],
+    treatments: 3,
+    price: '1000.00',
+  } as unknown as PackageOffer
+  const [manicure, lips] = linesFromDraft(draft)
+  const again = { ...manicure, key: 'again', bookingItem: null }
+  const sold = { ...newKarnetLine(), ...karnetOfOffer(offer) }
+
+  it('ticks a karnet that fits and leaves the other services to pay', () => {
+    const covers = planPackages([manicure, lips], [karnet])
+
+    expect(covers.get(manicure.key)).toMatchObject({
+      ticked: true,
+      package: 4,
+      number: 3,
+      left: 3,
+      cents: 10000,
+    })
+    expect(covers.has(lips.key)).toBe(false)
+    expect(payableLines([manicure, lips], covers)).toEqual([lips])
+    expect(coveredCents(covers)).toBe(10000)
+  })
+
+  it('brings the price back when unticked, and keeps the offer', () => {
+    const lines = [{ ...manicure, usePackage: false }]
+    const covers = planPackages(lines, [karnet])
+
+    expect(covers.get(manicure.key)).toMatchObject({ ticked: false, left: 3 })
+    expect(payableLines(lines, covers)).toEqual(lines)
+    expect(coveredCents(covers)).toBe(0)
+    expect(leftAfter(covers)).toEqual([])
+  })
+
+  it('takes treatments one by one; the last one takes the rounding', () => {
+    const covers = planPackages([manicure, again], [{ ...karnet, left: 2, value_left: '66.67' }])
+
+    expect([...covers.values()].map(({ number, cents }) => [number, cents])).toEqual([
+      [5, 3334],
+      [6, 3333],
+    ])
+    expect(leftAfter(covers).map(({ left }) => left)).toEqual([0])
+    const short = planPackages([manicure, again], [{ ...karnet, left: 1 }])
+    expect(short.has(again.key)).toBe(false)
+  })
+
+  it('does not use one past its date or for a free service', () => {
+    expect(planPackages([manicure], [{ ...karnet, status: 'expired' }]).size).toBe(0)
+    expect(planPackages([{ ...manicure, free: true }], [karnet]).size).toBe(0)
+  })
+
+  it('uses a karnet sold in the same checkout', () => {
+    const covers = planPackages([lips, sold], [])
+    const request = saleRequest({
+      lines: [lips, { ...sold, listCents: 50000 }],
+      covers,
+      discount: on,
+      payment: card,
+      receivedBy: null,
+      booking: { id: 7, version: 3 },
+      acceptWarnings: false,
+    })
+
+    expect(covers.get(lips.key)).toMatchObject({ package: null, lineKey: sold.key, cents: 33333 })
+    expect(request.items[1]).toMatchObject({
+      kind: 'package',
+      package_offer: 9,
+      treatments: 3,
+      package_price: '1000.00',
+      list_price: '500.00',
+      discount: '0.00',
+    })
+    expect(request.payments).toEqual([
+      { method: 'package', item: 0, package_item: 1 },
+      expect.objectContaining({ method: 'card', amount: '500.00' }),
+    ])
+  })
+
+  it('closes a visit with a karnet alone, without another method', () => {
+    const request = saleRequest({
+      lines: [manicure],
+      covers: planPackages([manicure], [karnet]),
+      discount: on,
+      payment: card,
+      receivedBy: null,
+      booking: { id: 7, version: 3 },
+      acceptWarnings: false,
+    })
+
+    expect(request.items[0]).toMatchObject({ list_price: null, discount: '0.00' })
+    expect(request.payments).toEqual([{ method: 'package', item: 0, package: 4 }])
+  })
+
+  it('offers an instalment until it is in the checkout', () => {
+    const instalment = instalmentLine(karnet)
+
+    expect(owedPackages([karnet], [])).toEqual([karnet])
+    expect(owedPackages([karnet], [instalment])).toEqual([])
+    expect(owedPackages([{ ...karnet, owed: '0.00' }], [])).toEqual([])
+    expect(instalment.listCents).toBe(30000)
+    expect(incompleteLines([instalment])).toEqual([])
+    expect(incompleteLines([{ ...instalment, listCents: 30001 }])).toHaveLength(1)
+  })
+
+  it('waits for the kind and for an amount up to the price', () => {
+    expect(incompleteLines([newKarnetLine()])).toHaveLength(1)
+    expect(incompleteLines([sold])).toEqual([])
+    expect(incompleteLines([{ ...sold, listCents: 100001 }])).toHaveLength(1)
+    expect(incompleteLines([{ ...sold, listCents: 0 }])).toHaveLength(1)
   })
 })

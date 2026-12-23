@@ -23,7 +23,7 @@ import { notifications } from '@mantine/notifications'
 import { IconAlertTriangle, IconArrowUp, IconPlus, IconX } from '@tabler/icons-react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { useRef, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError, apiErrorMessages } from '../../api/client'
@@ -57,6 +57,7 @@ import {
 } from '../../lib/format'
 import { StickyFooter } from '../../components/StickyFooter'
 import { clientName } from '../clients/clients'
+import { PackageHint } from '../packages/PackageHint'
 import { isActive, staffName, visitStart } from './calendar'
 import { ClientSection } from './ClientSection'
 import { EMPTY_CLIENT, type NewClient, useSaveClient, type VisitClient } from './newClient'
@@ -307,6 +308,10 @@ function VisitForm({
     taken,
   })
   const summary = visitSummary(resolved)
+  const chosenServices = resolved.flatMap((row) => (row.service === null ? [] : [row.service]))
+  // The API counts the saved visit already, for the client it was saved with.
+  const savedServices =
+    editing && editing.client === client?.id ? editing.items.map((item) => item.service) : []
 
   /** Other visits of the day and the rows above, for choosing a free person. */
   const busyBefore = (index: number): BusySpan[] => {
@@ -512,6 +517,18 @@ function VisitForm({
             }
             marked={triedSaving}
             opensAt={schedule.data?.days.find((item) => item.date === day)?.opens_at ?? null}
+            karnet={
+              client &&
+              row.service !== null && (
+                <PackageHint
+                  client={client.id}
+                  day={day}
+                  service={row.service}
+                  adding={chosenServices}
+                  saved={savedServices}
+                />
+              )
+            }
             onService={(service, others) => pickService(index, service, others)}
             onTime={(time) => pickTime(index, time)}
             onChange={(changes) => update(changeRow(rows, index, changes))}
@@ -622,6 +639,7 @@ function ServiceRowFields({
   last,
   marked,
   opensAt,
+  karnet,
   onService,
   onTime,
   onChange,
@@ -641,6 +659,8 @@ function ServiceRowFields({
   marked: boolean
   /** When the salon opens that day. */
   opensAt: string | null
+  /** What the client's karnety have left for the service. */
+  karnet: ReactNode
   /** ``others``: the row's person does not do the service. */
   onService: (service: Service | null, others: boolean) => void
   onTime: (time: string | null) => void
@@ -898,6 +918,8 @@ function ServiceRowFields({
               )}
             </Group>
           )}
+
+          {karnet}
 
           {conflicts.map((problem) => (
             <Alert key={problem.message} color="red" variant="light" p={6}>

@@ -18,6 +18,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconAlertTriangle, IconCash, IconHistory, IconRepeat } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
+import dayjs from 'dayjs'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -40,9 +41,16 @@ import { readsClients, seesVisitDetails } from '../../auth/access'
 import { useCurrentUser } from '../../auth/useMe'
 import { HistoryDrawer } from '../../components/HistoryDrawer'
 import { MoreButton } from '../../components/MoreButton'
-import { formatMoney, formatPhone, formatPrice, formatTimeRange } from '../../lib/format'
+import {
+  APP_TIME_ZONE,
+  formatMoney,
+  formatPhone,
+  formatPrice,
+  formatTimeRange,
+} from '../../lib/format'
 import { ClientLink } from '../clients/ClientLink'
 import { clientName } from '../clients/clients'
+import { PackageHint } from '../packages/PackageHint'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { isActive, staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
@@ -244,7 +252,7 @@ export function VisitPanel({
       )}
 
       <Stack gap={8} pt={8} style={{ borderTop: '1px solid var(--mantine-color-gray-2)' }}>
-        {items.map((item) => {
+        {items.map((item, index) => {
           const person = staff.data?.find((entry) => entry.id === item.staff_member)
           const station = units.data?.find((entry) => entry.id === item.resource)
           const service = services.data?.find((entry) => entry.id === item.service)
@@ -271,6 +279,13 @@ export function VisitPanel({
                     .filter(Boolean)
                     .join(' · ')}
                 </Text>
+                {open && items.findIndex((other) => other.service === item.service) === index && (
+                  <PackageHint
+                    client={client.id}
+                    day={dayjs(item.starts_at).tz(APP_TIME_ZONE).format('YYYY-MM-DD')}
+                    service={item.service}
+                  />
+                )}
               </Stack>
               <ItemPrice booking={booking} item={item} service={service} editable={pricing} />
             </Group>
@@ -550,6 +565,9 @@ function SaleSummary({ sale }: { sale: BookingSale }) {
     .map((payment) => `${t(`checkout.methods.${payment.method}`)} ${formatMoney(payment.amount)}`)
     .join(' · ')
   const cash = sale.payments.find((payment) => payment.cash_received)
+  const karnety = new Map(
+    sale.payments.flatMap(({ package: karnet }) => (karnet ? [[karnet.name, karnet]] : [])),
+  )
   return (
     <Paper withBorder p="sm" radius="md" bg="green.0">
       <Group justify="space-between" align="baseline">
@@ -563,6 +581,13 @@ function SaleSummary({ sale }: { sale: BookingSale }) {
           {methods}
         </Text>
       )}
+      {[...karnety.values()].map(({ name, left, treatments }) => (
+        <Text key={name} size="sm" fw={600} c="brand.8">
+          {left === 0
+            ? t('checkout.karnet.usedUp', { name })
+            : t('packages.hint.leftOf', { name, count: left, treatments })}
+        </Text>
+      ))}
       {cash?.cash_received && (
         <Text size="xs" c="dimmed">
           {t('sales.cashGiven', {
