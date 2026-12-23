@@ -267,7 +267,7 @@ def test_a_new_service_goes_to_the_end_of_its_category(owner, tenant_a):
         "price_max": "250.00",
         "vat_rate": "8",
         "resource_type": manicure.pk,
-            "return_weeks": None,
+        "return_weeks": None,
         "description": "Z zdjęciem hybrydy.",
         "is_online_bookable": True,
         "requires_consent": True,
