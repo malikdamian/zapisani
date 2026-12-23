@@ -1105,6 +1105,7 @@
     "nothingSaved": "Nic nie zapisano. Popraw wizyty oznaczone poniżej albo odznacz je i spróbuj ponownie.",
     "empty": "Wszystko rozliczone.",
     "separately": "rozlicz pojedynczo",
+    "selectAll": "Zaznacz wszystkie",
     "fullCheckout": "Pełne rozliczenie",
     "note": "Wizyty z poprzednich dni mają datę na pomarańczowo. Rozliczenie zapisuje przychód na dzień wizyty.",
     "columns": {
@@ -1347,6 +1348,7 @@
     "add": "Dodaj klientkę",
     "export": "Eksport CSV",
     "importButton": "Importuj z Beautymanago",
+    "moreActions": "Więcej działań na liście klientek",
     "countTag": "{{number}} z tagiem {{tags}}",
     "countTags": "{{number}} z tagami {{tags}}",
     "searchLabel": "Szukaj klientki",

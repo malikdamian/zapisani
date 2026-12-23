@@ -595,7 +595,7 @@ function VisitForm({
               })
             : ''}
         </Text>
-        <Group>
+        <Group w={{ base: '100%', sm: 'auto' }} justify="space-between" gap="sm">
           {!editing && !draft.waiting && (
             <Button variant="subtle" onClick={toWaitlist}>
               {t('waitlist.fromVisit')}
@@ -613,6 +613,7 @@ function VisitForm({
             }}
             disabled={missing.length === 0 && !ready}
             loading={saveClient.isPending || createBooking.isPending || updateBooking.isPending}
+            w={{ base: '100%', sm: 'auto' }}
           >
             {t(editing ? 'visit.saveChanges' : 'visit.save')}
           </Button>
