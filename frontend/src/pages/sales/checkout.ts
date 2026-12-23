@@ -1,5 +1,7 @@
 import type {
   Draft,
+  Package,
+  PackageOffer,
   SaleInputRequest,
   SaleItemInputRequest,
   SaleMethodEnum,
@@ -8,13 +10,14 @@ import type {
   Voucher,
 } from '../../api/generated/model'
 import { fromCents, toCents } from '../../lib/money'
+import { MAX_TREATMENTS } from '../packages/packages'
 import { hasFullName } from '../vouchers/vouchers'
 
 /** The checkout form (mockup "Rozliczenie"). Amounts are whole grosze, as in `lib/money.ts`. */
 
 export type CheckoutLine = {
   key: string
-  kind: 'service' | 'product' | 'voucher'
+  kind: 'service' | 'product' | 'voucher' | 'package'
   bookingItem: number | null
   service: number | null
   name: string
@@ -33,6 +36,21 @@ export type CheckoutLine = {
   /** A voucher sold: for whom it is, a first and last name, and her client record if any. */
   recipient: string
   recipientClient: number | null
+  /** Unticked: the client pays for the service although a karnet fits. */
+  usePackage: boolean
+  /** A karnet sold or an instalment for one; `listCents` is what is paid now. */
+  karnet: KarnetSold | null
+}
+
+export type KarnetSold = {
+  /** The client's karnet that the instalment is for; null for a new one. */
+  id: number | null
+  offer: number | null
+  name: string
+  services: readonly number[]
+  treatments: number | null
+  /** The whole price of a new one, or what is still to pay for hers. */
+  dueCents: number | null
 }
 
 export type ClientDiscount = { on: boolean; servicePct: number; productPct: number }
@@ -67,6 +85,16 @@ export type VoucherInfo = Pick<
 let nextKey = 0
 const newKey = () => `line-${(nextKey += 1)}`
 
+const EMPTY = {
+  free: false,
+  discountCents: null,
+  purchaseCents: null,
+  recipient: '',
+  recipientClient: null,
+  usePackage: true,
+  karnet: null,
+} as const
+
 export function linesFromDraft(draft: Draft): CheckoutLine[] {
   return draft.items.map((item) => ({
     key: `item-${item.booking_item}`,
@@ -82,11 +110,7 @@ export function linesFromDraft(draft: Draft): CheckoutLine[] {
       max: item.catalog_price_max ? toCents(item.catalog_price_max) : null,
     },
     vatRate: item.vat_rate,
-    free: false,
-    discountCents: null,
-    purchaseCents: null,
-    recipient: '',
-    recipientClient: null,
+    ...EMPTY,
   }))
 }
 
@@ -105,11 +129,7 @@ export function serviceLine(service: Service, staffMember: number | null): Check
     range,
     catalog: { min: toCents(service.price), max: range ? range.max : null },
     vatRate: service.vat_rate ?? '23',
-    free: false,
-    discountCents: null,
-    purchaseCents: null,
-    recipient: '',
-    recipientClient: null,
+    ...EMPTY,
   }
 }
 
@@ -125,16 +145,12 @@ export function productLine(): CheckoutLine {
     range: null,
     catalog: null,
     vatRate: '23',
-    free: false,
-    discountCents: null,
-    purchaseCents: null,
-    recipient: '',
-    recipientClient: null,
+    ...EMPTY,
   }
 }
 
 export function lineDiscount(line: CheckoutLine, discount: ClientDiscount): number {
-  if (line.listCents === null || line.kind === 'voucher') return 0
+  if (line.listCents === null || line.kind === 'voucher' || line.kind === 'package') return 0
   if (line.free) return line.listCents
   if (line.discountCents !== null) return Math.min(line.discountCents, line.listCents)
   if (!discount.on) return 0
@@ -172,8 +188,201 @@ export function incompleteLines(lines: readonly CheckoutLine[]): CheckoutLine[] 
       line.listCents === null ||
       (line.kind === 'product' && !line.name.trim()) ||
       (line.kind === 'service' && line.service === null) ||
-      (line.kind === 'voucher' && (!line.listCents || !hasFullName(line.recipient))),
+      (line.kind === 'voucher' && (!line.listCents || !hasFullName(line.recipient))) ||
+      (line.kind === 'package' && !karnetReady(line)),
   )
+}
+
+export type OwnPackage = Pick<
+  Package,
+  | 'id'
+  | 'name'
+  | 'services'
+  | 'treatments'
+  | 'left'
+  | 'value_left'
+  | 'valid_until'
+  | 'status'
+  | 'owed'
+>
+
+/** How a karnet pays for one service of the checkout. */
+export type PackageCover = {
+  /** False: it fits, but the client pays for the service. */
+  ticked: boolean
+  /** The client's karnet; null for one sold in this checkout, by the line `lineKey`. */
+  package: number | null
+  lineKey: string | null
+  name: string
+  treatments: number
+  /** 3 in "zabieg 3 z 6". */
+  number: number
+  /** Treatments left after this one. */
+  left: number
+  cents: number
+  validUntil: string | null
+}
+
+export type Covers = ReadonlyMap<string, PackageCover>
+
+/** Which karnet pays for which service, by the line's key. The client's own go first, the one
+ * ending first on top, as the API orders them; each treatment is worth what the API counts. */
+export function planPackages(
+  lines: readonly CheckoutLine[],
+  packages: readonly OwnPackage[],
+): Covers {
+  const own = packages
+    .filter((item) => item.status === 'active')
+    .map((item) => ({
+      package: item.id as number | null,
+      lineKey: null as string | null,
+      name: item.name,
+      services: item.services,
+      treatments: item.treatments,
+      left: item.left,
+      valueCents: toCents(item.value_left),
+      validUntil: item.valid_until as string | null,
+    }))
+  const sold = lines.flatMap((line) => {
+    const { karnet } = line
+    if (!karnet || karnet.id !== null || !karnetReady(line)) return []
+    const treatments = karnet.treatments ?? 0
+    return [
+      {
+        package: null,
+        lineKey: line.key,
+        name: karnet.name,
+        services: karnet.services,
+        treatments,
+        left: treatments,
+        valueCents: karnet.dueCents ?? 0,
+        validUntil: null,
+      },
+    ]
+  })
+  const balances = [...own, ...sold]
+  const covers = new Map<string, PackageCover>()
+  for (const line of lines) {
+    const { service } = line
+    if (line.kind !== 'service' || service === null || line.free) continue
+    const balance = balances.find((item) => item.left > 0 && item.services.includes(service))
+    if (!balance) continue
+    const cents = Math.round(balance.valueCents / balance.left)
+    covers.set(line.key, {
+      ticked: line.usePackage,
+      package: balance.package,
+      lineKey: balance.lineKey,
+      name: balance.name,
+      treatments: balance.treatments,
+      number: balance.treatments - balance.left + 1,
+      left: balance.left - 1,
+      cents,
+      validUntil: balance.validUntil,
+    })
+    if (line.usePackage) {
+      balance.left -= 1
+      balance.valueCents -= cents
+    }
+  }
+  return covers
+}
+
+/** The lines the client pays for with money or a voucher. */
+export function payableLines(lines: readonly CheckoutLine[], covers: Covers): CheckoutLine[] {
+  return lines.filter((line) => !covers.get(line.key)?.ticked)
+}
+
+export function coveredCents(covers: Covers): number {
+  return [...covers.values()].reduce((sum, cover) => sum + (cover.ticked ? cover.cents : 0), 0)
+}
+
+/** What is left of each karnet used in the checkout, after it. */
+export function leftAfter(covers: Covers): PackageCover[] {
+  const last = new Map<string, PackageCover>()
+  for (const cover of covers.values()) {
+    if (cover.ticked) last.set(String(cover.package ?? cover.lineKey), cover)
+  }
+  return [...last.values()]
+}
+
+/** Karnety with money still to pay and no instalment in the checkout yet. */
+export function owedPackages<P extends OwnPackage>(
+  packages: readonly P[],
+  lines: readonly CheckoutLine[],
+): P[] {
+  return packages.filter(
+    (item) =>
+      item.status !== 'ended' &&
+      toCents(item.owed) > 0 &&
+      !lines.some((line) => line.karnet?.id === item.id),
+  )
+}
+
+/** The amount paid now fits the price; a new karnet has its kind, treatments and price. */
+export function karnetReady(line: CheckoutLine): boolean {
+  const { karnet, listCents } = line
+  if (!karnet?.dueCents || !listCents || listCents > karnet.dueCents) return false
+  if (karnet.id !== null) return true
+  const { treatments } = karnet
+  return (
+    karnet.offer !== null &&
+    treatments !== null &&
+    treatments >= 1 &&
+    treatments <= MAX_TREATMENTS &&
+    karnet.dueCents >= treatments
+  )
+}
+
+/** "+ Karnet": its kind is chosen in the line. */
+export function newKarnetLine(): CheckoutLine {
+  return {
+    ...productLine(),
+    kind: 'package',
+    karnet: { id: null, offer: null, name: '', services: [], treatments: null, dueCents: null },
+  }
+}
+
+/** The kind chosen for a new karnet, paid in full until an instalment is typed. */
+export function karnetOfOffer(offer: PackageOffer): Pick<CheckoutLine, 'karnet' | 'listCents'> {
+  const dueCents = toCents(offer.price)
+  return {
+    listCents: dueCents,
+    karnet: {
+      id: null,
+      offer: offer.id,
+      name: offer.name,
+      services: offer.services,
+      treatments: offer.treatments,
+      dueCents,
+    },
+  }
+}
+
+/** "Dodaj ratę": everything still owed, until less is typed. */
+export function instalmentLine(item: OwnPackage): CheckoutLine {
+  const dueCents = toCents(item.owed)
+  return {
+    ...productLine(),
+    kind: 'package',
+    listCents: dueCents,
+    karnet: {
+      id: item.id,
+      offer: null,
+      name: item.name,
+      services: item.services,
+      treatments: item.treatments,
+      dueCents,
+    },
+  }
+}
+
+function karnetRequest(karnet: KarnetSold): Partial<SaleItemInputRequest> {
+  if (karnet.id !== null) return { package: karnet.id }
+  return {
+    package_offer: karnet.offer,
+    treatments: karnet.treatments,
+    package_price: karnet.dueCents === null ? null : fromCents(karnet.dueCents),
+  }
 }
 
 /** What a voucher may pay: an amount voucher its balance, a service voucher the price of its
@@ -242,6 +451,8 @@ export function changeCents(state: PaymentState, parts: readonly PaymentPart[]):
 
 type SaleRequestInput = {
   lines: readonly CheckoutLine[]
+  /** From `planPackages`: the services that karnety pay for. */
+  covers?: Covers
   discount: ClientDiscount
   payment: PaymentState
   receivedBy: number | null
@@ -253,9 +464,11 @@ type SaleRequestInput = {
 }
 
 export function saleRequest(input: SaleRequestInput): SaleInputRequest {
-  const { lines, discount, payment } = input
-  const total = checkoutTotals(lines, discount).total
-  const parts = paymentParts(payment, total, voucherCap(payment.voucher, lines, discount))
+  const { lines, discount, payment, covers = new Map() as Covers } = input
+  const payable = payableLines(lines, covers)
+  const total = checkoutTotals(payable, discount).total
+  const parts = paymentParts(payment, total, voucherCap(payment.voucher, payable, discount))
+  const covered = (line: CheckoutLine) => covers.get(line.key)?.ticked === true
   const items = lines.map((line): SaleItemInputRequest => ({
     kind: line.kind,
     booking_item: line.bookingItem,
@@ -264,11 +477,21 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
     recipient_name: line.kind === 'voucher' ? line.recipient.trim() : undefined,
     recipient: line.kind === 'voucher' ? line.recipientClient : undefined,
     staff_member: line.staffMember,
-    list_price: line.listCents === null ? null : fromCents(line.listCents),
-    discount: line.free ? '0.00' : fromCents(lineDiscount(line, discount)),
+    list_price: line.listCents === null || covered(line) ? null : fromCents(line.listCents),
+    discount: line.free || covered(line) ? '0.00' : fromCents(lineDiscount(line, discount)),
     is_free: line.free,
     purchase_cost: line.purchaseCents === null ? null : fromCents(line.purchaseCents),
+    ...(line.karnet ? karnetRequest(line.karnet) : {}),
   }))
+  const karnety = lines.flatMap((line, index): SalePaymentInputRequest[] => {
+    const cover = covers.get(line.key)
+    if (!cover?.ticked) return []
+    const from =
+      cover.package === null
+        ? { package_item: lines.findIndex((entry) => entry.key === cover.lineKey) }
+        : { package: cover.package }
+    return [{ method: 'package', item: index, ...from }]
+  })
   const payments = parts.map((part): SalePaymentInputRequest => ({
     method: part.method,
     amount: fromCents(part.cents),
@@ -284,13 +507,12 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
     client: input.booking ? null : (input.client ?? null),
     received_by: input.receivedBy,
     items,
-    payments,
+    payments: [...karnety, ...payments],
     accept_warnings: input.acceptWarnings,
     ...(input.booking && input.sendAfterVisit === false ? { send_after_visit: false } : {}),
   }
 }
 
-/** A typed amount ("120,5" or 120.5) in grosze; null for an empty field. */
 /** "Wyślij podziękowanie" for the API: nothing when it is not offered or cannot go anyway, so the
  * visit keeps the real reason instead of "unticked at checkout". */
 export function sendAfterVisit(
@@ -300,6 +522,7 @@ export function sendAfterVisit(
   return draft?.send_after_visit && !draft.after_visit_problem ? ticked : undefined
 }
 
+/** A typed amount ("120,5" or 120.5) in grosze; null for an empty field. */
 export function centsOf(value: string | number): number | null {
   if (value === '' || Number.isNaN(Number(value))) return null
   return Math.round(Number(value) * 100)

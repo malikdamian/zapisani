@@ -47,6 +47,7 @@ import type {
   Service,
   StaffMember,
 } from '../../api/generated/model'
+import { usePackagesList } from '../../api/generated/packages/packages'
 import { useSalesCreate, useSalesDraftRetrieve } from '../../api/generated/sales/sales'
 import { useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
@@ -71,13 +72,21 @@ import {
   type CheckoutLine,
   checkoutTotals,
   type ClientDiscount,
+  coveredCents,
   incompleteLines,
+  instalmentLine,
+  leftAfter,
   lineDiscount,
   linePrice,
   linesFromDraft,
+  newKarnetLine,
   offCatalog,
+  owedPackages,
+  type PackageCover,
+  payableLines,
   type PaymentState,
   paymentParts,
+  planPackages,
   productLine,
   saleRequest,
   sendAfterVisit,
@@ -87,6 +96,7 @@ import {
   voucherCap,
   voucherLine,
 } from './checkout'
+import { KarnetFields, OwedPackage, PackageCoverStrip } from './PackageRows'
 
 type Props = {
   opened: boolean
@@ -188,21 +198,37 @@ function CheckoutForm({
   const voucher = paysWithVoucher && lookup.data?.code === voucherQuery ? lookup.data : null
 
   const discount: ClientDiscount = { on: discountOn, servicePct, productPct }
-  const totals = checkoutTotals(lines, discount)
-  const cap = voucherCap(voucher, lines, discount)
+  const clientId = draft?.client.id ?? buyer?.id ?? null
+  const buyerPackages = usePackagesList(
+    { client: clientId ?? undefined, status: 'all' },
+    {
+      query: { enabled: !draft && clientId !== null, meta: { errorHandledInline: true } },
+    },
+  )
+  // The one ending first pays first, as in the draft of a visit.
+  const packages =
+    draft?.packages ??
+    (clientId === null ? [] : [...(buyerPackages.data ?? [])]).sort((a, b) =>
+      a.valid_until.localeCompare(b.valid_until),
+    )
+  const covers = planPackages(lines, packages)
+  const covered = coveredCents(covers)
+  // What karnety pay for is not money taken now.
+  const payable = payableLines(lines, covers)
+  const totals = checkoutTotals(payable, discount)
+  const cap = voucherCap(voucher, payable, discount)
   const paying: PaymentState = { ...payment, voucher }
   const parts = paymentParts(paying, totals.total, cap)
   const change = changeCents(paying, parts)
   const cashDue = parts.some((part) => part.method === 'cash')
-  const incomplete = incompleteLines(lines)
-  const clientId = draft?.client.id ?? buyer?.id ?? null
+  const incomplete = incompleteLines(payable)
   const theirVouchers = useVouchersList(
     { status: 'active', client: clientId ?? undefined },
     { query: { enabled: clientId !== null, meta: { errorHandledInline: true } } },
   )
   const offered = paysWithVoucher
     ? []
-    : usableVouchers(theirVouchers.data ?? [], clientId, lines, discount)
+    : usableVouchers(theirVouchers.data ?? [], clientId, payable, discount)
   // On a phone the button is always in sight, so what stops the saving may not be.
   const problems = useRef<HTMLDivElement>(null)
   const problemCount = errors.length + warnings.length
@@ -227,6 +253,11 @@ function CheckoutForm({
       current.map((line) => (line.key === key ? { ...line, ...changes } : line)),
     )
   }
+  const chooseBuyer = (chosen: PickedClient | null) => {
+    setBuyer(chosen)
+    // An instalment belongs to the karnet of the client chosen before.
+    setLines((current) => current.filter((line) => (line.karnet?.id ?? null) === null))
+  }
   const remove = (key: string) => setLines((current) => current.filter((line) => line.key !== key))
   const choose = (method: SaleMethodEnum) =>
     setPart({
@@ -250,6 +281,7 @@ function CheckoutForm({
         return (
           key.startsWith('/api/bookings/') ||
           key.startsWith('/api/sales/') ||
+          key.startsWith('/api/packages/') ||
           key.startsWith('/api/finance/')
         )
       },
@@ -261,6 +293,7 @@ function CheckoutForm({
       {
         data: saleRequest({
           lines,
+          covers,
           discount,
           payment: paying,
           receivedBy,
@@ -274,7 +307,14 @@ function CheckoutForm({
         onSuccess: (sale) => {
           notifications.show({
             color: 'green',
-            message: t('checkout.saved', { total: formatMoney(sale.total) }),
+            message: [
+              t('checkout.saved', { total: formatMoney(fromCents(totals.total)) }),
+              ...leftAfter(covers).map(({ name, left }) =>
+                left === 0
+                  ? t('checkout.karnet.usedUp', { name })
+                  : t('checkout.karnet.leftNow', { name, count: left }),
+              ),
+            ].join(' '),
           })
           void showSold(sale)
           void refresh()
@@ -329,7 +369,7 @@ function CheckoutForm({
         </Stack>
       )}
 
-      {!booking && <ClientPicker label={t('sales.client')} value={buyer} onChange={setBuyer} />}
+      {!booking && <ClientPicker label={t('sales.client')} value={buyer} onChange={chooseBuyer} />}
 
       <Paper withBorder radius="md">
         <Grid columns={COLUMNS} gap="xs" px="sm" py={6} visibleFrom="sm">
@@ -350,6 +390,7 @@ function CheckoutForm({
           <LineRow
             key={line.key}
             line={line}
+            cover={covers.get(line.key)}
             discount={discount}
             people={people}
             services={services.data ?? []}
@@ -391,6 +432,14 @@ function CheckoutForm({
           >
             {t('checkout.addVoucher')}
           </Button>
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconPlus size={16} />}
+            onClick={() => setLines((current) => [...current, newKarnetLine()])}
+          >
+            {t('checkout.karnet.add')}
+          </Button>
           {(servicePct > 0 || productPct > 0) && (
             <Checkbox
               ml="auto"
@@ -405,12 +454,25 @@ function CheckoutForm({
         </Group>
       </Paper>
 
+      {owedPackages(packages, lines).map((item) => (
+        <OwedPackage
+          key={item.id}
+          item={item}
+          onAdd={() => setLines((current) => [...current, instalmentLine(item)])}
+        />
+      ))}
+
       <Group
         justify="flex-end"
         gap="lg"
         align="baseline"
-        visibleFrom={totals.discounts > 0 ? undefined : 'sm'}
+        visibleFrom={totals.discounts > 0 || covered > 0 ? undefined : 'sm'}
       >
+        {covered > 0 && (
+          <Text size="sm" fw={600} c="brand.8">
+            {t('checkout.karnet.covered', { amount: formatMoney(fromCents(covered)) })}
+          </Text>
+        )}
         <Text c="dimmed" size="sm">
           {t('checkout.discountTotal', { amount: formatMoney(fromCents(totals.discounts)) })}
         </Text>
@@ -665,6 +727,8 @@ function DayClosedAlert({ close }: { close: number }) {
 
 type LineProps = {
   line: CheckoutLine
+  /** The karnet that pays for the service, or could. */
+  cover?: PackageCover
   discount: ClientDiscount
   people: StaffMember[]
   services: Service[]
@@ -672,17 +736,30 @@ type LineProps = {
   onRemove?: () => void
 }
 
-function LineRow({ line, discount, people, services, onChange, onRemove }: LineProps) {
+function LineRow({ line, cover, discount, people, services, onChange, onRemove }: LineProps) {
   const { t } = useTranslation()
-  const isPhone = useMediaQuery('(max-width: 48em)') ?? false
+  const isPhone = useMediaQuery('(max-width: 47.99em)') ?? false
+  const amountLabel = t(
+    line.kind === 'package' ? 'checkout.karnet.paidNow' : 'checkout.columns.listPrice',
+  )
+  const overDue = Boolean(
+    line.karnet?.dueCents && line.listCents !== null && line.listCents > line.karnet.dueCents,
+  )
   // On a phone there is no header row, so every field has its own label.
   const label = (text: string) => (isPhone ? text : undefined)
+  const covered = cover?.ticked === true
+  // A voucher, a karnet and a service paid with one take no discount and are never free.
+  const plain = line.kind === 'voucher' || line.kind === 'package' || covered
   const chooseService = line.kind === 'service' && line.bookingItem === null
   const sub = line.bookingItem
     ? t('checkout.fromVisit', { vat: line.vatRate })
     : line.kind === 'service'
       ? t('checkout.addedService', { vat: line.vatRate })
-      : t(line.kind === 'voucher' ? 'checkout.voucherSold' : 'checkout.product')
+      : line.kind === 'package'
+        ? line.karnet?.id === null
+          ? t('checkout.karnet.sold')
+          : ''
+        : t(line.kind === 'voucher' ? 'checkout.voucherSold' : 'checkout.product')
   return (
     <Grid
       columns={COLUMNS}
@@ -711,6 +788,8 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
             searchable
             size="xs"
           />
+        ) : line.kind === 'package' ? (
+          <KarnetFields line={line} onChange={onChange} />
         ) : line.kind === 'voucher' ? (
           <Stack gap={4}>
             <Text fw={600} size="sm">
@@ -757,7 +836,7 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
               max: formatMoney(fromCents(line.range.max)),
             })}`}
         </Text>
-        {offCatalog(line) && line.catalog && (
+        {!covered && offCatalog(line) && line.catalog && (
           <Text size="xs" c="orange.8">
             {t('checkout.catalog', {
               price: formatPrice(
@@ -790,23 +869,38 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
       <Grid.Col
         span={{ base: line.kind === 'service' ? COLUMNS / 2 : COLUMNS, sm: 4 }}
         ta={{ sm: 'right' }}
+        visibleFrom={covered ? 'sm' : undefined}
       >
-        <NumberInput
-          label={label(t('checkout.columns.listPrice'))}
-          aria-label={t('checkout.columns.listPrice')}
-          value={fromCentsInput(line.listCents)}
-          onChange={(value) => onChange({ listCents: centsOf(value) })}
-          size="xs"
-          styles={{ input: { textAlign: 'right' } }}
-          {...amountProps}
-        />
+        {covered ? (
+          <Text size="sm" c="dimmed">
+            –
+          </Text>
+        ) : (
+          <NumberInput
+            label={line.kind === 'package' ? amountLabel : label(amountLabel)}
+            aria-label={amountLabel}
+            value={fromCentsInput(line.listCents)}
+            onChange={(value) => onChange({ listCents: centsOf(value) })}
+            size="xs"
+            styles={{ input: { textAlign: 'right' } }}
+            error={overDue}
+            {...amountProps}
+          />
+        )}
+        {overDue && line.karnet?.dueCents && (
+          <Text size="xs" c="red">
+            {t('checkout.karnet.atMost', {
+              amount: formatPrice(fromCents(line.karnet.dueCents)),
+            })}
+          </Text>
+        )}
       </Grid.Col>
       <Grid.Col
         span={{ base: 8, sm: 3 }}
         ta={{ sm: 'right' }}
-        visibleFrom={line.kind === 'voucher' ? 'sm' : undefined}
+        visibleFrom={plain ? 'sm' : undefined}
       >
-        {line.kind === 'voucher' ? (
+        {plain ? (
           <Text size="sm" c="dimmed">
             –
           </Text>
@@ -831,13 +925,15 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
       <Grid.Col span={{ base: 8, sm: 3 }} ta={{ sm: 'right' }}>
         <PhoneLabel text={t('checkout.columns.price')}>
           <Text fw={700} size="sm">
-            {formatMoney(fromCents(linePrice(line, discount)))}
+            {covered
+              ? t('checkout.karnet.fromKarnet')
+              : formatMoney(fromCents(linePrice(line, discount)))}
           </Text>
         </PhoneLabel>
       </Grid.Col>
-      <Grid.Col span={{ base: 8, sm: 2 }}>
+      <Grid.Col span={{ base: 8, sm: 2 }} visibleFrom={plain && !onRemove ? 'sm' : undefined}>
         <Group gap={4} wrap="nowrap" mih={{ base: 30, sm: 0 }}>
-          {line.kind !== 'voucher' && (
+          {!plain && (
             <Checkbox
               label={label(t('checkout.columns.free'))}
               aria-label={t('checkout.columns.free')}
@@ -857,6 +953,11 @@ function LineRow({ line, discount, people, services, onChange, onRemove }: LineP
           )}
         </Group>
       </Grid.Col>
+      {cover && (
+        <Grid.Col span={COLUMNS}>
+          <PackageCoverStrip cover={cover} onToggle={(usePackage) => onChange({ usePackage })} />
+        </Grid.Col>
+      )}
     </Grid>
   )
 }

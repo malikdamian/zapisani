@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Booking } from '../../api/generated/model'
-import { bulkVisits, groupByDay, needsCheckout, rowPrice, rowWhen } from './toClose'
+import type { Booking, PlannedPackage } from '../../api/generated/model'
+import {
+  allCovered,
+  bulkVisits,
+  type CloseRow,
+  groupByDay,
+  needsCheckout,
+  rowPrice,
+  rowWhen,
+} from './toClose'
 
 const item = (id: number, price: string, price_max: string | null = null) => ({
   id,
@@ -22,6 +30,21 @@ describe('rows', () => {
   it('sends a visit with several services and a range to the full checkout', () => {
     expect(needsCheckout(booking([item(1, '120.00'), item(2, '900.00', '1100.00')]))).toBe(true)
     expect(needsCheckout(booking([item(1, '900.00', '1100.00')]))).toBe(false)
+  })
+
+  it('leaves out what a karnet covers', () => {
+    const covered = (visit: Booking, item: number): CloseRow => ({
+      ...visit,
+      packages: [{ booking_item: item } as PlannedPackage],
+    })
+    const ranged = booking([item(1, '120.00'), item(2, '900.00', '1100.00')])
+
+    expect(rowPrice(covered(ranged, 2), undefined)).toBe(12000)
+    expect(needsCheckout(covered(ranged, 2))).toBe(false)
+    expect(needsCheckout(covered(ranged, 1))).toBe(true)
+    expect(allCovered(covered(ranged, 1))).toBe(false)
+    const single = covered(booking([item(1, '900.00', '1100.00')]), 1)
+    expect([allCovered(single), rowPrice(single, undefined)]).toEqual([true, 0])
   })
 
   it('shows the newest day first, with the visits of a day in their order', () => {
@@ -46,6 +69,13 @@ describe('rows', () => {
 })
 
 describe('bulkVisits', () => {
+  it('sends the oldest visit first, so karnety are used in that order', () => {
+    const later = booking([{ ...item(5, '120.00'), starts_at: '2026-12-10T16:00:00Z' }], 1)
+    const earlier = booking([item(6, '120.00')], 2)
+
+    expect(bulkVisits([later, earlier], {}, 'card').map((visit) => visit.booking)).toEqual([2, 1])
+  })
+
   it('sends the version, the method and a typed range price', () => {
     const plain = booking([item(5, '120.00')], 1)
     const ranged = booking([item(6, '900.00', '1100.00')], 2)

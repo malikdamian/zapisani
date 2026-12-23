@@ -26,7 +26,7 @@ import { Fragment, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '../../api/client'
-import type { Booking, BulkRefused, PaymentMethodEnum } from '../../api/generated/model'
+import type { BulkRefused, PaymentMethodEnum, ToClose } from '../../api/generated/model'
 import {
   useSalesBulkCloseCreate,
   useSalesBulkNoShowCreate,
@@ -46,6 +46,7 @@ import { todayInApp } from '../vouchers/vouchers'
 import { serviceList, staffName, visitPeople } from './calendar'
 import { CalendarHeader } from './CalendarHeader'
 import {
+  allCovered,
   bulkVisits,
   groupByDay,
   hasRange,
@@ -64,11 +65,11 @@ export function ToClosePage() {
   const isPhone = useMediaQuery('(max-width: 48em)') ?? false
   const [person, setPerson] = useState<number | null>(null)
   const [before, setBefore] = useState<string | null>(() => todayInApp())
-  const [selected, setSelected] = useState<Booking[]>([])
+  const [selected, setSelected] = useState<ToClose[]>([])
   const [inputs, setInputs] = useState<Record<number, RowInput>>({})
   const [problems, setProblems] = useState<Record<number, string[]>>({})
   const [done, setDone] = useState<string>()
-  const [checkout, setCheckout] = useState<Booking | null>(null)
+  const [checkout, setCheckout] = useState<ToClose | null>(null)
   const visits = useSalesToCloseList({
     staff_member: person ?? undefined,
     date_before: before ?? undefined,
@@ -91,7 +92,7 @@ export function ToClosePage() {
   const serviceOf = (id: number) => services.data?.find((entry) => entry.id === id)?.name ?? ''
   const chosen = selected.filter((booking) => rows.some((row) => row.id === booking.id))
   const prices = chosen.map((booking) => rowPrice(booking, inputs[booking.id]?.price))
-  const isChosen = (booking: Booking) => chosen.some((entry) => entry.id === booking.id)
+  const isChosen = (booking: ToClose) => chosen.some((entry) => entry.id === booking.id)
   const selectable = rows.filter((booking) => !needsCheckout(booking))
   const missing = prices.some((price) => price === null)
   const total = prices.reduce<number>((sum, price) => sum + (price ?? 0), 0)
@@ -105,6 +106,7 @@ export function ToClosePage() {
         return (
           key.startsWith('/api/sales/') ||
           key.startsWith('/api/bookings/') ||
+          key.startsWith('/api/packages/') ||
           key.startsWith('/api/finance/')
         )
       },
@@ -130,12 +132,19 @@ export function ToClosePage() {
     closeMany.mutate(
       { data: { visits: bulkVisits(chosen, inputs, method) } },
       {
-        onSuccess: () =>
+        onSuccess: (result) =>
           finished(
-            t('toClose.closed', {
-              count: chosen.length,
-              amount: formatMoney(fromCents(total)),
-            }),
+            [
+              t('toClose.closed', {
+                count: chosen.length,
+                amount: formatMoney(fromCents(total)),
+              }),
+              result.with_package.length > 0
+                ? t('toClose.closedWithKarnet', { count: result.with_package.length })
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' '),
           ),
         onError: refused,
       },
@@ -149,13 +158,13 @@ export function ToClosePage() {
       },
     )
 
-  const problemsOf = (booking: Booking) =>
+  const problemsOf = (booking: ToClose) =>
     problems[booking.id]?.map((message) => (
       <Text key={message} size="xs" c="red">
         {message}
       </Text>
     ))
-  const peopleOf = (booking: Booking) => (
+  const peopleOf = (booking: ToClose) => (
     <Stack gap={2}>
       {visitPeople(booking).map((id) => {
         const who = personOf(id)
@@ -168,7 +177,7 @@ export function ToClosePage() {
       })}
     </Stack>
   )
-  const priceOf = (booking: Booking) => {
+  const priceOf = (booking: ToClose) => {
     // A price is typed only for a visit of one service with a range.
     const [item] = booking.items
     if (needsCheckout(booking) || !item) {
@@ -179,7 +188,26 @@ export function ToClosePage() {
       )
     }
     if (!hasRange(booking)) {
-      return <Text size="sm">{formatMoney(fromCents(rowPrice(booking, null) ?? 0))}</Text>
+      return (
+        <Stack gap={0}>
+          {!allCovered(booking) && (
+            <Text size="sm">{formatMoney(fromCents(rowPrice(booking, null) ?? 0))}</Text>
+          )}
+          {booking.packages.map((planned) => (
+            <Fragment key={planned.booking_item}>
+              <Text size="sm" fw={600} c="brand.8">
+                {t('checkout.karnet.fromKarnet')}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {t('packages.history.treatment', {
+                  number: planned.number,
+                  count: planned.treatments,
+                })}
+              </Text>
+            </Fragment>
+          ))}
+        </Stack>
+      )
     }
     const typed = inputs[booking.id]?.price
     return (
@@ -200,19 +228,22 @@ export function ToClosePage() {
       />
     )
   }
-  const methodOf = (booking: Booking) => (
-    <Select
-      aria-label={t('toClose.columns.method')}
-      data={METHODS.map((value) => ({ value, label: t(`checkout.methods.${value}`) }))}
-      value={inputs[booking.id]?.method ?? method}
-      onChange={(value) => value && setInput(booking.id, { method: value as PaymentMethodEnum })}
-      allowDeselect={false}
-      size={isPhone ? 'sm' : 'xs'}
-      w={isPhone ? '100%' : 120}
-    />
-  )
-  const whenOf = (booking: Booking) => <Text size="sm">{rowWhen(booking)}</Text>
-  const headingOf = (booking: Booking) => {
+  const methodOf = (booking: ToClose) =>
+    allCovered(booking) ? (
+      <Text size="sm">{t('checkout.methods.package')}</Text>
+    ) : (
+      <Select
+        aria-label={t('toClose.columns.method')}
+        data={METHODS.map((value) => ({ value, label: t(`checkout.methods.${value}`) }))}
+        value={inputs[booking.id]?.method ?? method}
+        onChange={(value) => value && setInput(booking.id, { method: value as PaymentMethodEnum })}
+        allowDeselect={false}
+        size={isPhone ? 'sm' : 'xs'}
+        w={isPhone ? '100%' : 120}
+      />
+    )
+  const whenOf = (booking: ToClose) => <Text size="sm">{rowWhen(booking)}</Text>
+  const headingOf = (booking: ToClose) => {
     const group = headings.get(booking.id)
     return (
       group && (
@@ -372,7 +403,7 @@ export function ToClosePage() {
           ))}
         </Stack>
       ) : (
-        <DataTable<Booking>
+        <DataTable<ToClose>
           records={rows}
           fetching={visits.isPending}
           minHeight={rows.length ? undefined : 120}
