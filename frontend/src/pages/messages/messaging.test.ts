@@ -84,6 +84,14 @@ describe('missingData', () => {
     ])
   })
 
+  it('needs the salon phone for the invitation only when it is switched on', () => {
+    const invitation = [template('return_visit', 'Zapraszamy!')]
+    expect(missingData(invitation, settings({ return_enabled: true }))).toEqual([
+      { variable: 'telefon_salonu', kinds: ['return_visit'] },
+    ])
+    expect(missingData(invitation, settings({ return_enabled: false }))).toEqual([])
+  })
+
   it('is empty when the data is there', () => {
     const filled = settings({ salon_phone: '512 000 111', review_link: 'g.page/r/demo' })
     expect(missingData(templates, filled)).toEqual([])

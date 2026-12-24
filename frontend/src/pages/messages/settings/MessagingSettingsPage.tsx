@@ -1,5 +1,6 @@
 import {
   Alert,
+  Anchor,
   Badge,
   Button,
   Checkbox,
@@ -22,6 +23,7 @@ import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { apiErrorMessages } from '../../../api/client'
 import {
@@ -35,6 +37,7 @@ import type {
   AfterVisitModeEnum,
   PatchedMessagingSettingsRequest,
 } from '../../../api/generated/model'
+import { useServicesList } from '../../../api/generated/services/services'
 import { formatMoney } from '../../../lib/format'
 import {
   LONG_REVIEW_LINK,
@@ -196,6 +199,8 @@ function SettingsForm({ saved }: { saved: Settings }) {
             </Text>
           </Card>
 
+          <ReturnCard draft={draft} set={set} errors={errors.fields} />
+
           <Card title={t('messaging.settings.campaigns.title')}>
             <Group gap="xs" align="center">
               <Checkbox
@@ -319,13 +324,70 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-type SalonDataProps = {
+type CardProps = {
   draft: Settings
   set: (changes: Partial<Settings>) => void
   errors: Record<string, string>
 }
 
-function SalonDataCard({ draft, set, errors }: SalonDataProps) {
+/** "SMS: czas na kolejną wizytę" (RET-6, mockup "UstawieniaPowrotow"). */
+function ReturnCard({ draft, set, errors }: CardProps) {
+  const { t } = useTranslation()
+  const services = useServicesList()
+  const active = (services.data ?? []).filter((service) => !service.is_archived)
+  const withInterval = active.filter((service) => service.return_weeks).length
+  return (
+    <Card title={t('messaging.settings.returns.title')}>
+      <Switch
+        label={t('messaging.settings.returns.enabled')}
+        description={[
+          t('messaging.settings.returns.who'),
+          draft.campaign_min_days > 0 &&
+            t('messaging.settings.returns.limit', { count: draft.campaign_min_days }),
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        checked={draft.return_enabled}
+        onChange={(event) => set({ return_enabled: event.currentTarget.checked })}
+      />
+      <Group gap="sm" align="flex-end">
+        <NumberInput
+          label={t('messaging.settings.returns.lead')}
+          w={200}
+          min={0}
+          max={28}
+          allowDecimal={false}
+          value={draft.return_lead_days}
+          error={errors.return_lead_days}
+          onChange={(value) => set({ return_lead_days: Number(value) || 0 })}
+        />
+        <TimeInput
+          label={t('messaging.settings.returns.time')}
+          w={120}
+          value={draft.return_send_time.slice(0, 5)}
+          error={errors.return_send_time}
+          onChange={(event) => set({ return_send_time: event.currentTarget.value })}
+        />
+      </Group>
+      <Text size="xs" c="dimmed">
+        {t('messaging.settings.returns.leadNote')}
+      </Text>
+      {services.data && (
+        <Text size="sm">
+          {t('messaging.settings.returns.services', {
+            number: withInterval,
+            total: active.length,
+          })}{' '}
+          <Anchor component={Link} to="/services/price-list" size="sm" fw={600}>
+            {t('clients.due.setIntervals')}
+          </Anchor>
+        </Text>
+      )}
+    </Card>
+  )
+}
+
+function SalonDataCard({ draft, set, errors }: CardProps) {
   const { t } = useTranslation()
   const status = useMessagingStatusRetrieve()
   const sms = status.data?.sms

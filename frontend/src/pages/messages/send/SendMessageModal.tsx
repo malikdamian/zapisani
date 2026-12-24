@@ -31,7 +31,8 @@ import { isSettingsVariable, type TemplateKind, VISIT_TEMPLATE_KINDS } from '../
 import { messagesTabs } from '../tabs'
 
 type Channel = 'sms' | 'email'
-type Choice = TemplateKind | 'none'
+// An invitation needs the marketing consent, so a manual message never starts from its template.
+type Choice = Exclude<TemplateKind, 'return_visit'> | 'none'
 
 type Props = {
   opened: boolean
