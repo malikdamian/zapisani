@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Karta klientki poniżej 18 lat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 844px; font-size: 17px; line-height: 1.5; display: flex; flex-direction: column">
+<header style="padding: 20px clamp(16px, 4vw, 40px); background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; gap: 20px"><strong style="font-size: 20px">Salon Demo</strong><span style="color: #5f5f5a">{{where}}</span></header>
+<main style="flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 40px) 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<sc-if value="{{isAge}}" hint-placeholder-val="{{ true }}">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.25">Dzień dobry, Zuzanna</h1>
+<p style="margin: 0">Karta przed zabiegiem: <strong>epilacja laserowa, łydki</strong></p>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px"><strong style="font-size: 20px">Czy masz ukończone 18 lat?</strong><div style="display: flex; gap: 12px"><button onClick="{{adult}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 1; border: 2px solid #c9c9c2; background: #fff; color: #1d1d1b">Tak</button><button onClick="{{minor}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 1; border: 2px solid #c9c9c2; background: #fff; color: #1d1d1b">Nie</button></div></div>
+<sc-if value="{{msg}}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0; color: #5f5f5a">{{msg}}</p></sc-if>
+</sc-if>
+<sc-if value="{{isG}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.25">Potrzebny jest rodzic lub opiekun</h1>
+<p style="margin: 0">Prosimy, żeby rodzic lub opiekun prawny wypełnił tę część i podpisał kartę razem z Zuzanną.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600">Imię i nazwisko<input value="{{name}}" onInput="{{setName}}" autocomplete="off" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit; min-height: 60px; font-size: 18px; border-radius: 12px; padding: 0 18px"></label>
+<div style="display: flex; gap: 12px"><sc-for list="{{roles}}" as="r" hint-placeholder-count="2"><button onClick="{{r.go}}" aria-pressed="{{r.on}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex: 1; border: 2px solid {{r.bd}}; background: {{r.bg}}; color: {{r.c}}">{{r.l}}</button></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{st}}" as="s" hint-placeholder-count="4"><label style="display: flex; gap: 16px; align-items: center; min-height: 52px; cursor: pointer; border-radius: 8px; padding: 4px 8px; background: {{s.bg}}"><input type="checkbox" checked="{{s.on}}" onChange="{{s.go}}" style="width: 28px; height: 28px; margin: 0; flex: none; accent-color: #0f5f57"><span>{{s.l}}</span></label></sc-for></div>
+<sc-if value="{{msg}}" hint-placeholder-val="{{ false }}"><div role="alert" style="background: #fdecea; color: #8f1d13; border-radius: 12px; padding: 14px 18px; font-weight: 600">{{msg}}</div></sc-if>
+<div style="display: flex; justify-content: space-between; gap: 12px"><button onClick="{{back}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d6d6d0; background: #fff; color: #1d1d1b">Wstecz</button><button onClick="{{toSign}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 0; background: #0f5f57; color: #fff; flex: 0 1 240px">Dalej</button></div>
+<button onClick="{{absent}}" style="border: 0; background: none; padding: 12px 0; color: #0f5f57; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; align-self: flex-start">Rodzica nie ma ze mną</button>
+</sc-if>
+<sc-if value="{{isSign}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 28px">Dwa podpisy</h1>
+<p style="margin: 0; color: #5f5f5a; font-size: 15px">Makieta pomija pytania i zalecenia. Są takie same jak w karcie osoby dorosłej.</p>
+<sc-for list="{{pads}}" as="p" hint-placeholder-count="2"><div><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><strong>{{p.l}}</strong><button onClick="{{p.clear}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Wyczyść</button></div>
+<svg role="img" aria-label="Pole na podpis" viewBox="0 0 780 170" preserveAspectRatio="none" onPointerDown="{{p.down}}" onPointerMove="{{p.move}}" onPointerUp="{{p.up}}" onPointerLeave="{{p.up}}" style="display: block; width: 100%; height: 170px; margin-top: 10px; background: #fff; border: 2px solid #1d1d1b; border-radius: 12px; touch-action: none; cursor: crosshair; box-sizing: border-box"><path d="M40 130H740" stroke="#c9c9c2" stroke-width="1.5"></path><path d="{{p.sig}}" fill="none" stroke="#12233f" stroke-width="3.2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></path></svg></div></sc-for>
+<sc-if value="{{msg}}" hint-placeholder-val="{{ false }}"><div role="alert" style="background: #fdecea; color: #8f1d13; border-radius: 12px; padding: 14px 18px; font-weight: 600">{{msg}}</div></sc-if>
+<div style="display: flex; justify-content: space-between; gap: 12px"><button onClick="{{back}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d6d6d0; background: #fff; color: #1d1d1b">Wstecz</button><button onClick="{{finish}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 0; background: #0f5f57; color: #fff; flex: 0 1 240px">Podpisujemy kartę</button></div>
+</sc-if>
+<sc-if value="{{isEnd}}" hint-placeholder-val="{{ false }}"><div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 14px"><h1 style="margin: 0; font-size: 32px; line-height: 1.25">{{endT}}</h1><p style="margin: 0; font-size: 19px">{{endP}}</p><button onClick="{{again}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; margin-top: 20px">Makieta: od początku</button></div></sc-if>
+</main></div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+const G = ["Jestem rodzicem lub opiekunem prawnym osoby, której dotyczy karta.", "Zgadzam się, żeby Salon Demo zapisał informacje o jej zdrowiu z tej karty w celu bezpiecznego wykonania zabiegu. Zgodę mogę wycofać w każdej chwili.", "Pomogę odpowiedzieć na pytania o zdrowie, a odpowiedzi będą prawdziwe.", "Zgadzam się na wykonanie zabiegu: epilacja laserowa, łydki."];
+class Component extends DCLogic {
+  state = { step: 'age', name: '', role: 0, on: G.map(() => false), bad: false, msg: '', sig: ['', ''], draw: -1, signed: true };
+  at(e) { const n = e.nativeEvent || e, b = e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 0, top: 0, width: 780, height: 170 }; return Math.round((((n.clientX || 0) - b.left) * 780) / b.width) + ' ' + Math.round((((n.clientY || 0) - b.top) * 170) / b.height); }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), put = (i, v) => { const sig = [...this.state.sig]; sig[i] = v; return sig; };
+    return {
+      isAge: s.step === 'age', isG: s.step === 'g', isSign: s.step === 'sign', isEnd: s.step === 'end', where: { age: 'Karta przed zabiegiem', g: 'Rodzic lub opiekun', sign: 'Ostatni krok', end: '' }[s.step], msg: s.msg,
+      adult: () => set({ msg: 'Dalej jest zwykła karta, bez części dla rodzica.' }), minor: () => set({ step: 'g', msg: '' }), back: () => set({ step: s.step === 'sign' ? 'g' : 'age', msg: '' }), again: () => set({ step: 'age', msg: '', sig: ['', ''], on: G.map(() => false), bad: false }),
+      name: s.name, setName: (e) => set({ name: e.target.value, msg: '' }), roles: ['Rodzic', 'Opiekun prawny'].map((l, i) => ({ l, on: s.role === i ? 'true' : 'false', bg: s.role === i ? '#0f5f57' : '#fff', bd: s.role === i ? '#0f5f57' : '#c9c9c2', c: s.role === i ? '#fff' : '#1d1d1b', go: () => set({ role: i }) })),
+      st: G.map((l, i) => ({ l, on: s.on[i], bg: s.bad && !s.on[i] ? '#fdecea' : 'transparent', go: () => { const on = [...s.on]; on[i] = !on[i]; set({ on, msg: '' }); } })),
+      toSign: () => (!s.name.trim() ? set({ msg: 'Prosimy wpisać imię i nazwisko rodzica lub opiekuna.' }) : s.on.some((x) => !x) ? set({ bad: true, msg: 'Prosimy zaznaczyć wszystkie oświadczenia. Brakujące są podświetlone.' }) : set({ step: 'sign', msg: '' })),
+      absent: () => set({ step: 'end', signed: false, msg: '' }),
+      pads: ['Podpis, Zuzanna Lis', 'Podpis, ' + (s.name || 'rodzic lub opiekun')].map((l, i) => ({ l, sig: s.sig[i] || 'M0 0', down: (e) => set({ draw: i, sig: put(i, s.sig[i] + 'M' + this.at(e)), msg: '' }), move: (e) => { if (this.state.draw === i) set({ sig: put(i, this.state.sig[i] + 'L' + this.at(e)) }); }, up: () => set({ draw: -1 }), clear: () => set({ sig: put(i, '') }) })),
+      finish: () => (s.sig.some((x) => x.length < 20) ? set({ msg: 'Potrzebne są oba podpisy.' }) : set({ step: 'end', signed: true, msg: '' })),
+      endT: s.signed ? 'Dziękujemy' : 'Prosimy o rozmowę z obsługą', endP: s.signed ? 'Karta jest podpisana. Można zamknąć tę stronę.' : 'Bez podpisu rodzica lub opiekuna karta nie zostanie zapisana.'
+    };
+  }
+}
+
+</script>
+</body>
+</html>

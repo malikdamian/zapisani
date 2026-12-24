@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Zapis zabiegu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 960px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="WizytaKarta.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery i karnety</a>
+<a href="WzoryKart.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Zapis zabiegu</h1>
+
+
+<div style="color: #5f5f5a; font-size: 13px; font-size: 14px">Natalia Sowa · śr 23.12, 10:00–11:15 · Laser łydki · karta podpisana, można wykonać</div>
+<div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap">
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; flex: 1 1 560px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="background: #e3f1ed; border-radius: 10px; padding: 14px 16px"><strong>Na dziś, z zapisu 4 listopada:</strong> zmniejszyć energię przy kostkach.</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><strong style="font-size: 17px">Ustawienia</strong><button onClick="{{copy}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Skopiuj z poprzedniego</button></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px"><sc-for list="{{fields}}" as="f" hint-placeholder-count="6"><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">{{f.l}}<input value="{{f.v}}" onInput="{{f.set}}" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit; border-color: {{f.bd}}"><span style="color: #5f5f5a; font-size: 13px; font-weight: 400">{{f.prev}}</span></label></sc-for></div>
+<label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">Użyte preparaty<input value="{{prod}}" onInput="{{setProd}}" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit" placeholder="Np. żel chłodzący, krem łagodzący"></label>
+<div style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">Reakcja skóry<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{react}}" as="r" hint-placeholder-count="5"><button onClick="{{r.go}}" aria-pressed="{{r.on}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; background: {{r.bg}}; border-color: {{r.bd}}">{{r.l}}</button></sc-for></div></div>
+<label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">Uwagi<textarea rows="2" value="{{note}}" onInput="{{setNote}}" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit; padding: 10px 12px; line-height: 1.5"></textarea></label>
+<label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">Na następny raz<input value="{{next}}" onInput="{{setNext}}" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit"><span style="color: #5f5f5a; font-size: 13px; font-weight: 400">Pokaże się na górze przy następnej wizycie.</span></label>
+<div style="display: flex; gap: 14px; align-items: center"><button onClick="{{save}}" style="box-sizing: border-box; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; min-width: 180px">Zapisz</button><sc-if value="{{msg}}" hint-placeholder-val="{{ false }}"><span role="status" style="font-weight: 600; color: {{mc}}">{{msg}}</span></sc-if></div>
+</section>
+<aside style="flex: 0 1 340px; background: #fff; border: 1px solid #e4e4df; border-radius: 12px; box-sizing: border-box; padding: 20px"><strong style="font-size: 16px">Poprzednie zabiegi, łydki</strong>
+<sc-for list="{{hist}}" as="h" hint-placeholder-count="3"><div style="border-top: 1px solid #e4e4df; margin-top: 14px; padding-top: 14px; line-height: 1.55"><strong>{{h.d}}</strong> <span style="color: #5f5f5a; font-size: 13px">{{h.w}}</span><div>{{h.s}}</div><div style="color: #5f5f5a; font-size: 13px">{{h.r}}</div></div></sc-for></aside></div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+const F = [["Partia ciała", "łydki"], ["Fototyp skóry", "III"], ["Energia, J/cm²", "16"], ["Długość impulsu, ms", "20"], ["Plamka, mm", "15"], ["Chłodzenie", "zimne powietrze"]];
+const R = ["bez reakcji", "lekkie zaczerwienienie", "mocne zaczerwienienie", "obrzęk", "inna"];
+class Component extends DCLogic {
+  state = { v: F.map((f, i) => (i < 2 ? f[1] : '')), prod: '', r: -1, note: '', next: '', msg: '', mc: '#166534' };
+  renderVals() {
+    const s = this.state, set = (o) => this.setState({ msg: '', ...o });
+    return {
+      copy: () => set({ v: F.map((f) => f[1]) }), fields: F.map((f, i) => ({ l: f[0], v: s.v[i], prev: 'poprzednio: ' + f[1], bd: s.v[i] && s.v[i] !== f[1] ? '#0f5f57' : '#d6d6d0', set: (e) => { const v = [...s.v]; v[i] = e.target.value; set({ v }); } })),
+      prod: s.prod, setProd: (e) => set({ prod: e.target.value }), react: R.map((l, i) => ({ l, on: s.r === i ? 'true' : 'false', bg: s.r === i ? '#cfe6e1' : '#fff', bd: s.r === i ? '#0f5f57' : '#d6d6d0', go: () => set({ r: i }) })), note: s.note, setNote: (e) => set({ note: e.target.value }), next: s.next, setNext: (e) => set({ next: e.target.value }),
+      save: () => (s.v[0] ? set({ msg: 'Zapisano', mc: '#166534' }) : set({ msg: 'Podaj partię ciała.', mc: '#a3261a' })), msg: s.msg, mc: s.mc,
+      hist: [{ d: '4 listopada', w: 'Basia N.', s: '16 J/cm², 20 ms, plamka 15 mm', r: 'lekkie zaczerwienienie' }, { d: '7 października', w: 'Basia N.', s: '15 J/cm², 20 ms, plamka 15 mm', r: 'bez reakcji' }, { d: '9 września', w: 'Dorota W.', s: '14 J/cm², 20 ms, plamka 15 mm', r: 'bez reakcji' }]
+    };
+  }
+}
+
+</script>
+</body>
+</html>

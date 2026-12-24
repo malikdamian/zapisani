@@ -1,4 +1,4 @@
-# Decisions (as of 2026-12-23)
+# Decisions (as of 2026-12-24)
 
 ## Product
 - Working name: **Zapisani** (may change; do not hard-code it in models or the database).
@@ -8,10 +8,10 @@
   2. **Salon MVP** – used by staff, built in steps: (1) services, stations and team; (2) clients;
      (3) calendar; (4) checkout and pay; (5) SMS and e-mail; (6) waitlist, brought forward from
      Phase 2 because it replaces a paper notebook; (7) SMS campaigns, also brought forward;
-     (8) karnety (prepaid series), as Beautymanago has them; (9) time for the next visit. The
-     switch-over from Beautymanago runs alongside.
-  3. **Phase 2** – online booking via link, service add-ons, consent signing on a tablet,
-     full vouchers, import of visit history.
+     (8) karnety (prepaid series), as Beautymanago has them; (9) time for the next visit;
+     (10) consent forms and treatment records, brought forward because they replace BeautyCheck.
+     The switch-over from Beautymanago runs alongside.
+  3. **Phase 2** – online booking via link, service add-ons, full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
 - On touch screens controls are at least 44 px high and field text is 16 px, set once in
@@ -162,7 +162,8 @@ Tenant, User, StaffMember (optional 1:1 with User), Client, ClientTag, ClientCon
 ServiceCategory, Service, StaffService,
 ResourceType, Resource, StaffStation, OpeningHours, ClosedDay, WorkShift, TimeOff, CommissionRate,
 Booking + BookingItem (a visit with several services), BlockKind, CalendarBlock,
-CalendarBlockException, Voucher, PackageOffer, Package, PackageUse, MessageTemplate, MessageLog.
+CalendarBlockException, Voucher, PackageOffer, Package, PackageUse, MessageTemplate, MessageLog,
+FormTemplate, FormVersion, SigningSession, SignedForm, TreatmentRecord, SensitiveAccess.
 
 ### Stations and rooms
 - Stations/rooms are resources separate from staff, grouped by type (ResourceType = a pool).
@@ -187,7 +188,8 @@ CalendarBlockException, Voucher, PackageOffer, Package, PackageUse, MessageTempl
 - Price is fixed or a range (`price` and `price_max`), shown as "150–250 zł". The display form may
   still change, so it lives in one formatting function.
 - VAT rate per service: 23% or 8% (editable list), default 23%.
-- Optional station type. Stored now, used from Phase 2: "available online", "requires consent".
+- Optional station type. Stored now, used from Phase 2: "available online". "Requires consent" is
+  used from step 10 (see "Consent forms and treatment records").
 - Archived instead of deleted; archived services stay in history and reports.
 - The VAT rate, "requires consent" and the station type can be set for many services or a whole
   category at once (FIX-8): all of them or none, each change in the service's history. Items
@@ -450,7 +452,7 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
   `view_all_bookings` (everyone's visits and all clients), `manage_clients`,
   `manage_own_bookings`, `manage_all_bookings`,
   `override_booking_rules`, `correct_bookings`, `delete_bookings`, `manage_messaging` (step 5),
-  `remove_client_data`.
+  `remove_client_data`, `treatment_records` (step 10).
   Modules add their own flags when they are built.
 - Defaults: the owner has all flags, the manager all but `delete_bookings` (deleting a visit made
   by mistake is for the owner) and `remove_client_data` (it cannot be undone); reception
@@ -518,7 +520,8 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
 - The alert and notes may hold health information (special category data under RODO). Whoever sees
   the visit sees the alert, because staff need it during the visit; the client card needs the
   right to clients (see Roles and permissions). Nobody
-  outside the business does. No log of who opened a card in the MVP.
+  outside the business does. No log of who opened a card in the MVP; signed forms and treatment
+  records have one (step 10).
 - Tags (`ClientTag`, many-to-many) replace the groups from Beautymanago.
 - Consents (`ClientConsent`): SMS and e-mail × notifications and marketing, each separate. Every
   change adds a row with the source (import, reception, form, online), date and person; the
@@ -670,6 +673,78 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
 - The outbox checks again before sending: consent, no future visit, not hidden, visit still
   completed. Visit messages go first; quiet hours apply.
 - Visits before the switch-over do not count: Beautymanago's last visit has no service.
+
+## Consent forms and treatment records
+Rules marked (to confirm) are assumptions the salon or a lawyer has not confirmed yet. The texts of
+the forms are examples: the salon's own texts and a lawyer's check come before real use.
+
+### Templates
+- The salon edits its forms itself (ADR 013). A template is a list of blocks: text, question, advice
+  and statement for a consent form, fields for a treatment record. Editing makes a draft,
+  "Zatwierdź treść" publishes it as the next version. A published version never changes, and a form
+  signed earlier keeps the version it was signed with.
+- A question is answered yes, no or don't know; "yes" can ask for details. The template says which
+  answer needs attention, usually "yes", sometimes "no". "Don't know" on such a question always does.
+- Every form starts with the common part from Ustawienia: the privacy notice and a separate consent
+  to store health information. Placeholders: {salon}, {adres_salonu}, {telefon_salonu}, {zabieg},
+  {okres_przechowywania}.
+- A service has at most one consent template and one record template. A service that requires
+  consent and has no template shows "brak wzoru" in the price list and never blocks a visit.
+- "Dodaj przykładowe wzory" loads four example forms (laser hair removal, RF microneedling, brows and
+  lashes, face treatments with acids) and their record templates. An example cannot be signed until
+  someone with `manage_services` approves its content. Injectables are left out on purpose.
+
+### Signing
+- "Podpisz kartę" in the visit, on any device (ADR 014): on the client's phone or another device with
+  a QR code, or on the device in use, which is locked to the form until the salon's PIN is typed.
+  Nothing has to be installed, paired or set up. Signing at home by a link is not planned yet.
+- One signature covers all forms of the visit, listed above the field (to confirm). The same
+  question in two forms is asked once. Without the consent to store health information no answers
+  are saved, and the salon decides what to do.
+- The previous form can be used again for 12 months while the version is the same (to confirm): the
+  client sees her answers, picks "Nic się nie zmieniło" or "Chcę coś poprawić", ticks the statements
+  and signs. A new form is saved; the old one stays.
+- A form is signed on the day of the visit and counts only for that day (to confirm). A form waits
+  30 minutes. If the connection breaks, the answers stay on the screen; nothing is stored in the
+  browser.
+- Saved: an exact copy of the texts, the answers, the ticks, the image of the signature, the time,
+  the device, who handed the form over, and a PDF. No speed, pressure or path of the signature, so
+  no biometric data. A signed form cannot be edited or deleted, only voided with a reason.
+- Clients under 18 come to the salon (confirmed 2026-12-23). The age on the day of signing comes
+  from the full birth date; without one the form asks "Czy masz ukończone 18 lat?" and the answer is
+  saved with the form, not on the client card. A parent or legal guardian gives a name, ticks their
+  own statements, the consent to store health information among them, and signs next to the client,
+  every time (to confirm). "Rodzica nie ma ze mną" ends the form without saving anything.
+- State in the visit and on the tile: Brak karty, Czeka na podpis, Do sprawdzenia, Podpisana, also
+  "Potrzebny podpis rodzica". Whoever sees the visit sees the state, never the answers. The person
+  doing the treatment opens the flagged answers and picks "Można wykonać" or "Nie wykonujemy" with a
+  note. A missing or unchecked form only warns, also at checkout (to confirm).
+
+### Treatment records
+- One `TreatmentRecord` per service of a visit: the fields of the record template, products used, skin
+  reaction, notes and "Na następny raz". A service without a template has only the last four.
+- The client's last record with the same template is on top, for the same body area when there is
+  one. "Skopiuj z poprzedniego" fills in the settings, never the reaction or the notes.
+- "Na następny raz" of the last record is shown first at the next visit, instead of a note on that
+  visit. Corrections stay in the change history. Products are plain text with suggestions; no stock.
+
+### Access and retention
+- `treatment_records` (owner and manager by default) opens answers and records: of own visits with
+  earlier records of the same client, or everyone's for whoever sees everyone's visits. It shows no
+  phone and no prices. Reception hands over forms and does not see the answers (to confirm).
+- A form can be handed over by whoever may book the visit or has `treatment_records` for it.
+  Templates need `manage_services`; the common part, the PIN and the retention time need
+  `manage_settings`.
+- Every opening of a signed form, its PDF or a record is logged (`SensitiveAccess`). The owner sees
+  the log on the client card.
+- Kept for 6 years from the client's last visit, a setting (to confirm). What is past it appears on a
+  list, and someone with `remove_client_data` deletes it; nothing disappears by itself. Forms and
+  records from before the 18th birthday stay at least until the 20th.
+- Removing a client's data removes her records and answers. Forms still inside the retention time are
+  sealed: only the owner opens them, and they are deleted when it ends (to confirm).
+- The copy of a client's data gets sheets with forms and records. Merging clients moves both.
+- Not in this step: photos before and after, stock of products, sending the advice by SMS or e-mail,
+  a qualified electronic signature.
 
 ## Waitlist
 - Replaces the salon's paper notebook: a client who wants a taken time is written down, and the app
