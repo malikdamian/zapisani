@@ -40,6 +40,13 @@ export interface PatchedServiceRequest {
    * @nullable
    */
   resource_type?: number | null
+  /**
+   * Weeks until the client should come back; empty: no interval.
+   * @minimum 1
+   * @maximum 52
+   * @nullable
+   */
+  return_weeks?: number | null
   description?: string
   /** Stored now, used by online booking (Phase 2). */
   is_online_bookable?: boolean

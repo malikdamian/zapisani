@@ -264,6 +264,22 @@ def test_a_second_import_changes_nothing(owner, cabinet):
     assert Service.history.count() == history
 
 
+def test_a_return_interval_stays_on_the_next_import(owner, cabinet):
+    run_import(owner, chosen(preview(owner)))
+    manicure = Service.objects.get(external_id="BM1")
+    manicure.return_weeks = 3
+    manicure.price += 1
+    manicure.save()
+
+    rows = preview(owner)
+    row = next(row for row in rows if row["external_id"] == "BM1")
+    report = run_import(owner, [row])
+
+    assert report["updated"] == 1
+    manicure.refresh_from_db()
+    assert manicure.return_weeks == 3
+
+
 def test_a_station_chosen_in_zapisani_stays_on_the_next_import(owner, cabinet):
     run_import(owner, chosen(preview(owner)))
     manicure = Service.objects.get(external_id="BM1")

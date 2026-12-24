@@ -6804,8 +6804,9 @@ paths:
     post:
       operationId: services_bulk_create
       description: |-
-        Sets the VAT rate, the consent or the station type of many services: all of them or
-        none (FIX-8). Items already sold keep the VAT they were sold with.
+        Sets the VAT rate, the consent, the station type or the return interval of many
+        services: all of them or none (FIX-8). Items already sold keep the VAT they were sold
+        with.
       tags:
       - services
       requestBody:
@@ -15115,6 +15116,13 @@ components:
           nullable: true
           title: Station type
           description: The station type the service needs, if any.
+        return_weeks:
+          type: integer
+          maximum: 52
+          minimum: 1
+          nullable: true
+          title: Next visit after (weeks)
+          description: 'Weeks until the client should come back; empty: no interval.'
         description:
           type: string
         is_online_bookable:
@@ -17762,6 +17770,13 @@ components:
           nullable: true
           title: Station type
           description: The station type the service needs, if any.
+        return_weeks:
+          type: integer
+          maximum: 52
+          minimum: 1
+          nullable: true
+          title: Next visit after (weeks)
+          description: 'Weeks until the client should come back; empty: no interval.'
         description:
           type: string
         is_online_bookable:
@@ -17807,6 +17822,12 @@ components:
           type: integer
           nullable: true
           description: 'Null: the services need no station.'
+        return_weeks:
+          type: integer
+          maximum: 52
+          minimum: 1
+          nullable: true
+          description: 'Null: the services have no return interval.'
       required:
       - ids
     ServiceCategory:
@@ -17896,6 +17917,13 @@ components:
           nullable: true
           title: Station type
           description: The station type the service needs, if any.
+        return_weeks:
+          type: integer
+          maximum: 52
+          minimum: 1
+          nullable: true
+          title: Next visit after (weeks)
+          description: 'Weeks until the client should come back; empty: no interval.'
         description:
           type: string
         is_online_bookable:

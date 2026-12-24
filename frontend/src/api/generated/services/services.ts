@@ -716,8 +716,9 @@ export const getServicesBulkCreateUrl = () => {
 }
 
 /**
- * Sets the VAT rate, the consent or the station type of many services: all of them or
- * none (FIX-8). Items already sold keep the VAT they were sold with.
+ * Sets the VAT rate, the consent, the station type or the return interval of many
+ * services: all of them or none (FIX-8). Items already sold keep the VAT they were sold
+ * with.
  */
 export const servicesBulkCreate = async (
   serviceBulkRequest: ServiceBulkRequest,
@@ -777,8 +778,9 @@ export type ServicesBulkCreateMutationError = ErrorType<unknown>
 export type ServicesBulkCreateMutationVariables = { data: ServiceBulkRequest }
 
 /**
- * Sets the VAT rate, the consent or the station type of many services: all of them or
- * none (FIX-8). Items already sold keep the VAT they were sold with.
+ * Sets the VAT rate, the consent, the station type or the return interval of many
+ * services: all of them or none (FIX-8). Items already sold keep the VAT they were sold
+ * with.
  */
 export const useServicesBulkCreate = <TError = ErrorType<unknown>, TContext = unknown>(
   options?: {
