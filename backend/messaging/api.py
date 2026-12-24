@@ -96,6 +96,8 @@ class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]
             "return_lead_days",
             "return_enabled",
             "return_send_time",
+            "care_channel",
+            "care_send_time",
             "quiet_hours_start",
             "quiet_hours_end",
             "strip_diacritics",

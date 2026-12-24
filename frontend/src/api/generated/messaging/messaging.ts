@@ -27,6 +27,10 @@ import type {
   CampaignPreviewInputRequest,
   CampaignRequest,
   CampaignTestRequest,
+  CarePreview,
+  CarePreviewInputRequest,
+  CareSet,
+  CareSetWriteRequest,
   ClientMessages,
   ConfirmRequest,
   ConnectionStatus,
@@ -44,6 +48,7 @@ import type {
   PaginatedCampaignRecipientList,
   PaginatedLogMessageList,
   PatchedCampaignRequest,
+  PatchedCareSetWriteRequest,
   PatchedMessageTemplateRequest,
   PatchedMessagingSettingsRequest,
   Preview,
@@ -1445,6 +1450,830 @@ export const useMessagingCampaignsPreviewCreate = <TError = ErrorType<unknown>, 
   TContext
 > => {
   return useMutation(getMessagingCampaignsPreviewCreateMutationOptions(options), queryClient)
+}
+export const getMessagingCareSetsListUrl = () => {
+  return `/api/messaging/care-sets/`
+}
+
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ */
+export const messagingCareSetsList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CareSet[]> => {
+  return apiFetch<CareSet[]>(getMessagingCareSetsListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingCareSetsListQueryKey = () => {
+  return [`/api/messaging/care-sets/`] as const
+}
+
+export const getMessagingCareSetsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingCareSetsList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsList>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingCareSetsListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingCareSetsList>>> = ({ signal }) =>
+    messagingCareSetsList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof messagingCareSetsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MessagingCareSetsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCareSetsList>>
+>
+export type MessagingCareSetsListQueryError = ErrorType<unknown>
+
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsList<
+  TData = Awaited<ReturnType<typeof messagingCareSetsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCareSetsList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCareSetsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsList<
+  TData = Awaited<ReturnType<typeof messagingCareSetsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCareSetsList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCareSetsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsList<
+  TData = Awaited<ReturnType<typeof messagingCareSetsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsList<
+  TData = Awaited<ReturnType<typeof messagingCareSetsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingCareSetsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingCareSetsCreateUrl = () => {
+  return `/api/messaging/care-sets/`
+}
+
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ */
+export const messagingCareSetsCreate = async (
+  careSetWriteRequest: CareSetWriteRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CareSet> => {
+  return apiFetch<CareSet>(getMessagingCareSetsCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(careSetWriteRequest),
+  })
+}
+
+export const getMessagingCareSetsCreateMutationKey = () => ['messagingCareSetsCreate'] as const
+
+export const getMessagingCareSetsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCareSetsCreate>>,
+    TError,
+    MessagingCareSetsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCareSetsCreate>>,
+  TError,
+  MessagingCareSetsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCareSetsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCareSetsCreate>>,
+    MessagingCareSetsCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return messagingCareSetsCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCareSetsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCareSetsCreate>>
+>
+export type MessagingCareSetsCreateMutationBody = CareSetWriteRequest
+export type MessagingCareSetsCreateMutationError = ErrorType<unknown>
+export type MessagingCareSetsCreateMutationVariables = { data: CareSetWriteRequest }
+
+/** The salon's advice for its treatments, with the messages of every set. */
+export const useMessagingCareSetsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCareSetsCreate>>,
+      TError,
+      MessagingCareSetsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCareSetsCreate>>,
+  TError,
+  MessagingCareSetsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCareSetsCreateMutationOptions(options), queryClient)
+}
+export const getMessagingCareSetsRetrieveUrl = (id: number) => {
+  return `/api/messaging/care-sets/${id}/`
+}
+
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ */
+export const messagingCareSetsRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CareSet> => {
+  return apiFetch<CareSet>(getMessagingCareSetsRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingCareSetsRetrieveQueryKey = (id: number) => {
+  return [`/api/messaging/care-sets/${id}/`] as const
+}
+
+export const getMessagingCareSetsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingCareSetsRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingCareSetsRetrieve>>> = ({
+    signal,
+  }) => messagingCareSetsRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type MessagingCareSetsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCareSetsRetrieve>>
+>
+export type MessagingCareSetsRetrieveQueryError = ErrorType<unknown>
+
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCareSetsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCareSetsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingCareSetsRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingCareSetsPartialUpdateUrl = (id: number) => {
+  return `/api/messaging/care-sets/${id}/`
+}
+
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ */
+export const messagingCareSetsPartialUpdate = async (
+  id: number,
+  patchedCareSetWriteRequest?: PatchedCareSetWriteRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CareSet> => {
+  return apiFetch<CareSet>(getMessagingCareSetsPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedCareSetWriteRequest),
+  })
+}
+
+export const getMessagingCareSetsPartialUpdateMutationKey = () =>
+  ['messagingCareSetsPartialUpdate'] as const
+
+export const getMessagingCareSetsPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCareSetsPartialUpdate>>,
+    TError,
+    MessagingCareSetsPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCareSetsPartialUpdate>>,
+  TError,
+  MessagingCareSetsPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCareSetsPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCareSetsPartialUpdate>>,
+    MessagingCareSetsPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return messagingCareSetsPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCareSetsPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCareSetsPartialUpdate>>
+>
+export type MessagingCareSetsPartialUpdateMutationBody = PatchedCareSetWriteRequest | undefined
+export type MessagingCareSetsPartialUpdateMutationError = ErrorType<unknown>
+export type MessagingCareSetsPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedCareSetWriteRequest
+}
+
+/** The salon's advice for its treatments, with the messages of every set. */
+export const useMessagingCareSetsPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCareSetsPartialUpdate>>,
+      TError,
+      MessagingCareSetsPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCareSetsPartialUpdate>>,
+  TError,
+  MessagingCareSetsPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCareSetsPartialUpdateMutationOptions(options), queryClient)
+}
+export const getMessagingCareSetsApproveCreateUrl = (id: number) => {
+  return `/api/messaging/care-sets/${id}/approve/`
+}
+
+/**
+ * The content is checked: from now on the set's messages go to clients.
+ */
+export const messagingCareSetsApproveCreate = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CareSet> => {
+  return apiFetch<CareSet>(getMessagingCareSetsApproveCreateUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getMessagingCareSetsApproveCreateMutationKey = () =>
+  ['messagingCareSetsApproveCreate'] as const
+
+export const getMessagingCareSetsApproveCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCareSetsApproveCreate>>,
+    TError,
+    MessagingCareSetsApproveCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCareSetsApproveCreate>>,
+  TError,
+  MessagingCareSetsApproveCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCareSetsApproveCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCareSetsApproveCreate>>,
+    MessagingCareSetsApproveCreateMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return messagingCareSetsApproveCreate(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCareSetsApproveCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCareSetsApproveCreate>>
+>
+
+export type MessagingCareSetsApproveCreateMutationError = ErrorType<unknown>
+export type MessagingCareSetsApproveCreateMutationVariables = { id: number }
+
+/** The content is checked: from now on the set's messages go to clients. */
+export const useMessagingCareSetsApproveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCareSetsApproveCreate>>,
+      TError,
+      MessagingCareSetsApproveCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCareSetsApproveCreate>>,
+  TError,
+  MessagingCareSetsApproveCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCareSetsApproveCreateMutationOptions(options), queryClient)
+}
+export const getMessagingCareSetsHistoryListUrl = (id: number) => {
+  return `/api/messaging/care-sets/${id}/history/`
+}
+
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ */
+export const messagingCareSetsHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getMessagingCareSetsHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingCareSetsHistoryListQueryKey = (id: number) => {
+  return [`/api/messaging/care-sets/${id}/history/`] as const
+}
+
+export const getMessagingCareSetsHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingCareSetsHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingCareSetsHistoryList>>> = ({
+    signal,
+  }) => messagingCareSetsHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type MessagingCareSetsHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCareSetsHistoryList>>
+>
+export type MessagingCareSetsHistoryListQueryError = ErrorType<unknown>
+
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsHistoryList<
+  TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCareSetsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsHistoryList<
+  TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof messagingCareSetsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsHistoryList<
+  TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The salon's advice for its treatments, with the messages of every set. */
+export function useMessagingCareSetsHistoryList<
+  TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingCareSetsHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingCareSetsLoadExamplesCreateUrl = () => {
+  return `/api/messaging/care-sets/load-examples/`
+}
+
+/**
+ * Adds the example sets that are missing, not approved, and returns all sets.
+ */
+export const messagingCareSetsLoadExamplesCreate = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CareSet[]> => {
+  return apiFetch<CareSet[]>(getMessagingCareSetsLoadExamplesCreateUrl(), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getMessagingCareSetsLoadExamplesCreateMutationKey = () =>
+  ['messagingCareSetsLoadExamplesCreate'] as const
+
+export const getMessagingCareSetsLoadExamplesCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCareSetsLoadExamplesCreate>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCareSetsLoadExamplesCreate>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getMessagingCareSetsLoadExamplesCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCareSetsLoadExamplesCreate>>,
+    void
+  > = () => {
+    return messagingCareSetsLoadExamplesCreate(requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCareSetsLoadExamplesCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCareSetsLoadExamplesCreate>>
+>
+
+export type MessagingCareSetsLoadExamplesCreateMutationError = ErrorType<unknown>
+
+/** Adds the example sets that are missing, not approved, and returns all sets. */
+export const useMessagingCareSetsLoadExamplesCreate = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCareSetsLoadExamplesCreate>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCareSetsLoadExamplesCreate>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getMessagingCareSetsLoadExamplesCreateMutationOptions(options), queryClient)
+}
+export const getMessagingCareSetsPreviewCreateUrl = () => {
+  return `/api/messaging/care-sets/preview/`
+}
+
+/**
+ * A text as it is sent, with its length and cost. One that goes with the reminder is
+ * counted together with the salon's reminder. The texts need not be saved.
+ */
+export const messagingCareSetsPreviewCreate = async (
+  carePreviewInputRequest: CarePreviewInputRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CarePreview> => {
+  return apiFetch<CarePreview>(getMessagingCareSetsPreviewCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(carePreviewInputRequest),
+  })
+}
+
+export const getMessagingCareSetsPreviewCreateMutationKey = () =>
+  ['messagingCareSetsPreviewCreate'] as const
+
+export const getMessagingCareSetsPreviewCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingCareSetsPreviewCreate>>,
+    TError,
+    MessagingCareSetsPreviewCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingCareSetsPreviewCreate>>,
+  TError,
+  MessagingCareSetsPreviewCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingCareSetsPreviewCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingCareSetsPreviewCreate>>,
+    MessagingCareSetsPreviewCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return messagingCareSetsPreviewCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingCareSetsPreviewCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingCareSetsPreviewCreate>>
+>
+export type MessagingCareSetsPreviewCreateMutationBody = CarePreviewInputRequest
+export type MessagingCareSetsPreviewCreateMutationError = ErrorType<unknown>
+export type MessagingCareSetsPreviewCreateMutationVariables = { data: CarePreviewInputRequest }
+
+/**
+ * A text as it is sent, with its length and cost. One that goes with the reminder is
+ * counted together with the salon's reminder. The texts need not be saved.
+ */
+export const useMessagingCareSetsPreviewCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingCareSetsPreviewCreate>>,
+      TError,
+      MessagingCareSetsPreviewCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingCareSetsPreviewCreate>>,
+  TError,
+  MessagingCareSetsPreviewCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingCareSetsPreviewCreateMutationOptions(options), queryClient)
 }
 export const getMessagingClientsRetrieveUrl = (clientId: number) => {
   return `/api/messaging/clients/${clientId}/`

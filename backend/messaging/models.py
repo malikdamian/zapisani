@@ -11,6 +11,7 @@ from typing import ClassVar
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
+from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
@@ -18,6 +19,7 @@ from django.utils.translation import pgettext_lazy
 from bookings.models import Booking
 from clients.models import Client
 from core.models import TenantScopedModel, User
+from services.models import Service
 
 
 class MessageKind(models.TextChoices):
@@ -150,6 +152,14 @@ class MessagingSettings(TenantScopedModel):
     # The SMS that invites her, so many days before and at this hour.
     return_enabled = models.BooleanField(_("invite clients to the next visit"), default=False)
     return_send_time = models.TimeField(_("invitation hour"), default=dt.time(11))
+    # The advice before and after a visit; a text with the reminder goes in the reminder's channel.
+    care_channel = models.CharField(
+        _("channel of the care messages"),
+        max_length=20,
+        choices=ChannelChoice.choices,
+        default=ChannelChoice.SMS_OR_EMAIL,
+    )
+    care_send_time = models.TimeField(_("hour of the advice before a visit"), default=dt.time(11))
     quiet_hours_start = models.TimeField(_("quiet hours from"), default=dt.time(21))
     quiet_hours_end = models.TimeField(_("quiet hours until"), default=dt.time(8))
     strip_diacritics = models.BooleanField(_("send SMS without Polish letters"), default=True)
@@ -205,6 +215,119 @@ class MessageTemplate(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.get_kind_display()} ({self.get_channel_display()})"
+
+
+class CareSet(TenantScopedModel):
+    """The advice for a kind of treatment (DECISIONS.md "Care messages")."""
+
+    name = models.CharField(_("name"), max_length=100)
+    services = models.ManyToManyField(
+        Service,
+        through="CareSetService",
+        related_name="care_sets",
+        blank=True,
+        verbose_name=_("services"),
+    )
+    is_active = models.BooleanField(_("active"), default=True)
+    # Until someone approves the content.
+    is_example = models.BooleanField(_("example"), default=False)
+    # Which example it came from, so loading the examples again does not add it twice.
+    example_key = models.CharField(_("example code"), max_length=50, blank=True, default="")
+    # Nothing goes from a set that nobody approved.
+    approved_at = models.DateTimeField(_("approved at"), null=True, blank=True)
+    approved_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("approved by"),
+    )
+    # When it was approved or last switched on: moments before that send nothing.
+    active_since = models.DateTimeField(_("active since"), null=True, blank=True)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("example_key", "active_since")
+
+    class Meta:
+        verbose_name = _("care set")
+        verbose_name_plural = _("care sets")
+        ordering = [Lower("name"), "pk"]
+        constraints = [
+            models.UniqueConstraint("tenant", Lower("name"), name="messaging_care_set_unique_name"),
+            models.UniqueConstraint(
+                fields=["tenant", "example_key"],
+                condition=~Q(example_key=""),
+                name="messaging_care_set_unique_example",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class CareSetService(models.Model):
+    care_set = models.ForeignKey(CareSet, on_delete=models.CASCADE, related_name="service_links")
+    # A service has one set, so a visit never gets two pieces of advice about one treatment.
+    service = models.OneToOneField(Service, on_delete=models.CASCADE, related_name="+")
+    # A service added later sends nothing for moments before that.
+    added_at = models.DateTimeField(default=timezone.now)
+
+    def __str__(self) -> str:
+        return f"{self.care_set} - {self.service}"
+
+
+class CareMoment(models.TextChoices):
+    BEFORE = "before", _("Days before the visit")
+    WITH_REMINDER = "with_reminder", _("With the reminder")
+    AFTER = "after", pgettext_lazy("care message", "After the visit")
+
+
+MAX_CARE_DAYS = 60
+MAX_CARE_HOURS = 72
+
+
+class CareMessage(TenantScopedModel):
+    """One piece of advice of a set, for one moment."""
+
+    care_set = models.ForeignKey(
+        CareSet, on_delete=models.PROTECT, related_name="messages", verbose_name=_("care set")
+    )
+    moment = models.CharField(_("when"), max_length=20, choices=CareMoment.choices)
+    days = models.PositiveSmallIntegerField(_("days before the visit"), null=True, blank=True)
+    # 0: right after checkout.
+    hours = models.PositiveSmallIntegerField(_("hours after the visit"), null=True, blank=True)
+    sms_text = models.TextField(_("SMS text"))
+    # Empty for a text that goes with the reminder.
+    email_subject = models.CharField(_("e-mail subject"), max_length=200, blank=True, default="")
+    email_text = models.TextField(_("e-mail text"))
+    # A new moment sends nothing for visits whose moment was before that.
+    timing_since = models.DateTimeField(_("moment since"), default=timezone.now)
+    is_archived = models.BooleanField(pgettext_lazy("care message", "deleted"), default=False)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("timing_since",)
+
+    class Meta:
+        verbose_name = _("care message")
+        verbose_name_plural = _("care messages")
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["care_set"],
+                condition=Q(moment="with_reminder", is_archived=False),
+                name="messaging_one_care_text_with_reminder",
+            ),
+            models.CheckConstraint(
+                condition=Q(
+                    moment="before", days__gte=1, days__lte=MAX_CARE_DAYS, hours__isnull=True
+                )
+                | Q(moment="with_reminder", days__isnull=True, hours__isnull=True)
+                | Q(moment="after", days__isnull=True, hours__gte=0, hours__lte=MAX_CARE_HOURS),
+                name="messaging_care_message_moment",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.care_set}: {self.get_moment_display()}"
 
 
 class MessageStatus(models.TextChoices):
