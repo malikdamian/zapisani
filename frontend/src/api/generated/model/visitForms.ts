@@ -17,4 +17,6 @@ export interface VisitForms {
   signed: SignedRow[]
   waiting: WaitingForm | null
   may_hand_over: boolean
+  /** False when the address of the app is this computer, which a phone cannot open. */
+  code_works: boolean
 }

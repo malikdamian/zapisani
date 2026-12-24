@@ -3892,6 +3892,10 @@
       "expired": {
         "title": "Czas na wypełnienie karty minął",
         "text": "Odpowiedzi nie zostały zapisane. Prosimy poprosić obsługę o nową kartę."
+      },
+      "used": {
+        "title": "Kod został już użyty",
+        "text": "Karta jest otwarta na innym urządzeniu. Prosimy poprosić obsługę o nowy kod."
       }
     },
     "unlock": {

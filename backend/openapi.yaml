@@ -7583,12 +7583,14 @@ paths:
   /api/signing/current/:
     get:
       operationId: signing_current
-      description: 'No permission flags here: a locked login has only the form, whoever
-        it belongs to.'
+      description: |-
+        No permission flags here: a locked login has only the form, whoever it belongs to, and the
+        client's own phone has no login at all.
       tags:
       - signing
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -7605,6 +7607,42 @@ paths:
       - signing
       security:
       - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+  /api/signing/open/:
+    post:
+      operationId: signing_open
+      description: Opens a QR code, once. 409 when another browser has it or the form
+        already ended.
+      tags:
+      - signing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OpenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OpenRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -7638,6 +7676,7 @@ paths:
               $ref: '#/components/schemas/SignRequest'
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -13404,13 +13443,13 @@ components:
         expires_at:
           type: string
           format: date-time
-        token:
+        url:
           type: string
-          description: 'Only for the QR code, and only in this answer: the server
-            keeps its hash.'
+          description: 'The address in the QR code. Only in this answer: the server
+            keeps a hash of its token. Empty on this device.'
       required:
       - expires_at
-      - token
+      - url
     Health:
       type: object
       properties:
@@ -14794,6 +14833,15 @@ components:
       - entry
       - staff_member
       - starts_at
+    OpenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - token
     OpenVisit:
       type: object
       properties:
@@ -20191,6 +20239,7 @@ components:
       - no_guardian
       - cancelled
       - expired
+      - used
       type: string
       description: |-
         * `open` - Waiting for the client
@@ -20198,6 +20247,7 @@ components:
         * `no_guardian` - Ended without a parent
         * `cancelled` - Cancelled by the salon
         * `expired` - Not signed in 30 minutes
+        * `used` - Another browser opened the code
     SkinReactionEnum:
       enum:
       - none
@@ -21382,7 +21432,12 @@ components:
           nullable: true
         may_hand_over:
           type: boolean
+        code_works:
+          type: boolean
+          description: False when the address of the app is this computer, which a
+            phone cannot open.
       required:
+      - code_works
       - may_hand_over
       - needed
       - signed
@@ -21853,6 +21908,11 @@ components:
         created_at:
           type: string
           format: date-time
+        opened_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When a phone opened the code. Null on this device.
         expires_at:
           type: string
           format: date-time
@@ -21864,6 +21924,7 @@ components:
       - expires_at
       - handed_over_by
       - mode
+      - opened_at
     WaitlistBulkCloseRequest:
       type: object
       properties:

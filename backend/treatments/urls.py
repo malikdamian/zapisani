@@ -31,6 +31,7 @@ urlpatterns = [
         name="visit-forms-cancel",
     ),
     path("signing/current/", SigningViewSet.as_view({"get": "current"}), name="signing-current"),
+    path("signing/open/", SigningViewSet.as_view({"post": "open"}), name="signing-open"),
     path("signing/sign/", SigningViewSet.as_view({"post": "sign"}), name="signing-sign"),
     path(
         "signing/no-guardian/",
