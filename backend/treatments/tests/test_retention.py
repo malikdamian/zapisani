@@ -130,7 +130,8 @@ class TestWhatIsPastItsTime:
         self, owner, natalia, keep, files, django_capture_on_commit_callbacks
     ):
         visit = keep(7)
-        owner.get(form_url(SignedForm.objects.get()))
+        assert owner.get(form_url(SignedForm.objects.get(), "pdf")).status_code == 200
+        assert any(path.suffix == ".pdf" for path in stored(files))
         form, record = SignedForm.objects.get().pk, TreatmentRecord.objects.get().pk
         assert stored(files)
 
@@ -226,7 +227,9 @@ class TestRemovingAClient:
         assert owner.get(card(natalia)).json()["forms"][0]["id"] == form.pk
         # Everyone else sees that there is a form, not what is in it.
         manager = api_client_for(tenant_a, role=Role.MANAGER)
+        assert owner.get(form_url(form, "pdf")).status_code == 200
         assert manager.get(form_url(form)).status_code == 404
+        assert manager.get(form_url(form, "pdf")).status_code == 404
         assert manager.get(form_url(form, "history")).status_code == 404
         assert manager.get(card(natalia)).json()["forms"] == []
         assert owner.get(forms_url(visit)).status_code == 200

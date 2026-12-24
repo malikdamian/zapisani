@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:46+0100\n"
+"POT-Creation-Date: 2026-12-24 13:01+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -128,8 +128,8 @@ msgstr "blokada w kalendarzu"
 #: bookings/models.py:69 bookings/models.py:237 clients/models.py:174
 #: clients/models.py:269 clients/models.py:299 clients/models.py:330
 #: messaging/models.py:291 sales/models.py:93 sales/models.py:529
-#: treatments/models.py:315 treatments/models.py:434 treatments/models.py:480
-#: treatments/models.py:501
+#: treatments/models.py:320 treatments/models.py:441 treatments/models.py:487
+#: treatments/models.py:508
 msgid "client"
 msgstr "klientka"
 
@@ -180,7 +180,7 @@ msgstr "zapisano mimo"
 
 #: bookings/models.py:114 bookings/models.py:160 bookings/models.py:273
 #: bookings/models.py:323 messaging/models.py:299 sales/models.py:85
-#: treatments/models.py:242 treatments/models.py:312 treatments/models.py:460
+#: treatments/models.py:242 treatments/models.py:317 treatments/models.py:467
 msgid "visit"
 msgstr "wizyta"
 
@@ -796,7 +796,7 @@ msgstr "Plik ma więcej niż %(max)d wierszy."
 msgid "Next visit"
 msgstr "Następna wizyta"
 
-#: clients/bm_import.py:711
+#: clients/bm_import.py:711 treatments/signed_form_pdf.py:186
 msgid "Client"
 msgstr "Klientka"
 
@@ -1139,7 +1139,7 @@ msgstr "udzielona"
 msgid "recorded at"
 msgstr "data zapisu"
 
-#: clients/models.py:282 treatments/models.py:484
+#: clients/models.py:282 treatments/models.py:491
 msgid "recorded by"
 msgstr "kto zapisał"
 
@@ -1191,7 +1191,9 @@ msgstr "Klientka ma wizytę do rozliczenia. Najpierw ją zamknij."
 msgid ""
 "The client signed a form when she was under 18. Enter her full birth date "
 "first: it says how long the form is kept."
-msgstr "Klientka podpisała kartę przed ukończeniem 18 lat. Najpierw wpisz jej pełną datę urodzenia: od niej zależy, jak długo przechowujemy kartę."
+msgstr ""
+"Klientka podpisała kartę przed ukończeniem 18 lat. Najpierw wpisz jej pełną "
+"datę urodzenia: od niej zależy, jak długo przechowujemy kartę."
 
 #: clients/removal.py:202
 msgid "This client's data was already removed."
@@ -2702,7 +2704,7 @@ msgid "B2B"
 msgstr "B2B"
 
 #: payroll/models.py:33 payroll/models.py:183 scheduling/models.py:92
-#: scheduling/models.py:136 staff/models.py:138 treatments/models.py:428
+#: scheduling/models.py:136 staff/models.py:138 treatments/models.py:435
 msgid "person"
 msgstr "osoba"
 
@@ -3219,15 +3221,15 @@ msgstr "razem"
 msgid "voided"
 msgstr "unieważniona"
 
-#: sales/models.py:112 sales/models.py:425 treatments/models.py:365
+#: sales/models.py:112 sales/models.py:425 treatments/models.py:371
 msgid "reason for voiding"
 msgstr "powód unieważnienia"
 
-#: sales/models.py:113 sales/models.py:426 treatments/models.py:356
+#: sales/models.py:113 sales/models.py:426 treatments/models.py:362
 msgid "voided at"
 msgstr "data unieważnienia"
 
-#: sales/models.py:120 sales/models.py:433 treatments/models.py:363
+#: sales/models.py:120 sales/models.py:433 treatments/models.py:369
 msgid "voided by"
 msgstr "kto unieważnił"
 
@@ -3986,11 +3988,11 @@ msgstr "ostatni dzień"
 msgid "requested by"
 msgstr "zgłosił(a)"
 
-#: scheduling/models.py:157 treatments/models.py:376
+#: scheduling/models.py:157 treatments/models.py:382
 msgid "decided by"
 msgstr "zdecydował(a)"
 
-#: scheduling/models.py:159 treatments/models.py:378
+#: scheduling/models.py:159 treatments/models.py:384
 msgid "decided at"
 msgstr "data decyzji"
 
@@ -4650,11 +4652,11 @@ msgstr "wzór karty"
 msgid "form templates"
 msgstr "wzory kart"
 
-#: treatments/models.py:110 treatments/models.py:325
+#: treatments/models.py:110 treatments/models.py:330
 msgid "content"
 msgstr "treść"
 
-#: treatments/models.py:122 treatments/models.py:178 treatments/models.py:321
+#: treatments/models.py:122 treatments/models.py:178 treatments/models.py:326
 msgid "form version"
 msgstr "wersja wzoru"
 
@@ -4708,11 +4710,11 @@ msgstr "uwagi"
 msgid "for the next time"
 msgstr "na następny raz"
 
-#: treatments/models.py:197 treatments/models.py:452
+#: treatments/models.py:197 treatments/models.py:459
 msgid "treatment record"
 msgstr "zapis zabiegu"
 
-#: treatments/models.py:198 treatments/models.py:504
+#: treatments/models.py:198 treatments/models.py:511
 msgid "treatment records"
 msgstr "zapisy zabiegów"
 
@@ -4776,7 +4778,7 @@ msgstr "otwarto"
 msgid "open until"
 msgstr "otwarta do"
 
-#: treatments/models.py:260 treatments/models.py:344
+#: treatments/models.py:260 treatments/models.py:350
 msgid "handed over by"
 msgstr "kto przekazał"
 
@@ -4784,7 +4786,7 @@ msgstr "kto przekazał"
 msgid "PIN tries"
 msgstr "próby PIN-u"
 
-#: treatments/models.py:268 treatments/models.py:309
+#: treatments/models.py:268 treatments/models.py:314
 msgid "signing session"
 msgstr "podpisywanie karty"
 
@@ -4812,138 +4814,142 @@ msgctxt "treatment"
 msgid "Not done"
 msgstr "Nie wykonujemy"
 
-#: treatments/models.py:327
+#: treatments/models.py:332
 msgid "answers to check"
 msgstr "odpowiedzi do sprawdzenia"
 
-#: treatments/models.py:328
+#: treatments/models.py:333
 msgid "client under 18"
 msgstr "klientka poniżej 18 lat"
 
-#: treatments/models.py:329
+#: treatments/models.py:334
 msgid "parent or guardian"
 msgstr "rodzic lub opiekun"
 
-#: treatments/models.py:331
+#: treatments/models.py:336
 msgid "role of the guardian"
 msgstr "rola opiekuna"
 
-#: treatments/models.py:333
+#: treatments/models.py:338
 msgid "signature"
 msgstr "podpis"
 
-#: treatments/models.py:335
+#: treatments/models.py:340
 msgid "signature of the guardian"
 msgstr "podpis opiekuna"
 
-#: treatments/models.py:338
+#: treatments/models.py:343
 msgid "checksum"
 msgstr "suma kontrolna"
 
-#: treatments/models.py:340
+#: treatments/models.py:344
+msgid "PDF"
+msgstr "PDF"
+
+#: treatments/models.py:346
 msgid "signed on"
 msgstr "dzień podpisania"
 
 #
-#: treatments/models.py:341
+#: treatments/models.py:347
 msgid "signed at"
 msgstr "podpisana"
 
-#: treatments/models.py:342
+#: treatments/models.py:348
 msgid "device"
 msgstr "urządzenie"
 
-#: treatments/models.py:353
+#: treatments/models.py:359
 msgid "previous form"
 msgstr "poprzednia karta"
 
-#: treatments/models.py:367
+#: treatments/models.py:373
 msgid "decision"
 msgstr "decyzja"
 
-#: treatments/models.py:369
+#: treatments/models.py:375
 msgid "note to the decision"
 msgstr "notatka do decyzji"
 
 #
-#: treatments/models.py:381
+#: treatments/models.py:387
 msgid "sealed at"
 msgstr "zamknięta dnia"
 
-#: treatments/models.py:382
+#: treatments/models.py:388
 msgid "kept until"
 msgstr "przechowywana do"
 
-#: treatments/models.py:397 treatments/models.py:444
+#: treatments/models.py:404 treatments/models.py:451
 msgid "signed form"
 msgstr "podpisana karta"
 
-#: treatments/models.py:398 treatments/models.py:503
+#: treatments/models.py:405 treatments/models.py:510
 msgid "signed forms"
 msgstr "podpisane karty"
 
-#: treatments/models.py:416
+#: treatments/models.py:423
 msgctxt "access"
 msgid "Signed form"
 msgstr "Karta"
 
-#: treatments/models.py:417
+#: treatments/models.py:424
 msgctxt "access"
 msgid "PDF of a signed form"
 msgstr "PDF karty"
 
-#: treatments/models.py:418
+#: treatments/models.py:425
 msgctxt "access"
 msgid "Treatment record"
 msgstr "Zapis zabiegu"
 
-#: treatments/models.py:420
+#: treatments/models.py:427
 msgctxt "access"
 msgid "Treatment records in a visit"
 msgstr "Zapisy zabiegów w wizycie"
 
-#: treatments/models.py:421
+#: treatments/models.py:428
 msgctxt "access"
 msgid "Copy of the client's data"
 msgstr "Kopia danych klientki"
 
-#: treatments/models.py:436
+#: treatments/models.py:443
 msgid "what was opened"
 msgstr "co otwarto"
 
-#: treatments/models.py:464
+#: treatments/models.py:471
 msgid "opening of health data"
 msgstr "otwarcie danych o zdrowiu"
 
-#: treatments/models.py:465
+#: treatments/models.py:472
 msgid "openings of health data"
 msgstr "otwarcia danych o zdrowiu"
 
-#: treatments/models.py:482
+#: treatments/models.py:489
 msgid "withdrawn on"
 msgstr "wycofana dnia"
 
-#: treatments/models.py:488
+#: treatments/models.py:495
 msgid "withdrawn consent to store health information"
 msgstr "wycofana zgoda na przechowywanie informacji o zdrowiu"
 
-#: treatments/models.py:489
+#: treatments/models.py:496
 msgid "withdrawn consents to store health information"
 msgstr "wycofane zgody na przechowywanie informacji o zdrowiu"
 
-#: treatments/models.py:505
+#: treatments/models.py:512
 msgid "deleted at"
 msgstr "usunięto"
 
-#: treatments/models.py:512
+#: treatments/models.py:519
 msgid "deleted by"
 msgstr "usunął(-ęła)"
 
-#: treatments/models.py:516
+#: treatments/models.py:523
 msgid "deletion of health data"
 msgstr "usunięcie danych o zdrowiu"
 
-#: treatments/models.py:517
+#: treatments/models.py:524
 msgid "deletions of health data"
 msgstr "usunięcia danych o zdrowiu"
 
@@ -4975,41 +4981,109 @@ msgstr "Zabieg można zapisać od dnia wizyty."
 
 #: treatments/retention.py:195
 msgid "Nothing of this client is past its time."
-msgstr "Żadnej karcie ani zapisowi tej klientki nie minął jeszcze czas przechowywania."
+msgstr ""
+"Żadnej karcie ani zapisowi tej klientki nie minął jeszcze czas "
+"przechowywania."
 
-#: treatments/signed_forms.py:226
+#: treatments/signed_form_pdf.py:43
+#, python-format
+msgid "Checksum (SHA-256): %(sum)s"
+msgstr "Suma kontrolna (SHA-256): %(sum)s"
+
+#: treatments/signed_form_pdf.py:90 treatments/signed_form_pdf.py:194
+msgctxt "answer"
+msgid "Yes"
+msgstr "Tak"
+
+#: treatments/signed_form_pdf.py:91 treatments/signed_form_pdf.py:194
+msgctxt "answer"
+msgid "No"
+msgstr "Nie"
+
+#: treatments/signed_form_pdf.py:92
+msgctxt "answer"
+msgid "I don't know"
+msgstr "Nie wiem"
+
+#: treatments/signed_form_pdf.py:132
+msgid "Before the treatment"
+msgstr "Przed zabiegiem"
+
+#: treatments/signed_form_pdf.py:132
+msgid "After the treatment"
+msgstr "Po zabiegu"
+
+#: treatments/signed_form_pdf.py:144
+#, python-format
+msgid "Parent or guardian: %(text)s"
+msgstr "Rodzic lub opiekun: %(text)s"
+
+#: treatments/signed_form_pdf.py:187
+msgid "Treatment"
+msgstr "Zabieg"
+
+#: treatments/signed_form_pdf.py:188
+msgid "Signed"
+msgstr "Podpisano"
+
+#: treatments/signed_form_pdf.py:189
+msgid "Form version"
+msgstr "Wersja karty"
+
+#: treatments/signed_form_pdf.py:192
+msgid "Date of birth"
+msgstr "Data urodzenia"
+
+#: treatments/signed_form_pdf.py:195
+msgid "18 or older, as the client answered"
+msgstr "18 lat lub więcej, według klientki"
+
+#: treatments/signed_form_pdf.py:197
+msgid "Answers started from the form of"
+msgstr "Odpowiedzi na podstawie karty z"
+
+#: treatments/signed_form_pdf.py:203
+msgid "Personal data and consents"
+msgstr "Dane osobowe i zgody"
+
+#: treatments/signed_form_pdf.py:208
+#, python-format
+msgid "Signature of the client: %(name)s"
+msgstr "Podpis klientki: %(name)s"
+
+#: treatments/signed_forms.py:231
 msgid "The signature is too large. Clear it and sign again."
 msgstr "Podpis jest za duży. Wyczyść go i podpisz jeszcze raz."
 
-#: treatments/signed_forms.py:232
+#: treatments/signed_forms.py:237
 msgid "Sign in the field."
 msgstr "Podpisz się w polu."
 
-#: treatments/signed_forms.py:242
+#: treatments/signed_forms.py:260
 msgid "Say if you are 18 or older."
 msgstr "Zaznacz, czy masz ukończone 18 lat."
 
-#: treatments/signed_forms.py:245
+#: treatments/signed_forms.py:263
 msgid "Tick this statement."
 msgstr "Zaznacz to oświadczenie."
 
-#: treatments/signed_forms.py:254
+#: treatments/signed_forms.py:272
 msgid "Answer this question."
 msgstr "Odpowiedz na to pytanie."
 
-#: treatments/signed_forms.py:271
+#: treatments/signed_forms.py:289
 msgid "Enter the first and last name."
 msgstr "Wpisz imię i nazwisko."
 
-#: treatments/signed_forms.py:273
+#: treatments/signed_forms.py:291
 msgid "Say if you are a parent or a legal guardian."
 msgstr "Zaznacz, czy jest Pani/Pan rodzicem, czy opiekunem prawnym."
 
-#: treatments/signed_forms.py:412 treatments/signed_forms.py:426
+#: treatments/signed_forms.py:433 treatments/signed_forms.py:447
 msgid "This form is already voided."
 msgstr "Ta karta jest już unieważniona."
 
-#: treatments/signed_forms.py:428
+#: treatments/signed_forms.py:449
 msgid "Write why the treatment is not done."
 msgstr "Napisz, dlaczego nie wykonujemy zabiegu."
 

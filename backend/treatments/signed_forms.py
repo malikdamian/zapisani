@@ -4,9 +4,11 @@ import base64
 import binascii
 import datetime as dt
 import hashlib
+import io
 import json
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any
 
 from dateutil.relativedelta import relativedelta
@@ -15,6 +17,7 @@ from django.db import transaction
 from django.db.models import Prefetch, Q, TextChoices
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from PIL import Image
 from rest_framework.exceptions import ValidationError
 
 from bookings.models import Booking, BookingItem
@@ -22,7 +25,6 @@ from bookings.visits import visit_day
 from clients.merge import on_merge
 from clients.models import Client
 from core.models import User
-from finance.attachments import PNG, detect_file_type
 from finance.recurring import tenant_today
 
 from .blocks import HEALTH_CONSENT, Block, BlockType, Signer, fill
@@ -34,11 +36,14 @@ from .models import (
     SigningStatus,
     TreatmentDecision,
 )
+from .tasks import make_signed_form_pdf
 from .templates import salon_values
 
 ADULT_AGE = 18
 PREVIOUS_FORM_MONTHS = 12
 MAX_SIGNATURE_SIZE = 300 * 1024
+# A small file can still unpack to a huge picture.
+MAX_SIGNATURE_PIXELS = 8_000_000
 
 
 class Answer(TextChoices):
@@ -228,9 +233,22 @@ def read_signature(text: str) -> bytes:
         image = base64.b64decode(encoded, validate=True)
     except binascii.Error, ValueError:
         image = b""
-    if detect_file_type(ContentFile(image)) != PNG:
+    if not _is_drawing(image):
         raise ValidationError(_("Sign in the field."))
     return image
+
+
+def _is_drawing(data: bytes) -> bool:
+    """A PNG that can be read and is not empty."""
+    try:
+        with Image.open(io.BytesIO(data), formats=["PNG"]) as image:
+            if image.width * image.height > MAX_SIGNATURE_PIXELS:
+                return False
+            bands = image.convert("RGBA").split()
+    # Pillow reports broken files with several types of errors.
+    except OSError, SyntaxError, ValueError:
+        return False
+    return any(low != high for low, high in (band.getextrema() for band in bands))
 
 
 def _check(content: ClientContent, sent: Submission) -> tuple[bool, bytes, bytes | None]:
@@ -351,6 +369,9 @@ def sign(signing: SigningSession, sent: Submission, device: str) -> list[SignedF
             forms.append(saved)
         signing.status = SigningStatus.SIGNED
         signing.save()
+        for saved in forms:
+            # Without the queue the PDF is made when somebody opens it, so signing must not fail.
+            transaction.on_commit(partial(make_signed_form_pdf.delay, saved.pk), robust=True)
         return forms
 
 

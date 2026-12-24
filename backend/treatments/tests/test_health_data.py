@@ -126,6 +126,11 @@ class TestTheLog:
 
         assert opened() == ["form", "record"]
 
+    def test_the_pdf_has_its_own_kind(self, owner, signed):
+        assert owner.get(form_url(signed, "pdf")).status_code == 200
+
+        assert opened() == ["pdf"]
+
     def test_reading_an_open_page_again_is_one_opening(self, owner, signed):
         owner.get(form_url(signed))
         owner.get(form_url(signed))

@@ -16,7 +16,7 @@ All code, docs, commit messages and PR descriptions are in English.
 
 ## Stack
 - Backend: Python 3.14 (dependencies with uv), Django 6.1 + Django REST Framework, drf-spectacular (OpenAPI),
-  django-import-export, openpyxl (XLSX exports), django-simple-history, Celery + Redis
+  django-import-export, openpyxl (XLSX exports), fpdf2 (PDF), django-simple-history, Celery + Redis
   (celery-beat for reminders), PostgreSQL 18 (psycopg 3).
 - Frontend: React + TypeScript + Vite, Mantine (with @mantine/dates and @mantine/charts), Tabler icons
   (@tabler/icons-react), TanStack Query, API client generated from OpenAPI (orval), React Hook Form + Zod,

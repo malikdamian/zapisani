@@ -1,8 +1,11 @@
-import { Badge, Group, Modal, Stack, Text, Title } from '@mantine/core'
+import { Badge, Button, Group, Modal, Stack, Text, Title } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
+import { IconDownload } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { useDownload } from '../../../api/download'
 import type { SignedForm } from '../../../api/generated/model'
+import { getSignedFormsPdfRetrieveUrl } from '../../../api/generated/signed-forms/signed-forms'
 import { formatDate, formatDateTime } from '../../../lib/format'
 import { givenAnswers, tickedStatements } from './formState'
 
@@ -12,6 +15,7 @@ type Props = { form: SignedForm; opened: boolean; onClose: () => void }
 export function SignedFormModal({ form, opened, onClose }: Props) {
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)')
+  const download = useDownload()
   const { client, form: template, treatments } = form.content
   const facts = [
     [t('visitForms.view.client'), client.name],
@@ -76,6 +80,15 @@ export function SignedFormModal({ form, opened, onClose }: Props) {
             </Text>
           ))}
         </Stack>
+        <Button
+          variant="default"
+          w="fit-content"
+          leftSection={<IconDownload size={16} />}
+          loading={download.isPending}
+          onClick={() => download.mutate(getSignedFormsPdfRetrieveUrl(form.id))}
+        >
+          {t('visitForms.pdf')}
+        </Button>
       </Stack>
     </Modal>
   )

@@ -3,8 +3,10 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { apiErrorMessages } from '../../../api/client'
+import { useDownload } from '../../../api/download'
 import type { SignedRow, TreatmentDecisionEnum } from '../../../api/generated/model'
 import {
+  getSignedFormsPdfRetrieveUrl,
   useSignedFormsDecisionCreate,
   useSignedFormsRetrieve,
 } from '../../../api/generated/signed-forms/signed-forms'
@@ -16,6 +18,7 @@ import { VoidFormModal } from './VoidFormModal'
 /** The answers to check, the decision and the whole form, for people with `treatment_records`. */
 export function SignedFormDetails({ row, onChanged }: { row: SignedRow; onChanged: () => void }) {
   const { t } = useTranslation()
+  const download = useDownload()
   const [viewing, setViewing] = useState(false)
   const [voiding, setVoiding] = useState(false)
   const [deciding, setDeciding] = useState(false)
@@ -129,6 +132,12 @@ export function SignedFormDetails({ row, onChanged }: { row: SignedRow; onChange
             <MoreButton label={t('visitForms.more')} />
           </Menu.Target>
           <Menu.Dropdown>
+            <Menu.Item
+              disabled={download.isPending}
+              onClick={() => download.mutate(getSignedFormsPdfRetrieveUrl(row.id))}
+            >
+              {t('visitForms.pdf')}
+            </Menu.Item>
             {row.decision && !deciding && (
               <Menu.Item onClick={() => setDeciding(true)}>
                 {t('visitForms.changeDecision')}

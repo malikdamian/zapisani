@@ -1035,6 +1035,7 @@
     },
     "changeDecision": "Zmień decyzję",
     "show": "Zobacz kartę",
+    "pdf": "Pobierz PDF",
     "more": "Więcej: karta",
     "void": {
       "title": "Unieważnij kartę",

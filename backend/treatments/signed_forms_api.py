@@ -3,6 +3,8 @@
 from typing import Any
 
 from django.db.models import Q, QuerySet
+from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, viewsets
 from rest_framework.decorators import action
@@ -18,6 +20,7 @@ from core.permissions import HasPerm, current_membership
 
 from .access import log_access
 from .models import AccessKind, SignedForm, TreatmentDecision
+from .signed_form_pdf import stored_pdf
 from .signed_forms import Answer, decide, void_form
 from .templates_api import BLOCKS
 
@@ -148,8 +151,20 @@ class SignedFormViewSet(
         # Every way to one form goes through here, its history too.
         form = super().get_object()
         user = current_membership(self.request).user
-        log_access(user, form.client, AccessKind.FORM, form=form)
+        kind = AccessKind.PDF if self.action == "pdf" else AccessKind.FORM
+        log_access(user, form.client, kind, form=form)
         return form
+
+    @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
+    @action(detail=True, methods=["get"])
+    def pdf(self, request: Request, *args: Any, **kwargs: Any) -> FileResponse:
+        """The signed form as a PDF, shown in the browser."""
+        form = stored_pdf(self.get_object())
+        name = f"{form.content['form']['name']}, {form.signed_on:%Y-%m-%d}.pdf"
+        response = FileResponse(form.pdf.open("rb"), content_type="application/pdf", filename=name)
+        # Health information: the browser must not keep it.
+        response["Cache-Control"] = "private, no-store"
+        return response
 
     def _shown(self, form: SignedForm) -> Response:
         return Response(self.get_serializer(self.get_queryset().get(pk=form.pk)).data)
