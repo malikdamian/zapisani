@@ -11,20 +11,13 @@ from treatments.blocks import fill
 from treatments.models import FormTemplate, FormVersion
 from treatments.templates import EXAMPLES
 
-from .conftest import CONSENT, QUESTION, TEMPLATES, template_url
+from .conftest import CONSENT, GUARDIAN_HEALTH, HEALTH, QUESTION, TEMPLATES, template_url
 
 pytestmark = pytest.mark.django_db
 
 LOAD = reverse("form-template-load-examples")
 SETTINGS = reverse("treatment-settings")
 
-HEALTH = {
-    "type": "statement",
-    "id": "health_data",
-    "text": "Zgadzam się na zapisanie informacji o zdrowiu.",
-    "required": True,
-}
-GUARDIAN_HEALTH = HEALTH | {"id": "guardian_health_data", "signer": "guardian"}
 FIELD = {"type": "field", "id": "energy", "label": "Energia", "value": "number", "unit": "J/cm²"}
 
 
@@ -515,6 +508,7 @@ def test_placeholders_come_from_the_salons_data(owner, tenant_a):
 
     assert owner.get(SETTINGS).json() == {
         "retention_years": 6,
+        "has_signing_pin": False,
         "placeholders": {
             "salon": "Salon A",
             "adres_salonu": "",

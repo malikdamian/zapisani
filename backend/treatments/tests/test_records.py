@@ -1,11 +1,8 @@
-import datetime as dt
-from decimal import Decimal
-
 import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from bookings.models import Booking, BookingItem, BookingStatus
+from bookings.models import BookingStatus
 from clients.models import Client
 from clients.removal import remove_client_data
 from core.models import ROLE_PERMISSIONS, Membership, Perm, Role
@@ -39,16 +36,6 @@ def record_url(record_id, name="detail"):
 
 
 @pytest.fixture
-def basia(tenant_a):
-    return StaffMember.objects.create(tenant=tenant_a, first_name="Basia", last_name="Nowak")
-
-
-@pytest.fixture
-def natalia(tenant_a):
-    return Client.objects.create(tenant=tenant_a, first_name="Natalia", last_name="Sowa")
-
-
-@pytest.fixture
 def laser_template(add_template, price_list):
     return add_template(
         kind="record",
@@ -56,31 +43,6 @@ def laser_template(add_template, price_list):
         services=[price_list.legs.pk, price_list.armpits.pk],
         published=True,
     )
-
-
-@pytest.fixture
-def add_visit(tenant_a, natalia, basia, price_list):
-    """A visit ``days`` ago, with one row for each service."""
-
-    def add(days, *services, client=natalia, person=basia, status=BookingStatus.COMPLETED):
-        booking = Booking.objects.create(tenant=tenant_a, client=client, status=status)
-        start = timezone.now().replace(hour=9, minute=0) - dt.timedelta(days=days)
-        for position, service in enumerate(services or [price_list.legs]):
-            BookingItem.objects.create(
-                tenant=tenant_a,
-                booking=booking,
-                position=position,
-                service=service,
-                staff_member=person,
-                starts_at=start + dt.timedelta(hours=position),
-                ends_at=start + dt.timedelta(hours=position + 1),
-                duration_minutes=60,
-                price=Decimal(100),
-                is_active=booking.is_active,
-            )
-        return booking
-
-    return add
 
 
 @pytest.fixture

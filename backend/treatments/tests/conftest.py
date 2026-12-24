@@ -1,10 +1,15 @@
+import datetime as dt
 from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
+from bookings.models import Booking, BookingItem, BookingStatus
+from clients.models import Client
 from services.models import Service, ServiceCategory
+from staff.models import StaffMember
 
 TEMPLATES = reverse("form-template-list")
 
@@ -15,6 +20,14 @@ CONSENT = {
     "text": "Zgadzam się na zabieg: {zabieg}.",
     "required": True,
 }
+
+HEALTH = {
+    "type": "statement",
+    "id": "health_data",
+    "text": "Zgadzam się na zapisanie informacji o zdrowiu.",
+    "required": True,
+}
+GUARDIAN_HEALTH = HEALTH | {"id": "guardian_health_data", "signer": "guardian"}
 
 
 def template_url(template_id, name="detail"):
@@ -58,5 +71,40 @@ def add_template(owner):
             assert response.status_code == 200, response.json()
             template = response.json()
         return template
+
+    return add
+
+
+@pytest.fixture
+def basia(tenant_a):
+    return StaffMember.objects.create(tenant=tenant_a, first_name="Basia", last_name="Nowak")
+
+
+@pytest.fixture
+def natalia(tenant_a):
+    return Client.objects.create(tenant=tenant_a, first_name="Natalia", last_name="Sowa")
+
+
+@pytest.fixture
+def add_visit(tenant_a, natalia, basia, price_list):
+    """A visit ``days`` ago, with one row for each service."""
+
+    def add(days, *services, client=natalia, person=basia, status=BookingStatus.COMPLETED):
+        booking = Booking.objects.create(tenant=tenant_a, client=client, status=status)
+        start = timezone.now().replace(hour=9, minute=0) - dt.timedelta(days=days)
+        for position, service in enumerate(services or [price_list.legs]):
+            BookingItem.objects.create(
+                tenant=tenant_a,
+                booking=booking,
+                position=position,
+                service=service,
+                staff_member=person,
+                starts_at=start + dt.timedelta(hours=position),
+                ends_at=start + dt.timedelta(hours=position + 1),
+                duration_minutes=60,
+                price=Decimal(100),
+                is_active=booking.is_active,
+            )
+        return booking
 
     return add

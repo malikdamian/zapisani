@@ -280,6 +280,83 @@ paths:
               schema:
                 $ref: '#/components/schemas/Booking'
           description: ''
+  /api/bookings/{id}/forms/:
+    get:
+      operationId: bookings_forms_retrieve
+      description: The forms of one visit, for whoever sees the visit.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitForms'
+          description: ''
+  /api/bookings/{id}/forms/cancel/:
+    post:
+      operationId: bookings_forms_cancel
+      description: Ends the waiting form. A device it was open on stays locked until
+        it is unlocked.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitForms'
+          description: ''
+  /api/bookings/{id}/forms/hand-over/:
+    post:
+      operationId: bookings_forms_hand_over
+      description: Opens the forms of the visit for 30 minutes. On this device it
+        also locks the login.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HandOverRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/HandOverRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/HandOverRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HandedOver'
+          description: ''
   /api/bookings/{id}/history/:
     get:
       operationId: bookings_history_list
@@ -7383,6 +7460,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/PriceImportPreview'
           description: ''
+  /api/signing/current/:
+    get:
+      operationId: signing_current
+      description: 'No permission flags here: a locked login has only the form, whoever
+        it belongs to.'
+      tags:
+      - signing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+  /api/signing/unlock/:
+    post:
+      operationId: signing_unlock
+      description: Ends the lock with the salon's PIN or the password of the person
+        logged in.
+      tags:
+      - signing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UnlockRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UnlockRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UnlockRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/staff/commission-rates/:
     get:
       operationId: staff_commission_rates_list
@@ -11576,6 +11692,25 @@ components:
       required:
       - detail
       - people
+    CurrentSigning:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/SigningStateEnum'
+        locked:
+          type: boolean
+          description: This login is locked to the form.
+        pin:
+          type: boolean
+          description: The PIN unlocks it; otherwise only the password.
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - locked
+      - pin
+      - state
     DashboardCategory:
       type: object
       properties:
@@ -12902,6 +13037,26 @@ components:
       description: |-
         * `female` - Female
         * `male` - Male
+    HandOverRequest:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/SigningModeEnum'
+      required:
+      - mode
+    HandedOver:
+      type: object
+      properties:
+        expires_at:
+          type: string
+          format: date-time
+        token:
+          type: string
+          description: 'Only for the QR code, and only in this answer: the server
+            keeps its hash.'
+      required:
+      - expires_at
+      - token
     Health:
       type: object
       properties:
@@ -14199,6 +14354,16 @@ components:
       - name
       - price
       - with_voucher
+    NeededForm:
+      type: object
+      properties:
+        version:
+          type: integer
+        name:
+          type: string
+      required:
+      - name
+      - version
     NewYearRequest:
       type: object
       properties:
@@ -16286,6 +16451,15 @@ components:
           maximum: 30
           minimum: 1
           title: Forms and records are kept for (years)
+        signing_pin:
+          writeOnly: true
+          description: 4 to 6 digits; empty turns the PIN off, then only a password
+            unlocks.
+          oneOf:
+          - type: string
+            pattern: ^[0-9]{4,6}$
+          - type: string
+            maxLength: 0
     PatchedVisitChangeRequest:
       type: object
       description: |-
@@ -19403,6 +19577,26 @@ components:
       required:
       - end_time
       - start_time
+    SigningModeEnum:
+      enum:
+      - device
+      - code
+      type: string
+      description: |-
+        * `device` - On this device
+        * `code` - With a QR code
+    SigningStateEnum:
+      enum:
+      - open
+      - signed
+      - cancelled
+      - expired
+      type: string
+      description: |-
+        * `open` - Waiting for the client
+        * `signed` - Signed
+        * `cancelled` - Cancelled by the salon
+        * `expired` - Not signed in 30 minutes
     SkinReactionEnum:
       enum:
       - none
@@ -20512,8 +20706,22 @@ components:
           readOnly: true
           description: What the placeholders of a form stand for; {zabieg} depends
             on the visit.
+        has_signing_pin:
+          type: boolean
+          readOnly: true
       required:
+      - has_signing_pin
       - placeholders
+    UnlockRequest:
+      type: object
+      properties:
+        pin:
+          type: string
+          minLength: 1
+          maxLength: 6
+        password:
+          type: string
+          minLength: 1
     VatRateEnum:
       enum:
       - '23'
@@ -20524,6 +20732,23 @@ components:
         * `23` - 23%
         * `8` - 8%
         * `other` - Other
+    VisitForms:
+      type: object
+      properties:
+        needed:
+          type: array
+          items:
+            $ref: '#/components/schemas/NeededForm'
+        waiting:
+          allOf:
+          - $ref: '#/components/schemas/WaitingForm'
+          nullable: true
+        may_hand_over:
+          type: boolean
+      required:
+      - may_hand_over
+      - needed
+      - waiting
     VisitMessage:
       type: object
       description: A message as the visit panel and the client card show it.
@@ -20972,6 +21197,21 @@ components:
       - open_total
       - sold_count
       - sold_total
+    WaitingForm:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/SigningModeEnum'
+        expires_at:
+          type: string
+          format: date-time
+        handed_over_by:
+          type: string
+          readOnly: true
+      required:
+      - expires_at
+      - handed_over_by
+      - mode
     WaitlistBulkCloseRequest:
       type: object
       properties:
