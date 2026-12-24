@@ -19,6 +19,7 @@ from core.models import Membership, Perm, Tenant
 from finance.cash_desk_api import active_closes
 from finance.recurring import add_months, tenant_today
 from messaging.after_visit import cancel_after_visit, checkout_thanks, skip_after_visit
+from messaging.care_visits import cancel_after_care, checkout_care, skip_after_care
 from payroll.locks import check_pay_open
 from services.models import Service, ServiceVatRate
 from staff.commission import commission_rate
@@ -108,6 +109,8 @@ class SaleInput:
     note: str = ""
     # "Wyślij podziękowanie": unticked, the visit gets no message after the visit.
     send_after_visit: bool = True
+    # "Wyślij zalecenia po zabiegu": unticked, the client gets no after-care.
+    send_care: bool = True
 
 
 @dataclass
@@ -121,6 +124,10 @@ class Draft:
     received_by: StaffMember | None
     send_after_visit: bool  # whether to show "Wyślij podziękowanie"
     after_visit_problem: str  # why the client will not get it; empty when she will
+    after_visit_at: dt.datetime | None  # when it goes if the visit is closed now
+    after_visit_at_with_care: dt.datetime | None  # the same when after-care goes too
+    send_care: bool  # whether to show "Wyślij zalecenia po zabiegu"
+    care_problem: str
     packages: CountedPackages  # what can pay for the visit or is not paid in full
     day: dt.date  # the day of the visit
 
@@ -165,7 +172,7 @@ def draft(membership: Membership, booking: Booking) -> Draft:
     check_may_close(membership, booking)
     client = booking.client
     day = visit_day(booking)
-    thanks = checkout_thanks(booking)
+    thanks, care = checkout_thanks(booking), checkout_care(booking)
     return Draft(
         booking=booking,
         items=list(booking.items.select_related("service", "staff_member").order_by("position")),
@@ -174,6 +181,10 @@ def draft(membership: Membership, booking: Booking) -> Draft:
         received_by=own_staff_member(membership),
         send_after_visit=thanks.offered,
         after_visit_problem=thanks.problem,
+        after_visit_at=thanks.due_at,
+        after_visit_at_with_care=thanks.due_at_with_care,
+        send_care=care.offered,
+        care_problem=care.problem,
         packages=open_packages(client, day).select_related("client").prefetch_related("services"),
         day=day,
     )
@@ -540,6 +551,8 @@ def create_sale(
         write_revenue(sale)
         if booking is not None and not data.send_after_visit and checkout_thanks(booking).offered:
             skip_after_visit(booking, membership.user, _("Unticked at checkout."))
+        if booking is not None and not data.send_care:
+            skip_after_care(booking, membership.user)
     return sale
 
 
@@ -578,4 +591,5 @@ def void_sale(membership: Membership, sale: Sale, reason: str) -> Sale:
         if sale.booking is not None:
             reopen_after_void(sale.booking, membership.user)
             cancel_after_visit(sale.booking)
+            cancel_after_care(sale.booking)
     return sale

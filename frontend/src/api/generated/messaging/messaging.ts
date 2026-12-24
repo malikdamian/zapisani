@@ -27,6 +27,7 @@ import type {
   CampaignPreviewInputRequest,
   CampaignRequest,
   CampaignTestRequest,
+  CareActionRequest,
   CarePreview,
   CarePreviewInputRequest,
   CareSet,
@@ -4766,4 +4767,94 @@ export const useMessagingVisitsAfterVisitCreate = <TError = ErrorType<unknown>, 
   TContext
 > => {
   return useMutation(getMessagingVisitsAfterVisitCreateMutationOptions(options), queryClient)
+}
+export const getMessagingVisitsCareCreateUrl = (bookingId: number, careMessageId: number) => {
+  return `/api/messaging/visits/${bookingId}/care/${careMessageId}/`
+}
+
+/**
+ * The buttons "Pomiń", "Przywróć" and "Wyślij teraz" for one piece of advice.
+ */
+export const messagingVisitsCareCreate = async (
+  bookingId: number,
+  careMessageId: number,
+  careActionRequest: CareActionRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<VisitMessages> => {
+  return apiFetch<VisitMessages>(getMessagingVisitsCareCreateUrl(bookingId, careMessageId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(careActionRequest),
+  })
+}
+
+export const getMessagingVisitsCareCreateMutationKey = () => ['messagingVisitsCareCreate'] as const
+
+export const getMessagingVisitsCareCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingVisitsCareCreate>>,
+    TError,
+    MessagingVisitsCareCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingVisitsCareCreate>>,
+  TError,
+  MessagingVisitsCareCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingVisitsCareCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingVisitsCareCreate>>,
+    MessagingVisitsCareCreateMutationVariables
+  > = (props) => {
+    const { bookingId, careMessageId, data } = props ?? {}
+
+    return messagingVisitsCareCreate(bookingId, careMessageId, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingVisitsCareCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingVisitsCareCreate>>
+>
+export type MessagingVisitsCareCreateMutationBody = CareActionRequest
+export type MessagingVisitsCareCreateMutationError = ErrorType<unknown>
+export type MessagingVisitsCareCreateMutationVariables = {
+  bookingId: number
+  careMessageId: number
+  data: CareActionRequest
+}
+
+/** The buttons "Pomiń", "Przywróć" and "Wyślij teraz" for one piece of advice. */
+export const useMessagingVisitsCareCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingVisitsCareCreate>>,
+      TError,
+      MessagingVisitsCareCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingVisitsCareCreate>>,
+  TError,
+  MessagingVisitsCareCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingVisitsCareCreateMutationOptions(options), queryClient)
 }

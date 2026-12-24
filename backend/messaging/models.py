@@ -32,6 +32,7 @@ class MessageKind(models.TextChoices):
     MANUAL = "manual", _("Manual message")
     CAMPAIGN = "campaign", _("Promotion")
     RETURN_VISIT = "return_visit", _("Time for the next visit")
+    CARE = "care", _("Advice")
 
 
 # The kinds the outbox creates by itself, at most once per visit and channel.
@@ -429,6 +430,15 @@ class Message(TenantScopedModel):
         related_name="messages",
         verbose_name=_("promotion"),
     )
+    # Only for the kind care: which advice it is.
+    care_message = models.ForeignKey(
+        CareMessage,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="messages",
+        verbose_name=_("care message"),
+    )
     kind = models.CharField(_("kind"), max_length=20, choices=MessageKind.choices)
     channel = models.CharField(_("channel"), max_length=10, choices=Channel.choices)
     status = models.CharField(
@@ -488,6 +498,12 @@ class Message(TenantScopedModel):
                 fields=["booking", "kind", "channel"],
                 condition=Q(kind__in=AUTOMATIC_KINDS) & ~Q(status="cancelled"),
                 name="messaging_one_automatic_message_per_visit",
+            ),
+            # A moved visit may get the advice again, for its new start.
+            models.UniqueConstraint(
+                fields=["booking", "care_message", "visit_starts_at"],
+                condition=Q(kind="care") & ~Q(status="cancelled"),
+                name="messaging_one_care_message_per_visit_start",
             ),
             # A second click or a repeated request cannot send a campaign twice.
             models.UniqueConstraint(

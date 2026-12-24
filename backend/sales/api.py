@@ -248,6 +248,18 @@ class DraftSerializer(serializers.Serializer[Any]):
     after_visit_problem = serializers.CharField(
         help_text="Why this client will not get that message, e.g. no consent; empty when she will."
     )
+    after_visit_at = serializers.DateTimeField(
+        allow_null=True, help_text="When that message goes if the visit is closed now."
+    )
+    after_visit_at_with_care = serializers.DateTimeField(
+        allow_null=True, help_text="The same when the client also gets advice after the visit."
+    )
+    send_care = serializers.BooleanField(
+        help_text='Show "Wyślij zalecenia po zabiegu": the visit has advice for afterwards.'
+    )
+    care_problem = serializers.CharField(
+        help_text="Why this client will not get the advice; empty when she will."
+    )
     packages = PackageSerializer(
         many=True,
         help_text="Her karnety that can be used on the day of the visit or are not paid in full, "
@@ -448,6 +460,11 @@ class SaleInputSerializer(TenantScopedSerializer[None]):
         default=True,
         help_text='"Wyślij podziękowanie": false stops the message after this visit.',
     )
+    send_care = serializers.BooleanField(
+        required=False,
+        default=True,
+        help_text='"Wyślij zalecenia po zabiegu": false stops the advice after this visit.',
+    )
 
 
 class VoidSerializer(serializers.Serializer[None]):
@@ -572,6 +589,7 @@ def sale_input(values: dict[str, Any]) -> SaleInput:
         client=values.get("client"),
         note=values["note"],
         send_after_visit=values["send_after_visit"],
+        send_care=values["send_care"],
     )
 
 

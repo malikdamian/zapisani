@@ -21,11 +21,11 @@ MAX_MESSAGES = 5
 TIMING_FIELDS = ("moment", "days", "hours")
 
 
-def in_order(messages: Iterable[CareMessage]) -> list[CareMessage]:
+def in_order(messages: Iterable[CareMessage], with_archived: bool = False) -> list[CareMessage]:
     """As the client gets them: the longest time before the visit first."""
     steps = [CareMoment.BEFORE, CareMoment.WITH_REMINDER, CareMoment.AFTER]
     return sorted(
-        (message for message in messages if not message.is_archived),
+        (message for message in messages if with_archived or not message.is_archived),
         key=lambda m: (steps.index(CareMoment(m.moment)), -(m.days or 0), m.hours or 0, m.pk),
     )
 

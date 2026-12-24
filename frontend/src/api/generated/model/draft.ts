@@ -32,6 +32,20 @@ export interface Draft {
   send_after_visit: boolean
   /** Why this client will not get that message, e.g. no consent; empty when she will. */
   after_visit_problem: string
+  /**
+   * When that message goes if the visit is closed now.
+   * @nullable
+   */
+  after_visit_at: string | null
+  /**
+   * The same when the client also gets advice after the visit.
+   * @nullable
+   */
+  after_visit_at_with_care: string | null
+  /** Show "Wyślij zalecenia po zabiegu": the visit has advice for afterwards. */
+  send_care: boolean
+  /** Why this client will not get the advice; empty when she will. */
+  care_problem: string
   /** Her karnety that can be used on the day of the visit or are not paid in full, the one ending first on top. The status is the one on that day. */
   packages: Package[]
 }

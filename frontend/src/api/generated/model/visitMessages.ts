@@ -5,10 +5,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { Planned } from './planned'
+import type { VisitCare } from './visitCare'
 import type { VisitMessage } from './visitMessage'
 
 export interface VisitMessages {
   messages: VisitMessage[]
+  /** The advice, in the order it goes. */
+  care: VisitCare[]
   /** The message after the visit that is not created yet, for a closed visit. */
   after_visit: Planned | null
 }

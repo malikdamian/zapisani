@@ -19,6 +19,7 @@ from django.utils.translation import gettext as _
 from bookings.models import Booking
 from core.models import User
 
+from .care_visits import cancel_moved_care
 from .models import Message, MessageKind, MessageStatus
 from .outbox import after_quiet_hours, cancel_all, choose_channel, create_message, visit_start
 from .templates import messaging_settings
@@ -56,6 +57,7 @@ def waiting_moves(booking: Booking) -> QuerySet[Message]:
 def after_move(booking: Booking, user: User | None) -> Message | None:
     """Plans the moved-visit message after a change of the visit's time, or drops it."""
     cancel_all(waiting_moves(booking), _("The visit was changed again."))
+    cancel_moved_care(booking)
     start = visit_start(booking)
     reminded = (
         Message.objects.filter(booking=booking, kind=MessageKind.REMINDER, status__in=WENT)

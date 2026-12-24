@@ -98,12 +98,16 @@ class Booking(TenantScopedModel):
     )
     # Raised with every change; an edit that started from an older version is refused (ADR 008).
     version = models.PositiveIntegerField(_("version"), default=1)
+    # Since when it has its present time and services: advice "28 days before" is too late for a
+    # visit moved to next week. Empty: since it was created.
+    planned_at = models.DateTimeField(_("planned at"), null=True, blank=True)
     # Codes of the warnings the visit was saved over, comma-separated (BookingWarning).
     overridden_rules = models.CharField(_("saved despite"), max_length=200, blank=True, default="")
 
     # The entry itself says who changed the visit and when.
     history_hidden_fields: ClassVar[tuple[str, ...]] = (
         "version",
+        "planned_at",
         "status_changed_at",
         "status_changed_by",
         "created_by",
