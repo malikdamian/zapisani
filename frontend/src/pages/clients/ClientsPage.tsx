@@ -26,6 +26,7 @@ import { ClientBulkBar } from './ClientBulkBar'
 import { ClientFiltersBar } from './ClientFiltersBar'
 import { type ClientActions, ClientList } from './ClientList'
 import { ClientModal } from './ClientModal'
+import { ClientsTabs } from './ClientsTabs'
 import {
   apiParams,
   type ClientFilters,
@@ -195,6 +196,8 @@ export function ClientsPage() {
           <MainAction onClick={() => open({ kind: 'client' })}>{t('clients.add')}</MainAction>
         )}
       </Group>
+
+      <ClientsTabs active="list" />
 
       <ClientFiltersBar filters={filters} tags={tags.data ?? []} onChange={changeFilters} />
 

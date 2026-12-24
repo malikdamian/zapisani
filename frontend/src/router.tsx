@@ -158,6 +158,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
         Component: async () => (await import('./pages/clients/DuplicatesPage')).DuplicatesPage,
       },
     },
+    tabRoute(
+      { path: 'due', anyOf: ['manage_all_bookings'] },
+      async () => (await import('./pages/clients/due/DueClientsPage')).DueClientsPage,
+    ),
     {
       path: ':clientId',
       lazy: {
