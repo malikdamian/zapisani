@@ -13,7 +13,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from bookings.models import Booking
-from bookings.visits import visible_visits
+from bookings.visits import visible_visits, visit_day
 from core import login_throttle
 from core.api import TenantScopedModelSerializer, TenantScopedViewSetMixin
 from core.auth_api import client_ip
@@ -31,10 +31,10 @@ from .signed_forms import (
     Submission,
     client_content,
     end_without_guardian,
+    previous_form,
     sign,
 )
 from .signing import (
-    VisitFormState,
     cancel,
     check_pin,
     hand_over,
@@ -43,19 +43,24 @@ from .signing import (
     needed_versions,
     pin_works,
     valid_forms,
-    visit_state,
     waiting_session,
 )
 from .templates_api import BLOCKS
+from .visit_states import VisitFormState, visit_state
 
 
-class NeededFormSerializer(serializers.Serializer[Any]):
-    version = serializers.IntegerField(source="pk")
-    name = serializers.CharField(source="template.name")
+class NeededFormSerializer(serializers.Serializer[None]):
+    version = serializers.IntegerField()
+    name = serializers.CharField()
+    previous_on = serializers.DateField(
+        allow_null=True,
+        help_text="The day she signed this content before, when she can use those answers again.",
+    )
 
 
 class WaitingFormSerializer(serializers.Serializer[SigningSession]):
     mode = serializers.ChoiceField(choices=SigningMode.choices)
+    created_at = serializers.DateTimeField()
     expires_at = serializers.DateTimeField()
     handed_over_by = serializers.SerializerMethodField()
 
@@ -99,7 +104,7 @@ class HandedOverSerializer(serializers.Serializer[None]):
 class VisitFormsViewSet(TenantScopedViewSetMixin[Booking], viewsets.GenericViewSet[Booking]):
     """The forms of one visit, for whoever sees the visit."""
 
-    queryset = Booking.objects.select_related("tenant").prefetch_related("items")
+    queryset = Booking.objects.select_related("client", "tenant").prefetch_related("items")
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self) -> models.QuerySet[Booking]:
@@ -107,11 +112,23 @@ class VisitFormsViewSet(TenantScopedViewSetMixin[Booking], viewsets.GenericViewS
 
     def _state(self, booking: Booking) -> Response:
         signed = valid_forms(booking)
+        day = visit_day(booking)
+        needed = []
+        if booking.is_active:
+            for version in missing_versions(needed_versions(booking), signed):
+                previous = previous_form(booking.client, version, day)
+                needed.append(
+                    {
+                        "version": version.pk,
+                        "name": version.template.name,
+                        "previous_on": previous.signed_on if previous else None,
+                    }
+                )
         return Response(
             VisitFormsSerializer(
                 {  # type: ignore[arg-type]
                     "state": visit_state(booking),
-                    "needed": missing_versions(needed_versions(booking), signed),
+                    "needed": needed,
                     "signed": signed,
                     "waiting": waiting_session(booking),
                     "may_hand_over": may_hand_over(current_membership(self.request), booking),

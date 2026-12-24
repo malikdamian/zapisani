@@ -9477,6 +9477,14 @@ components:
           readOnly: true
           description: The day of the visit plus the shortest return interval of its
             services. Null when no service has one or the visit did not take place.
+        form_state:
+          description: The consent forms of the visit, for whoever sees it. Null when
+            it needs none.
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/VisitFormStateEnum'
+          - $ref: '#/components/schemas/NullEnum'
       required:
       - cancel_note
       - cancel_reason
@@ -9485,6 +9493,7 @@ components:
       - created_at
       - created_by
       - first_visit
+      - form_state
       - id
       - items
       - no_show_packages
@@ -10837,6 +10846,9 @@ components:
           type: integer
           nullable: true
           description: The visit being changed, so it does not clash with itself.
+        client:
+          type: integer
+          nullable: true
       required:
       - items
     Client:
@@ -14703,8 +14715,15 @@ components:
           type: integer
         name:
           type: string
+        previous_on:
+          type: string
+          format: date
+          nullable: true
+          description: The day she signed this content before, when she can use those
+            answers again.
       required:
       - name
+      - previous_on
       - version
     NewYearRequest:
       type: object
@@ -17703,10 +17722,15 @@ components:
           items:
             $ref: '#/components/schemas/Warning'
           description: 'Rules 3-4: saving needs accept_warnings and override_booking_rules.'
+        needs_guardian:
+          type: boolean
+          description: The client is under 18 on that day and a service has a form
+            to sign, so a parent has to come too. A reminder that never blocks saving.
       required:
       - conflicts
       - item_conflicts
       - items
+      - needs_guardian
       - warnings
     Planned:
       type: object
@@ -21123,6 +21147,14 @@ components:
           readOnly: true
           description: The day of the visit plus the shortest return interval of its
             services. Null when no service has one or the visit did not take place.
+        form_state:
+          description: The consent forms of the visit, for whoever sees it. Null when
+            it needs none.
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/VisitFormStateEnum'
+          - $ref: '#/components/schemas/NullEnum'
         packages:
           type: array
           items:
@@ -21138,6 +21170,7 @@ components:
       - created_at
       - created_by
       - first_visit
+      - form_state
       - id
       - items
       - no_show_packages
@@ -21323,14 +21356,9 @@ components:
       - waiting
       - needs_guardian
       - to_check
+      - not_done
       - signed
       type: string
-      description: |-
-        * `missing` - No form
-        * `waiting` - Waiting for the signature
-        * `needs_guardian` - Needs a parent's signature
-        * `to_check` - To check
-        * `signed` - Signed
     VisitForms:
       type: object
       properties:
@@ -21822,6 +21850,9 @@ components:
       properties:
         mode:
           $ref: '#/components/schemas/SigningModeEnum'
+        created_at:
+          type: string
+          format: date-time
         expires_at:
           type: string
           format: date-time
@@ -21829,6 +21860,7 @@ components:
           type: string
           readOnly: true
       required:
+      - created_at
       - expires_at
       - handed_over_by
       - mode

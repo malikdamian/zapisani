@@ -129,7 +129,7 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": "/api",
     "ENUM_NAME_OVERRIDES": {
-        "VisitFormStateEnum": "treatments.signing.VisitFormState",
+        "VisitFormStateEnum": "treatments.visit_states.VisitFormState",
         "FormAnswerEnum": "treatments.signed_forms.Answer",
         "GuardianRoleEnum": "treatments.models.GuardianRole",
         "TreatmentDecisionEnum": "treatments.models.TreatmentDecision",

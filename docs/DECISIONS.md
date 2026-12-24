@@ -716,9 +716,11 @@ the forms are examples: the salon's own texts and a lawyer's check come before r
   own statements, the consent to store health information among them, and signs next to the client,
   every time (to confirm). "Rodzica nie ma ze mną" ends the form without saving anything.
 - State in the visit and on the tile: Brak karty, Czeka na podpis, Do sprawdzenia, Podpisana, also
-  "Potrzebny podpis rodzica". Whoever sees the visit sees the state, never the answers. The person
-  doing the treatment opens the flagged answers and picks "Można wykonać" or "Nie wykonujemy" with a
-  note. A missing or unchecked form only warns, also at checkout (to confirm).
+  "Potrzebny podpis rodzica" and "Nie wykonujemy". Whoever sees the visit sees the state, never the
+  answers. The person doing the treatment opens the flagged answers and picks "Można wykonać" or
+  "Nie wykonujemy" with a note. A missing or unchecked form only warns, also at checkout (to confirm).
+- A visit from before the day the salon first approved the form, and a visit that does not take place,
+  never show "Brak karty".
 
 ### Treatment records
 - One `TreatmentRecord` per service of a visit: the fields of the record template, products used, skin
