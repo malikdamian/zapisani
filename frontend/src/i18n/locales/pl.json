@@ -2171,6 +2171,11 @@
       "title": "Zmień wiele usług",
       "hint": "Zmienią się tylko pola, które wybierzesz. Sprzedane już usługi zachowają swój VAT.",
       "unchanged": "Bez zmian",
+      "noInterval": "Bez podpowiedzi",
+      "weeks_one": "{{count}} tydzień",
+      "weeks_few": "{{count}} tygodnie",
+      "weeks_many": "{{count}} tygodni",
+      "weeks_other": "{{count}} tygodnia",
       "yes": "Tak",
       "no": "Nie",
       "submit_one": "Zmień {{count}} usługę",
@@ -2236,7 +2241,10 @@
       "noStation": "Bez stanowiska",
       "description": "Opis",
       "online": "Dostępna w rezerwacji online",
-      "consent": "Wymaga zgody klienta"
+      "consent": "Wymaga zgody klienta",
+      "returnWeeks": "Kolejna wizyta po (tygodnie)",
+      "returnWeeksHint": "Aplikacja podpowie wtedy termin następnej wizyty. Puste: bez podpowiedzi.",
+      "returnWeeksInvalid": "Podaj liczbę tygodni od 1 do {{max}}."
     },
     "notifications": {
       "saved": "Zapisano.",

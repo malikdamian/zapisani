@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Service, ServiceCategory } from '../../../api/generated/model'
 import {
   bulkChanges,
+  NO_INTERVAL,
   NO_STATION,
   searchKey,
   selectedServices,
@@ -85,7 +86,12 @@ describe('serviceStaff', () => {
 
 describe('many services at once', () => {
   it('sends only the chosen fields', () => {
-    const nothing = { vat: UNCHANGED, consent: UNCHANGED, station: UNCHANGED }
+    const nothing = {
+      vat: UNCHANGED,
+      consent: UNCHANGED,
+      station: UNCHANGED,
+      returnWeeks: UNCHANGED,
+    }
 
     expect(bulkChanges(nothing)).toBeNull()
     expect(bulkChanges({ ...nothing, vat: '23' })).toEqual({ vat_rate: '23' })
@@ -94,6 +100,8 @@ describe('many services at once', () => {
       resource_type: null,
     })
     expect(bulkChanges({ ...nothing, station: '7' })).toEqual({ resource_type: 7 })
+    expect(bulkChanges({ ...nothing, returnWeeks: '3' })).toEqual({ return_weeks: 3 })
+    expect(bulkChanges({ ...nothing, returnWeeks: NO_INTERVAL })).toEqual({ return_weeks: null })
   })
 
   it('ticks a whole category, then unticks it', () => {

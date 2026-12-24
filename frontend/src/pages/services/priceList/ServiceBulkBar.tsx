@@ -6,7 +6,14 @@ import { useTranslation } from 'react-i18next'
 import { apiErrorMessages } from '../../../api/client'
 import type { Service, StationType } from '../../../api/generated/model'
 import { useServicesBulkCreate } from '../../../api/generated/services/services'
-import { type BulkChoice, bulkChanges, NO_STATION, UNCHANGED } from './priceList'
+import {
+  type BulkChoice,
+  bulkChanges,
+  MAX_RETURN_WEEKS,
+  NO_INTERVAL,
+  NO_STATION,
+  UNCHANGED,
+} from './priceList'
 import { useRefreshPriceList } from './queries'
 
 type Props = {
@@ -15,9 +22,16 @@ type Props = {
   onClear: () => void
 }
 
-const NOTHING: BulkChoice = { vat: UNCHANGED, consent: UNCHANGED, station: UNCHANGED }
+const NOTHING: BulkChoice = {
+  vat: UNCHANGED,
+  consent: UNCHANGED,
+  station: UNCHANGED,
+  returnWeeks: UNCHANGED,
+}
 
-/** One change of VAT, consent or station type for the selected services (FIX-8). */
+const WEEKS = Array.from({ length: MAX_RETURN_WEEKS }, (_, index) => index + 1)
+
+/** One change of VAT, consent, station type or return interval for the selected services (FIX-8). */
 export function ServiceBulkBar({ selected, stationTypes, onClear }: Props) {
   const { t } = useTranslation()
   const refresh = useRefreshPriceList()
@@ -115,6 +129,21 @@ export function ServiceBulkBar({ selected, stationTypes, onClear }: Props) {
             value={choice.station}
             onChange={choose('station')}
             allowDeselect={false}
+          />
+          <Select
+            label={t('services.form.returnWeeks')}
+            data={[
+              unchanged,
+              { value: NO_INTERVAL, label: t('services.bulk.noInterval') },
+              ...WEEKS.map((weeks) => ({
+                value: String(weeks),
+                label: t('services.bulk.weeks', { count: weeks }),
+              })),
+            ]}
+            value={choice.returnWeeks}
+            onChange={choose('returnWeeks')}
+            allowDeselect={false}
+            searchable
           />
           {error && <Alert color="red">{error}</Alert>}
           <Group justify="flex-end">

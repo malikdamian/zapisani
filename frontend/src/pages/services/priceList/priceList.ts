@@ -55,9 +55,12 @@ export function serviceStaff(
 
 export const UNCHANGED = 'unchanged'
 export const NO_STATION = 'none'
+export const NO_INTERVAL = 'none'
+// As on the backend.
+export const MAX_RETURN_WEEKS = 52
 
 /** The dialog for many services: each field keeps its value unless another one is chosen. */
-export type BulkChoice = { vat: string; consent: string; station: string }
+export type BulkChoice = { vat: string; consent: string; station: string; returnWeeks: string }
 
 /** Only the chosen fields, as the API wants them; null when nothing is chosen. */
 export function bulkChanges(choice: BulkChoice): Omit<ServiceBulkRequest, 'ids'> | null {
@@ -66,6 +69,8 @@ export function bulkChanges(choice: BulkChoice): Omit<ServiceBulkRequest, 'ids'>
   if (choice.consent !== UNCHANGED) changes.requires_consent = choice.consent === 'yes'
   if (choice.station !== UNCHANGED)
     changes.resource_type = choice.station === NO_STATION ? null : Number(choice.station)
+  if (choice.returnWeeks !== UNCHANGED)
+    changes.return_weeks = choice.returnWeeks === NO_INTERVAL ? null : Number(choice.returnWeeks)
   return Object.keys(changes).length ? changes : null
 }
 
