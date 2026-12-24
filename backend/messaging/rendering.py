@@ -33,6 +33,8 @@ VARIABLES = (
 CAMPAIGN_VARIABLES = ("imie", "salon", "telefon_salonu", "adres_salonu")
 # The invitation to the next visit names the service; that visit has no day or hour yet.
 RETURN_VARIABLES = ("imie", "usluga", "salon", "telefon_salonu", "adres_salonu")
+# The advice about a treatment: a link to the reviews would make it an advertisement.
+CARE_VARIABLES = tuple(name for name in VARIABLES if name != "link_opinii")
 # The variables that come from the message settings, with their fields.
 SETTINGS_VARIABLES = {
     "telefon_salonu": "salon_phone",

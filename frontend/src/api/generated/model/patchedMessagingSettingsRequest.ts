@@ -45,6 +45,8 @@ export interface PatchedMessagingSettingsRequest {
   return_lead_days?: number
   return_enabled?: boolean
   return_send_time?: string
+  care_channel?: MessageChannelChoiceEnum
+  care_send_time?: string
   quiet_hours_start?: string
   quiet_hours_end?: string
   strip_diacritics?: boolean

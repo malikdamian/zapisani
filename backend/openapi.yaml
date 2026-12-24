@@ -4239,6 +4239,202 @@ paths:
               schema:
                 $ref: '#/components/schemas/CampaignPreview'
           description: ''
+  /api/messaging/care-sets/:
+    get:
+      operationId: messaging_care_sets_list
+      description: The salon's advice for its treatments, with the messages of every
+        set.
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CareSet'
+          description: ''
+    post:
+      operationId: messaging_care_sets_create
+      description: The salon's advice for its treatments, with the messages of every
+        set.
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CareSetWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CareSetWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CareSetWriteRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareSet'
+          description: ''
+  /api/messaging/care-sets/{id}/:
+    get:
+      operationId: messaging_care_sets_retrieve
+      description: The salon's advice for its treatments, with the messages of every
+        set.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this care set.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareSet'
+          description: ''
+    patch:
+      operationId: messaging_care_sets_partial_update
+      description: The salon's advice for its treatments, with the messages of every
+        set.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this care set.
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCareSetWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedCareSetWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedCareSetWriteRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareSet'
+          description: ''
+  /api/messaging/care-sets/{id}/approve/:
+    post:
+      operationId: messaging_care_sets_approve_create
+      description: 'The content is checked: from now on the set''s messages go to
+        clients.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this care set.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CareSet'
+          description: ''
+  /api/messaging/care-sets/{id}/history/:
+    get:
+      operationId: messaging_care_sets_history_list
+      description: The salon's advice for its treatments, with the messages of every
+        set.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this care set.
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/messaging/care-sets/load-examples/:
+    post:
+      operationId: messaging_care_sets_load_examples_create
+      description: Adds the example sets that are missing, not approved, and returns
+        all sets.
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CareSet'
+          description: ''
+  /api/messaging/care-sets/preview/:
+    post:
+      operationId: messaging_care_sets_preview_create
+      description: |-
+        A text as it is sent, with its length and cost. One that goes with the reminder is
+        counted together with the salon's reminder. The texts need not be saved.
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CarePreviewInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CarePreviewInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CarePreviewInputRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CarePreview'
+          description: ''
   /api/messaging/clients/{client_id}/:
     get:
       operationId: messaging_clients_retrieve
@@ -10629,6 +10825,224 @@ components:
         * `salon` - Cancelled by the salon
         * `rescheduled` - Moved to another time
         * `other` - Other reason
+    CareMessage:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          description: Without it the message is new. Left out ones are deleted.
+        moment:
+          allOf:
+          - $ref: '#/components/schemas/CareMomentEnum'
+          title: When
+        days:
+          type: integer
+          maximum: 60
+          minimum: 1
+          nullable: true
+          description: Only for the moment before.
+        hours:
+          type: integer
+          maximum: 72
+          minimum: 0
+          nullable: true
+          description: Only for the moment after; 0 is right after checkout.
+        sms_text:
+          type: string
+        email_subject:
+          type: string
+          title: E-mail subject
+          maxLength: 200
+        email_text:
+          type: string
+          title: E-mail text
+      required:
+      - email_text
+      - moment
+      - sms_text
+    CareMessageRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          description: Without it the message is new. Left out ones are deleted.
+        moment:
+          allOf:
+          - $ref: '#/components/schemas/CareMomentEnum'
+          title: When
+        days:
+          type: integer
+          maximum: 60
+          minimum: 1
+          nullable: true
+          description: Only for the moment before.
+        hours:
+          type: integer
+          maximum: 72
+          minimum: 0
+          nullable: true
+          description: Only for the moment after; 0 is right after checkout.
+        sms_text:
+          type: string
+          minLength: 1
+        email_subject:
+          type: string
+          title: E-mail subject
+          maxLength: 200
+        email_text:
+          type: string
+          minLength: 1
+          title: E-mail text
+      required:
+      - email_text
+      - moment
+      - sms_text
+    CareMomentEnum:
+      enum:
+      - before
+      - with_reminder
+      - after
+      type: string
+      description: |-
+        * `before` - Days before the visit
+        * `with_reminder` - With the reminder
+        * `after` - After the visit
+    CarePreview:
+      type: object
+      properties:
+        sample:
+          allOf:
+          - $ref: '#/components/schemas/CareRendered'
+          description: The text for a sample visit.
+        longest:
+          allOf:
+          - $ref: '#/components/schemas/CareRendered'
+          description: 'The longest text in this salon: its longest names and services.'
+      required:
+      - longest
+      - sample
+    CarePreviewInputRequest:
+      type: object
+      properties:
+        moment:
+          $ref: '#/components/schemas/CareMomentEnum'
+        channel:
+          $ref: '#/components/schemas/ConsentChannelEnum'
+        subject:
+          type: string
+          default: ''
+        text:
+          type: string
+      required:
+      - channel
+      - moment
+      - text
+    CareRendered:
+      type: object
+      properties:
+        subject:
+          type: string
+        text:
+          type: string
+          description: 'As it is sent: an SMS without Polish letters if set.'
+        sms:
+          allOf:
+          - $ref: '#/components/schemas/SmsCount'
+          nullable: true
+          description: Empty for an e-mail.
+        added:
+          type: string
+          description: The part of the text that is the advice; the rest is the reminder.
+      required:
+      - added
+      - sms
+      - subject
+      - text
+    CareSet:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        services:
+          type: array
+          items:
+            type: integer
+          description: Saving sends the full list.
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareMessage'
+          readOnly: true
+          description: In the order the client gets them.
+        is_active:
+          type: boolean
+          title: Active
+        is_example:
+          type: boolean
+          readOnly: true
+          title: Example
+        approved_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        approved_by:
+          type: string
+          nullable: true
+          readOnly: true
+      required:
+      - approved_at
+      - approved_by
+      - id
+      - is_example
+      - messages
+      - name
+    CareSetWriteRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        services:
+          type: array
+          items:
+            type: integer
+          description: Saving sends the full list.
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareMessageRequest'
+          description: Saving sends the full list.
+        is_active:
+          type: boolean
+          title: Active
+      required:
+      - name
     CashDayClose:
       type: object
       description: |-
@@ -14597,6 +15011,14 @@ components:
           type: string
           format: time
           title: Invitation hour
+        care_channel:
+          allOf:
+          - $ref: '#/components/schemas/MessageChannelChoiceEnum'
+          title: Channel of the care messages
+        care_send_time:
+          type: string
+          format: time
+          title: Hour of the advice before a visit
         quiet_hours_start:
           type: string
           format: time
@@ -16233,6 +16655,31 @@ components:
           format: date-time
           nullable: true
           description: 'Empty: right after confirming.'
+    PatchedCareSetWriteRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        services:
+          type: array
+          items:
+            type: integer
+          description: Saving sends the full list.
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/CareMessageRequest'
+          description: Saving sends the full list.
+        is_active:
+          type: boolean
+          title: Active
     PatchedCashDeskExpenseRequest:
       type: object
       description: |-
@@ -16678,6 +17125,14 @@ components:
           type: string
           format: time
           title: Invitation hour
+        care_channel:
+          allOf:
+          - $ref: '#/components/schemas/MessageChannelChoiceEnum'
+          title: Channel of the care messages
+        care_send_time:
+          type: string
+          format: time
+          title: Hour of the advice before a visit
         quiet_hours_start:
           type: string
           format: time

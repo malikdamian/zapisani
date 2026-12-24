@@ -17,7 +17,7 @@ The row "Makieta, wizyta" only switches the sample and is not part of the app. W
 picker of services (as in Usługi › Wzory kart), `care_channel` and `care_send_time` in SMS i e-mail ›
 Ustawienia, and add-ons in lists and reports.
 
-`care-examples.pl.json` holds the example sets. The texts come from the example consent forms of step
+`backend/messaging/data/care-examples.pl.json` holds the example sets. The texts come from the example consent forms of step
 10 and are neither checked by the salon nor medical advice.
 
 The page header and the side menu are only a frame: keep the app's own grouped menu and module tabs.
