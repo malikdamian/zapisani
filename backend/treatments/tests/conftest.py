@@ -100,7 +100,8 @@ def add_visit(tenant_a, natalia, basia, price_list):
 
     def add(days, *services, client=natalia, person=basia, status=BookingStatus.COMPLETED, hour=9):
         booking = Booking.objects.create(tenant=tenant_a, client=client, status=status)
-        start = timezone.now().replace(hour=hour, minute=0) - dt.timedelta(days=days)
+        # The day in the salon: in UTC it is still yesterday for an hour or two after midnight.
+        start = timezone.localtime().replace(hour=hour, minute=0) - dt.timedelta(days=days)
         for position, service in enumerate(services or [price_list.legs]):
             BookingItem.objects.create(
                 tenant=tenant_a,

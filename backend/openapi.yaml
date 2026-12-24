@@ -21886,8 +21886,13 @@ components:
           type: boolean
           description: False when the address of the app is this computer, which a
             phone cannot open.
+        has_signing_pin:
+          type: boolean
+          description: Without the salon's PIN only a password unlocks this device
+            after the client.
       required:
       - code_works
+      - has_signing_pin
       - may_hand_over
       - needed
       - signed

@@ -1057,8 +1057,13 @@
       "ended": "Ten kod już nie działa, a karta nie jest podpisana. Możesz pokazać nowy kod.",
       "signed": "Klientka podpisała kartę.",
       "deviceTitle": "Na tym urządzeniu",
-      "device": "Podaj klientce telefon, tablet lub laptop, na którym teraz pracujesz. Zobaczy tylko swoją kartę. Po podpisie odblokujesz ekran PIN-em salonu.",
-      "open": "Otwórz kartę tutaj"
+      "device": "Podaj klientce telefon, tablet lub laptop, na którym teraz pracujesz. Zobaczy tylko swoją kartę.",
+      "open": "Otwórz kartę tutaj",
+      "unlock": {
+        "pin": "Po podpisie odblokujesz ekran PIN-em salonu.",
+        "password": "Po podpisie odblokujesz ekran swoim hasłem, bo salon nie ma jeszcze PIN-u.",
+        "setPin": "Ustaw PIN"
+      }
     },
     "checkout": {
       "missing": "Ta wizyta nie ma podpisanej karty przedzabiegowej. Możesz ją rozliczyć mimo to.",
@@ -2639,6 +2644,18 @@
     "starter": {
       "client": "Zgadzam się, żeby {salon} zapisał informacje o moim zdrowiu z tej karty w celu bezpiecznego wykonania zabiegu. Zgodę mogę wycofać w każdej chwili.",
       "guardian": "Zgadzam się, żeby {salon} zapisał informacje o jej zdrowiu z tej karty w celu bezpiecznego wykonania zabiegu. Zgodę mogę wycofać w każdej chwili."
+    },
+    "pin": {
+      "title": "PIN salonu",
+      "description": "Gdy klientka podpisze kartę na urządzeniu salonu, każda osoba z zespołu odblokuje ekran tym PIN-em.",
+      "isSet": "PIN jest ustawiony.",
+      "notSet": "Nie ma jeszcze PIN-u. Ekran odblokuje tylko hasło osoby, która podała urządzenie.",
+      "new": "Nowy PIN",
+      "hint": "Od 4 do 6 cyfr. Po zapisaniu nikt nie zobaczy go w aplikacji.",
+      "invalid": "PIN musi mieć od 4 do 6 cyfr.",
+      "set": "Ustaw PIN",
+      "change": "Zmień PIN",
+      "saved": "Zapisano PIN salonu."
     }
   },
   "permissions": {

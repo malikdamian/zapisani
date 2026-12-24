@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Booking, SignedForm, WaitingForm } from '../../../api/generated/model'
-import { codeState, givenAnswers, isSigningDay, tickedStatements } from './formState'
+import { codeState, givenAnswers, isSigningDay, tickedStatements, unlockHint } from './formState'
 
 const visit = (status: Booking['status'], starts_at: string) =>
   ({ status, items: [{ starts_at, ends_at: starts_at }] }) as unknown as Booking
+
+describe('unlockHint', () => {
+  it('names the PIN when the salon has one', () => {
+    expect(unlockHint({ has_signing_pin: true }, ['manage_settings'])).toEqual({
+      by: 'pin',
+      mayChange: false,
+    })
+  })
+
+  it('names the password without a PIN, and offers to set one to whoever can', () => {
+    const none = { has_signing_pin: false }
+
+    expect(unlockHint(none, ['manage_all_bookings'])).toEqual({ by: 'password', mayChange: false })
+    expect(unlockHint(none, ['manage_settings'])).toEqual({ by: 'password', mayChange: true })
+  })
+})
 
 describe('isSigningDay', () => {
   it('is the day of the visit in the salon', () => {
