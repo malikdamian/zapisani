@@ -7545,6 +7545,29 @@ paths:
                 items:
                   $ref: '#/components/schemas/HistoryEntry'
           description: ''
+  /api/signed-forms/{id}/pdf/:
+    get:
+      operationId: signed_forms_pdf_retrieve
+      description: The signed form as a PDF, shown in the browser.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this signed form.
+        required: true
+      tags:
+      - signed-forms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/signed-forms/{id}/void/:
     post:
       operationId: signed_forms_void_create

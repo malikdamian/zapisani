@@ -3,6 +3,7 @@ salon does afterwards."""
 
 import base64
 import datetime as dt
+import io
 from contextlib import contextmanager
 from typing import Any
 
@@ -10,6 +11,8 @@ import pytest
 from django.db import IntegrityError, connection, transaction
 from django.urls import reverse
 from django.utils import timezone
+from PIL import Image, ImageDraw
+from pypdf import PdfReader
 
 from bookings.models import BookingStatus
 from clients.merge import merge_clients
@@ -35,8 +38,19 @@ pytestmark = pytest.mark.django_db
 SIGN = reverse("signing-sign")
 NO_GUARDIAN = reverse("signing-no-guardian")
 
-PNG = b"\x89PNG\r\n\x1a\n" + b"client" * 20
-GUARDIAN_PNG = b"\x89PNG\r\n\x1a\n" + b"parent" * 20
+
+def drawing(*line, size=(300, 100)):
+    """A signature as the browser sends it: dark ink on a transparent background."""
+    image = Image.new("RGBA", size)
+    if line:
+        ImageDraw.Draw(image).line(line, fill=(20, 20, 60, 255), width=3)
+    file = io.BytesIO()
+    image.save(file, "PNG")
+    return file.getvalue()
+
+
+PNG = drawing(10, 80, 150, 20, 290, 70)
+GUARDIAN_PNG = drawing(10, 20, 290, 80)
 SKIN = {
     "type": "question",
     "id": "healthy_skin",
@@ -178,6 +192,13 @@ class TestChecks:
             ({"signature": ""}, {"signature": ["Podpisz się w polu."]}),
             (
                 {"signature": "data:image/png;base64,PHN2Zz4="},
+                {"signature": ["Podpisz się w polu."]},
+            ),
+            # An empty field, a broken picture and one that unpacks to a huge size.
+            ({"signature": picture(drawing())}, {"signature": ["Podpisz się w polu."]}),
+            ({"signature": picture(PNG[:60])}, {"signature": ["Podpisz się w polu."]}),
+            (
+                {"signature": picture(drawing(0, 0, 9, 9, size=(4000, 2001)))},
                 {"signature": ["Podpisz się w polu."]},
             ),
             (
@@ -596,3 +617,99 @@ def test_the_common_part_is_checked_with_the_forms(
     assert list(sign(device).json()["ticked"]) == ["truthful"]
     # A minor still says that her answers are true.
     assert list(sign(device, MINOR).json()["ticked"]) == ["truthful"]
+
+
+class TestThePdf:
+    def text(self, client, form):
+        response = client.get(form_url(form, "pdf"))
+        assert response.status_code == 200
+        assert response["Content-Type"] == "application/pdf"
+        assert response["Cache-Control"] == "private, no-store"
+        reader = PdfReader(io.BytesIO(response.getvalue()))
+        text = " ".join(" ".join(page.extract_text() for page in reader.pages).split())
+        return text, reader
+
+    def test_has_what_the_client_signed_with_polish_letters(self, owner, device, signed):
+        text, reader = self.text(owner, signed)
+
+        for words in (
+            "Epilacja laserowa",
+            "Klientka: Natalia Sowa",
+            "Zabieg: Laser łydki",
+            "18 lat lub więcej, według klientki: Tak",
+            "Czy jest Pani w ciąży?",
+            "Nie",
+            "Zgadzam się na zabieg: Laser łydki.",
+            "Zgadzam się na zapisanie informacji o zdrowiu.",
+            "Podpis klientki: Natalia Sowa",
+            signed.content_hash,
+        ):
+            assert words in text
+        assert "Rodzic" not in text
+        assert sum(len(page.images) for page in reader.pages) == 1
+
+    def test_of_a_client_under_18_has_the_parents_part(self, owner, device, visit):
+        hand_over(device, visit)
+        sign(device, MINOR)
+
+        text, reader = self.text(owner, SignedForm.objects.get())
+
+        assert "Rodzic: Maria Sowa" in text
+        assert "Rodzic lub opiekun: Zgadzam się" in text
+        assert sum(len(page.images) for page in reader.pages) == 2
+
+    def test_all_letters_and_long_answers(self, owner, device, laser, add_visit):
+        letters = "ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ „cytat” Наталія 🙂"
+        blocks = [
+            {"type": "text", "id": "about", "title": "Zażółć", "text": letters + " słowo" * 400},
+            QUESTION | {"details": "Jakie?"},
+            {"type": "advice", "id": "after", "when": "after", "items": ["Bez słońca"] * 10},
+            CONSENT,
+        ]
+        owner.patch(template_url(laser["id"]), {"blocks": blocks}, format="json")
+        owner.post(template_url(laser["id"], "publish"))
+        hand_over(device, add_visit(0))
+        details = "Gęślą jaźń " * 40
+        sign(device, submission(answers=[answer("pregnancy", "yes", details)]))
+
+        text, reader = self.text(owner, SignedForm.objects.get())
+
+        assert len(reader.pages) > 1
+        for words in ("ąćęłńóśźż ĄĆĘŁŃÓŚŹŻ „cytat” Наталія", "Tak: Gęślą jaźń", "Po zabiegu"):
+            assert words in text
+
+    def test_is_made_after_signing_and_only_once(
+        self, owner, device, visit, django_capture_on_commit_callbacks
+    ):
+        hand_over(device, visit)
+        with django_capture_on_commit_callbacks(execute=True):
+            sign(device)
+        form = SignedForm.objects.get()
+        assert form.pdf.name
+        assert ".pdf" in form.pdf.name
+
+        self.text(owner, form)
+
+        form.refresh_from_db()
+        assert SignedForm.objects.get().pdf.name == form.pdf.name
+        assert form.history.count() == 1
+        with pytest.raises(IntegrityError, match="cannot be changed"), transaction.atomic():
+            SignedForm.objects.filter(pk=form.pk).update(pdf="other.pdf")
+
+    def test_signing_works_without_the_queue(
+        self, device, visit, monkeypatch, django_capture_on_commit_callbacks
+    ):
+        def broken(*args):
+            raise ConnectionError
+
+        monkeypatch.setattr("treatments.signed_forms.make_signed_form_pdf.delay", broken)
+        hand_over(device, visit)
+
+        with django_capture_on_commit_callbacks(execute=True):
+            assert sign(device).status_code == 200
+
+    @pytest.mark.parametrize("role", [Role.RECEPTION, Role.STAFF])
+    def test_needs_the_flag(self, api_client_for, tenant_a, signed, role):
+        client = api_client_for(tenant_a, role=role)
+
+        assert client.get(form_url(signed, "pdf")).status_code == 403

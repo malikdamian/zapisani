@@ -454,6 +454,142 @@ export function useSignedFormsHistoryList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getSignedFormsPdfRetrieveUrl = (id: number) => {
+  return `/api/signed-forms/${id}/pdf/`
+}
+
+/**
+ * The signed form as a PDF, shown in the browser.
+ */
+export const signedFormsPdfRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getSignedFormsPdfRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getSignedFormsPdfRetrieveQueryKey = (id: number) => {
+  return [`/api/signed-forms/${id}/pdf/`] as const
+}
+
+export const getSignedFormsPdfRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getSignedFormsPdfRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof signedFormsPdfRetrieve>>> = ({ signal }) =>
+    signedFormsPdfRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type SignedFormsPdfRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof signedFormsPdfRetrieve>>
+>
+export type SignedFormsPdfRetrieveQueryError = ErrorType<unknown>
+
+/** The signed form as a PDF, shown in the browser. */
+export function useSignedFormsPdfRetrieve<
+  TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof signedFormsPdfRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The signed form as a PDF, shown in the browser. */
+export function useSignedFormsPdfRetrieve<
+  TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof signedFormsPdfRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The signed form as a PDF, shown in the browser. */
+export function useSignedFormsPdfRetrieve<
+  TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The signed form as a PDF, shown in the browser. */
+export function useSignedFormsPdfRetrieve<
+  TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getSignedFormsPdfRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getSignedFormsVoidCreateUrl = (id: number) => {
   return `/api/signed-forms/${id}/void/`
 }

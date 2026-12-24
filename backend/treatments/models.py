@@ -295,9 +295,13 @@ def signature_path(form: SignedForm, filename: str) -> str:
     return f"tenants/{form.tenant_id}/signed-forms/{uuid.uuid4().hex}.png"
 
 
+def pdf_path(form: SignedForm, filename: str) -> str:
+    return f"tenants/{form.tenant_id}/signed-forms/{uuid.uuid4().hex}.pdf"
+
+
 class SignedForm(TenantScopedModel):
-    """A form as the client signed it. A database trigger (migration 0005) refuses to change it:
-    only voiding, the decision, a merge of clients and the PDF may still be written."""
+    """A form as the client signed it. Database triggers (migrations 0005 and 0006) refuse to
+    change it: only voiding, the decision, a merge of clients and the first PDF may be written."""
 
     signing = models.ForeignKey(
         SigningSession,
@@ -333,6 +337,7 @@ class SignedForm(TenantScopedModel):
     )
     # SHA-256 of the content and the signatures.
     content_hash = models.CharField(_("checksum"), max_length=64)
+    pdf = models.FileField(_("PDF"), upload_to=pdf_path, max_length=255, blank=True)
     # The day the form counts for, in the time zone of the business.
     signed_on = models.DateField(_("signed on"))
     signed_at = models.DateTimeField(_("signed at"))
@@ -379,6 +384,7 @@ class SignedForm(TenantScopedModel):
         "flags",
         "signature",
         "guardian_signature",
+        "pdf",
         "content_hash",
         "device",
         "voided_by",
