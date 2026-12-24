@@ -35,8 +35,27 @@ CLIENT_FIELDS = (
 
 def client_copy(client: Client) -> bytes:
     """An XLSX file with a sheet per kind of data."""
-    kinds = (_data, _consents, _visits, _purchases, _vouchers, _packages, _messages)
+    kinds = (
+        _data,
+        _consents,
+        _visits,
+        _purchases,
+        _vouchers,
+        _packages,
+        _messages,
+        _forms,
+        _records,
+    )
     return tables_xlsx(kind(client) for kind in kinds)
+
+
+def has_health_data(client: Client) -> bool:
+    from treatments.models import SignedForm, TreatmentRecord
+
+    return (
+        SignedForm.objects.filter(client=client).exists()
+        or TreatmentRecord.objects.filter(item__booking__client=client).exists()
+    )
 
 
 def _moment(value: dt.datetime | None) -> str:
@@ -216,6 +235,86 @@ def _messages(client: Client) -> Table:
         for message in messages
     ]
     return _table(_("Messages"), columns, rows)
+
+
+def _forms(client: Client) -> Table:
+    """A row for each question and statement, with the texts the client saw."""
+    from treatments.models import SignedForm
+    from treatments.signed_forms import Answer
+
+    columns = [
+        Column(header(SignedForm, "signed_at"), width=18),
+        Column(_("Form"), width=28),
+        Column(_("Text"), width=60),
+        Column(_("Answer"), width=14),
+        Column(_("Details"), width=40),
+    ]
+    answers = {
+        Answer.YES.value: _("yes"),
+        Answer.NO.value: _("no"),
+        Answer.UNKNOWN.value: _("I don't know"),
+    }
+    rows: list[list[Cell]] = []
+    for form in SignedForm.objects.filter(client=client).order_by("-signed_at", "-pk"):
+        content = form.content
+        start: list[Cell] = [_moment(form.signed_at), content["form"]["name"]]
+        if form.guardian_name:
+            rows.append(
+                [
+                    *start,
+                    header(SignedForm, "guardian_name"),
+                    "",
+                    f"{form.guardian_name} ({form.get_guardian_role_display()})",
+                ]
+            )
+        for block in [*content["common"], *content["blocks"]]:
+            if given := content["answers"].get(block["id"]):
+                rows.append([*start, block["text"], answers[given["answer"]], given["details"]])
+            elif block["id"] in content["ticked"]:
+                rows.append([*start, block["text"], _("yes"), ""])
+        if form.decision:
+            decision = [form.get_decision_display(), form.decision_note]
+            rows.append([*start, header(SignedForm, "decision"), *decision])
+        if form.voided_at:
+            rows.append([*start, header(SignedForm, "voided_at"), "", form.void_reason])
+    return _table(_("Consent forms"), columns, rows)
+
+
+def _records(client: Client) -> Table:
+    from treatments.models import TreatmentRecord
+
+    records = (
+        TreatmentRecord.objects.filter(item__booking__client=client)
+        .select_related("item__service", "item__staff_member")
+        .order_by("-item__starts_at", "-pk")
+    )
+    columns = [
+        Column(_("Visit"), width=18),
+        Column(_("Service"), width=32),
+        Column(_("Person"), width=24),
+        Column(header(TreatmentRecord, "values"), width=60),
+        Column(header(TreatmentRecord, "products"), width=32),
+        Column(header(TreatmentRecord, "reaction"), width=24),
+        Column(header(TreatmentRecord, "notes"), width=40),
+        Column(header(TreatmentRecord, "next_time"), width=40),
+    ]
+    rows: list[list[Cell]] = [
+        [
+            _moment(record.item.starts_at),
+            record.item.service.name,
+            str(record.item.staff_member),
+            "; ".join(
+                f"{row['label']}: {' '.join(filter(None, [row['value'], row['unit']]))}"
+                for row in record.values
+            ),
+            record.products,
+            record.get_reaction_display(),
+            record.notes,
+            record.next_time,
+        ]
+        for record in records
+    ]
+    return _table(_("Treatment records"), columns, rows)
 
 
 def copy_file_name(client: Client) -> str:

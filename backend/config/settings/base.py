@@ -134,6 +134,7 @@ SPECTACULAR_SETTINGS = {
         "GuardianRoleEnum": "treatments.models.GuardianRole",
         "TreatmentDecisionEnum": "treatments.models.TreatmentDecision",
         "SigningModeEnum": "treatments.models.SigningMode",
+        "HealthDataAccessEnum": "treatments.models.AccessKind",
         "SigningStateEnum": "treatments.signing_api.SigningState",
         "SkinReactionEnum": "treatments.models.SkinReaction",
         "ReturnSmsStateEnum": "messaging.returns.ReturnSmsState",
