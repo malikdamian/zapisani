@@ -29,6 +29,7 @@ import {
   formatTimeRange,
   formatShortDay,
   formatWeekday,
+  formatWeekdayInText,
   formatWeekdayShort,
 } from './format'
 
@@ -235,4 +236,8 @@ describe('formatPhone', () => {
     expect(formatPhone('+4915123456789')).toBe('+4915123456789')
     expect(formatPhone('')).toBe('')
   })
+})
+
+it('writes a day with its weekday inside a sentence', () => {
+  expect(formatWeekdayInText('2027-01-13')).toBe('śr, 13 stycznia')
 })
