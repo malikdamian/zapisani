@@ -3724,5 +3724,105 @@
       "visit": "Wizyta: {{day}}, {{services}}",
       "noVisit": "bez nowej wizyty"
     }
+  },
+  "signing": {
+    "next": "Dalej",
+    "back": "Wstecz",
+    "loadFailed": "Nie udało się wczytać karty. Prosimy sprawdzić połączenie.",
+    "where": {
+      "age": "Karta przed zabiegiem",
+      "guardian": "Rodzic lub opiekun",
+      "start": "Karta przed zabiegiem",
+      "question": "Pytanie {{number}} z {{of}}",
+      "sign": "Ostatni krok"
+    },
+    "start": {
+      "hello": "Dzień dobry, {{name}}",
+      "before": "Karta przed zabiegiem:"
+    },
+    "age": {
+      "question": "Czy masz ukończone 18 lat?"
+    },
+    "answers": {
+      "yes": "Tak",
+      "no": "Nie",
+      "unknown": "Nie wiem"
+    },
+    "question": {
+      "progress": "Postęp pytań"
+    },
+    "previous": {
+      "title": "Ostatnia karta: {{day}}",
+      "allNo": "Wszystkie odpowiedzi „nie”.",
+      "exceptions": "Odpowiedzi inne niż „nie”:",
+      "show": "Pokaż wszystkie odpowiedzi",
+      "hide": "Ukryj odpowiedzi",
+      "same": "Nic się nie zmieniło",
+      "change": "Chcę coś poprawić"
+    },
+    "guardian": {
+      "title": "Potrzebny jest rodzic lub opiekun",
+      "intro": "Prosimy, żeby rodzic lub opiekun prawny wypełnił tę część i podpisał kartę razem z osobą, której dotyczy.",
+      "name": "Imię i nazwisko rodzica lub opiekuna",
+      "role": "Kim jest osoba, która podpisuje",
+      "roles": {
+        "parent": "Rodzic",
+        "legal_guardian": "Opiekun prawny"
+      },
+      "absent": "Rodzica nie ma ze mną"
+    },
+    "sign": {
+      "title": "Zalecenia i podpis",
+      "titleTwo": "Zalecenia i dwa podpisy",
+      "of": "Podpis, {{name}}",
+      "field": "Pole na podpis: {{label}}",
+      "clear": "Wyczyść",
+      "hint_one": "Podpis dotyczy karty: {{names}}. Proszę podpisać palcem, rysikiem lub myszą.",
+      "hint_few": "Podpis dotyczy kart: {{names}}. Proszę podpisać palcem, rysikiem lub myszą.",
+      "hint_many": "Podpis dotyczy kart: {{names}}. Proszę podpisać palcem, rysikiem lub myszą.",
+      "hint_other": "Podpis dotyczy kart: {{names}}. Proszę podpisać palcem, rysikiem lub myszą.",
+      "submit": "Podpisuję kartę",
+      "submitTwo": "Podpisujemy kartę",
+      "again": "Spróbuj ponownie"
+    },
+    "errors": {
+      "health": "Do wypełnienia karty potrzebna jest zgoda na zapisanie informacji o zdrowiu. Bez niej prosimy o rozmowę z obsługą salonu.",
+      "statements_one": "Prosimy zaznaczyć jeszcze jedno oświadczenie: „{{first}}”",
+      "statements_few": "Prosimy zaznaczyć jeszcze {{count}} oświadczenia. Są podświetlone, pierwsze to: „{{first}}”",
+      "statements_many": "Prosimy zaznaczyć jeszcze {{count}} oświadczeń. Są podświetlone, pierwsze to: „{{first}}”",
+      "statements_other": "Prosimy zaznaczyć jeszcze {{count}} oświadczenia. Są podświetlone, pierwsze to: „{{first}}”",
+      "guardianName": "Prosimy wpisać imię i nazwisko rodzica lub opiekuna.",
+      "guardianRole": "Prosimy wybrać: rodzic czy opiekun prawny.",
+      "answer": "Prosimy wybrać odpowiedź.",
+      "signature": "Brakuje podpisu.",
+      "signatures": "Potrzebne są oba podpisy.",
+      "connection": "Nie udało się wysłać. Wszystkie odpowiedzi są nadal na ekranie. Prosimy sprawdzić połączenie i spróbować ponownie."
+    },
+    "end": {
+      "giveBack": "Prosimy oddać urządzenie.",
+      "signed": {
+        "title": "Dziękujemy",
+        "text": "Karta jest podpisana."
+      },
+      "no_guardian": {
+        "title": "Prosimy o rozmowę z obsługą",
+        "text": "Bez podpisu rodzica lub opiekuna karta nie została zapisana."
+      },
+      "cancelled": {
+        "title": "Ta karta jest już nieaktualna",
+        "text": "Obsługa ją anulowała. Prosimy o rozmowę z obsługą."
+      },
+      "expired": {
+        "title": "Czas na wypełnienie karty minął",
+        "text": "Odpowiedzi nie zostały zapisane. Prosimy poprosić obsługę o nową kartę."
+      }
+    },
+    "unlock": {
+      "staff": "Dla obsługi salonu",
+      "pin": "PIN salonu",
+      "password": "Hasło zalogowanej osoby",
+      "submit": "Odblokuj",
+      "failed": "Nie udało się połączyć. Spróbuj ponownie."
+    }
   }
 }

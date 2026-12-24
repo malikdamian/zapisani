@@ -17,6 +17,7 @@ import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router/dom'
 
 import { queryClient } from './api/queryClient'
+import { DeviceLockGate } from './auth/DeviceLockGate'
 import { watchKeyboard } from './lib/keyboard'
 import { router } from './router'
 import { cssVariablesResolver, theme } from './theme'
@@ -29,7 +30,9 @@ createRoot(document.getElementById('root')!).render(
       <DatesProvider settings={{ locale: 'pl', firstDayOfWeek: 1 }}>
         <Notifications position="bottom-center" />
         <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
+          <DeviceLockGate>
+            <RouterProvider router={router} />
+          </DeviceLockGate>
         </QueryClientProvider>
       </DatesProvider>
     </MantineProvider>
