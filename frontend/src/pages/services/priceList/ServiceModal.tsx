@@ -33,6 +33,7 @@ import {
 } from '../../../api/generated/services/services'
 import { amountInputValue, parseAmount, toCents } from '../../../lib/money'
 import { StickyFooter } from '../../../components/StickyFooter'
+import { MAX_RETURN_WEEKS } from './priceList'
 import { useRefreshPriceList } from './queries'
 
 // As on the backend.
@@ -100,6 +101,14 @@ function useSchema() {
           .refine((value) => value.trim() === '' || amount(value), t('services.form.priceInvalid')),
         vat_rate: z.enum(VAT_RATES),
         resource_type: z.string(),
+        return_weeks: z.string().refine(
+          (value) => {
+            if (value === '') return true
+            const weeks = Number(value)
+            return Number.isInteger(weeks) && weeks >= 1 && weeks <= MAX_RETURN_WEEKS
+          },
+          t('services.form.returnWeeksInvalid', { max: MAX_RETURN_WEEKS }),
+        ),
         description: z.string(),
         is_online_bookable: z.boolean(),
         requires_consent: z.boolean(),
@@ -126,6 +135,7 @@ function defaultValues(service?: Service, category?: ServiceCategory): FormValue
     price_max: amountInputValue(service?.price_max),
     vat_rate: service?.vat_rate === '8' ? '8' : '23',
     resource_type: service?.resource_type ? String(service.resource_type) : '',
+    return_weeks: service?.return_weeks ? String(service.return_weeks) : '',
     description: service?.description ?? '',
     is_online_bookable: service?.is_online_bookable ?? false,
     requires_consent: service?.requires_consent ?? false,
@@ -142,6 +152,7 @@ function requestData(values: FormValues): ServiceRequest {
     price_max: priceMax,
     vat_rate: values.vat_rate,
     resource_type: values.resource_type ? Number(values.resource_type) : null,
+    return_weeks: values.return_weeks ? Number(values.return_weeks) : null,
     description: values.description.trim(),
     is_online_bookable: values.is_online_bookable,
     requires_consent: values.requires_consent,
@@ -157,6 +168,7 @@ const FORM_FIELDS: Record<string, keyof FormValues> = {
   price_max: 'price_max',
   vat_rate: 'vat_rate',
   resource_type: 'resource_type',
+  return_weeks: 'return_weeks',
   description: 'description',
 }
 
@@ -314,6 +326,24 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
               value={field.value || null}
               onChange={(value) => field.onChange(value ?? '')}
               error={errors.resource_type?.message}
+            />
+          )}
+        />
+        <Controller
+          control={form.control}
+          name="return_weeks"
+          render={({ field }) => (
+            <NumberInput
+              label={t('services.form.returnWeeks')}
+              description={t('services.form.returnWeeksHint')}
+              min={1}
+              max={MAX_RETURN_WEEKS}
+              allowDecimal={false}
+              allowNegative={false}
+              value={field.value}
+              onChange={(value) => field.onChange(String(value))}
+              onBlur={field.onBlur}
+              error={errors.return_weeks?.message}
             />
           )}
         />
