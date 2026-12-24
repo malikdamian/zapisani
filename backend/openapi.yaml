@@ -925,8 +925,9 @@ paths:
   /api/clients/{id}/data-copy/:
     get:
       operationId: clients_data_copy_retrieve
-      description: Everything the salon keeps about the client, as an XLSX file for
-        her.
+      description: |-
+        Everything the salon keeps about the client, as an XLSX file for her. With forms or
+        treatment records in it, it also needs ``treatment_records``.
       parameters:
       - in: path
         name: id
@@ -1004,6 +1005,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/Client'
           description: ''
+  /api/clients/{id}/health-consent/:
+    get:
+      operationId: clients_health_consent_retrieve
+      description: '``clients/{id}/health-consent/``, next to her other consents.
+        No health data.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthConsent'
+          description: ''
+    post:
+      operationId: clients_health_consent_withdraw
+      description: Records that she took the consent back. Her forms stay until somebody
+        removes them.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WithdrawalRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/WithdrawalRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/WithdrawalRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthConsent'
+          description: ''
   /api/clients/{id}/history/:
     get:
       operationId: clients_history_list
@@ -1063,6 +1119,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Client'
+          description: ''
+  /api/clients/{id}/treatments/:
+    get:
+      operationId: clients_treatments_retrieve
+      description: '``clients/{id}/treatments/``: every form and record, for whoever
+        sees a visit of hers.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientTreatments'
+          description: ''
+  /api/clients/{id}/treatments/log/:
+    get:
+      operationId: clients_treatments_log_list
+      description: The last 200 openings, the newest first.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Access'
           description: ''
   /api/clients/bulk/:
     post:
@@ -7465,7 +7566,8 @@ paths:
       operationId: signed_forms_retrieve
       description: |-
         Reading covers the visits a person sees and earlier forms of the same clients; deciding
-        and voiding only the visits themselves.
+        and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+        may remove a client's data.
       parameters:
       - in: path
         name: id
@@ -7524,7 +7626,8 @@ paths:
       operationId: signed_forms_history_list
       description: |-
         Reading covers the visits a person sees and earlier forms of the same clients; deciding
-        and voiding only the visits themselves.
+        and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+        may remove a client's data.
       parameters:
       - in: path
         name: id
@@ -7606,12 +7709,14 @@ paths:
   /api/signing/current/:
     get:
       operationId: signing_current
-      description: 'No permission flags here: a locked login has only the form, whoever
-        it belongs to.'
+      description: |-
+        No permission flags here: a locked login has only the form, whoever it belongs to, and the
+        client's own phone has no login at all.
       tags:
       - signing
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -7628,6 +7733,42 @@ paths:
       - signing
       security:
       - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+  /api/signing/open/:
+    post:
+      operationId: signing_open
+      description: Opens a QR code, once. 409 when another browser has it or the form
+        already ended.
+      tags:
+      - signing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OpenRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OpenRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OpenRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -7661,6 +7802,7 @@ paths:
               $ref: '#/components/schemas/SignRequest'
       security:
       - cookieAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -8413,6 +8555,28 @@ paths:
                 $ref: '#/components/schemas/TreatmentRecord'
           description: ''
   /api/treatment-records/{id}/:
+    get:
+      operationId: treatment_records_retrieve
+      description: Limits a DRF view to the tenant of the request. Put it before the
+        DRF base class.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this treatment record.
+        required: true
+      tags:
+      - treatment-records
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentRecord'
+          description: ''
     patch:
       operationId: treatment_records_partial_update
       description: Corrects the record. 409 with the current one when it changed after
@@ -8517,6 +8681,49 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ItemRecords'
+          description: ''
+  /api/treatments/retention/:
+    get:
+      operationId: treatments_retention_retrieve
+      description: '``treatments/retention/``.'
+      tags:
+      - treatments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Retention'
+          description: ''
+    post:
+      operationId: treatments_retention_erase
+      description: |-
+        Deletes one client's forms and records that are past their time, with the files and
+        the change history. What is still inside the time stays.
+      tags:
+      - treatments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EraseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EraseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EraseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Retention'
           description: ''
   /api/treatments/settings/:
     get:
@@ -9105,6 +9312,45 @@ components:
       - kind
       - last_day
       - staff_member
+    Access:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        opened_at:
+          type: string
+          format: date-time
+          readOnly: true
+        person:
+          type: string
+          readOnly: true
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/HealthDataAccessEnum'
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+          description: Of the form or the service. Empty when it was deleted meanwhile.
+        day:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: When it was signed or the visit started.
+      required:
+      - day
+      - id
+      - kind
+      - name
+      - opened_at
+      - person
     AdviceBlock:
       type: object
       properties:
@@ -9500,6 +9746,14 @@ components:
           readOnly: true
           description: The day of the visit plus the shortest return interval of its
             services. Null when no service has one or the visit did not take place.
+        form_state:
+          description: The consent forms of the visit, for whoever sees it. Null when
+            it needs none.
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/VisitFormStateEnum'
+          - $ref: '#/components/schemas/NullEnum'
       required:
       - cancel_note
       - cancel_reason
@@ -9508,6 +9762,7 @@ components:
       - created_at
       - created_by
       - first_visit
+      - form_state
       - id
       - items
       - no_show_packages
@@ -10860,6 +11115,9 @@ components:
           type: integer
           nullable: true
           description: The visit being changed, so it does not clash with itself.
+        client:
+          type: integer
+          nullable: true
       required:
       - items
     Client:
@@ -11134,6 +11392,57 @@ components:
       - previous
       - treatments
       - version
+    ClientFormRow:
+      type: object
+      description: Without the answers; ``signed-forms/{id}/`` has them and logs who
+        opened it.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          title: Visit
+        signed_on:
+          type: string
+          format: date
+          readOnly: true
+        signed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        needs_check:
+          type: boolean
+          readOnly: true
+        decision:
+          allOf:
+          - $ref: '#/components/schemas/TreatmentDecisionEnum'
+          readOnly: true
+        voided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        sealed_until:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Kept until
+      required:
+      - booking
+      - decision
+      - id
+      - name
+      - needs_check
+      - sealed_until
+      - signed_at
+      - signed_on
+      - voided_at
     ClientImportCounts:
       type: object
       properties:
@@ -11350,6 +11659,33 @@ components:
       required:
       - consents
       - messages
+    ClientRecordRow:
+      type: object
+      description: Without the settings and notes; ``treatment-records/{id}/`` has
+        them.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        service:
+          type: string
+          readOnly: true
+        starts_at:
+          type: string
+          format: date-time
+          readOnly: true
+        person:
+          type: string
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+      required:
+      - booking
+      - id
+      - person
+      - service
+      - starts_at
     ClientRef:
       type: object
       properties:
@@ -11576,6 +11912,22 @@ components:
           title: Archived
       required:
       - name
+    ClientTreatments:
+      type: object
+      properties:
+        forms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientFormRow'
+          description: The newest first.
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientRecordRow'
+          description: The newest first.
+      required:
+      - forms
+      - records
     ClosedDay:
       type: object
       description: |-
@@ -12533,6 +12885,16 @@ components:
       required:
       - reason
       - refund
+    EraseRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        client:
+          type: integer
+      required:
+      - client
     Expense:
       type: object
       description: |-
@@ -13415,13 +13777,13 @@ components:
         expires_at:
           type: string
           format: date-time
-        token:
+        url:
           type: string
-          description: 'Only for the QR code, and only in this answer: the server
-            keeps its hash.'
+          description: 'The address in the QR code. Only in this answer: the server
+            keeps a hash of its token. Empty on this device.'
       required:
       - expires_at
-      - token
+      - url
     Health:
       type: object
       properties:
@@ -13432,6 +13794,40 @@ components:
       required:
       - database
       - status
+    HealthConsent:
+      type: object
+      properties:
+        signed_on:
+          type: string
+          format: date
+          nullable: true
+          description: The day of her last form. Null when she signed none.
+        withdrawn_on:
+          type: string
+          format: date
+          nullable: true
+          description: Null also when she signed a new form after it.
+        recorded_by:
+          type: string
+          nullable: true
+      required:
+      - recorded_by
+      - signed_on
+      - withdrawn_on
+    HealthDataAccessEnum:
+      enum:
+      - form
+      - pdf
+      - record
+      - visit_records
+      - copy
+      type: string
+      description: |-
+        * `form` - Signed form
+        * `pdf` - PDF of a signed form
+        * `record` - Treatment record
+        * `visit_records` - Treatment records in a visit
+        * `copy` - Copy of the client's data
     HistoryActionEnum:
       enum:
       - created
@@ -14726,8 +15122,15 @@ components:
           type: integer
         name:
           type: string
+        previous_on:
+          type: string
+          format: date
+          nullable: true
+          description: The day she signed this content before, when she can use those
+            answers again.
       required:
       - name
+      - previous_on
       - version
     NewYearRequest:
       type: object
@@ -14798,6 +15201,15 @@ components:
       - entry
       - staff_member
       - starts_at
+    OpenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - token
     OpenVisit:
       type: object
       properties:
@@ -15667,6 +16079,39 @@ components:
       description: |-
         * `pending` - Pending
         * `skipped` - Skipped
+    PastRetention:
+      type: object
+      properties:
+        client:
+          type: integer
+        name:
+          type: string
+        data_removed:
+          type: boolean
+          readOnly: true
+          description: She asked to remove her data; these forms were sealed until
+            now.
+        last_visit_on:
+          type: string
+          format: date
+          nullable: true
+        forms:
+          type: integer
+          description: How many are past their time.
+        records:
+          type: integer
+        birth_date_needed:
+          type: boolean
+          description: She signed as a minor. Some may have to stay until her 20th
+            birthday, so the card needs her full birth date first.
+      required:
+      - birth_date_needed
+      - client
+      - data_removed
+      - forms
+      - last_visit_on
+      - name
+      - records
     PatchedBlockKindRequest:
       type: object
       description: |-
@@ -17726,10 +18171,15 @@ components:
           items:
             $ref: '#/components/schemas/Warning'
           description: 'Rules 3-4: saving needs accept_warnings and override_booking_rules.'
+        needs_guardian:
+          type: boolean
+          description: The client is under 18 on that day and a service has a form
+            to sign, so a parent has to come too. A reminder that never blocks saving.
       required:
       - conflicts
       - item_conflicts
       - items
+      - needs_guardian
       - warnings
     Planned:
       type: object
@@ -18470,9 +18920,23 @@ components:
             type: string
           description: 'Names of karnety with treatments left: a warning, nobody will
             find them by her name.'
+        sealed_forms:
+          type: integer
+          description: 'Signed forms still inside the retention time: they stay, sealed.'
+        sealed_until:
+          type: string
+          format: date
+          nullable: true
+        birth_date_needed:
+          type: boolean
+          description: 'It stops the removal: she signed as a minor and the card has
+            no birthday.'
       required:
       - active_packages
+      - birth_date_needed
       - planned_visits
+      - sealed_forms
+      - sealed_until
       - unused_vouchers
       - visits_to_check_out
     Rendered:
@@ -18500,6 +18964,21 @@ components:
       description: |-
         * `month` - Month
         * `year` - Year
+    Retention:
+      type: object
+      properties:
+        due:
+          type: array
+          items:
+            $ref: '#/components/schemas/PastRetention'
+        withdrawn:
+          type: array
+          items:
+            $ref: '#/components/schemas/WithdrawnConsent'
+          description: Clients who took the consent back and still have forms or records.
+      required:
+      - due
+      - withdrawn
     ReturnDecision:
       type: object
       description: |-
@@ -20126,6 +20605,12 @@ components:
           type: string
           readOnly: true
           title: Reason for voiding
+        sealed_until:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Kept until
       required:
       - booking
       - content
@@ -20142,6 +20627,7 @@ components:
       - is_minor
       - needs_check
       - previous
+      - sealed_until
       - signed_at
       - signed_on
       - void_reason
@@ -20169,11 +20655,18 @@ components:
           allOf:
           - $ref: '#/components/schemas/TreatmentDecisionEnum'
           readOnly: true
+        sealed_until:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Kept until
       required:
       - decision
       - id
       - name
       - needs_check
+      - sealed_until
       - signed_at
     SigningModeEnum:
       enum:
@@ -20190,6 +20683,7 @@ components:
       - no_guardian
       - cancelled
       - expired
+      - used
       type: string
       description: |-
         * `open` - Waiting for the client
@@ -20197,6 +20691,7 @@ components:
         * `no_guardian` - Ended without a parent
         * `cancelled` - Cancelled by the salon
         * `expired` - Not signed in 30 minutes
+        * `used` - Another browser opened the code
     SkinReactionEnum:
       enum:
       - none
@@ -21146,6 +21641,14 @@ components:
           readOnly: true
           description: The day of the visit plus the shortest return interval of its
             services. Null when no service has one or the visit did not take place.
+        form_state:
+          description: The consent forms of the visit, for whoever sees it. Null when
+            it needs none.
+          nullable: true
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/VisitFormStateEnum'
+          - $ref: '#/components/schemas/NullEnum'
         packages:
           type: array
           items:
@@ -21161,6 +21664,7 @@ components:
       - created_at
       - created_by
       - first_visit
+      - form_state
       - id
       - items
       - no_show_packages
@@ -21346,14 +21850,9 @@ components:
       - waiting
       - needs_guardian
       - to_check
+      - not_done
       - signed
       type: string
-      description: |-
-        * `missing` - No form
-        * `waiting` - Waiting for the signature
-        * `needs_guardian` - Needs a parent's signature
-        * `to_check` - To check
-        * `signed` - Signed
     VisitForms:
       type: object
       properties:
@@ -21377,7 +21876,12 @@ components:
           nullable: true
         may_hand_over:
           type: boolean
+        code_works:
+          type: boolean
+          description: False when the address of the app is this computer, which a
+            phone cannot open.
       required:
+      - code_works
       - may_hand_over
       - needed
       - signed
@@ -21845,6 +22349,14 @@ components:
       properties:
         mode:
           $ref: '#/components/schemas/SigningModeEnum'
+        created_at:
+          type: string
+          format: date-time
+        opened_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When a phone opened the code. Null on this device.
         expires_at:
           type: string
           format: date-time
@@ -21852,9 +22364,11 @@ components:
           type: string
           readOnly: true
       required:
+      - created_at
       - expires_at
       - handed_over_by
       - mode
+      - opened_at
     WaitlistBulkCloseRequest:
       type: object
       properties:
@@ -22182,6 +22696,28 @@ components:
         * `4` - Friday
         * `5` - Saturday
         * `6` - Sunday
+    WithdrawalRequest:
+      type: object
+      properties:
+        withdrawn_on:
+          type: string
+          format: date
+      required:
+      - withdrawn_on
+    WithdrawnConsent:
+      type: object
+      properties:
+        client:
+          type: integer
+        name:
+          type: string
+        withdrawn_on:
+          type: string
+          format: date
+      required:
+      - client
+      - name
+      - withdrawn_on
     WorkShift:
       type: object
       description: |-

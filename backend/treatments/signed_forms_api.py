@@ -18,7 +18,8 @@ from core.api import HistoryViewSetMixin, TenantScopedModelSerializer, TenantSco
 from core.models import Perm, User
 from core.permissions import HasPerm, current_membership
 
-from .models import SignedForm, TreatmentDecision
+from .access import log_access
+from .models import AccessKind, SignedForm, TreatmentDecision
 from .signed_form_pdf import stored_pdf
 from .signed_forms import Answer, decide, void_form
 from .templates_api import BLOCKS
@@ -95,6 +96,7 @@ class SignedFormSerializer(TenantScopedModelSerializer[SignedForm]):
             "voided_at",
             "voided_by",
             "void_reason",
+            "sealed_until",
         ]
         read_only_fields = fields
 
@@ -124,9 +126,12 @@ class SignedFormViewSet(
     viewsets.GenericViewSet[SignedForm],
 ):
     """Reading covers the visits a person sees and earlier forms of the same clients; deciding
-    and voiding only the visits themselves."""
+    and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+    may remove a client's data."""
 
-    queryset = SignedForm.objects.select_related("handed_over_by", "decided_by", "voided_by")
+    queryset = SignedForm.objects.select_related(
+        "client__tenant", "handed_over_by", "decided_by", "voided_by"
+    )
     serializer_class = SignedFormSerializer
     permission_classes = [IsAuthenticated, HasPerm(Perm.TREATMENT_RECORDS)]
 
@@ -134,9 +139,21 @@ class SignedFormViewSet(
         membership = current_membership(self.request)
         visits = visible_visits(membership, Booking.objects.for_tenant(membership.tenant))
         seen = Q(booking__in=visits)
-        if self.request.method in SAFE_METHODS:
+        reading = self.request.method in SAFE_METHODS
+        if reading:
             seen |= Q(client__in=visits.values("client"))
-        return super().get_queryset().filter(seen)
+        forms = super().get_queryset().filter(seen)
+        if reading and membership.has_perm(Perm.REMOVE_CLIENT_DATA):
+            return forms
+        return forms.filter(sealed_at=None)
+
+    def get_object(self) -> SignedForm:
+        # Every way to one form goes through here, its history too.
+        form = super().get_object()
+        user = current_membership(self.request).user
+        kind = AccessKind.PDF if self.action == "pdf" else AccessKind.FORM
+        log_access(user, form.client, kind, form=form)
+        return form
 
     @extend_schema(responses={(200, "application/pdf"): OpenApiTypes.BINARY})
     @action(detail=True, methods=["get"])

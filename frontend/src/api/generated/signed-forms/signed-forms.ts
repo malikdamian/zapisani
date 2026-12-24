@@ -83,7 +83,8 @@ export const getSignedFormsRetrieveUrl = (id: number) => {
 
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export const signedFormsRetrieve = async (
   id: number,
@@ -133,7 +134,8 @@ export type SignedFormsRetrieveQueryError = ErrorType<unknown>
 
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export function useSignedFormsRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsRetrieve>>,
@@ -158,7 +160,8 @@ export function useSignedFormsRetrieve<
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export function useSignedFormsRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsRetrieve>>,
@@ -183,7 +186,8 @@ export function useSignedFormsRetrieve<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export function useSignedFormsRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsRetrieve>>,
@@ -198,7 +202,8 @@ export function useSignedFormsRetrieve<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export function useSignedFormsRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsRetrieve>>,
@@ -311,7 +316,8 @@ export const getSignedFormsHistoryListUrl = (id: number) => {
 
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export const signedFormsHistoryList = async (
   id: number,
@@ -363,7 +369,8 @@ export type SignedFormsHistoryListQueryError = ErrorType<unknown>
 
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export function useSignedFormsHistoryList<
   TData = Awaited<ReturnType<typeof signedFormsHistoryList>>,
@@ -388,7 +395,8 @@ export function useSignedFormsHistoryList<
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export function useSignedFormsHistoryList<
   TData = Awaited<ReturnType<typeof signedFormsHistoryList>>,
@@ -413,7 +421,8 @@ export function useSignedFormsHistoryList<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export function useSignedFormsHistoryList<
   TData = Awaited<ReturnType<typeof signedFormsHistoryList>>,
@@ -430,7 +439,8 @@ export function useSignedFormsHistoryList<
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
- * and voiding only the visits themselves.
+ * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+ * may remove a client's data.
  */
 export function useSignedFormsHistoryList<
   TData = Awaited<ReturnType<typeof signedFormsHistoryList>>,

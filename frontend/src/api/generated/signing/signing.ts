@@ -20,7 +20,7 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query'
 
-import type { CurrentSigning, SignRequest, UnlockRequest } from '../model'
+import type { CurrentSigning, OpenRequest, SignRequest, UnlockRequest } from '../model'
 
 import { apiFetch } from '../../client'
 import type { ErrorType } from '../../client'
@@ -82,7 +82,8 @@ export const getSigningCurrentUrl = () => {
 }
 
 /**
- * No permission flags here: a locked login has only the form, whoever it belongs to.
+ * No permission flags here: a locked login has only the form, whoever it belongs to, and the
+ * client's own phone has no login at all.
  */
 export const signingCurrent = async (
   options?: Parameters<typeof apiFetch>[1],
@@ -121,7 +122,10 @@ export const getSigningCurrentQueryOptions = <
 export type SigningCurrentQueryResult = NonNullable<Awaited<ReturnType<typeof signingCurrent>>>
 export type SigningCurrentQueryError = ErrorType<unknown>
 
-/** No permission flags here: a locked login has only the form, whoever it belongs to. */
+/**
+ * No permission flags here: a locked login has only the form, whoever it belongs to, and the
+ * client's own phone has no login at all.
+ */
 export function useSigningCurrent<
   TData = Awaited<ReturnType<typeof signingCurrent>>,
   TError = ErrorType<unknown>,
@@ -140,7 +144,10 @@ export function useSigningCurrent<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** No permission flags here: a locked login has only the form, whoever it belongs to. */
+/**
+ * No permission flags here: a locked login has only the form, whoever it belongs to, and the
+ * client's own phone has no login at all.
+ */
 export function useSigningCurrent<
   TData = Awaited<ReturnType<typeof signingCurrent>>,
   TError = ErrorType<unknown>,
@@ -159,7 +166,10 @@ export function useSigningCurrent<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** No permission flags here: a locked login has only the form, whoever it belongs to. */
+/**
+ * No permission flags here: a locked login has only the form, whoever it belongs to, and the
+ * client's own phone has no login at all.
+ */
 export function useSigningCurrent<
   TData = Awaited<ReturnType<typeof signingCurrent>>,
   TError = ErrorType<unknown>,
@@ -170,7 +180,10 @@ export function useSigningCurrent<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** No permission flags here: a locked login has only the form, whoever it belongs to. */
+/**
+ * No permission flags here: a locked login has only the form, whoever it belongs to, and the
+ * client's own phone has no login at all.
+ */
 export function useSigningCurrent<
   TData = Awaited<ReturnType<typeof signingCurrent>>,
   TError = ErrorType<unknown>,
@@ -254,6 +267,88 @@ export const useSigningNoGuardian = <TError = ErrorType<CurrentSigning>, TContex
   queryClient?: QueryClient,
 ): UseMutationResult<Awaited<ReturnType<typeof signingNoGuardian>>, TError, void, TContext> => {
   return useMutation(getSigningNoGuardianMutationOptions(options), queryClient)
+}
+export const getSigningOpenUrl = () => {
+  return `/api/signing/open/`
+}
+
+/**
+ * Opens a QR code, once. 409 when another browser has it or the form already ended.
+ */
+export const signingOpen = async (
+  openRequest: OpenRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CurrentSigning> => {
+  return apiFetch<CurrentSigning>(getSigningOpenUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(openRequest),
+  })
+}
+
+export const getSigningOpenMutationKey = () => ['signingOpen'] as const
+
+export const getSigningOpenMutationOptions = <
+  TError = ErrorType<CurrentSigning>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signingOpen>>,
+    TError,
+    SigningOpenMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof signingOpen>>,
+  TError,
+  SigningOpenMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSigningOpenMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof signingOpen>>,
+    SigningOpenMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return signingOpen(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SigningOpenMutationResult = NonNullable<Awaited<ReturnType<typeof signingOpen>>>
+export type SigningOpenMutationBody = OpenRequest
+export type SigningOpenMutationError = ErrorType<CurrentSigning>
+export type SigningOpenMutationVariables = { data: OpenRequest }
+
+/** Opens a QR code, once. 409 when another browser has it or the form already ended. */
+export const useSigningOpen = <TError = ErrorType<CurrentSigning>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof signingOpen>>,
+      TError,
+      SigningOpenMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof signingOpen>>,
+  TError,
+  SigningOpenMutationVariables,
+  TContext
+> => {
+  return useMutation(getSigningOpenMutationOptions(options), queryClient)
 }
 export const getSigningSignUrl = () => {
   return `/api/signing/sign/`

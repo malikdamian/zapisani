@@ -11,6 +11,7 @@
  * * `no_guardian` - Ended without a parent
  * * `cancelled` - Cancelled by the salon
  * * `expired` - Not signed in 30 minutes
+ * * `used` - Another browser opened the code
  */
 export type SigningStateEnum = (typeof SigningStateEnum)[keyof typeof SigningStateEnum]
 
@@ -20,4 +21,5 @@ export const SigningStateEnum = {
   no_guardian: 'no_guardian',
   cancelled: 'cancelled',
   expired: 'expired',
+  used: 'used',
 } as const

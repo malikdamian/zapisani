@@ -14,7 +14,7 @@ from typing import Any
 from dateutil.relativedelta import relativedelta
 from django.core.files.base import ContentFile
 from django.db import transaction
-from django.db.models import Prefetch, TextChoices
+from django.db.models import Prefetch, Q, TextChoices
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from PIL import Image
@@ -128,9 +128,12 @@ def _filled(blocks: Iterable[Block], values: dict[str, str]) -> list[Block]:
 
 
 def previous_form(client: Client, version: FormVersion, day: dt.date) -> SignedForm | None:
-    """Her last form with the same version, signed in the last 12 months."""
+    """Her last form with the same version, signed in the last 12 months. Answers from before she
+    withdrew the consent to store them are not used again."""
+    withdrawal = client.health_consent_withdrawals.first()
     return (
         SignedForm.objects.filter(
+            Q(signed_at__gt=withdrawal.created_at) if withdrawal else Q(),
             client=client,
             version=version,
             voided_at=None,

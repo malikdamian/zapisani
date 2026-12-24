@@ -12,6 +12,7 @@ import {
   Radio,
   SegmentedControl,
   Select,
+  SimpleGrid,
   Stack,
   Text,
   UnstyledButton,
@@ -459,7 +460,7 @@ function StatusFilterButton({ filter, onChange }: StatusFilterProps) {
 export function CalendarLegend({ bookable }: { bookable: boolean }) {
   const { t } = useTranslation()
   return (
-    <Popover position="bottom-end" width={300} withArrow shadow="md">
+    <Popover position="bottom-end" width={540} withArrow shadow="md">
       <Popover.Target>
         <ActionIcon variant="default" size="lg" aria-label={t('calendar.legend.open')}>
           <IconHelp size={16} />
@@ -475,37 +476,41 @@ export function CalendarLegend({ bookable }: { bookable: boolean }) {
 function LegendContent({ bookable }: { bookable: boolean }) {
   const { t } = useTranslation()
   return (
-    <>
-      <Text size="sm" fw={600} mb="xs">
-        {t('calendar.legend.title')}
-      </Text>
-      <Stack gap={6}>
-        {LEGEND.map(([status, color]) => (
-          <Group key={status} gap="xs" wrap="nowrap">
-            <Box w={12} h={12} bg={color} style={{ borderRadius: 3, flex: 'none' }} />
-            <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
-          </Group>
-        ))}
-      </Stack>
-      <Text size="sm" fw={600} mt="sm" mb="xs">
-        {t('calendar.icons.title')}
-      </Text>
-      <Stack gap={6}>
-        {TILE_ICONS.map((icon) => (
-          <Group key={icon} gap="xs" wrap="nowrap">
-            <VisitIcon name={icon} named={false} />
-            <Text size="sm">{t(`calendar.icons.${icon}`)}</Text>
-          </Group>
-        ))}
-      </Stack>
-      <Text size="xs" c="dimmed" mt="sm">
-        {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
-      </Text>
-      {bookable && (
-        <Text size="xs" c="dimmed" mt="xs">
-          {t('move.hint')}
+    <SimpleGrid cols={{ base: 1, xs: 2 }} spacing="lg">
+      <div>
+        <Text size="sm" fw={600} mb="xs">
+          {t('calendar.legend.title')}
         </Text>
-      )}
-    </>
+        <Stack gap={6}>
+          {LEGEND.map(([status, color]) => (
+            <Group key={status} gap="xs" wrap="nowrap">
+              <Box w={12} h={12} bg={color} style={{ borderRadius: 3, flex: 'none' }} />
+              <Text size="sm">{t(`calendar.legend.${status}`)}</Text>
+            </Group>
+          ))}
+        </Stack>
+        <Text size="xs" c="dimmed" mt="sm">
+          {t(bookable ? 'calendar.legend.hintBook' : 'calendar.legend.hint')}
+        </Text>
+        {bookable && (
+          <Text size="xs" c="dimmed" mt="xs">
+            {t('move.hint')}
+          </Text>
+        )}
+      </div>
+      <div>
+        <Text size="sm" fw={600} mb="xs">
+          {t('calendar.icons.title')}
+        </Text>
+        <Stack gap={6}>
+          {TILE_ICONS.map((icon) => (
+            <Group key={icon} gap="xs" wrap="nowrap">
+              <VisitIcon name={icon} named={false} />
+              <Text size="sm">{t(`calendar.icons.${icon}`)}</Text>
+            </Group>
+          ))}
+        </Stack>
+      </div>
+    </SimpleGrid>
   )
 }

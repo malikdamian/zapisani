@@ -4,8 +4,14 @@ import {
   IconCash,
   IconCashOff,
   IconCheck,
+  IconFileAlert,
+  IconFileCheck,
+  IconFileOff,
+  IconFileX,
+  IconHourglass,
   IconNote,
   IconSparkles,
+  IconUserExclamation,
 } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
@@ -13,6 +19,12 @@ import type { TileIcon } from './calendar'
 
 const ICONS: Record<TileIcon, { icon: Icon; color: string }> = {
   alert: { icon: IconAlertTriangle, color: 'orange-8' },
+  formNotDone: { icon: IconFileOff, color: 'red-8' },
+  formToCheck: { icon: IconFileAlert, color: 'red-8' },
+  formGuardian: { icon: IconUserExclamation, color: 'orange-8' },
+  formMissing: { icon: IconFileX, color: 'orange-8' },
+  formWaiting: { icon: IconHourglass, color: 'blue-8' },
+  formSigned: { icon: IconFileCheck, color: 'green-9' },
   overdue: { icon: IconCashOff, color: 'red-8' },
   firstVisit: { icon: IconSparkles, color: 'violet-8' },
   note: { icon: IconNote, color: 'gray-8' },

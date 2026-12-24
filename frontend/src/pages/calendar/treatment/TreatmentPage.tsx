@@ -8,6 +8,7 @@ import { useTreatmentRecordsVisitList } from '../../../api/generated/treatment-r
 import dayjs from 'dayjs'
 import { APP_TIME_ZONE } from '../../../lib/format'
 import { clientName } from '../../clients/clients'
+import { FormStateBadge } from '../forms/FormStateBadge'
 import { visitStart, visitWhen } from '../visitActions'
 import { mayRecord } from './record'
 import { RecordEditor } from './RecordEditor'
@@ -71,6 +72,12 @@ export function TreatmentPage() {
             .filter(Boolean)
             .join(' · ')}
         </Text>
+        {booking.form_state && (
+          <Group gap="xs" mt={4}>
+            <Text size="sm">{t('visitForms.title')}:</Text>
+            <FormStateBadge state={booking.form_state} />
+          </Group>
+        )}
       </div>
       {rows.data.length > 1 && (
         <Tabs

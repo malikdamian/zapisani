@@ -34,10 +34,17 @@ class TestHandingOver:
     def test_the_forms_of_the_visit(self, owner, visit, laser):
         assert owner.get(forms_url(visit)).json() == {
             "state": "missing",
-            "needed": [{"version": laser["current"]["id"], "name": "Epilacja laserowa"}],
+            "needed": [
+                {
+                    "version": laser["current"]["id"],
+                    "name": "Epilacja laserowa",
+                    "previous_on": None,
+                }
+            ],
             "signed": [],
             "waiting": None,
             "may_hand_over": True,
+            "code_works": True,
         }
 
     def test_two_services_with_one_template_need_one_form(
@@ -51,7 +58,8 @@ class TestHandingOver:
         response = hand_over(owner, visit, "code")
 
         assert response.status_code == 200
-        token = response.json()["token"]
+        address, token = response.json()["url"].split("#")
+        assert address == "http://app.test/karta"
         session = SigningSession.objects.get()
         assert len(token) >= 40
         assert session.token_hash == hash_token(token)

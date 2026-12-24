@@ -4,13 +4,14 @@ import datetime as dt
 import hashlib
 import secrets
 from collections.abc import Iterable
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth.hashers import check_password
 from django.db import transaction
-from django.db.models import F, TextChoices
+from django.db.models import F
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import ngettext, pgettext_lazy
+from django.utils.translation import ngettext
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from bookings.models import Booking
@@ -48,12 +49,19 @@ def common_version(tenant: Tenant) -> FormVersion | None:
     return current_version(common) if common else None
 
 
+def first_approved_on(version: FormVersion, tenant: Tenant) -> dt.date:
+    """The day the salon started to use this form. Visits before it never needed one."""
+    approved = [row.published_at for row in version.template.versions.all() if row.published_at]
+    return timezone.localdate(min(approved), timezone=ZoneInfo(tenant.time_zone))
+
+
 def needed_versions(booking: Booking) -> list[FormVersion]:
     """The approved consent forms of the visit's services, each once, in the order of the visit."""
     services = [item.service_id for item in booking.items.all()]
     versions = versions_in_use(booking.tenant, FormKind.CONSENT, services)
+    day = visit_day(booking)
     found = {versions[service].pk: versions[service] for service in services if service in versions}
-    return list(found.values())
+    return [v for v in found.values() if first_approved_on(v, booking.tenant) <= day]
 
 
 def valid_forms(booking: Booking) -> list[SignedForm]:
@@ -72,32 +80,6 @@ def missing_versions(
     # By template: a version approved after she signed does not ask for another signature.
     done = {form.version.template_id for form in signed}
     return [version for version in needed if version.template_id not in done]
-
-
-class VisitFormState(TextChoices):
-    MISSING = "missing", pgettext_lazy("form", "No form")
-    WAITING = "waiting", pgettext_lazy("form", "Waiting for the signature")
-    NEEDS_GUARDIAN = "needs_guardian", pgettext_lazy("form", "Needs a parent's signature")
-    TO_CHECK = "to_check", pgettext_lazy("form", "To check")
-    SIGNED = "signed", pgettext_lazy("form", "Signed")
-
-
-def visit_state(booking: Booking) -> VisitFormState | None:
-    """None when no service of the visit has a form."""
-    signed = valid_forms(booking)
-    needed = needed_versions(booking)
-    if not signed and not needed:
-        return None
-    if waiting_session(booking):
-        return VisitFormState.WAITING
-    if missing_versions(needed, signed):
-        last = booking.signing_sessions.order_by("-pk").first()
-        if last is not None and last.status == SigningStatus.NO_GUARDIAN:
-            return VisitFormState.NEEDS_GUARDIAN
-        return VisitFormState.MISSING
-    if any(form.needs_check for form in signed):
-        return VisitFormState.TO_CHECK
-    return VisitFormState.SIGNED
 
 
 def waiting_session(booking: Booking) -> SigningSession | None:

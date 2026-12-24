@@ -12,11 +12,12 @@ import type {
   ScheduleCalendar,
   TimeOffKindEnum,
   StaffMember,
+  VisitFormStateEnum,
 } from '../../api/generated/model'
 import { APP_TIME_ZONE } from '../../lib/format'
 
 export type CalendarView = 'day' | 'week' | 'month'
-export const STATUS_FILTERS = ['all', 'active', 'completed', 'cancelled'] as const
+export const STATUS_FILTERS = ['all', 'active', 'completed', 'cancelled', 'noForm'] as const
 export type StatusFilter = (typeof STATUS_FILTERS)[number]
 
 /** What the calendar remembers for each person; it always opens on today. */
@@ -88,8 +89,13 @@ export function isActive(status: BookingStatusEnum): boolean {
   return ACTIVE.includes(status)
 }
 
-export function matchesFilter(status: BookingStatusEnum, filter: StatusFilter): boolean {
+export function matchesFilter(
+  { status, form_state: form }: Pick<Booking, 'status' | 'form_state'>,
+  filter: StatusFilter,
+): boolean {
   switch (filter) {
+    case 'noForm':
+      return form === 'missing' || form === 'waiting' || form === 'needs_guardian'
     case 'all':
       return status !== 'deleted'
     case 'active':
@@ -319,7 +325,7 @@ export function visitEvents(
   person?: number,
 ): VisitEvent[] {
   return bookings
-    .filter((booking) => matchesFilter(booking.status, filter))
+    .filter((booking) => matchesFilter(booking, filter))
     .flatMap((booking) =>
       booking.items
         .filter((item) => person === undefined || item.staff_member === person)
@@ -361,21 +367,56 @@ export function plainVisit(booking: Booking): Booking {
 }
 
 /** What a tile says with small icons (UX-3), the most important first. */
-export const TILE_ICONS = ['alert', 'overdue', 'firstVisit', 'note', 'confirmed', 'paid'] as const
+export const TILE_ICONS = [
+  'alert',
+  'formNotDone',
+  'formToCheck',
+  'formGuardian',
+  'formMissing',
+  'formWaiting',
+  'overdue',
+  'firstVisit',
+  'note',
+  'confirmed',
+  'paid',
+  'formSigned',
+] as const
 export type TileIcon = (typeof TILE_ICONS)[number]
 const MAX_ICONS = 3
 
-/** Without the visit's details only the alert (UXR-8). */
+const FORM_ICONS: Record<VisitFormStateEnum, TileIcon> = {
+  missing: 'formMissing',
+  waiting: 'formWaiting',
+  needs_guardian: 'formGuardian',
+  to_check: 'formToCheck',
+  not_done: 'formNotDone',
+  signed: 'formSigned',
+}
+
+/** The state of the consent form. A form is signed on the day of the visit, so before that day only
+ * a missing parent is worth an icon. */
+function formIcon(booking: Booking, now: Date): TileIcon | undefined {
+  const start = booking.items[0]?.starts_at
+  if (!booking.form_state || !start) return undefined
+  const day = (date: string | Date) => dayjs(date).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
+  const icon = FORM_ICONS[booking.form_state]
+  return icon === 'formMissing' && day(start) > day(now) ? undefined : icon
+}
+
+/** The form's icon is always there. Without the visit's details only it and the alert (UXR-8). */
 export function tileIcons(
   booking: Booking,
   now: Date,
   { short = false, details = true } = {},
 ): TileIcon[] {
-  if (!details) return booking.client_info.alert ? ['alert'] : []
+  const form = formIcon(booking, now)
+  const withForm = (icons: readonly TileIcon[]) =>
+    TILE_ICONS.filter((icon) => icon === form || icons.includes(icon))
+  if (!details) return withForm(booking.client_info.alert ? ['alert'] : [])
   const active = isActive(booking.status)
   const open = booking.status === 'scheduled' || booking.status === 'confirmed'
   const end = visitEnd(booking)
-  const shown: Record<TileIcon, boolean> = {
+  const shown: Partial<Record<TileIcon, boolean>> = {
     alert: Boolean(booking.client_info.alert),
     overdue: open && end !== undefined && new Date(end) < now,
     firstVisit: active && booking.first_visit,
@@ -383,7 +424,7 @@ export function tileIcons(
     confirmed: booking.status === 'confirmed',
     paid: Boolean(booking.sale),
   }
-  return TILE_ICONS.filter((icon) => shown[icon]).slice(0, short ? 1 : MAX_ICONS)
+  return withForm(TILE_ICONS.filter((icon) => shown[icon]).slice(0, short ? 1 : MAX_ICONS))
 }
 
 /** Tile colours: the person's colour with a bar in the status colour (mockup "Kalendarz");

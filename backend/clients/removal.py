@@ -122,6 +122,10 @@ class RemovalState:
     visits_to_check_out: int
     unused_vouchers: list[str]
     active_packages: list[str]
+    # Forms kept until the end of their time, and the last day of it.
+    sealed_forms: int
+    sealed_until: dt.date | None
+    birth_date_needed: bool
 
     @property
     def problems(self) -> list[str]:
@@ -130,17 +134,25 @@ class RemovalState:
             found.append(gettext("The client has a planned visit. Cancel it first."))
         if self.visits_to_check_out:
             found.append(gettext("The client has a visit to check out. Close it first."))
+        if self.birth_date_needed:
+            found.append(
+                gettext(
+                    "The client signed a form when she was under 18. Enter her full birth date "
+                    "first: it says how long the form is kept."
+                )
+            )
         return found
 
 
 def removal_state(client: Client) -> RemovalState:
-    # Bookings and sales depend on clients, so they are imported here, not at the top.
+    # Bookings, sales and treatments depend on clients, so they are imported here, not at the top.
     from bookings.models import Booking
     from bookings.visits import EDITABLE_STATUSES
     from finance.recurring import tenant_today
     from sales.models import Package, Voucher, VoucherStatus
     from sales.packages import active, with_counts
     from sales.vouchers import with_status
+    from treatments.retention import holding
 
     open_visits = Booking.objects.filter(client=client, status__in=EDITABLE_STATUSES)
     planned = open_visits.filter(items__starts_at__gte=timezone.now()).distinct().count()
@@ -153,11 +165,15 @@ def removal_state(client: Client) -> RemovalState:
         VoucherStatus.ACTIVE,
         today,
     )
+    held = holding(client)
     return RemovalState(
         planned_visits=planned,
         visits_to_check_out=open_visits.count() - planned,
         unused_vouchers=list(vouchers.order_by("code").values_list("code", flat=True)),
         active_packages=list(packages.order_by("valid_until", "pk").values_list("name", flat=True)),
+        sealed_forms=len(held.kept_forms),
+        sealed_until=held.kept_until,
+        birth_date_needed=held.birth_date_needed,
     )
 
 

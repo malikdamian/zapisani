@@ -10,6 +10,7 @@ export function readsVisits({ queryKey }: Pick<Query, 'queryKey'>): boolean {
     '/api/returns/',
     '/api/packages/',
     '/api/treatment-records/',
+    '/api/signed-forms/',
   ]
   return paths.some((path) => key.startsWith(path))
 }

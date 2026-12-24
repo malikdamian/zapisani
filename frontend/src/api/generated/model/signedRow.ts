@@ -15,4 +15,6 @@ export interface SignedRow {
   readonly signed_at: string
   readonly needs_check: boolean
   readonly decision: TreatmentDecisionEnum
+  /** @nullable */
+  readonly sealed_until: string | null
 }

@@ -56,6 +56,7 @@ import { useCurrentUser } from '../../auth/useMe'
 import { formatDay, formatMoney, formatPhone, formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { staffName } from '../calendar/calendar'
+import { FormWarning } from '../calendar/forms/FormWarning'
 import { visitWhen } from '../calendar/visitActions'
 import { StickyFooter } from '../../components/StickyFooter'
 import { ClientLink } from '../clients/ClientLink'
@@ -366,6 +367,7 @@ function CheckoutForm({
               </Text>
             </Alert>
           )}
+          <FormWarning state={booking.form_state} />
         </Stack>
       )}
 

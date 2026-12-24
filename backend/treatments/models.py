@@ -252,6 +252,9 @@ class SigningSession(TenantScopedModel):
     )
     # SHA-256 of the token in the QR code; the token itself is not stored.
     token_hash = models.CharField(_("code"), max_length=64, blank=True, default="")
+    # The first browser that opens the code gets a cookie instead of a login; its SHA-256.
+    cookie_hash = models.CharField(_("cookie"), max_length=64, blank=True, default="")
+    opened_at = models.DateTimeField(_("opened at"), null=True, blank=True)
     expires_at = models.DateTimeField(_("open until"))
     handed_over_by = models.ForeignKey(
         User, on_delete=models.PROTECT, related_name="+", verbose_name=_("handed over by")
@@ -259,7 +262,7 @@ class SigningSession(TenantScopedModel):
     # Wrong PINs since the device was locked (``signing.check_pin``).
     pin_tries = models.PositiveSmallIntegerField(_("PIN tries"), default=0)
 
-    history_hidden_fields: ClassVar[tuple[str, ...]] = ("token_hash", "pin_tries")
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("token_hash", "cookie_hash", "pin_tries")
 
     class Meta:
         verbose_name = _("signing session")
@@ -300,8 +303,9 @@ def pdf_path(form: SignedForm, filename: str) -> str:
 
 
 class SignedForm(TenantScopedModel):
-    """A form as the client signed it. Database triggers (migrations 0005 and 0006) refuse to
-    change it: only voiding, the decision, a merge of clients and the first PDF may be written."""
+    """A form as the client signed it. Database triggers (migrations 0005 and 0009) refuse to
+    change it: only voiding, the decision, a merge of clients, sealing and the first PDF may be
+    written."""
 
     signing = models.ForeignKey(
         SigningSession,
@@ -378,6 +382,10 @@ class SignedForm(TenantScopedModel):
         verbose_name=_("decided by"),
     )
     decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
+    # The client asked to remove her data inside the retention time: only whoever answers for
+    # removing data opens the form, and it is deleted after this day (``retention``).
+    sealed_at = models.DateTimeField(_("sealed at"), null=True, blank=True)
+    sealed_until = models.DateField(_("kept until"), null=True, blank=True)
 
     history_hidden_fields: ClassVar[tuple[str, ...]] = (
         "content",
@@ -408,4 +416,113 @@ class SignedForm(TenantScopedModel):
 
     @property
     def needs_check(self) -> bool:
-        return bool(self.flags) and not self.decision
+        return bool(self.flags) and not self.decision and self.sealed_at is None
+
+
+class AccessKind(models.TextChoices):
+    FORM = "form", pgettext_lazy("access", "Signed form")
+    PDF = "pdf", pgettext_lazy("access", "PDF of a signed form")
+    RECORD = "record", pgettext_lazy("access", "Treatment record")
+    # The records page of a visit: its own ones and the client's earlier ones.
+    VISIT_RECORDS = "visit_records", pgettext_lazy("access", "Treatment records in a visit")
+    COPY = "copy", pgettext_lazy("access", "Copy of the client's data")
+
+
+class SensitiveAccess(TenantScopedModel):
+    """Who opened a client's health data and when (``access.log_access``). No health data itself."""
+
+    user = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="+", verbose_name=_("person")
+    )
+    client = models.ForeignKey(
+        Client,
+        on_delete=models.PROTECT,
+        related_name="sensitive_accesses",
+        verbose_name=_("client"),
+    )
+    kind = models.CharField(_("what was opened"), max_length=20, choices=AccessKind.choices)
+    # Empty after the form or record is deleted; the entry stays.
+    form = models.ForeignKey(
+        SignedForm,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("signed form"),
+    )
+    record = models.ForeignKey(
+        TreatmentRecord,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("treatment record"),
+    )
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("visit"),
+    )
+
+    class Meta:
+        verbose_name = _("opening of health data")
+        verbose_name_plural = _("openings of health data")
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"{self.get_kind_display()}, #{self.client_id}"
+
+
+class HealthConsentWithdrawal(TenantScopedModel):
+    """The client took back the consent to store information about her health. A form she signs
+    later is a new consent."""
+
+    client = models.ForeignKey(
+        Client,
+        on_delete=models.PROTECT,
+        related_name="health_consent_withdrawals",
+        verbose_name=_("client"),
+    )
+    withdrawn_on = models.DateField(_("withdrawn on"))
+    recorded_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="+", verbose_name=_("recorded by")
+    )
+
+    class Meta:
+        verbose_name = _("withdrawn consent to store health information")
+        verbose_name_plural = _("withdrawn consents to store health information")
+        ordering = ["-created_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"#{self.client_id}, {self.withdrawn_on:%d.%m.%Y}"
+
+
+class HealthDataErasure(TenantScopedModel):
+    """The log of forms and records deleted after their time: only ids, to delete them again after
+    a restored backup."""
+
+    client = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="+", verbose_name=_("client")
+    )
+    forms = models.JSONField(_("signed forms"), default=list)
+    records = models.JSONField(_("treatment records"), default=list)
+    erased_at = models.DateTimeField(_("deleted at"))
+    erased_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("deleted by"),
+    )
+
+    class Meta:
+        verbose_name = _("deletion of health data")
+        verbose_name_plural = _("deletions of health data")
+        ordering = ["-erased_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"#{self.client_id}, {self.erased_at:%d.%m.%Y}"

@@ -21,6 +21,7 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  Access,
   Client,
   ClientBulkRequest,
   ClientImportPreview,
@@ -31,11 +32,13 @@ import type {
   ClientSourceRequest,
   ClientTag,
   ClientTagRequest,
+  ClientTreatments,
   ClientsExportRetrieveParams,
   ClientsListParams,
   Consent,
   DismissDuplicateRequest,
   DuplicatePair,
+  HealthConsent,
   HistoryEntry,
   MergeRequest,
   MoveRequest,
@@ -45,6 +48,7 @@ import type {
   PatchedClientTagRequest,
   RemovalRequest,
   RemovalState,
+  WithdrawalRequest,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -675,7 +679,8 @@ export const getClientsDataCopyRetrieveUrl = (id: number) => {
 }
 
 /**
- * Everything the salon keeps about the client, as an XLSX file for her.
+ * Everything the salon keeps about the client, as an XLSX file for her. With forms or
+ * treatment records in it, it also needs ``treatment_records``.
  */
 export const clientsDataCopyRetrieve = async (
   id: number,
@@ -726,7 +731,10 @@ export type ClientsDataCopyRetrieveQueryResult = NonNullable<
 >
 export type ClientsDataCopyRetrieveQueryError = ErrorType<unknown>
 
-/** Everything the salon keeps about the client, as an XLSX file for her. */
+/**
+ * Everything the salon keeps about the client, as an XLSX file for her. With forms or
+ * treatment records in it, it also needs ``treatment_records``.
+ */
 export function useClientsDataCopyRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
   TError = ErrorType<unknown>,
@@ -748,7 +756,10 @@ export function useClientsDataCopyRetrieve<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Everything the salon keeps about the client, as an XLSX file for her. */
+/**
+ * Everything the salon keeps about the client, as an XLSX file for her. With forms or
+ * treatment records in it, it also needs ``treatment_records``.
+ */
 export function useClientsDataCopyRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
   TError = ErrorType<unknown>,
@@ -770,7 +781,10 @@ export function useClientsDataCopyRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Everything the salon keeps about the client, as an XLSX file for her. */
+/**
+ * Everything the salon keeps about the client, as an XLSX file for her. With forms or
+ * treatment records in it, it also needs ``treatment_records``.
+ */
 export function useClientsDataCopyRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
   TError = ErrorType<unknown>,
@@ -784,7 +798,10 @@ export function useClientsDataCopyRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Everything the salon keeps about the client, as an XLSX file for her. */
+/**
+ * Everything the salon keeps about the client, as an XLSX file for her. With forms or
+ * treatment records in it, it also needs ``treatment_records``.
+ */
 export function useClientsDataCopyRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1033,6 +1050,229 @@ export const useClientsDataRemovalCreate = <TError = ErrorType<unknown>, TContex
 > => {
   return useMutation(getClientsDataRemovalCreateMutationOptions(options), queryClient)
 }
+export const getClientsHealthConsentRetrieveUrl = (id: number) => {
+  return `/api/clients/${id}/health-consent/`
+}
+
+/**
+ * ``clients/{id}/health-consent/``, next to her other consents. No health data.
+ */
+export const clientsHealthConsentRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HealthConsent> => {
+  return apiFetch<HealthConsent>(getClientsHealthConsentRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getClientsHealthConsentRetrieveQueryKey = (id: number) => {
+  return [`/api/clients/${id}/health-consent/`] as const
+}
+
+export const getClientsHealthConsentRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getClientsHealthConsentRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>> = ({
+    signal,
+  }) => clientsHealthConsentRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type ClientsHealthConsentRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>
+>
+export type ClientsHealthConsentRetrieveQueryError = ErrorType<unknown>
+
+/** ``clients/{id}/health-consent/``, next to her other consents. No health data. */
+export function useClientsHealthConsentRetrieve<
+  TData = Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``clients/{id}/health-consent/``, next to her other consents. No health data. */
+export function useClientsHealthConsentRetrieve<
+  TData = Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``clients/{id}/health-consent/``, next to her other consents. No health data. */
+export function useClientsHealthConsentRetrieve<
+  TData = Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``clients/{id}/health-consent/``, next to her other consents. No health data. */
+export function useClientsHealthConsentRetrieve<
+  TData = Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getClientsHealthConsentRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getClientsHealthConsentWithdrawUrl = (id: number) => {
+  return `/api/clients/${id}/health-consent/`
+}
+
+/**
+ * Records that she took the consent back. Her forms stay until somebody removes them.
+ */
+export const clientsHealthConsentWithdraw = async (
+  id: number,
+  withdrawalRequest: WithdrawalRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HealthConsent> => {
+  return apiFetch<HealthConsent>(getClientsHealthConsentWithdrawUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(withdrawalRequest),
+  })
+}
+
+export const getClientsHealthConsentWithdrawMutationKey = () =>
+  ['clientsHealthConsentWithdraw'] as const
+
+export const getClientsHealthConsentWithdrawMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsHealthConsentWithdraw>>,
+    TError,
+    ClientsHealthConsentWithdrawMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsHealthConsentWithdraw>>,
+  TError,
+  ClientsHealthConsentWithdrawMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsHealthConsentWithdrawMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsHealthConsentWithdraw>>,
+    ClientsHealthConsentWithdrawMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return clientsHealthConsentWithdraw(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsHealthConsentWithdrawMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsHealthConsentWithdraw>>
+>
+export type ClientsHealthConsentWithdrawMutationBody = WithdrawalRequest
+export type ClientsHealthConsentWithdrawMutationError = ErrorType<unknown>
+export type ClientsHealthConsentWithdrawMutationVariables = { id: number; data: WithdrawalRequest }
+
+/** Records that she took the consent back. Her forms stay until somebody removes them. */
+export const useClientsHealthConsentWithdraw = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsHealthConsentWithdraw>>,
+      TError,
+      ClientsHealthConsentWithdrawMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsHealthConsentWithdraw>>,
+  TError,
+  ClientsHealthConsentWithdrawMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsHealthConsentWithdrawMutationOptions(options), queryClient)
+}
 export const getClientsHistoryListUrl = (id: number) => {
   return `/api/clients/${id}/history/`
 }
@@ -1250,6 +1490,280 @@ export const useClientsMergeCreate = <TError = ErrorType<unknown>, TContext = un
 > => {
   return useMutation(getClientsMergeCreateMutationOptions(options), queryClient)
 }
+export const getClientsTreatmentsRetrieveUrl = (id: number) => {
+  return `/api/clients/${id}/treatments/`
+}
+
+/**
+ * ``clients/{id}/treatments/``: every form and record, for whoever sees a visit of hers.
+ */
+export const clientsTreatmentsRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ClientTreatments> => {
+  return apiFetch<ClientTreatments>(getClientsTreatmentsRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getClientsTreatmentsRetrieveQueryKey = (id: number) => {
+  return [`/api/clients/${id}/treatments/`] as const
+}
+
+export const getClientsTreatmentsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getClientsTreatmentsRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>> = ({
+    signal,
+  }) => clientsTreatmentsRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type ClientsTreatmentsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>
+>
+export type ClientsTreatmentsRetrieveQueryError = ErrorType<unknown>
+
+/** ``clients/{id}/treatments/``: every form and record, for whoever sees a visit of hers. */
+export function useClientsTreatmentsRetrieve<
+  TData = Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``clients/{id}/treatments/``: every form and record, for whoever sees a visit of hers. */
+export function useClientsTreatmentsRetrieve<
+  TData = Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``clients/{id}/treatments/``: every form and record, for whoever sees a visit of hers. */
+export function useClientsTreatmentsRetrieve<
+  TData = Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``clients/{id}/treatments/``: every form and record, for whoever sees a visit of hers. */
+export function useClientsTreatmentsRetrieve<
+  TData = Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getClientsTreatmentsRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getClientsTreatmentsLogListUrl = (id: number) => {
+  return `/api/clients/${id}/treatments/log/`
+}
+
+/**
+ * The last 200 openings, the newest first.
+ */
+export const clientsTreatmentsLogList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Access[]> => {
+  return apiFetch<Access[]>(getClientsTreatmentsLogListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getClientsTreatmentsLogListQueryKey = (id: number) => {
+  return [`/api/clients/${id}/treatments/log/`] as const
+}
+
+export const getClientsTreatmentsLogListQueryOptions = <
+  TData = Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getClientsTreatmentsLogListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof clientsTreatmentsLogList>>> = ({
+    signal,
+  }) => clientsTreatmentsLogList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type ClientsTreatmentsLogListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof clientsTreatmentsLogList>>
+>
+export type ClientsTreatmentsLogListQueryError = ErrorType<unknown>
+
+/** The last 200 openings, the newest first. */
+export function useClientsTreatmentsLogList<
+  TData = Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
+          TError,
+          Awaited<ReturnType<typeof clientsTreatmentsLogList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The last 200 openings, the newest first. */
+export function useClientsTreatmentsLogList<
+  TData = Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
+          TError,
+          Awaited<ReturnType<typeof clientsTreatmentsLogList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The last 200 openings, the newest first. */
+export function useClientsTreatmentsLogList<
+  TData = Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The last 200 openings, the newest first. */
+export function useClientsTreatmentsLogList<
+  TData = Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getClientsTreatmentsLogListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getClientsBulkCreateUrl = () => {
   return `/api/clients/bulk/`
 }

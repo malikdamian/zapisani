@@ -14,4 +14,10 @@ export interface RemovalState {
   unused_vouchers: string[]
   /** Names of karnety with treatments left: a warning, nobody will find them by her name. */
   active_packages: string[]
+  /** Signed forms still inside the retention time: they stay, sealed. */
+  sealed_forms: number
+  /** @nullable */
+  sealed_until: string | null
+  /** It stops the removal: she signed as a minor and the card has no birthday. */
+  birth_date_needed: boolean
 }

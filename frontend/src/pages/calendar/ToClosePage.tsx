@@ -44,6 +44,7 @@ import { CheckoutModal } from '../sales/CheckoutModal'
 import { centsOf } from '../sales/checkout'
 import { todayInApp } from '../vouchers/vouchers'
 import { serviceList, staffName, visitPeople } from './calendar'
+import { FormStateBadge } from './forms/FormStateBadge'
 import { CalendarHeader } from './CalendarHeader'
 import {
   allCovered,
@@ -158,12 +159,23 @@ export function ToClosePage() {
       },
     )
 
-  const problemsOf = (booking: ToClose) =>
-    problems[booking.id]?.map((message) => (
-      <Text key={message} size="xs" c="red">
-        {message}
-      </Text>
-    ))
+  const problemsOf = (booking: ToClose) => (
+    <>
+      {booking.form_state && booking.form_state !== 'signed' && (
+        <Group gap={6}>
+          <Text size="xs" c="dimmed">
+            {t('visitForms.title')}:
+          </Text>
+          <FormStateBadge state={booking.form_state} />
+        </Group>
+      )}
+      {problems[booking.id]?.map((message) => (
+        <Text key={message} size="xs" c="red">
+          {message}
+        </Text>
+      ))}
+    </>
+  )
   const peopleOf = (booking: ToClose) => (
     <Stack gap={2}>
       {visitPeople(booking).map((id) => {

@@ -332,6 +332,13 @@ export const router = createBrowserRouter([
           Component: async () => (await import('./pages/ForgotPasswordPage')).ForgotPasswordPage,
         },
       },
+      // The client's own phone, without a login (ADR 014).
+      {
+        path: '/karta',
+        lazy: {
+          Component: async () => (await import('./pages/signing/ClientPhonePage')).ClientPhonePage,
+        },
+      },
       {
         path: '/set-password',
         lazy: { Component: async () => (await import('./pages/SetPasswordPage')).SetPasswordPage },

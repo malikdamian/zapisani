@@ -28,7 +28,7 @@ DROP FUNCTION treatments_signed_form_pdf_stays();
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('treatments', '0005_signed_form_frozen'),
+        ('treatments', '0008_retention'),
     ]
 
     operations = [

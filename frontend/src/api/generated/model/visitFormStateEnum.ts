@@ -5,13 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 
-/**
- * * `missing` - No form
- * * `waiting` - Waiting for the signature
- * * `needs_guardian` - Needs a parent's signature
- * * `to_check` - To check
- * * `signed` - Signed
- */
 export type VisitFormStateEnum = (typeof VisitFormStateEnum)[keyof typeof VisitFormStateEnum]
 
 export const VisitFormStateEnum = {
@@ -19,5 +12,6 @@ export const VisitFormStateEnum = {
   waiting: 'waiting',
   needs_guardian: 'needs_guardian',
   to_check: 'to_check',
+  not_done: 'not_done',
   signed: 'signed',
 } as const

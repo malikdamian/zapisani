@@ -325,6 +325,9 @@ def test_an_open_visit_stops_the_removal(owner, zofia, salon, start, state):
         **state,
         "unused_vouchers": ["HERS"],
         "active_packages": ["Laser łydki"],
+        "sealed_forms": 0,
+        "sealed_until": None,
+        "birth_date_needed": False,
     }
     assert remove(owner, zofia).status_code == 400
 
@@ -500,6 +503,8 @@ def test_the_copy_has_everything_about_her(owner, zofia, salon):
         "Vouchery",
         "Karnety",
         "Wiadomości",
+        "Karty",
+        "Zapisy zabiegów",
     ]
     assert all(text in sheets["Dane"] for text in (PHONE, EMAIL, "lateks", "VIP", "05.06.1990"))
     assert "Marketing | tak" in sheets["Zgody"]

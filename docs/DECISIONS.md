@@ -539,10 +539,11 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
 - An open visit stops the removal; an unused voucher only warns, it stays valid by its code.
 - `ClientRemoval` logs the request date, who removed it and when, with the client's id and no
   personal data. A keyed hash of the Beautymanago code stops a second import from bringing her
-  back. Notes of other clients that mention her are not searched. After a restored backup the
+  back. Signed forms may stay sealed (see "Consent forms and treatment records"). Notes of other
+  clients that mention her are not searched. After a restored backup the
   removals are repeated: `docs/client-data-removal.md`.
 - The copy of a client's data (`export_data`) is one XLSX file: data with the alert and notes,
-  consents, visits, purchases, vouchers and messages.
+  consents, visits, purchases, vouchers, messages, signed forms and treatment records.
 - No-show count and spend are calculated from visits, not stored. Spend is the sum of the final
   prices of her active sales (vouchers she bought included); before step 4 it was the sum of the
   prices of completed visits.
@@ -716,9 +717,11 @@ the forms are examples: the salon's own texts and a lawyer's check come before r
   own statements, the consent to store health information among them, and signs next to the client,
   every time (to confirm). "Rodzica nie ma ze mną" ends the form without saving anything.
 - State in the visit and on the tile: Brak karty, Czeka na podpis, Do sprawdzenia, Podpisana, also
-  "Potrzebny podpis rodzica". Whoever sees the visit sees the state, never the answers. The person
-  doing the treatment opens the flagged answers and picks "Można wykonać" or "Nie wykonujemy" with a
-  note. A missing or unchecked form only warns, also at checkout (to confirm).
+  "Potrzebny podpis rodzica" and "Nie wykonujemy". Whoever sees the visit sees the state, never the
+  answers. The person doing the treatment opens the flagged answers and picks "Można wykonać" or
+  "Nie wykonujemy" with a note. A missing or unchecked form only warns, also at checkout (to confirm).
+- A visit from before the day the salon first approved the form, and a visit that does not take place,
+  never show "Brak karty".
 
 ### Treatment records
 - One `TreatmentRecord` per service of a visit: the fields of the record template, products used, skin
@@ -735,14 +738,23 @@ the forms are examples: the salon's own texts and a lawyer's check come before r
 - A form can be handed over by whoever may book the visit or has `treatment_records` for it.
   Templates need `manage_services`; the common part, the PIN and the retention time need
   `manage_settings`.
-- Every opening of a signed form, its PDF or a record is logged (`SensitiveAccess`). The owner sees
-  the log on the client card.
-- Kept for 6 years from the client's last visit, a setting (to confirm). What is past it appears on a
-  list, and someone with `remove_client_data` deletes it; nothing disappears by itself. Forms and
-  records from before the 18th birthday stay at least until the 20th.
+- Every opening of a signed form, its PDF, a record or the copy of a client's data is logged
+  (`SensitiveAccess`); the same thing read again within 10 minutes is one opening. The log is on the
+  client card for whoever has `remove_client_data` (the owner by default).
+- Kept for 6 years from the client's last visit, a setting (to confirm). A planned visit counts too.
+  What is past it appears on a list in Ustawienia, and someone with `remove_client_data` deletes it
+  with its files and its change history; nothing disappears by itself. `HealthDataErasure` logs the
+  ids. Forms and records from before the 18th birthday stay at least until the 20th; when a form
+  says under 18 and nobody knows the birthday, the list asks for it before anything is deleted.
 - Removing a client's data removes her records and answers. Forms still inside the retention time are
-  sealed: only the owner opens them, and they are deleted when it ends (to confirm).
-- The copy of a client's data gets sheets with forms and records. Merging clients moves both.
+  sealed: only someone with `remove_client_data` opens them, and they are deleted from the same list
+  when it ends (to confirm). The last day is set at the removal, so a later change of the setting
+  does not move it.
+- A client can take back the consent to store health information. The day and the person are
+  recorded, her old answers are not offered again, and the owner sees her on the list in Ustawienia.
+  Her forms stay until somebody removes her data. A form she signs later is a new consent.
+- The copy of a client's data gets sheets with forms and records; with something in them it also
+  needs `treatment_records`. Merging clients moves both.
 - Not in this step: photos before and after, stock of products, sending the advice by SMS or e-mail,
   a qualified electronic signature.
 

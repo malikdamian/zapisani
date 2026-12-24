@@ -8,4 +8,9 @@
 export interface NeededForm {
   version: number
   name: string
+  /**
+   * The day she signed this content before, when she can use those answers again.
+   * @nullable
+   */
+  previous_on: string | null
 }
