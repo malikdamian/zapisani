@@ -14,40 +14,14 @@ from staff.models import StaffMember
 from treatments.models import SigningSession, SigningStatus, TreatmentSettings
 from treatments.signing import hash_token
 
-from .conftest import CONSENT, GUARDIAN_HEALTH, HEALTH, template_url
+from .conftest import CONSENT, CURRENT, forms_url, hand_over, template_url
 
 pytestmark = pytest.mark.django_db
 
-CURRENT = reverse("signing-current")
 UNLOCK = reverse("signing-unlock")
 SETTINGS = reverse("treatment-settings")
 ME = reverse("auth-me")
 PIN = "4821"
-
-
-def forms_url(booking, name=""):
-    return reverse(f"visit-forms{name}", kwargs={"pk": booking.pk})
-
-
-def hand_over(client, booking, mode="device"):
-    return client.post(forms_url(booking, "-hand-over"), {"mode": mode}, format="json")
-
-
-@pytest.fixture
-def common(add_template):
-    return add_template(
-        kind="common", name="Wspólna część", blocks=[HEALTH, GUARDIAN_HEALTH], published=True
-    )
-
-
-@pytest.fixture
-def laser(add_template, price_list, common):
-    return add_template(services=[price_list.legs.pk, price_list.armpits.pk], published=True)
-
-
-@pytest.fixture
-def visit(add_visit, laser):
-    return add_visit(0, status=BookingStatus.CONFIRMED)
 
 
 @pytest.fixture
@@ -59,7 +33,9 @@ def pin(owner):
 class TestHandingOver:
     def test_the_forms_of_the_visit(self, owner, visit, laser):
         assert owner.get(forms_url(visit)).json() == {
+            "state": "missing",
             "needed": [{"version": laser["current"]["id"], "name": "Epilacja laserowa"}],
+            "signed": [],
             "waiting": None,
             "may_hand_over": True,
         }

@@ -5,10 +5,16 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { NeededForm } from './neededForm'
+import type { NullEnum } from './nullEnum'
+import type { SignedRow } from './signedRow'
+import type { VisitFormStateEnum } from './visitFormStateEnum'
 import type { WaitingForm } from './waitingForm'
 
 export interface VisitForms {
+  state: VisitFormStateEnum | NullEnum | null
+  /** Approved forms that nobody signed yet. */
   needed: NeededForm[]
+  signed: SignedRow[]
   waiting: WaitingForm | null
   may_hand_over: boolean
 }

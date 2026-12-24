@@ -12,6 +12,7 @@ from services.models import Service, ServiceCategory
 from staff.models import StaffMember
 
 TEMPLATES = reverse("form-template-list")
+CURRENT = reverse("signing-current")
 
 QUESTION = {"type": "question", "id": "pregnancy", "text": "Czy jest Pani w ciąży?", "flag": "yes"}
 CONSENT = {
@@ -32,6 +33,14 @@ GUARDIAN_HEALTH = HEALTH | {"id": "guardian_health_data", "signer": "guardian"}
 
 def template_url(template_id, name="detail"):
     return reverse(f"form-template-{name}", kwargs={"pk": template_id})
+
+
+def forms_url(booking, name=""):
+    return reverse(f"visit-forms{name}", kwargs={"pk": booking.pk})
+
+
+def hand_over(client, booking, mode="device"):
+    return client.post(forms_url(booking, "-hand-over"), {"mode": mode}, format="json")
 
 
 @pytest.fixture
@@ -89,9 +98,9 @@ def natalia(tenant_a):
 def add_visit(tenant_a, natalia, basia, price_list):
     """A visit ``days`` ago, with one row for each service."""
 
-    def add(days, *services, client=natalia, person=basia, status=BookingStatus.COMPLETED):
+    def add(days, *services, client=natalia, person=basia, status=BookingStatus.COMPLETED, hour=9):
         booking = Booking.objects.create(tenant=tenant_a, client=client, status=status)
-        start = timezone.now().replace(hour=9, minute=0) - dt.timedelta(days=days)
+        start = timezone.now().replace(hour=hour, minute=0) - dt.timedelta(days=days)
         for position, service in enumerate(services or [price_list.legs]):
             BookingItem.objects.create(
                 tenant=tenant_a,
@@ -108,3 +117,20 @@ def add_visit(tenant_a, natalia, basia, price_list):
         return booking
 
     return add
+
+
+@pytest.fixture
+def common(add_template):
+    return add_template(
+        kind="common", name="Wspólna część", blocks=[HEALTH, GUARDIAN_HEALTH], published=True
+    )
+
+
+@pytest.fixture
+def laser(add_template, price_list, common):
+    return add_template(services=[price_list.legs.pk, price_list.armpits.pk], published=True)
+
+
+@pytest.fixture
+def visit(add_visit, laser):
+    return add_visit(0, status=BookingStatus.CONFIRMED)

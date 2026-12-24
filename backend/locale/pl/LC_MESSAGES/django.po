@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:43+0100\n"
+"POT-Creation-Date: 2026-12-24 11:50+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -128,12 +128,13 @@ msgstr "blokada w kalendarzu"
 #: bookings/models.py:69 bookings/models.py:237 clients/models.py:174
 #: clients/models.py:269 clients/models.py:299 clients/models.py:330
 #: messaging/models.py:291 sales/models.py:93 sales/models.py:529
+#: treatments/models.py:312
 msgid "client"
 msgstr "klientka"
 
 #: bookings/models.py:72 bookings/models.py:262 finance/models.py:395
 #: messaging/models.py:262 messaging/models.py:312 payroll/models.py:143
-#: scheduling/models.py:141 treatments/models.py:247
+#: scheduling/models.py:141 treatments/models.py:251
 msgid "status"
 msgstr "status"
 
@@ -168,7 +169,7 @@ msgstr "źródło"
 msgid "created by"
 msgstr "autor"
 
-#: bookings/models.py:100 treatments/models.py:106 treatments/models.py:189
+#: bookings/models.py:100 treatments/models.py:108 treatments/models.py:191
 msgid "version"
 msgstr "wersja"
 
@@ -178,7 +179,7 @@ msgstr "zapisano mimo"
 
 #: bookings/models.py:114 bookings/models.py:160 bookings/models.py:273
 #: bookings/models.py:323 messaging/models.py:299 sales/models.py:85
-#: treatments/models.py:238
+#: treatments/models.py:242 treatments/models.py:309
 msgid "visit"
 msgstr "wizyta"
 
@@ -237,7 +238,7 @@ msgid "active"
 msgstr "aktywny"
 
 #: bookings/models.py:194 sales/models.py:170 sales/models.py:636
-#: treatments/models.py:167
+#: treatments/models.py:169
 msgid "visit service"
 msgstr "usługa wizyty"
 
@@ -514,52 +515,55 @@ msgstr "Usuniętej wizyty nie można zmienić."
 msgid "Only planned visits can be moved. Restore the visit first."
 msgstr "Przenieść można tylko zaplanowaną wizytę. Najpierw ją przywróć."
 
-#: bookings/visits.py:319
-msgid "This visit has a treatment record, so the client must stay."
-msgstr "Ta wizyta ma zapis zabiegu, więc nie można zmienić klientki."
+#: bookings/visits.py:322
+msgid ""
+"The visit has a signed form or record, so the client must stay."
+msgstr ""
+"Ta wizyta ma podpisaną kartę albo zapis zabiegu, więc nie można zmienić "
+"klientki."
 
-#: bookings/visits.py:364
+#: bookings/visits.py:370
 msgid "Only the price of a planned visit can be changed."
 msgstr "Cenę można zmienić tylko w zaplanowanej wizycie."
 
-#: bookings/visits.py:368
+#: bookings/visits.py:374
 msgid "This service is not on the visit."
 msgstr "Tej usługi nie ma w wizycie."
 
-#: bookings/visits.py:391
+#: bookings/visits.py:397
 msgid "Only people who close visits can use a karnet."
 msgstr "Z karnetu może skorzystać tylko osoba, która rozlicza wizyty."
 
-#: bookings/visits.py:400
+#: bookings/visits.py:406
 msgid "A visit is completed by closing it (Rozlicz)."
 msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
 
-#: bookings/visits.py:403
+#: bookings/visits.py:409
 msgid "Correct the checkout first: voiding it reopens the visit."
 msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
 
-#: bookings/visits.py:407
+#: bookings/visits.py:413
 msgid "Only people who correct visits can change this one."
 msgstr "Tę wizytę może zmienić tylko osoba, która poprawia zakończone wizyty."
 
-#: bookings/visits.py:412
+#: bookings/visits.py:418
 #, python-format
 msgid "A visit with the status “%(old)s” cannot become “%(new)s”."
 msgstr "Wizyty o statusie „%(old)s” nie można zmienić na „%(new)s”."
 
-#: bookings/visits.py:418
+#: bookings/visits.py:424
 msgid "Only the owner can delete a visit."
 msgstr "Wizytę może usunąć tylko właściciel."
 
-#: bookings/visits.py:427
+#: bookings/visits.py:433
 msgid "Choose why the visit is cancelled."
 msgstr "Wybierz powód odwołania."
 
-#: bookings/visits.py:430
+#: bookings/visits.py:436
 msgid "This reason does not fit the status."
 msgstr "Ten powód nie pasuje do statusu."
 
-#: bookings/visits.py:463
+#: bookings/visits.py:469
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
@@ -899,7 +903,7 @@ msgstr "to samo imię i nazwisko, podobny numer"
 #: sales/models.py:483 sales/models.py:549 scheduling/models.py:49
 #: scheduling/models.py:182 services/models.py:17 services/models.py:57
 #: services/models.py:85 services/models.py:111 services/price_import.py:84
-#: treatments/models.py:55
+#: treatments/models.py:57
 msgid "name"
 msgstr "nazwa"
 
@@ -1167,7 +1171,7 @@ msgstr "Twoje konto nie jest przypisane do żadnej firmy."
 msgid "This link is invalid or has expired."
 msgstr "Ten link jest nieprawidłowy lub wygasł."
 
-#: core/auth_api.py:125 treatments/signing_api.py:196
+#: core/auth_api.py:125 treatments/signing_api.py:355
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 
@@ -1220,7 +1224,7 @@ msgstr "strefa czasowa"
 msgid "currency"
 msgstr "waluta"
 
-#: core/models.py:39 treatments/models.py:179
+#: core/models.py:39 treatments/models.py:181
 msgid "settings"
 msgstr "ustawienia"
 
@@ -2307,7 +2311,7 @@ msgstr "ustawienia wiadomości"
 
 #: messaging/models.py:189 messaging/models.py:309 sales/models.py:163
 #: sales/models.py:380 sales/models.py:625 scheduling/models.py:140
-#: scheduling/models.py:210 treatments/models.py:54
+#: scheduling/models.py:210 treatments/models.py:56
 msgid "kind"
 msgstr "rodzaj"
 
@@ -2758,11 +2762,11 @@ msgctxt "payroll"
 msgid "Approved"
 msgstr "Zatwierdzony"
 
-#: payroll/models.py:145 treatments/models.py:109
+#: payroll/models.py:145 treatments/models.py:111
 msgid "approved at"
 msgstr "zatwierdzono"
 
-#: payroll/models.py:152 treatments/models.py:116
+#: payroll/models.py:152 treatments/models.py:118
 msgid "approved by"
 msgstr "zatwierdziła osoba"
 
@@ -2775,7 +2779,7 @@ msgid "payroll months"
 msgstr "miesiące wynagrodzeń"
 
 #: payroll/models.py:193 sales/models.py:485 sales/models.py:550
-#: services/models.py:152 treatments/models.py:58
+#: services/models.py:152 treatments/models.py:60
 msgid "services"
 msgstr "usługi"
 
@@ -3173,15 +3177,15 @@ msgstr "razem"
 msgid "voided"
 msgstr "unieważniona"
 
-#: sales/models.py:112 sales/models.py:425
+#: sales/models.py:112 sales/models.py:425 treatments/models.py:362
 msgid "reason for voiding"
 msgstr "powód unieważnienia"
 
-#: sales/models.py:113 sales/models.py:426
+#: sales/models.py:113 sales/models.py:426 treatments/models.py:353
 msgid "voided at"
 msgstr "data unieważnienia"
 
-#: sales/models.py:120 sales/models.py:433
+#: sales/models.py:120 sales/models.py:433 treatments/models.py:360
 msgid "voided by"
 msgstr "kto unieważnił"
 
@@ -3278,7 +3282,7 @@ msgctxt "voucher status"
 msgid "Voided"
 msgstr "Unieważniony"
 
-#: sales/models.py:378 treatments/models.py:250
+#: sales/models.py:378 treatments/models.py:254
 msgid "code"
 msgstr "kod"
 
@@ -3940,11 +3944,11 @@ msgstr "ostatni dzień"
 msgid "requested by"
 msgstr "zgłosił(a)"
 
-#: scheduling/models.py:157
+#: scheduling/models.py:157 treatments/models.py:373
 msgid "decided by"
 msgstr "zdecydował(a)"
 
-#: scheduling/models.py:159
+#: scheduling/models.py:159 treatments/models.py:375
 msgid "decided at"
 msgstr "data decyzji"
 
@@ -4539,181 +4543,267 @@ msgstr "Dodaj co najmniej jedno pole."
 msgid "This device is locked to the client's form."
 msgstr "To urządzenie jest zablokowane na karcie klientki."
 
-#: treatments/models.py:24
+#: treatments/models.py:26
 msgid "forms and records are kept for (years)"
 msgstr "czas przechowywania kart i zapisów (lata)"
 
-#: treatments/models.py:29
+#: treatments/models.py:31
 msgid "PIN for unlocking"
 msgstr "PIN do odblokowania"
 
-#: treatments/models.py:34 treatments/models.py:35
+#: treatments/models.py:36 treatments/models.py:37
 msgid "treatment settings"
 msgstr "ustawienia kart i zapisów zabiegów"
 
-#: treatments/models.py:46
+#: treatments/models.py:48
 msgctxt "form"
 msgid "Common part"
 msgstr "Wspólna część"
 
-#: treatments/models.py:47
+#: treatments/models.py:49
 msgctxt "form"
 msgid "Consent form"
 msgstr "Karta przedzabiegowa"
 
-#: treatments/models.py:48
+#: treatments/models.py:50
 msgctxt "form"
 msgid "Treatment record"
 msgstr "Zapis zabiegu"
 
-#: treatments/models.py:61
+#: treatments/models.py:63
 msgid "example"
 msgstr "przykład"
 
-#: treatments/models.py:63
+#: treatments/models.py:65
 msgid "example code"
 msgstr "kod przykładu"
 
-#: treatments/models.py:64
+#: treatments/models.py:66
 msgctxt "form"
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: treatments/models.py:69 treatments/models.py:104
+#: treatments/models.py:71 treatments/models.py:106
 msgid "form template"
 msgstr "wzór karty"
 
-#: treatments/models.py:70
+#: treatments/models.py:72
 msgid "form templates"
 msgstr "wzory kart"
 
-#: treatments/models.py:108
+#: treatments/models.py:110 treatments/models.py:322
 msgid "content"
 msgstr "treść"
 
-#: treatments/models.py:120 treatments/models.py:176
+#: treatments/models.py:122 treatments/models.py:178 treatments/models.py:318
 msgid "form version"
 msgstr "wersja wzoru"
 
-#: treatments/models.py:121
+#: treatments/models.py:123
 msgid "form versions"
 msgstr "wersje wzorów"
 
-#: treatments/models.py:140
+#: treatments/models.py:142
 msgid "draft"
 msgstr "szkic"
 
-#: treatments/models.py:152
+#: treatments/models.py:154
 msgctxt "skin reaction"
 msgid "No reaction"
 msgstr "bez reakcji"
 
-#: treatments/models.py:153
+#: treatments/models.py:155
 msgctxt "skin reaction"
 msgid "Slight redness"
 msgstr "lekkie zaczerwienienie"
 
-#: treatments/models.py:154
+#: treatments/models.py:156
 msgctxt "skin reaction"
 msgid "Strong redness"
 msgstr "mocne zaczerwienienie"
 
-#: treatments/models.py:155
+#: treatments/models.py:157
 msgctxt "skin reaction"
 msgid "Swelling"
 msgstr "obrzęk"
 
-#: treatments/models.py:156
+#: treatments/models.py:158
 msgctxt "skin reaction"
 msgid "Other"
 msgstr "inna"
 
-#: treatments/models.py:180
+#: treatments/models.py:182
 msgid "products used"
 msgstr "użyte preparaty"
 
-#: treatments/models.py:182
+#: treatments/models.py:184
 msgid "skin reaction"
 msgstr "reakcja skóry"
 
-#: treatments/models.py:185
+#: treatments/models.py:187
 msgctxt "treatment"
 msgid "notes"
 msgstr "uwagi"
 
-#: treatments/models.py:187
+#: treatments/models.py:189
 msgid "for the next time"
 msgstr "na następny raz"
 
-#: treatments/models.py:195
+#: treatments/models.py:197
 msgid "treatment record"
 msgstr "zapis zabiegu"
 
-#: treatments/models.py:196
+#: treatments/models.py:198
 msgid "treatment records"
 msgstr "zapisy zabiegów"
 
-#: treatments/models.py:200
+#: treatments/models.py:202
 #, python-format
 msgid "treatment record #%(number)s"
 msgstr "zapis zabiegu nr %(number)s"
 
-#: treatments/models.py:221
+#: treatments/models.py:223
 msgctxt "signing"
 msgid "On this device"
 msgstr "Na tym urządzeniu"
 
-#: treatments/models.py:222
+#: treatments/models.py:224
 msgctxt "signing"
 msgid "With a QR code"
 msgstr "Kodem QR"
 
-#: treatments/models.py:226
+#: treatments/models.py:228
 msgctxt "signing"
 msgid "Waiting for the client"
 msgstr "Czeka na klientkę"
 
-#: treatments/models.py:227
+#: treatments/models.py:229
 msgctxt "signing"
 msgid "Signed"
 msgstr "Podpisana"
 
-#: treatments/models.py:228
+#: treatments/models.py:230
 msgctxt "signing"
 msgid "Cancelled"
 msgstr "Anulowana"
 
-#: treatments/models.py:241
+#: treatments/models.py:232
+msgctxt "signing"
+msgid "No parent present"
+msgstr "Bez rodzica"
+
+#: treatments/models.py:245
 msgid "common part"
 msgstr "wspólna część"
 
-#: treatments/models.py:244
+#: treatments/models.py:248
 msgid "forms"
 msgstr "karty"
 
-#: treatments/models.py:245
+#: treatments/models.py:249
 msgid "way"
 msgstr "sposób"
 
-#: treatments/models.py:251
+#: treatments/models.py:255
 msgid "open until"
 msgstr "otwarta do"
 
-#: treatments/models.py:253
+#: treatments/models.py:257 treatments/models.py:341
 msgid "handed over by"
 msgstr "kto przekazał"
 
-#: treatments/models.py:256
+#: treatments/models.py:260
 msgid "PIN tries"
 msgstr "próby PIN-u"
 
-#: treatments/models.py:261
+#: treatments/models.py:265 treatments/models.py:306
 msgid "signing session"
 msgstr "podpisywanie karty"
 
-#: treatments/models.py:262
+#: treatments/models.py:266
 msgid "signing sessions"
 msgstr "podpisywanie kart"
+
+#: treatments/models.py:285
+msgctxt "guardian"
+msgid "Parent"
+msgstr "Rodzic"
+
+#: treatments/models.py:286
+msgctxt "guardian"
+msgid "Legal guardian"
+msgstr "Opiekun prawny"
+
+#: treatments/models.py:290
+msgctxt "treatment"
+msgid "Can be done"
+msgstr "Można wykonać"
+
+#: treatments/models.py:291
+msgctxt "treatment"
+msgid "Not done"
+msgstr "Nie wykonujemy"
+
+#: treatments/models.py:324
+msgid "answers to check"
+msgstr "odpowiedzi do sprawdzenia"
+
+#: treatments/models.py:325
+msgid "client under 18"
+msgstr "klientka poniżej 18 lat"
+
+#: treatments/models.py:326
+msgid "parent or guardian"
+msgstr "rodzic lub opiekun"
+
+#: treatments/models.py:328
+msgid "role of the guardian"
+msgstr "rola opiekuna"
+
+#: treatments/models.py:330
+msgid "signature"
+msgstr "podpis"
+
+#: treatments/models.py:332
+msgid "signature of the guardian"
+msgstr "podpis opiekuna"
+
+#: treatments/models.py:335
+msgid "checksum"
+msgstr "suma kontrolna"
+
+#: treatments/models.py:337
+msgid "signed on"
+msgstr "dzień podpisania"
+
+#
+#: treatments/models.py:338
+msgid "signed at"
+msgstr "podpisana"
+
+#: treatments/models.py:339
+msgid "device"
+msgstr "urządzenie"
+
+#: treatments/models.py:350
+msgid "previous form"
+msgstr "poprzednia karta"
+
+#: treatments/models.py:364
+msgid "decision"
+msgstr "decyzja"
+
+#: treatments/models.py:366
+msgid "note to the decision"
+msgstr "notatka do decyzji"
+
+#: treatments/models.py:390
+msgid "signed form"
+msgstr "podpisana karta"
+
+#: treatments/models.py:391
+msgid "signed forms"
+msgstr "podpisane karty"
 
 #: treatments/records.py:101
 msgid "Fill in this field."
@@ -4741,37 +4831,103 @@ msgstr "Wizyta, która się nie odbyła, nie ma zapisu zabiegu."
 msgid "The treatment can be recorded from the day of the visit."
 msgstr "Zabieg można zapisać od dnia wizyty."
 
-#: treatments/signing.py:80 treatments/signing.py:112
+#: treatments/signed_forms.py:223
+msgid "The signature is too large. Clear it and sign again."
+msgstr "Podpis jest za duży. Wyczyść go i podpisz jeszcze raz."
+
+#: treatments/signed_forms.py:229
+msgid "Sign in the field."
+msgstr "Podpisz się w polu."
+
+#: treatments/signed_forms.py:239
+msgid "Say if you are 18 or older."
+msgstr "Zaznacz, czy masz ukończone 18 lat."
+
+#: treatments/signed_forms.py:242
+msgid "Tick this statement."
+msgstr "Zaznacz to oświadczenie."
+
+#: treatments/signed_forms.py:251
+msgid "Answer this question."
+msgstr "Odpowiedz na to pytanie."
+
+#: treatments/signed_forms.py:268
+msgid "Enter the first and last name."
+msgstr "Wpisz imię i nazwisko."
+
+#: treatments/signed_forms.py:270
+msgid "Say if you are a parent or a legal guardian."
+msgstr "Zaznacz, czy jest Pani/Pan rodzicem, czy opiekunem prawnym."
+
+#: treatments/signed_forms.py:404 treatments/signed_forms.py:418
+msgid "This form is already voided."
+msgstr "Ta karta jest już unieważniona."
+
+#: treatments/signed_forms.py:420
+msgid "Write why the treatment is not done."
+msgstr "Napisz, dlaczego nie wykonujemy zabiegu."
+
+#: treatments/signing.py:78
+msgctxt "form"
+msgid "No form"
+msgstr "Brak karty"
+
+#: treatments/signing.py:79
+msgctxt "form"
+msgid "Waiting for the signature"
+msgstr "Czeka na podpis"
+
+#: treatments/signing.py:80
+msgctxt "form"
+msgid "Needs a parent's signature"
+msgstr "Potrzebny podpis rodzica"
+
+#: treatments/signing.py:81
+msgctxt "form"
+msgid "To check"
+msgstr "Do sprawdzenia"
+
+#: treatments/signing.py:82
+msgctxt "form"
+msgid "Signed"
+msgstr "Podpisana"
+
+#: treatments/signing.py:126 treatments/signing.py:161
 msgid "You cannot hand over the forms of this visit."
 msgstr "Nie możesz przekazać kart z tej wizyty."
 
 #
-#: treatments/signing.py:82
+#: treatments/signing.py:128
 msgid "The visit does not take place."
 msgstr "Ta wizyta się nie odbywa."
 
 #
-#: treatments/signing.py:84
+#: treatments/signing.py:130
 msgid "A form is signed on the day of the visit."
 msgstr "Kartę podpisuje się w dniu wizyty."
 
-#: treatments/signing.py:87
+#: treatments/signing.py:133
 msgid "No service of this visit has an approved form."
 msgstr "Żadna usługa z tej wizyty nie ma zatwierdzonej karty."
 
-#: treatments/signing.py:91
+#
+#: treatments/signing.py:136
+msgid "The forms of this visit are already signed."
+msgstr "Karty z tej wizyty są już podpisane."
+
+#: treatments/signing.py:140
 msgid "Approve the common part of the forms in the settings first."
 msgstr "Najpierw zatwierdź w Ustawieniach wspólną część kart."
 
-#: treatments/signing.py:130
+#: treatments/signing.py:179
 msgid "The PIN no longer works here. Use your password."
 msgstr "PIN już tu nie działa. Użyj swojego hasła."
 
-#: treatments/signing.py:137
+#: treatments/signing.py:186
 msgid "Wrong PIN. Now only your password works."
 msgstr "Zły PIN. Teraz działa tylko Twoje hasło."
 
-#: treatments/signing.py:141
+#: treatments/signing.py:190
 #, python-format
 msgid "Wrong PIN. %(count)s try left."
 msgid_plural "Wrong PIN. %(count)s tries left."
@@ -4780,15 +4936,15 @@ msgstr[1] "Zły PIN. Zostały %(count)s próby."
 msgstr[2] "Zły PIN. Zostało %(count)s prób."
 msgstr[3] "Zły PIN. Zostało %(count)s próby."
 
-#: treatments/signing_api.py:150
+#: treatments/signing_api.py:269
 msgid "Enter the PIN or the password."
 msgstr "Wpisz PIN albo hasło."
 
-#: treatments/signing_api.py:162
+#: treatments/signing_api.py:281
 msgid "There is no form open on this device."
 msgstr "Na tym urządzeniu nie ma otwartej karty."
 
-#: treatments/signing_api.py:200
+#: treatments/signing_api.py:359
 msgid "Wrong password."
 msgstr "Złe hasło."
 

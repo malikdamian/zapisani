@@ -311,12 +311,16 @@ def update_visit(
             _check_plan(plan, membership, accept_warnings)
             booking.overridden_rules = plan.warning_codes
         if changes.client is not None:
-            if (
-                changes.client != booking.client
-                and booking.items.filter(treatment_record__isnull=False).exists()
+            if changes.client != booking.client and (
+                booking.items.filter(treatment_record__isnull=False).exists()
+                or booking.signed_forms.exists()
             ):
                 raise ValidationError(
-                    {"client": [_("This visit has a treatment record, so the client must stay.")]}
+                    {
+                        "client": [
+                            _("The visit has a signed form or record, so the client must stay.")
+                        ]
+                    }
                 )
             booking.client = changes.client
         if changes.note is not None:
