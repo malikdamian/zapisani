@@ -26,7 +26,7 @@ import { fromCents, toCents } from '../../lib/money'
 import { centsOf } from '../sales/checkout'
 import { ClientPicker, type PickedClient } from '../sales/ClientPicker'
 import { todayInApp } from '../vouchers/vouchers'
-import { earlierProblem, MAX_TREATMENTS } from './packages'
+import { type EarlierField, earlierProblems, MAX_TREATMENTS, OTHER_KIND } from './packages'
 import { useRefreshPackages } from './queries'
 
 type Props = { opened: boolean; onClose: () => void; onAdded: (karnet: PackageDetail) => void }
@@ -48,8 +48,6 @@ export function EarlierPackageModal({ opened, onClose, onAdded }: Props) {
   )
 }
 
-const OTHER = 'other'
-
 type FormProps = { onCancel: () => void; onAdded: (karnet: PackageDetail) => void }
 
 function EarlierForm({ onCancel, onAdded }: FormProps) {
@@ -69,6 +67,8 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
   const [validUntil, setValidUntil] = useState<string | null>(null)
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState<string[]>([])
+  // Nothing is wrong yet while the form is being filled in the first time.
+  const [tried, setTried] = useState(false)
 
   const choose = (value: string | null) => {
     setKind(value)
@@ -77,19 +77,30 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
     setTreatments(offer.treatments)
     setPrice(toCents(offer.price))
   }
-  const terms = { treatments, used, priceCents: price, owedCents: owed }
-  const problem = earlierProblem(terms)
-  const described = kind === OTHER ? name.trim() !== '' && chosen.length > 0 : kind !== null
-  const ready = client && described && validUntil && !problem
+  const problems = earlierProblems({
+    client,
+    kind,
+    name,
+    services: chosen,
+    treatments,
+    used,
+    priceCents: price,
+    owedCents: owed,
+    validUntil,
+  })
+  const error = (field: EarlierField) =>
+    tried && problems.includes(field) ? t(`packages.earlier.problems.${field}`) : undefined
 
   const save = () => {
+    setTried(true)
+    if (problems.length > 0) return
     if (!client || !validUntil || !treatments || !price || used === null || owed === null) return
     setErrors([])
     create.mutate(
       {
         data: {
           client: client.id,
-          ...(kind === OTHER
+          ...(kind === OTHER_KIND
             ? { name: name.trim(), services: chosen.map(Number) }
             : { offer: Number(kind) }),
           treatments,
@@ -124,33 +135,41 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
     rightSection: 'zł',
     hideControls: true,
   } as const
-  // Nothing is wrong yet while the form is being filled in.
-  const shown = treatments !== null && price !== null ? problem : null
   return (
     <Stack>
       <Text size="sm" c="dimmed">
         {t('packages.earlier.intro')}
       </Text>
-      <ClientPicker label={t('packages.columns.client')} value={client} onChange={setClient} />
+      <ClientPicker
+        label={t('packages.columns.client')}
+        value={client}
+        onChange={setClient}
+        required
+        error={error('client')}
+      />
       <Select
         label={t('packages.sell.offer')}
         data={[
           ...(offers.data ?? [])
             .filter((offer) => !offer.is_archived)
             .map((offer) => ({ value: String(offer.id), label: offer.name })),
-          { value: OTHER, label: t('packages.earlier.other') },
+          { value: OTHER_KIND, label: t('packages.earlier.other') },
         ]}
         value={kind}
         onChange={choose}
+        withAsterisk
+        error={error('kind')}
         allowDeselect={false}
       />
-      {kind === OTHER && (
+      {kind === OTHER_KIND && (
         <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
           <TextInput
             label={t('packages.offers.name')}
             maxLength={200}
             value={name}
             onChange={(event) => setName(event.currentTarget.value)}
+            withAsterisk
+            error={error('name')}
           />
           <MultiSelect
             label={t('packages.offers.services')}
@@ -160,6 +179,8 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
               .map((service) => ({ value: String(service.id), label: service.name }))}
             value={chosen}
             onChange={setChosen}
+            withAsterisk
+            error={error('services')}
           />
         </SimpleGrid>
       )}
@@ -170,7 +191,10 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
           onChange={(value) => setTreatments(value === '' ? null : Number(value))}
           min={1}
           max={MAX_TREATMENTS}
+          clampBehavior="none"
           allowDecimal={false}
+          withAsterisk
+          error={error('treatments')}
         />
         <NumberInput
           label={t('packages.earlier.used')}
@@ -178,18 +202,25 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
           onChange={(value) => setUsed(value === '' ? null : Number(value))}
           min={0}
           max={MAX_TREATMENTS}
+          clampBehavior="none"
           allowDecimal={false}
+          withAsterisk
+          error={error('used')}
         />
         <NumberInput
           label={t('packages.sell.price')}
           value={price === null ? '' : price / 100}
           onChange={(value) => setPrice(centsOf(value))}
+          withAsterisk
+          error={error('price')}
           {...money}
         />
         <NumberInput
           label={t('packages.earlier.owed')}
           value={owed === null ? '' : owed / 100}
           onChange={(value) => setOwed(centsOf(value))}
+          withAsterisk
+          error={error('owed')}
           {...money}
         />
       </SimpleGrid>
@@ -200,6 +231,8 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
           minDate={todayInApp()}
           value={validUntil}
           onChange={setValidUntil}
+          withAsterisk
+          error={error('validUntil')}
         />
         <TextInput
           label={t('packages.earlier.note')}
@@ -207,7 +240,6 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
           onChange={(event) => setNote(event.currentTarget.value)}
         />
       </SimpleGrid>
-      {shown && <Alert color="red">{t(`packages.earlier.problems.${shown}`)}</Alert>}
       {errors.map((message) => (
         <Alert key={message} color="red">
           {message}
@@ -217,7 +249,7 @@ function EarlierForm({ onCancel, onAdded }: FormProps) {
         <Button variant="default" onClick={onCancel}>
           {t('common.cancel')}
         </Button>
-        <Button onClick={save} disabled={!ready} loading={create.isPending}>
+        <Button onClick={save} loading={create.isPending}>
           {t('packages.earlier.save')}
         </Button>
       </Group>

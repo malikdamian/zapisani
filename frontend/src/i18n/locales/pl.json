@@ -1432,10 +1432,15 @@
       "save": "Dodaj karnet",
       "saved": "Dodano karnet.",
       "problems": {
+        "client": "Wybierz klientkę.",
+        "kind": "Wybierz karnet.",
+        "name": "Wpisz nazwę karnetu.",
+        "services": "Wybierz co najmniej jedną usługę.",
         "treatments": "Wpisz liczbę zabiegów od 1 do 100.",
-        "price": "Wpisz cenę karnetu.",
         "used": "Musi zostać co najmniej jeden zabieg.",
-        "owed": "Dopłata nie może być wyższa niż cena karnetu."
+        "price": "Wpisz cenę karnetu.",
+        "owed": "Wpisz kwotę od 0 zł do ceny karnetu.",
+        "validUntil": "Wybierz ostatni dzień ważności."
       }
     },
     "instalment": {
@@ -1761,7 +1766,7 @@
     "due": {
       "states": {
         "all": "Wszystkie ({{count}})",
-        "week": "W tym tygodniu ({{count}})",
+        "week": "W ciągu 7 dni ({{count}})",
         "overdue": "Po terminie ({{count}})"
       },
       "columns": {

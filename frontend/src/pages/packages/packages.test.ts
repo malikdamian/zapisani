@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Package, PackagePayment, PackageUse } from '../../api/generated/model'
 import {
   byState,
-  earlierProblem,
+  earlierProblems,
   packageHistory,
   sellsPackages,
   termsProblem,
@@ -99,15 +99,49 @@ it('keeps a used karnet open while money is owed', () => {
   ])
 })
 
-it('checks a karnet sold before the switch-over', () => {
-  const terms = { treatments: 6, used: 2, priceCents: 60000, owedCents: 15000 }
+describe('a karnet sold before the switch-over', () => {
+  const karnet = {
+    client: { id: 1 },
+    kind: '7',
+    name: '',
+    services: [],
+    treatments: 6,
+    used: 2,
+    priceCents: 60000,
+    owedCents: 15000,
+    validUntil: '2027-12-31',
+  }
 
-  expect(earlierProblem(terms)).toBeNull()
-  expect(earlierProblem({ ...terms, used: 5, owedCents: 60000 })).toBeNull()
-  expect(earlierProblem({ ...terms, treatments: null })).toBe('treatments')
-  expect(earlierProblem({ ...terms, priceCents: null })).toBe('price')
-  expect(earlierProblem({ ...terms, used: 6 })).toBe('used')
-  expect(earlierProblem({ ...terms, used: null })).toBe('used')
-  expect(earlierProblem({ ...terms, owedCents: 60001 })).toBe('owed')
-  expect(earlierProblem({ ...terms, owedCents: null })).toBe('owed')
+  it('is right when every field is', () => {
+    expect(earlierProblems(karnet)).toEqual([])
+    expect(earlierProblems({ ...karnet, used: 5, owedCents: 60000 })).toEqual([])
+  })
+
+  it('names every empty field, also the last day', () => {
+    expect(earlierProblems({ ...karnet, validUntil: null })).toEqual(['validUntil'])
+    expect(
+      earlierProblems({
+        ...karnet,
+        client: null,
+        kind: null,
+        treatments: null,
+        used: null,
+        priceCents: null,
+        owedCents: null,
+      }),
+    ).toEqual(['client', 'kind', 'treatments', 'used', 'price', 'owed'])
+  })
+
+  it('needs a name and services when it is not from the list', () => {
+    expect(earlierProblems({ ...karnet, kind: 'other', name: ' ' })).toEqual(['name', 'services'])
+    expect(earlierProblems({ ...karnet, kind: 'other', name: 'Laser', services: ['3'] })).toEqual(
+      [],
+    )
+  })
+
+  it('leaves a treatment and owes no more than its price', () => {
+    expect(earlierProblems({ ...karnet, used: 6 })).toEqual(['used'])
+    expect(earlierProblems({ ...karnet, owedCents: 60001 })).toEqual(['owed'])
+    expect(earlierProblems({ ...karnet, treatments: 101 })).toEqual(['treatments'])
+  })
 })

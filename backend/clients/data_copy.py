@@ -1,6 +1,7 @@
 """A copy of everything the salon keeps about one client, for her (RODO-1)."""
 
 import datetime as dt
+import re
 
 from django.db.models import Q
 from django.utils import formats, timezone
@@ -56,6 +57,11 @@ def has_health_data(client: Client) -> bool:
         SignedForm.objects.filter(client=client).exists()
         or TreatmentRecord.objects.filter(item__booking__client=client).exists()
     )
+
+
+def _number(value: str) -> str:
+    """Settings are stored with a dot and shown with a comma, as in the app."""
+    return value.replace(".", ",") if re.fullmatch(r"-?\d+\.\d+", value) else value
 
 
 def _moment(value: dt.datetime | None) -> str:
@@ -304,7 +310,7 @@ def _records(client: Client) -> Table:
             record.item.service.name,
             str(record.item.staff_member),
             "; ".join(
-                f"{row['label']}: {' '.join(filter(None, [row['value'], row['unit']]))}"
+                f"{row['label']}: {' '.join(filter(None, [_number(row['value']), row['unit']]))}"
                 for row in record.values
             ),
             record.products,

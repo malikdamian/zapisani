@@ -14,10 +14,12 @@ type Props = {
   label: string
   value: PickedClient | null
   onChange: (client: PickedClient | null) => void
+  required?: boolean
+  error?: string
 }
 
-/** An optional client of a sale: search by name or phone, or leave empty. */
-export function ClientPicker({ label, value, onChange }: Props) {
+/** A client found by name or phone. Most sales can go without one; ``required`` marks the others. */
+export function ClientPicker({ label, value, onChange, required, error }: Props) {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
   const [query] = useDebouncedValue(search.trim(), 250)
@@ -58,6 +60,8 @@ export function ClientPicker({ label, value, onChange }: Props) {
     <Select
       label={label}
       placeholder={t('sales.clientSearch')}
+      withAsterisk={required}
+      error={error}
       searchable
       searchValue={search}
       onSearchChange={setSearch}
