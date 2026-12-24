@@ -12,7 +12,7 @@ import {
   blocksOf,
   consentGap,
   contentOf,
-  fillText,
+  filledParts,
   formState,
   moved,
   newId,
@@ -181,10 +181,21 @@ describe('consentGap', () => {
   })
 })
 
-describe('fillText', () => {
-  it('keeps a placeholder without a value', () => {
-    expect(fillText('{salon}, {adres_salonu}', { salon: 'Salon A', adres_salonu: '' })).toBe(
-      'Salon A, {adres_salonu}',
-    )
+describe('filledParts', () => {
+  const values = { salon: 'Salon A', adres_salonu: '' }
+
+  it('fills the values in and marks what is missing', () => {
+    expect(filledParts('Dane ma {salon}, {adres_salonu}.', values)).toEqual([
+      { text: 'Dane ma ', missing: false },
+      { text: 'Salon A', missing: false },
+      { text: ', ', missing: false },
+      { text: 'adres_salonu', missing: true },
+      { text: '.', missing: false },
+    ])
+  })
+
+  it('leaves a text without placeholders as it is', () => {
+    expect(filledParts('Zgoda', values)).toEqual([{ text: 'Zgoda', missing: false }])
+    expect(filledParts('', values)).toEqual([])
   })
 })

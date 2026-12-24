@@ -3,7 +3,7 @@ version can rely on its shape."""
 
 import re
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any
 
 from django.db import models
@@ -34,6 +34,9 @@ PLACEHOLDERS = (
 # always has both and they are always required.
 HEALTH_CONSENT = "health_data"
 GUARDIAN_HEALTH_CONSENT = "guardian_health_data"
+
+# The parts of a block where placeholders are filled in.
+FILLED_TEXTS = ("title", "text", "details", "items")
 
 _ID = re.compile(r"[a-z0-9_]{1,50}")
 _PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
@@ -265,6 +268,13 @@ def check_complete(kind: str, blocks: list[Block]) -> None:
             raise ValidationError([_("Add at least one required statement.")])
     elif not blocks:
         raise ValidationError([_("Add at least one field.")])
+
+
+def texts_of(blocks: Iterable[Block]) -> list[str]:
+    """Every text of the blocks that can have placeholders."""
+    found = [block.get(key) for block in blocks for key in FILLED_TEXTS]
+    lines = [value if isinstance(value, list) else [value] for value in found if value]
+    return [line for group in lines for line in group]
 
 
 def fill(text: str, values: dict[str, str]) -> str:

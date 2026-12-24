@@ -14,7 +14,15 @@ from staff.models import StaffMember
 from treatments.models import SigningSession, SigningStatus, TreatmentSettings
 from treatments.signing import hash_token
 
-from .conftest import CONSENT, CURRENT, forms_url, hand_over, template_url
+from .conftest import (
+    CONSENT,
+    CURRENT,
+    GUARDIAN_HEALTH,
+    HEALTH,
+    forms_url,
+    hand_over,
+    template_url,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -46,7 +54,38 @@ class TestHandingOver:
             "may_hand_over": True,
             "code_works": True,
             "has_signing_pin": False,
+            "missing_salon_data": [],
         }
+
+    @pytest.mark.parametrize("mode", ["device", "code"])
+    def test_not_while_the_salons_data_in_the_form_is_empty(
+        self, owner, fill_salon_data, visit, common, laser, mode
+    ):
+        fill_salon_data()
+        privacy = {"type": "text", "id": "privacy", "text": "Dane ma {salon}, {adres_salonu}."}
+        call = {"type": "advice", "id": "call", "when": "after", "items": ["Tel. {telefon_salonu}"]}
+        for form, blocks in (
+            (common, [privacy, HEALTH, GUARDIAN_HEALTH]),
+            (laser, [call, CONSENT]),
+        ):
+            owner.patch(template_url(form["id"]), {"blocks": blocks}, format="json")
+            assert owner.post(template_url(form["id"], "publish")).status_code == 200
+        fill_salon_data(address="", phone="")
+
+        response = hand_over(owner, visit, mode)
+
+        assert response.status_code == 400
+        assert response.json()["detail"] == (
+            "Brak w ustawieniach wiadomości: adres salonu, telefon salonu."
+        )
+        missing = owner.get(forms_url(visit)).json()["missing_salon_data"]
+        assert missing == ["adres_salonu", "telefon_salonu"]
+        assert not SigningSession.objects.exists()
+
+        fill_salon_data()
+
+        assert owner.get(forms_url(visit)).json()["missing_salon_data"] == []
+        assert hand_over(owner, visit, mode).status_code == 200
 
     def test_says_whether_the_salon_has_a_pin(self, api_client_for, tenant_a, visit, laser, pin):
         reception = api_client_for(tenant_a, role=Role.RECEPTION)

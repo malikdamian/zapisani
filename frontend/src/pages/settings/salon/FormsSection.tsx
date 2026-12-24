@@ -1,7 +1,8 @@
-import { Alert, Button, Group, NumberInput, Skeleton, Stack, Text } from '@mantine/core'
+import { Alert, Anchor, Button, Group, NumberInput, Skeleton, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import {
   getFormTemplatesListQueryKey,
@@ -38,6 +39,7 @@ export function FormsSection() {
 
 function RetentionSection() {
   const { t } = useTranslation()
+  const me = useCurrentUser()
   const queryClient = useQueryClient()
   const settings = useTreatmentSettingsRetrieve()
   const update = useTreatmentSettingsPartialUpdate({
@@ -74,7 +76,14 @@ function RetentionSection() {
             }}
           />
           {values && !(values.placeholders.adres_salonu && values.placeholders.telefon_salonu) && (
-            <Alert color="orange">{t('forms.settings.salonDataMissing')}</Alert>
+            <Alert color="orange">
+              {t('forms.settings.salonDataMissing')}{' '}
+              {me.permissions.includes('manage_messaging') && (
+                <Anchor component={Link} to="/messages/settings" inherit>
+                  {t('visitForms.handOver.missing.fill')}
+                </Anchor>
+              )}
+            </Alert>
           )}
         </Stack>
       )}

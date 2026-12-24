@@ -27,7 +27,7 @@ from clients.models import Client
 from core.models import User
 from finance.recurring import tenant_today
 
-from .blocks import HEALTH_CONSENT, Block, BlockType, Signer, fill
+from .blocks import FILLED_TEXTS, HEALTH_CONSENT, Block, BlockType, Signer, fill
 from .models import (
     FormVersion,
     GuardianRole,
@@ -120,9 +120,8 @@ def _filled(blocks: Iterable[Block], values: dict[str, str]) -> list[Block]:
             return fill(value, values)
         return [fill(line, values) for line in value] if isinstance(value, list) else value
 
-    texts = ("title", "text", "details", "items")
     return [
-        {key: one(value) if key in texts else value for key, value in block.items()}
+        {key: one(value) if key in FILLED_TEXTS else value for key, value in block.items()}
         for block in blocks
     ]
 

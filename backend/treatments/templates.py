@@ -13,10 +13,11 @@ from django.utils.translation import ngettext
 from rest_framework.exceptions import ValidationError
 
 from core.models import Tenant, User
+from messaging.rendering import empty_variables, empty_variables_text
 from messaging.templates import messaging_settings
 from services.models import Service
 
-from .blocks import Block, check_complete, clean_blocks
+from .blocks import Block, check_complete, clean_blocks, texts_of
 from .models import FormKind, FormTemplate, FormVersion, TreatmentSettings
 
 EXAMPLES = Path(__file__).parent / "data" / "example-forms.pl.json"
@@ -40,6 +41,12 @@ def salon_values(tenant: Tenant) -> dict[str, str]:
         )
         % {"years": years},
     }
+
+
+def missing_salon_data(tenant: Tenant, blocks: Iterable[Block]) -> list[str]:
+    """The placeholders in these blocks that the salon has not filled in. A signed form is frozen,
+    so a client must not get one with a gap in the privacy notice."""
+    return empty_variables(salon_values(tenant), *texts_of(blocks))
 
 
 def current_version(template: FormTemplate) -> FormVersion | None:
@@ -106,6 +113,8 @@ def publish(template: FormTemplate, user: User) -> None:
         check_complete(template.kind, draft.blocks)
     except ValidationError as error:
         raise ValidationError({"blocks": error.detail}) from None
+    if missing := missing_salon_data(template.tenant, draft.blocks):
+        raise ValidationError({"detail": empty_variables_text(missing)})
     draft.number = (current.number or 0) + 1 if current else 1
     draft.published_at = timezone.now()
     draft.published_by = user

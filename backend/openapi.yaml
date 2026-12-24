@@ -14721,6 +14721,14 @@ components:
       - by_rate
       - method
       - total
+    MissingSalonDataEnum:
+      enum:
+      - adres_salonu
+      - telefon_salonu
+      type: string
+      description: |-
+        * `adres_salonu` - The address of the salon
+        * `telefon_salonu` - The phone of the salon
     MonthBlock:
       type: object
       properties:
@@ -21886,6 +21894,12 @@ components:
           type: boolean
           description: False when the address of the app is this computer, which a
             phone cannot open.
+        missing_salon_data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MissingSalonDataEnum'
+          description: Used in the forms and empty, so they cannot be handed over
+            yet.
         has_signing_pin:
           type: boolean
           description: Without the salon's PIN only a password unlocks this device
@@ -21894,6 +21908,7 @@ components:
       - code_works
       - has_signing_pin
       - may_hand_over
+      - missing_salon_data
       - needed
       - signed
       - state

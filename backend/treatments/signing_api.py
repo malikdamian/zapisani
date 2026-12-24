@@ -21,7 +21,14 @@ from core.models import User
 from core.permissions import current_membership
 
 from . import device_lock, phone
-from .models import GuardianRole, SignedForm, SigningMode, SigningSession, SigningStatus
+from .models import (
+    FormVersion,
+    GuardianRole,
+    SignedForm,
+    SigningMode,
+    SigningSession,
+    SigningStatus,
+)
 from .signed_forms import (
     Answer,
     ClientContent,
@@ -39,6 +46,7 @@ from .signing import (
     check_pin,
     hand_over,
     may_hand_over,
+    missing_for_client,
     missing_versions,
     needed_versions,
     pin_works,
@@ -85,6 +93,11 @@ class SignedRowSerializer(TenantScopedModelSerializer[SignedForm]):
         read_only_fields = fields
 
 
+class SalonData(models.TextChoices):
+    ADDRESS = "adres_salonu", "The address of the salon"
+    PHONE = "telefon_salonu", "The phone of the salon"
+
+
 class VisitFormsSerializer(serializers.Serializer[None]):
     state = serializers.ChoiceField(choices=VisitFormState.choices, allow_null=True)
     needed = NeededFormSerializer(many=True, help_text="Approved forms that nobody signed yet.")
@@ -93,6 +106,10 @@ class VisitFormsSerializer(serializers.Serializer[None]):
     may_hand_over = serializers.BooleanField()
     code_works = serializers.BooleanField(
         help_text="False when the address of the app is this computer, which a phone cannot open."
+    )
+    missing_salon_data = serializers.ListField(
+        child=serializers.ChoiceField(choices=SalonData.choices),
+        help_text="Used in the forms and empty, so they cannot be handed over yet.",
     )
     has_signing_pin = serializers.BooleanField(
         help_text="Without the salon's PIN only a password unlocks this device after the client."
@@ -125,8 +142,10 @@ class VisitFormsViewSet(TenantScopedViewSetMixin[Booking], viewsets.GenericViewS
         signed = valid_forms(booking)
         day = visit_day(booking)
         needed = []
+        versions: list[FormVersion] = []
         if booking.is_active:
-            for version in missing_versions(needed_versions(booking), signed):
+            versions = missing_versions(needed_versions(booking), signed)
+            for version in versions:
                 previous = previous_form(booking.client, version, day)
                 needed.append(
                     {
@@ -144,6 +163,7 @@ class VisitFormsViewSet(TenantScopedViewSetMixin[Booking], viewsets.GenericViewS
                     "waiting": waiting_session(booking),
                     "may_hand_over": may_hand_over(current_membership(self.request), booking),
                     "code_works": phone.codes_work(),
+                    "missing_salon_data": missing_for_client(booking.tenant, versions),
                     "has_signing_pin": bool(treatment_settings(booking.tenant).signing_pin),
                 },
                 context=self.get_serializer_context(),

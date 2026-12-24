@@ -1063,6 +1063,12 @@
         "pin": "Po podpisie odblokujesz ekran PIN-em salonu.",
         "password": "Po podpisie odblokujesz ekran swoim hasłem, bo salon nie ma jeszcze PIN-u.",
         "setPin": "Ustaw PIN"
+      },
+      "missing": {
+        "title": "Tej karty nie można jeszcze podpisać",
+        "text": "Karta używa danych salonu, których nikt nie wpisał: {{names}}. Bez nich klientka podpisałaby niepełną informację o danych.",
+        "fill": "Uzupełnij w SMS i e-mail › Ustawienia",
+        "ask": "Poproś osobę, która ma dostęp do SMS i e-mail › Ustawienia, żeby je uzupełniła."
       }
     },
     "checkout": {
@@ -2627,7 +2633,8 @@
     "preview": {
       "open": "Zobacz jak klientka",
       "title": "Podgląd karty",
-      "note": "Tak wygląda treść karty. Nic się tu nie zapisuje."
+      "note": "Tak wygląda treść karty. Nic się tu nie zapisuje.",
+      "missing": "brak: {{name}}"
     },
     "settings": {
       "title": "Przechowywanie kart i zapisów",
@@ -2635,7 +2642,7 @@
       "retention": "Czas przechowywania (lata)",
       "retentionHint": "Liczony od ostatniej wizyty klientki. Potwierdź go z prawnikiem.",
       "saved": "Zapisano ustawienia kart.",
-      "salonDataMissing": "Brakuje adresu lub telefonu salonu, a wspólna część kart ich używa. Uzupełnij je w SMS i e-mail › Ustawienia.",
+      "salonDataMissing": "Brakuje adresu lub telefonu salonu. Karty, które ich używają, można zatwierdzić i podpisać dopiero po ich uzupełnieniu.",
       "common": "Wspólna część każdej karty",
       "commonHint": "Początek każdej karty: informacja o danych i zgoda na zapisanie informacji o zdrowiu.",
       "commonEmpty": "Nie ma jeszcze wspólnej części. Bez niej klientki nie podpiszą karty.",
@@ -2656,6 +2663,13 @@
       "set": "Ustaw PIN",
       "change": "Zmień PIN",
       "saved": "Zapisano PIN salonu."
+    },
+    "placeholders": {
+      "salon": "nazwa salonu",
+      "adres_salonu": "adres salonu",
+      "telefon_salonu": "telefon salonu",
+      "zabieg": "zabieg",
+      "okres_przechowywania": "czas przechowywania"
     }
   },
   "permissions": {

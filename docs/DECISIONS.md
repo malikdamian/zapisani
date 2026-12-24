@@ -688,7 +688,8 @@ the forms are examples: the salon's own texts and a lawyer's check come before r
   answer needs attention, usually "yes", sometimes "no". "Don't know" on such a question always does.
 - Every form starts with the common part from Ustawienia: the privacy notice and a separate consent
   to store health information. Placeholders: {salon}, {adres_salonu}, {telefon_salonu}, {zabieg},
-  {okres_przechowywania}.
+  {okres_przechowywania}. A form cannot be approved or handed over while the address or phone it
+  uses is empty, because a signed form cannot be corrected.
 - A service has at most one consent template and one record template. A service that requires
   consent and has no template shows "brak wzoru" in the price list and never blocks a visit.
 - "Dodaj przykładowe wzory" loads four example forms (laser hair removal, RF microneedling, brows and

@@ -2,6 +2,8 @@ import {
   Alert,
   Checkbox,
   List,
+  Loader,
+  Mark,
   Modal,
   SegmentedControl,
   Stack,
@@ -15,7 +17,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { QuestionBlock } from '../../../api/generated/model'
 import { useTreatmentSettingsRetrieve } from '../../../api/generated/treatments/treatments'
-import { contentOf, fillText, type FormContent, lines } from './forms'
+import { contentOf, filledParts, type FormContent, lines, PLACEHOLDERS } from './forms'
 
 type Props = {
   opened: boolean
@@ -33,10 +35,18 @@ export function FormPreview({ opened, onClose, name, content, common = NOTHING }
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)')
   const settings = useTreatmentSettingsRetrieve({ query: { enabled: opened } })
+  const values = { ...settings.data?.placeholders, zabieg: name.toLocaleLowerCase('pl') }
   const fill = (text: string) =>
-    fillText(text, {
-      ...settings.data?.placeholders,
-      zabieg: name.toLocaleLowerCase('pl'),
+    filledParts(text, values).map((part, index) => {
+      if (!part.missing) return part.text
+      const known = PLACEHOLDERS.find((placeholder) => placeholder === part.text)
+      return (
+        <Mark key={index}>
+          {known
+            ? t('forms.preview.missing', { name: t(`forms.placeholders.${known}`) })
+            : `{${part.text}}`}
+        </Mark>
+      )
     })
   const statements = (of: FormContent) =>
     of.statements
@@ -68,6 +78,7 @@ export function FormPreview({ opened, onClose, name, content, common = NOTHING }
     >
       <Stack gap="lg">
         <Alert color="gray">{t('forms.preview.note')}</Alert>
+        {settings.isPending && <Loader size="sm" />}
         <Title order={3}>{name}</Title>
         {common.texts.map((block) => (
           <Text key={block.id}>{fill(block.text)}</Text>

@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { MissingSalonDataEnum } from './missingSalonDataEnum'
 import type { NeededForm } from './neededForm'
 import type { NullEnum } from './nullEnum'
 import type { SignedRow } from './signedRow'
@@ -19,6 +20,8 @@ export interface VisitForms {
   may_hand_over: boolean
   /** False when the address of the app is this computer, which a phone cannot open. */
   code_works: boolean
+  /** Used in the forms and empty, so they cannot be handed over yet. */
+  missing_salon_data: MissingSalonDataEnum[]
   /** Without the salon's PIN only a password unlocks this device after the client. */
   has_signing_pin: boolean
 }
