@@ -3,12 +3,20 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBlocker } from 'react-router'
 
+type Props = {
+  when: boolean
+  /** Also when only the part after "?" changes, for pages that keep the chosen item there. */
+  search?: boolean
+}
+
 /** Asks before leaving a page with unsaved changes, in the app and when the tab is closed. */
-export function UnsavedGuard({ when }: { when: boolean }) {
+export function UnsavedGuard({ when, search = false }: Props) {
   const { t } = useTranslation()
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      when && currentLocation.pathname !== nextLocation.pathname,
+      when &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        (search && currentLocation.search !== nextLocation.search)),
   )
 
   useEffect(() => {
