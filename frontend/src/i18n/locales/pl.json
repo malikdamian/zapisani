@@ -963,6 +963,36 @@
     "notifyClient": "Powiadom klientkę",
     "notifyClientHint": "Wiadomość o odwołaniu, kanałem z ustawień SMS i e-mail."
   },
+  "treatment": {
+    "title": "Zapis zabiegu",
+    "back": "Wróć do wizyty",
+    "add": "Zapisz zabieg",
+    "open": "Zapis zabiegu",
+    "loadFailed": "Nie udało się wczytać zapisu zabiegu.",
+    "forToday": "Na dziś, z zapisu {{day}}",
+    "settings": "Ustawienia",
+    "copy": "Skopiuj z poprzedniego",
+    "previously": "poprzednio: {{value}}",
+    "products": "Użyte preparaty",
+    "productsPlaceholder": "np. żel chłodzący, krem łagodzący",
+    "reaction": "Reakcja skóry",
+    "reactions": {
+      "none": "bez reakcji",
+      "slight_redness": "lekkie zaczerwienienie",
+      "strong_redness": "mocne zaczerwienienie",
+      "swelling": "obrzęk",
+      "other": "inna"
+    },
+    "notes": "Uwagi",
+    "nextTime": "Na następny raz",
+    "nextTimeHint": "Pokaże się na górze przy następnej wizycie.",
+    "saved": "Zapisano zabieg.",
+    "conflict": "Ktoś zapisał ten zabieg w międzyczasie. Twoje zmiany nie są zapisane i zostają na ekranie, dopóki nie otworzysz tamtej wersji.",
+    "showSaved": "Pokaż zapisaną wersję",
+    "closed": "Zabieg można zapisać od dnia wizyty, jeśli wizyta nie jest odwołana.",
+    "earlier": "Poprzednie zabiegi",
+    "noEarlier": "Nie ma jeszcze zapisów tego zabiegu."
+  },
   "checkout": {
     "title": "Rozlicz wizytę",
     "frontDeskTitle": "Nowa sprzedaż",

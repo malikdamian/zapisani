@@ -141,6 +141,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
       { path: 'to-close', allOf: ['close_visits'], anyOf: BOOKS_VISITS },
       async () => (await import('./pages/calendar/ToClosePage')).ToClosePage,
     ),
+    tabRoute(
+      { path: 'visits/:bookingId/treatment', allOf: ['treatment_records'] },
+      async () => (await import('./pages/calendar/treatment/TreatmentPage')).TreatmentPage,
+    ),
     {
       path: 'waitlist',
       lazy: {

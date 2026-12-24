@@ -176,7 +176,9 @@ class TreatmentRecord(TenantScopedModel):
     reaction = models.CharField(
         _("skin reaction"), max_length=20, choices=SkinReaction.choices, blank=True, default=""
     )
-    notes = models.TextField(_("notes"), max_length=2000, blank=True, default="")
+    notes = models.TextField(
+        pgettext_lazy("treatment", "notes"), max_length=2000, blank=True, default=""
+    )
     next_time = models.CharField(_("for the next time"), max_length=500, blank=True, default="")
     # Raised with every change; a correction that started from an older one is refused (ADR 008).
     version = models.PositiveIntegerField(_("version"), default=1)
