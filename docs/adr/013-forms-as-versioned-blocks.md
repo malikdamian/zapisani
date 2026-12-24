@@ -32,6 +32,9 @@ Option 3.
 
 - The `id` is unique in a template and stays the same in the next version. The same `id` in two
   templates means the same question, so a client with two services answers it once.
+- Two identifiers have a fixed meaning: `health_data` and `guardian_health_data`, the consents to
+  store health information. The common part cannot be published without both, and both are required.
+- Going back to the content in use drops the draft, so a draft always differs from it.
 - `match` marks the one field that tells records of the same template apart, e.g. the body area
   for laser. The previous record with the same value is shown first.
 - A signed form (`SignedForm`) stores the texts with the placeholders filled in, the answers, the

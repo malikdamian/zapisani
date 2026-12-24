@@ -74,7 +74,7 @@ class ServiceSerializer(TenantScopedModelSerializer[Service]):
                 "help_text": "Weeks until the client should come back; empty: no interval.",
             },
             "is_online_bookable": {"help_text": "Stored now, used by online booking (Phase 2)."},
-            "requires_consent": {"help_text": "Stored now, used by consent signing (Phase 2)."},
+            "requires_consent": {"help_text": "The client signs a consent form."},
             "external_id": {"help_text": "The code of the service in Beautymanago."},
         }
 

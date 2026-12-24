@@ -28,6 +28,7 @@
  * * `delete_bookings` - Delete visits made by mistake
  * * `manage_messaging` - Manage SMS and e-mail messages
  * * `remove_client_data` - Remove a client's personal data
+ * * `treatment_records` - See and write consent forms and treatment records
  */
 export type PermissionEnum = (typeof PermissionEnum)[keyof typeof PermissionEnum]
 
@@ -54,4 +55,5 @@ export const PermissionEnum = {
   delete_bookings: 'delete_bookings',
   manage_messaging: 'manage_messaging',
   remove_client_data: 'remove_client_data',
+  treatment_records: 'treatment_records',
 } as const

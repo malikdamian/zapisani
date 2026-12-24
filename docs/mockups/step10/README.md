@@ -20,7 +20,7 @@ and are not part of the app. The QR code is a drawing. Without a mockup: the com
 and the retention time in Ustawienia, record templates in the editor, and the section on the client
 card.
 
-`example-forms.pl.json` holds the example texts in the format of ADR 013. They come from general
+`backend/treatments/data/example-forms.pl.json` holds the example texts in the format of ADR 013. They come from general
 articles and are neither medical nor legal advice: the salon and a lawyer check them before anyone
 signs. In a question `flag` is the answer that needs attention; "nie wiem" on such a question
 always does.

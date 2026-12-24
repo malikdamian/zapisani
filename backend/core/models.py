@@ -193,6 +193,7 @@ class Perm(models.TextChoices):
     DELETE_BOOKINGS = "delete_bookings", _("Delete visits made by mistake")
     MANAGE_MESSAGING = "manage_messaging", _("Manage SMS and e-mail messages")
     REMOVE_CLIENT_DATA = "remove_client_data", _("Remove a client's personal data")
+    TREATMENT_RECORDS = "treatment_records", _("See and write consent forms and treatment records")
 
 
 # Defaults per role. A person's flags can differ through Membership.permission_overrides.

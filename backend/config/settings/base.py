@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "payroll",
     "reports",
     "messaging",
+    "treatments",
 ]
 
 MIDDLEWARE = [
@@ -182,6 +183,11 @@ SPECTACULAR_SETTINGS = {
         "PayrollStatusEnum": "payroll.models.PayrollStatus",
         "ReportPeriodEnum": "reports.reports.PeriodKind",
         "ReportKindEnum": "reports.api.ReportKind",
+        "FormKindEnum": "treatments.models.FormKind",
+        "FormFlagEnum": "treatments.blocks.Flag",
+        "AdviceTimeEnum": "treatments.blocks.AdviceTime",
+        "FormSignerEnum": "treatments.blocks.Signer",
+        "FieldValueEnum": "treatments.blocks.FieldValue",
     },
 }
 
