@@ -16,7 +16,8 @@ from core.api import HistoryViewSetMixin, TenantScopedModelSerializer, TenantSco
 from core.models import Perm, User
 from core.permissions import HasPerm, current_membership
 
-from .models import SignedForm, TreatmentDecision
+from .access import log_access
+from .models import AccessKind, SignedForm, TreatmentDecision
 from .signed_forms import Answer, decide, void_form
 from .templates_api import BLOCKS
 
@@ -123,7 +124,9 @@ class SignedFormViewSet(
     """Reading covers the visits a person sees and earlier forms of the same clients; deciding
     and voiding only the visits themselves."""
 
-    queryset = SignedForm.objects.select_related("handed_over_by", "decided_by", "voided_by")
+    queryset = SignedForm.objects.select_related(
+        "client__tenant", "handed_over_by", "decided_by", "voided_by"
+    )
     serializer_class = SignedFormSerializer
     permission_classes = [IsAuthenticated, HasPerm(Perm.TREATMENT_RECORDS)]
 
@@ -134,6 +137,13 @@ class SignedFormViewSet(
         if self.request.method in SAFE_METHODS:
             seen |= Q(client__in=visits.values("client"))
         return super().get_queryset().filter(seen)
+
+    def get_object(self) -> SignedForm:
+        # Every way to one form goes through here, its history too.
+        form = super().get_object()
+        user = current_membership(self.request).user
+        log_access(user, form.client, AccessKind.FORM, form=form)
+        return form
 
     def _shown(self, form: SignedForm) -> Response:
         return Response(self.get_serializer(self.get_queryset().get(pk=form.pk)).data)

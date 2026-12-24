@@ -168,6 +168,143 @@ export const useTreatmentRecordsCreate = <TError = ErrorType<TreatmentRecord>, T
 > => {
   return useMutation(getTreatmentRecordsCreateMutationOptions(options), queryClient)
 }
+export const getTreatmentRecordsRetrieveUrl = (id: number) => {
+  return `/api/treatment-records/${id}/`
+}
+
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ */
+export const treatmentRecordsRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<TreatmentRecord> => {
+  return apiFetch<TreatmentRecord>(getTreatmentRecordsRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getTreatmentRecordsRetrieveQueryKey = (id: number) => {
+  return [`/api/treatment-records/${id}/`] as const
+}
+
+export const getTreatmentRecordsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getTreatmentRecordsRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof treatmentRecordsRetrieve>>> = ({
+    signal,
+  }) => treatmentRecordsRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type TreatmentRecordsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof treatmentRecordsRetrieve>>
+>
+export type TreatmentRecordsRetrieveQueryError = ErrorType<unknown>
+
+/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+export function useTreatmentRecordsRetrieve<
+  TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof treatmentRecordsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+export function useTreatmentRecordsRetrieve<
+  TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof treatmentRecordsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+export function useTreatmentRecordsRetrieve<
+  TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+export function useTreatmentRecordsRetrieve<
+  TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getTreatmentRecordsRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getTreatmentRecordsPartialUpdateUrl = (id: number) => {
   return `/api/treatment-records/${id}/`
 }

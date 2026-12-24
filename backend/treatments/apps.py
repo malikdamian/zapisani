@@ -6,5 +6,5 @@ class TreatmentsConfig(AppConfig):
     verbose_name = "Treatments"
 
     def ready(self) -> None:
-        # Registers the hook that clears records when a client's data is removed.
-        from . import records  # noqa: F401
+        # Registers the hooks for merging clients and for removing a client's data.
+        from . import access, records, signed_forms  # noqa: F401

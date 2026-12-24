@@ -1,6 +1,7 @@
 from django.urls import path
 from rest_framework.routers import SimpleRouter
 
+from .client_api import AccessLogViewSet, ClientTreatmentsViewSet, HealthConsentViewSet
 from .records_api import TreatmentRecordViewSet
 from .signed_forms_api import SignedFormViewSet
 from .signing_api import SigningViewSet, VisitFormsViewSet
@@ -29,6 +30,21 @@ urlpatterns = [
         "bookings/<int:pk>/forms/cancel/",
         VisitFormsViewSet.as_view({"post": "cancel"}),
         name="visit-forms-cancel",
+    ),
+    path(
+        "clients/<int:pk>/treatments/",
+        ClientTreatmentsViewSet.as_view({"get": "show"}),
+        name="client-treatments",
+    ),
+    path(
+        "clients/<int:pk>/treatments/log/",
+        AccessLogViewSet.as_view({"get": "show"}),
+        name="client-treatments-log",
+    ),
+    path(
+        "clients/<int:pk>/health-consent/",
+        HealthConsentViewSet.as_view({"get": "show", "post": "withdraw"}),
+        name="client-health-consent",
     ),
     path("signing/current/", SigningViewSet.as_view({"get": "current"}), name="signing-current"),
     path("signing/open/", SigningViewSet.as_view({"post": "open"}), name="signing-open"),

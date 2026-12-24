@@ -18,6 +18,7 @@ from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.fields import Field
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import BasePermission, IsAuthenticated
@@ -41,7 +42,7 @@ from finance.exports import XLSX_TYPE, file_response
 from finance.recurring import tenant_today
 
 from .consents import record_consents
-from .data_copy import client_copy, copy_file_name
+from .data_copy import client_copy, copy_file_name, has_health_data
 from .exports import client_csv
 from .filters import ClientFilter
 from .merge import (
@@ -616,8 +617,20 @@ class ClientViewSet(
         permission_classes=[IsAuthenticated, HasPerm(Perm.EXPORT_DATA)],
     )
     def data_copy(self, request: Request, *args: Any, **kwargs: Any) -> HttpResponse:
-        """Everything the salon keeps about the client, as an XLSX file for her."""
+        """Everything the salon keeps about the client, as an XLSX file for her. With forms or
+        treatment records in it, it also needs ``treatment_records``."""
+        # Treatments depend on clients, so they are imported here, not at the top.
+        from treatments.access import log_access
+        from treatments.models import AccessKind
+
         client = self.get_object()
+        if has_health_data(client):
+            membership = current_membership(request)
+            if not membership.has_perm(Perm.TREATMENT_RECORDS):
+                raise PermissionDenied(
+                    _("The copy has health data. Ask someone who may open the client's forms.")
+                )
+            log_access(membership.user, client, AccessKind.COPY)
         return file_response(client_copy(client), name=copy_file_name(client), file_type="xlsx")
 
     @extend_schema(responses=RemovalStateSerializer)

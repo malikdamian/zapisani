@@ -500,6 +500,8 @@ def test_the_copy_has_everything_about_her(owner, zofia, salon):
         "Vouchery",
         "Karnety",
         "Wiadomości",
+        "Karty",
+        "Zapisy zabiegów",
     ]
     assert all(text in sheets["Dane"] for text in (PHONE, EMAIL, "lateks", "VIP", "05.06.1990"))
     assert "Marketing | tak" in sheets["Zgody"]

@@ -1,14 +1,14 @@
 """Treatment records in the visit (TRT-7), for whoever has ``treatment_records``: of the visits
-they see, with earlier records of the same client. No phone and no prices."""
+they see, with other records of the same clients only for reading. No phone and no prices."""
 
 from typing import Any
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.http import Http404
 from drf_spectacular.utils import extend_schema, extend_schema_field
-from rest_framework import serializers, status, viewsets
+from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -23,7 +23,8 @@ from core.api import (
 from core.models import Perm
 from core.permissions import HasPerm, current_membership
 
-from .models import FormVersion, SkinReaction, TreatmentRecord
+from .access import log_access
+from .models import AccessKind, FormVersion, SkinReaction, TreatmentRecord
 from .records import (
     TEXT_FIELDS,
     ItemRecords,
@@ -130,9 +131,12 @@ def _split(data: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, str]]
 class TreatmentRecordViewSet(
     TenantScopedViewSetMixin[TreatmentRecord],
     HistoryViewSetMixin[TreatmentRecord],
+    mixins.RetrieveModelMixin,
     viewsets.GenericViewSet[TreatmentRecord],
 ):
-    queryset = TreatmentRecord.objects.select_related("item__service", "item__staff_member")
+    queryset = TreatmentRecord.objects.select_related(
+        "item__service", "item__staff_member", "item__booking__client__tenant"
+    )
     serializer_class = TreatmentRecordSerializer
     permission_classes = [IsAuthenticated, HasPerm(Perm.TREATMENT_RECORDS)]
     pagination_class = None
@@ -142,7 +146,18 @@ class TreatmentRecordViewSet(
         return visible_visits(membership, Booking.objects.for_tenant(membership.tenant))
 
     def get_queryset(self) -> QuerySet[TreatmentRecord]:
-        return super().get_queryset().filter(item__booking__in=self._visits())
+        visits = self._visits()
+        seen = Q(item__booking__in=visits)
+        if self.request.method in SAFE_METHODS:
+            seen |= Q(item__booking__client__in=visits.values("client"))
+        return super().get_queryset().filter(seen)
+
+    def get_object(self) -> TreatmentRecord:
+        # Every way to one record goes through here, its history too.
+        record = super().get_object()
+        user = current_membership(self.request).user
+        log_access(user, record.item.booking.client, AccessKind.RECORD, record=record)
+        return record
 
     def _shown(self, record: TreatmentRecord, code: int = status.HTTP_200_OK) -> Response:
         shown = self.get_queryset().get(pk=record.pk)
@@ -199,10 +214,12 @@ class TreatmentRecordViewSet(
         booking = self._visits().filter(pk=query.validated_data["booking"].pk).first()
         if booking is None:
             raise Http404
+        rows = visit_records(booking)
+        if any(row.record or row.earlier for row in rows):
+            user = current_membership(request).user
+            log_access(user, booking.client, AccessKind.VISIT_RECORDS, booking=booking)
         context = self.get_serializer_context()
-        return Response(
-            [ItemRecordsSerializer(row, context=context).data for row in visit_records(booking)]
-        )
+        return Response([ItemRecordsSerializer(row, context=context).data for row in rows])
 
     @extend_schema(responses=serializers.ListSerializer(child=serializers.CharField()))
     @action(detail=False, methods=["get"])
