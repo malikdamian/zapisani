@@ -50,9 +50,39 @@ export function HandOverModal({ booking, forms, code, opened, onClose }: Props) 
             .filter(Boolean)
             .join(' · ')}
         </Text>
-        {touch ? ways.reverse() : ways}
+        {forms.missing_salon_data.length > 0 ? (
+          <SalonDataMissing names={forms.missing_salon_data} />
+        ) : touch ? (
+          ways.reverse()
+        ) : (
+          ways
+        )}
       </Stack>
     </Modal>
+  )
+}
+
+/** A signed form stays as it is, so nobody signs one with a gap in the privacy notice. */
+function SalonDataMissing({ names }: { names: VisitForms['missing_salon_data'] }) {
+  const { t } = useTranslation()
+  const me = useCurrentUser()
+  return (
+    <Alert color="orange" title={t('visitForms.handOver.missing.title')}>
+      <Stack gap="xs">
+        <Text size="sm">
+          {t('visitForms.handOver.missing.text', {
+            names: names.map((name) => t(`forms.placeholders.${name}`)).join(', '),
+          })}
+        </Text>
+        {me.permissions.includes('manage_messaging') ? (
+          <Anchor component={Link} to="/messages/settings" size="sm">
+            {t('visitForms.handOver.missing.fill')}
+          </Anchor>
+        ) : (
+          <Text size="sm">{t('visitForms.handOver.missing.ask')}</Text>
+        )}
+      </Stack>
+    </Alert>
   )
 }
 

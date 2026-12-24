@@ -204,7 +204,18 @@ export function consentGap(
   return template.current ? undefined : 'notApproved'
 }
 
-/** Fills the placeholders in; an unknown or empty one stays visible as {name}. */
-export function fillText(text: string, values: Partial<Record<string, string>>): string {
-  return text.replace(/\{([^{}]*)\}/g, (whole, name: string) => values[name] || whole)
+/** The text with its placeholders filled in, cut where one is ``missing``: unknown or empty. */
+export function filledParts(
+  text: string,
+  values: Partial<Record<string, string>>,
+): { text: string; missing: boolean }[] {
+  // A pattern with a group keeps the placeholders in the result, at every second place.
+  return text
+    .split(/\{([^{}]*)\}/)
+    .map((part, index) =>
+      index % 2 === 0
+        ? { text: part, missing: false }
+        : { text: values[part] || part, missing: !values[part] },
+    )
+    .filter((part) => part.text)
 }

@@ -64,6 +64,7 @@ export function VisitForms({ booking }: { booking: Booking }) {
   if (!forms.data) return <Skeleton h={64} />
 
   const { needed, signed, waiting, may_hand_over: mayHandOver, code_works: codeWorks } = forms.data
+  const { missing_salon_data: missingData } = forms.data
   const names = needed.map((form) => form.name).join(', ')
   const previous = needed.map((form) => form.previous_on).find(Boolean)
   const today = isSigningDay(booking)
@@ -129,7 +130,7 @@ export function VisitForms({ booking }: { booking: Booking }) {
               onClick={() => {
                 setHandingOver(true)
                 // On a computer the client has no use for this device, so the code is there at once.
-                if (!touch && codeWorks) code.request()
+                if (!touch && codeWorks && missingData.length === 0) code.request()
               }}
             >
               {t('visitForms.sign')}

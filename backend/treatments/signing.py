@@ -18,6 +18,7 @@ from bookings.models import Booking
 from bookings.visits import visit_day
 from core.models import Membership, Perm, Tenant
 from finance.recurring import tenant_today
+from messaging.rendering import empty_variables_text
 
 from .models import (
     FormKind,
@@ -28,7 +29,12 @@ from .models import (
     SigningSession,
     SigningStatus,
 )
-from .templates import current_version, treatment_settings, versions_in_use
+from .templates import (
+    current_version,
+    missing_salon_data,
+    treatment_settings,
+    versions_in_use,
+)
 
 SIGNING_TIME = dt.timedelta(minutes=30)
 PIN_TRIES = 5
@@ -64,6 +70,14 @@ def needed_versions(booking: Booking) -> list[FormVersion]:
     day = visit_day(booking)
     found = {versions[service].pk: versions[service] for service in services if service in versions}
     return [v for v in found.values() if first_approved_on(v, booking.tenant) <= day]
+
+
+def missing_for_client(tenant: Tenant, versions: Iterable[FormVersion]) -> list[str]:
+    """The salon's data that these forms or their common part use and nobody filled in."""
+    versions = list(versions)
+    if versions and (common := common_version(tenant)):
+        versions.insert(0, common)
+    return missing_salon_data(tenant, [block for v in versions for block in v.blocks])
 
 
 def valid_forms(booking: Booking) -> list[SignedForm]:
@@ -123,6 +137,8 @@ def hand_over(membership: Membership, booking: Booking, mode: str) -> tuple[Sign
         raise ValidationError(
             {"detail": _("Approve the common part of the forms in the settings first.")}
         )
+    if missing := missing_for_client(booking.tenant, versions):
+        raise ValidationError({"detail": empty_variables_text(missing)})
     _close_waiting(booking)
     token = secrets.token_urlsafe(32) if mode == SigningMode.CODE else ""
     session = SigningSession.objects.create(

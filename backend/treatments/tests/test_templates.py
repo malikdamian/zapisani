@@ -299,6 +299,22 @@ def test_common_part_needs_both_consents_to_store_health_information(owner, add_
     assert "zgód na zapisanie informacji o zdrowiu" in problems(publish(owner, template))[0]
 
 
+def test_a_text_that_uses_empty_salon_data_is_not_approved(owner, fill_salon_data, add_template):
+    text = {"type": "text", "id": "privacy", "text": "Dane ma {salon}, {adres_salonu}."}
+    template = add_template(
+        kind="common", name="Wspólna część", blocks=[text, HEALTH, GUARDIAN_HEALTH]
+    )
+
+    response = publish(owner, template)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Brak w ustawieniach wiadomości: adres salonu."
+
+    fill_salon_data(phone="")
+
+    assert publish(owner, template).status_code == 200
+
+
 def test_common_part_with_both_consents_is_approved(add_template):
     template = add_template(
         kind="common", name="Wspólna część", blocks=[HEALTH, GUARDIAN_HEALTH], published=True
@@ -392,7 +408,8 @@ def test_examples_are_drafts_marked_as_examples(owner):
     assert all(template["is_example"] and not template["current"] for template in templates)
 
 
-def test_every_example_can_be_approved(owner):
+def test_every_example_can_be_approved(owner, fill_salon_data):
+    fill_salon_data()
     for template in owner.post(LOAD).json():
         approved = publish(owner, template)
         assert approved.status_code == 200, approved.json()

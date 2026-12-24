@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from bookings.models import Booking, BookingItem, BookingStatus
 from clients.models import Client
+from messaging.templates import messaging_settings
 from services.models import Service, ServiceCategory
 from staff.models import StaffMember
 
@@ -64,6 +65,18 @@ def price_list(tenant_a):
 @pytest.fixture
 def owner(api_client_for, tenant_a):
     return api_client_for(tenant_a)
+
+
+@pytest.fixture
+def fill_salon_data(tenant_a):
+    """The address and phone of the salon, which the forms can use."""
+
+    def fill(address="Lipowa 1, Kraków", phone="221234567"):
+        settings = messaging_settings(tenant_a)
+        settings.salon_address, settings.salon_phone = address, phone
+        settings.save()
+
+    return fill
 
 
 @pytest.fixture
