@@ -46,6 +46,7 @@ class ClientFormRowSerializer(TenantScopedModelSerializer[SignedForm]):
             "needs_check",
             "decision",
             "voided_at",
+            "sealed_until",
         ]
         read_only_fields = fields
 
@@ -134,6 +135,8 @@ class ClientTreatmentsViewSet(TenantScopedViewSetMixin[Client], viewsets.Generic
     def show(self, request: Request, *args: Any, **kwargs: Any) -> Response:
         client = self.get_object()
         forms = SignedForm.objects.filter(client=client).select_related("version__template")
+        if not current_membership(request).has_perm(Perm.REMOVE_CLIENT_DATA):
+            forms = forms.filter(sealed_at=None)
         records = TreatmentRecord.objects.filter(item__booking__client=client).select_related(
             "item__service", "item__staff_member"
         )

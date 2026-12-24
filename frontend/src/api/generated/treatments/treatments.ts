@@ -20,7 +20,12 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query'
 
-import type { PatchedTreatmentSettingsRequest, TreatmentSettings } from '../model'
+import type {
+  EraseRequest,
+  PatchedTreatmentSettingsRequest,
+  Retention,
+  TreatmentSettings,
+} from '../model'
 
 import { apiFetch } from '../../client'
 import type { ErrorType } from '../../client'
@@ -77,6 +82,220 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result
 }
 
+export const getTreatmentsRetentionRetrieveUrl = () => {
+  return `/api/treatments/retention/`
+}
+
+/**
+ * ``treatments/retention/``.
+ */
+export const treatmentsRetentionRetrieve = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Retention> => {
+  return apiFetch<Retention>(getTreatmentsRetentionRetrieveUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getTreatmentsRetentionRetrieveQueryKey = () => {
+  return [`/api/treatments/retention/`] as const
+}
+
+export const getTreatmentsRetentionRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getTreatmentsRetentionRetrieveQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>> = ({
+    signal,
+  }) => treatmentsRetentionRetrieve({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TreatmentsRetentionRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>
+>
+export type TreatmentsRetentionRetrieveQueryError = ErrorType<unknown>
+
+/** ``treatments/retention/``. */
+export function useTreatmentsRetentionRetrieve<
+  TData = Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``treatments/retention/``. */
+export function useTreatmentsRetentionRetrieve<
+  TData = Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``treatments/retention/``. */
+export function useTreatmentsRetentionRetrieve<
+  TData = Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``treatments/retention/``. */
+export function useTreatmentsRetentionRetrieve<
+  TData = Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getTreatmentsRetentionRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getTreatmentsRetentionEraseUrl = () => {
+  return `/api/treatments/retention/`
+}
+
+/**
+ * Deletes one client's forms and records that are past their time, with the files and
+ * the change history. What is still inside the time stays.
+ */
+export const treatmentsRetentionErase = async (
+  eraseRequest: EraseRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Retention> => {
+  return apiFetch<Retention>(getTreatmentsRetentionEraseUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(eraseRequest),
+  })
+}
+
+export const getTreatmentsRetentionEraseMutationKey = () => ['treatmentsRetentionErase'] as const
+
+export const getTreatmentsRetentionEraseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof treatmentsRetentionErase>>,
+    TError,
+    TreatmentsRetentionEraseMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof treatmentsRetentionErase>>,
+  TError,
+  TreatmentsRetentionEraseMutationVariables,
+  TContext
+> => {
+  const mutationKey = getTreatmentsRetentionEraseMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof treatmentsRetentionErase>>,
+    TreatmentsRetentionEraseMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return treatmentsRetentionErase(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type TreatmentsRetentionEraseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof treatmentsRetentionErase>>
+>
+export type TreatmentsRetentionEraseMutationBody = EraseRequest
+export type TreatmentsRetentionEraseMutationError = ErrorType<unknown>
+export type TreatmentsRetentionEraseMutationVariables = { data: EraseRequest }
+
+/**
+ * Deletes one client's forms and records that are past their time, with the files and
+ * the change history. What is still inside the time stays.
+ */
+export const useTreatmentsRetentionErase = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof treatmentsRetentionErase>>,
+      TError,
+      TreatmentsRetentionEraseMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof treatmentsRetentionErase>>,
+  TError,
+  TreatmentsRetentionEraseMutationVariables,
+  TContext
+> => {
+  return useMutation(getTreatmentsRetentionEraseMutationOptions(options), queryClient)
+}
 export const getTreatmentSettingsRetrieveUrl = () => {
   return `/api/treatments/settings/`
 }

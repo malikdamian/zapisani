@@ -431,6 +431,13 @@ class RemovalStateSerializer(serializers.Serializer[RemovalState]):
         help_text="Names of karnety with treatments left: a warning, nobody will find them by "
         "her name.",
     )
+    sealed_forms = serializers.IntegerField(
+        help_text="Signed forms still inside the retention time: they stay, sealed."
+    )
+    sealed_until = serializers.DateField(allow_null=True)
+    birth_date_needed = serializers.BooleanField(
+        help_text="It stops the removal: she signed as a minor and the card has no birthday."
+    )
 
 
 class RemovalSerializer(serializers.Serializer[None]):

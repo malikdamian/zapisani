@@ -414,7 +414,7 @@ class TestUnder18:
 def hand_over_again(client, booking):
     """The login is still locked to the first form, so the lock goes first."""
     session = client.session
-    session.pop("signing_session")
+    session.pop("signing_session", None)
     session.save()
     assert hand_over(client, booking).status_code == 200
 
@@ -531,7 +531,7 @@ class TestTheStateOfTheVisit:
 
         row = reception.get(forms_url(visit)).json()["signed"][0]
 
-        assert set(row) == {"id", "name", "signed_at", "needs_check", "decision"}
+        assert set(row) == {"id", "name", "signed_at", "needs_check", "decision", "sealed_until"}
 
 
 class TestWhoReadsTheAnswers:
