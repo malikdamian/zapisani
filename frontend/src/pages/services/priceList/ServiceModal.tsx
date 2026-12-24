@@ -31,8 +31,10 @@ import {
   useServicesCreate,
   useServicesPartialUpdate,
 } from '../../../api/generated/services/services'
+import { useCurrentUser } from '../../../auth/useMe'
 import { amountInputValue, parseAmount, toCents } from '../../../lib/money'
 import { StickyFooter } from '../../../components/StickyFooter'
+import { ServiceCareSet } from '../../messages/care/ServiceCareSet'
 import { isReturnWeeks, MAX_RETURN_WEEKS } from './priceList'
 import { useRefreshPriceList } from './queries'
 
@@ -171,6 +173,7 @@ type FormProps = Omit<Props, 'opened' | 'onClose'> & { onDone: () => void }
 
 function ServiceForm({ service, category, categories, stationTypes, onDone }: FormProps) {
   const { t } = useTranslation()
+  const me = useCurrentUser()
   const refresh = useRefreshPriceList()
   const schema = useSchema()
   const form = useForm({
@@ -353,6 +356,9 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
           error={errors.description?.message}
         />
         <Checkbox label={t('services.form.consent')} {...form.register('requires_consent')} />
+        {service && me.permissions.includes('manage_messaging') && (
+          <ServiceCareSet service={service.id} />
+        )}
         <StickyFooter justify="flex-end">
           <Button variant="default" onClick={onDone}>
             {t('common.cancel')}

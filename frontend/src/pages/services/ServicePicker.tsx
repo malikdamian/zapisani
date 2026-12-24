@@ -1,22 +1,22 @@
 import { Accordion, Badge, Checkbox, Group, Loader, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
-import type { FormTemplate } from '../../../api/generated/model'
-import { useServicesCategoriesList } from '../../../api/generated/services/services'
-import { takenServices, toggleCategory } from './forms'
+import { useServicesCategoriesList } from '../../api/generated/services/services'
+import { toggleCategory } from './forms/forms'
 
 type Props = {
-  template: FormTemplate
-  templates: readonly FormTemplate[]
   selected: ReadonlySet<number>
+  /** Services that cannot be ticked, with the name of what has them. */
+  taken: ReadonlyMap<number, string>
+  /** E.g. "Ma już wzór: Karta laser". */
+  takenLabel: (name: string) => string
   onChange: (selected: Set<number>) => void
 }
 
-/** Which services use the form; a service has one form of each kind. */
-export function FormServices({ template, templates, selected, onChange }: Props) {
+/** Ticks services by category, for things a service can have only one of. */
+export function ServicePicker({ selected, taken, takenLabel, onChange }: Props) {
   const { t } = useTranslation()
   const categories = useServicesCategoriesList()
-  const taken = takenServices(template, templates)
   if (categories.isPending) return <Loader size="sm" />
   if (!categories.data) {
     return (
@@ -28,7 +28,7 @@ export function FormServices({ template, templates, selected, onChange }: Props)
   const shown = categories.data
     .map((category) => ({
       category,
-      // An archived service stays visible only in the form that has it.
+      // An archived service stays visible only where it is ticked.
       services: category.services.filter(
         (service) => !service.is_archived || selected.has(service.id),
       ),
@@ -80,9 +80,7 @@ export function FormServices({ template, templates, selected, onChange }: Props)
                     key={service.id}
                     label={service.name}
                     description={
-                      taken.has(service.id)
-                        ? t('forms.takenBy', { name: taken.get(service.id) })
-                        : undefined
+                      taken.has(service.id) ? takenLabel(taken.get(service.id)!) : undefined
                     }
                     disabled={taken.has(service.id)}
                     checked={selected.has(service.id)}

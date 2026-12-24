@@ -3,7 +3,6 @@ import {
   Badge,
   Box,
   Button,
-  Checkbox,
   Group,
   NavLink,
   Paper,
@@ -12,14 +11,13 @@ import {
   Stack,
   Switch,
   Text,
-  Textarea,
   TextInput,
   Title,
 } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { apiErrorMessages } from '../../../api/client'
@@ -33,9 +31,7 @@ import {
   useMessagingTemplatesPreviewCreate,
 } from '../../../api/generated/messaging/messaging'
 import type { Preview } from '../../../api/generated/model'
-import { formatMoney } from '../../../lib/format'
 import {
-  insertVariable,
   inUse,
   RESIGNATION,
   type Settings,
@@ -44,7 +40,9 @@ import {
   type TemplateKind,
   variablesOf,
 } from '../messaging'
+import { SmsCounter } from '../SmsCounter'
 import { TestMessageModal } from '../TestMessageModal'
+import { VariableTextarea } from '../VariableTextarea'
 
 type Channel = 'sms' | 'email'
 
@@ -181,7 +179,6 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
   const [text, setText] = useState(template.text)
   const [subject, setSubject] = useState(template.subject)
   const [testing, setTesting] = useState(false)
-  const textarea = useRef<HTMLTextAreaElement>(null)
   const refreshTemplates = () =>
     queryClient.invalidateQueries({ queryKey: getMessagingTemplatesListQueryKey() })
   const save = useMessagingTemplatesPartialUpdate({
@@ -214,20 +211,6 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
     for (const item of [template, other]) {
       if (item) toggle.mutate({ id: item.id, data: { is_enabled: on } })
     }
-  }
-  const insert = (variable: string) => {
-    const field = textarea.current
-    const result = insertVariable(
-      text,
-      variable,
-      field?.selectionStart ?? text.length,
-      field?.selectionEnd ?? text.length,
-    )
-    setText(result.text)
-    requestAnimationFrame(() => {
-      field?.focus()
-      field?.setSelectionRange(result.cursor, result.cursor)
-    })
   }
 
   return (
@@ -270,36 +253,15 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
               onChange={(event) => setSubject(event.currentTarget.value)}
             />
           )}
-          <Textarea
-            ref={textarea}
+          <VariableTextarea
             label={t('messaging.templates.text')}
-            autosize
             minRows={channel === 'email' ? 8 : 4}
             value={text}
             error={errors.fields.text}
-            onChange={(event) => setText(event.currentTarget.value)}
+            onChange={setText}
+            variables={variablesOf(template.kind)}
+            note={isReturn && t('messaging.templates.lastLine', { line: RESIGNATION })}
           />
-          {isReturn && (
-            <Text size="sm" c="dimmed">
-              {t('messaging.templates.lastLine', { line: RESIGNATION })}
-            </Text>
-          )}
-          <Group gap={6}>
-            <Text size="xs" c="dimmed">
-              {t('messaging.templates.insert')}
-            </Text>
-            {variablesOf(template.kind).map((variable) => (
-              <Button
-                key={variable}
-                size="compact-xs"
-                radius="xl"
-                variant="light"
-                onClick={() => insert(variable)}
-              >
-                {`{${variable}}`}
-              </Button>
-            ))}
-          </Group>
           {channel === 'sms' && (
             <SmsCounter
               preview={preview.data}
@@ -397,68 +359,6 @@ function usePreview(
   }, [debounced, mutate, t])
 
   return { data, error }
-}
-
-type CounterProps = {
-  preview: Preview | undefined
-  settings: Settings
-  /** What makes the longest text, e.g. "długie imię i dwie usługi". */
-  longestCase: string
-  onStrip: (strip: boolean) => void
-}
-
-function SmsCounter({ preview, settings, longestCase, onStrip }: CounterProps) {
-  const { t } = useTranslation()
-  const sample = preview?.sample.sms
-  const longest = preview?.longest.sms
-  const warning = !sample
-    ? undefined
-    : !settings.strip_diacritics && sample.parts > 1
-      ? t('messaging.templates.polishLetters', { count: sample.parts })
-      : longest && longest.parts > 1
-        ? t('messaging.templates.longest', { count: longest.parts })
-        : undefined
-
-  return (
-    <Stack gap={6}>
-      {sample && (
-        <Group gap="sm">
-          <Badge size="lg" variant="light" color={sample.parts > 1 ? 'orange' : 'green'} tt="none">
-            {t('messaging.templates.count', {
-              characters: sample.characters,
-              parts: sample.parts,
-              cost: formatMoney(sample.cost),
-            })}
-          </Badge>
-          {longest && (
-            <Text size="sm" c="dimmed">
-              {t('messaging.templates.longestCount', {
-                longest: longestCase,
-                characters: longest.characters,
-                parts: longest.parts,
-              })}
-            </Text>
-          )}
-        </Group>
-      )}
-      <Checkbox
-        size="xs"
-        label={t('messaging.templates.strip')}
-        checked={settings.strip_diacritics}
-        onChange={(event) => onStrip(event.currentTarget.checked)}
-      />
-      {sample && sample.unicode_characters.length > 0 && (
-        <Text size="xs" c="orange.8">
-          {t('messaging.templates.unicode', { characters: sample.unicode_characters.join(' ') })}
-        </Text>
-      )}
-      {warning && (
-        <Alert color="orange" p="xs">
-          {warning}
-        </Alert>
-      )}
-    </Stack>
-  )
 }
 
 type PhoneProps = { channel: Channel; preview: Preview | undefined; settings: Settings }

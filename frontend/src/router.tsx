@@ -231,6 +231,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
           async () => (await import('./pages/messages/templates/TemplatesPage')).TemplatesPage,
         ),
         tabRoute(
+          messagesTabs.care,
+          async () => (await import('./pages/messages/care/CarePage')).CarePage,
+        ),
+        tabRoute(
           messagesTabs.settings,
           async () =>
             (await import('./pages/messages/settings/MessagingSettingsPage')).MessagingSettingsPage,
