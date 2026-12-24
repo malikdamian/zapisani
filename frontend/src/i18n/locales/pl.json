@@ -1658,6 +1658,9 @@
       "karnet_other": "karnet: zostało {{count}} z {{total}}",
       "sms": {
         "available": "Można wysłać",
+        "planned": "Wyjdzie {{date}}",
+        "scheduled": "Czeka na wysłanie",
+        "sent": "Wysłany {{date}}",
         "no_consent": "Brak zgody na promocje",
         "no_phone": "Brak telefonu",
         "recent_campaign": "Promocja wysłana {{date}}",
@@ -2973,7 +2976,8 @@
       "moved": "Zmiana terminu",
       "cancelled": "Odwołanie",
       "confirmation": "Potwierdzenie",
-      "freed_time": "Zwolniony termin"
+      "freed_time": "Zwolniony termin",
+      "return_visit": "Czas na kolejną wizytę"
     },
     "channels": {
       "sms": "SMS",
@@ -3155,7 +3159,8 @@
       "confirmation": "Potwierdzenie",
       "freed_time": "Zwolniony termin",
       "manual": "Wiadomość",
-      "campaign": "Promocja"
+      "campaign": "Promocja",
+      "return_visit": "Czas na kolejną wizytę"
     },
     "statuses": {
       "scheduled": "zaplanowane",

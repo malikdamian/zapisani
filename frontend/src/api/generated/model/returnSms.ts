@@ -9,7 +9,7 @@ import type { ReturnSmsStateEnum } from './returnSmsStateEnum'
 export interface ReturnSms {
   state: ReturnSmsStateEnum
   /**
-   * When the promotion went or will go.
+   * When this SMS or the promotion went or will go.
    * @nullable
    */
   at: string | null

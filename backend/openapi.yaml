@@ -3962,6 +3962,7 @@ paths:
             - manual
             - moved
             - reminder
+            - return_visit
         description: |-
           * `reminder` - Reminder
           * `after_visit` - After the visit
@@ -3971,6 +3972,7 @@ paths:
           * `freed_time` - Freed time
           * `manual` - Manual message
           * `campaign` - Promotion
+          * `return_visit` - Time for the next visit
         explode: true
         style: form
       - name: page
@@ -4094,6 +4096,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LogMessage'
+          description: ''
+  /api/messaging/returns/{client_id}/:
+    get:
+      operationId: messaging_returns_retrieve
+      description: The SMS that would go to a client of the list.
+      parameters:
+      - in: path
+        name: client_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnPreview'
+          description: ''
+    post:
+      operationId: messaging_returns_create
+      description: Sends it now, or plans it for the end of the quiet hours.
+      parameters:
+      - in: path
+        name: client_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitMessage'
+          description: ''
+  /api/messaging/returns/summary/:
+    get:
+      operationId: messaging_returns_summary_retrieve
+      description: The invitations of the last 30 days and the clients who booked
+        after them.
+      tags:
+      - messaging
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnSmsSummary'
           description: ''
   /api/messaging/send/:
     post:
@@ -12780,6 +12839,7 @@ components:
       - freed_time
       - manual
       - campaign
+      - return_visit
       type: string
       description: |-
         * `reminder` - Reminder
@@ -12790,6 +12850,7 @@ components:
         * `freed_time` - Freed time
         * `manual` - Manual message
         * `campaign` - Promotion
+        * `return_visit` - Time for the next visit
     MessageStatusEnum:
       enum:
       - scheduled
@@ -12848,6 +12909,7 @@ components:
       - cancelled
       - confirmation
       - freed_time
+      - return_visit
       type: string
       description: |-
         * `reminder` - Reminder
@@ -12856,6 +12918,7 @@ components:
         * `cancelled` - Cancelled visit
         * `confirmation` - Confirmation
         * `freed_time` - Freed time
+        * `return_visit` - Time for the next visit
     MessagingSettings:
       type: object
       description: |-
@@ -12910,6 +12973,13 @@ components:
           maximum: 28
           minimum: 0
           title: Days before the next visit is due
+        return_enabled:
+          type: boolean
+          title: Invite clients to the next visit
+        return_send_time:
+          type: string
+          format: time
+          title: Invitation hour
         quiet_hours_start:
           type: string
           format: time
@@ -14889,6 +14959,13 @@ components:
           maximum: 28
           minimum: 0
           title: Days before the next visit is due
+        return_enabled:
+          type: boolean
+          title: Invite clients to the next visit
+        return_send_time:
+          type: string
+          format: time
+          title: Invitation hour
         quiet_hours_start:
           type: string
           format: time
@@ -16417,6 +16494,21 @@ components:
     PreviewInputRequest:
       type: object
       properties:
+        kind:
+          default: ''
+          description: |-
+            The template's kind: return_visit has fewer variables and a fixed last line.
+
+            * `reminder` - Reminder
+            * `after_visit` - After the visit
+            * `moved` - Moved visit
+            * `cancelled` - Cancelled visit
+            * `confirmation` - Confirmation
+            * `freed_time` - Freed time
+            * `return_visit` - Time for the next visit
+          oneOf:
+          - $ref: '#/components/schemas/MessageTemplateKindEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         channel:
           $ref: '#/components/schemas/ConsentChannelEnum'
         subject:
@@ -16994,6 +17086,38 @@ components:
           maxLength: 500
       required:
       - client
+    ReturnPreview:
+      type: object
+      properties:
+        text:
+          type: string
+          description: As it goes, with the line about resigning.
+        sms:
+          $ref: '#/components/schemas/SmsCount'
+        to:
+          type: string
+          description: Her phone; empty when the SMS cannot go to her.
+        problem:
+          type: string
+          description: Why it cannot go; empty when it can.
+        recent_promotion_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'She has a promotion within the salon''s limit of days: only
+            a warning.'
+        goes_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'In the quiet hours: when it will go. Empty: now.'
+      required:
+      - goes_at
+      - problem
+      - recent_promotion_at
+      - sms
+      - text
+      - to
     ReturnSms:
       type: object
       properties:
@@ -17003,22 +17127,40 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: When the promotion went or will go.
+          description: When this SMS or the promotion went or will go.
       required:
       - at
       - state
     ReturnSmsStateEnum:
       enum:
       - available
+      - planned
+      - scheduled
+      - sent
       - no_consent
       - no_phone
       - recent_campaign
       type: string
       description: |-
         * `available` - Can be sent
+        * `planned` - Will be sent automatically
+        * `scheduled` - Waiting to be sent
+        * `sent` - Was sent
         * `no_consent` - No marketing consent
         * `no_phone` - No phone number
         * `recent_campaign` - Had a promotion recently
+    ReturnSmsSummary:
+      type: object
+      properties:
+        sent:
+          type: integer
+          description: SMS of the last 30 days.
+        booked:
+          type: integer
+          description: Clients who got a visit within 14 days after the SMS.
+      required:
+      - booked
+      - sent
     Revenue:
       type: object
       description: |-
@@ -18000,7 +18142,7 @@ components:
             * `confirmation` - Confirmation
             * `freed_time` - Freed time
           oneOf:
-          - $ref: '#/components/schemas/MessageTemplateKindEnum'
+          - $ref: '#/components/schemas/TemplateEnum'
           - $ref: '#/components/schemas/BlankEnum'
       required:
       - channel
@@ -18934,6 +19076,22 @@ components:
       - name
       - payment_method
       - vat_rate
+    TemplateEnum:
+      enum:
+      - reminder
+      - after_visit
+      - moved
+      - cancelled
+      - confirmation
+      - freed_time
+      type: string
+      description: |-
+        * `reminder` - Reminder
+        * `after_visit` - After the visit
+        * `moved` - Moved visit
+        * `cancelled` - Cancelled visit
+        * `confirmation` - Confirmation
+        * `freed_time` - Freed time
     TenantSummary:
       type: object
       properties:
@@ -18960,6 +19118,11 @@ components:
     TestMessageInputRequest:
       type: object
       properties:
+        kind:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/MessageTemplateKindEnum'
+          - $ref: '#/components/schemas/BlankEnum'
         channel:
           $ref: '#/components/schemas/ConsentChannelEnum'
         subject:

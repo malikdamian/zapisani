@@ -31,6 +31,8 @@ VARIABLES = (
 )
 # A campaign is not about a visit.
 CAMPAIGN_VARIABLES = ("imie", "salon", "telefon_salonu", "adres_salonu")
+# The invitation to the next visit names the service; that visit has no day or hour yet.
+RETURN_VARIABLES = ("imie", "usluga", "salon", "telefon_salonu", "adres_salonu")
 # The variables that come from the message settings, with their fields.
 SETTINGS_VARIABLES = {
     "telefon_salonu": "salon_phone",
@@ -143,9 +145,11 @@ def sample_values(tenant: Tenant, settings: MessagingSettings) -> dict[str, str]
     return {**SAMPLE_VISIT, **salon_values(tenant, settings)}
 
 
-def longest_values(tenant: Tenant, settings: MessagingSettings) -> dict[str, str]:
+def longest_values(
+    tenant: Tenant, settings: MessagingSettings, services_count: int = 2
+) -> dict[str, str]:
     """The longest text a template can make in this salon: its longest first names and a visit
-    with its two longest services, on a day with the longest name."""
+    with its two longest services (``services_count``), on a day with the longest name."""
     clients = Client.objects.for_tenant(tenant)
     staff = StaffMember.objects.for_tenant(tenant).filter(is_active=True)
     services = Service.objects.for_tenant(tenant).filter(is_archived=False)
@@ -154,7 +158,8 @@ def longest_values(tenant: Tenant, settings: MessagingSettings) -> dict[str, str
         "imie": _longest(clients, "first_name") or LONGEST_FALLBACK["imie"],
         "data": "czw 22.12",
         "godzina": "10:30",
-        "usluga": joined(_longest_values(services, "name", 2)) or LONGEST_FALLBACK["usluga"],
+        "usluga": joined(_longest_values(services, "name", services_count))
+        or LONGEST_FALLBACK["usluga"],
         "pracownica": _longest(staff, "first_name") or LONGEST_FALLBACK["pracownica"],
     }
 

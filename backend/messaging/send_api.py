@@ -20,7 +20,7 @@ from staff.models import StaffMember
 
 from .api import SmsCountSerializer, check_variables, sms_count_data
 from .manual import Draft, Offer, check_may_send, preview, send, template_text
-from .models import TEMPLATE_KIND_CHOICES, Channel, Message
+from .models import VISIT_TEMPLATE_KIND_CHOICES, Channel, Message
 from .recipients import has_consent
 from .templates import DEFAULTS, messaging_settings
 from .visits_api import VisitMessageSerializer
@@ -81,7 +81,7 @@ class DraftSerializer(TenantScopedSerializer[None]):
 
 class SendPreviewInputSerializer(DraftSerializer):
     template = serializers.ChoiceField(
-        choices=TEMPLATE_KIND_CHOICES,
+        choices=VISIT_TEMPLATE_KIND_CHOICES,
         required=False,
         allow_blank=True,
         default="",

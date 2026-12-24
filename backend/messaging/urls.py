@@ -10,6 +10,7 @@ from .api import (
 from .campaigns_api import CampaignViewSet
 from .log_api import MessageViewSet, MessagingSummaryView
 from .reports import DeliveryReportView
+from .returns_api import ReturnSmsSummaryView, ReturnSmsView
 from .send_api import ClientMessagesView, SendPreviewView, SendView
 from .visits_api import AfterVisitActionView, VisitMessagesView
 
@@ -29,6 +30,16 @@ urlpatterns = [
     path("messaging/test/", MessagingTestView.as_view(), name="messaging-test"),
     path("messaging/send/", SendView.as_view(), name="messaging-send"),
     path("messaging/send/preview/", SendPreviewView.as_view(), name="messaging-send-preview"),
+    path(
+        "messaging/returns/summary/",
+        ReturnSmsSummaryView.as_view(),
+        name="messaging-returns-summary",
+    ),
+    path(
+        "messaging/returns/<int:client_id>/",
+        ReturnSmsView.as_view(),
+        name="messaging-return",
+    ),
     path(
         "messaging/clients/<int:client_id>/",
         ClientMessagesView.as_view(),

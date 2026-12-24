@@ -78,7 +78,8 @@ def test_every_kind_has_its_templates(owner):
 
     both = ("reminder", "after_visit", "moved", "cancelled", "confirmation")
     assert sorted((t["kind"], t["channel"]) for t in templates) == sorted(
-        [(kind, channel) for kind in both for channel in ("sms", "email")] + [("freed_time", "sms")]
+        [(kind, channel) for kind in both for channel in ("sms", "email")]
+        + [("freed_time", "sms"), ("return_visit", "sms")]
     )
     reminder = next(t for t in templates if (t["kind"], t["channel"]) == ("reminder", "sms"))
     assert reminder["text"].startswith("Dzień dobry {imie}! Przypominamy o wizycie")

@@ -4,7 +4,7 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError
 
 from bookings.models import Booking
-from messaging.models import TEMPLATE_KINDS, Channel
+from messaging.models import VISIT_TEMPLATE_KINDS, Channel
 from messaging.providers import ConsoleSmsProvider, Sms
 from messaging.recipients import Skip, recipient_for
 from messaging.rendering import email_body, render, visit_values
@@ -21,7 +21,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser: ArgumentParser) -> None:
         parser.add_argument("booking_id", type=int)
         parser.add_argument(
-            "--kind", default="reminder", choices=[kind.value for kind in TEMPLATE_KINDS]
+            "--kind", default="reminder", choices=[kind.value for kind in VISIT_TEMPLATE_KINDS]
         )
         parser.add_argument("--channel", default=Channel.SMS, choices=Channel.values)
 

@@ -29,7 +29,7 @@ import { useServicesList } from '../../../api/generated/services/services'
 import { useStaffMembersList } from '../../../api/generated/staff/staff'
 import { useCurrentUser } from '../../../auth/useMe'
 import { MoreButton } from '../../../components/MoreButton'
-import { formatDate, formatDayMonth, formatPhone } from '../../../lib/format'
+import { formatDate, formatDateTime, formatDayMonth, formatPhone } from '../../../lib/format'
 import { staffName } from '../../calendar/calendar'
 import { bookablePeople } from '../../calendar/visitForm'
 import { type VisitDraft, VisitModal } from '../../calendar/VisitModal'
@@ -318,14 +318,15 @@ function ReturnDay({ item, today, right = false }: ReturnDayProps) {
 
 function SmsState({ item: { sms } }: { item: DueClient }) {
   const { t } = useTranslation()
-  const planned = sms.at !== null && new Date(sms.at) > new Date()
+  const planned =
+    sms.state === 'recent_campaign' && sms.at !== null && new Date(sms.at) > new Date()
   return (
     <Text size="sm" c={sms.state === 'no_consent' || sms.state === 'no_phone' ? 'dimmed' : ''}>
-      {sms.state === 'recent_campaign' && sms.at
-        ? t(planned ? 'clients.due.sms.plannedCampaign' : 'clients.due.sms.recent_campaign', {
-            date: formatDate(sms.at),
-          })
-        : t(`clients.due.sms.${sms.state === 'recent_campaign' ? 'available' : sms.state}`)}
+      {sms.state === 'planned'
+        ? t('clients.due.sms.planned', { date: sms.at && formatDateTime(sms.at) })
+        : t(`clients.due.sms.${planned ? 'plannedCampaign' : sms.state}`, {
+            date: sms.at && formatDate(sms.at),
+          })}
     </Text>
   )
 }

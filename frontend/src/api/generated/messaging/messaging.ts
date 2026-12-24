@@ -48,6 +48,8 @@ import type {
   PatchedMessagingSettingsRequest,
   Preview,
   PreviewInputRequest,
+  ReturnPreview,
+  ReturnSmsSummary,
   SendPreview,
   SendPreviewInputRequest,
   TestMessage,
@@ -2042,6 +2044,351 @@ export const useMessagingMessagesResendCreate = <TError = ErrorType<unknown>, TC
 > => {
   return useMutation(getMessagingMessagesResendCreateMutationOptions(options), queryClient)
 }
+export const getMessagingReturnsRetrieveUrl = (clientId: number) => {
+  return `/api/messaging/returns/${clientId}/`
+}
+
+/**
+ * The SMS that would go to a client of the list.
+ */
+export const messagingReturnsRetrieve = async (
+  clientId: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ReturnPreview> => {
+  return apiFetch<ReturnPreview>(getMessagingReturnsRetrieveUrl(clientId), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingReturnsRetrieveQueryKey = (clientId: number) => {
+  return [`/api/messaging/returns/${clientId}/`] as const
+}
+
+export const getMessagingReturnsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingReturnsRetrieveQueryKey(clientId)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingReturnsRetrieve>>> = ({
+    signal,
+  }) => messagingReturnsRetrieve(clientId, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: clientId !== null && clientId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type MessagingReturnsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingReturnsRetrieve>>
+>
+export type MessagingReturnsRetrieveQueryError = ErrorType<unknown>
+
+/** The SMS that would go to a client of the list. */
+export function useMessagingReturnsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingReturnsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The SMS that would go to a client of the list. */
+export function useMessagingReturnsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingReturnsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The SMS that would go to a client of the list. */
+export function useMessagingReturnsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The SMS that would go to a client of the list. */
+export function useMessagingReturnsRetrieve<
+  TData = Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  clientId: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingReturnsRetrieveQueryOptions(clientId, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getMessagingReturnsCreateUrl = (clientId: number) => {
+  return `/api/messaging/returns/${clientId}/`
+}
+
+/**
+ * Sends it now, or plans it for the end of the quiet hours.
+ */
+export const messagingReturnsCreate = async (
+  clientId: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<VisitMessage> => {
+  return apiFetch<VisitMessage>(getMessagingReturnsCreateUrl(clientId), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getMessagingReturnsCreateMutationKey = () => ['messagingReturnsCreate'] as const
+
+export const getMessagingReturnsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof messagingReturnsCreate>>,
+    TError,
+    MessagingReturnsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof messagingReturnsCreate>>,
+  TError,
+  MessagingReturnsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMessagingReturnsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof messagingReturnsCreate>>,
+    MessagingReturnsCreateMutationVariables
+  > = (props) => {
+    const { clientId } = props ?? {}
+
+    return messagingReturnsCreate(clientId, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type MessagingReturnsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof messagingReturnsCreate>>
+>
+
+export type MessagingReturnsCreateMutationError = ErrorType<unknown>
+export type MessagingReturnsCreateMutationVariables = { clientId: number }
+
+/** Sends it now, or plans it for the end of the quiet hours. */
+export const useMessagingReturnsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof messagingReturnsCreate>>,
+      TError,
+      MessagingReturnsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof messagingReturnsCreate>>,
+  TError,
+  MessagingReturnsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getMessagingReturnsCreateMutationOptions(options), queryClient)
+}
+export const getMessagingReturnsSummaryRetrieveUrl = () => {
+  return `/api/messaging/returns/summary/`
+}
+
+/**
+ * The invitations of the last 30 days and the clients who booked after them.
+ */
+export const messagingReturnsSummaryRetrieve = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ReturnSmsSummary> => {
+  return apiFetch<ReturnSmsSummary>(getMessagingReturnsSummaryRetrieveUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getMessagingReturnsSummaryRetrieveQueryKey = () => {
+  return [`/api/messaging/returns/summary/`] as const
+}
+
+export const getMessagingReturnsSummaryRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getMessagingReturnsSummaryRetrieveQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>> = ({
+    signal,
+  }) => messagingReturnsSummaryRetrieve({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MessagingReturnsSummaryRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>
+>
+export type MessagingReturnsSummaryRetrieveQueryError = ErrorType<unknown>
+
+/** The invitations of the last 30 days and the clients who booked after them. */
+export function useMessagingReturnsSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The invitations of the last 30 days and the clients who booked after them. */
+export function useMessagingReturnsSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The invitations of the last 30 days and the clients who booked after them. */
+export function useMessagingReturnsSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The invitations of the last 30 days and the clients who booked after them. */
+export function useMessagingReturnsSummaryRetrieve<
+  TData = Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getMessagingReturnsSummaryRetrieveQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
 export const getMessagingSendCreateUrl = () => {
   return `/api/messaging/send/`
 }

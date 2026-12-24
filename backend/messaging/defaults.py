@@ -123,4 +123,13 @@ DEFAULT_TEMPLATES: list[dict[str, str]] = [
             "Jeśli pasuje, prosimy o telefon: {telefon_salonu}."
         ),
     },
+    # The app adds the line about resigning (campaigns.campaign_text).
+    {
+        "kind": "return_visit",
+        "channel": "sms",
+        "subject": "",
+        "text": (
+            "{imie}, zbliża się czas na kolejną wizytę: {usluga}. Zapraszamy do zapisów! {salon}"
+        ),
+    },
 ]

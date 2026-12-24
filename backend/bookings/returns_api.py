@@ -96,7 +96,9 @@ class DueServiceSerializer(serializers.Serializer[DueService]):
 
 class ReturnSmsSerializer(serializers.Serializer[ReturnSms]):
     state = serializers.ChoiceField(choices=ReturnSmsState.choices)
-    at = serializers.DateTimeField(allow_null=True, help_text="When the promotion went or will go.")
+    at = serializers.DateTimeField(
+        allow_null=True, help_text="When this SMS or the promotion went or will go."
+    )
 
 
 class DueClientSerializer(serializers.Serializer[DueRow]):
@@ -128,7 +130,7 @@ class DueClientsSerializer(serializers.Serializer[Any]):
 def rows_of(tenant: Tenant, page: Collection[DueClient]) -> list[DueRow]:
     clients = [due.client for due in page]
     prefetch_related_objects(clients, "consents")
-    states = sms_states(tenant, clients, timezone.now())
+    states = sms_states(tenant, page, timezone.now())
     packages: dict[int, dict[int, Package]] = {}
     owned = with_counts(Package.objects.for_tenant(tenant).filter(client__in=clients))
     usable = active(owned, tenant_today(tenant)).order_by("valid_until", "pk")

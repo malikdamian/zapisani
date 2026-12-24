@@ -7,6 +7,9 @@
 
 /**
  * * `available` - Can be sent
+ * * `planned` - Will be sent automatically
+ * * `scheduled` - Waiting to be sent
+ * * `sent` - Was sent
  * * `no_consent` - No marketing consent
  * * `no_phone` - No phone number
  * * `recent_campaign` - Had a promotion recently
@@ -15,6 +18,9 @@ export type ReturnSmsStateEnum = (typeof ReturnSmsStateEnum)[keyof typeof Return
 
 export const ReturnSmsStateEnum = {
   available: 'available',
+  planned: 'planned',
+  scheduled: 'scheduled',
+  sent: 'sent',
   no_consent: 'no_consent',
   no_phone: 'no_phone',
   recent_campaign: 'recent_campaign',

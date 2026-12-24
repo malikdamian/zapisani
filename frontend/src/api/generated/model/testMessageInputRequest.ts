@@ -5,8 +5,10 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ConsentChannelEnum } from './consentChannelEnum'
+import type { TestMessageInputRequestKind } from './testMessageInputRequestKind'
 
 export interface TestMessageInputRequest {
+  kind?: (typeof TestMessageInputRequestKind)[keyof typeof TestMessageInputRequestKind]
   channel: ConsentChannelEnum
   subject?: string
   text?: string

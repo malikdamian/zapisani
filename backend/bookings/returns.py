@@ -143,18 +143,43 @@ def _midnight(tenant: Tenant, day: dt.date) -> dt.datetime:
 
 def _free(tenant: Tenant, today: dt.date) -> QuerySet[Client]:
     """Clients nobody has to leave alone: nothing booked, not waiting for a time, not hidden."""
-    # From midnight: a client who is here today and not checked out yet has a visit too.
-    booked = BookingItem.objects.filter(
-        booking__client=OuterRef("pk"),
-        booking__status__in=EDITABLE_STATUSES,
-        starts_at__gte=_midnight(tenant, today),
-    )
-    waiting = WaitlistEntry.objects.filter(client=OuterRef("pk"), status=WaitlistStatus.WAITING)
+    booked = _booked(tenant, today).filter(booking__client=OuterRef("pk"))
+    waiting = _waiting(tenant).filter(client=OuterRef("pk"))
     return (
         Client.objects.for_tenant(tenant)
         .filter(~Exists(booked), ~Exists(waiting), is_archived=False, merged_into__isnull=True)
         .exclude(pk__in=_hidden(tenant, today))
     )
+
+
+def not_due_reason(booking: Booking, now: dt.datetime) -> str:
+    """Why nobody should invite the client back after this visit; empty when she is due."""
+    client, tenant = booking.client, booking.tenant
+    today = timezone.localdate(now, timezone=ZoneInfo(tenant.time_zone))
+    if booking.status != BookingStatus.COMPLETED:
+        return _("The visit is not closed any more.")
+    if client.is_archived:
+        return _("The client is archived.")
+    if _booked(tenant, today).filter(booking__client=client).exists():
+        return _("The client has a visit booked.")
+    if _waiting(tenant).filter(client=client).exists():
+        return _("The client is on the waitlist.")
+    if _hidden(tenant, today).filter(booking__client=client).exists():
+        return _("The client was hidden from the list.")
+    due = due_clients(tenant, now, clients=[client.pk])
+    visits = {service.item.booking_id for found in due for service in found.services}
+    return "" if booking.pk in visits else _("The next visit is not due any more.")
+
+
+def _booked(tenant: Tenant, today: dt.date) -> QuerySet[BookingItem]:
+    # From midnight: a client who is here today and not checked out yet has a visit too.
+    return BookingItem.objects.for_tenant(tenant).filter(
+        booking__status__in=EDITABLE_STATUSES, starts_at__gte=_midnight(tenant, today)
+    )
+
+
+def _waiting(tenant: Tenant) -> QuerySet[WaitlistEntry]:
+    return WaitlistEntry.objects.for_tenant(tenant).filter(status=WaitlistStatus.WAITING)
 
 
 def _hidden(tenant: Tenant, today: dt.date) -> QuerySet[ReturnDecision, Any]:

@@ -21,6 +21,7 @@ from clients.models import ConsentPurpose
 from sales.models import Sale
 
 from .models import (
+    PROMOTION_KINDS,
     CampaignStatus,
     Channel,
     ChannelChoice,
@@ -262,7 +263,7 @@ def create_due_reminders(now: dt.datetime | None = None) -> int:
 
 def claim_due_messages(now: dt.datetime, limit: int = BATCH_SIZE) -> list[Message]:
     """Marks a batch of due rows as sending and returns them, messages about visits before
-    campaigns. ``skip_locked`` lets two workers run at once without taking the same row."""
+    promotions. ``skip_locked`` lets two workers run at once without taking the same row."""
     with transaction.atomic():
         stale = Message.objects.select_for_update(skip_locked=True).filter(
             status=MessageStatus.SENDING, updated_at__lt=timezone.now() - STALE_SENDING
@@ -274,7 +275,7 @@ def claim_due_messages(now: dt.datetime, limit: int = BATCH_SIZE) -> list[Messag
             Message.objects.select_for_update(skip_locked=True)
             .filter(status=MessageStatus.SCHEDULED, due_at__lte=now)
             .order_by(
-                Case(When(kind=MessageKind.CAMPAIGN, then=Value(1)), default=Value(0)),
+                Case(When(kind__in=PROMOTION_KINDS, then=Value(1)), default=Value(0)),
                 "due_at",
                 "pk",
             )[:limit]
@@ -318,11 +319,17 @@ def check_before_sending(message: Message, now: dt.datetime) -> tuple[str, str] 
             return MessageStatus.CANCELLED, _("The promotion was stopped.")
         if message.client.is_archived:
             return MessageStatus.SKIPPED, _("The client is archived.")
-    is_campaign = message.kind == MessageKind.CAMPAIGN
+    if message.kind == MessageKind.RETURN_VISIT:
+        from .returns import problem_before_sending
+
+        problem = problem_before_sending(message, now)
+        if problem is not None:
+            return problem
+    is_promotion = message.kind in PROMOTION_KINDS
     recipient = recipient_for(
         message.client,
         message.channel,
-        purpose=ConsentPurpose.MARKETING if is_campaign else ConsentPurpose.NOTIFICATIONS,
+        purpose=ConsentPurpose.MARKETING if is_promotion else ConsentPurpose.NOTIFICATIONS,
         ignore_consent=message.consent_overridden,
     )
     if isinstance(recipient, Skip):
@@ -349,7 +356,7 @@ def cancel_all(messages: QuerySet[Message], reason: str) -> None:
 
 
 def send_message(message: Message, provider: SmsProvider, now: dt.datetime) -> None:
-    if message.kind == MessageKind.CAMPAIGN:
+    if message.kind in PROMOTION_KINDS:
         # A long campaign, or a retry, can reach the quiet hours: the rest goes in the morning.
         zone = ZoneInfo(message.tenant.time_zone)
         allowed = after_quiet_hours(now, messaging_settings(message.tenant), zone)
@@ -424,9 +431,14 @@ def send_due_messages(now: dt.datetime | None = None, provider: SmsProvider | No
 
 def run_outbox(now: dt.datetime | None = None) -> tuple[int, int]:
     """Creates the due automatic messages and sends every due row: (created, sent)."""
-    # Imported here: the after-visit module builds on this one.
+    # Imported here: these modules build on this one.
     from .after_visit import create_due_after_visit_messages
+    from .returns import create_due_return_messages
 
     started = now or timezone.now()
-    created = create_due_reminders(started) + create_due_after_visit_messages(started)
+    created = (
+        create_due_reminders(started)
+        + create_due_after_visit_messages(started)
+        + create_due_return_messages(started)
+    )
     return created, send_due_messages(now)

@@ -29,13 +29,17 @@ class MessageKind(models.TextChoices):
     FREED_TIME = "freed_time", _("Freed time")
     MANUAL = "manual", _("Manual message")
     CAMPAIGN = "campaign", _("Promotion")
+    RETURN_VISIT = "return_visit", _("Time for the next visit")
 
 
 # The kinds the outbox creates by itself, at most once per visit and channel.
-AUTOMATIC_KINDS = ("reminder", "after_visit")
+AUTOMATIC_KINDS = ("reminder", "after_visit", "return_visit")
+# Invitations to buy: they need the marketing consent, keep the quiet hours, share the limit of
+# days and let messages about visits go first.
+PROMOTION_KINDS = (MessageKind.CAMPAIGN, MessageKind.RETURN_VISIT)
 
-# The kinds a salon writes a template for; a manual message starts from one or from nothing.
-TEMPLATE_KINDS = (
+# Templates a manual message can start from: messages about a visit.
+VISIT_TEMPLATE_KINDS = (
     MessageKind.REMINDER,
     MessageKind.AFTER_VISIT,
     MessageKind.MOVED,
@@ -43,7 +47,11 @@ TEMPLATE_KINDS = (
     MessageKind.CONFIRMATION,
     MessageKind.FREED_TIME,
 )
-TEMPLATE_KIND_CHOICES = [(kind.value, kind.label) for kind in TEMPLATE_KINDS]
+VISIT_TEMPLATE_KIND_CHOICES = [(kind.value, kind.label) for kind in VISIT_TEMPLATE_KINDS]
+# The kinds a salon writes a template for.
+TEMPLATE_KIND_CHOICES = [
+    (kind.value, kind.label) for kind in (*VISIT_TEMPLATE_KINDS, MessageKind.RETURN_VISIT)
+]
 
 
 class Channel(models.TextChoices):
@@ -139,6 +147,9 @@ class MessagingSettings(TenantScopedModel):
         default=7,
         validators=[MaxValueValidator(28)],
     )
+    # The SMS that invites her, so many days before and at this hour.
+    return_enabled = models.BooleanField(_("invite clients to the next visit"), default=False)
+    return_send_time = models.TimeField(_("invitation hour"), default=dt.time(11))
     quiet_hours_start = models.TimeField(_("quiet hours from"), default=dt.time(21))
     quiet_hours_end = models.TimeField(_("quiet hours until"), default=dt.time(8))
     strip_diacritics = models.BooleanField(_("send SMS without Polish letters"), default=True)
