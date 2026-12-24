@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 08:10+0100\n"
+"POT-Creation-Date: 2026-12-24 11:17+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -168,7 +168,7 @@ msgstr "źródło"
 msgid "created by"
 msgstr "autor"
 
-#: bookings/models.py:100
+#: bookings/models.py:100 treatments/models.py:99
 msgid "version"
 msgstr "wersja"
 
@@ -195,7 +195,7 @@ msgid "position"
 msgstr "pozycja"
 
 #: bookings/models.py:164 bookings/models.py:240 sales/models.py:178
-#: sales/models.py:391 services/models.py:150 staff/models.py:82
+#: sales/models.py:391 services/models.py:151 staff/models.py:82
 #: staff/models.py:154
 msgid "service"
 msgstr "usługa"
@@ -231,7 +231,7 @@ msgid "highest price"
 msgstr "cena maksymalna"
 
 #: bookings/models.py:189 bookings/models.py:329 core/models.py:40
-#: core/models.py:234
+#: core/models.py:235
 msgid "active"
 msgstr "aktywny"
 
@@ -888,6 +888,7 @@ msgstr "to samo imię i nazwisko, podobny numer"
 #: sales/models.py:483 sales/models.py:549 scheduling/models.py:49
 #: scheduling/models.py:182 services/models.py:17 services/models.py:57
 #: services/models.py:85 services/models.py:111 services/price_import.py:84
+#: treatments/models.py:48
 msgid "name"
 msgstr "nazwa"
 
@@ -1224,7 +1225,7 @@ msgstr "firmy"
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: core/models.py:152 core/models.py:231
+#: core/models.py:152 core/models.py:232
 msgid "user"
 msgstr "użytkownik"
 
@@ -1336,27 +1337,31 @@ msgstr "Zarządzanie SMS i e-mailami"
 msgid "Remove a client's personal data"
 msgstr "Usuwanie danych osobowych klientki"
 
-#: core/models.py:233
+#: core/models.py:196
+msgid "See and write consent forms and treatment records"
+msgstr "Karty i zapisy zabiegów"
+
+#: core/models.py:234
 msgid "role"
 msgstr "rola"
 
-#: core/models.py:236
+#: core/models.py:237
 msgid "permission overrides"
 msgstr "zmiany uprawnień"
 
-#: core/models.py:241
+#: core/models.py:242
 msgid "membership"
 msgstr "członkostwo"
 
-#: core/models.py:242
+#: core/models.py:243
 msgid "memberships"
 msgstr "członkostwa"
 
-#: core/models.py:270
+#: core/models.py:271
 msgid "Permissions given"
 msgstr "Nadane uprawnienia"
 
-#: core/models.py:271
+#: core/models.py:272
 msgid "Permissions taken away"
 msgstr "Odebrane uprawnienia"
 
@@ -2291,7 +2296,7 @@ msgstr "ustawienia wiadomości"
 
 #: messaging/models.py:189 messaging/models.py:309 sales/models.py:163
 #: sales/models.py:380 sales/models.py:625 scheduling/models.py:140
-#: scheduling/models.py:210
+#: scheduling/models.py:210 treatments/models.py:47
 msgid "kind"
 msgstr "rodzaj"
 
@@ -2741,11 +2746,11 @@ msgctxt "payroll"
 msgid "Approved"
 msgstr "Zatwierdzony"
 
-#: payroll/models.py:145
+#: payroll/models.py:145 treatments/models.py:102
 msgid "approved at"
 msgstr "zatwierdzono"
 
-#: payroll/models.py:152
+#: payroll/models.py:152 treatments/models.py:109
 msgid "approved by"
 msgstr "zatwierdziła osoba"
 
@@ -2758,7 +2763,7 @@ msgid "payroll months"
 msgstr "miesiące wynagrodzeń"
 
 #: payroll/models.py:193 sales/models.py:485 sales/models.py:550
-#: services/models.py:151
+#: services/models.py:152 treatments/models.py:51
 msgid "services"
 msgstr "usługi"
 
@@ -2966,7 +2971,7 @@ msgid "Choose the service."
 msgstr "Wybierz usługę."
 
 #: sales/checkout.py:203 sales/checkout.py:253 sales/package_checkout.py:121
-#: sales/packages_api.py:155
+#: sales/packages_api.py:155 treatments/templates_api.py:225
 #, python-format
 msgid "%(name)s is archived."
 msgstr "%(name)s jest w archiwum."
@@ -3448,7 +3453,7 @@ msgstr "Klientka zapłaciła za ten karnet %(paid)s."
 msgid "Refund for karnet %(name)s: %(reason)s"
 msgstr "Zwrot za karnet %(name)s: %(reason)s"
 
-#: sales/package_changes.py:132
+#: sales/package_changes.py:132 treatments/blocks.py:178
 msgid "Enter the name."
 msgstr "Wpisz nazwę."
 
@@ -4167,15 +4172,15 @@ msgstr "kolejna wizyta po (tygodnie)"
 msgid "available online"
 msgstr "dostępna online"
 
-#: services/models.py:142
+#: services/models.py:143
 msgid "requires consent"
 msgstr "wymaga zgody"
 
-#: services/models.py:144 services/price_import.py:91
+#: services/models.py:145 services/price_import.py:91
 msgid "external code"
 msgstr "kod zewnętrzny"
 
-#: services/models.py:145
+#: services/models.py:146
 msgctxt "service"
 msgid "archived"
 msgstr "zarchiwizowana"
@@ -4387,6 +4392,237 @@ msgstr "stawka prowizji"
 #: staff/models.py:170
 msgid "commission rates"
 msgstr "stawki prowizji"
+
+#: treatments/blocks.py:43
+msgctxt "form block"
+msgid "Text"
+msgstr "Tekst"
+
+#: treatments/blocks.py:44
+msgctxt "form block"
+msgid "Question"
+msgstr "Pytanie"
+
+#: treatments/blocks.py:45
+msgctxt "form block"
+msgid "Advice"
+msgstr "Zalecenia"
+
+#: treatments/blocks.py:46
+msgctxt "form block"
+msgid "Statement"
+msgstr "Oświadczenie"
+
+#: treatments/blocks.py:47
+msgctxt "form block"
+msgid "Field"
+msgstr "Pole"
+
+#: treatments/blocks.py:102 treatments/blocks.py:118
+msgid "The text is not valid."
+msgstr "Tekst jest nieprawidłowy."
+
+#: treatments/blocks.py:105
+#, python-format
+msgid "The text can have up to %(limit)s characters."
+msgstr "Tekst może mieć do %(limit)s znaków."
+
+#: treatments/blocks.py:109
+#, python-format
+msgid "{%(name)s} is not known. Use: %(known)s."
+msgstr "Nie znamy pola {%(name)s}. Dostępne: %(known)s."
+
+#: treatments/blocks.py:120
+#, python-format
+msgid "There can be up to %(limit)s items."
+msgstr "Lista może mieć do %(limit)s pozycji."
+
+#
+#: treatments/blocks.py:128 treatments/blocks.py:135
+msgid "Choose one of the options."
+msgstr "Wybierz jedną z opcji."
+
+#: treatments/blocks.py:142
+msgid "Enter the text."
+msgstr "Wpisz tekst."
+
+#: treatments/blocks.py:149
+msgid "Enter the question."
+msgstr "Wpisz pytanie."
+
+#: treatments/blocks.py:158
+msgid "Add at least one piece of advice."
+msgstr "Dodaj co najmniej jedno zalecenie."
+
+#: treatments/blocks.py:164
+msgid "Enter the statement."
+msgstr "Wpisz oświadczenie."
+
+#: treatments/blocks.py:174
+msgid "Add at least two choices."
+msgstr "Dodaj co najmniej dwie opcje."
+
+#
+#: treatments/blocks.py:176
+msgid "Every choice can be on the list once."
+msgstr "Każda opcja może być na liście tylko raz."
+
+#: treatments/blocks.py:201
+msgid "The content of the form is not valid."
+msgstr "Treść karty jest nieprawidłowa."
+
+#: treatments/blocks.py:204
+#, python-format
+msgid "A form can have up to %(limit)s blocks."
+msgstr "Karta może mieć do %(limit)s elementów."
+
+#: treatments/blocks.py:214
+msgid "This form cannot have such a block."
+msgstr "Ta karta nie może mieć takiego elementu."
+
+#: treatments/blocks.py:219
+msgid "The identifier is not valid."
+msgstr "Identyfikator jest nieprawidłowy."
+
+#: treatments/blocks.py:221
+msgid "Another block has the same identifier."
+msgstr "Inny element ma ten sam identyfikator."
+
+#: treatments/blocks.py:224
+msgid "The identifier belongs to a block of another type."
+msgstr "Identyfikator należy do elementu innego typu."
+
+#: treatments/blocks.py:227
+msgid "Statements of a parent belong to the common part."
+msgstr "Oświadczenia rodzica należą do wspólnej części."
+
+#: treatments/blocks.py:231
+#, python-format
+msgctxt "form block"
+msgid "%(block)s %(number)s: %(problem)s"
+msgstr "%(block)s %(number)s: %(problem)s"
+
+#: treatments/blocks.py:239
+msgid "Only one field can tell the records apart."
+msgstr "Tylko jedno pole może rozróżniać zapisy."
+
+#: treatments/blocks.py:258
+msgid ""
+"The common part needs the required consents to store health information: the "
+"client's and the parent's."
+msgstr "Wspólna część potrzebuje dwóch wymaganych zgód na zapisanie informacji o zdrowiu: klientki i rodzica."
+
+#: treatments/blocks.py:265
+msgid "Add at least one required statement."
+msgstr "Dodaj co najmniej jedno wymagane oświadczenie."
+
+#: treatments/blocks.py:267
+msgid "Add at least one field."
+msgstr "Dodaj co najmniej jedno pole."
+
+#: treatments/models.py:21
+msgid "forms and records are kept for (years)"
+msgstr "czas przechowywania kart i zapisów (lata)"
+
+#: treatments/models.py:27 treatments/models.py:28
+msgid "treatment settings"
+msgstr "ustawienia kart i zapisów zabiegów"
+
+#: treatments/models.py:39
+msgctxt "form"
+msgid "Common part"
+msgstr "Wspólna część"
+
+#: treatments/models.py:40
+msgctxt "form"
+msgid "Consent form"
+msgstr "Karta przedzabiegowa"
+
+#: treatments/models.py:41
+msgctxt "form"
+msgid "Treatment record"
+msgstr "Zapis zabiegu"
+
+#: treatments/models.py:54
+msgid "example"
+msgstr "przykład"
+
+#: treatments/models.py:56
+msgid "example code"
+msgstr "kod przykładu"
+
+#: treatments/models.py:57
+msgctxt "form"
+msgid "archived"
+msgstr "zarchiwizowana"
+
+#: treatments/models.py:62 treatments/models.py:97
+msgid "form template"
+msgstr "wzór karty"
+
+#: treatments/models.py:63
+msgid "form templates"
+msgstr "wzory kart"
+
+#: treatments/models.py:101
+msgid "content"
+msgstr "treść"
+
+#: treatments/models.py:113
+msgid "form version"
+msgstr "wersja wzoru"
+
+#: treatments/models.py:114
+msgid "form versions"
+msgstr "wersje wzorów"
+
+#: treatments/models.py:133
+msgid "draft"
+msgstr "szkic"
+
+#: treatments/templates.py:39
+#, python-format
+msgid "%(years)s year from the last visit"
+msgid_plural "%(years)s years from the last visit"
+msgstr[0] "%(years)s rok od ostatniej wizyty"
+msgstr[1] "%(years)s lata od ostatniej wizyty"
+msgstr[2] "%(years)s lat od ostatniej wizyty"
+msgstr[3] "%(years)s roku od ostatniej wizyty"
+
+#: treatments/templates.py:84
+msgid "There are no changes to approve."
+msgstr "Nie ma zmian do zatwierdzenia."
+
+#: treatments/templates.py:86
+msgid "This form is archived."
+msgstr "Ta karta jest w archiwum."
+
+#: treatments/templates.py:121
+#, python-format
+msgid "These services already have another form: %(names)s."
+msgstr "Te usługi mają już inną kartę: %(names)s."
+
+#: treatments/templates_api.py:205
+msgid "The kind of a form cannot be changed."
+msgstr "Nie można zmienić rodzaju karty."
+
+#: treatments/templates_api.py:232
+msgid "The common part belongs to every form."
+msgstr "Wspólna część należy do każdej karty."
+
+#: treatments/templates_api.py:236
+msgid "The common part cannot be archived."
+msgstr "Wspólnej części nie można zarchiwizować."
+
+#
+#: treatments/templates_api.py:243
+msgid "There is already a common part."
+msgstr "Wspólna część już istnieje."
+
+#
+#: treatments/templates_api.py:253
+msgid "A form with this name already exists."
+msgstr "Karta o tej nazwie już istnieje."
 
 #~ msgid "This item cannot be sold here."
 #~ msgstr "Tej pozycji nie można tu sprzedać."

@@ -54,7 +54,8 @@ def test_history_shows_who_changed_what(owner_client, tenant_a):
             "Rozliczanie wizyt i vouchery, Podgląd wizyt wszystkich osób i klientów, "
             "Zarządzanie klientami, Zapisywanie i zmiana własnych wizyt, "
             "Zapisywanie i zmiana wizyt wszystkich osób, Zapisywanie wizyt mimo ostrzeżeń, "
-            "Poprawianie zakończonych wizyt, Zarządzanie SMS i e-mailami",
+            "Poprawianie zakończonych wizyt, Zarządzanie SMS i e-mailami, "
+            "Karty i zapisy zabiegów",
         ),
     }
     assert changes(entries[1]) == {

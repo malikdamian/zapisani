@@ -50,7 +50,7 @@ export interface ServiceRequest {
   description?: string
   /** Stored now, used by online booking (Phase 2). */
   is_online_bookable?: boolean
-  /** Stored now, used by consent signing (Phase 2). */
+  /** The client signs a consent form. */
   requires_consent?: boolean
   is_archived?: boolean
 }

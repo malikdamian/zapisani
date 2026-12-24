@@ -48,7 +48,7 @@ export interface Service {
   description?: string
   /** Stored now, used by online booking (Phase 2). */
   is_online_bookable?: boolean
-  /** Stored now, used by consent signing (Phase 2). */
+  /** The client signs a consent form. */
   requires_consent?: boolean
   /** The code of the service in Beautymanago. */
   readonly external_id: string

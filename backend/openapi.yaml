@@ -3529,6 +3529,173 @@ paths:
               schema:
                 $ref: '#/components/schemas/StaffCostMonth'
           description: ''
+  /api/form-templates/:
+    get:
+      operationId: form_templates_list
+      description: Forms of every kind, archived ones too, each with the version in
+        use and the draft.
+      tags:
+      - form-templates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FormTemplate'
+          description: ''
+    post:
+      operationId: form_templates_create
+      description: Forms of every kind, archived ones too, each with the version in
+        use and the draft.
+      tags:
+      - form-templates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FormTemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FormTemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FormTemplateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormTemplate'
+          description: ''
+  /api/form-templates/{id}/:
+    get:
+      operationId: form_templates_retrieve
+      description: Forms of every kind, archived ones too, each with the version in
+        use and the draft.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this form template.
+        required: true
+      tags:
+      - form-templates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormTemplate'
+          description: ''
+    patch:
+      operationId: form_templates_partial_update
+      description: Forms of every kind, archived ones too, each with the version in
+        use and the draft.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this form template.
+        required: true
+      tags:
+      - form-templates
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFormTemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFormTemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFormTemplateRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormTemplate'
+          description: ''
+  /api/form-templates/{id}/history/:
+    get:
+      operationId: form_templates_history_list
+      description: Forms of every kind, archived ones too, each with the version in
+        use and the draft.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this form template.
+        required: true
+      tags:
+      - form-templates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/form-templates/{id}/publish/:
+    post:
+      operationId: form_templates_publish_create
+      description: 'Approves the draft: it becomes the next version, used from now
+        on.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this form template.
+        required: true
+      tags:
+      - form-templates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FormTemplate'
+          description: ''
+  /api/form-templates/load-examples/:
+    post:
+      operationId: form_templates_load_examples_create
+      description: Adds the example forms that are missing, as drafts, and returns
+        all forms.
+      tags:
+      - form-templates
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FormTemplate'
+          description: ''
   /api/health/:
     get:
       operationId: health_retrieve
@@ -7897,6 +8064,46 @@ paths:
                 items:
                   $ref: '#/components/schemas/RoleDefaults'
           description: ''
+  /api/treatments/settings/:
+    get:
+      operationId: treatment_settings_retrieve
+      description: '``treatments/settings/`` without an id, one per business.'
+      tags:
+      - treatments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentSettings'
+          description: ''
+    patch:
+      operationId: treatment_settings_partial_update
+      description: '``treatments/settings/`` without an id, one per business.'
+      tags:
+      - treatments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTreatmentSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTreatmentSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTreatmentSettingsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentSettings'
+          description: ''
   /api/vouchers/:
     get:
       operationId: vouchers_list
@@ -8444,6 +8651,57 @@ components:
       - kind
       - last_day
       - staff_member
+    AdviceBlock:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AdviceBlockTypeEnum'
+        id:
+          type: string
+        when:
+          $ref: '#/components/schemas/AdviceTimeEnum'
+        items:
+          type: array
+          items:
+            type: string
+      required:
+      - id
+      - items
+      - type
+      - when
+    AdviceBlockRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/AdviceBlockTypeEnum'
+        id:
+          type: string
+          minLength: 1
+        when:
+          $ref: '#/components/schemas/AdviceTimeEnum'
+        items:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - id
+      - items
+      - type
+      - when
+    AdviceBlockTypeEnum:
+      enum:
+      - advice
+      type: string
+      description: '* `advice` - Advice'
+    AdviceTimeEnum:
+      enum:
+      - before
+      - after
+      type: string
+      description: |-
+        * `before` - Before the treatment
+        * `after` - After the treatment
     AfterVisitActionRequest:
       type: object
       properties:
@@ -12087,6 +12345,89 @@ components:
       - count
       - gross_total
       - vat_total
+    FieldBlock:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/FieldBlockTypeEnum'
+        id:
+          type: string
+        label:
+          type: string
+        value:
+          $ref: '#/components/schemas/FieldValueEnum'
+        unit:
+          type: string
+          nullable: true
+        choices:
+          type: array
+          items:
+            type: string
+        required:
+          type: boolean
+        match:
+          type: boolean
+          description: Tells records of the same template apart, e.g. the body area.
+      required:
+      - choices
+      - id
+      - label
+      - match
+      - required
+      - type
+      - unit
+      - value
+    FieldBlockRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/FieldBlockTypeEnum'
+        id:
+          type: string
+          minLength: 1
+        label:
+          type: string
+          minLength: 1
+        value:
+          $ref: '#/components/schemas/FieldValueEnum'
+        unit:
+          type: string
+          nullable: true
+          minLength: 1
+        choices:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        required:
+          type: boolean
+        match:
+          type: boolean
+          description: Tells records of the same template apart, e.g. the body area.
+      required:
+      - choices
+      - id
+      - label
+      - match
+      - required
+      - type
+      - unit
+      - value
+    FieldBlockTypeEnum:
+      enum:
+      - field
+      type: string
+      description: '* `field` - Field'
+    FieldValueEnum:
+      enum:
+      - number
+      - text
+      - choice
+      type: string
+      description: |-
+        * `number` - Number
+        * `text` - Text
+        * `choice` - One of the choices
     FittingPackage:
       type: object
       description: |-
@@ -12219,6 +12560,182 @@ components:
       - valid_until
       - value_left
       - vat_rate
+    FormBlock:
+      oneOf:
+      - $ref: '#/components/schemas/TextBlock'
+      - $ref: '#/components/schemas/QuestionBlock'
+      - $ref: '#/components/schemas/AdviceBlock'
+      - $ref: '#/components/schemas/StatementBlock'
+      - $ref: '#/components/schemas/FieldBlock'
+      discriminator:
+        propertyName: type
+        mapping:
+          text: '#/components/schemas/TextBlock'
+          question: '#/components/schemas/QuestionBlock'
+          advice: '#/components/schemas/AdviceBlock'
+          statement: '#/components/schemas/StatementBlock'
+          field: '#/components/schemas/FieldBlock'
+    FormBlockRequest:
+      oneOf:
+      - $ref: '#/components/schemas/TextBlockRequest'
+      - $ref: '#/components/schemas/QuestionBlockRequest'
+      - $ref: '#/components/schemas/AdviceBlockRequest'
+      - $ref: '#/components/schemas/StatementBlockRequest'
+      - $ref: '#/components/schemas/FieldBlockRequest'
+      discriminator:
+        propertyName: type
+        mapping:
+          text: '#/components/schemas/TextBlockRequest'
+          question: '#/components/schemas/QuestionBlockRequest'
+          advice: '#/components/schemas/AdviceBlockRequest'
+          statement: '#/components/schemas/StatementBlockRequest'
+          field: '#/components/schemas/FieldBlockRequest'
+    FormFlagEnum:
+      enum:
+      - 'yes'
+      - 'no'
+      type: string
+      description: |-
+        * `yes` - Yes
+        * `no` - No
+    FormKindEnum:
+      enum:
+      - common
+      - consent
+      - record
+      type: string
+      description: |-
+        * `common` - Common part
+        * `consent` - Consent form
+        * `record` - Treatment record
+    FormSignerEnum:
+      enum:
+      - client
+      - guardian
+      type: string
+      description: |-
+        * `client` - The client
+        * `guardian` - A parent or legal guardian of a client under 18
+    FormTemplate:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        kind:
+          $ref: '#/components/schemas/FormKindEnum'
+        name:
+          type: string
+          maxLength: 200
+        services:
+          type: array
+          items:
+            type: integer
+          description: Saving sends the full list. The common part has none.
+        is_example:
+          type: boolean
+          readOnly: true
+          title: Example
+        is_archived:
+          type: boolean
+          title: Archived
+        current:
+          allOf:
+          - $ref: '#/components/schemas/FormVersion'
+          nullable: true
+          readOnly: true
+          description: The version in use, if there is one.
+        draft:
+          allOf:
+          - $ref: '#/components/schemas/FormVersion'
+          nullable: true
+          readOnly: true
+          description: Changes that nobody approved yet.
+      required:
+      - current
+      - draft
+      - id
+      - is_example
+      - kind
+      - name
+    FormTemplateRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        kind:
+          $ref: '#/components/schemas/FormKindEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        services:
+          type: array
+          items:
+            type: integer
+          description: Saving sends the full list. The common part has none.
+        is_archived:
+          type: boolean
+          title: Archived
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormBlockRequest'
+          writeOnly: true
+          description: Saved as the draft of the next version.
+      required:
+      - kind
+      - name
+    FormVersion:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        number:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Version
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormBlock'
+          readOnly: true
+        published_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Approved at
+        published_by:
+          type: string
+          nullable: true
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - blocks
+      - id
+      - number
+      - published_at
+      - published_by
+      - updated_at
     FreeSlot:
       type: object
       properties:
@@ -14868,6 +15385,34 @@ components:
           type: string
           format: date
           description: Today or later; an expired karnet works again.
+    PatchedFormTemplateRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        kind:
+          $ref: '#/components/schemas/FormKindEnum'
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        services:
+          type: array
+          items:
+            type: integer
+          description: Saving sends the full list. The common part has none.
+        is_archived:
+          type: boolean
+          title: Archived
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormBlockRequest'
+          writeOnly: true
+          description: Saved as the draft of the next version.
     PatchedMeUpdateRequest:
       type: object
       properties:
@@ -15409,7 +15954,7 @@ components:
           description: Stored now, used by online booking (Phase 2).
         requires_consent:
           type: boolean
-          description: Stored now, used by consent signing (Phase 2).
+          description: The client signs a consent form.
         is_archived:
           type: boolean
           title: Archived
@@ -15521,6 +16066,19 @@ components:
           minimum: 1
           description: Number of active stations (1 when a type is added). A higher
             number adds stations, a lower one archives the last ones.
+    PatchedTreatmentSettingsRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        retention_years:
+          type: integer
+          maximum: 30
+          minimum: 1
+          title: Forms and records are kept for (years)
     PatchedVisitChangeRequest:
       type: object
       description: |-
@@ -16311,6 +16869,7 @@ components:
       - delete_bookings
       - manage_messaging
       - remove_client_data
+      - treatment_records
       type: string
       description: |-
         * `view_finance` - View finance
@@ -16335,6 +16894,7 @@ components:
         * `delete_bookings` - Delete visits made by mistake
         * `manage_messaging` - Manage SMS and e-mail messages
         * `remove_client_data` - Remove a client's personal data
+        * `treatment_records` - See and write consent forms and treatment records
     PersonRow:
       type: object
       properties:
@@ -16378,6 +16938,24 @@ components:
       - services
       - staff_member
       - visits
+    Placeholders:
+      type: object
+      properties:
+        salon:
+          type: string
+        adres_salonu:
+          type: string
+          description: Empty when the settings have none.
+        telefon_salonu:
+          type: string
+          description: Empty when the settings have none.
+        okres_przechowywania:
+          type: string
+      required:
+      - adres_salonu
+      - okres_przechowywania
+      - salon
+      - telefon_salonu
     Plan:
       type: object
       properties:
@@ -16706,6 +17284,76 @@ components:
           description: 'The Beautymanago price list: XLSX, CSV or TSV.'
       required:
       - file
+    QuestionBlock:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/QuestionBlockTypeEnum'
+        id:
+          type: string
+          description: The same identifier in two forms means the same question, asked
+            once.
+        text:
+          type: string
+        details:
+          type: string
+          nullable: true
+          description: Asked after the answer "yes".
+        flag:
+          nullable: true
+          description: |-
+            The answer that needs attention.
+
+            * `yes` - Yes
+            * `no` - No
+          oneOf:
+          - $ref: '#/components/schemas/FormFlagEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - details
+      - flag
+      - id
+      - text
+      - type
+    QuestionBlockRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/QuestionBlockTypeEnum'
+        id:
+          type: string
+          minLength: 1
+          description: The same identifier in two forms means the same question, asked
+            once.
+        text:
+          type: string
+          minLength: 1
+        details:
+          type: string
+          nullable: true
+          minLength: 1
+          description: Asked after the answer "yes".
+        flag:
+          nullable: true
+          description: |-
+            The answer that needs attention.
+
+            * `yes` - Yes
+            * `no` - No
+          oneOf:
+          - $ref: '#/components/schemas/FormFlagEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - details
+      - flag
+      - id
+      - text
+      - type
+    QuestionBlockTypeEnum:
+      enum:
+      - question
+      type: string
+      description: '* `question` - Question'
     QuickSearchResult:
       type: object
       properties:
@@ -18213,7 +18861,7 @@ components:
           description: Stored now, used by online booking (Phase 2).
         requires_consent:
           type: boolean
-          description: Stored now, used by consent signing (Phase 2).
+          description: The client signs a consent form.
         external_id:
           type: string
           readOnly: true
@@ -18360,7 +19008,7 @@ components:
           description: Stored now, used by online booking (Phase 2).
         requires_consent:
           type: boolean
-          description: Stored now, used by consent signing (Phase 2).
+          description: The client signs a consent form.
         is_archived:
           type: boolean
           title: Archived
@@ -18878,6 +19526,51 @@ components:
             business links that account and keeps its role.'
       required:
       - first_name
+    StatementBlock:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/StatementBlockTypeEnum'
+        id:
+          type: string
+        text:
+          type: string
+        required:
+          type: boolean
+        signer:
+          $ref: '#/components/schemas/FormSignerEnum'
+      required:
+      - id
+      - required
+      - signer
+      - text
+      - type
+    StatementBlockRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/StatementBlockTypeEnum'
+        id:
+          type: string
+          minLength: 1
+        text:
+          type: string
+          minLength: 1
+        required:
+          type: boolean
+        signer:
+          $ref: '#/components/schemas/FormSignerEnum'
+      required:
+      - id
+      - required
+      - signer
+      - text
+      - type
+    StatementBlockTypeEnum:
+      enum:
+      - statement
+      type: string
+      description: '* `statement` - Statement'
     Station:
       type: object
       description: |-
@@ -19137,6 +19830,50 @@ components:
           description: 'For an SMS: where it goes.'
       required:
       - channel
+    TextBlock:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/TextBlockTypeEnum'
+        id:
+          type: string
+          description: Stays the same in the next version.
+        title:
+          type: string
+          nullable: true
+        text:
+          type: string
+      required:
+      - id
+      - text
+      - title
+      - type
+    TextBlockRequest:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/TextBlockTypeEnum'
+        id:
+          type: string
+          minLength: 1
+          description: Stays the same in the next version.
+        title:
+          type: string
+          nullable: true
+          minLength: 1
+        text:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - text
+      - title
+      - type
+    TextBlockTypeEnum:
+      enum:
+      - text
+      type: string
+      description: '* `text` - Text'
     TimeOff:
       type: object
       description: |-
@@ -19416,6 +20153,27 @@ components:
       required:
       - services
       - starts_at
+    TreatmentSettings:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        retention_years:
+          type: integer
+          maximum: 30
+          minimum: 1
+          title: Forms and records are kept for (years)
+        placeholders:
+          allOf:
+          - $ref: '#/components/schemas/Placeholders'
+          readOnly: true
+          description: What the placeholders of a form stand for; {zabieg} depends
+            on the visit.
+      required:
+      - placeholders
     VatRateEnum:
       enum:
       - '23'

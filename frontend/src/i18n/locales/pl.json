@@ -2418,6 +2418,10 @@
       "label": "Usuwanie danych klientek",
       "description": "Trwałe usunięcie danych osobowych na prośbę klientki (RODO). Nie można tego cofnąć."
     },
+    "treatment_records": {
+      "label": "Karty i zapisy zabiegów",
+      "description": "Odpowiedzi z kart przedzabiegowych i ustawienia zabiegów: przy własnych wizytach albo przy wszystkich, jeśli widać wizyty wszystkich. Bez telefonów i cen."
+    },
     "manage_messaging": {
       "label": "Zarządzanie SMS i e-mailami",
       "description": "Moduł SMS i e-mail: szablony, ustawienia i dziennik wiadomości. Wysyłka ręcznej wiadomości bez zgody klientki, po potwierdzeniu."

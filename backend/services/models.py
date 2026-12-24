@@ -137,8 +137,9 @@ class Service(OrderedModel):
     return_weeks = models.PositiveSmallIntegerField(
         _("next visit after (weeks)"), null=True, blank=True
     )
-    # Stored now, used by online booking and consents in Phase 2.
+    # Stored now, used by online booking in Phase 2.
     is_online_bookable = models.BooleanField(_("available online"), default=False)
+    # The form itself is a FormTemplate of the treatments app.
     requires_consent = models.BooleanField(_("requires consent"), default=False)
     # The code of the service in Beautymanago; a second import updates the service by it.
     external_id = models.CharField(_("external code"), max_length=50, blank=True, default="")
