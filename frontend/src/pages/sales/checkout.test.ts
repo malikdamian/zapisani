@@ -65,6 +65,10 @@ const draft: Draft = {
   received_by: null,
   send_after_visit: false,
   after_visit_problem: '',
+  after_visit_at: null,
+  after_visit_at_with_care: null,
+  send_care: false,
+  care_problem: '',
   packages: [],
 }
 const off: ClientDiscount = { on: false, servicePct: 10, productPct: 5 }

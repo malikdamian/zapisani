@@ -36,4 +36,6 @@ export interface SaleInputRequest {
   accept_warnings?: boolean
   /** "Wyślij podziękowanie": false stops the message after this visit. */
   send_after_visit?: boolean
+  /** "Wyślij zalecenia po zabiegu": false stops the advice after this visit. */
+  send_care?: boolean
 }

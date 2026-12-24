@@ -208,6 +208,12 @@ def _current_requests(booking: Booking) -> list[ItemRequest]:
     ]
 
 
+def _start_and_services(requests: Iterable[ItemRequest]) -> tuple[dt.datetime | None, set[int]]:
+    requests = list(requests)
+    start = min((request.starts_at for request in requests), default=None)
+    return start, {request.service.pk for request in requests}
+
+
 def _save_or_explain(
     booking: Booking, requests: Sequence[ItemRequest], save: Callable[[], None]
 ) -> None:
@@ -310,6 +316,8 @@ def update_visit(
             plan = plan_visit(booking.tenant, changes.items, booking)
             _check_plan(plan, membership, accept_warnings)
             booking.overridden_rules = plan.warning_codes
+            if _start_and_services(new) != _start_and_services(current):
+                booking.planned_at = timezone.now()
         if changes.client is not None:
             if changes.client != booking.client and (
                 booking.items.filter(treatment_record__isnull=False).exists()

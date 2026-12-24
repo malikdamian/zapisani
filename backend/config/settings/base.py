@@ -129,6 +129,7 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": "/api",
     "ENUM_NAME_OVERRIDES": {
+        "CareStateEnum": "messaging.care_visits.CareState",
         "CareMomentEnum": "messaging.models.CareMoment",
         "VisitFormStateEnum": "treatments.visit_states.VisitFormState",
         "FormAnswerEnum": "treatments.signed_forms.Answer",

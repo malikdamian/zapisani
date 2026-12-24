@@ -4498,6 +4498,7 @@ paths:
             - after_visit
             - campaign
             - cancelled
+            - care
             - confirmation
             - freed_time
             - manual
@@ -4514,6 +4515,7 @@ paths:
           * `manual` - Manual message
           * `campaign` - Promotion
           * `return_visit` - Time for the next visit
+          * `care` - Advice
         explode: true
         style: form
       - name: page
@@ -5035,6 +5037,45 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/AfterVisitActionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitMessages'
+          description: ''
+  /api/messaging/visits/{booking_id}/care/{care_message_id}/:
+    post:
+      operationId: messaging_visits_care_create
+      description: The buttons "Pomiń", "Przywróć" and "Wyślij teraz" for one piece
+        of advice.
+      parameters:
+      - in: path
+        name: booking_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: care_message_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - messaging
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CareActionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CareActionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CareActionRequest'
         required: true
       security:
       - cookieAuth: []
@@ -10825,6 +10866,30 @@ components:
         * `salon` - Cancelled by the salon
         * `rescheduled` - Moved to another time
         * `other` - Other reason
+    CareActionActionEnum:
+      enum:
+      - skip
+      - restore
+      - send
+      type: string
+      description: |-
+        * `skip` - Skip
+        * `restore` - Restore
+        * `send` - Send now
+    CareActionRequest:
+      type: object
+      properties:
+        action:
+          allOf:
+          - $ref: '#/components/schemas/CareActionActionEnum'
+          description: |-
+            send: only advice after a closed visit.
+
+            * `skip` - Skip
+            * `restore` - Restore
+            * `send` - Send now
+      required:
+      - action
     CareMessage:
       type: object
       description: |-
@@ -11043,6 +11108,18 @@ components:
           title: Active
       required:
       - name
+    CareStateEnum:
+      enum:
+      - planned
+      - went
+      - skipped
+      - not_sent
+      type: string
+      description: |-
+        * `planned` - Planned
+        * `went` - Went
+        * `skipped` - Skipped
+        * `not_sent` - Will not go
     CashDayClose:
       type: object
       description: |-
@@ -12968,6 +13045,23 @@ components:
           type: string
           description: Why this client will not get that message, e.g. no consent;
             empty when she will.
+        after_visit_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When that message goes if the visit is closed now.
+        after_visit_at_with_care:
+          type: string
+          format: date-time
+          nullable: true
+          description: The same when the client also gets advice after the visit.
+        send_care:
+          type: boolean
+          description: 'Show "Wyślij zalecenia po zabiegu": the visit has advice for
+            afterwards.'
+        care_problem:
+          type: string
+          description: Why this client will not get the advice; empty when she will.
         packages:
           type: array
           items:
@@ -12976,14 +13070,18 @@ components:
             not paid in full, the one ending first on top. The status is the one on
             that day.
       required:
+      - after_visit_at
+      - after_visit_at_with_care
       - after_visit_problem
       - booking
+      - care_problem
       - client
       - items
       - packages
       - product_discount_pct
       - received_by
       - send_after_visit
+      - send_care
       - service_discount_pct
       - version
     DraftClient:
@@ -14871,6 +14969,7 @@ components:
       - manual
       - campaign
       - return_visit
+      - care
       type: string
       description: |-
         * `reminder` - Reminder
@@ -14882,6 +14981,7 @@ components:
         * `manual` - Manual message
         * `campaign` - Promotion
         * `return_visit` - Time for the next visit
+        * `care` - Advice
     MessageStatusEnum:
       enum:
       - scheduled
@@ -20074,6 +20174,11 @@ components:
           default: true
           description: '"Wyślij podziękowanie": false stops the message after this
             visit.'
+        send_care:
+          type: boolean
+          default: true
+          description: '"Wyślij zalecenia po zabiegu": false stops the advice after
+            this visit.'
       required:
       - items
     SaleItem:
@@ -22313,6 +22418,61 @@ components:
         * `23` - 23%
         * `8` - 8%
         * `other` - Other
+    VisitCare:
+      type: object
+      description: One piece of advice in the visit panel.
+      properties:
+        care_message:
+          type: integer
+        care_set:
+          type: string
+        moment:
+          $ref: '#/components/schemas/CareMomentEnum'
+        days:
+          type: integer
+          nullable: true
+        hours:
+          type: integer
+          nullable: true
+        state:
+          $ref: '#/components/schemas/CareStateEnum'
+        status:
+          type: string
+          description: The status of the message that went, else empty.
+        channel:
+          type: string
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When it goes or went; empty before the visit is closed.
+        problem:
+          type: string
+          description: Why it was or will be skipped, or will not go; else empty.
+        text:
+          type: string
+          description: The advice, for staff who tell the client themselves.
+        can_skip:
+          type: boolean
+        can_restore:
+          type: boolean
+        can_send:
+          type: boolean
+      required:
+      - can_restore
+      - can_send
+      - can_skip
+      - care_message
+      - care_set
+      - channel
+      - days
+      - due_at
+      - hours
+      - moment
+      - problem
+      - state
+      - status
+      - text
     VisitFormStateEnum:
       enum:
       - missing
@@ -22444,6 +22604,11 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/VisitMessage'
+        care:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisitCare'
+          description: The advice, in the order it goes.
         after_visit:
           allOf:
           - $ref: '#/components/schemas/Planned'
@@ -22452,6 +22617,7 @@ components:
             closed visit.
       required:
       - after_visit
+      - care
       - messages
     VisitRequest:
       type: object

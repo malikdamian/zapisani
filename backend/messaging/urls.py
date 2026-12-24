@@ -13,7 +13,7 @@ from .log_api import MessageViewSet, MessagingSummaryView
 from .reports import DeliveryReportView
 from .returns_api import ReturnSmsSummaryView, ReturnSmsView
 from .send_api import ClientMessagesView, SendPreviewView, SendView
-from .visits_api import AfterVisitActionView, VisitMessagesView
+from .visits_api import AfterVisitActionView, CareActionView, VisitMessagesView
 
 router = SimpleRouter()
 router.register("messaging/templates", MessageTemplateViewSet, basename="message-template")
@@ -56,6 +56,11 @@ urlpatterns = [
         "messaging/visits/<int:booking_id>/after-visit/",
         AfterVisitActionView.as_view(),
         name="messaging-visit-after-visit",
+    ),
+    path(
+        "messaging/visits/<int:booking_id>/care/<int:care_message_id>/",
+        CareActionView.as_view(),
+        name="messaging-visit-care",
     ),
     path(
         "messaging/sms/callback/<str:secret>/",

@@ -7,6 +7,7 @@ created does not get a wrong message.
 
 import datetime as dt
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass
 from smtplib import SMTPException
 from zoneinfo import ZoneInfo
@@ -20,9 +21,11 @@ from bookings.models import Booking, BookingStatus
 from clients.models import ConsentPurpose
 from sales.models import Sale
 
+from .care import add_to_reminder
 from .models import (
     PROMOTION_KINDS,
     CampaignStatus,
+    CareMessage,
     Channel,
     ChannelChoice,
     Message,
@@ -128,6 +131,15 @@ def send_time(
 
 
 @dataclass(frozen=True)
+class Text:
+    """What a message says in one channel, with its variables."""
+
+    channel: str
+    subject: str
+    text: str
+
+
+@dataclass(frozen=True)
 class Choice:
     channel: str
     recipient: Recipient | Skip
@@ -141,26 +153,30 @@ def choose_channel(booking: Booking, kind: str, rule: str) -> Choice | None:
     in the settings cannot go either.
     """
     tenant = booking.tenant
-    salon = salon_values(tenant, messaging_settings(tenant))
     channels = [Channel.EMAIL] if rule == ChannelChoice.EMAIL else [Channel.SMS]
     if rule == ChannelChoice.SMS_OR_EMAIL:
         channels.append(Channel.EMAIL)
     templates = [template_for(tenant, kind, channel) for channel in channels]
     templates = [template for template in templates if template.is_enabled]
-    reasons = []
-    for template in templates:
-        channel = template.channel
-        recipient = recipient_for(booking.client, channel)
-        if isinstance(recipient, Recipient):
-            empty = empty_variables(salon, template.subject, template.text)
-            if not empty:
-                return Choice(channel, recipient)
-            recipient = Skip(empty_variables_text(empty))
-        # "SMS: Brak numeru telefonu. E-mail: Brak adresu e-mail.": the log says what was tried.
-        reasons.append(f"{Channel(channel).label}: {recipient.reason}")
     if not templates:
         return None
-    return Choice(templates[0].channel, Skip(" ".join(reasons)))
+    return choose_text(booking, [Text(t.channel, t.subject, t.text) for t in templates])
+
+
+def choose_text(booking: Booking, texts: Sequence[Text]) -> Choice:
+    """The first of the texts that can go to the client, or why none can."""
+    salon = salon_values(booking.tenant, messaging_settings(booking.tenant))
+    reasons = []
+    for text in texts:
+        recipient = recipient_for(booking.client, text.channel)
+        if isinstance(recipient, Recipient):
+            empty = empty_variables(salon, text.subject, text.text)
+            if not empty:
+                return Choice(text.channel, recipient)
+            recipient = Skip(empty_variables_text(empty))
+        # "SMS: Brak numeru telefonu. E-mail: Brak adresu e-mail.": the log says what was tried.
+        reasons.append(f"{Channel(text.channel).label}: {recipient.reason}")
+    return Choice(texts[0].channel, Skip(" ".join(reasons)))
 
 
 def visit_start(booking: Booking) -> dt.datetime | None:
@@ -178,11 +194,26 @@ def create_message(
 ) -> Message | None:
     """The row for a visit's automatic message; ``None`` when the visit already has one."""
     template = template_for(booking.tenant, kind, choice.channel)
+    text = Text(choice.channel, template.subject, template.text)
+    return write_message(booking, kind, choice, due_at, start, settings, text)
+
+
+def write_message(
+    booking: Booking,
+    kind: str,
+    choice: Choice,
+    due_at: dt.datetime,
+    start: dt.datetime,
+    settings: MessagingSettings,
+    text: Text,
+    care_message: CareMessage | None = None,
+) -> Message | None:
     message = Message(
         tenant=booking.tenant,
         client=booking.client,
         booking=booking,
         kind=kind,
+        care_message=care_message,
         channel=choice.channel,
         due_at=due_at,
         visit_starts_at=start,
@@ -192,12 +223,12 @@ def create_message(
         message.error = choice.recipient.reason
     else:
         message.recipient = choice.recipient.address
-    fill_text(message, template.subject, template.text, visit_values(booking, settings), settings)
+    fill_text(message, text.subject, text.text, visit_values(booking, settings), settings)
     try:
         with transaction.atomic():
             message.save()
     except IntegrityError:
-        # Another run created it a moment ago (the unique constraint of ADR 011).
+        # Another run created it a moment ago (the unique constraints of ADR 011).
         return None
     return message
 
@@ -229,6 +260,8 @@ def reminder_candidates(now: dt.datetime) -> QuerySet[Booking]:
 
 def create_due_reminders(now: dt.datetime | None = None) -> int:
     """Creates the reminders whose time has come; returns how many."""
+    from .care_visits import reminder_texts
+
     now = now or timezone.now()
     created = 0
     settings_of: dict[int, MessagingSettings] = {}
@@ -253,7 +286,14 @@ def create_due_reminders(now: dt.datetime | None = None) -> int:
         choice = choose_channel(booking, MessageKind.REMINDER, settings.reminder_channel)
         if choice is None:
             continue
-        if create_message(booking, MessageKind.REMINDER, choice, due_at, start, settings):
+        template = template_for(booking.tenant, MessageKind.REMINDER, choice.channel)
+        advice = reminder_texts(booking, choice.channel, start, settings)
+        text = Text(
+            choice.channel,
+            template.subject,
+            add_to_reminder(template.text, advice, choice.channel),
+        )
+        if write_message(booking, MessageKind.REMINDER, choice, due_at, start, settings, text):
             created += 1
     return created
 
@@ -319,6 +359,12 @@ def check_before_sending(message: Message, now: dt.datetime) -> tuple[str, str] 
             return MessageStatus.CANCELLED, _("The promotion was stopped.")
         if message.client.is_archived:
             return MessageStatus.SKIPPED, _("The client is archived.")
+    if message.kind == MessageKind.CARE:
+        from .care_visits import problem_before_sending as care_problem
+
+        problem = care_problem(message, now)
+        if problem is not None:
+            return problem
     if message.kind == MessageKind.RETURN_VISIT:
         from .returns import problem_before_sending
 
@@ -433,11 +479,13 @@ def run_outbox(now: dt.datetime | None = None) -> tuple[int, int]:
     """Creates the due automatic messages and sends every due row: (created, sent)."""
     # Imported here: these modules build on this one.
     from .after_visit import create_due_after_visit_messages
+    from .care_visits import create_due_care_messages
     from .returns import create_due_return_messages
 
     started = now or timezone.now()
     created = (
         create_due_reminders(started)
+        + create_due_care_messages(started)
         + create_due_after_visit_messages(started)
         + create_due_return_messages(started)
     )

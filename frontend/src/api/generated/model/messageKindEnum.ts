@@ -15,6 +15,7 @@
  * * `manual` - Manual message
  * * `campaign` - Promotion
  * * `return_visit` - Time for the next visit
+ * * `care` - Advice
  */
 export type MessageKindEnum = (typeof MessageKindEnum)[keyof typeof MessageKindEnum]
 
@@ -28,4 +29,5 @@ export const MessageKindEnum = {
   manual: 'manual',
   campaign: 'campaign',
   return_visit: 'return_visit',
+  care: 'care',
 } as const

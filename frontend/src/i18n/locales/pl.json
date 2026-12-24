@@ -3549,7 +3549,8 @@
       "freed_time": "Zwolniony termin",
       "manual": "Wiadomość",
       "campaign": "Promocja",
-      "return_visit": "Czas na kolejną wizytę"
+      "return_visit": "Czas na kolejną wizytę",
+      "care": "Zalecenia"
     },
     "statuses": {
       "scheduled": "zaplanowane",

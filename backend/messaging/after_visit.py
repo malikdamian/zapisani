@@ -11,7 +11,7 @@ import datetime as dt
 from dataclasses import dataclass
 from zoneinfo import ZoneInfo
 
-from django.db.models import Exists, Max, Min, OuterRef, QuerySet
+from django.db.models import Exists, OuterRef, QuerySet
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
@@ -20,6 +20,16 @@ from bookings.models import Booking, BookingStatus
 from core.models import User
 from sales.models import Sale
 
+from .care_visits import after_care_goes
+from .closed_visits import (
+    GIVEN,
+    LATE_CHECKOUT,
+    TOO_LATE,
+    active_sale,
+    closed_sales,
+    is_closed,
+    visit_times,
+)
 from .models import AfterVisitMode, Message, MessageKind, MessageStatus, MessagingSettings
 from .outbox import (
     Choice,
@@ -33,25 +43,8 @@ from .recipients import Skip
 from .rendering import visit_values
 from .templates import messaging_settings, template_for
 
-# A visit closed later than this after its end (e.g. closing past visits in bulk) gets no
-# thank-you: it would come as a surprise.
-LATE_CHECKOUT = dt.timedelta(hours=24)
-# Sales to look at: the latest time a thank-you is planned is 72 hours after the checkout, plus
-# the quiet hours.
-LOOK_BACK = dt.timedelta(days=4)
-# A thank-you that could not go for so long (the app was down) is not sent any more.
-TOO_LATE = dt.timedelta(hours=24)
-# What counts for "at most once in N days": messages that went or will go.
-GIVEN = (
-    MessageStatus.SCHEDULED,
-    MessageStatus.SENDING,
-    MessageStatus.SENT,
-    MessageStatus.DELIVERED,
-)
-
-
-def active_sale(booking: Booking) -> Sale | None:
-    return Sale.objects.filter(booking=booking, is_voided=False).first()
+# When the client gets advice after the visit, the thank-you comes the next day.
+AFTER_CARE_DELAY = dt.timedelta(hours=24)
 
 
 def after_visit_messages(booking: Booking) -> QuerySet[Message]:
@@ -60,20 +53,22 @@ def after_visit_messages(booking: Booking) -> QuerySet[Message]:
     )
 
 
-def visit_times(booking: Booking) -> tuple[dt.datetime | None, dt.datetime | None]:
-    times = booking.items.aggregate(start=Min("starts_at"), end=Max("ends_at"))
-    return times["start"], times["end"]
-
-
 def planned_time(
-    end: dt.datetime, checkout_at: dt.datetime, settings: MessagingSettings, zone: ZoneInfo
+    end: dt.datetime,
+    checkout_at: dt.datetime,
+    settings: MessagingSettings,
+    zone: ZoneInfo,
+    after_care: bool = False,
 ) -> dt.datetime | None:
-    """When the thank-you for a visit closed at ``checkout_at`` goes; ``None`` when it does not."""
+    """When the thank-you for a visit closed at ``checkout_at`` goes; ``None`` when it does not.
+    ``after_care``: the client gets advice too, so it waits for the next day."""
     if settings.after_visit_mode == AfterVisitMode.OFF or checkout_at > end + LATE_CHECKOUT:
         return None
     due = checkout_at
     if settings.after_visit_mode == AfterVisitMode.HOURS_AFTER:
         due = max(end + dt.timedelta(hours=settings.after_visit_hours), checkout_at)
+    if after_care:
+        due = max(due, end + AFTER_CARE_DELAY)
     return after_quiet_hours(due, settings, zone)
 
 
@@ -103,18 +98,7 @@ def candidates(now: dt.datetime) -> QuerySet[Sale]:
     has_message = Message.objects.filter(
         booking=OuterRef("booking"), kind=MessageKind.AFTER_VISIT
     ).exclude(status=MessageStatus.CANCELLED)
-    return (
-        Sale.objects.filter(
-            tenant__is_active=True,
-            is_voided=False,
-            booking__status=BookingStatus.COMPLETED,
-            created_at__gte=now - LOOK_BACK,
-        )
-        .exclude(Exists(has_message))
-        .annotate(start=Min("booking__items__starts_at"), end=Max("booking__items__ends_at"))
-        .select_related("booking__tenant", "booking__client")
-        .order_by("created_at", "pk")
-    )
+    return closed_sales(now).exclude(Exists(has_message))
 
 
 def create_due_after_visit_messages(now: dt.datetime | None = None) -> int:
@@ -131,7 +115,14 @@ def create_due_after_visit_messages(now: dt.datetime | None = None) -> int:
         end: dt.datetime | None = sale.end  # type: ignore[attr-defined]
         if start is None or end is None:
             continue
-        due = planned_time(end, sale.created_at, settings, ZoneInfo(booking.tenant.time_zone))
+        zone = ZoneInfo(booking.tenant.time_zone)
+        due = planned_time(end, sale.created_at, settings, zone)
+        if (
+            due is not None
+            and due <= now
+            and after_care_goes(booking, sale.created_at, now, settings)
+        ):
+            due = planned_time(end, sale.created_at, settings, zone, after_care=True)
         if due is None or due > now or now - due > TOO_LATE:
             continue
         choice = choose_channel(booking, MessageKind.AFTER_VISIT, settings.after_visit_channel)
@@ -173,7 +164,9 @@ def planned(booking: Booking, now: dt.datetime | None = None) -> Planned | None:
     _start, end = visit_times(booking)
     due = None
     if end is not None:
-        due = planned_time(end, sale.created_at, settings, ZoneInfo(booking.tenant.time_zone))
+        zone = ZoneInfo(booking.tenant.time_zone)
+        after_care = after_care_goes(booking, sale.created_at, now, settings)
+        due = planned_time(end, sale.created_at, settings, zone, after_care)
         if due is not None and now - due > TOO_LATE:
             due = None
     problem = choice.recipient.reason if isinstance(choice.recipient, Skip) else ""
@@ -184,7 +177,7 @@ def planned(booking: Booking, now: dt.datetime | None = None) -> Planned | None:
 
 
 def _closed(booking: Booking) -> None:
-    if booking.status != BookingStatus.COMPLETED or active_sale(booking) is None:
+    if not is_closed(booking):
         raise ValidationError({"detail": _("Only a closed visit gets a message after the visit.")})
 
 
@@ -271,6 +264,9 @@ class CheckoutThanks:
 
     offered: bool  # the mode and the template are on
     problem: str = ""  # why this client will not get it, e.g. no consent
+    # When it goes if the visit is closed now, and when the client also gets after-care.
+    due_at: dt.datetime | None = None
+    due_at_with_care: dt.datetime | None = None
 
 
 def checkout_thanks(booking: Booking) -> CheckoutThanks:
@@ -284,4 +280,12 @@ def checkout_thanks(booking: Booking) -> CheckoutThanks:
         return CheckoutThanks(offered=True, problem=choice.recipient.reason)
     if recent_thanks(booking, settings, timezone.now()):
         return CheckoutThanks(offered=True, problem=limit_reason(settings))
-    return CheckoutThanks(offered=True)
+    now, (_start, end) = timezone.now(), visit_times(booking)
+    if end is None:
+        return CheckoutThanks(offered=True)
+    zone = ZoneInfo(booking.tenant.time_zone)
+    return CheckoutThanks(
+        offered=True,
+        due_at=planned_time(end, now, settings, zone),
+        due_at_with_care=planned_time(end, now, settings, zone, after_care=True),
+    )
