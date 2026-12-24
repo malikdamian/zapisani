@@ -59,15 +59,17 @@ class TestHandingOver:
 
     @pytest.mark.parametrize("mode", ["device", "code"])
     def test_not_while_the_salons_data_in_the_form_is_empty(
-        self, owner, fill_salon_data, visit, common, add_template, price_list, mode
+        self, owner, fill_salon_data, visit, common, laser, mode
     ):
         fill_salon_data()
         privacy = {"type": "text", "id": "privacy", "text": "Dane ma {salon}, {adres_salonu}."}
-        blocks = [privacy, HEALTH, GUARDIAN_HEALTH]
-        owner.patch(template_url(common["id"]), {"blocks": blocks}, format="json")
-        assert owner.post(template_url(common["id"], "publish")).status_code == 200
         call = {"type": "advice", "id": "call", "when": "after", "items": ["Tel. {telefon_salonu}"]}
-        add_template(blocks=[call, CONSENT], services=[price_list.legs.pk], published=True)
+        for form, blocks in (
+            (common, [privacy, HEALTH, GUARDIAN_HEALTH]),
+            (laser, [call, CONSENT]),
+        ):
+            owner.patch(template_url(form["id"]), {"blocks": blocks}, format="json")
+            assert owner.post(template_url(form["id"], "publish")).status_code == 200
         fill_salon_data(address="", phone="")
 
         response = hand_over(owner, visit, mode)
