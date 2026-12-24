@@ -19,6 +19,8 @@ declare module '@tanstack/react-query' {
 
 function onRequestError(error: unknown, meta: RequestMeta | undefined, loading = false) {
   if (meta?.errorHandledInline) return
+  // The client's form replaces the whole app.
+  if (error instanceof ApiError && error.status === 423) return
   if (error instanceof ApiError && error.status === 403) {
     // Maybe the session ended: <RequireAuth> sends the person to the login page if /me fails.
     void queryClient.invalidateQueries({ queryKey: getAuthMeRetrieveQueryKey() })

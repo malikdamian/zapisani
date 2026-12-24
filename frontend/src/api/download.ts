@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 
 import i18n from '../i18n'
-import { ApiError, csrfToken, parseBody } from './client'
+import { csrfToken, failedRequest, parseBody } from './client'
 
 /** The file name from a Content-Disposition header, in either of the forms Django writes. */
 export function fileNameFromHeader(header: string | null, fallback: string): string {
@@ -28,7 +28,7 @@ export async function downloadFile(url: string, body?: FormData): Promise<void> 
     credentials: 'same-origin',
     headers,
   })
-  if (!response.ok) throw new ApiError(response.status, await parseBody(response))
+  if (!response.ok) throw failedRequest(response.status, await parseBody(response))
 
   const href = URL.createObjectURL(await response.blob())
   const link = document.createElement('a')
