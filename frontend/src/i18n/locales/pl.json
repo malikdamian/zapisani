@@ -1620,6 +1620,61 @@
   },
   "clients": {
     "add": "Dodaj klientkę",
+    "tabs": {
+      "list": "Lista klientek",
+      "due": "Czas na wizytę ({{count}})",
+      "dueUncounted": "Czas na wizytę"
+    },
+    "due": {
+      "states": {
+        "all": "Wszystkie ({{count}})",
+        "week": "W tym tygodniu ({{count}})",
+        "overdue": "Po terminie ({{count}})"
+      },
+      "columns": {
+        "last": "Ostatnio",
+        "day": "Czas na wizytę",
+        "sms": "SMS"
+      },
+      "when": {
+        "today": "dziś",
+        "tomorrow": "jutro",
+        "inDays_one": "za {{count}} dzień",
+        "inDays_few": "za {{count}} dni",
+        "inDays_many": "za {{count}} dni",
+        "inDays_other": "za {{count}} dnia",
+        "daysLate_one": "{{count}} dzień po terminie",
+        "daysLate_few": "{{count}} dni po terminie",
+        "daysLate_many": "{{count}} dni po terminie",
+        "daysLate_other": "{{count}} dnia po terminie",
+        "weeksLate_one": "tydzień po terminie",
+        "weeksLate_few": "{{count}} tygodnie po terminie",
+        "weeksLate_many": "{{count}} tygodni po terminie",
+        "weeksLate_other": "{{count}} tygodnia po terminie"
+      },
+      "karnet_one": "karnet: został {{count}} z {{total}}",
+      "karnet_few": "karnet: zostały {{count}} z {{total}}",
+      "karnet_many": "karnet: zostało {{count}} z {{total}}",
+      "karnet_other": "karnet: zostało {{count}} z {{total}}",
+      "sms": {
+        "available": "Można wysłać",
+        "no_consent": "Brak zgody na promocje",
+        "no_phone": "Brak telefonu",
+        "recent_campaign": "Promocja wysłana {{date}}",
+        "plannedCampaign": "Promocja zaplanowana na {{date}}"
+      },
+      "book": "Umów",
+      "skip": "Pomiń",
+      "skipHint": "Wróci na listę dopiero po następnej wizycie.",
+      "postpone": "Przypomnij za tydzień",
+      "skipped": "Pominięto: {{name}}.",
+      "postponed": "{{name}} wróci na listę {{date}}.",
+      "loadFailed": "Nie udało się wczytać listy.",
+      "empty": "Nikogo tu nie ma",
+      "emptyHint": "Klientki pojawiają się tu krótko przed terminem kolejnej wizyty, jeśli nic nie umówiły.",
+      "noIntervals": "Aplikacja nie wie jeszcze, po ilu tygodniach klientki powinny wracać.",
+      "setIntervals": "Ustaw w Usługach"
+    },
     "export": "Eksport CSV",
     "importButton": "Importuj z Beautymanago",
     "moreActions": "Więcej działań na liście klientek",

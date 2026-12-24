@@ -106,6 +106,8 @@ export type VisitDraft = {
   day?: Date
   client?: VisitClient
   booking?: Booking
+  /** The service, e.g. the one she should come back for (RET-4). */
+  service?: number
   /** A client to add, e.g. with the number typed in the quick search. */
   newClient?: Partial<NewClient>
   /** "Przenieś": the visit's form with free starts for the whole visit. */
@@ -159,7 +161,7 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
 }
 
 function firstRow(draft: VisitDraft, services: readonly Service[]): ServiceRow {
-  const service = services.find((item) => item.id === draft.waiting?.service)
+  const service = services.find((item) => item.id === (draft.waiting?.service ?? draft.service))
   return {
     key: 0,
     service: service?.id ?? null,
