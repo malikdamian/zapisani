@@ -1,18 +1,20 @@
-import { Alert, Button, Loader, Modal, Paper, Stack, Text, Title } from '@mantine/core'
+import { Alert, Anchor, Button, Loader, Modal, Paper, Stack, Text, Title } from '@mantine/core'
 import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { IconQrcode, IconSignature } from '@tabler/icons-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { apiErrorMessages } from '../../../api/client'
 import { useBookingsFormsHandOver } from '../../../api/generated/bookings/bookings'
 import type { Booking, VisitForms } from '../../../api/generated/model'
 import { lockDevice } from '../../../auth/deviceLock'
+import { useCurrentUser } from '../../../auth/useMe'
 import { formatHour } from '../../../lib/format'
 import { clientName } from '../../clients/clients'
-import { codeState, TOUCH } from './formState'
+import { codeState, TOUCH, unlockHint } from './formState'
 import type { FormCode } from './useFormCode'
 
 type Props = {
@@ -38,7 +40,7 @@ export function HandOverModal({ booking, forms, code, opened, onClose }: Props) 
 
   const ways = [
     <PhoneWay key="phone" forms={forms} code={code} state={state} />,
-    <DeviceWay key="device" booking={booking.id} />,
+    <DeviceWay key="device" booking={booking.id} forms={forms} />,
   ]
   return (
     <Modal opened={opened} onClose={onClose} title={t('visitForms.handOver.title')} size="md">
@@ -116,8 +118,9 @@ function PhoneWay({ forms, code, state }: PhoneProps) {
   )
 }
 
-function DeviceWay({ booking }: { booking: number }) {
+function DeviceWay({ booking, forms }: { booking: number; forms: VisitForms }) {
   const { t } = useTranslation()
+  const unlock = unlockHint(forms, useCurrentUser().permissions)
   const [error, setError] = useState<string>()
   const handOver = useBookingsFormsHandOver({
     mutation: {
@@ -131,7 +134,14 @@ function DeviceWay({ booking }: { booking: number }) {
   })
   return (
     <Way title={t('visitForms.handOver.deviceTitle')}>
-      <Text size="sm">{t('visitForms.handOver.device')}</Text>
+      <Text size="sm">
+        {t('visitForms.handOver.device')} {t(`visitForms.handOver.unlock.${unlock.by}`)}{' '}
+        {unlock.mayChange && (
+          <Anchor component={Link} to="/settings/forms" inherit>
+            {t('visitForms.handOver.unlock.setPin')}
+          </Anchor>
+        )}
+      </Text>
       {error && <Alert color="red">{error}</Alert>}
       <Button
         variant="light"

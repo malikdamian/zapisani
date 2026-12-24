@@ -45,6 +45,7 @@ from .signing import (
     valid_forms,
     waiting_session,
 )
+from .templates import treatment_settings
 from .templates_api import BLOCKS
 from .visit_states import VisitFormState, visit_state
 
@@ -93,6 +94,9 @@ class VisitFormsSerializer(serializers.Serializer[None]):
     code_works = serializers.BooleanField(
         help_text="False when the address of the app is this computer, which a phone cannot open."
     )
+    has_signing_pin = serializers.BooleanField(
+        help_text="Without the salon's PIN only a password unlocks this device after the client."
+    )
 
 
 class HandOverSerializer(serializers.Serializer[None]):
@@ -140,6 +144,7 @@ class VisitFormsViewSet(TenantScopedViewSetMixin[Booking], viewsets.GenericViewS
                     "waiting": waiting_session(booking),
                     "may_hand_over": may_hand_over(current_membership(self.request), booking),
                     "code_works": phone.codes_work(),
+                    "has_signing_pin": bool(treatment_settings(booking.tenant).signing_pin),
                 },
                 context=self.get_serializer_context(),
             ).data

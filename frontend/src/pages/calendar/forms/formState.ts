@@ -5,6 +5,7 @@ import type {
   FormAnswerEnum,
   FormBlock,
   HandedOver,
+  PermissionEnum,
   QuestionBlock,
   SignedForm,
   StatementBlock,
@@ -39,6 +40,17 @@ export function codeState(
   if (waiting && time(waiting.expires_at) === time(code.expires_at))
     return waiting.opened_at ? 'opened' : 'shown'
   return needed.length === 0 ? 'signed' : 'ended'
+}
+
+/** What unlocks this device after the client signs, and whether to offer the way to set a PIN. */
+export function unlockHint(
+  { has_signing_pin: hasPin }: Pick<VisitForms, 'has_signing_pin'>,
+  permissions: readonly PermissionEnum[],
+): { by: 'pin' | 'password'; mayChange: boolean } {
+  return {
+    by: hasPin ? 'pin' : 'password',
+    mayChange: !hasPin && permissions.includes('manage_settings'),
+  }
 }
 
 /** A form is signed on the day of the visit only. */

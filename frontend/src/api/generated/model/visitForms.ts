@@ -19,4 +19,6 @@ export interface VisitForms {
   may_hand_over: boolean
   /** False when the address of the app is this computer, which a phone cannot open. */
   code_works: boolean
+  /** Without the salon's PIN only a password unlocks this device after the client. */
+  has_signing_pin: boolean
 }

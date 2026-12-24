@@ -45,7 +45,13 @@ class TestHandingOver:
             "waiting": None,
             "may_hand_over": True,
             "code_works": True,
+            "has_signing_pin": False,
         }
+
+    def test_says_whether_the_salon_has_a_pin(self, api_client_for, tenant_a, visit, laser, pin):
+        reception = api_client_for(tenant_a, role=Role.RECEPTION)
+
+        assert reception.get(forms_url(visit)).json()["has_signing_pin"] is True
 
     def test_two_services_with_one_template_need_one_form(
         self, owner, add_visit, laser, price_list

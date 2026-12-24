@@ -17,6 +17,7 @@ import {
 import { useCurrentUser } from '../../../auth/useMe'
 import { FormDetails } from '../../services/forms/FormDetails'
 import { PastRetentionSection } from './PastRetentionSection'
+import { PinSection } from './PinSection'
 import { LoadFailed, Section } from './Section'
 
 const MAX_YEARS = 30
@@ -27,6 +28,7 @@ export function FormsSection() {
   const changesSettings = me.permissions.includes('manage_settings')
   return (
     <Stack gap="lg">
+      {changesSettings && <PinSection />}
       {changesSettings && <RetentionSection />}
       {me.permissions.includes('remove_client_data') && <PastRetentionSection />}
       {changesSettings && <CommonPart />}
