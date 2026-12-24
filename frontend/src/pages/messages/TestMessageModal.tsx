@@ -8,7 +8,7 @@ import {
   useMessagingCampaignsTestCreate,
   useMessagingTestCreate,
 } from '../../api/generated/messaging/messaging'
-import type { TestMessage } from '../../api/generated/model'
+import type { MessageTemplate, TestMessage } from '../../api/generated/model'
 import { useCurrentUser } from '../../auth/useMe'
 import { formatPhone } from '../../lib/format'
 
@@ -18,6 +18,7 @@ const PHONE_KEY = 'zapisani.messaging.testPhone'
 type Props = {
   channel: 'sms' | 'email'
   /** The template being edited; without it a short test text goes. */
+  kind?: MessageTemplate['kind']
   subject?: string
   text?: string
   /** A saved promotion to try out, instead of the texts above. */
@@ -27,7 +28,14 @@ type Props = {
 
 /** "Wyślij próbny SMS / e-mail": the text with the sample visit, to the person's own phone or
  * e-mail address. */
-export function TestMessageModal({ channel, subject = '', text = '', campaign, onClose }: Props) {
+export function TestMessageModal({
+  channel,
+  kind,
+  subject = '',
+  text = '',
+  campaign,
+  onClose,
+}: Props) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const [phone, setPhone] = useState(() => localStorage.getItem(PHONE_KEY) ?? '')
@@ -61,7 +69,7 @@ export function TestMessageModal({ channel, subject = '', text = '', campaign, o
         onSubmit={(event) => {
           event.preventDefault()
           if (campaign === undefined) {
-            sendText.mutate({ data: { channel, subject, text, phone } })
+            sendText.mutate({ data: { kind, channel, subject, text, phone } })
           } else {
             sendCampaign.mutate({ id: campaign, data: { phone } })
           }

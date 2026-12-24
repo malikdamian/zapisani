@@ -1674,6 +1674,16 @@
       "postponed": "{{name}} wróci na listę {{date}}.",
       "loadFailed": "Nie udało się wczytać listy.",
       "empty": "Nikogo tu nie ma",
+      "results_one": "Ostatnie 30 dni: {{sent}} SMS, potem umówiła się {{count}} klientka",
+      "results_few": "Ostatnie 30 dni: {{sent}} SMS, potem umówiły się {{count}} klientki",
+      "results_many": "Ostatnie 30 dni: {{sent}} SMS, potem umówiło się {{count}} klientek",
+      "results_other": "Ostatnie 30 dni: {{sent}} SMS, potem umówiło się {{count}} klientki",
+      "smsModal": {
+        "recentPromotion": "Ta klientka ma już promocję z dnia {{date}}. Możesz wysłać mimo to.",
+        "quiet": "Teraz są godziny ciszy. SMS wyjdzie {{date}}.",
+        "planned": "SMS wyjdzie {{date}}.",
+        "failed": "SMS nie wyszedł. {{reason}}"
+      },
       "emptyHint": "Klientki pojawiają się tu krótko przed terminem kolejnej wizyty, jeśli nic nie umówiły.",
       "noIntervals": "Aplikacja nie wie jeszcze, po ilu tygodniach klientki powinny wracać.",
       "setIntervals": "Ustaw w Usługach"
@@ -3009,6 +3019,11 @@
       "cancelled": "gdy salon odwołuje wizytę",
       "confirmation": "tylko ręcznie z wizyty",
       "freed_time": "tylko ręcznie, do klientki z listy oczekujących",
+      "return_one": "{{count}} dzień przed terminem, o {{time}}",
+      "return_few": "{{count}} dni przed terminem, o {{time}}",
+      "return_many": "{{count}} dni przed terminem, o {{time}}",
+      "return_other": "{{count}} dnia przed terminem, o {{time}}",
+      "returnOff": "tylko ręcznie z listy Czas na wizytę",
       "reminderTimings": {
         "2h": "2 h przed wizytą",
         "12h": "12 h przed wizytą",
@@ -3029,7 +3044,12 @@
       "text": "Treść",
       "insert": "Wstaw:",
       "count": "{{characters}} znaków · {{parts}} SMS · ok. {{cost}}",
-      "longestCount": "Najdłuższy przypadek (długie imię i dwie usługi): {{characters}} znaków · {{parts}} SMS",
+      "lastLine": "Na końcu dodajemy „{{line}}”. Tej linii nie można usunąć.",
+      "longestCase": {
+        "visit": "długie imię i dwie usługi",
+        "service": "długie imię i nazwa usługi"
+      },
+      "longestCount": "Najdłuższy przypadek ({{longest}}): {{characters}} znaków · {{parts}} SMS",
       "strip": "Wysyłaj bez polskich znaków (ustawienie salonu)",
       "unicode": "Znaki spoza alfabetu SMS: {{characters}}. Przez nie SMS mieści tylko 70 znaków.",
       "polishLetters_one": "Polskie litery: SMS mieści tylko 70 znaków, więc ta wiadomość kosztuje {{count}} SMS.",
@@ -3103,10 +3123,23 @@
         "emailReplyTo": "Adres do odpowiedzi",
         "emailReplyToHint": "Na ten adres trafią odpowiedzi klientek na e-maile, np. kontakt@salon.pl."
       },
+      "returns": {
+        "title": "Czas na kolejną wizytę",
+        "enabled": "SMS: czas na kolejną wizytę",
+        "who": "Dostają go klientki ze zgodą na promocje, które nic nie umówiły.",
+        "limit_one": "Najwyżej jeden na {{count}} dzień, razem z promocjami.",
+        "limit_few": "Najwyżej jeden na {{count}} dni, razem z promocjami.",
+        "limit_many": "Najwyżej jeden na {{count}} dni, razem z promocjami.",
+        "limit_other": "Najwyżej jeden na {{count}} dnia, razem z promocjami.",
+        "lead": "Ile dni przed terminem",
+        "time": "O której",
+        "leadNote": "Tyle dni wcześniej klientka pojawia się też na liście Klienci › Czas na wizytę.",
+        "services": "Usługi z odstępem: {{number}} z {{total}}. Bez odstępu aplikacja nie wie, kiedy klientka powinna wrócić."
+      },
       "campaigns": {
         "title": "Promocje",
         "limit": "Nie częściej niż raz na",
-        "note": "Klientka, która dostała promocję w tym czasie, nie dostanie następnej. Klientki dodanej ręcznie to nie blokuje."
+        "note": "Klientka, która dostała w tym czasie promocję albo SMS „Czas na kolejną wizytę”, nie dostanie następnej. Klientki dodanej ręcznie to nie blokuje."
       }
     },
     "connections": {

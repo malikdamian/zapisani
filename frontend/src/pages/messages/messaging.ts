@@ -7,7 +7,7 @@ import type {
 } from '../../api/generated/model'
 
 /** The template variables, in the order the editor offers them. */
-export const VARIABLES = [
+const VARIABLES = [
   'imie',
   'data',
   'godzina',
@@ -18,6 +18,16 @@ export const VARIABLES = [
   'adres_salonu',
   'link_opinii',
 ] as const
+
+/** The invitation to the next visit names the service; that visit has no day or hour yet. */
+const RETURN_VARIABLES = ['imie', 'usluga', 'salon', 'telefon_salonu', 'adres_salonu'] as const
+
+export function variablesOf(kind: string): readonly string[] {
+  return kind === 'return_visit' ? RETURN_VARIABLES : VARIABLES
+}
+
+/** The line the backend adds to an invitation: the client must know how to resign. */
+export const RESIGNATION = 'Rezygnacja: {telefon_salonu}'
 
 /** The variables filled in from the message settings, with their fields. */
 const SETTINGS_FIELDS = {
@@ -32,7 +42,8 @@ export function isSettingsVariable(name: string): name is SettingsVariable {
   return name in SETTINGS_FIELDS
 }
 
-/** The templates about a visit; ``freed_time`` is about a time offered to a waiting client. */
+/** The templates about a visit; ``freed_time`` is about a time offered to a waiting client and
+ * ``return_visit`` invites a client to her next visit. */
 export const VISIT_TEMPLATE_KINDS = [
   'reminder',
   'after_visit',
@@ -40,7 +51,7 @@ export const VISIT_TEMPLATE_KINDS = [
   'cancelled',
   'confirmation',
 ] as const
-export const TEMPLATE_KINDS = [...VISIT_TEMPLATE_KINDS, 'freed_time'] as const
+export const TEMPLATE_KINDS = [...VISIT_TEMPLATE_KINDS, 'freed_time', 'return_visit'] as const
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number]
 
 export const REMINDER_TIMINGS: ReminderTimingEnum[] = ['2h', '12h', '24h', '48h', 'day_before_18']
@@ -137,6 +148,15 @@ export type Template = Required<MessageTemplate>
 
 export type MissingData = { variable: SettingsVariable; kinds: TemplateKind[] }
 
+/** Whether a template is in use: the invitation has its own switch in the settings. */
+export function inUse(template: Template, settings: Settings): boolean {
+  return template.is_enabled && (template.kind !== 'return_visit' || settings.return_enabled)
+}
+
+function fullText({ kind, subject, text }: Template): string {
+  return `${subject} ${text} ${kind === 'return_visit' ? RESIGNATION : ''}`
+}
+
 /** The empty salon data that templates in use need: messages from them do not go. */
 export function missingData(templates: Template[], settings: Settings): MissingData[] {
   return SETTINGS_VARIABLES.filter((variable) => !settings[SETTINGS_FIELDS[variable]].trim())
@@ -146,8 +166,8 @@ export function missingData(templates: Template[], settings: Settings): MissingD
         templates.some(
           (template) =>
             template.kind === kind &&
-            template.is_enabled &&
-            `${template.subject} ${template.text}`.includes(`{${variable}}`),
+            inUse(template, settings) &&
+            fullText(template).includes(`{${variable}}`),
         ),
       ),
     }))

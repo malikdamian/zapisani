@@ -1,6 +1,11 @@
 import dayjs from 'dayjs'
 
-import type { DueClient, ReturnsListParams, ReturnsListState } from '../../../api/generated/model'
+import type {
+  DueClient,
+  ReturnSmsStateEnum,
+  ReturnsListParams,
+  ReturnsListState,
+} from '../../../api/generated/model'
 
 export const DUE_STATES = ['all', 'week', 'overdue'] as const satisfies ReturnsListState[]
 
@@ -39,6 +44,11 @@ export function dueWhen(day: string, today: string): DueWhen {
   if (days > 0) return { key: 'inDays', count: days }
   if (days > -7) return { key: 'daysLate', count: -days }
   return { key: 'weeksLate', count: Math.floor(-days / 7) }
+}
+
+/** Whether "Wyślij SMS" is offered: she agreed to promotions and has not got this SMS yet. */
+export function canGetSms(state: ReturnSmsStateEnum): boolean {
+  return ['available', 'planned', 'recent_campaign'].includes(state)
 }
 
 /** The day "Umów" opens: her date, or today when it has passed. */

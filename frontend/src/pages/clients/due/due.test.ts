@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { bookingDay, dueApiParams, dueSearchParams, dueWhen, parseDueFilters } from './due'
+import {
+  bookingDay,
+  canGetSms,
+  dueApiParams,
+  dueSearchParams,
+  dueWhen,
+  parseDueFilters,
+} from './due'
 
 const TODAY = '2026-12-23'
 
@@ -21,6 +28,18 @@ describe('dueWhen', () => {
 it('books on her date, or today when it has passed', () => {
   expect(bookingDay({ day: '2026-12-30' }, TODAY)).toBe('2026-12-30')
   expect(bookingDay({ day: '2026-12-01' }, TODAY)).toBe(TODAY)
+})
+
+it.each([
+  ['available', true],
+  ['planned', true],
+  ['recent_campaign', true],
+  ['scheduled', false],
+  ['sent', false],
+  ['no_consent', false],
+  ['no_phone', false],
+] as const)('offers the SMS in the state %s: %s', (state, offered) => {
+  expect(canGetSms(state)).toBe(offered)
 })
 
 it('keeps the filters in the address and drops wrong ones', () => {

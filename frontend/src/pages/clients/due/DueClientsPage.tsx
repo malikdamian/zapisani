@@ -23,7 +23,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
-import type { DueClient } from '../../../api/generated/model'
+import { useMessagingReturnsSummaryRetrieve } from '../../../api/generated/messaging/messaging'
+import type { BookingClient, DueClient } from '../../../api/generated/model'
 import { useReturnsList } from '../../../api/generated/returns/returns'
 import { useServicesList } from '../../../api/generated/services/services'
 import { useStaffMembersList } from '../../../api/generated/staff/staff'
@@ -39,6 +40,7 @@ import { clientName } from '../clients'
 import { ClientsTabs } from '../ClientsTabs'
 import {
   bookingDay,
+  canGetSms,
   DUE_STATES,
   dueApiParams,
   type DueFilters,
@@ -46,6 +48,7 @@ import {
   dueWhen,
   parseDueFilters,
 } from './due'
+import { ReturnSmsModal } from './ReturnSmsModal'
 import { useHideClient } from './useHideClient'
 
 /** Klienci › Czas na wizytę (RET-4, mockup "CzasNaWizyte"): who should be back and has nothing
@@ -66,6 +69,7 @@ export function DueClientsPage() {
   const services = useServicesList()
   const people = bookablePeople(staff.data ?? [], me)
   const [visit, setVisit] = useState<VisitDraft | null>(null)
+  const [sms, setSms] = useState<BookingClient | null>(null)
   const { hide, isPending } = useHideClient()
   const today = todayInApp()
 
@@ -79,6 +83,7 @@ export function DueClientsPage() {
     hiding: isPending,
     canBook: services.isSuccess,
     onHide: hide,
+    onSms: (item) => setSms(item.client),
     onBook: (item) => {
       const [first] = item.services
       setVisit({
@@ -119,6 +124,7 @@ export function DueClientsPage() {
           clearable
           w={{ base: '100%', xs: 210 }}
         />
+        <SmsResults />
       </Group>
 
       {due.isError ? (
@@ -154,6 +160,7 @@ export function DueClientsPage() {
           />
         </Group>
       )}
+      <ReturnSmsModal client={sms} onClose={() => setSms(null)} />
       <VisitModal opened={visit !== null} draft={visit ?? {}} onClose={() => setVisit(null)} />
     </Stack>
   )
@@ -165,6 +172,7 @@ type RowTools = {
   hiding: boolean
   canBook: boolean
   onHide: (item: DueClient, postpone: boolean) => void
+  onSms: (item: DueClient) => void
   onBook: (item: DueClient) => void
 }
 
@@ -214,6 +222,11 @@ function DueTable({ rows, ...tools }: RowTools & { rows: readonly DueClient[] })
               <Button size="xs" disabled={!tools.canBook} onClick={() => tools.onBook(item)}>
                 {t('clients.due.book')}
               </Button>
+              {canGetSms(item.sms.state) && (
+                <Button size="xs" variant="default" onClick={() => tools.onSms(item)}>
+                  {t('sendMessage.open.sms')}
+                </Button>
+              )}
               <RowMenu item={item} {...tools} />
             </Group>
           ),
@@ -236,7 +249,7 @@ function DueCard({ item, ...tools }: RowTools & { item: DueClient }) {
           <ReturnDay item={item} today={tools.today} right />
         </Group>
         <LastServices item={item} person={tools.person} />
-        <SmsState item={item} />
+        <SmsState item={item} card />
         <Group gap="xs" wrap="nowrap">
           <Button h={44} flex={1} disabled={!tools.canBook} onClick={() => tools.onBook(item)}>
             {t('clients.due.book')}
@@ -257,7 +270,7 @@ function DueCard({ item, ...tools }: RowTools & { item: DueClient }) {
               {t('clients.noPhone')}
             </Text>
           )}
-          <RowMenu item={item} large {...tools} />
+          <RowMenu item={item} card {...tools} />
         </Group>
       </Stack>
     </Paper>
@@ -316,12 +329,14 @@ function ReturnDay({ item, today, right = false }: ReturnDayProps) {
   )
 }
 
-function SmsState({ item: { sms } }: { item: DueClient }) {
+/** A card has no column title to say what the state is about. */
+function SmsState({ item: { sms }, card = false }: { item: DueClient; card?: boolean }) {
   const { t } = useTranslation()
   const planned =
     sms.state === 'recent_campaign' && sms.at !== null && new Date(sms.at) > new Date()
   return (
     <Text size="sm" c={sms.state === 'no_consent' || sms.state === 'no_phone' ? 'dimmed' : ''}>
+      {card && `${t('clients.due.columns.sms')}: `}
       {sms.state === 'planned'
         ? t('clients.due.sms.planned', { date: sms.at && formatDateTime(sms.at) })
         : t(`clients.due.sms.${planned ? 'plannedCampaign' : sms.state}`, {
@@ -331,19 +346,26 @@ function SmsState({ item: { sms } }: { item: DueClient }) {
   )
 }
 
-type RowMenuProps = { item: DueClient; large?: boolean } & Pick<RowTools, 'hiding' | 'onHide'>
+/** On a card the menu also has the SMS, which has no room next to the buttons. */
+type RowMenuProps = { item: DueClient; card?: boolean } & Pick<
+  RowTools,
+  'hiding' | 'onHide' | 'onSms'
+>
 
-function RowMenu({ item, large = false, hiding, onHide }: RowMenuProps) {
+function RowMenu({ item, card = false, hiding, onHide, onSms }: RowMenuProps) {
   const { t } = useTranslation()
   return (
     <Menu position="bottom-end" withinPortal width={260}>
       <Menu.Target>
         <MoreButton
           label={t('common.menu', { name: clientName(item.client) })}
-          style={large ? { width: 44, height: 44 } : undefined}
+          style={card ? { width: 44, height: 44 } : undefined}
         />
       </Menu.Target>
       <Menu.Dropdown>
+        {card && canGetSms(item.sms.state) && (
+          <Menu.Item onClick={() => onSms(item)}>{t('sendMessage.open.sms')}</Menu.Item>
+        )}
         <Menu.Item disabled={hiding} onClick={() => onHide(item, true)}>
           {t('clients.due.postpone')}
         </Menu.Item>
@@ -355,6 +377,20 @@ function RowMenu({ item, large = false, hiding, onHide }: RowMenuProps) {
         </Menu.Item>
       </Menu.Dropdown>
     </Menu>
+  )
+}
+
+/** What came of the SMS of the last 30 days; nothing while none went. */
+function SmsResults() {
+  const { t } = useTranslation()
+  const { data } = useMessagingReturnsSummaryRetrieve({
+    query: { meta: { errorHandledInline: true } },
+  })
+  if (!data?.sent) return null
+  return (
+    <Text size="sm" c="dimmed" ml={{ md: 'auto' }}>
+      {t('clients.due.results', { sent: data.sent, count: data.booked })}
+    </Text>
   )
 }
 

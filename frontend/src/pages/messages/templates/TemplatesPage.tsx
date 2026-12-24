@@ -36,11 +36,13 @@ import type { Preview } from '../../../api/generated/model'
 import { formatMoney } from '../../../lib/format'
 import {
   insertVariable,
+  inUse,
+  RESIGNATION,
   type Settings,
   type Template,
   TEMPLATE_KINDS,
   type TemplateKind,
-  VARIABLES,
+  variablesOf,
 } from '../messaging'
 import { TestMessageModal } from '../TestMessageModal'
 
@@ -53,6 +55,7 @@ const KIND_COLORS: Record<TemplateKind, string> = {
   cancelled: 'red',
   confirmation: 'gray',
   freed_time: 'teal',
+  return_visit: 'grape',
 }
 
 /** SMS i e-mail > Szablony (docs/mockups/step5/Szablony.dc.html). */
@@ -108,7 +111,7 @@ function TemplatesEditor({
     <Group align="flex-start" gap="md" wrap="wrap">
       <Paper withBorder radius="md" p={6} w={{ base: '100%', sm: 260 }}>
         {TEMPLATE_KINDS.map((k) => {
-          const on = Boolean(find(k, 'sms')?.is_enabled || find(k, 'email')?.is_enabled)
+          const on = templates.some((item) => item.kind === k && inUse(item, settings))
           return (
             <NavLink
               key={k}
@@ -151,6 +154,14 @@ function useKindWhen(settings: Settings): (kind: TemplateKind) => string {
         ? t('messaging.when.afterHours', { count: settings.after_visit_hours })
         : t(`messaging.when.after_${settings.after_visit_mode}`)
     }
+    if (kind === 'return_visit') {
+      return settings.return_enabled
+        ? t('messaging.when.return', {
+            count: settings.return_lead_days,
+            time: settings.return_send_time.slice(0, 5),
+          })
+        : t('messaging.when.returnOff')
+    }
     return t(`messaging.when.${kind}`)
   }
 }
@@ -188,12 +199,18 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
       onSuccess: (saved) => queryClient.setQueryData(getMessagingSettingsRetrieveQueryKey(), saved),
     },
   })
-  const preview = usePreview(channel, subject, text, settings.strip_diacritics)
+  const isReturn = template.kind === 'return_visit'
+  const preview = usePreview(template.kind, channel, subject, text, settings.strip_diacritics)
   const errors = apiErrorMessages(save.error)
-  const enabled = template.is_enabled || Boolean(other?.is_enabled)
+  const enabled = inUse(template, settings) || Boolean(other?.is_enabled)
   const dirty = text !== template.text || subject !== template.subject
 
   const setEnabled = (on: boolean) => {
+    // The invitation has one switch, the same as in Ustawienia.
+    if (isReturn) {
+      updateSettings.mutate({ data: { return_enabled: on } })
+      if (template.is_enabled) return
+    }
     for (const item of [template, other]) {
       if (item) toggle.mutate({ id: item.id, data: { is_enabled: on } })
     }
@@ -235,7 +252,7 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
             <Switch
               label={t('messaging.templates.enabled')}
               checked={enabled}
-              disabled={toggle.isPending}
+              disabled={toggle.isPending || updateSettings.isPending}
               onChange={(event) => setEnabled(event.currentTarget.checked)}
             />
           </Group>
@@ -262,11 +279,16 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
             error={errors.fields.text}
             onChange={(event) => setText(event.currentTarget.value)}
           />
+          {isReturn && (
+            <Text size="sm" c="dimmed">
+              {t('messaging.templates.lastLine', { line: RESIGNATION })}
+            </Text>
+          )}
           <Group gap={6}>
             <Text size="xs" c="dimmed">
               {t('messaging.templates.insert')}
             </Text>
-            {VARIABLES.map((variable) => (
+            {variablesOf(template.kind).map((variable) => (
               <Button
                 key={variable}
                 size="compact-xs"
@@ -282,6 +304,11 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
             <SmsCounter
               preview={preview.data}
               settings={settings}
+              longestCase={t(
+                isReturn
+                  ? 'messaging.templates.longestCase.service'
+                  : 'messaging.templates.longestCase.visit',
+              )}
               onStrip={(strip) => updateSettings.mutate({ data: { strip_diacritics: strip } })}
             />
           )}
@@ -308,6 +335,7 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
       {testing && (
         <TestMessageModal
           channel={channel}
+          kind={template.kind}
           subject={subject}
           text={text}
           onClose={() => setTesting(false)}
@@ -318,11 +346,17 @@ function Editor({ template, other, settings, channel, onChannel }: EditorProps) 
 }
 
 /** The text as it is sent, for the sample and the longest case, while it is typed. */
-function usePreview(channel: Channel, subject: string, text: string, strip: boolean) {
+function usePreview(
+  kind: Template['kind'],
+  channel: Channel,
+  subject: string,
+  text: string,
+  strip: boolean,
+) {
   const { t } = useTranslation()
   // A string, so the same texts do not count as a change on every render. `strip` is in it
   // because the result depends on the salon's setting.
-  const [debounced] = useDebouncedValue(JSON.stringify([channel, subject, text, strip]), 300)
+  const [debounced] = useDebouncedValue(JSON.stringify([kind, channel, subject, text, strip]), 300)
   const [data, setData] = useState<Preview>()
   const [error, setError] = useState<string>()
   const { mutate } = useMessagingTemplatesPreviewCreate({
@@ -330,13 +364,21 @@ function usePreview(channel: Channel, subject: string, text: string, strip: bool
   })
 
   useEffect(() => {
-    const [previewChannel, previewSubject, previewText] = JSON.parse(debounced) as [
+    const [previewKind, previewChannel, previewSubject, previewText] = JSON.parse(debounced) as [
+      Template['kind'],
       Channel,
       string,
       string,
     ]
     mutate(
-      { data: { channel: previewChannel, subject: previewSubject, text: previewText } },
+      {
+        data: {
+          kind: previewKind,
+          channel: previewChannel,
+          subject: previewSubject,
+          text: previewText,
+        },
+      },
       {
         onSuccess: (result) => {
           setData(result)
@@ -360,10 +402,12 @@ function usePreview(channel: Channel, subject: string, text: string, strip: bool
 type CounterProps = {
   preview: Preview | undefined
   settings: Settings
+  /** What makes the longest text, e.g. "długie imię i dwie usługi". */
+  longestCase: string
   onStrip: (strip: boolean) => void
 }
 
-function SmsCounter({ preview, settings, onStrip }: CounterProps) {
+function SmsCounter({ preview, settings, longestCase, onStrip }: CounterProps) {
   const { t } = useTranslation()
   const sample = preview?.sample.sms
   const longest = preview?.longest.sms
@@ -389,6 +433,7 @@ function SmsCounter({ preview, settings, onStrip }: CounterProps) {
           {longest && (
             <Text size="sm" c="dimmed">
               {t('messaging.templates.longestCount', {
+                longest: longestCase,
                 characters: longest.characters,
                 parts: longest.parts,
               })}
