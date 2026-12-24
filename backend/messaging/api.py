@@ -76,6 +76,7 @@ class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]
             "cancelled_channel",
             "automatic_confirmations",
             "campaign_min_days",
+            "return_lead_days",
             "quiet_hours_start",
             "quiet_hours_end",
             "strip_diacritics",

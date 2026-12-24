@@ -5495,6 +5495,97 @@ paths:
               schema:
                 $ref: '#/components/schemas/ServicesReport'
           description: ''
+  /api/return-decisions/:
+    post:
+      operationId: return_decisions_create
+      description: Hiding a client from the list, and taking it back.
+      tags:
+      - return-decisions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReturnDecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReturnDecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReturnDecisionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnDecision'
+          description: ''
+  /api/return-decisions/{id}/undo/:
+    post:
+      operationId: return_decisions_undo_create
+      description: Hiding a client from the list, and taking it back.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this return decision.
+        required: true
+      tags:
+      - return-decisions
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnDecision'
+          description: ''
+  /api/returns/:
+    get:
+      operationId: returns_list
+      description: Clients whose next visit is due and who have nothing booked, the
+        earliest date first.
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: staff_member
+        schema:
+          type: integer
+        description: Clients who had one of the due services with this person.
+      - in: query
+        name: state
+        schema:
+          enum:
+          - all
+          - week
+          - overdue
+          type: string
+          default: all
+          minLength: 1
+        description: |-
+          * `all` - all
+          * `week` - in the next 7 days
+          * `overdue` - past the date
+      tags:
+      - returns
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DueClients'
+          description: ''
   /api/sales/:
     get:
       operationId: sales_list
@@ -11362,6 +11453,98 @@ components:
             a confirmation).
       required:
       - channel
+    DueClient:
+      type: object
+      properties:
+        client:
+          $ref: '#/components/schemas/BookingClient'
+        day:
+          type: string
+          format: date
+          description: The earliest date of her services.
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/DueService'
+          readOnly: true
+          description: The earliest date first.
+        sms:
+          $ref: '#/components/schemas/ReturnSms'
+      required:
+      - client
+      - day
+      - services
+      - sms
+    DueClients:
+      type: object
+      properties:
+        count:
+          type: integer
+          description: Clients in the chosen state, on every page.
+        page:
+          type: integer
+          description: The last page when a later one was asked for.
+        pages:
+          type: integer
+        counts:
+          allOf:
+          - $ref: '#/components/schemas/DueCounts'
+          description: Clients in every state, for the same person.
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DueClient'
+      required:
+      - count
+      - counts
+      - page
+      - pages
+      - results
+    DueCounts:
+      type: object
+      properties:
+        all:
+          type: integer
+        week:
+          type: integer
+        overdue:
+          type: integer
+      required:
+      - all
+      - overdue
+      - week
+    DueService:
+      type: object
+      properties:
+        service:
+          type: integer
+        service_name:
+          type: string
+        staff_member:
+          type: integer
+        booking:
+          type: integer
+        visit_day:
+          type: string
+          format: date
+        day:
+          type: string
+          format: date
+          description: When she should be back for this service.
+        package:
+          allOf:
+          - $ref: '#/components/schemas/BookingPackage'
+          nullable: true
+          readOnly: true
+          description: Her karnet for this service, the one ending first.
+      required:
+      - booking
+      - day
+      - package
+      - service
+      - service_name
+      - staff_member
+      - visit_day
     DuplicatePair:
       type: object
       properties:
@@ -12722,6 +12905,11 @@ components:
           maximum: 365
           minimum: 0
           title: Days between two promotions to one client
+        return_lead_days:
+          type: integer
+          maximum: 28
+          minimum: 0
+          title: Days before the next visit is due
         quiet_hours_start:
           type: string
           format: time
@@ -14696,6 +14884,11 @@ components:
           maximum: 365
           minimum: 0
           title: Days between two promotions to one client
+        return_lead_days:
+          type: integer
+          maximum: 28
+          minimum: 0
+          title: Days before the next visit is due
         quiet_hours_start:
           type: string
           format: time
@@ -16741,6 +16934,91 @@ components:
       description: |-
         * `month` - Month
         * `year` - Year
+    ReturnDecision:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        reason:
+          type: string
+          maxLength: 500
+        booking:
+          type: integer
+          readOnly: true
+          title: Visit
+        hidden_until:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+        is_active:
+          type: boolean
+          readOnly: true
+          default: true
+          title: Active
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - booking
+      - created_at
+      - hidden_until
+      - id
+      - is_active
+    ReturnDecisionRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        client:
+          type: integer
+          writeOnly: true
+        postpone:
+          type: boolean
+          writeOnly: true
+          default: false
+          description: 'True: back on the list in 7 days; false: only after her next
+            completed visit.'
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - client
+    ReturnSms:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/ReturnSmsStateEnum'
+        at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the promotion went or will go.
+      required:
+      - at
+      - state
+    ReturnSmsStateEnum:
+      enum:
+      - available
+      - no_consent
+      - no_phone
+      - recent_campaign
+      type: string
+      description: |-
+        * `available` - Can be sent
+        * `no_consent` - No marketing consent
+        * `no_phone` - No phone number
+        * `recent_campaign` - Had a promotion recently
     Revenue:
       type: object
       description: |-

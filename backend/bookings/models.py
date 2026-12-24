@@ -311,6 +311,50 @@ class WaitlistEntry(TenantScopedModel):
         return f"{self.client}: {self.service}"
 
 
+class ReturnDecision(TenantScopedModel):
+    """Hides a client from the list "Czas na wizytę" (DECISIONS.md "Time for the next visit").
+
+    It belongs to her latest completed visit when it was made, so her next one ends it."""
+
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        related_name="return_decisions",
+        verbose_name=_("visit"),
+    )
+    # The day she is back on the list; empty: not before her next completed visit.
+    hidden_until = models.DateField(_("hidden until"), null=True, blank=True)
+    reason = models.CharField(_("reason"), max_length=500, blank=True, default="")
+    # False once undone or replaced by a newer decision.
+    is_active = models.BooleanField(_("active"), default=True)
+    created_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("added by"),
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("created_by",)
+
+    class Meta:
+        verbose_name = _("return decision")
+        verbose_name_plural = _("return decisions")
+        ordering = ["-created_at", "-pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["booking"],
+                condition=Q(is_active=True),
+                name="bookings_return_decision_one_active",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.booking}: {self.hidden_until or '-'}"
+
+
 class ContactResult(models.TextChoices):
     OFFERED = "offered", pgettext_lazy("waitlist contact", "Time offered")
     NO_ANSWER = "no_answer", pgettext_lazy("waitlist contact", "No answer")
