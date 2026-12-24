@@ -142,7 +142,12 @@ export function VisitForms({ booking }: { booking: Booking }) {
           <Text size="sm">
             {t('visitForms.signedAt', { name: row.name, time: formatHour(row.signed_at) })}
           </Text>
-          {me.permissions.includes('treatment_records') && (
+          {row.sealed_until && (
+            <Text size="sm" c="dimmed">
+              {t('visitForms.sealed', { day: formatDate(row.sealed_until) })}
+            </Text>
+          )}
+          {me.permissions.includes('treatment_records') && !row.sealed_until && (
             <SignedFormDetails row={row} onChanged={() => void refresh()} />
           )}
         </Stack>

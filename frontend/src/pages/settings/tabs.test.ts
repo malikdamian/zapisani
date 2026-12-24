@@ -18,6 +18,10 @@ describe('settings sections', () => {
     expect(keys(['view_finance', 'view_all_earnings'])).toEqual([])
   })
 
+  it('gives the list of old forms to a person who removes client data', () => {
+    expect(keys(['remove_client_data'])).toEqual(['forms'])
+  })
+
   it('gives only the team to a person who manages staff', () => {
     expect(keys(['manage_staff'])).toEqual(['team'])
   })

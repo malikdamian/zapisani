@@ -51,6 +51,7 @@ import { MoreButton } from '../../components/MoreButton'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useCurrentUser } from '../../auth/useMe'
 import { HistoryTimeline } from '../../components/HistoryDrawer'
+import { hasAnyPermission } from '../../layout/modules'
 import { formatDate, formatPhone, formatRate } from '../../lib/format'
 import { ClientModal } from './ClientModal'
 import { VisitModal } from '../calendar/VisitModal'
@@ -64,6 +65,7 @@ import { birthdayLabel, clientName } from './clients'
 import { ClientTags } from './ClientTags'
 import { ClientMessages } from './ClientMessages'
 import { ClientPackages } from './ClientPackages'
+import { ClientTreatments } from './ClientTreatments'
 import { ConsentsSection } from './ConsentsSection'
 import { RemoveDataModal } from './RemoveDataModal'
 import { useRefreshClients } from './queries'
@@ -131,6 +133,10 @@ function ClientCard({ client }: { client: Client }) {
   const canEdit = canManage && !removed
   const canExport = me.permissions.includes('export_data') && !removed
   const canRemove = me.permissions.includes('remove_client_data') && !removed
+  const opensTreatments = hasAnyPermission(me.permissions, [
+    'treatment_records',
+    'remove_client_data',
+  ])
   const [bookOpened, bookState] = useDisclosure()
   const bookable = canBook(me)
   const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
@@ -303,6 +309,9 @@ function ClientCard({ client }: { client: Client }) {
       <Tabs defaultValue="visits" keepMounted={false}>
         <Tabs.List>
           <Tabs.Tab value="visits">{t('clients.card.tabs.visits')}</Tabs.Tab>
+          {opensTreatments && (
+            <Tabs.Tab value="treatments">{t('clients.card.tabs.treatments')}</Tabs.Tab>
+          )}
           <Tabs.Tab value="messages">{t('clients.card.tabs.messages')}</Tabs.Tab>
           <Tabs.Tab value="data">{t('clients.card.tabs.data')}</Tabs.Tab>
           <Tabs.Tab value="history">{t('clients.card.tabs.history')}</Tabs.Tab>
@@ -315,6 +324,9 @@ function ClientCard({ client }: { client: Client }) {
         </Tabs.Panel>
         <Tabs.Panel value="visits" pt="md">
           <ClientVisitsTab client={client} />
+        </Tabs.Panel>
+        <Tabs.Panel value="treatments" pt="md">
+          <ClientTreatments client={client} />
         </Tabs.Panel>
         <Tabs.Panel value="messages" pt="md">
           <ClientMessages client={client} />
