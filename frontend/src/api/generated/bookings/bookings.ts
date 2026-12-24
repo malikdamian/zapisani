@@ -31,6 +31,8 @@ import type {
   BookingsSummaryRetrieveParams,
   CheckRequest,
   FreeSlot,
+  HandOverRequest,
+  HandedOver,
   HistoryEntry,
   LastService,
   MonthDay,
@@ -41,6 +43,7 @@ import type {
   QuickSearchResult,
   StatusChangeRequest,
   Treatment,
+  VisitForms,
   VisitRequest,
   VisitSummary,
 } from '../model'
@@ -537,6 +540,309 @@ export const useBookingsPartialUpdate = <TError = ErrorType<Booking>, TContext =
   TContext
 > => {
   return useMutation(getBookingsPartialUpdateMutationOptions(options), queryClient)
+}
+export const getBookingsFormsRetrieveUrl = (id: number) => {
+  return `/api/bookings/${id}/forms/`
+}
+
+/**
+ * The forms of one visit, for whoever sees the visit.
+ */
+export const bookingsFormsRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<VisitForms> => {
+  return apiFetch<VisitForms>(getBookingsFormsRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getBookingsFormsRetrieveQueryKey = (id: number) => {
+  return [`/api/bookings/${id}/forms/`] as const
+}
+
+export const getBookingsFormsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof bookingsFormsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsFormsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getBookingsFormsRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof bookingsFormsRetrieve>>> = ({ signal }) =>
+    bookingsFormsRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof bookingsFormsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type BookingsFormsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsFormsRetrieve>>
+>
+export type BookingsFormsRetrieveQueryError = ErrorType<unknown>
+
+/** The forms of one visit, for whoever sees the visit. */
+export function useBookingsFormsRetrieve<
+  TData = Awaited<ReturnType<typeof bookingsFormsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsFormsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsFormsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsFormsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The forms of one visit, for whoever sees the visit. */
+export function useBookingsFormsRetrieve<
+  TData = Awaited<ReturnType<typeof bookingsFormsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsFormsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsFormsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsFormsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The forms of one visit, for whoever sees the visit. */
+export function useBookingsFormsRetrieve<
+  TData = Awaited<ReturnType<typeof bookingsFormsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsFormsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The forms of one visit, for whoever sees the visit. */
+export function useBookingsFormsRetrieve<
+  TData = Awaited<ReturnType<typeof bookingsFormsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsFormsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBookingsFormsRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getBookingsFormsCancelUrl = (id: number) => {
+  return `/api/bookings/${id}/forms/cancel/`
+}
+
+/**
+ * Ends the waiting form. A device it was open on stays locked until it is unlocked.
+ */
+export const bookingsFormsCancel = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<VisitForms> => {
+  return apiFetch<VisitForms>(getBookingsFormsCancelUrl(id), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getBookingsFormsCancelMutationKey = () => ['bookingsFormsCancel'] as const
+
+export const getBookingsFormsCancelMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bookingsFormsCancel>>,
+    TError,
+    BookingsFormsCancelMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bookingsFormsCancel>>,
+  TError,
+  BookingsFormsCancelMutationVariables,
+  TContext
+> => {
+  const mutationKey = getBookingsFormsCancelMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bookingsFormsCancel>>,
+    BookingsFormsCancelMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return bookingsFormsCancel(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BookingsFormsCancelMutationResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsFormsCancel>>
+>
+
+export type BookingsFormsCancelMutationError = ErrorType<unknown>
+export type BookingsFormsCancelMutationVariables = { id: number }
+
+/** Ends the waiting form. A device it was open on stays locked until it is unlocked. */
+export const useBookingsFormsCancel = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof bookingsFormsCancel>>,
+      TError,
+      BookingsFormsCancelMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof bookingsFormsCancel>>,
+  TError,
+  BookingsFormsCancelMutationVariables,
+  TContext
+> => {
+  return useMutation(getBookingsFormsCancelMutationOptions(options), queryClient)
+}
+export const getBookingsFormsHandOverUrl = (id: number) => {
+  return `/api/bookings/${id}/forms/hand-over/`
+}
+
+/**
+ * Opens the forms of the visit for 30 minutes. On this device it also locks the login.
+ */
+export const bookingsFormsHandOver = async (
+  id: number,
+  handOverRequest: HandOverRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HandedOver> => {
+  return apiFetch<HandedOver>(getBookingsFormsHandOverUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(handOverRequest),
+  })
+}
+
+export const getBookingsFormsHandOverMutationKey = () => ['bookingsFormsHandOver'] as const
+
+export const getBookingsFormsHandOverMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bookingsFormsHandOver>>,
+    TError,
+    BookingsFormsHandOverMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bookingsFormsHandOver>>,
+  TError,
+  BookingsFormsHandOverMutationVariables,
+  TContext
+> => {
+  const mutationKey = getBookingsFormsHandOverMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bookingsFormsHandOver>>,
+    BookingsFormsHandOverMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return bookingsFormsHandOver(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BookingsFormsHandOverMutationResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsFormsHandOver>>
+>
+export type BookingsFormsHandOverMutationBody = HandOverRequest
+export type BookingsFormsHandOverMutationError = ErrorType<unknown>
+export type BookingsFormsHandOverMutationVariables = { id: number; data: HandOverRequest }
+
+/** Opens the forms of the visit for 30 minutes. On this device it also locks the login. */
+export const useBookingsFormsHandOver = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof bookingsFormsHandOver>>,
+      TError,
+      BookingsFormsHandOverMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof bookingsFormsHandOver>>,
+  TError,
+  BookingsFormsHandOverMutationVariables,
+  TContext
+> => {
+  return useMutation(getBookingsFormsHandOverMutationOptions(options), queryClient)
 }
 export const getBookingsHistoryListUrl = (id: number) => {
   return `/api/bookings/${id}/history/`

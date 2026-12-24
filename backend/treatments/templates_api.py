@@ -4,6 +4,7 @@ templates are changed with ``manage_services``, the common part and the settings
 
 from typing import Any
 
+from django.contrib.auth.hashers import make_password
 from django.db import transaction
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import (
@@ -324,10 +325,24 @@ class TreatmentSettingsSerializer(TenantScopedModelSerializer[TreatmentSettings]
     placeholders = serializers.SerializerMethodField(
         help_text="What the placeholders of a form stand for; {zabieg} depends on the visit."
     )
+    signing_pin = serializers.RegexField(
+        r"^[0-9]{4,6}$",
+        write_only=True,
+        required=False,
+        allow_blank=True,
+        help_text="4 to 6 digits; empty turns the PIN off, then only a password unlocks.",
+    )
+    has_signing_pin = serializers.SerializerMethodField()
 
     class Meta:
         model = TreatmentSettings
-        fields = ["retention_years", "placeholders"]
+        fields = ["retention_years", "placeholders", "signing_pin", "has_signing_pin"]
+
+    def get_has_signing_pin(self, settings: TreatmentSettings) -> bool:
+        return bool(settings.signing_pin)
+
+    def validate_signing_pin(self, pin: str) -> str:
+        return make_password(pin) if pin else ""
 
     @extend_schema_field(PlaceholdersSerializer)
     def get_placeholders(self, settings: TreatmentSettings) -> dict[str, str]:

@@ -6,10 +6,11 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
-from bookings.models import BookingItem
+from bookings.models import Booking, BookingItem
 from core.history import Change
 from core.models import TenantScopedModel, User
 from services.models import Service
@@ -24,6 +25,10 @@ class TreatmentSettings(TenantScopedModel):
         default=6,
         validators=[MinValueValidator(1), MaxValueValidator(30)],
     )
+    # Hashed like a password. Unlocks a device after the client signed on it (ADR 014).
+    signing_pin = models.CharField(_("PIN for unlocking"), max_length=128, blank=True, default="")
+
+    history_hidden_fields = ("signing_pin",)
 
     class Meta:
         verbose_name = _("treatment settings")
@@ -210,3 +215,63 @@ class TreatmentRecord(TenantScopedModel):
 
 def _shown(row: dict[str, Any] | None) -> str | None:
     return " ".join(filter(None, [row["value"], row["unit"]])) if row else None
+
+
+class SigningMode(models.TextChoices):
+    DEVICE = "device", pgettext_lazy("signing", "On this device")
+    CODE = "code", pgettext_lazy("signing", "With a QR code")
+
+
+class SigningStatus(models.TextChoices):
+    WAITING = "waiting", pgettext_lazy("signing", "Waiting for the client")
+    SIGNED = "signed", pgettext_lazy("signing", "Signed")
+    CANCELLED = "cancelled", pgettext_lazy("signing", "Cancelled")
+
+
+class SigningSession(TenantScopedModel):
+    """The forms of one visit handed to the client, for 30 minutes and one signature (ADR 014)."""
+
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        related_name="signing_sessions",
+        verbose_name=_("visit"),
+    )
+    common = models.ForeignKey(
+        FormVersion, on_delete=models.PROTECT, related_name="+", verbose_name=_("common part")
+    )
+    # A version approved after the hand-over does not change what the client is reading.
+    versions = models.ManyToManyField(FormVersion, related_name="+", verbose_name=_("forms"))
+    mode = models.CharField(_("way"), max_length=10, choices=SigningMode.choices)
+    status = models.CharField(
+        _("status"), max_length=10, choices=SigningStatus.choices, default=SigningStatus.WAITING
+    )
+    # SHA-256 of the token in the QR code; the token itself is not stored.
+    token_hash = models.CharField(_("code"), max_length=64, blank=True, default="")
+    expires_at = models.DateTimeField(_("open until"))
+    handed_over_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="+", verbose_name=_("handed over by")
+    )
+    # Wrong PINs since the device was locked (``signing.check_pin``).
+    pin_tries = models.PositiveSmallIntegerField(_("PIN tries"), default=0)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("token_hash", "pin_tries")
+
+    class Meta:
+        verbose_name = _("signing session")
+        verbose_name_plural = _("signing sessions")
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["booking"],
+                condition=Q(status=SigningStatus.WAITING),
+                name="treatments_signing_one_waiting",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.booking}, {self.get_status_display()}"
+
+    @property
+    def is_open(self) -> bool:
+        return self.status == SigningStatus.WAITING and self.expires_at > timezone.now()

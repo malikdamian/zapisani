@@ -2,7 +2,6 @@
 
 import re
 from collections import Counter
-from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -19,8 +18,8 @@ from core.models import Tenant
 from finance.recurring import tenant_today
 
 from .blocks import Block, FieldValue
-from .models import FormKind, FormTemplate, FormVersion, TreatmentRecord
-from .templates import current_version
+from .models import FormKind, FormVersion, TreatmentRecord
+from .templates import versions_in_use
 
 EARLIER_RECORDS = 20
 PRODUCT_SUGGESTIONS = 200
@@ -56,23 +55,6 @@ class ItemRecords:
         return next(same, None) or next(iter(self.earlier), None)
 
 
-def record_versions(tenant: Tenant, services: Iterable[int]) -> dict[int, FormVersion]:
-    """The version in use of each service's record template."""
-    wanted = set(services)
-    templates = (
-        FormTemplate.objects.for_tenant(tenant)
-        .filter(kind=FormKind.RECORD, is_archived=False, services__in=wanted)
-        .distinct()
-        .prefetch_related("services", "versions__template")
-    )
-    found: dict[int, FormVersion] = {}
-    for template in templates:
-        version = current_version(template)
-        if version is not None:
-            found |= {service.pk: version for service in template.services.all()}
-    return {service: version for service, version in found.items() if service in wanted}
-
-
 def visit_records(booking: Booking) -> list[ItemRecords]:
     items = list(booking.items.select_related("service", "staff_member"))
     records = {
@@ -81,7 +63,7 @@ def visit_records(booking: Booking) -> list[ItemRecords]:
             "item__service", "item__staff_member", "form_version__template"
         )
     }
-    versions = record_versions(booking.tenant, [item.service_id for item in items])
+    versions = versions_in_use(booking.tenant, FormKind.RECORD, [item.service_id for item in items])
     rows = []
     for item in items:
         record = records.get(item.pk)
@@ -168,7 +150,7 @@ def _check_not_empty(record: TreatmentRecord) -> None:
 def _version_for(item: BookingItem, sent: FormVersion | None) -> FormVersion | None:
     """The version the person filled in. A newer one approved meanwhile does not take away what
     was typed."""
-    current = record_versions(item.tenant, [item.service_id]).get(item.service_id)
+    current = versions_in_use(item.tenant, FormKind.RECORD, [item.service_id]).get(item.service_id)
     if (
         sent is not None
         and current is not None

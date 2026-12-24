@@ -1,7 +1,7 @@
 """Templates of forms and their versions: drafts, publishing, services and the examples."""
 
 import json
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +47,23 @@ def current_version(template: FormTemplate) -> FormVersion | None:
     # In Python, so a list with prefetched versions needs no query per template.
     published = [version for version in template.versions.all() if version.number is not None]
     return max(published, key=lambda version: version.number or 0, default=None)
+
+
+def versions_in_use(tenant: Tenant, kind: str, services: Iterable[int]) -> dict[int, FormVersion]:
+    """The version in use of each service's template of this kind."""
+    wanted = set(services)
+    templates = (
+        FormTemplate.objects.for_tenant(tenant)
+        .filter(kind=kind, is_archived=False, services__in=wanted)
+        .distinct()
+        .prefetch_related("services", "versions__template")
+    )
+    found: dict[int, FormVersion] = {}
+    for template in templates:
+        version = current_version(template)
+        if version is not None:
+            found |= {service.pk: version for service in template.services.all()}
+    return {service: version for service, version in found.items() if service in wanted}
 
 
 def draft_of(template: FormTemplate) -> FormVersion | None:

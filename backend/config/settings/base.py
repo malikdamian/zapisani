@@ -53,6 +53,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "treatments.device_lock.SigningLockMiddleware",
     "core.tenancy.TenantMiddleware",
     # Records the logged-in user as the author of history entries.
     "simple_history.middleware.HistoryRequestMiddleware",
@@ -128,6 +129,8 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": "/api",
     "ENUM_NAME_OVERRIDES": {
+        "SigningModeEnum": "treatments.models.SigningMode",
+        "SigningStateEnum": "treatments.signing_api.SigningState",
         "SkinReactionEnum": "treatments.models.SkinReaction",
         "ReturnSmsStateEnum": "messaging.returns.ReturnSmsState",
         "ImportFieldEnum": "services.price_import.ImportField",

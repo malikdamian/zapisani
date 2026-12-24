@@ -17,4 +17,6 @@ export interface PatchedTreatmentSettingsRequest {
    * @maximum 30
    */
   retention_years?: number
+  /** 4 to 6 digits; empty turns the PIN off, then only a password unlocks. */
+  signing_pin?: string
 }

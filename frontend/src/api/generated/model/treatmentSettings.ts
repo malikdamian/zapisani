@@ -20,4 +20,5 @@ export interface TreatmentSettings {
   retention_years?: number
   /** What the placeholders of a form stand for; {zabieg} depends on the visit. */
   readonly placeholders: Placeholders
+  readonly has_signing_pin: boolean
 }
