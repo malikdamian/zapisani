@@ -1,0 +1,83 @@
+{
+  "sets": [
+    {
+      "name": "Epilacja laserowa",
+      "messages": [
+        {
+          "moment": "before",
+          "days": 28,
+          "sms_text": "{imie}, przed laserem od dziś nie opalaj się, nie używaj samoopalacza i nie wyrywaj włosów. Golenie jest w porządku. {salon}",
+          "email_subject": "Jak przygotować się do wizyty w {salon}",
+          "email_text": "Dzień dobry {imie}!\n\nZa 4 tygodnie masz wizytę: {usluga}. Od dziś prosimy:\n\n- nie opalać się i nie używać samoopalacza,\n- nie wyrywać włosów (golić można).\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"
+        },
+        {
+          "moment": "with_reminder",
+          "sms_text": "Ogól miejsce zabiegu dzień wcześniej. W dniu wizyty bez kremów i dezodorantu.",
+          "email_text": "Przed wizytą prosimy:\n\n- ogolić miejsce zabiegu maszynką najpóźniej dzień wcześniej,\n- w dniu zabiegu nie nakładać kremów ani dezodorantu."
+        },
+        {
+          "moment": "after",
+          "hours": 0,
+          "sms_text": "Po laserze: 48 godz. bez sauny, basenu i gorących kąpieli, 4 tyg. bez słońca, krem SPF 50. Pęcherze lub mocny ból? Zadzwoń: {telefon_salonu}",
+          "email_subject": "Zalecenia po wizycie w {salon}",
+          "email_text": "Dzień dobry {imie}!\n\nDziękujemy za wizytę. Po zabiegu prosimy:\n\n- przez 48 godzin bez gorących kąpieli, sauny i basenu,\n- przez 4 tygodnie chronić skórę przed słońcem i używać kremu SPF 50,\n- nie wyrywać włosów między zabiegami, można je golić,\n- przy pęcherzach, mocnym bólu lub obrzęku od razu skontaktować się z nami lub z lekarzem.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"
+        }
+      ]
+    },
+    {
+      "name": "RF mikroigłowa",
+      "messages": [
+        {
+          "moment": "before",
+          "days": 14,
+          "sms_text": "{imie}, przed RF: 2 tygodnie bez słońca, solarium i samoopalacza, ostatnie 5-7 dni bez drażniących kosmetyków. {salon}",
+          "email_subject": "Jak przygotować się do wizyty w {salon}",
+          "email_text": "Dzień dobry {imie}!\n\nZa 2 tygodnie masz wizytę: {usluga}. Do tego czasu prosimy:\n\n- unikać mocnego słońca, solarium i samoopalacza,\n- przez ostatnie 5–7 dni nie używać drażniących kosmetyków,\n- leków na receptę nie odstawiać samodzielnie, w razie wątpliwości zapytać lekarza.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"
+        },
+        {
+          "moment": "after",
+          "hours": 0,
+          "sms_text": "Po RF: kilka dni bez makijażu, sauny, basenu i wysiłku, 2 tyg. bez słońca, krem SPF 50. Nie zdrapuj strupków. Ropa lub gorączka? Do lekarza. {salon}",
+          "email_subject": "Zalecenia po wizycie w {salon}",
+          "email_text": "Dzień dobry {imie}!\n\nDziękujemy za wizytę. Po zabiegu prosimy:\n\n- przez kilka dni nie nakładać makijażu na miejsce zabiegu,\n- przez kilka dni bez sauny, basenu, gorących kąpieli i intensywnego wysiłku,\n- przez co najmniej 2 tygodnie unikać słońca i używać kremu SPF 50,\n- nie zdrapywać strupków,\n- przy narastającym bólu, ropie lub gorączce skontaktować się z lekarzem.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"
+        }
+      ]
+    },
+    {
+      "name": "Henna i laminacja brwi lub rzęs",
+      "messages": [
+        {
+          "moment": "with_reminder",
+          "sms_text": "Przyjdź bez makijażu oczu i zdejmij soczewki.",
+          "email_text": "Przed wizytą prosimy:\n\n- przyjść bez makijażu oczu,\n- zdjąć soczewki."
+        },
+        {
+          "moment": "after",
+          "hours": 0,
+          "sms_text": "Przez 24 godz. nie mocz brwi i rzęs, bez makijażu, sauny i basenu. Obrzęk lub pęcherzyki? Skontaktuj się z lekarzem. {salon}",
+          "email_subject": "Zalecenia po wizycie w {salon}",
+          "email_text": "Dzień dobry {imie}!\n\nDziękujemy za wizytę. Po zabiegu prosimy:\n\n- przez 24 godziny nie moczyć miejsca zabiegu i nie nakładać makijażu,\n- przez 24 godziny bez sauny i basenu,\n- przy obrzęku lub pęcherzykach skontaktować się z lekarzem.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"
+        }
+      ]
+    },
+    {
+      "name": "Zabieg na twarz z kwasami",
+      "messages": [
+        {
+          "moment": "before",
+          "days": 7,
+          "sms_text": "{imie}, przed zabiegiem z kwasami: od dziś bez retinolu, kwasów i peelingów, nie opalaj się. {salon}",
+          "email_subject": "Jak przygotować się do wizyty w {salon}",
+          "email_text": "Dzień dobry {imie}!\n\nZa tydzień masz wizytę: {usluga}. Do tego czasu prosimy:\n\n- nie używać retinolu, kwasów i peelingów,\n- nie opalać się.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"
+        },
+        {
+          "moment": "after",
+          "hours": 0,
+          "sms_text": "Po kwasach: codziennie SPF 50, nie zrywaj łuszczącej się skóry, kilka dni bez sauny i basenu. Pęcherze lub obrzęk? Do lekarza. {salon}",
+          "email_subject": "Zalecenia po wizycie w {salon}",
+          "email_text": "Dzień dobry {imie}!\n\nDziękujemy za wizytę. Po zabiegu prosimy:\n\n- codziennie używać kremu SPF 50, co najmniej przez 4 tygodnie,\n- nie zrywać łuszczącej się skóry,\n- przez kilka dni bez sauny, basenu i mocnych kosmetyków,\n- przy pęcherzach lub mocnym obrzęku skontaktować się z lekarzem.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"
+        }
+      ]
+    }
+  ]
+}
