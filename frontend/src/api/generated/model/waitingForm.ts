@@ -9,6 +9,11 @@ import type { SigningModeEnum } from './signingModeEnum'
 export interface WaitingForm {
   mode: SigningModeEnum
   created_at: string
+  /**
+   * When a phone opened the code. Null on this device.
+   * @nullable
+   */
+  opened_at: string | null
   expires_at: string
   readonly handed_over_by: string
 }

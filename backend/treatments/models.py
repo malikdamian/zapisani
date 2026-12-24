@@ -252,6 +252,9 @@ class SigningSession(TenantScopedModel):
     )
     # SHA-256 of the token in the QR code; the token itself is not stored.
     token_hash = models.CharField(_("code"), max_length=64, blank=True, default="")
+    # The first browser that opens the code gets a cookie instead of a login; its SHA-256.
+    cookie_hash = models.CharField(_("cookie"), max_length=64, blank=True, default="")
+    opened_at = models.DateTimeField(_("opened at"), null=True, blank=True)
     expires_at = models.DateTimeField(_("open until"))
     handed_over_by = models.ForeignKey(
         User, on_delete=models.PROTECT, related_name="+", verbose_name=_("handed over by")
@@ -259,7 +262,7 @@ class SigningSession(TenantScopedModel):
     # Wrong PINs since the device was locked (``signing.check_pin``).
     pin_tries = models.PositiveSmallIntegerField(_("PIN tries"), default=0)
 
-    history_hidden_fields: ClassVar[tuple[str, ...]] = ("token_hash", "pin_tries")
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("token_hash", "cookie_hash", "pin_tries")
 
     class Meta:
         verbose_name = _("signing session")

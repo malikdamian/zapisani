@@ -7,6 +7,6 @@
 
 export interface HandedOver {
   expires_at: string
-  /** Only for the QR code, and only in this answer: the server keeps its hash. */
-  token: string
+  /** The address in the QR code. Only in this answer: the server keeps a hash of its token. Empty on this device. */
+  url: string
 }

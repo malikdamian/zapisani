@@ -7,8 +7,8 @@ from django.db import models
 from django.utils.translation import gettext as _
 from drf_spectacular.utils import extend_schema, extend_schema_field
 from rest_framework import serializers, status, viewsets
-from rest_framework.exceptions import NotFound
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.exceptions import NotAuthenticated, NotFound, Throttled
+from rest_framework.permissions import AllowAny, BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -20,7 +20,7 @@ from core.auth_api import client_ip
 from core.models import User
 from core.permissions import current_membership
 
-from . import device_lock
+from . import device_lock, phone
 from .models import GuardianRole, SignedForm, SigningMode, SigningSession, SigningStatus
 from .signed_forms import (
     Answer,
@@ -61,6 +61,9 @@ class NeededFormSerializer(serializers.Serializer[None]):
 class WaitingFormSerializer(serializers.Serializer[SigningSession]):
     mode = serializers.ChoiceField(choices=SigningMode.choices)
     created_at = serializers.DateTimeField()
+    opened_at = serializers.DateTimeField(
+        allow_null=True, help_text="When a phone opened the code. Null on this device."
+    )
     expires_at = serializers.DateTimeField()
     handed_over_by = serializers.SerializerMethodField()
 
@@ -87,6 +90,9 @@ class VisitFormsSerializer(serializers.Serializer[None]):
     signed = SignedRowSerializer(many=True)
     waiting = WaitingFormSerializer(allow_null=True)
     may_hand_over = serializers.BooleanField()
+    code_works = serializers.BooleanField(
+        help_text="False when the address of the app is this computer, which a phone cannot open."
+    )
 
 
 class HandOverSerializer(serializers.Serializer[None]):
@@ -95,8 +101,9 @@ class HandOverSerializer(serializers.Serializer[None]):
 
 class HandedOverSerializer(serializers.Serializer[None]):
     expires_at = serializers.DateTimeField()
-    token = serializers.CharField(
-        help_text="Only for the QR code, and only in this answer: the server keeps its hash.",
+    url = serializers.CharField(
+        help_text="The address in the QR code. Only in this answer: the server keeps a hash of "
+        "its token. Empty on this device.",
         allow_blank=True,
     )
 
@@ -132,6 +139,7 @@ class VisitFormsViewSet(TenantScopedViewSetMixin[Booking], viewsets.GenericViewS
                     "signed": signed,
                     "waiting": waiting_session(booking),
                     "may_hand_over": may_hand_over(current_membership(self.request), booking),
+                    "code_works": phone.codes_work(),
                 },
                 context=self.get_serializer_context(),
             ).data
@@ -155,7 +163,9 @@ class VisitFormsViewSet(TenantScopedViewSetMixin[Booking], viewsets.GenericViewS
         session, token = hand_over(current_membership(request), booking, mode)
         if mode == SigningMode.DEVICE:
             device_lock.lock(request._request, session)
-        return Response({"expires_at": session.expires_at, "token": token})
+        return Response(
+            {"expires_at": session.expires_at, "url": phone.code_url(token) if token else ""}
+        )
 
     @extend_schema(
         operation_id="bookings_forms_cancel", request=None, responses=VisitFormsSerializer
@@ -176,6 +186,7 @@ class SigningState(models.TextChoices):
     NO_GUARDIAN = "no_guardian", "Ended without a parent"
     CANCELLED = "cancelled", "Cancelled by the salon"
     EXPIRED = "expired", "Not signed in 30 minutes"
+    USED = "used", "Another browser opened the code"
 
 
 def signing_state(session: SigningSession) -> SigningState:
@@ -287,27 +298,47 @@ class UnlockSerializer(serializers.Serializer[None]):
         return attrs
 
 
-class SigningViewSet(viewsets.ViewSet):
-    """No permission flags here: a locked login has only the form, whoever it belongs to."""
+class OpenSerializer(serializers.Serializer[None]):
+    token = serializers.CharField(max_length=100)
 
-    permission_classes = [IsAuthenticated]
+
+class SigningViewSet(viewsets.ViewSet):
+    """No permission flags here: a locked login has only the form, whoever it belongs to, and the
+    client's own phone has no login at all."""
+
+    def get_permissions(self) -> list[BasePermission]:
+        return [IsAuthenticated() if self.action == "unlock" else AllowAny()]
+
+    def _locked(self) -> SigningSession | None:
+        # A login that ended keeps nothing open.
+        if not self.request.user.is_authenticated:
+            return None
+        return device_lock.locked_to(self.request._request)
 
     def _signing(self) -> SigningSession:
-        signing = device_lock.locked_to(self.request._request)
+        signing = self._locked() or phone.opened_on(self.request._request)
         if signing is None:
+            if not self.request.user.is_authenticated:
+                raise NotAuthenticated
             raise NotFound(_("There is no form open on this device."))
         return signing
 
-    def _current(self, signing: SigningSession, code: int = status.HTTP_200_OK) -> Response:
+    def _current(
+        self,
+        signing: SigningSession,
+        code: int = status.HTTP_200_OK,
+        state: SigningState | None = None,
+    ) -> Response:
         signing.refresh_from_db()
-        state = signing_state(signing)
+        state = state or signing_state(signing)
+        locked = self._locked() == signing
         content = client_content(signing) if state == SigningState.OPEN else None
         return Response(
             CurrentSigningSerializer(
                 {  # type: ignore[arg-type]
                     "state": state,
-                    "locked": True,
-                    "pin": pin_works(signing),
+                    "locked": locked,
+                    "pin": locked and pin_works(signing),
                     "expires_at": signing.expires_at,
                     "content": content,
                 }
@@ -318,6 +349,39 @@ class SigningViewSet(viewsets.ViewSet):
     @extend_schema(operation_id="signing_current", responses=CurrentSigningSerializer)
     def current(self, request: Request) -> Response:
         return self._current(self._signing())
+
+    @extend_schema(
+        operation_id="signing_open",
+        request=OpenSerializer,
+        responses={200: CurrentSigningSerializer, 409: CurrentSigningSerializer},
+    )
+    def open(self, request: Request) -> Response:
+        """Opens a QR code, once. 409 when another browser has it or the form already ended."""
+        data = OpenSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        ip = client_ip(request)
+        if phone.too_many_wrong_codes(ip):
+            raise Throttled
+        try:
+            signing, cookie = phone.open_code(data.validated_data["token"])
+        except phone.WrongCode:
+            phone.count_wrong_code(ip)
+            raise NotFound(_("This code does not work.")) from None
+        except phone.CodeUsed as used:
+            # The page of the same browser, opened again.
+            mine = self._locked() or phone.opened_on(request._request)
+            if mine == used.signing:
+                return self._current(used.signing)
+            return self._current(used.signing, status.HTTP_409_CONFLICT, SigningState.USED)
+        if not cookie:
+            return self._current(signing, status.HTTP_409_CONFLICT)
+        if request.user.is_authenticated:
+            # The lock already leads to the form, and only the salon ends it.
+            device_lock.lock(request._request, signing)
+            return self._current(signing)
+        response = self._current(signing)
+        phone.set_cookie(response, cookie)
+        return response
 
     @extend_schema(
         operation_id="signing_sign",
