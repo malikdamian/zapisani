@@ -1,17 +1,122 @@
-import { Alert, Button, Modal, Stack, Text } from '@mantine/core'
-import { IconSignature } from '@tabler/icons-react'
-import { useState } from 'react'
+import { Alert, Button, Loader, Modal, Paper, Stack, Text, Title } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
+import { notifications } from '@mantine/notifications'
+import { IconQrcode, IconSignature } from '@tabler/icons-react'
+import { QRCodeSVG } from 'qrcode.react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { apiErrorMessages } from '../../../api/client'
 import { useBookingsFormsHandOver } from '../../../api/generated/bookings/bookings'
-import type { Booking } from '../../../api/generated/model'
+import type { Booking, VisitForms } from '../../../api/generated/model'
 import { lockDevice } from '../../../auth/deviceLock'
+import { formatHour } from '../../../lib/format'
 import { clientName } from '../../clients/clients'
+import { codeState, TOUCH } from './formState'
+import type { FormCode } from './useFormCode'
 
-type Props = { booking: Booking; forms: string; opened: boolean; onClose: () => void }
+type Props = {
+  booking: Booking
+  forms: VisitForms
+  code: FormCode
+  opened: boolean
+  onClose: () => void
+}
 
-export function HandOverModal({ booking, forms, opened, onClose }: Props) {
+/** Where the client signs: on her phone or on this device (WizytaKarta.dc.html). */
+export function HandOverModal({ booking, forms, code, opened, onClose }: Props) {
+  const { t } = useTranslation()
+  const touch = useMediaQuery(TOUCH)
+  const state = codeState(code.shown, forms)
+  const signed = opened && state === 'signed'
+
+  useEffect(() => {
+    if (!signed) return
+    notifications.show({ color: 'green', message: t('visitForms.handOver.signed') })
+    onClose()
+  }, [signed, onClose, t])
+
+  const ways = [
+    <PhoneWay key="phone" forms={forms} code={code} state={state} />,
+    <DeviceWay key="device" booking={booking.id} />,
+  ]
+  return (
+    <Modal opened={opened} onClose={onClose} title={t('visitForms.handOver.title')} size="md">
+      <Stack gap="md">
+        <Text c="dimmed" size="sm">
+          {[clientName(booking.client_info), forms.needed.map((form) => form.name).join(', ')]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
+        {touch ? ways.reverse() : ways}
+      </Stack>
+    </Modal>
+  )
+}
+
+type PhoneProps = {
+  forms: VisitForms
+  code: FormCode
+  state: ReturnType<typeof codeState>
+}
+
+function PhoneWay({ forms, code, state }: PhoneProps) {
+  const { t } = useTranslation()
+  const { shown, error, loading, request } = code
+  if (!forms.code_works) {
+    return (
+      <Way title={t('visitForms.handOver.phoneTitle')}>
+        <Text size="sm">{t('visitForms.handOver.localhost')}</Text>
+      </Way>
+    )
+  }
+  return (
+    <Way title={t('visitForms.handOver.phoneTitle')}>
+      <Text size="sm">{t('visitForms.handOver.phone')}</Text>
+      {loading && <Loader size="sm" />}
+      {error && <Alert color="red">{error}</Alert>}
+      {shown && state === 'shown' && (
+        <Stack gap="xs" align="center">
+          <QRCodeSVG
+            value={shown.url}
+            size={220}
+            marginSize={4}
+            level="M"
+            title={t('visitForms.handOver.code')}
+          />
+          <Text size="sm" ta="center">
+            {t('visitForms.handOver.until', { time: formatHour(shown.expires_at) })}
+          </Text>
+        </Stack>
+      )}
+      {forms.waiting?.opened_at && state === 'opened' && (
+        <Alert color="blue" variant="light">
+          <Text size="sm">
+            {t('visitForms.handOver.opened', {
+              time: formatHour(forms.waiting.opened_at),
+            })}
+          </Text>
+        </Alert>
+      )}
+      {state === 'ended' && (
+        <Alert color="orange" variant="light">
+          <Text size="sm">{t('visitForms.handOver.ended')}</Text>
+        </Alert>
+      )}
+      {!loading && (
+        <Button
+          variant={shown ? 'default' : 'filled'}
+          leftSection={<IconQrcode size={16} />}
+          onClick={request}
+        >
+          {t(shown ? 'visitForms.handOver.newCode' : 'visitForms.handOver.showCode')}
+        </Button>
+      )}
+    </Way>
+  )
+}
+
+function DeviceWay({ booking }: { booking: number }) {
   const { t } = useTranslation()
   const [error, setError] = useState<string>()
   const handOver = useBookingsFormsHandOver({
@@ -25,24 +130,33 @@ export function HandOverModal({ booking, forms, opened, onClose }: Props) {
     },
   })
   return (
-    <Modal opened={opened} onClose={onClose} title={t('visitForms.handOver.title')}>
-      <Stack gap="md">
-        <Text c="dimmed" size="sm">
-          {[clientName(booking.client_info), forms].filter(Boolean).join(' · ')}
-        </Text>
-        <Text>{t('visitForms.handOver.device')}</Text>
-        {error && <Alert color="red">{error}</Alert>}
-        <Button
-          leftSection={<IconSignature size={16} />}
-          loading={handOver.isPending}
-          onClick={() => {
-            setError(undefined)
-            handOver.mutate({ id: booking.id, data: { mode: 'device' } })
-          }}
-        >
-          {t('visitForms.handOver.open')}
-        </Button>
+    <Way title={t('visitForms.handOver.deviceTitle')}>
+      <Text size="sm">{t('visitForms.handOver.device')}</Text>
+      {error && <Alert color="red">{error}</Alert>}
+      <Button
+        variant="light"
+        leftSection={<IconSignature size={16} />}
+        loading={handOver.isPending}
+        onClick={() => {
+          setError(undefined)
+          handOver.mutate({ id: booking, data: { mode: 'device' } })
+        }}
+      >
+        {t('visitForms.handOver.open')}
+      </Button>
+    </Way>
+  )
+}
+
+function Way({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Paper withBorder radius="md" p="md">
+      <Stack gap="sm">
+        <Title order={3} size="h5">
+          {title}
+        </Title>
+        {children}
       </Stack>
-    </Modal>
+    </Paper>
   )
 }

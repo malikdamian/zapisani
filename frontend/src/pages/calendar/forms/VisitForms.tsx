@@ -1,7 +1,8 @@
 import { Alert, Button, Group, Skeleton, Stack, Text } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { useQueryClient } from '@tanstack/react-query'
-import { IconSignature, IconUserExclamation } from '@tabler/icons-react'
-import { useEffect, useState } from 'react'
+import { IconQrcode, IconSignature, IconUserExclamation } from '@tabler/icons-react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -15,21 +16,31 @@ import { readsVisits } from '../refresh'
 import { FormStateBadge } from './FormStateBadge'
 import { HandOverModal } from './HandOverModal'
 import { SignedFormDetails } from './SignedFormDetails'
-import { isSigningDay } from './formState'
+import { isSigningDay, TOUCH } from './formState'
+import { useFormCode } from './useFormCode'
 
 /** The client may sign on another device any moment. */
 const WAITING_POLL_MS = 5_000
+const DIALOG_POLL_MS = 3_000
 
 /** The consent forms in the visit panel (docs/mockups/step10/WizytaKarta.dc.html). */
 export function VisitForms({ booking }: { booking: Booking }) {
   const { t } = useTranslation()
   const me = useCurrentUser()
   const queryClient = useQueryClient()
+  const touch = useMediaQuery(TOUCH)
   const [handingOver, setHandingOver] = useState(false)
+  const closeDialog = useCallback(() => setHandingOver(false), [])
+  const code = useFormCode(booking.id)
   const forms = useBookingsFormsRetrieve(booking.id, {
     query: {
       meta: { errorHandledInline: true },
-      refetchInterval: (query) => (query.state.data?.waiting ? WAITING_POLL_MS : false),
+      refetchInterval: (query) =>
+        handingOver && code.shown
+          ? DIALOG_POLL_MS
+          : query.state.data?.waiting
+            ? WAITING_POLL_MS
+            : false,
     },
   })
   const refresh = () => queryClient.invalidateQueries({ predicate: readsVisits })
@@ -52,7 +63,7 @@ export function VisitForms({ booking }: { booking: Booking }) {
   }
   if (!forms.data) return <Skeleton h={64} />
 
-  const { needed, signed, waiting, may_hand_over: mayHandOver } = forms.data
+  const { needed, signed, waiting, may_hand_over: mayHandOver, code_works: codeWorks } = forms.data
   const names = needed.map((form) => form.name).join(', ')
   const previous = needed.map((form) => form.previous_on).find(Boolean)
   const today = isSigningDay(booking)
@@ -73,19 +84,33 @@ export function VisitForms({ booking }: { booking: Booking }) {
       {waiting && (
         <>
           <Text size="sm">
-            {t(`visitForms.waiting.${waiting.mode}`, {
-              from: formatHour(waiting.created_at),
+            {t(`visitForms.waiting.${waiting.opened_at ? 'opened' : waiting.mode}`, {
+              from: formatHour(waiting.opened_at ?? waiting.created_at),
               until: formatHour(waiting.expires_at),
             })}
           </Text>
           {mayHandOver && (
-            <Button
-              variant="default"
-              loading={cancel.isPending}
-              onClick={() => cancel.mutate({ id: booking.id })}
-            >
-              {t('visitForms.cancel')}
-            </Button>
+            <Stack gap="xs">
+              {waiting.mode === 'code' && (
+                <Button
+                  variant="default"
+                  leftSection={<IconQrcode size={16} />}
+                  onClick={() => {
+                    setHandingOver(true)
+                    code.request()
+                  }}
+                >
+                  {t('visitForms.handOver.newCode')}
+                </Button>
+              )}
+              <Button
+                variant="default"
+                loading={cancel.isPending}
+                onClick={() => cancel.mutate({ id: booking.id })}
+              >
+                {t('visitForms.cancel')}
+              </Button>
+            </Stack>
           )}
         </>
       )}
@@ -101,7 +126,11 @@ export function VisitForms({ booking }: { booking: Booking }) {
             <Button
               leftSection={<IconSignature size={16} />}
               variant="light"
-              onClick={() => setHandingOver(true)}
+              onClick={() => {
+                setHandingOver(true)
+                // On a computer the client has no use for this device, so the code is there at once.
+                if (!touch && codeWorks) code.request()
+              }}
             >
               {t('visitForms.sign')}
             </Button>
@@ -120,9 +149,10 @@ export function VisitForms({ booking }: { booking: Booking }) {
       ))}
       <HandOverModal
         booking={booking}
-        forms={names}
+        forms={forms.data}
+        code={code}
         opened={handingOver}
-        onClose={() => setHandingOver(false)}
+        onClose={closeDialog}
       />
     </Stack>
   )

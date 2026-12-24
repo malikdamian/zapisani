@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Booking, SignedForm } from '../../../api/generated/model'
-import { givenAnswers, isSigningDay, tickedStatements } from './formState'
+import type { Booking, SignedForm, WaitingForm } from '../../../api/generated/model'
+import { codeState, givenAnswers, isSigningDay, tickedStatements } from './formState'
 
 const visit = (status: Booking['status'], starts_at: string) =>
   ({ status, items: [{ starts_at, ends_at: starts_at }] }) as unknown as Booking
@@ -59,5 +59,27 @@ describe('a signed form', () => {
 
   it('gives only the ticked statements', () => {
     expect(tickedStatements(form).map((block) => block.id)).toEqual(['health_data'])
+  })
+})
+
+describe('codeState', () => {
+  const code = { url: 'https://app.test/karta#abc', expires_at: '2027-03-15T10:30:00.123Z' }
+  const sameEnd = '2027-03-15T11:30:00.123456+01:00'
+  const waiting = (expires_at: string, opened_at: string | null = null) =>
+    ({ expires_at, opened_at }) as WaitingForm
+  const needed = [{ version: 1, name: 'Laser', previous_on: null }]
+
+  it('follows the code until the form is signed', () => {
+    const opened = waiting(sameEnd, '2027-03-15T10:02:00Z')
+
+    expect(codeState(null, { waiting: null, needed })).toBe('none')
+    expect(codeState(code, { waiting: waiting(sameEnd), needed })).toBe('shown')
+    expect(codeState(code, { waiting: opened, needed })).toBe('opened')
+    expect(codeState(code, { waiting: null, needed: [] })).toBe('signed')
+  })
+
+  it('ends when the form is cancelled or handed over again', () => {
+    expect(codeState(code, { waiting: null, needed })).toBe('ended')
+    expect(codeState(code, { waiting: waiting('2027-03-15T10:35:00Z'), needed })).toBe('ended')
   })
 })

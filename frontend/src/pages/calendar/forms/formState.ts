@@ -4,9 +4,11 @@ import type {
   Booking,
   FormAnswerEnum,
   FormBlock,
+  HandedOver,
   QuestionBlock,
   SignedForm,
   StatementBlock,
+  VisitForms,
   VisitFormStateEnum,
 } from '../../../api/generated/model'
 import { APP_TIME_ZONE } from '../../../lib/format'
@@ -20,6 +22,23 @@ export const STATE_COLORS: Record<VisitFormStateEnum, string> = {
   to_check: 'red',
   not_done: 'red',
   signed: 'green',
+}
+
+/** A phone or a tablet: the device in the hand is then the first choice. */
+export const TOUCH = '(pointer: coarse)'
+
+/** What happened to the shown code. The visit has one waiting form at a time, so another time of its
+ * end means another code or "Na tym urządzeniu". */
+export function codeState(
+  code: HandedOver | null,
+  { waiting, needed }: Pick<VisitForms, 'waiting' | 'needed'>,
+): 'none' | 'shown' | 'opened' | 'signed' | 'ended' {
+  if (!code) return 'none'
+  // The two answers of the server write the same moment with a different precision.
+  const time = (value: string) => new Date(value).getTime()
+  if (waiting && time(waiting.expires_at) === time(code.expires_at))
+    return waiting.opened_at ? 'opened' : 'shown'
+  return needed.length === 0 ? 'signed' : 'ended'
 }
 
 /** A form is signed on the day of the visit only. */
