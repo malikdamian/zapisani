@@ -1,4 +1,4 @@
-# Decisions (as of 2026-12-24)
+# Decisions (as of 2026-12-25)
 
 ## Product
 - Working name: **Zapisani** (may change; do not hard-code it in models or the database).
@@ -9,9 +9,10 @@
      (3) calendar; (4) checkout and pay; (5) SMS and e-mail; (6) waitlist, brought forward from
      Phase 2 because it replaces a paper notebook; (7) SMS campaigns, also brought forward;
      (8) karnety (prepaid series), as Beautymanago has them; (9) time for the next visit;
-     (10) consent forms and treatment records, brought forward because they replace BeautyCheck.
+     (10) consent forms and treatment records, brought forward because they replace BeautyCheck;
+     (11) care messages and service add-ons, the add-ons brought forward from Phase 2.
      The switch-over from Beautymanago runs alongside.
-  3. **Phase 2** – online booking via link, service add-ons, full vouchers, import of visit history.
+  3. **Phase 2** – online booking via link, full vouchers, import of visit history.
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
 - On touch screens controls are at least 44 px high and field text is 16 px, set once in
@@ -163,7 +164,8 @@ ServiceCategory, Service, StaffService,
 ResourceType, Resource, StaffStation, OpeningHours, ClosedDay, WorkShift, TimeOff, CommissionRate,
 Booking + BookingItem (a visit with several services), BlockKind, CalendarBlock,
 CalendarBlockException, Voucher, PackageOffer, Package, PackageUse, MessageTemplate, MessageLog,
-FormTemplate, FormVersion, SigningSession, SignedForm, TreatmentRecord, SensitiveAccess.
+FormTemplate, FormVersion, SigningSession, SignedForm, TreatmentRecord, SensitiveAccess, CareSet,
+CareMessage, AddOn, BookingItemAddOn.
 
 ### Stations and rooms
 - Stations/rooms are resources separate from staff, grouped by type (ResourceType = a pool).
@@ -758,6 +760,75 @@ the forms are examples: the salon's own texts and a lawyer's check come before r
   needs `treatment_records`. Merging clients moves both.
 - Not in this step: photos before and after, stock of products, sending the advice by SMS or e-mail,
   a qualified electronic signature.
+
+## Care messages
+Rules marked (to confirm) are assumptions the salon or a lawyer has not confirmed yet. The texts are
+examples, not checked by the salon or a medical professional: nothing goes until somebody approves
+them.
+
+- A care set (`CareSet`, tab SMS i e-mail › Zalecenia, `manage_messaging`) has a name, the services
+  it is for and up to 5 messages. A service belongs to at most one set. A set that is not approved,
+  not active or has no services sends nothing.
+- "Dodaj przykładowe zalecenia" loads four example sets, not approved. Loading twice adds nothing.
+- A message goes at one of three moments:
+  - **Before the visit:** 1–60 days before, at `care_send_time` (default 11:00).
+  - **With the reminder:** a text added to the visit's reminder, in its channel, so the client gets
+    one message instead of two. No message of its own; at most one such text in a set.
+  - **After the visit:** right after checkout, or up to 72 hours after the end of the visit. Only for
+    visits closed through checkout, and not more than 24 hours late.
+- Booked too late: a message before the visit goes an hour after booking while at least half of its
+  time is left (to confirm). Otherwise it does not go, and the visit shows the advice so that staff
+  can say it on the phone.
+- Moved visit: a waiting message is cancelled; one already sent goes again only when its new time is
+  at least 3 days later.
+- Two services from one set in a visit give one message.
+- When after-care goes, the thank-you with the review link waits until 24 hours after the end of the
+  visit (to confirm).
+- Approving a set or adding services sends nothing for moments that have already passed. A changed
+  text applies to messages that are not created yet.
+- Every message has a short SMS text and a full e-mail text. The channel is a setting
+  (`care_channel`): SMS, e-mail, or SMS with e-mail when SMS is not possible (default). Variables are
+  those of visit messages without `{link_opinii}`. The editor counts characters, SMS parts and cost;
+  for a text with the reminder both together.
+- The notification consent is enough, because the advice belongs to a treatment the client booked. The
+  texts must not advertise anything (a lawyer should confirm this).
+- Messages are rows of the outbox (ADR 011) with the kind `care`, created when due and checked again
+  before sending: status, start, consent, contact, salon data. Quiet hours, retries and the log work
+  as for the other messages. One per visit, `CareMessage` and visit start, except cancelled ones.
+- The visit panel lists the planned, sent and skipped care messages, with "Pomiń", "Przywróć" and, for
+  after-care, "Wyślij teraz". Checkout has "Wyślij zalecenia po zabiegu", ticked by default; off with
+  the reason when the client cannot get it. A voided sale cancels after-care that has not gone yet.
+  Staff who only see their calendar do not see this.
+- Not yet: a web page with the full advice behind a link, photos or files, advice for injectables.
+
+## Service add-ons
+Rules marked (to confirm) are assumptions the salon has not confirmed yet.
+
+- An add-on (`AddOn`, tab Usługi › Dodatki, `manage_services`) is an extra to a service, such as an LED
+  lamp: name, price, extra minutes (0 or more), VAT rate (default 23%) and the services it fits, also
+  a whole category. It never stands alone in a visit; what the salon also sells by itself stays a
+  normal service. Archived instead of deleted.
+- In a visit it belongs to one service (`BookingItemAddOn`, ADR 015) and uses its person and station.
+  Name, price and minutes are copied when it is ticked, so later changes of the list do not touch
+  booked visits. The copied price can be changed like any other price, also for extras counted in
+  pieces.
+- Ticking an add-on makes the visit longer. When that does not fit, the form offers "Dodaj bez
+  wydłużania": the price is added and the time stays. An add-on added at checkout never changes the
+  time.
+- `BookingItem.price` stays the price of the service alone; the total of a visit adds the add-ons.
+- "Umów ponownie" copies the add-ons that are still on the list. Staff who only see their calendar
+  see the names without prices.
+- At checkout every add-on is its own `SaleItem` (kind `addon`) under its service, with its own
+  discount and "Gratis"; one that was not done is removed there. The client's own discount for
+  services applies to it too (to confirm).
+- A karnet or a service voucher covers the service only, so the add-on is paid separately (to
+  confirm). An amount voucher can pay for both.
+- The money goes to Zabiegi. The person of the service earns commission on the add-on at the rate of
+  that service (to confirm).
+- Do rozliczenia, payroll, "Moje zarobki", what a client spent and the copy of her data include
+  add-ons. In reports they count in the takings, not in the number of services; the services report
+  has a separate list "Dodatki".
+- Not yet: add-ons in online booking, pieces, stock of products.
 
 ## Waitlist
 - Replaces the salon's paper notebook: a client who wants a taken time is written down, and the app

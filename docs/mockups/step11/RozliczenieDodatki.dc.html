@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Kalendarz</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 900px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="NowaWizytaDodatki.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery i karnety</a>
+<a href="Dodatki.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="Zalecenia.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">Kalendarz</h1>
+
+
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; width: 100%; max-width: 780px; box-sizing: border-box; padding: 26px; display: flex; flex-direction: column; gap: 18px">
+<div><strong style="font-size: 21px">Rozliczenie, Iwona Pawlak</strong><div style="color: #5f5f5a; font-size: 13px; margin-top: 2px">wt 29.12, 13:00–14:10 · Basia N.</div></div>
+<div style="border: 1px solid #e4e4df; border-radius: 12px">
+<div style="display: flex; align-items: center; gap: 14px; padding: 14px 18px; flex-wrap: wrap"><div style="flex: 1 1 220px"><strong style="font-size: 16px">RF twarz</strong><div style="color: #5f5f5a; font-size: 13px">{{pkgInfo}}</div></div><button onClick="{{togglePkg}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">{{pkgBtn}}</button><strong style="min-width: 76px; text-align: right; font-size: 16px">{{main}}</strong></div>
+<sc-for list="{{rows}}" as="a" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 14px; padding: 10px 18px 10px 38px; border-top: 1px solid #f0f0ec; flex-wrap: wrap"><div style="flex: 1 1 200px"><span style="font-weight: 600">+ {{a.l}}</span></div><button onClick="{{a.free}}" aria-pressed="{{a.isFree}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; background: {{a.fbg}}">Gratis</button><button onClick="{{a.del}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Usuń</button><strong style="min-width: 76px; text-align: right; font-size: 16px">{{a.p}}</strong></div></sc-for>
+<div style="padding: 12px 18px; border-top: 1px solid #f0f0ec; display: flex; gap: 10px; flex-wrap: wrap; align-items: center"><span style="color: #5f5f5a; font-size: 13px">Dodaj do zabiegu:</span><sc-for list="{{more}}" as="m" hint-placeholder-count="1"><button onClick="{{m.go}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center"><span>+ {{m.l}}, {{m.p}} zł</span></button></sc-for></div></div>
+<sc-if value="{{pkg}}" hint-placeholder-val="{{ true }}"><div style="background: #e3f1ed; border-radius: 10px; padding: 12px 16px">Karnet pokrywa zabieg RF twarz. Dodatki są płatne osobno.</div></sc-if>
+<div><div style="font-weight: 500; margin-bottom: 8px">Płatność</div><div style="display: flex; gap: 10px; flex-wrap: wrap"><sc-for list="{{pay}}" as="x" hint-placeholder-count="4"><button onClick="{{x.go}}" aria-pressed="{{x.on}}" style="min-height: 44px; padding: 0 18px; border-radius: 8px; border: 1.5px solid {{x.bd}}; background: {{x.bg}}; font-size: 14px; font-weight: 600; cursor: pointer; color: #1d1d1b">{{x.l}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><label style="display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer"><input type="checkbox" checked="{{care}}" onChange="{{setCare}}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0f5f57"><span>Wyślij zalecenia po zabiegu</span></label><label style="display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer"><input type="checkbox" checked="{{thx}}" onChange="{{setThx}}" style="width: 20px; height: 20px; margin: 0; flex: none; accent-color: #0f5f57"><span>Wyślij podziękowanie <span style="color: #5f5f5a; font-size: 13px">{{thxInfo}}</span></span></label></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid #e4e4df; padding-top: 18px; flex-wrap: wrap"><div><div style="color: #5f5f5a; font-size: 13px">Do zapłaty</div><strong style="font-size: 24px">{{total}} zł</strong></div><button onClick="{{done}}" style="box-sizing: border-box; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #0f5f57; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 32px">{{doneL}}</button></div>
+</section>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+
+const D = [['Lampa LED', 50], ['Szyja', 100], ['Maska algowa', 40]];
+class Component extends DCLogic {
+  state = { on: [true, false, false], free: [false, false, false], pkg: true, pay: 0, care: true, thx: true, ok: false };
+  renderVals() {
+    const s = this.state, set = (o) => this.setState({ ok: false, ...o }), flip = (k, i) => { const a = [...s[k]]; a[i] = !a[i]; return { [k]: a }; };
+    const extras = D.map((d, i) => (s.on[i] && !s.free[i] ? d[1] : 0)).reduce((a, b) => a + b, 0);
+    return {
+      pkg: s.pkg, pkgInfo: s.pkg ? 'Karnet „RF twarz”, zabieg 3 z 6' : 'Cena z cennika 350 zł', pkgBtn: s.pkg ? 'Bez karnetu' : 'Użyj karnetu', togglePkg: () => set({ pkg: !s.pkg }), main: s.pkg ? 'Karnet' : '350 zł',
+      rows: D.map((d, i) => ({ i, l: d[0], p: s.free[i] ? '0 zł' : d[1] + ' zł', isFree: s.free[i] ? 'true' : 'false', fbg: s.free[i] ? '#cfe6e1' : '#fff', free: () => set(flip('free', i)), del: () => set(flip('on', i)) })).filter((x) => s.on[x.i]),
+      more: D.map((d, i) => ({ i, l: d[0], p: d[1], go: () => set(flip('on', i)) })).filter((x) => !s.on[x.i]),
+      pay: ['Gotówka', 'Karta', 'BLIK', 'Voucher'].map((l, i) => ({ l, on: s.pay === i ? 'true' : 'false', bg: s.pay === i ? '#cfe6e1' : '#fff', bd: s.pay === i ? '#0f5f57' : '#d6d6d0', go: () => set({ pay: i }) })),
+      care: s.care, setCare: () => set({ care: !s.care }), thx: s.thx, setThx: () => set({ thx: !s.thx }), thxInfo: s.care ? 'jutro po 14:10, bo dziś wychodzą zalecenia' : 'dziś o 16:10',
+      total: (s.pkg ? 0 : 350) + extras, done: () => set({ ok: true }), doneL: s.ok ? 'Rozliczono' : 'Rozlicz'
+    };
+  }
+}
+
+</script>
+</body>
+</html>

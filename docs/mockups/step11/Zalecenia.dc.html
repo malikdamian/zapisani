@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Zalecenia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 980px; font-size: 14px">
+<header style="height: 60px; background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; padding: 0 20px">
+<div style="display: flex; align-items: center; gap: 24px"><strong style="font-size: 18px">Zapisani</strong><div style="display: flex; align-items: center; gap: 8px; width: 320px; height: 38px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; box-sizing: border-box; color: #8a8a84"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a8a84" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Szukaj klientki po telefonie lub nazwisku</div></div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 50%; background: #dcefe9; color: #0f5f57; display: flex; align-items: center; justify-content: center; font-weight: 600">AM</span><div style="line-height: 1.3"><div style="font-weight: 600">Właścicielka</div><div style="font-size: 12px; color: #5f5f5a">Salon Demo</div></div></div>
+</header>
+<div style="display: flex; flex-wrap: wrap">
+<nav aria-label="Menu" style="flex: 0 0 220px; background: #fff; border-right: 1px solid #e4e4df; padding: 16px 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px">
+<a href="NowaWizytaDodatki.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kalendarz</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Klienci</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Kasa</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Vouchery i karnety</a>
+<a href="Dodatki.dc.html" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Usługi</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Pracownicy i grafik</a>
+<a href="Zalecenia.dc.html" style="padding: 10px 12px; color: #0f5f57; background: #cfe6e1; border-radius: 8px; font-weight: 600">SMS i e-mail</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Finanse</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Wynagrodzenia</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Raporty</a>
+<a href="#" style="padding: 10px 12px; color: #1d1d1b; border-radius: 8px">Ustawienia</a>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; padding: 24px 32px 48px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-size: 28px">SMS i e-mail</h1>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #e4e4df"><a href="#" style="padding: 10px 16px; color: #1d1d1b">Wiadomości</a><a href="#" style="padding: 10px 16px; color: #1d1d1b">Promocje</a><a href="#" style="padding: 10px 16px; color: #1d1d1b">Szablony</a><a href="Zalecenia.dc.html" style="padding: 10px 16px; color: #1d1d1b; border-bottom: 2px solid #0f5f57; font-weight: 500">Zalecenia</a><a href="#" style="padding: 10px 16px; color: #1d1d1b">Ustawienia</a></div>
+
+<div style="display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap">
+<aside style="flex: 0 1 290px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{sets}}" as="t" hint-placeholder-count="4"><button onClick="{{t.go}}" style="text-align: left; border: 1px solid {{t.bd}}; background: {{t.bg}}; border-radius: 10px; padding: 14px 16px; cursor: pointer; font-size: 14px; color: #1d1d1b"><strong style="display: block; font-size: 15px">{{t.l}}</strong><span style="color: #5f5f5a; font-size: 13px">{{t.s}}</span></button></sc-for>
+<button style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Dodaj zestaw</button></aside>
+<section style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; flex: 1 1 620px; min-width: 0; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap"><div><strong style="font-size: 20px">{{name}}</strong><div style="color: #5f5f5a; font-size: 13px; margin-top: 3px">Usługi: {{srv}} <a href="#" style="font-weight: 600">Zmień</a></div></div><button onClick="{{approve}}" style="{{btnS}}">{{btn}}</button></div>
+<sc-if value="{{draft}}" hint-placeholder-val="{{ true }}"><div style="background: #fff4e0; border-radius: 10px; padding: 12px 16px"><strong>To przykład.</strong> Sprawdź treść, zanim ją zatwierdzisz. Do tego czasu nic nie wyjdzie do klientek.</div></sc-if>
+<div style="display: flex; gap: 8px; flex-wrap: wrap" role="tablist" aria-label="Wiadomości zestawu"><sc-for list="{{msgs}}" as="m" hint-placeholder-count="3"><button onClick="{{m.go}}" role="tab" aria-selected="{{m.on}}" style="box-sizing: border-box; min-height: 60px; flex: 1 1 150px; text-align: left; padding: 10px 14px; border-radius: 10px; border: 1.5px solid {{m.bd}}; background: {{m.bg}}; cursor: pointer; font-size: 14px; color: #1d1d1b"><strong style="display: block">{{m.l}}</strong><span style="color: #5f5f5a; font-size: 13px">{{m.s}}</span></button></sc-for><button style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; min-height: 60px">Dodaj wiadomość</button></div>
+<div style="display: flex; gap: 14px; flex-wrap: wrap"><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px; flex: 1 1 220px">Kiedy<select value="{{moment}}" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit"><sc-for list="{{moments}}" as="o" hint-placeholder-count="3"><option value="{{o}}">{{o}}</option></sc-for></select></label><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px; flex: 0 1 150px">{{numL}}<input value="{{num}}" disabled="{{numOff}}" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit"></label></div>
+<div style="display: flex; gap: 24px; flex-wrap: wrap">
+<div style="flex: 1 1 340px; display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">SMS<textarea value="{{sms}}" onInput="{{setSms}}" rows="4" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit; padding: 10px 12px; line-height: 1.5; resize: vertical"></textarea></label>
+<div style="color: #5f5f5a; font-size: 13px">{{count}}</div>
+<label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">E-mail, pełna treść<textarea value="{{mail}}" rows="11" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit; padding: 10px 12px; line-height: 1.5; resize: vertical"></textarea></label></div>
+<div style="flex: 0 1 270px"><div style="font-weight: 500; margin-bottom: 5px">Podgląd SMS</div><div style="background: #ececE6; border-radius: 14px; padding: 16px; line-height: 1.5; overflow-wrap: anywhere">{{pre}}<strong>{{prev}}</strong></div><div style="color: #5f5f5a; font-size: 13px; margin-top: 8px">{{hint}}</div></div></div>
+</section></div>
+
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+const C = [["Epilacja laserowa", "Laser pachy, Laser łydki, Laser bikini i 6 innych", [["before", 28, "{imie}, przed laserem od dziś nie opalaj się, nie używaj samoopalacza i nie wyrywaj włosów. Golenie jest w porządku. {salon}", "Dzień dobry {imie}!\n\nZa 4 tygodnie masz wizytę: {usluga}. Od dziś prosimy:\n\n- nie opalać się i nie używać samoopalacza,\n- nie wyrywać włosów (golić można).\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"], ["with_reminder", 0, "Ogól miejsce zabiegu dzień wcześniej. W dniu wizyty bez kremów i dezodorantu.", "Przed wizytą prosimy:\n\n- ogolić miejsce zabiegu maszynką najpóźniej dzień wcześniej,\n- w dniu zabiegu nie nakładać kremów ani dezodorantu."], ["after", 0, "Po laserze: 48 godz. bez sauny, basenu i gorących kąpieli, 4 tyg. bez słońca, krem SPF 50. Pęcherze lub mocny ból? Zadzwoń: {telefon_salonu}", "Dzień dobry {imie}!\n\nDziękujemy za wizytę. Po zabiegu prosimy:\n\n- przez 48 godzin bez gorących kąpieli, sauny i basenu,\n- przez 4 tygodnie chronić skórę przed słońcem i używać kremu SPF 50,\n- nie wyrywać włosów między zabiegami, można je golić,\n- przy pęcherzach, mocnym bólu lub obrzęku od razu skontaktować się z nami lub z lekarzem.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"]]], ["RF mikroigłowa", "RF twarz, RF szyja, RF dekolt", [["before", 14, "{imie}, przed RF: 2 tygodnie bez słońca, solarium i samoopalacza, ostatnie 5-7 dni bez drażniących kosmetyków. {salon}", "Dzień dobry {imie}!\n\nZa 2 tygodnie masz wizytę: {usluga}. Do tego czasu prosimy:\n\n- unikać mocnego słońca, solarium i samoopalacza,\n- przez ostatnie 5–7 dni nie używać drażniących kosmetyków,\n- leków na receptę nie odstawiać samodzielnie, w razie wątpliwości zapytać lekarza.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"], ["after", 0, "Po RF: kilka dni bez makijażu, sauny, basenu i wysiłku, 2 tyg. bez słońca, krem SPF 50. Nie zdrapuj strupków. Ropa lub gorączka? Do lekarza. {salon}", "Dzień dobry {imie}!\n\nDziękujemy za wizytę. Po zabiegu prosimy:\n\n- przez kilka dni nie nakładać makijażu na miejsce zabiegu,\n- przez kilka dni bez sauny, basenu, gorących kąpieli i intensywnego wysiłku,\n- przez co najmniej 2 tygodnie unikać słońca i używać kremu SPF 50,\n- nie zdrapywać strupków,\n- przy narastającym bólu, ropie lub gorączce skontaktować się z lekarzem.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"]]], ["Henna i laminacja brwi lub rzęs", "Henna brwi, Laminacja brwi, Lifting rzęs", [["with_reminder", 0, "Przyjdź bez makijażu oczu i zdejmij soczewki.", "Przed wizytą prosimy:\n\n- przyjść bez makijażu oczu,\n- zdjąć soczewki."], ["after", 0, "Przez 24 godz. nie mocz brwi i rzęs, bez makijażu, sauny i basenu. Obrzęk lub pęcherzyki? Skontaktuj się z lekarzem. {salon}", "Dzień dobry {imie}!\n\nDziękujemy za wizytę. Po zabiegu prosimy:\n\n- przez 24 godziny nie moczyć miejsca zabiegu i nie nakładać makijażu,\n- przez 24 godziny bez sauny i basenu,\n- przy obrzęku lub pęcherzykach skontaktować się z lekarzem.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"]]], ["Zabieg na twarz z kwasami", "Peeling migdałowy, Kwas azelainowy", [["before", 7, "{imie}, przed zabiegiem z kwasami: od dziś bez retinolu, kwasów i peelingów, nie opalaj się. {salon}", "Dzień dobry {imie}!\n\nZa tydzień masz wizytę: {usluga}. Do tego czasu prosimy:\n\n- nie używać retinolu, kwasów i peelingów,\n- nie opalać się.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"], ["after", 0, "Po kwasach: codziennie SPF 50, nie zrywaj łuszczącej się skóry, kilka dni bez sauny i basenu. Pęcherze lub obrzęk? Do lekarza. {salon}", "Dzień dobry {imie}!\n\nDziękujemy za wizytę. Po zabiegu prosimy:\n\n- codziennie używać kremu SPF 50, co najmniej przez 4 tygodnie,\n- nie zrywać łuszczącej się skóry,\n- przez kilka dni bez sauny, basenu i mocnych kosmetyków,\n- przy pęcherzach lub mocnym obrzęku skontaktować się z lekarzem.\n\nPytania? Zadzwoń: {telefon_salonu}.\nZespół {salon}"]]]];
+const MO = ['Dni przed wizytą', 'Razem z przypomnieniem', 'Po wizycie'], IX = { before: 0, with_reminder: 1, after: 2 };
+const PL = { 'ą': 'a', 'ć': 'c', 'ę': 'e', 'ł': 'l', 'ń': 'n', 'ó': 'o', 'ś': 's', 'ź': 'z', 'ż': 'z' };
+const plain = (t) => t.replace(/[ąćęłńóśźż]/gi, (x) => { const r = PL[x.toLowerCase()]; return x === x.toLowerCase() ? r : r.toUpperCase(); });
+const fill = (t) => plain(t.replace('{imie}', 'Natalia').replace('{salon}', 'Salon Demo').replace('{telefon_salonu}', '22 123 45 67'));
+const REM = 'Dzien dobry Natalia! Przypominamy o wizycie wt 22.12 o 10:30: laser lydki. Zmiana terminu: 22 123 45 67. Salon Demo ';
+class Component extends DCLogic {
+  state = { i: 0, m: 0, ok: { 1: true }, txt: {} };
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), c = C[s.i], m = c[2][s.m] || c[2][0], key = s.i + '-' + s.m, sms = s.txt[key] ?? m[2], ok = !!s.ok[s.i], w = m[0] === 'with_reminder', pre = w ? REM : '';
+    const len = (pre + fill(sms)).length, parts = len <= 160 ? 1 : Math.ceil(len / 153);
+    const when = (x) => (x[0] === 'before' ? x[1] + ' dni przed' : x[0] === 'after' ? 'Po wizycie' : 'Z przypomnieniem');
+    return {
+      sets: C.map((x, i) => ({ l: x[0], s: (s.ok[i] ? 'Włączony, ' : 'Przykład, ') + (x[2].length === 3 ? '3 wiadomości' : '2 wiadomości'), bg: s.i === i ? '#e3f1ed' : '#fff', bd: s.i === i ? '#0f5f57' : '#e4e4df', go: () => set({ i, m: 0 }) })),
+      name: c[0], srv: c[1], draft: !ok, btn: ok ? 'Wyłącz zestaw' : 'Zatwierdź treść', approve: () => set({ ok: { ...s.ok, [s.i]: !ok } }),
+      btnS: 'min-height: 44px; padding: 0 18px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid ' + (ok ? '#d6d6d0' : '#0f5f57') + '; background: ' + (ok ? '#fff' : '#0f5f57') + '; color: ' + (ok ? '#1d1d1b' : '#fff'),
+      msgs: c[2].map((x, i) => ({ l: when(x), s: x[0] === 'before' ? 'o 11:00' : x[0] === 'after' ? 'od razu po rozliczeniu' : '24 godziny przed', on: s.m === i ? 'true' : 'false', bg: s.m === i ? '#e3f1ed' : '#fff', bd: s.m === i ? '#0f5f57' : '#e4e4df', go: () => set({ m: i }) })),
+      moment: MO[IX[m[0]]], moments: MO, numL: m[0] === 'after' ? 'Godzin po wizycie' : 'Dni przed', num: w ? '' : String(m[1]), numOff: w,
+      sms, setSms: (e) => set({ txt: { ...s.txt, [key]: e.target.value } }), mail: m[3], count: len + ' znaków' + (w ? ' razem z przypomnieniem' : '') + ', ' + (parts === 1 ? '1 SMS' : parts + ' SMS-y') + ', ok. ' + (parts * 0.16).toFixed(2).replace('.', ',') + ' zł',
+      pre, prev: fill(sms), hint: w ? 'Zwykły tekst to przypomnienie, pogrubiony to zalecenie. Klientka dostaje jedną wiadomość.' : 'E-mail wychodzi, gdy SMS-a nie da się wysłać.'
+    };
+  }
+}
+
+</script>
+</body>
+</html>
