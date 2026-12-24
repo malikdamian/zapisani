@@ -143,7 +143,8 @@ class BookingClientSerializer(serializers.ModelSerializer[Client]):
 
     class Meta:
         model = Client
-        fields = ["id", "first_name", "last_name", "phone", "alert"]
+        fields = ["id", "first_name", "last_name", "phone", "alert", "data_removed_at"]
+        read_only_fields = ["data_removed_at"]
 
 
 class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):

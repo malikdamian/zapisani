@@ -17,4 +17,6 @@ export interface BookingClient {
   /** @maxLength 16 */
   phone?: string
   alert?: string
+  /** @nullable */
+  readonly data_removed_at: string | null
 }
