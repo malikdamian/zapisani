@@ -13,6 +13,7 @@ import type { BookingStatusEnum } from './bookingStatusEnum'
 import type { BookingWarningEnum } from './bookingWarningEnum'
 import type { CancelReasonEnum } from './cancelReasonEnum'
 import type { PlannedPackage } from './plannedPackage'
+import type { SuggestedReturn } from './suggestedReturn'
 
 /**
  * Hides the ``tenant`` field and limits related fields to the request's tenant.
@@ -47,6 +48,8 @@ export interface ToClose {
   readonly first_visit: boolean
   /** The karnety a no-show took a treatment from, one entry for each treatment. Empty for whoever has no close_visits. */
   readonly no_show_packages: readonly BookingPackage[]
+  /** The day of the visit plus the shortest return interval of its services. Null when no service has one or the visit did not take place. */
+  readonly suggested_return: SuggestedReturn | null
   /** Services that a karnet will pay for when the whole list is closed. */
   readonly packages: readonly PlannedPackage[]
 }

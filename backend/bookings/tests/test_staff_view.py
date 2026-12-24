@@ -63,6 +63,8 @@ def test_staff_see_only_the_hour_the_client_and_the_service(account, visits, sal
     own.cancel_note = "Chora"
     own.save()
     item = own.items.get()
+    item.service.return_weeks = 3
+    item.service.save()
 
     for body in (
         account().get(detail(own)).json(),
@@ -89,6 +91,7 @@ def test_staff_see_only_the_hour_the_client_and_the_service(account, visits, sal
         assert (body["note"], body["cancel_note"], body["cancel_reason"]) == ("", "", "")
         assert (body["created_by"], body["status_changed_by"], body["sale"]) == (None, None, None)
         assert (body["first_visit"], body["overridden_rules"]) == (False, [])
+        assert body["suggested_return"] is None
 
 
 def test_a_shared_visit_shows_staff_only_their_own_services(account, salon):
