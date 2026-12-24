@@ -1,0 +1,160 @@
+"""Signed forms with the answers, for whoever has ``treatment_records`` (TRT-3)."""
+
+from typing import Any
+
+from django.db.models import Q, QuerySet
+from drf_spectacular.utils import extend_schema, extend_schema_field
+from rest_framework import mixins, serializers, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import SAFE_METHODS, IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+
+from bookings.models import Booking
+from bookings.visits import visible_visits
+from core.api import HistoryViewSetMixin, TenantScopedModelSerializer, TenantScopedViewSetMixin
+from core.models import Perm, User
+from core.permissions import HasPerm, current_membership
+
+from .models import SignedForm, TreatmentDecision
+from .signed_forms import Answer, decide, void_form
+from .templates_api import BLOCKS
+
+
+class GivenAnswerSerializer(serializers.Serializer[None]):
+    answer = serializers.ChoiceField(choices=Answer.choices)
+    details = serializers.CharField(allow_blank=True)
+
+
+class FrozenClientSerializer(serializers.Serializer[None]):
+    name = serializers.CharField()
+    birth_date = serializers.DateField(allow_null=True)
+    said_adult = serializers.BooleanField(
+        allow_null=True, help_text="Her answer when the card had no full birth date."
+    )
+
+
+class FrozenTemplateSerializer(serializers.Serializer[None]):
+    name = serializers.CharField()
+    version = serializers.IntegerField()
+
+
+@extend_schema_field(BLOCKS)
+class FrozenBlocksField(serializers.JSONField):
+    pass
+
+
+class FrozenContentSerializer(serializers.Serializer[None]):
+    client = FrozenClientSerializer()
+    salon = serializers.CharField()
+    form = FrozenTemplateSerializer()
+    treatments = serializers.ListField(child=serializers.CharField())
+    common = FrozenBlocksField()
+    blocks = FrozenBlocksField()
+    answers = serializers.DictField(
+        child=GivenAnswerSerializer(), help_text="By the identifier of the question."
+    )
+    ticked = serializers.ListField(child=serializers.CharField())
+
+
+def _name(user: User | None) -> str | None:
+    return (user.get_full_name() or user.email) if user else None
+
+
+class SignedFormSerializer(TenantScopedModelSerializer[SignedForm]):
+    content = FrozenContentSerializer(read_only=True)
+    flags = serializers.ListField(child=serializers.CharField(), read_only=True)
+    needs_check = serializers.BooleanField(read_only=True)
+    handed_over_by = serializers.SerializerMethodField()
+    decided_by = serializers.SerializerMethodField()
+    voided_by = serializers.SerializerMethodField()
+
+    class Meta:
+        model = SignedForm
+        fields = [
+            "id",
+            "booking",
+            "content",
+            "flags",
+            "needs_check",
+            "is_minor",
+            "guardian_name",
+            "guardian_role",
+            "content_hash",
+            "signed_on",
+            "signed_at",
+            "handed_over_by",
+            "previous",
+            "decision",
+            "decision_note",
+            "decided_by",
+            "decided_at",
+            "voided_at",
+            "voided_by",
+            "void_reason",
+        ]
+        read_only_fields = fields
+
+    def get_handed_over_by(self, form: SignedForm) -> str:
+        return _name(form.handed_over_by) or ""
+
+    def get_decided_by(self, form: SignedForm) -> str | None:
+        return _name(form.decided_by)
+
+    def get_voided_by(self, form: SignedForm) -> str | None:
+        return _name(form.voided_by)
+
+
+class DecisionSerializer(serializers.Serializer[None]):
+    decision = serializers.ChoiceField(choices=TreatmentDecision.choices)
+    note = serializers.CharField(max_length=500, allow_blank=True, default="")
+
+
+class VoidFormSerializer(serializers.Serializer[None]):
+    reason = serializers.CharField(max_length=500)
+
+
+class SignedFormViewSet(
+    TenantScopedViewSetMixin[SignedForm],
+    HistoryViewSetMixin[SignedForm],
+    mixins.RetrieveModelMixin,
+    viewsets.GenericViewSet[SignedForm],
+):
+    """Reading covers the visits a person sees and earlier forms of the same clients; deciding
+    and voiding only the visits themselves."""
+
+    queryset = SignedForm.objects.select_related("handed_over_by", "decided_by", "voided_by")
+    serializer_class = SignedFormSerializer
+    permission_classes = [IsAuthenticated, HasPerm(Perm.TREATMENT_RECORDS)]
+
+    def get_queryset(self) -> QuerySet[SignedForm]:
+        membership = current_membership(self.request)
+        visits = visible_visits(membership, Booking.objects.for_tenant(membership.tenant))
+        seen = Q(booking__in=visits)
+        if self.request.method in SAFE_METHODS:
+            seen |= Q(client__in=visits.values("client"))
+        return super().get_queryset().filter(seen)
+
+    def _shown(self, form: SignedForm) -> Response:
+        return Response(self.get_serializer(self.get_queryset().get(pk=form.pk)).data)
+
+    @extend_schema(request=DecisionSerializer, responses=SignedFormSerializer)
+    @action(detail=True, methods=["post"])
+    def decision(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """After reading the answers: the treatment can be done, or it is not done and why."""
+        form = self.get_object()
+        data = DecisionSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        user = current_membership(request).user
+        note = data.validated_data["note"].strip()
+        return self._shown(decide(form, user, data.validated_data["decision"], note))
+
+    @extend_schema(request=VoidFormSerializer, responses=SignedFormSerializer)
+    @action(detail=True, methods=["post"])
+    def void(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """A form signed by mistake. It stays readable; the client signs a new one."""
+        form = self.get_object()
+        data = VoidFormSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        user = current_membership(request).user
+        return self._shown(void_form(form, user, data.validated_data["reason"]))

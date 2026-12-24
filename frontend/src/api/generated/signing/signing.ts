@@ -20,7 +20,7 @@ import type {
   UseQueryResult,
 } from '@tanstack/react-query'
 
-import type { CurrentSigning, UnlockRequest } from '../model'
+import type { CurrentSigning, SignRequest, UnlockRequest } from '../model'
 
 import { apiFetch } from '../../client'
 import type { ErrorType } from '../../client'
@@ -190,6 +190,153 @@ export function useSigningCurrent<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getSigningNoGuardianUrl = () => {
+  return `/api/signing/no-guardian/`
+}
+
+/**
+ * The client is under 18 and no parent is with her: ends the form, saves no answers.
+ */
+export const signingNoGuardian = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CurrentSigning> => {
+  return apiFetch<CurrentSigning>(getSigningNoGuardianUrl(), {
+    ...options,
+    method: 'POST',
+  })
+}
+
+export const getSigningNoGuardianMutationKey = () => ['signingNoGuardian'] as const
+
+export const getSigningNoGuardianMutationOptions = <
+  TError = ErrorType<CurrentSigning>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signingNoGuardian>>,
+    TError,
+    void,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<Awaited<ReturnType<typeof signingNoGuardian>>, TError, void, TContext> => {
+  const mutationKey = getSigningNoGuardianMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof signingNoGuardian>>, void> = () => {
+    return signingNoGuardian(requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SigningNoGuardianMutationResult = NonNullable<
+  Awaited<ReturnType<typeof signingNoGuardian>>
+>
+
+export type SigningNoGuardianMutationError = ErrorType<CurrentSigning>
+
+/** The client is under 18 and no parent is with her: ends the form, saves no answers. */
+export const useSigningNoGuardian = <TError = ErrorType<CurrentSigning>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof signingNoGuardian>>,
+      TError,
+      void,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<Awaited<ReturnType<typeof signingNoGuardian>>, TError, void, TContext> => {
+  return useMutation(getSigningNoGuardianMutationOptions(options), queryClient)
+}
+export const getSigningSignUrl = () => {
+  return `/api/signing/sign/`
+}
+
+/**
+ * Saves the signed forms. 409 when the form ended before the answers came.
+ */
+export const signingSign = async (
+  signRequest?: SignRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CurrentSigning> => {
+  return apiFetch<CurrentSigning>(getSigningSignUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(signRequest),
+  })
+}
+
+export const getSigningSignMutationKey = () => ['signingSign'] as const
+
+export const getSigningSignMutationOptions = <
+  TError = ErrorType<CurrentSigning>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signingSign>>,
+    TError,
+    SigningSignMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof signingSign>>,
+  TError,
+  SigningSignMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSigningSignMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof signingSign>>,
+    SigningSignMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return signingSign(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type SigningSignMutationResult = NonNullable<Awaited<ReturnType<typeof signingSign>>>
+export type SigningSignMutationBody = SignRequest | undefined
+export type SigningSignMutationError = ErrorType<CurrentSigning>
+export type SigningSignMutationVariables = { data?: SignRequest }
+
+/** Saves the signed forms. 409 when the form ended before the answers came. */
+export const useSigningSign = <TError = ErrorType<CurrentSigning>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof signingSign>>,
+      TError,
+      SigningSignMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof signingSign>>,
+  TError,
+  SigningSignMutationVariables,
+  TContext
+> => {
+  return useMutation(getSigningSignMutationOptions(options), queryClient)
+}
 export const getSigningUnlockUrl = () => {
   return `/api/signing/unlock/`
 }

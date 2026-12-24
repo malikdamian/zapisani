@@ -1,5 +1,6 @@
 """Consent forms and treatment records (DECISIONS.md, "Consent forms and treatment records")."""
 
+import uuid
 from typing import Any, ClassVar, Self
 
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -11,6 +12,7 @@ from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
 from bookings.models import Booking, BookingItem
+from clients.models import Client
 from core.history import Change
 from core.models import TenantScopedModel, User
 from services.models import Service
@@ -226,6 +228,8 @@ class SigningStatus(models.TextChoices):
     WAITING = "waiting", pgettext_lazy("signing", "Waiting for the client")
     SIGNED = "signed", pgettext_lazy("signing", "Signed")
     CANCELLED = "cancelled", pgettext_lazy("signing", "Cancelled")
+    # The client is under 18 and came without a parent.
+    NO_GUARDIAN = "no_guardian", pgettext_lazy("signing", "No parent present")
 
 
 class SigningSession(TenantScopedModel):
@@ -244,7 +248,7 @@ class SigningSession(TenantScopedModel):
     versions = models.ManyToManyField(FormVersion, related_name="+", verbose_name=_("forms"))
     mode = models.CharField(_("way"), max_length=10, choices=SigningMode.choices)
     status = models.CharField(
-        _("status"), max_length=10, choices=SigningStatus.choices, default=SigningStatus.WAITING
+        _("status"), max_length=20, choices=SigningStatus.choices, default=SigningStatus.WAITING
     )
     # SHA-256 of the token in the QR code; the token itself is not stored.
     token_hash = models.CharField(_("code"), max_length=64, blank=True, default="")
@@ -275,3 +279,127 @@ class SigningSession(TenantScopedModel):
     @property
     def is_open(self) -> bool:
         return self.status == SigningStatus.WAITING and self.expires_at > timezone.now()
+
+
+class GuardianRole(models.TextChoices):
+    PARENT = "parent", pgettext_lazy("guardian", "Parent")
+    LEGAL_GUARDIAN = "legal_guardian", pgettext_lazy("guardian", "Legal guardian")
+
+
+class TreatmentDecision(models.TextChoices):
+    DONE = "done", pgettext_lazy("treatment", "Can be done")
+    NOT_DONE = "not_done", pgettext_lazy("treatment", "Not done")
+
+
+def signature_path(form: SignedForm, filename: str) -> str:
+    return f"tenants/{form.tenant_id}/signed-forms/{uuid.uuid4().hex}.png"
+
+
+class SignedForm(TenantScopedModel):
+    """A form as the client signed it. A database trigger (migration 0005) refuses to change it:
+    only voiding, the decision, a merge of clients and the PDF may still be written."""
+
+    signing = models.ForeignKey(
+        SigningSession,
+        on_delete=models.PROTECT,
+        related_name="signed_forms",
+        verbose_name=_("signing session"),
+    )
+    booking = models.ForeignKey(
+        Booking, on_delete=models.PROTECT, related_name="signed_forms", verbose_name=_("visit")
+    )
+    client = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="signed_forms", verbose_name=_("client")
+    )
+    version = models.ForeignKey(
+        FormVersion,
+        on_delete=models.PROTECT,
+        related_name="signed_forms",
+        verbose_name=_("form version"),
+    )
+    # The texts with the answers and ticks, as they were on the screen
+    # (``signed_forms._frozen_copy``).
+    content = models.JSONField(_("content"))
+    # Questions whose answers need attention.
+    flags = models.JSONField(_("answers to check"), default=list, blank=True)
+    is_minor = models.BooleanField(_("client under 18"), default=False)
+    guardian_name = models.CharField(_("parent or guardian"), max_length=200, blank=True)
+    guardian_role = models.CharField(
+        _("role of the guardian"), max_length=20, choices=GuardianRole.choices, blank=True
+    )
+    signature = models.FileField(_("signature"), upload_to=signature_path, max_length=255)
+    guardian_signature = models.FileField(
+        _("signature of the guardian"), upload_to=signature_path, max_length=255, blank=True
+    )
+    # SHA-256 of the content and the signatures.
+    content_hash = models.CharField(_("checksum"), max_length=64)
+    # The day the form counts for, in the time zone of the business.
+    signed_on = models.DateField(_("signed on"))
+    signed_at = models.DateTimeField(_("signed at"))
+    device = models.CharField(_("device"), max_length=300, blank=True)
+    handed_over_by = models.ForeignKey(
+        User, on_delete=models.PROTECT, related_name="+", verbose_name=_("handed over by")
+    )
+    # "Nic się nie zmieniło": the form whose answers she started from.
+    previous = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("previous form"),
+    )
+
+    voided_at = models.DateTimeField(_("voided at"), null=True, blank=True)
+    voided_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("voided by"),
+    )
+    void_reason = models.CharField(_("reason for voiding"), max_length=500, blank=True, default="")
+    decision = models.CharField(
+        _("decision"), max_length=10, choices=TreatmentDecision.choices, blank=True, default=""
+    )
+    decision_note = models.CharField(_("note to the decision"), max_length=500, blank=True)
+    decided_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("decided by"),
+    )
+    decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = (
+        "content",
+        "flags",
+        "signature",
+        "guardian_signature",
+        "content_hash",
+        "device",
+        "voided_by",
+        "decided_by",
+        "decided_at",
+    )
+
+    class Meta:
+        verbose_name = _("signed form")
+        verbose_name_plural = _("signed forms")
+        ordering = ["pk"]
+        constraints = [
+            # A form signed twice at once would otherwise be saved twice.
+            models.UniqueConstraint(
+                fields=["signing", "version"], name="treatments_signed_once_per_signing"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.version.template}, {self.signed_on:%d.%m.%Y}"
+
+    @property
+    def needs_check(self) -> bool:
+        return bool(self.flags) and not self.decision

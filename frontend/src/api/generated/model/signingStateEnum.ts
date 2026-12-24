@@ -8,6 +8,7 @@
 /**
  * * `open` - Waiting for the client
  * * `signed` - Signed
+ * * `no_guardian` - Ended without a parent
  * * `cancelled` - Cancelled by the salon
  * * `expired` - Not signed in 30 minutes
  */
@@ -16,6 +17,7 @@ export type SigningStateEnum = (typeof SigningStateEnum)[keyof typeof SigningSta
 export const SigningStateEnum = {
   open: 'open',
   signed: 'signed',
+  no_guardian: 'no_guardian',
   cancelled: 'cancelled',
   expired: 'expired',
 } as const

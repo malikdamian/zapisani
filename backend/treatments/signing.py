@@ -3,13 +3,14 @@
 import datetime as dt
 import hashlib
 import secrets
+from collections.abc import Iterable
 
 from django.contrib.auth.hashers import check_password
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, TextChoices
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import ngettext
+from django.utils.translation import ngettext, pgettext_lazy
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
 from bookings.models import Booking
@@ -21,6 +22,7 @@ from .models import (
     FormKind,
     FormTemplate,
     FormVersion,
+    SignedForm,
     SigningMode,
     SigningSession,
     SigningStatus,
@@ -54,6 +56,50 @@ def needed_versions(booking: Booking) -> list[FormVersion]:
     return list(found.values())
 
 
+def valid_forms(booking: Booking) -> list[SignedForm]:
+    """The forms that count for the visit: not voided and signed on its day, so a visit moved to
+    another day needs new ones."""
+    return list(
+        booking.signed_forms.filter(voided_at=None, signed_on=visit_day(booking))
+        .select_related("version__template")
+        .order_by("pk")
+    )
+
+
+def missing_versions(
+    needed: Iterable[FormVersion], signed: Iterable[SignedForm]
+) -> list[FormVersion]:
+    # By template: a version approved after she signed does not ask for another signature.
+    done = {form.version.template_id for form in signed}
+    return [version for version in needed if version.template_id not in done]
+
+
+class VisitFormState(TextChoices):
+    MISSING = "missing", pgettext_lazy("form", "No form")
+    WAITING = "waiting", pgettext_lazy("form", "Waiting for the signature")
+    NEEDS_GUARDIAN = "needs_guardian", pgettext_lazy("form", "Needs a parent's signature")
+    TO_CHECK = "to_check", pgettext_lazy("form", "To check")
+    SIGNED = "signed", pgettext_lazy("form", "Signed")
+
+
+def visit_state(booking: Booking) -> VisitFormState | None:
+    """None when no service of the visit has a form."""
+    signed = valid_forms(booking)
+    needed = needed_versions(booking)
+    if not signed and not needed:
+        return None
+    if waiting_session(booking):
+        return VisitFormState.WAITING
+    if missing_versions(needed, signed):
+        last = booking.signing_sessions.order_by("-pk").first()
+        if last is not None and last.status == SigningStatus.NO_GUARDIAN:
+            return VisitFormState.NEEDS_GUARDIAN
+        return VisitFormState.MISSING
+    if any(form.needs_check for form in signed):
+        return VisitFormState.TO_CHECK
+    return VisitFormState.SIGNED
+
+
 def waiting_session(booking: Booking) -> SigningSession | None:
     return booking.signing_sessions.filter(
         status=SigningStatus.WAITING, expires_at__gt=timezone.now()
@@ -82,9 +128,12 @@ def hand_over(membership: Membership, booking: Booking, mode: str) -> tuple[Sign
         raise ValidationError({"detail": _("The visit does not take place.")})
     if visit_day(booking) != tenant_today(booking.tenant):
         raise ValidationError({"detail": _("A form is signed on the day of the visit.")})
-    versions = needed_versions(booking)
-    if not versions:
+    needed = needed_versions(booking)
+    if not needed:
         raise ValidationError({"detail": _("No service of this visit has an approved form.")})
+    versions = missing_versions(needed, valid_forms(booking))
+    if not versions:
+        raise ValidationError({"detail": _("The forms of this visit are already signed.")})
     common = common_version(booking.tenant)
     if common is None:
         raise ValidationError(

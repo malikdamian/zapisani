@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { ClientContent } from './clientContent'
 import type { SigningStateEnum } from './signingStateEnum'
 
 export interface CurrentSigning {
@@ -13,4 +14,6 @@ export interface CurrentSigning {
   /** The PIN unlocks it; otherwise only the password. */
   pin: boolean
   expires_at: string
+  /** Only while the form is open. */
+  content: ClientContent | null
 }

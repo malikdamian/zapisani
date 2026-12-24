@@ -7460,6 +7460,126 @@ paths:
               schema:
                 $ref: '#/components/schemas/PriceImportPreview'
           description: ''
+  /api/signed-forms/{id}/:
+    get:
+      operationId: signed_forms_retrieve
+      description: |-
+        Reading covers the visits a person sees and earlier forms of the same clients; deciding
+        and voiding only the visits themselves.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this signed form.
+        required: true
+      tags:
+      - signed-forms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedForm'
+          description: ''
+  /api/signed-forms/{id}/decision/:
+    post:
+      operationId: signed_forms_decision_create
+      description: 'After reading the answers: the treatment can be done, or it is
+        not done and why.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this signed form.
+        required: true
+      tags:
+      - signed-forms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DecisionRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedForm'
+          description: ''
+  /api/signed-forms/{id}/history/:
+    get:
+      operationId: signed_forms_history_list
+      description: |-
+        Reading covers the visits a person sees and earlier forms of the same clients; deciding
+        and voiding only the visits themselves.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this signed form.
+        required: true
+      tags:
+      - signed-forms
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/signed-forms/{id}/void/:
+    post:
+      operationId: signed_forms_void_create
+      description: A form signed by mistake. It stays readable; the client signs a
+        new one.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this signed form.
+        required: true
+      tags:
+      - signed-forms
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoidFormRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VoidFormRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VoidFormRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedForm'
+          description: ''
   /api/signing/current/:
     get:
       operationId: signing_current
@@ -7471,6 +7591,61 @@ paths:
       - cookieAuth: []
       responses:
         '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+  /api/signing/no-guardian/:
+    post:
+      operationId: signing_no_guardian
+      description: 'The client is under 18 and no parent is with her: ends the form,
+        saves no answers.'
+      tags:
+      - signing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+  /api/signing/sign/:
+    post:
+      operationId: signing_sign
+      description: Saves the signed forms. 409 when the form ended before the answers
+        came.
+      tags:
+      - signing
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CurrentSigning'
+          description: ''
+        '409':
           content:
             application/json:
               schema:
@@ -10880,6 +11055,62 @@ components:
       required:
       - action
       - ids
+    ClientContent:
+      type: object
+      properties:
+        salon:
+          type: string
+        first_name:
+          type: string
+        treatments:
+          type: array
+          items:
+            type: string
+        minor:
+          type: boolean
+          nullable: true
+          description: 'Null: the form has to ask if she is 18 or older.'
+        common:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormBlock'
+        forms:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientForm'
+      required:
+      - common
+      - first_name
+      - forms
+      - minor
+      - salon
+      - treatments
+    ClientForm:
+      type: object
+      properties:
+        version:
+          type: integer
+        name:
+          type: string
+        treatments:
+          type: array
+          items:
+            type: string
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormBlock'
+        previous:
+          allOf:
+          - $ref: '#/components/schemas/PreviousForm'
+          nullable: true
+          description: Her last form with the same content, at most 12 months old.
+      required:
+      - blocks
+      - name
+      - previous
+      - treatments
+      - version
     ClientImportCounts:
       type: object
       properties:
@@ -11706,7 +11937,13 @@ components:
         expires_at:
           type: string
           format: date-time
+        content:
+          allOf:
+          - $ref: '#/components/schemas/ClientContent'
+          nullable: true
+          description: Only while the form is open.
       required:
+      - content
       - expires_at
       - locked
       - pin
@@ -11879,6 +12116,17 @@ components:
       - start
       - totals
       - until
+    DecisionRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/TreatmentDecisionEnum'
+        note:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - decision
     DismissDuplicateRequest:
       type: object
       description: Client fields limited to the request's business.
@@ -12835,6 +13083,16 @@ components:
       - valid_until
       - value_left
       - vat_rate
+    FormAnswerEnum:
+      enum:
+      - 'yes'
+      - 'no'
+      - unknown
+      type: string
+      description: |-
+        * `yes` - Yes
+        * `no` - No
+        * `unknown` - I don't know
     FormBlock:
       oneOf:
       - $ref: '#/components/schemas/TextBlock'
@@ -13029,6 +13287,72 @@ components:
         * `monthly` - Monthly
         * `quarterly` - Quarterly
         * `yearly` - Yearly
+    FrozenClient:
+      type: object
+      properties:
+        name:
+          type: string
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+        said_adult:
+          type: boolean
+          nullable: true
+          description: Her answer when the card had no full birth date.
+      required:
+      - birth_date
+      - name
+      - said_adult
+    FrozenContent:
+      type: object
+      properties:
+        client:
+          $ref: '#/components/schemas/FrozenClient'
+        salon:
+          type: string
+        form:
+          $ref: '#/components/schemas/FrozenTemplate'
+        treatments:
+          type: array
+          items:
+            type: string
+        common:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormBlock'
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/FormBlock'
+        answers:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/GivenAnswer'
+          description: By the identifier of the question.
+        ticked:
+          type: array
+          items:
+            type: string
+      required:
+      - answers
+      - blocks
+      - client
+      - common
+      - form
+      - salon
+      - ticked
+      - treatments
+    FrozenTemplate:
+      type: object
+      properties:
+        name:
+          type: string
+        version:
+          type: integer
+      required:
+      - name
+      - version
     GenderEnum:
       enum:
       - female
@@ -13037,6 +13361,24 @@ components:
       description: |-
         * `female` - Female
         * `male` - Male
+    GivenAnswer:
+      type: object
+      properties:
+        answer:
+          $ref: '#/components/schemas/FormAnswerEnum'
+        details:
+          type: string
+      required:
+      - answer
+      - details
+    GuardianRoleEnum:
+      enum:
+      - parent
+      - legal_guardian
+      type: string
+      description: |-
+        * `parent` - Parent
+        * `legal_guardian` - Legal guardian
     HandOverRequest:
       type: object
       properties:
@@ -17478,6 +17820,33 @@ components:
       required:
       - channel
       - text
+    PreviousAnswer:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          $ref: '#/components/schemas/FormAnswerEnum'
+        details:
+          type: string
+      required:
+      - answer
+      - details
+      - question
+    PreviousForm:
+      type: object
+      properties:
+        signed_on:
+          type: string
+          format: date
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/PreviousAnswer'
+          readOnly: true
+      required:
+      - answers
+      - signed_on
     PriceImportChange:
       type: object
       properties:
@@ -19239,6 +19608,44 @@ components:
         * `active` - Active
         * `pending` - Pending
         * `missing` - Missing
+    SentAnswerRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 50
+        answer:
+          $ref: '#/components/schemas/FormAnswerEnum'
+        details:
+          type: string
+          default: ''
+          maxLength: 500
+      required:
+      - answer
+      - question
+    SentGuardianRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          default: ''
+          maxLength: 200
+        role:
+          default: ''
+          oneOf:
+          - $ref: '#/components/schemas/GuardianRoleEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        ticked:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+        signature:
+          type: string
+          default: ''
+          description: PNG in base64.
     Service:
       type: object
       description: |-
@@ -19577,6 +19984,174 @@ components:
       required:
       - end_time
       - start_time
+    SignRequest:
+      type: object
+      properties:
+        adult:
+          type: boolean
+          nullable: true
+          description: Needed when ``minor`` of the content is null.
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/SentAnswerRequest'
+        ticked:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+        signature:
+          type: string
+          default: ''
+          description: PNG in base64.
+        guardian:
+          allOf:
+          - $ref: '#/components/schemas/SentGuardianRequest'
+          nullable: true
+        use_previous:
+          type: boolean
+          default: false
+          description: She started from the answers of her previous form.
+    SignedForm:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        booking:
+          type: integer
+          readOnly: true
+          title: Visit
+        content:
+          allOf:
+          - $ref: '#/components/schemas/FrozenContent'
+          readOnly: true
+        flags:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        needs_check:
+          type: boolean
+          readOnly: true
+        is_minor:
+          type: boolean
+          readOnly: true
+          title: Client under 18
+        guardian_name:
+          type: string
+          readOnly: true
+          title: Parent or guardian
+        guardian_role:
+          allOf:
+          - $ref: '#/components/schemas/GuardianRoleEnum'
+          readOnly: true
+          title: Role of the guardian
+        content_hash:
+          type: string
+          readOnly: true
+          title: Checksum
+        signed_on:
+          type: string
+          format: date
+          readOnly: true
+        signed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        handed_over_by:
+          type: string
+          readOnly: true
+        previous:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Previous form
+        decision:
+          allOf:
+          - $ref: '#/components/schemas/TreatmentDecisionEnum'
+          readOnly: true
+        decision_note:
+          type: string
+          readOnly: true
+          title: Note to the decision
+        decided_by:
+          type: string
+          nullable: true
+          readOnly: true
+        decided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        voided_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        voided_by:
+          type: string
+          nullable: true
+          readOnly: true
+        void_reason:
+          type: string
+          readOnly: true
+          title: Reason for voiding
+      required:
+      - booking
+      - content
+      - content_hash
+      - decided_at
+      - decided_by
+      - decision
+      - decision_note
+      - flags
+      - guardian_name
+      - guardian_role
+      - handed_over_by
+      - id
+      - is_minor
+      - needs_check
+      - previous
+      - signed_at
+      - signed_on
+      - void_reason
+      - voided_at
+      - voided_by
+    SignedRow:
+      type: object
+      description: That a form is signed, for whoever sees the visit; the answers
+        are in ``signed-forms/``.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        signed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        needs_check:
+          type: boolean
+          readOnly: true
+        decision:
+          allOf:
+          - $ref: '#/components/schemas/TreatmentDecisionEnum'
+          readOnly: true
+      required:
+      - decision
+      - id
+      - name
+      - needs_check
+      - signed_at
     SigningModeEnum:
       enum:
       - device
@@ -19589,12 +20164,14 @@ components:
       enum:
       - open
       - signed
+      - no_guardian
       - cancelled
       - expired
       type: string
       description: |-
         * `open` - Waiting for the client
         * `signed` - Signed
+        * `no_guardian` - Ended without a parent
         * `cancelled` - Cancelled by the salon
         * `expired` - Not signed in 30 minutes
     SkinReactionEnum:
@@ -20621,6 +21198,14 @@ components:
       required:
       - services
       - starts_at
+    TreatmentDecisionEnum:
+      enum:
+      - done
+      - not_done
+      type: string
+      description: |-
+        * `done` - Can be done
+        * `not_done` - Not done
     TreatmentRecord:
       type: object
       description: |-
@@ -20732,13 +21317,37 @@ components:
         * `23` - 23%
         * `8` - 8%
         * `other` - Other
+    VisitFormStateEnum:
+      enum:
+      - missing
+      - waiting
+      - needs_guardian
+      - to_check
+      - signed
+      type: string
+      description: |-
+        * `missing` - No form
+        * `waiting` - Waiting for the signature
+        * `needs_guardian` - Needs a parent's signature
+        * `to_check` - To check
+        * `signed` - Signed
     VisitForms:
       type: object
       properties:
+        state:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/VisitFormStateEnum'
+          - $ref: '#/components/schemas/NullEnum'
         needed:
           type: array
           items:
             $ref: '#/components/schemas/NeededForm'
+          description: Approved forms that nobody signed yet.
+        signed:
+          type: array
+          items:
+            $ref: '#/components/schemas/SignedRow'
         waiting:
           allOf:
           - $ref: '#/components/schemas/WaitingForm'
@@ -20748,6 +21357,8 @@ components:
       required:
       - may_hand_over
       - needed
+      - signed
+      - state
       - waiting
     VisitMessage:
       type: object
@@ -20883,6 +21494,15 @@ components:
       - next_visit
       - no_shows
       - spent
+    VoidFormRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - reason
     VoidRequest:
       type: object
       properties:
