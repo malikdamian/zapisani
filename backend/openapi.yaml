@@ -8064,6 +8064,146 @@ paths:
                 items:
                   $ref: '#/components/schemas/RoleDefaults'
           description: ''
+  /api/treatment-records/:
+    post:
+      operationId: treatment_records_create
+      description: Saves the record of one service. 409 with the record when there
+        already is one.
+      tags:
+      - treatment-records
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecordCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecordCreateRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentRecord'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentRecord'
+          description: ''
+  /api/treatment-records/{id}/:
+    patch:
+      operationId: treatment_records_partial_update
+      description: Corrects the record. 409 with the current one when it changed after
+        ``version``.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this treatment record.
+        required: true
+      tags:
+      - treatment-records
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedRecordChangeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedRecordChangeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedRecordChangeRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentRecord'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TreatmentRecord'
+          description: ''
+  /api/treatment-records/{id}/history/:
+    get:
+      operationId: treatment_records_history_list
+      description: Limits a DRF view to the tenant of the request. Put it before the
+        DRF base class.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this treatment record.
+        required: true
+      tags:
+      - treatment-records
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/treatment-records/products/:
+    get:
+      operationId: treatment_records_products_list
+      description: Products typed before, the most used first.
+      tags:
+      - treatment-records
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+          description: ''
+  /api/treatment-records/visit/:
+    get:
+      operationId: treatment_records_visit_list
+      description: Every service of a visit with its fields, its record and the client's
+        earlier ones.
+      parameters:
+      - in: query
+        name: booking
+        schema:
+          type: integer
+        required: true
+      tags:
+      - treatment-records
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ItemRecords'
+          description: ''
   /api/treatments/settings/:
     get:
       operationId: treatment_settings_retrieve
@@ -12987,6 +13127,44 @@ components:
       - service
       - staff_member
       - starts_at
+    ItemRecords:
+      type: object
+      properties:
+        item:
+          type: integer
+        service:
+          type: string
+        person:
+          type: string
+        form_version:
+          type: integer
+          nullable: true
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/FieldBlock'
+          readOnly: true
+        record:
+          allOf:
+          - $ref: '#/components/schemas/TreatmentRecord'
+          nullable: true
+        last:
+          type: integer
+          nullable: true
+          description: 'The earlier record to start from: of the same service when
+            there is one.'
+        earlier:
+          type: array
+          items:
+            $ref: '#/components/schemas/TreatmentRecord'
+          description: The newest first.
+      required:
+      - blocks
+      - earlier
+      - item
+      - person
+      - record
+      - service
     LastMonth:
       type: object
       properties:
@@ -15742,6 +15920,35 @@ components:
           format: decimal
           pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
           description: The new price; it replaces the copied price and range.
+    PatchedRecordChangeRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        values:
+          type: object
+          additionalProperties:
+            type: string
+          description: By the identifier of the field.
+        products:
+          type: string
+          description: Separated by commas.
+          maxLength: 500
+        reaction:
+          oneOf:
+          - $ref: '#/components/schemas/SkinReactionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        notes:
+          type: string
+          maxLength: 2000
+        next_time:
+          type: string
+          maxLength: 500
+        version:
+          type: integer
+          description: The version the change started from; 409 when the record changed
+            meanwhile.
     PatchedRecurringExpenseRequest:
       type: object
       description: |-
@@ -17389,6 +17596,59 @@ components:
           description: PDF, JPEG, PNG or WebP, up to 10 MB.
       required:
       - file
+    RecordCreateRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        values:
+          type: object
+          additionalProperties:
+            type: string
+          description: By the identifier of the field.
+        products:
+          type: string
+          description: Separated by commas.
+          maxLength: 500
+        reaction:
+          oneOf:
+          - $ref: '#/components/schemas/SkinReactionEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        notes:
+          type: string
+          maxLength: 2000
+        next_time:
+          type: string
+          maxLength: 500
+        item:
+          type: integer
+        form_version:
+          type: integer
+          nullable: true
+          description: The version whose fields were filled in.
+      required:
+      - item
+    RecordValue:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        unit:
+          type: string
+          nullable: true
+        value:
+          type: string
+        match:
+          type: boolean
+      required:
+      - id
+      - label
+      - match
+      - unit
+      - value
     RecurringExpense:
       type: object
       description: |-
@@ -19143,6 +19403,20 @@ components:
       required:
       - end_time
       - start_time
+    SkinReactionEnum:
+      enum:
+      - none
+      - slight_redness
+      - strong_redness
+      - swelling
+      - other
+      type: string
+      description: |-
+        * `none` - No reaction
+        * `slight_redness` - Slight redness
+        * `strong_redness` - Strong redness
+        * `swelling` - Swelling
+        * `other` - Other
     SmsCount:
       type: object
       properties:
@@ -20153,6 +20427,72 @@ components:
       required:
       - services
       - starts_at
+    TreatmentRecord:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        item:
+          type: integer
+          readOnly: true
+          title: Visit service
+        service:
+          type: string
+          readOnly: true
+        starts_at:
+          type: string
+          format: date-time
+          readOnly: true
+        person:
+          type: string
+          readOnly: true
+        form_version:
+          type: integer
+          readOnly: true
+          nullable: true
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecordValue'
+          readOnly: true
+        products:
+          type: string
+          readOnly: true
+          title: Products used
+        reaction:
+          allOf:
+          - $ref: '#/components/schemas/SkinReactionEnum'
+          readOnly: true
+          title: Skin reaction
+        notes:
+          type: string
+          readOnly: true
+        next_time:
+          type: string
+          readOnly: true
+          title: For the next time
+        version:
+          type: integer
+          readOnly: true
+      required:
+      - form_version
+      - id
+      - item
+      - next_time
+      - notes
+      - person
+      - products
+      - reaction
+      - service
+      - starts_at
+      - values
+      - version
     TreatmentSettings:
       type: object
       description: |-

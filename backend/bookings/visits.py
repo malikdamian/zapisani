@@ -155,6 +155,7 @@ def _write_items(booking: Booking, plan: Plan) -> None:
         if same is not None:
             unused.remove(same)
         matched.append(same)
+    _check_records_stay(booking, [row for row in matched if row is not None])
     rows = [row or (unused.pop(0) if unused else BookingItem(booking=booking)) for row in matched]
     with connection.cursor() as cursor:
         # Two rows of the visit may swap their times: the slots are checked once all are written.
@@ -181,6 +182,21 @@ def _write_items(booking: Booking, plan: Plan) -> None:
         item.delete()
     with connection.cursor() as cursor:
         cursor.execute(f"SET CONSTRAINTS {ITEM_CONSTRAINTS} IMMEDIATE")
+
+
+def _check_records_stay(booking: Booking, kept: Collection[BookingItem]) -> None:
+    """A service with a treatment record stays on the visit: the record belongs to it."""
+    recorded = booking.items.filter(treatment_record__isnull=False).select_related("service")
+    gone = [item.service.name for item in recorded if item not in kept]
+    if gone:
+        raise ValidationError(
+            {
+                "items": [
+                    _("%(services)s: this service has a treatment record, so it must stay.")
+                    % {"services": ", ".join(gone)}
+                ]
+            }
+        )
 
 
 def _current_requests(booking: Booking) -> list[ItemRequest]:
@@ -295,6 +311,13 @@ def update_visit(
             _check_plan(plan, membership, accept_warnings)
             booking.overridden_rules = plan.warning_codes
         if changes.client is not None:
+            if (
+                changes.client != booking.client
+                and booking.items.filter(treatment_record__isnull=False).exists()
+            ):
+                raise ValidationError(
+                    {"client": [_("This visit has a treatment record, so the client must stay.")]}
+                )
             booking.client = changes.client
         if changes.note is not None:
             booking.note = changes.note
