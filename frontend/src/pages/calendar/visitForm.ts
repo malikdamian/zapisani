@@ -9,6 +9,7 @@ import type {
   Service,
   ServiceCategory,
   StaffMember,
+  SuggestedReturn,
 } from '../../api/generated/model'
 import { APP_TIME_ZONE } from '../../lib/format'
 
@@ -433,4 +434,12 @@ export function againRows(booking: Booking, services: readonly Service[]): Servi
       ? { ...row, price: service.price, priceMax: service.price_max ?? null }
       : { ...row, price: null, priceMax: null }
   })
+}
+
+/** The day the visit's services suggest (RET-2), while it is still ahead; "today" is YYYY-MM-DD. */
+export function offeredReturn(
+  { suggested_return: suggested }: Pick<Booking, 'suggested_return'>,
+  today: string,
+): SuggestedReturn | null {
+  return suggested && suggested.day >= today ? suggested : null
 }

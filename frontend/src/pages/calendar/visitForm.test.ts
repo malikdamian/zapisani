@@ -37,6 +37,7 @@ import {
   matchesTime,
   othersServices,
   missingFields,
+  offeredReturn,
 } from './visitForm'
 
 const me = (permissions: Me['permissions'], staff_member: number | null = 2) =>
@@ -415,4 +416,13 @@ describe("the client's last visit with a service", () => {
     expect(lastDay(last, new Date('2026-12-22T10:00:00Z'))).toBe('14.11')
     expect(lastDay(last, new Date('2027-01-02T10:00:00Z'))).toBe('14.11.2026')
   })
+})
+
+it('offers the suggested day of the next visit until it has passed', () => {
+  const visit = { suggested_return: { weeks: 3, day: '2027-01-13' } }
+
+  expect(offeredReturn(visit, '2026-12-23')).toEqual({ weeks: 3, day: '2027-01-13' })
+  expect(offeredReturn(visit, '2027-01-13')).toEqual({ weeks: 3, day: '2027-01-13' })
+  expect(offeredReturn(visit, '2027-01-14')).toBeNull()
+  expect(offeredReturn({ suggested_return: null }, '2026-12-23')).toBeNull()
 })

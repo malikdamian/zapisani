@@ -591,6 +591,11 @@
     "button": "Umów ponownie",
     "title": "Umów ponownie",
     "hint": "Wybierz dzień. Otworzy się nowa wizyta z tą samą klientką, usługami i osobami.",
+    "suggested_one": "Za {{count}} tydzień: {{day}}",
+    "suggested_few": "Za {{count}} tygodnie: {{day}}",
+    "suggested_many": "Za {{count}} tygodni: {{day}}",
+    "suggested_other": "Za {{count}} tygodnia: {{day}}",
+    "otherDay": "albo inny dzień",
     "from": "Jak wizyta z {{date}}: te same usługi, osoby i godzina. Nic nie zapisze się bez „Zapisz wizytę”."
   },
   "blocks": {

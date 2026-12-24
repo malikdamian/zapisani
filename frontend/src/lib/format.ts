@@ -132,6 +132,11 @@ export function formatWeekdayDate(value: DateInput): string {
   return inAppTimeZone(value).format('dd D.MM').toLocaleLowerCase('pl')
 }
 
+/** "2027-01-13" → "śr, 13 stycznia", a day of the coming year inside a sentence. */
+export function formatWeekdayInText(value: string): string {
+  return dayjs(value).format('dd, D MMMM').toLocaleLowerCase('pl')
+}
+
 /** 04.12.2026 14:30 */
 export function formatDateTime(value: DateInput): string {
   return inAppTimeZone(value).format('DD.MM.YYYY HH:mm')
