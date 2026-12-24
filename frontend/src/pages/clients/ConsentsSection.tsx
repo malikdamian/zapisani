@@ -29,6 +29,7 @@ import {
 import type { Client, Consent, ConsentSourceEnum } from '../../api/generated/model'
 import { formatDate, formatDateTime, formatPersonName } from '../../lib/format'
 import { CONSENT_KINDS, consentKey } from './clients'
+import { HealthConsent } from './HealthConsent'
 import { useRefreshClients } from './queries'
 
 // Sources a person can choose; import and online answers come from the system.
@@ -100,6 +101,7 @@ export function ConsentsSection({ client, canManage }: { client: Client; canMana
           : t('clients.card.noConsents')}{' '}
         {t('clients.card.consentsHint')}
       </Text>
+      <HealthConsent client={client} canManage={canManage} />
 
       <ConsentChangeModal client={client} change={change} onClose={() => setChange(undefined)} />
       <ConsentHistoryDrawer client={client} opened={historyOpened} onClose={historyState.close} />

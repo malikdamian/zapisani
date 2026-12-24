@@ -14,17 +14,22 @@ import {
   useTreatmentSettingsPartialUpdate,
   useTreatmentSettingsRetrieve,
 } from '../../../api/generated/treatments/treatments'
+import { useCurrentUser } from '../../../auth/useMe'
 import { FormDetails } from '../../services/forms/FormDetails'
+import { PastRetentionSection } from './PastRetentionSection'
 import { LoadFailed, Section } from './Section'
 
 const MAX_YEARS = 30
 
 /** Ustawienia > Karty zabiegów: the start of every consent form and how long forms are kept. */
 export function FormsSection() {
+  const me = useCurrentUser()
+  const changesSettings = me.permissions.includes('manage_settings')
   return (
     <Stack gap="lg">
-      <RetentionSection />
-      <CommonPart />
+      {changesSettings && <RetentionSection />}
+      {me.permissions.includes('remove_client_data') && <PastRetentionSection />}
+      {changesSettings && <CommonPart />}
     </Stack>
   )
 }

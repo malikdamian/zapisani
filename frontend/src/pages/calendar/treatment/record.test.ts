@@ -142,14 +142,26 @@ describe('texts', () => {
 })
 
 describe('mayRecord', () => {
-  const visit = (starts_at: string, status = 'confirmed') =>
-    ({ status, items: [{ starts_at, ends_at: starts_at }] }) as unknown as Booking
+  const visit = (starts_at: string, status = 'confirmed', data_removed_at: string | null = null) =>
+    ({
+      status,
+      items: [{ starts_at, ends_at: starts_at }],
+      client_info: { data_removed_at },
+    }) as unknown as Booking
 
   it('opens on the day of the visit in the time zone of the salon', () => {
     const justAfterMidnight = new Date('2026-12-23T23:30:00Z')
 
     expect(mayRecord(visit('2026-12-24T09:00:00Z'), justAfterMidnight)).toBe(true)
     expect(mayRecord(visit('2026-12-25T09:00:00Z'), justAfterMidnight)).toBe(false)
+  })
+
+  it("is closed after the client's data was removed", () => {
+    const now = new Date('2026-12-24T12:00:00Z')
+
+    expect(mayRecord(visit('2026-12-24T09:00:00Z', 'completed', '2026-12-24T10:00:00Z'), now)).toBe(
+      false,
+    )
   })
 
   it('is closed for a visit that did not take place', () => {

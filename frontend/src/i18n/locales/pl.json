@@ -1081,7 +1081,8 @@
       "answers": "Odpowiedzi",
       "flagged": "Do sprawdzenia",
       "statements": "Zaznaczone oświadczenia"
-    }
+    },
+    "sealed": "Dane klientki są usunięte, a karta zamknięta do {{day}}."
   },
   "checkout": {
     "title": "Rozlicz wizytę",
@@ -1921,7 +1922,8 @@
         "data": "Dane i zgody",
         "visits": "Wizyty",
         "history": "Historia zmian",
-        "messages": "Wiadomości"
+        "messages": "Wiadomości",
+        "treatments": "Karty i zabiegi"
       },
       "data": "Dane",
       "birthday": "Urodziny",
@@ -1986,7 +1988,7 @@
       "toCheckOut_many": "Klientka ma {{count}} wizyt do rozliczenia. Najpierw je zamknij.",
       "toCheckOut_other": "Klientka ma {{count}} wizyty do rozliczenia. Najpierw je zamknij.",
       "warning": "Dane osobowe: {{name}} zostaną usunięte na zawsze. Nie można tego cofnąć.",
-      "goes": "Znikną: imię i nazwisko, kontakt, urodziny, adres, ważna informacja, notatki, tagi, rabaty i treść wiadomości, także z historii zmian.",
+      "goes": "Znikną: imię i nazwisko, kontakt, urodziny, adres, ważna informacja, notatki, tagi, rabaty, zapisy zabiegów i treść wiadomości, także z historii zmian.",
       "stays": "Zostaną: wizyty, sprzedaż i płatności, bez danych klientki. Raporty i Kasa się nie zmienią.",
       "copyFirst": "Jeśli klientka prosi też o kopię danych, najpierw ją pobierz.",
       "packages_one": "Klientka ma aktywny karnet: {{names}}. Nikt go już nie znajdzie po jej nazwisku.",
@@ -2001,7 +2003,12 @@
       "requestedOnHint": "Salon ma miesiąc na odpowiedź. Data zostanie w rejestrze usunięć.",
       "typeName": "Aby potwierdzić, wpisz: {{name}}",
       "submit": "Usuń dane na zawsze",
-      "done": "Usunięto dane klientki."
+      "done": "Usunięto dane klientki.",
+      "birthDateNeeded": "Klientka podpisała kartę przed ukończeniem 18 lat. Najpierw wpisz jej pełną datę urodzenia: od niej zależy, jak długo przechowujemy kartę.",
+      "sealed_one": "{{count}} podpisana karta zostanie zamknięta do {{day}}, na wypadek roszczeń. Otworzy ją tylko osoba, która usuwa dane klientek. Potem trzeba ją usunąć w Ustawieniach.",
+      "sealed_few": "{{count}} podpisane karty zostaną zamknięte do {{day}}, na wypadek roszczeń. Otworzy je tylko osoba, która usuwa dane klientek. Potem trzeba je usunąć w Ustawieniach.",
+      "sealed_many": "{{count}} podpisanych kart zostanie zamkniętych do {{day}}, na wypadek roszczeń. Otworzy je tylko osoba, która usuwa dane klientek. Potem trzeba je usunąć w Ustawieniach.",
+      "sealed_other": "{{count}} podpisanej karty zostanie zamknięte do {{day}}, na wypadek roszczeń. Otworzy je tylko osoba, która usuwa dane klientek. Potem trzeba je usunąć w Ustawieniach."
     },
     "merge": {
       "title": "Połącz z duplikatem",
@@ -2194,6 +2201,47 @@
       "service_discount": "Rabat na usługi",
       "product_discount": "Rabat na produkty",
       "notes": "Notatki"
+    },
+    "treatments": {
+      "forms": "Karty przedzabiegowe",
+      "records": "Zapisy zabiegów",
+      "empty": "Nic tu jeszcze nie ma.",
+      "open": "Otwórz",
+      "openNamed": "Otwórz: {{name}}",
+      "loadFailed": "Nie udało się wczytać danych.",
+      "states": {
+        "sealed": "Zamknięta do {{day}}",
+        "voided": "Unieważniona",
+        "toCheck": "Do sprawdzenia",
+        "notDone": "Nie wykonujemy"
+      },
+      "log": "Kto otwierał dane o zdrowiu",
+      "logHint": "Każde otwarcie karty, zapisu zabiegu i kopii danych.",
+      "showLog": "Pokaż",
+      "hideLog": "Ukryj",
+      "logEmpty": "Nikt jeszcze nie otwierał tych danych.",
+      "when": "Kiedy",
+      "who": "Kto",
+      "what": "Co",
+      "kinds": {
+        "form": "Karta",
+        "pdf": "PDF karty",
+        "record": "Zapis zabiegu",
+        "visit_records": "Zapisy zabiegów w wizycie",
+        "copy": "Kopia danych klientki"
+      },
+      "toRetention": "Karty po czasie przechowywania"
+    },
+    "healthConsent": {
+      "title": "Informacje o zdrowiu w kartach",
+      "given": "Zgoda z karty podpisanej {{day}}",
+      "withdrawn": "Zgoda wycofana {{day}}, zapisane przez: {{person}}",
+      "withdraw": "Wycofaj zgodę",
+      "modalTitle": "Klientka wycofuje zgodę",
+      "explain": "Od tej chwili nie pokażemy klientce jej dawnych odpowiedzi w nowej karcie. Podpisane karty zostaną, dopóki ktoś nie usunie danych klientki. Osoba, która usuwa dane, zobaczy to wycofanie w Ustawieniach.",
+      "day": "Dzień wycofania",
+      "save": "Zapisz wycofanie",
+      "saved": "Zapisano wycofanie zgody."
     }
   },
   "stations": {
@@ -3925,5 +3973,28 @@
       "noFormTitle": "Nie ma tu otwartej karty",
       "noForm": "Prosimy zeskanować kod jeszcze raz albo poprosić obsługę o nowy."
     }
+  },
+  "retention": {
+    "title": "Po czasie przechowywania",
+    "description": "Karty i zapisy klientek, którym minął czas przechowywania. Nic nie znika samo.",
+    "empty": "Nie ma nic do usunięcia.",
+    "lastVisit": "Ostatnia wizyta: {{day}}",
+    "forms_one": "{{count}} karta",
+    "forms_few": "{{count}} karty",
+    "forms_many": "{{count}} kart",
+    "forms_other": "{{count}} karty",
+    "records_one": "{{count}} zapis zabiegu",
+    "records_few": "{{count}} zapisy zabiegów",
+    "records_many": "{{count}} zapisów zabiegów",
+    "records_other": "{{count}} zapisu zabiegu",
+    "sealed": "dane klientki już usunięte",
+    "birthDateNeeded": "Klientka podpisała kartę przed ukończeniem 18 lat. Wpisz jej pełną datę urodzenia na karcie klientki: część danych musi zostać do jej 20. urodzin.",
+    "erase": "Usuń",
+    "withdrawnTitle": "Wycofane zgody",
+    "withdrawnHint": "Te klientki wycofały zgodę na przechowywanie informacji o zdrowiu, a ich karty lub zapisy nadal tu są. Dane usuniesz z karty klientki.",
+    "withdrawnOn": "Wycofana {{day}}",
+    "confirmTitle": "Usunąć karty i zapisy?",
+    "confirm": "{{name}}: karty i zapisy po czasie przechowywania znikną na zawsze, razem z podpisami i historią zmian. Nie można tego cofnąć.",
+    "done": "Usunięto karty i zapisy."
   }
 }

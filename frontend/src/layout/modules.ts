@@ -50,7 +50,7 @@ export const modules: AppModule[] = [
   {
     key: 'settings',
     path: '/settings',
-    anyOf: ['manage_settings', 'manage_staff'],
+    anyOf: ['manage_settings', 'manage_staff', 'remove_client_data'],
     ready: true,
   },
 ]

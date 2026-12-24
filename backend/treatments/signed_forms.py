@@ -332,8 +332,9 @@ def sign(signing: SigningSession, sent: Submission, device: str) -> list[SignedF
     with transaction.atomic():
         signing, booking = _locked(signing)
         today = tenant_today(signing.tenant)
-        # The visit may be moved or cancelled while the client reads.
-        if not signing.is_open or not booking.is_active or visit_day(booking) != today:
+        removed = booking.client.data_removed_at is not None
+        # The visit may be moved or cancelled while the client reads, or her data removed.
+        if not signing.is_open or removed or not booking.is_active or visit_day(booking) != today:
             raise SigningClosed
         content = client_content(signing)
         minor, image, guardian_image = _check(content, sent)

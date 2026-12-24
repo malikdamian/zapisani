@@ -124,10 +124,11 @@ export function settingsLine(record: TreatmentRecord): string {
     .join(' · ')
 }
 
-/** From the day of the visit on, and only for a visit that takes place (as on the backend). */
+/** From the day of the visit on, only for a visit that takes place, and not after the client's data
+ * was removed (as on the backend). */
 export function mayRecord(booking: Booking, now: Date = new Date()): boolean {
   const start = visitStart(booking)
-  if (!start || !isActive(booking.status)) return false
+  if (!start || !isActive(booking.status) || booking.client_info.data_removed_at) return false
   const day = (date: Date) => dayjs(date).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
   return day(start) <= day(now)
 }

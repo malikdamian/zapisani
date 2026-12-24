@@ -242,6 +242,22 @@ class TestRemovingAClient:
         assert owner.post(form_url(form, "void"), {"reason": "x"}).status_code == 404
         assert owner.post(form_url(form, "decision"), {"decision": "done"}).status_code == 404
 
+    def test_no_new_record_and_no_new_form(self, owner, device, natalia, laser, add_visit):
+        visit = add_visit(0, status=BookingStatus.COMPLETED)
+        hand_over_again(device, visit)
+
+        remove(natalia, owner.user)
+
+        assert sign(device).status_code == 409
+        assert owner.get(forms_url(visit)).json()["may_hand_over"] is False
+        assert hand_over(owner, visit).status_code == 403
+        sent = {"item": visit.items.get().pk, "values": {}, "notes": "Rumień"}
+        response = owner.post(reverse("treatment-record-list"), sent, format="json")
+        assert response.status_code == 400
+        shown = owner.get(reverse("booking-detail", kwargs={"pk": visit.pk})).json()
+        assert shown["client_info"]["data_removed_at"]
+        assert not SignedForm.objects.exists() and not TreatmentRecord.objects.exists()
+
     def test_a_sealed_form_is_deleted_when_its_time_ends(self, owner, natalia, keep):
         keep(1)
         remove(natalia, owner.user)
