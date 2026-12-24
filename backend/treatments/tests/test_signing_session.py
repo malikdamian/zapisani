@@ -34,7 +34,13 @@ class TestHandingOver:
     def test_the_forms_of_the_visit(self, owner, visit, laser):
         assert owner.get(forms_url(visit)).json() == {
             "state": "missing",
-            "needed": [{"version": laser["current"]["id"], "name": "Epilacja laserowa"}],
+            "needed": [
+                {
+                    "version": laser["current"]["id"],
+                    "name": "Epilacja laserowa",
+                    "previous_on": None,
+                }
+            ],
             "signed": [],
             "waiting": None,
             "may_hand_over": True,

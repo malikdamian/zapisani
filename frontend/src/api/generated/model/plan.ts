@@ -17,4 +17,6 @@ export interface Plan {
   item_conflicts: Conflict[]
   /** Rules 3-4: saving needs accept_warnings and override_booking_rules. */
   warnings: Warning[]
+  /** The client is under 18 on that day and a service has a form to sign, so a parent has to come too. A reminder that never blocks saving. */
+  needs_guardian: boolean
 }

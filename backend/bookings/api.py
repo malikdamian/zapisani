@@ -9,6 +9,7 @@ from django.db.models import (
     Exists,
     ExpressionWrapper,
     F,
+    Manager,
     Min,
     OuterRef,
     Prefetch,
@@ -16,6 +17,7 @@ from django.db.models import (
     QuerySet,
     Subquery,
 )
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
@@ -59,6 +61,13 @@ from scheduling.blocks import Occurrence
 from scheduling.models import TimeOffKind
 from services.models import Resource, Service
 from staff.models import StaffMember
+from treatments.visit_states import (
+    VisitFormState,
+    needs_guardian,
+    visit_state,
+    visit_states,
+    with_changed_forms,
+)
 
 from . import rules
 from .clients import (
@@ -275,6 +284,15 @@ class SuggestedReturnSerializer(serializers.Serializer[Return]):
     day = serializers.DateField()
 
 
+class BookingListSerializer(serializers.ListSerializer[Any]):
+    """Works out the states of the forms for all visits at once."""
+
+    def to_representation(self, data: Any) -> list[Any]:
+        bookings = list(data.all() if isinstance(data, Manager) else data)
+        self.child.form_states = visit_states(bookings)  # type: ignore[union-attr]
+        return super().to_representation(bookings)
+
+
 class BookingSerializer(TenantScopedModelSerializer[Booking]):
     client_info = BookingClientSerializer(source="client", read_only=True)
     items = BookingItemSerializer(many=True, read_only=True)
@@ -294,6 +312,11 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
         help_text="The day of the visit plus the shortest return interval of its services. "
         "Null when no service has one or the visit did not take place."
     )
+    form_state = serializers.SerializerMethodField(
+        help_text="The consent forms of the visit, for whoever sees it. Null when it needs none."
+    )
+
+    form_states: dict[int, VisitFormState | None] | None = None
 
     class Meta:
         model = Booking
@@ -318,8 +341,10 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "first_visit",
             "no_show_packages",
             "suggested_return",
+            "form_state",
         ]
         read_only_fields = fields
+        list_serializer_class = BookingListSerializer
 
     def to_representation(self, instance: Booking) -> dict[str, Any]:
         """Without the right to details: only the hour, the client's name and alert, and the
@@ -348,6 +373,12 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "no_show_packages": [],
             "suggested_return": None,
         }
+
+    @extend_schema_field(serializers.ChoiceField(choices=VisitFormState.choices, allow_null=True))
+    def get_form_state(self, booking: Booking) -> str | None:
+        if self.form_states is None:
+            return visit_state(booking)
+        return self.form_states[booking.pk]
 
     def get_first_visit(self, booking: Booking) -> bool:
         marked: bool | None = getattr(booking, "first_visit", None)
@@ -414,6 +445,10 @@ class PlanSerializer(serializers.Serializer[dict[str, Any]]):
     )
     warnings = WarningSerializer(
         many=True, help_text="Rules 3-4: saving needs accept_warnings and override_booking_rules."
+    )
+    needs_guardian = serializers.BooleanField(
+        help_text="The client is under 18 on that day and a service has a form to sign, so a "
+        "parent has to come too. A reminder that never blocks saving."
     )
 
 
@@ -541,6 +576,9 @@ class CheckSerializer(TenantScopedSerializer[None]):
         required=False,
         allow_null=True,
         help_text="The visit being changed, so it does not clash with itself.",
+    )
+    client = serializers.PrimaryKeyRelatedField(
+        queryset=Client.objects.all(), required=False, allow_null=True
     )
 
 
@@ -876,7 +914,10 @@ class BookingViewSet(
         tenant = membership.tenant
         bookings = visible_visits(membership, Booking.objects.for_tenant(tenant))
         if "changed_since" in values:
-            bookings = bookings.filter(updated_at__gt=values["changed_since"])
+            bookings = bookings.filter(
+                Q(updated_at__gt=values["changed_since"])
+                | with_changed_forms(values["changed_since"])
+            )
         else:
             zone = ZoneInfo(tenant.time_zone)
             first = dt.datetime.combine(values["start"], dt.time(), zone)
@@ -966,11 +1007,12 @@ class BookingViewSet(
         data = CheckSerializer(data=request.data, context=self.get_serializer_context())
         data.is_valid(raise_exception=True)
         values = data.validated_data
-        plan = plan_visit(
-            current_membership(request).tenant,
-            item_requests(values["items"]),
-            values.get("booking"),
-        )
+        tenant = current_membership(request).tenant
+        plan = plan_visit(tenant, item_requests(values["items"]), values.get("booking"))
+        client = values.get("client")
+        first = min(item["starts_at"] for item in values["items"])
+        day = timezone.localdate(first, timezone=ZoneInfo(tenant.time_zone))
+        services = [item["service"].pk for item in values["items"]]
         result = {
             "items": [
                 {
@@ -988,6 +1030,7 @@ class BookingViewSet(
                 for message, index in zip(plan.errors, plan.error_items, strict=True)
             ],
             "warnings": [vars(warning) for warning in plan.warnings],
+            "needs_guardian": client is not None and needs_guardian(tenant, client, services, day),
         }
         return Response(PlanSerializer(result).data)
 

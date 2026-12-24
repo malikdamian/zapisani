@@ -8,6 +8,7 @@ import type { SigningModeEnum } from './signingModeEnum'
 
 export interface WaitingForm {
   mode: SigningModeEnum
+  created_at: string
   expires_at: string
   readonly handed_over_by: string
 }

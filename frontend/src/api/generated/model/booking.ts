@@ -12,7 +12,9 @@ import type { BookingSourceEnum } from './bookingSourceEnum'
 import type { BookingStatusEnum } from './bookingStatusEnum'
 import type { BookingWarningEnum } from './bookingWarningEnum'
 import type { CancelReasonEnum } from './cancelReasonEnum'
+import type { NullEnum } from './nullEnum'
 import type { SuggestedReturn } from './suggestedReturn'
+import type { VisitFormStateEnum } from './visitFormStateEnum'
 
 /**
  * Hides the ``tenant`` field and limits related fields to the request's tenant.
@@ -49,4 +51,6 @@ export interface Booking {
   readonly no_show_packages: readonly BookingPackage[]
   /** The day of the visit plus the shortest return interval of its services. Null when no service has one or the visit did not take place. */
   readonly suggested_return: SuggestedReturn | null
+  /** The consent forms of the visit, for whoever sees it. Null when it needs none. */
+  readonly form_state: VisitFormStateEnum | NullEnum | null
 }

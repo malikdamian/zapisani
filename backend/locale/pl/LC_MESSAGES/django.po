@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:50+0100\n"
+"POT-Creation-Date: 2026-12-24 12:14+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -16,20 +16,20 @@ msgstr ""
 "(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
-#: bookings/api.py:519
+#: bookings/api.py:554
 msgid "Only a no-show takes a treatment from a karnet."
 msgstr "Zabieg z karnetu można odliczyć tylko przy nieobecności."
 
-#: bookings/api.py:562 bookings/api.py:905 scheduling/calendar_api.py:47
+#: bookings/api.py:600 bookings/api.py:946 scheduling/calendar_api.py:47
 msgid "Give the first and the last day."
 msgstr "Podaj pierwszy i ostatni dzień."
 
-#: bookings/api.py:565 scheduling/calendar_api.py:50
+#: bookings/api.py:603 scheduling/calendar_api.py:50
 #, python-format
 msgid "Choose at most %(days)d days."
 msgstr "Wybierz najwyżej %(days)d dni."
 
-#: bookings/api.py:1011 bookings/rules.py:118
+#: bookings/api.py:1054 bookings/rules.py:118
 msgid "Enter the length of the visit."
 msgstr "Podaj czas trwania wizyty."
 
@@ -515,55 +515,54 @@ msgstr "Usuniętej wizyty nie można zmienić."
 msgid "Only planned visits can be moved. Restore the visit first."
 msgstr "Przenieść można tylko zaplanowaną wizytę. Najpierw ją przywróć."
 
-#: bookings/visits.py:322
-msgid ""
-"The visit has a signed form or record, so the client must stay."
+#: bookings/visits.py:321
+msgid "The visit has a signed form or record, so the client must stay."
 msgstr ""
 "Ta wizyta ma podpisaną kartę albo zapis zabiegu, więc nie można zmienić "
 "klientki."
 
-#: bookings/visits.py:370
+#: bookings/visits.py:368
 msgid "Only the price of a planned visit can be changed."
 msgstr "Cenę można zmienić tylko w zaplanowanej wizycie."
 
-#: bookings/visits.py:374
+#: bookings/visits.py:372
 msgid "This service is not on the visit."
 msgstr "Tej usługi nie ma w wizycie."
 
-#: bookings/visits.py:397
+#: bookings/visits.py:395
 msgid "Only people who close visits can use a karnet."
 msgstr "Z karnetu może skorzystać tylko osoba, która rozlicza wizyty."
 
-#: bookings/visits.py:406
+#: bookings/visits.py:404
 msgid "A visit is completed by closing it (Rozlicz)."
 msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
 
-#: bookings/visits.py:409
+#: bookings/visits.py:407
 msgid "Correct the checkout first: voiding it reopens the visit."
 msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
 
-#: bookings/visits.py:413
+#: bookings/visits.py:411
 msgid "Only people who correct visits can change this one."
 msgstr "Tę wizytę może zmienić tylko osoba, która poprawia zakończone wizyty."
 
-#: bookings/visits.py:418
+#: bookings/visits.py:416
 #, python-format
 msgid "A visit with the status “%(old)s” cannot become “%(new)s”."
 msgstr "Wizyty o statusie „%(old)s” nie można zmienić na „%(new)s”."
 
-#: bookings/visits.py:424
+#: bookings/visits.py:422
 msgid "Only the owner can delete a visit."
 msgstr "Wizytę może usunąć tylko właściciel."
 
-#: bookings/visits.py:433
+#: bookings/visits.py:431
 msgid "Choose why the visit is cancelled."
 msgstr "Wybierz powód odwołania."
 
-#: bookings/visits.py:436
+#: bookings/visits.py:434
 msgid "This reason does not fit the status."
 msgstr "Ten powód nie pasuje do statusu."
 
-#: bookings/visits.py:469
+#: bookings/visits.py:467
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
@@ -1171,7 +1170,7 @@ msgstr "Twoje konto nie jest przypisane do żadnej firmy."
 msgid "This link is invalid or has expired."
 msgstr "Ten link jest nieprawidłowy lub wygasł."
 
-#: core/auth_api.py:125 treatments/signing_api.py:355
+#: core/auth_api.py:125 treatments/signing_api.py:372
 msgid "Too many failed attempts. Try again in 15 minutes."
 msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie za 15 minut."
 
@@ -4859,75 +4858,50 @@ msgstr "Wpisz imię i nazwisko."
 msgid "Say if you are a parent or a legal guardian."
 msgstr "Zaznacz, czy jest Pani/Pan rodzicem, czy opiekunem prawnym."
 
-#: treatments/signed_forms.py:404 treatments/signed_forms.py:418
+#: treatments/signed_forms.py:409 treatments/signed_forms.py:423
 msgid "This form is already voided."
 msgstr "Ta karta jest już unieważniona."
 
-#: treatments/signed_forms.py:420
+#: treatments/signed_forms.py:425
 msgid "Write why the treatment is not done."
 msgstr "Napisz, dlaczego nie wykonujemy zabiegu."
 
-#: treatments/signing.py:78
-msgctxt "form"
-msgid "No form"
-msgstr "Brak karty"
-
-#: treatments/signing.py:79
-msgctxt "form"
-msgid "Waiting for the signature"
-msgstr "Czeka na podpis"
-
-#: treatments/signing.py:80
-msgctxt "form"
-msgid "Needs a parent's signature"
-msgstr "Potrzebny podpis rodzica"
-
-#: treatments/signing.py:81
-msgctxt "form"
-msgid "To check"
-msgstr "Do sprawdzenia"
-
-#: treatments/signing.py:82
-msgctxt "form"
-msgid "Signed"
-msgstr "Podpisana"
-
-#: treatments/signing.py:126 treatments/signing.py:161
+#: treatments/signing.py:108 treatments/signing.py:143
 msgid "You cannot hand over the forms of this visit."
 msgstr "Nie możesz przekazać kart z tej wizyty."
 
 #
-#: treatments/signing.py:128
+#: treatments/signing.py:110
 msgid "The visit does not take place."
 msgstr "Ta wizyta się nie odbywa."
 
 #
-#: treatments/signing.py:130
+#: treatments/signing.py:112
 msgid "A form is signed on the day of the visit."
 msgstr "Kartę podpisuje się w dniu wizyty."
 
-#: treatments/signing.py:133
+#: treatments/signing.py:115
 msgid "No service of this visit has an approved form."
 msgstr "Żadna usługa z tej wizyty nie ma zatwierdzonej karty."
 
 #
-#: treatments/signing.py:136
+#: treatments/signing.py:118
 msgid "The forms of this visit are already signed."
 msgstr "Karty z tej wizyty są już podpisane."
 
-#: treatments/signing.py:140
+#: treatments/signing.py:122
 msgid "Approve the common part of the forms in the settings first."
 msgstr "Najpierw zatwierdź w Ustawieniach wspólną część kart."
 
-#: treatments/signing.py:179
+#: treatments/signing.py:161
 msgid "The PIN no longer works here. Use your password."
 msgstr "PIN już tu nie działa. Użyj swojego hasła."
 
-#: treatments/signing.py:186
+#: treatments/signing.py:168
 msgid "Wrong PIN. Now only your password works."
 msgstr "Zły PIN. Teraz działa tylko Twoje hasło."
 
-#: treatments/signing.py:190
+#: treatments/signing.py:172
 #, python-format
 msgid "Wrong PIN. %(count)s try left."
 msgid_plural "Wrong PIN. %(count)s tries left."
@@ -4936,15 +4910,15 @@ msgstr[1] "Zły PIN. Zostały %(count)s próby."
 msgstr[2] "Zły PIN. Zostało %(count)s prób."
 msgstr[3] "Zły PIN. Zostało %(count)s próby."
 
-#: treatments/signing_api.py:269
+#: treatments/signing_api.py:286
 msgid "Enter the PIN or the password."
 msgstr "Wpisz PIN albo hasło."
 
-#: treatments/signing_api.py:281
+#: treatments/signing_api.py:298
 msgid "There is no form open on this device."
 msgstr "Na tym urządzeniu nie ma otwartej karty."
 
-#: treatments/signing_api.py:359
+#: treatments/signing_api.py:376
 msgid "Wrong password."
 msgstr "Złe hasło."
 
@@ -4991,6 +4965,36 @@ msgstr "Wspólna część już istnieje."
 #: treatments/templates_api.py:254
 msgid "A form with this name already exists."
 msgstr "Karta o tej nazwie już istnieje."
+
+#: treatments/visit_states.py:31
+msgctxt "form"
+msgid "No form"
+msgstr "Brak karty"
+
+#: treatments/visit_states.py:32
+msgctxt "form"
+msgid "Waiting for the signature"
+msgstr "Czeka na podpis"
+
+#: treatments/visit_states.py:33
+msgctxt "form"
+msgid "Needs a parent's signature"
+msgstr "Potrzebny podpis rodzica"
+
+#: treatments/visit_states.py:34
+msgctxt "form"
+msgid "To check"
+msgstr "Do sprawdzenia"
+
+#: treatments/visit_states.py:35
+msgctxt "form"
+msgid "Treatment not done"
+msgstr "Nie wykonujemy"
+
+#: treatments/visit_states.py:36
+msgctxt "form"
+msgid "Signed"
+msgstr "Podpisana"
 
 #~ msgid "This item cannot be sold here."
 #~ msgstr "Tej pozycji nie można tu sprzedać."

@@ -17,4 +17,6 @@ export interface CheckRequest {
    * @nullable
    */
   booking?: number | null
+  /** @nullable */
+  client?: number | null
 }
