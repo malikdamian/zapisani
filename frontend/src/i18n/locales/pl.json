@@ -113,6 +113,7 @@
       "hours": "Godziny i dni wolne",
       "calendar": "Kalendarz",
       "checkout": "Rozliczenia i vouchery",
+      "forms": "Karty zabiegów",
       "payrollRates": "Stawki płacowe",
       "team": "Zespół",
       "import": "Import"
@@ -2125,8 +2126,13 @@
     "tabs": {
       "priceList": "Cennik",
       "packages": "Karnety",
+      "forms": "Wzory kart",
       "stations": "Stanowiska",
       "import": "Import"
+    },
+    "consentGap": {
+      "missing": "brak wzoru karty",
+      "notApproved": "wzór karty do zatwierdzenia"
     },
     "import": {
       "intro": "Wgraj eksport cennika z Beautymanago (XLSX, CSV lub TSV). Najpierw zobaczysz podgląd: nic się nie zapisze, dopóki nie klikniesz „Importuj”. Ponowny import dodaje tylko nowe usługi; zmiany z pliku w istniejących usługach zaznaczasz sam.",
@@ -2323,6 +2329,148 @@
       "saved": "Zapisano.",
       "archived": "Zarchiwizowano: {{name}}.",
       "restored": "Przywrócono: {{name}}."
+    }
+  },
+  "forms": {
+    "loadFailed": "Nie udało się wczytać wzorów kart.",
+    "servicesFailed": "Nie udało się wczytać usług.",
+    "empty": "Nie ma jeszcze żadnych wzorów. Dodaj własny albo zacznij od przykładów i popraw je.",
+    "choose": "Wzór",
+    "addTemplate": "Dodaj wzór",
+    "addTitle": "Nowy wzór",
+    "loadExamples": "Dodaj przykładowe wzory",
+    "showArchived": "Pokaż zarchiwizowane",
+    "commonMissing": "Nie ma jeszcze wspólnej części kart: informacji o danych i zgody na zapisanie informacji o zdrowiu. Dodają ją przykładowe wzory albo Ustawienia › Karty zabiegów.",
+    "commonNotApproved": "Wspólna część kart czeka na zatwierdzenie. Bez niej klientki nie podpiszą żadnej karty.",
+    "openCommon": "Otwórz wspólną część",
+    "kind": "Rodzaj",
+    "kinds": {
+      "consent": "Karta dla klientki",
+      "record": "Zapis zabiegu"
+    },
+    "groups": {
+      "consent": "Karty przedzabiegowe",
+      "record": "Zapisy zabiegów"
+    },
+    "name": "Nazwa",
+    "namePlaceholder": "np. Epilacja laserowa",
+    "rename": "Zmień nazwę",
+    "states": {
+      "example": "Przykład, do zatwierdzenia",
+      "draft": "Szkic, do zatwierdzenia",
+      "inUse": "Wersja {{number}}, w użyciu",
+      "inUseWithDraft": "Wersja {{number}}, w użyciu, ma szkic zmian",
+      "archived": "W archiwum"
+    },
+    "archivedBadge": "archiwum",
+    "neverApproved": "Szkic, nikt go jeszcze nie podpisał",
+    "approvedBy": "Wersja {{number}}, zatwierdzona {{date}}, {{name}}",
+    "exampleNote": "To przykład. Sprawdź treść i zatwierdź ją, wtedy będzie można używać tego wzoru.",
+    "draftNote": "To szkic zmian. Do zatwierdzenia używana jest wersja {{number}}.",
+    "approve": "Zatwierdź treść",
+    "approveTitle": "Zatwierdzić treść?",
+    "approveText": "Od teraz klientki będą podpisywać tę treść. Karty podpisane wcześniej zostają bez zmian. Zatwierdzonej wersji nie można poprawić, można tylko zrobić następną.",
+    "approveRecord": "Od teraz zapisy zabiegów będą miały te pola. Wcześniejsze zapisy zostają bez zmian.",
+    "newVersion": "Edytuj jako nową wersję",
+    "dropDraft": "Porzuć szkic zmian",
+    "discard": "Cofnij zmiany",
+    "saveDraft": "Zapisz szkic",
+    "notify": {
+      "draftSaved": "Zapisano szkic.",
+      "servicesSaved": "Zapisano usługi.",
+      "approved": "Zatwierdzono wersję {{number}}.",
+      "archived": "Zarchiwizowano: {{name}}.",
+      "restored": "Przywrócono: {{name}}."
+    },
+    "sections": {
+      "texts": "Opis zabiegu",
+      "questions": "Pytania",
+      "before": "Przed zabiegiem",
+      "after": "Po zabiegu",
+      "statements": "Oświadczenia",
+      "fields": "Pola zapisu",
+      "privacy": "Informacja o danych",
+      "clientStatements": "Oświadczenia klientki",
+      "guardianStatements": "Oświadczenia rodzica lub opiekuna (klientka poniżej 18 lat)"
+    },
+    "sectionEmpty": "Jeszcze nic tu nie ma.",
+    "adviceHint": "Każde zalecenie w nowej linii.",
+    "blockName": "{{section}}, {{number}}",
+    "editBlock": "Edytuj: {{name}}",
+    "removeBlock": "Usuń: {{name}}",
+    "done": "Gotowe",
+    "showAll": "Pokaż wszystkie ({{count}})",
+    "showLess": "Pokaż mniej",
+    "add": {
+      "texts": "Dodaj tekst",
+      "questions": "Dodaj pytanie",
+      "statements": "Dodaj oświadczenie",
+      "fields": "Dodaj pole"
+    },
+    "block": {
+      "title": "Nagłówek",
+      "text": "Treść",
+      "question": "Pytanie",
+      "details": "Dopytanie",
+      "detailsHint": "Pojawia się po odpowiedzi „tak”.",
+      "flag": "Kiedy wymaga uwagi",
+      "flagHint": "Odpowiedź „nie wiem” wtedy też.",
+      "statement": "Oświadczenie",
+      "requiredStatement": "Wymagane do podpisania karty",
+      "fixedStatement": "Bez tej zgody nie można zapisać odpowiedzi.",
+      "label": "Nazwa pola",
+      "value": "Rodzaj",
+      "unit": "Jednostka",
+      "unitPlaceholder": "np. J/cm²",
+      "choices": "Opcje do wyboru",
+      "choicesHint": "Każda opcja w nowej linii.",
+      "requiredField": "Wymagane",
+      "match": "Rozróżnia zapisy",
+      "matchHint": "Np. partia ciała: poprzedni zapis dla tej samej partii pokaże się pierwszy."
+    },
+    "flags": {
+      "yes": "Uwaga przy „tak”",
+      "no": "Uwaga przy „nie”",
+      "none": "Bez uwagi"
+    },
+    "answers": {
+      "yes": "Tak",
+      "no": "Nie",
+      "unknown": "Nie wiem"
+    },
+    "values": {
+      "text": "tekst",
+      "number": "liczba",
+      "choice": "lista opcji"
+    },
+    "detailsAfterYes": "Dopytanie: {{details}}",
+    "optional": "Nieobowiązkowe",
+    "requiredBadge": "wymagane",
+    "matchBadge": "rozróżnia zapisy",
+    "noText": "Brak treści",
+    "services": "Usługi z tym wzorem: {{count}}",
+    "wholeCategory": "Cała kategoria",
+    "takenBy": "Ma już wzór: {{name}}",
+    "preview": {
+      "open": "Zobacz jak klientka",
+      "title": "Podgląd karty",
+      "note": "Tak wygląda treść karty. Nic się tu nie zapisuje."
+    },
+    "settings": {
+      "title": "Przechowywanie kart i zapisów",
+      "description": "Karty przedzabiegowe i zapisy zabiegów to dane o zdrowiu, więc trzymamy je tylko tak długo, jak trzeba.",
+      "retention": "Czas przechowywania (lata)",
+      "retentionHint": "Liczony od ostatniej wizyty klientki. Potwierdź go z prawnikiem.",
+      "saved": "Zapisano ustawienia kart.",
+      "salonDataMissing": "Brakuje adresu lub telefonu salonu, a wspólna część kart ich używa. Uzupełnij je w SMS i e-mail › Ustawienia.",
+      "common": "Wspólna część każdej karty",
+      "commonHint": "Początek każdej karty: informacja o danych i zgoda na zapisanie informacji o zdrowiu.",
+      "commonEmpty": "Nie ma jeszcze wspólnej części. Bez niej klientki nie podpiszą karty.",
+      "addCommon": "Dodaj wspólną część"
+    },
+    "starter": {
+      "client": "Zgadzam się, żeby {salon} zapisał informacje o moim zdrowiu z tej karty w celu bezpiecznego wykonania zabiegu. Zgodę mogę wycofać w każdej chwili.",
+      "guardian": "Zgadzam się, żeby {salon} zapisał informacje o jej zdrowiu z tej karty w celu bezpiecznego wykonania zabiegu. Zgodę mogę wycofać w każdej chwili."
     }
   },
   "permissions": {

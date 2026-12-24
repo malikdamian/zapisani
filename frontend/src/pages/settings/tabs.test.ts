@@ -9,11 +9,11 @@ const keys = (permissions: PermissionEnum[]) =>
 
 describe('settings sections', () => {
   it('shows every section to a person with all permissions', () => {
-    expect(keys(Object.values(PermissionEnum))).toHaveLength(6)
+    expect(keys(Object.values(PermissionEnum))).toHaveLength(7)
   })
 
   it('hides the payroll rates from those who may not see payroll', () => {
-    expect(keys(['manage_settings'])).toEqual(['hours', 'calendar', 'checkout', 'import'])
+    expect(keys(['manage_settings'])).toEqual(['hours', 'calendar', 'checkout', 'forms', 'import'])
     expect(keys(['manage_settings', 'view_finance'])).not.toContain('payrollRates')
     expect(keys(['view_finance', 'view_all_earnings'])).toEqual([])
   })

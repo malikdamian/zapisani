@@ -116,6 +116,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
             (await import('./pages/services/packages/PackageOffersPage')).PackageOffersPage,
         ),
         tabRoute(
+          servicesTabs.forms,
+          async () => (await import('./pages/services/forms/FormTemplatesPage')).FormTemplatesPage,
+        ),
+        tabRoute(
           servicesTabs.stations,
           async () => (await import('./pages/stations/StationsPage')).StationsPage,
         ),
@@ -279,6 +283,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
         tabRoute(
           settingsTabs.checkout,
           async () => (await import('./pages/settings/salon/CheckoutSection')).CheckoutSection,
+        ),
+        tabRoute(
+          settingsTabs.forms,
+          async () => (await import('./pages/settings/salon/FormsSection')).FormsSection,
         ),
         tabRoute(
           settingsTabs.payrollRates,

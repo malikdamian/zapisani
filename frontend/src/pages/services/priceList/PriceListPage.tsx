@@ -24,6 +24,7 @@ import type { TFunction } from 'i18next'
 import { useContext, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useFormTemplatesList } from '../../../api/generated/form-templates/form-templates'
 import type { MoveDirectionEnum, Service, ServiceCategory } from '../../../api/generated/model'
 import {
   useServicesCategoriesArchiveCreate,
@@ -43,6 +44,7 @@ import { canMove } from '../../../components/ordering/ordering'
 import { ReorderButton } from '../../../components/ordering/ReorderButton'
 import { ReorderContext } from '../../../components/ordering/reorder'
 import { formatDuration, formatPrice } from '../../../lib/format'
+import { consentGap } from '../forms/forms'
 import { ArchiveCategoryModal } from './ArchiveCategoryModal'
 import { CategoryNameModal } from './CategoryNameModal'
 import { CategoryHistoryDrawer, ServiceHistoryDrawer } from './HistoryDrawers'
@@ -479,6 +481,12 @@ function useServiceRow({ service, services, canManage, actions }: RowProps) {
 
 function ServiceName({ service }: { service: Service }) {
   const { t } = useTranslation()
+  const me = useCurrentUser()
+  // Only for whoever can add the form.
+  const forms = useFormTemplatesList({
+    query: { enabled: me.permissions.includes('manage_services') },
+  })
+  const gap = forms.data && consentGap(service, forms.data)
   return (
     <Group gap="xs" wrap="nowrap">
       <Text size="sm" c={service.is_archived ? 'dimmed' : undefined}>
@@ -487,6 +495,11 @@ function ServiceName({ service }: { service: Service }) {
       {service.is_archived && (
         <Badge color="gray" variant="light" size="sm">
           {t('services.archived')}
+        </Badge>
+      )}
+      {gap && (
+        <Badge color="orange" variant="light" size="sm" style={{ flexShrink: 0 }}>
+          {t(`services.consentGap.${gap}`)}
         </Badge>
       )}
     </Group>
