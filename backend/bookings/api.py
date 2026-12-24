@@ -78,6 +78,7 @@ from .models import (
     WaitlistEntry,
 )
 from .month import MonthDay, PersonDay, month_days
+from .returns import Return, suggested_return
 from .rules import DURATION_STEP, MAX_DURATION, ItemRequest, plan_visit
 from .visits import (
     VersionConflict,
@@ -269,6 +270,11 @@ def with_first_visit[B: QuerySet[Booking]](bookings: B) -> B:
     )
 
 
+class SuggestedReturnSerializer(serializers.Serializer[Return]):
+    weeks = serializers.IntegerField()
+    day = serializers.DateField()
+
+
 class BookingSerializer(TenantScopedModelSerializer[Booking]):
     client_info = BookingClientSerializer(source="client", read_only=True)
     items = BookingItemSerializer(many=True, read_only=True)
@@ -283,6 +289,10 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
     no_show_packages = serializers.SerializerMethodField(
         help_text="The karnety a no-show took a treatment from, one entry for each treatment. "
         "Empty for whoever has no close_visits."
+    )
+    suggested_return = serializers.SerializerMethodField(
+        help_text="The day of the visit plus the shortest return interval of its services. "
+        "Null when no service has one or the visit did not take place."
     )
 
     class Meta:
@@ -307,6 +317,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "sale",
             "first_visit",
             "no_show_packages",
+            "suggested_return",
         ]
         read_only_fields = fields
 
@@ -335,6 +346,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "overridden_rules": [],
             "first_visit": False,
             "no_show_packages": [],
+            "suggested_return": None,
         }
 
     def get_first_visit(self, booking: Booking) -> bool:
@@ -356,6 +368,11 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             loaded: list[PackageUse] | None = getattr(item, "no_show_uses", None)
             uses += no_show_uses().filter(booking_item=item) if loaded is None else loaded
         return BookingPackageSerializer([describe_package(use) for use in uses], many=True).data
+
+    @extend_schema_field(SuggestedReturnSerializer(allow_null=True))
+    def get_suggested_return(self, booking: Booking) -> Any:
+        found = suggested_return(booking)
+        return None if found is None else SuggestedReturnSerializer(found).data
 
     @extend_schema_field(BookingSaleSerializer(allow_null=True))
     def get_sale(self, booking: Booking) -> dict[str, Any] | None:
@@ -710,7 +727,9 @@ class BookingViewSet(
     """Visits (CAL-1). The calendar reads ``calendar/``; the plain list is for a client's card."""
 
     queryset = with_first_visit(
-        with_sale(Booking.objects.select_related("client").prefetch_related("items__service"))
+        with_sale(
+            Booking.objects.select_related("client", "tenant").prefetch_related("items__service")
+        )
     )
     serializer_class = BookingSerializer
     permission_classes = [IsAuthenticated, CanBook]
@@ -866,7 +885,9 @@ class BookingViewSet(
             bookings = bookings.exclude(status=BookingStatus.DELETED).filter(
                 pk__in=in_range.values("booking_id")
             )
-        bookings = with_sale(bookings.select_related("client").prefetch_related("items__service"))
+        bookings = with_sale(
+            bookings.select_related("client", "tenant").prefetch_related("items__service")
+        )
         bookings = with_first_visit(bookings).order_by("pk")
         return Response(self.get_serializer(bookings, many=True).data)
 
