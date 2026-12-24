@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Karta klientki, urządzenie salonu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#f5f5f2}
+a{color:#0f5f57;text-decoration:none}a:hover{color:#0a4540}
+input,button,select{font-family:inherit}
+</style>
+</helmet>
+
+<div style="font-family: Inter, system-ui, sans-serif; color: #1d1d1b; background: #f5f5f2; min-height: 820px; font-size: 17px; line-height: 1.5; display: flex; flex-direction: column">
+<header style="padding: 20px clamp(16px, 4vw, 40px); background: #fff; border-bottom: 1px solid #e4e4df; display: flex; align-items: center; justify-content: space-between; gap: 20px"><strong style="font-size: 20px">Salon Demo</strong><span style="color: #5f5f5a">{{where}}</span></header>
+<main style="flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 40px) 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px">
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ true }}">
+<h1 style="margin: 0; font-size: 30px; line-height: 1.25">Dzień dobry, Natalia</h1>
+<p style="margin: 0">Karta przed zabiegiem: <strong>epilacja laserowa, łydki</strong></p>
+<p style="margin: 0; color: #5f5f5a; font-size: 15px">Administratorem Pani danych jest Salon Demo, ul. Przykładowa 1, Warszawa. Dane z karty służą do bezpiecznego wykonania zabiegu i do obrony przed ewentualnymi roszczeniami. Przechowujemy je przez 6 lat od ostatniej wizyty. Ma Pani prawo zobaczyć swoje dane, poprawić je, poprosić o ich usunięcie i złożyć skargę do Prezesa UODO. Kontakt: 22 123 45 67.</p>
+<label style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; cursor: pointer"><input type="checkbox" checked="{{health}}" onChange="{{setHealth}}" style="width: 28px; height: 28px; margin: 0; flex: none; accent-color: #0f5f57"><span>Zgadzam się, żeby Salon Demo zapisał informacje o moim zdrowiu z tej karty w celu bezpiecznego wykonania zabiegu. Zgodę mogę wycofać w każdej chwili.</span></label>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 14px"><strong style="font-size: 19px">Ostatnia karta: 4 listopada</strong><span>Wszystkie odpowiedzi „nie”, oprócz jednej: leki na stałe, <strong>Euthyrox</strong>. <button onClick="{{showOld}}" style="border: 0; background: none; padding: 8px 0; color: #0f5f57; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline">{{oldLabel}}</button></span>
+<sc-if value="{{old}}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px solid #e4e4df; font-size: 15px"><sc-for list="{{oldRows}}" as="o" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 24px; padding: 9px 0; border-bottom: 1px solid #f0f0ec"><span>{{o.t}}</span><strong style="white-space: nowrap">{{o.a}}</strong></div></sc-for></div></sc-if>
+<div style="display: flex; gap: 14px; flex-wrap: wrap"><button onClick="{{same}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 0; background: #0f5f57; color: #fff; flex: 1 1 240px">Nic się nie zmieniło</button><button onClick="{{change}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #0f5f57; background: #fff; color: #0f5f57; flex: 1 1 240px">Chcę coś poprawić</button></div></div>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="background: #fdecea; color: #8f1d13; border-radius: 12px; padding: 14px 18px; font-weight: 600">{{err}}</div></sc-if>
+</sc-if>
+<sc-if value="{{isQ}}" hint-placeholder-val="{{ false }}">
+<div role="progressbar" aria-label="Postęp pytań" style="height: 8px; border-radius: 8px; background: #dfe7e4"><div style="height: 8px; border-radius: 8px; background: #0f5f57; width: {{pct}}"></div></div>
+<h1 style="margin: 16px 0 0; font-size: 30px; line-height: 1.35; text-wrap: balance">{{qText}}</h1>
+<div style="display: flex; gap: clamp(8px, 1.5vw, 14px)"><sc-for list="{{answers}}" as="a" hint-placeholder-count="3"><button onClick="{{a.go}}" aria-pressed="{{a.on}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-height: 84px; flex: 1; padding: 0 8px; white-space: nowrap; font-size: clamp(18px, 2.4vw, 22px); border: 2px solid {{a.bd}}; background: {{a.bg}}; color: {{a.c}}">{{a.l}}</button></sc-for></div>
+<sc-if value="{{ask}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 8px; font-weight: 600">{{ask}}<input value="{{detail}}" onInput="{{setDetail}}" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit; min-height: 60px; font-size: 18px; border-radius: 12px; padding: 0 18px"></label></sc-if>
+<span style="flex: 1"></span>
+<div style="display: flex; justify-content: space-between; gap: 12px"><button onClick="{{back}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d6d6d0; background: #fff; color: #1d1d1b">Wstecz</button><button onClick="{{next}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 0; background: {{nextBg}}; color: #fff; flex: 0 1 200px">Dalej</button></div>
+</sc-if>
+<sc-if value="{{isSign}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 28px">Zalecenia i podpis</h1>
+<p style="margin: 0; font-size: 16px">Laser podgrzewa barwnik we włosie i osłabia jego cebulkę. Potrzebna jest seria zabiegów, a efekt zależy od koloru włosa i skóry. Po zabiegu skóra może być zaczerwieniona i ciepła, zwykle przez 1–3 dni. Rzadziej pojawiają się oparzenia, strupki, przebarwienia lub odbarwienia.</p>
+<div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; padding: 18px 20px; font-size: 16px"><strong>Po zabiegu</strong><ul style="margin: 8px 0 0; padding-left: 22px"><sc-for list="{{care}}" as="c" hint-placeholder-count="4"><li style="margin: 5px 0">{{c}}</li></sc-for></ul></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{st}}" as="s" hint-placeholder-count="4"><label style="display: flex; gap: 16px; align-items: center; min-height: 48px; cursor: pointer; border-radius: 8px; padding: 0 8px; background: {{s.bg}}"><input type="checkbox" checked="{{s.on}}" onChange="{{s.go}}" style="width: 28px; height: 28px; margin: 0; flex: none; accent-color: #0f5f57"><span>{{s.l}}</span></label></sc-for></div>
+<div><div style="display: flex; justify-content: space-between; align-items: center"><strong>Podpis, Natalia Sowa</strong><button onClick="{{clear}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Wyczyść</button></div>
+<svg role="img" aria-label="Pole na podpis" viewBox="0 0 780 190" preserveAspectRatio="none" onPointerDown="{{down}}" onPointerMove="{{move}}" onPointerUp="{{up}}" onPointerLeave="{{up}}" style="display: block; width: 100%; height: 190px; margin-top: 10px; background: #fff; border: 2px solid #1d1d1b; border-radius: 12px; touch-action: none; cursor: crosshair; box-sizing: border-box"><path d="M40 146H740" stroke="#c9c9c2" stroke-width="1.5"></path><path d="{{sig}}" fill="none" stroke="#12233f" stroke-width="3.2" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+<div style="font-size: 14px; color: #5f5f5a; margin-top: 6px">Podpis dotyczy karty: epilacja laserowa. Proszę podpisać palcem, rysikiem lub myszą.</div></div>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="background: #fdecea; color: #8f1d13; border-radius: 12px; padding: 14px 18px; font-weight: 600">{{err}}</div></sc-if>
+<div style="display: flex; justify-content: space-between; gap: 12px"><button onClick="{{back}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d6d6d0; background: #fff; color: #1d1d1b">Wstecz</button><button onClick="{{finish}}" style="box-sizing: border-box; min-height: 60px; padding: 0 clamp(12px, 3vw, 28px); border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; border: 0; background: #0f5f57; color: #fff; flex: 0 1 240px">Podpisuję kartę</button></div>
+</sc-if>
+<sc-if value="{{isEnd}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 14px"><h1 style="margin: 0; font-size: 36px">Dziękujemy</h1><p style="margin: 0; font-size: 20px">Karta jest podpisana. {{bye}}</p>
+<sc-if value="{{here}}" hint-placeholder-val="{{ true }}"><div style="background: #fff; border: 1px solid #e4e4df; border-radius: 12px; margin-top: 40px; padding: 18px 20px; display: flex; gap: 12px; align-items: flex-end; text-align: left"><label style="display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: 14px">PIN salonu<input type="password" inputmode="numeric" value="{{pin}}" onInput="{{setPin}}" style="box-sizing: border-box; min-height: 44px; border: 1px solid #d6d6d0; border-radius: 8px; padding: 0 12px; background: #fff; font-size: 15px; color: #1d1d1b; width: 100%; font-family: inherit; width: 160px"></label><button onClick="{{unlock}}" style="box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 1px solid #d6d6d0; border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; color: #1d1d1b; font-size: 14px; display: inline-flex; align-items: center; justify-content: center">Odblokuj</button></div>
+<sc-if value="{{pinMsg}}" hint-placeholder-val="{{ false }}"><span role="status" style="color: #5f5f5a; font-size: 13px">{{pinMsg}}</span></sc-if></sc-if></div>
+</sc-if>
+</main></div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+const HERE = true;
+const Q = [["Czy jest Pani w ciąży lub karmi piersią?", "", "yes"], ["Czy w ostatnich 4 tygodniach opalała się Pani, korzystała z solarium lub samoopalacza?", "Kiedy ostatnio?", "yes"], ["Czy bierze Pani leki lub zioła, które uczulają na światło (np. niektóre antybiotyki, dziurawiec)?", "Jakie?", "yes"], ["Czy w ostatnich 6 miesiącach stosowała Pani retinoidy (np. izotretynoinę) albo mocne kwasy lub retinol na skórę?", "Co i kiedy ostatnio?", "yes"], ["Czy przyjmuje Pani na stałe leki lub brała je w ostatnich 4 tygodniach?", "Jakie?", "yes"], ["Czy choruje Pani przewlekle (np. cukrzyca, tarczyca, padaczka, choroba autoimmunologiczna) lub leczy się na nowotwór?", "Na co?", "yes"], ["Czy ma Pani rozrusznik serca lub inny wszczepiony aparat?", "Jaki?", "yes"], ["Czy w miejscu zabiegu ma Pani ranę, podrażnienie, infekcję lub chorobę skóry?", "Co to jest?", "yes"], ["Czy rany goją się u Pani źle, zostają bliznowce lub przebarwienia?", "", "yes"], ["Czy w ostatnich 4 tygodniach usuwała Pani włosy woskiem, pastą, depilatorem lub pęsetą?", "", "yes"], ["Czy w miejscu zabiegu ma Pani tatuaż, makijaż permanentny lub znamię, które się zmienia?", "Gdzie?", "yes"]];
+const ST = ["Rozumiem, na czym polega zabieg, i mogłam zadać pytania.", "Podałam prawdziwe informacje o swoim zdrowiu i zgłoszę ich zmianę przed kolejnym zabiegiem.", "Zapoznałam się z zaleceniami i będę ich przestrzegać.", "Zgadzam się na wykonanie zabiegu: epilacja laserowa, łydki."];
+const CARE = ["Przez 48 godzin bez gorących kąpieli, sauny i basenu.", "Przez 4 tygodnie chronić skórę przed słońcem i używać kremu SPF 50.", "Nie wyrywać włosów między zabiegami, można je golić.", "Przy pęcherzach, mocnym bólu lub obrzęku od razu skontaktować się z salonem lub lekarzem."];
+
+class Component extends DCLogic {
+  state = { step: 'start', health: false, old: false, i: 0, ans: Q.map((q, n) => (n === 4 ? 'tak' : 'nie')), det: { 4: 'Euthyrox' }, on: ST.map(() => false), sig: '', draw: false, err: '', bad: false, pin: '', pinMsg: '', fast: false, here: HERE };
+  at(e) { const n = e.nativeEvent || e, b = e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : { left: 0, top: 0, width: 780, height: 190 }; return Math.round((((n.clientX || 0) - b.left) * 780) / b.width) + ' ' + Math.round((((n.clientY || 0) - b.top) * 190) / b.height); }
+  renderVals() {
+    const s = this.state, set = (o) => this.setState(o), q = Q[s.i], a = s.ans[s.i];
+    const begin = (o) => (s.health ? set({ ...o, err: '' }) : set({ err: 'Do wypełnienia karty potrzebna jest zgoda na zapisanie informacji o zdrowiu. Bez niej prosimy o rozmowę z obsługą salonu.' }));
+    const btn = (v, l) => ({ l, on: a === v ? 'true' : 'false', bg: a === v ? '#0f5f57' : '#fff', bd: a === v ? '#0f5f57' : '#c9c9c2', c: a === v ? '#fff' : '#1d1d1b', go: () => { const ans = [...s.ans]; ans[s.i] = v; set({ ans }); } });
+    const missing = s.on.some((x) => !x);
+    return {
+      isStart: s.step === 'start', isQ: s.step === 'q', isSign: s.step === 'sign', isEnd: s.step === 'end',
+      where: { start: 'Karta przed zabiegiem', q: 'Pytanie ' + (s.i + 1) + ' z ' + Q.length, sign: 'Ostatni krok', end: '' }[s.step],
+      health: s.health, setHealth: () => set({ health: !s.health, err: '' }), old: s.old, showOld: () => set({ old: !s.old }), oldLabel: s.old ? 'Ukryj odpowiedzi' : 'Pokaż wszystkie odpowiedzi',
+      oldRows: Q.map((x, n) => ({ t: x[0], a: s.ans[n] + (s.det[n] ? ': ' + s.det[n] : '') })), same: () => begin({ step: 'sign', fast: true }), change: () => begin({ step: 'q', i: 0, fast: false }), err: s.err,
+      pct: Math.round(((s.i + 1) / Q.length) * 100) + '%', qText: q[0], answers: [btn('tak', 'Tak'), btn('nie', 'Nie'), btn('nie wiem', 'Nie wiem')], ask: a === 'tak' ? q[1] : '', detail: s.det[s.i] || '', setDetail: (e) => set({ det: { ...s.det, [s.i]: e.target.value } }),
+      nextBg: '#0f5f57', next: () => (s.i + 1 < Q.length ? set({ i: s.i + 1 }) : set({ step: 'sign' })), back: () => (s.step === 'sign' ? set(s.fast ? { step: 'start', err: '' } : { step: 'q', i: Q.length - 1, err: '' }) : s.i ? set({ i: s.i - 1 }) : set({ step: 'start' })),
+      care: CARE, st: ST.map((l, n) => ({ l, on: s.on[n], bg: s.bad && !s.on[n] ? '#fdecea' : 'transparent', go: () => { const on = [...s.on]; on[n] = !on[n]; set({ on, err: '' }); } })),
+      sig: s.sig || 'M0 0', down: (e) => set({ draw: true, sig: s.sig + 'M' + this.at(e), err: '' }), move: (e) => { if (this.state.draw) set({ sig: this.state.sig + 'L' + this.at(e) }); }, up: () => set({ draw: false }), clear: () => set({ sig: '' }),
+      finish: () => (missing ? set({ bad: true, err: 'Prosimy zaznaczyć wszystkie oświadczenia. Brakujące są podświetlone.' }) : s.sig.length < 20 ? set({ err: 'Brakuje podpisu.' }) : set({ step: 'end', err: '' })),
+      here: s.here, bye: s.here ? 'Prosimy oddać urządzenie.' : 'Może Pani zamknąć tę stronę.',
+      pin: s.pin, setPin: (e) => set({ pin: e.target.value }), pinMsg: s.pinMsg, unlock: () => set({ pinMsg: s.pin ? 'Makieta: tu wraca kalendarz.' : 'Wpisz PIN.' })
+    };
+  }
+}
+
+</script>
+</body>
+</html>

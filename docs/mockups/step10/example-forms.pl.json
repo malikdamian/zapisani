@@ -1,0 +1,804 @@
+{
+  "templates": [
+    {
+      "key": "common",
+      "kind": "common",
+      "name": "Wspólna część każdej karty",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "privacy",
+          "title": null,
+          "text": "Administratorem Pani danych jest {salon}, {adres_salonu}. Dane z karty służą do bezpiecznego wykonania zabiegu i do obrony przed ewentualnymi roszczeniami. Przechowujemy je przez {okres_przechowywania}. Ma Pani prawo zobaczyć swoje dane, poprawić je, poprosić o ich usunięcie i złożyć skargę do Prezesa UODO. Kontakt: {telefon_salonu}."
+        },
+        {
+          "type": "statement",
+          "id": "health_data",
+          "text": "Zgadzam się, żeby {salon} zapisał informacje o moim zdrowiu z tej karty w celu bezpiecznego wykonania zabiegu. Zgodę mogę wycofać w każdej chwili.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "guardian_role",
+          "text": "Jestem rodzicem lub opiekunem prawnym osoby, której dotyczy karta.",
+          "required": true,
+          "signer": "guardian"
+        },
+        {
+          "type": "statement",
+          "id": "guardian_health_data",
+          "text": "Zgadzam się, żeby {salon} zapisał informacje o jej zdrowiu z tej karty w celu bezpiecznego wykonania zabiegu. Zgodę mogę wycofać w każdej chwili.",
+          "required": true,
+          "signer": "guardian"
+        },
+        {
+          "type": "statement",
+          "id": "guardian_truthful",
+          "text": "Pomogę odpowiedzieć na pytania o zdrowie, a odpowiedzi będą prawdziwe.",
+          "required": true,
+          "signer": "guardian"
+        },
+        {
+          "type": "statement",
+          "id": "guardian_treatment_consent",
+          "text": "Zgadzam się na wykonanie zabiegu: {zabieg}.",
+          "required": true,
+          "signer": "guardian"
+        }
+      ]
+    },
+    {
+      "key": "laser_hair_removal",
+      "kind": "consent",
+      "name": "Epilacja laserowa",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "about",
+          "title": "Na czym polega zabieg",
+          "text": "Laser podgrzewa barwnik we włosie i osłabia jego cebulkę. Potrzebna jest seria zabiegów, a efekt zależy od koloru włosa i skóry. Po zabiegu skóra może być zaczerwieniona i ciepła, zwykle przez 1–3 dni. Rzadziej pojawiają się oparzenia, strupki, przebarwienia lub odbarwienia."
+        },
+        {
+          "type": "question",
+          "id": "pregnancy",
+          "text": "Czy jest Pani w ciąży lub karmi piersią?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "tanning_4_weeks",
+          "text": "Czy w ostatnich 4 tygodniach opalała się Pani, korzystała z solarium lub samoopalacza?",
+          "details": "Kiedy ostatnio?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "photosensitising",
+          "text": "Czy bierze Pani leki lub zioła, które uczulają na światło (np. niektóre antybiotyki, dziurawiec)?",
+          "details": "Jakie?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "retinoids_acids",
+          "text": "Czy w ostatnich 6 miesiącach stosowała Pani retinoidy (np. izotretynoinę) albo mocne kwasy lub retinol na skórę?",
+          "details": "Co i kiedy ostatnio?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "medicines",
+          "text": "Czy przyjmuje Pani na stałe leki lub brała je w ostatnich 4 tygodniach?",
+          "details": "Jakie?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "chronic_illness",
+          "text": "Czy choruje Pani przewlekle (np. cukrzyca, tarczyca, padaczka, choroba autoimmunologiczna) lub leczy się na nowotwór?",
+          "details": "Na co?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "implanted_device",
+          "text": "Czy ma Pani rozrusznik serca lub inny wszczepiony aparat?",
+          "details": "Jaki?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "skin_problem",
+          "text": "Czy w miejscu zabiegu ma Pani ranę, podrażnienie, infekcję lub chorobę skóry?",
+          "details": "Co to jest?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "scarring",
+          "text": "Czy rany goją się u Pani źle, zostają bliznowce lub przebarwienia?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "hair_removal",
+          "text": "Czy w ostatnich 4 tygodniach usuwała Pani włosy woskiem, pastą, depilatorem lub pęsetą?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "tattoo_mole",
+          "text": "Czy w miejscu zabiegu ma Pani tatuaż, makijaż permanentny lub znamię, które się zmienia?",
+          "details": "Gdzie?",
+          "flag": "yes"
+        },
+        {
+          "type": "advice",
+          "id": "before",
+          "when": "before",
+          "items": [
+            "Ogolić miejsce zabiegu maszynką najpóźniej dzień wcześniej.",
+            "Nie opalać się i nie używać samoopalacza przez 4 tygodnie.",
+            "Nie wyrywać włosów przez 4 tygodnie.",
+            "W dniu zabiegu nie nakładać kremów ani dezodorantu."
+          ]
+        },
+        {
+          "type": "advice",
+          "id": "after",
+          "when": "after",
+          "items": [
+            "Przez 48 godzin bez gorących kąpieli, sauny i basenu.",
+            "Przez 4 tygodnie chronić skórę przed słońcem i używać kremu SPF 50.",
+            "Nie wyrywać włosów między zabiegami, można je golić.",
+            "Przy pęcherzach, mocnym bólu lub obrzęku od razu skontaktować się z salonem lub lekarzem."
+          ]
+        },
+        {
+          "type": "statement",
+          "id": "understood",
+          "text": "Rozumiem, na czym polega zabieg, i mogłam zadać pytania.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "truthful",
+          "text": "Podałam prawdziwe informacje o swoim zdrowiu i zgłoszę ich zmianę przed kolejnym zabiegiem.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "advice_read",
+          "text": "Zapoznałam się z zaleceniami i będę ich przestrzegać.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "treatment_consent",
+          "text": "Zgadzam się na wykonanie zabiegu: {zabieg}.",
+          "required": true,
+          "signer": "client"
+        }
+      ]
+    },
+    {
+      "key": "rf_microneedling",
+      "kind": "consent",
+      "name": "RF mikroigłowa",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "about",
+          "title": "Na czym polega zabieg",
+          "text": "Cienkie igły wprowadzają ciepło w głąb skóry, żeby pobudzić ją do odbudowy. Po zabiegu skóra jest zaczerwieniona i może być opuchnięta, zwykle przez kilka dni. Mogą pojawić się drobne strupki, siniaki, a rzadziej infekcja, przebarwienia lub blizny."
+        },
+        {
+          "type": "question",
+          "id": "pregnancy",
+          "text": "Czy jest Pani w ciąży lub karmi piersią?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "implanted_device",
+          "text": "Czy ma Pani rozrusznik serca lub inny wszczepiony aparat?",
+          "details": "Jaki?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "metal_fillers",
+          "text": "Czy w okolicy zabiegu ma Pani metalowe implanty, nici lub wypełniacze?",
+          "details": "Gdzie i od kiedy?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "blood_clotting",
+          "text": "Czy ma Pani zaburzenia krzepnięcia lub bierze leki rozrzedzające krew?",
+          "details": "Jakie?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "allergies",
+          "text": "Czy ma Pani uczulenia (leki, kosmetyki, znieczulenie, metale, lateks)?",
+          "details": "Na co?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "retinoids_acids",
+          "text": "Czy w ostatnich 6 miesiącach stosowała Pani retinoidy (np. izotretynoinę) albo mocne kwasy lub retinol na skórę?",
+          "details": "Co i kiedy ostatnio?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "medicines",
+          "text": "Czy przyjmuje Pani na stałe leki lub brała je w ostatnich 4 tygodniach?",
+          "details": "Jakie?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "chronic_illness",
+          "text": "Czy choruje Pani przewlekle (np. cukrzyca, tarczyca, padaczka, choroba autoimmunologiczna) lub leczy się na nowotwór?",
+          "details": "Na co?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "herpes",
+          "text": "Czy ma Pani teraz opryszczkę lub często ona wraca?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "skin_problem",
+          "text": "Czy w miejscu zabiegu ma Pani ranę, podrażnienie, infekcję lub chorobę skóry?",
+          "details": "Co to jest?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "scarring",
+          "text": "Czy rany goją się u Pani źle, zostają bliznowce lub przebarwienia?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "advice",
+          "id": "before",
+          "when": "before",
+          "items": [
+            "Przez 2 tygodnie unikać mocnego słońca, solarium i samoopalacza.",
+            "Przez 5–7 dni nie używać drażniących kosmetyków.",
+            "Leków na receptę nie odstawiać samodzielnie. W razie wątpliwości zapytać lekarza."
+          ]
+        },
+        {
+          "type": "advice",
+          "id": "after",
+          "when": "after",
+          "items": [
+            "Przez kilka dni nie nakładać makijażu na miejsce zabiegu.",
+            "Przez co najmniej 2 tygodnie unikać słońca i używać kremu SPF 50.",
+            "Przez kilka dni bez sauny, basenu, gorących kąpieli i intensywnego wysiłku.",
+            "Nie zdrapywać strupków.",
+            "Przy narastającym bólu, ropie lub gorączce skontaktować się z lekarzem."
+          ]
+        },
+        {
+          "type": "statement",
+          "id": "understood",
+          "text": "Rozumiem, na czym polega zabieg, i mogłam zadać pytania.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "truthful",
+          "text": "Podałam prawdziwe informacje o swoim zdrowiu i zgłoszę ich zmianę przed kolejnym zabiegiem.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "advice_read",
+          "text": "Zapoznałam się z zaleceniami i będę ich przestrzegać.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "treatment_consent",
+          "text": "Zgadzam się na wykonanie zabiegu: {zabieg}.",
+          "required": true,
+          "signer": "client"
+        }
+      ]
+    },
+    {
+      "key": "brows_lashes",
+      "kind": "consent",
+      "name": "Henna i laminacja brwi lub rzęs",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "about",
+          "title": "Na czym polega zabieg",
+          "text": "Preparaty barwią włoski albo zmieniają ich kształt. Mogą wywołać podrażnienie lub reakcję alergiczną: swędzenie, zaczerwienienie, obrzęk powiek, pęcherzyki."
+        },
+        {
+          "type": "question",
+          "id": "dye_reaction",
+          "text": "Czy kiedykolwiek miała Pani reakcję po hennie, farbie do włosów lub czarnym tatuażu z henny?",
+          "details": "Po czym i jaka?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "allergies",
+          "text": "Czy ma Pani uczulenia (leki, kosmetyki, znieczulenie, metale, lateks)?",
+          "details": "Na co?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "eye_problem",
+          "text": "Czy ma Pani teraz chorobę oczu lub powiek albo przeszła niedawno zabieg w tej okolicy?",
+          "details": "Co i kiedy?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "skin_problem",
+          "text": "Czy w miejscu zabiegu ma Pani ranę, podrażnienie, infekcję lub chorobę skóry?",
+          "details": "Co to jest?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "retinoids_acids",
+          "text": "Czy w ostatnich 6 miesiącach stosowała Pani retinoidy (np. izotretynoinę) albo mocne kwasy lub retinol na skórę?",
+          "details": "Co i kiedy ostatnio?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "pregnancy",
+          "text": "Czy jest Pani w ciąży lub karmi piersią?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "contact_lenses",
+          "text": "Czy nosi Pani soczewki kontaktowe?",
+          "details": null,
+          "flag": null
+        },
+        {
+          "type": "question",
+          "id": "allergy_test",
+          "text": "Czy zrobiono Pani próbę uczuleniową na używany dziś preparat?",
+          "details": "Kiedy?",
+          "flag": "no"
+        },
+        {
+          "type": "advice",
+          "id": "before",
+          "when": "before",
+          "items": [
+            "Przyjść bez makijażu oczu i zdjąć soczewki.",
+            "Przy pierwszej wizycie zapytać o próbę uczuleniową."
+          ]
+        },
+        {
+          "type": "advice",
+          "id": "after",
+          "when": "after",
+          "items": [
+            "Przez 24 godziny nie moczyć miejsca zabiegu i nie nakładać makijażu.",
+            "Przez 24 godziny bez sauny i basenu.",
+            "Przy obrzęku lub pęcherzykach skontaktować się z lekarzem."
+          ]
+        },
+        {
+          "type": "statement",
+          "id": "understood",
+          "text": "Rozumiem, na czym polega zabieg, i mogłam zadać pytania.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "truthful",
+          "text": "Podałam prawdziwe informacje o swoim zdrowiu i zgłoszę ich zmianę przed kolejnym zabiegiem.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "advice_read",
+          "text": "Zapoznałam się z zaleceniami i będę ich przestrzegać.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "treatment_consent",
+          "text": "Zgadzam się na wykonanie zabiegu: {zabieg}.",
+          "required": true,
+          "signer": "client"
+        }
+      ]
+    },
+    {
+      "key": "face_acids",
+      "kind": "consent",
+      "name": "Zabieg na twarz z kwasami",
+      "blocks": [
+        {
+          "type": "text",
+          "id": "about",
+          "title": "Na czym polega zabieg",
+          "text": "Kwas złuszcza wierzchnią warstwę skóry. W trakcie można czuć pieczenie. Przez kilka dni skóra może być czerwona, ściągnięta i się łuszczyć. Rzadziej pojawiają się przebarwienia, podrażnienie lub nawrót opryszczki."
+        },
+        {
+          "type": "question",
+          "id": "pregnancy",
+          "text": "Czy jest Pani w ciąży lub karmi piersią?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "allergies",
+          "text": "Czy ma Pani uczulenia (leki, kosmetyki, znieczulenie, metale, lateks)?",
+          "details": "Na co?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "retinoids_acids",
+          "text": "Czy w ostatnich 6 miesiącach stosowała Pani retinoidy (np. izotretynoinę) albo mocne kwasy lub retinol na skórę?",
+          "details": "Co i kiedy ostatnio?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "herpes",
+          "text": "Czy ma Pani teraz opryszczkę lub często ona wraca?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "skin_problem",
+          "text": "Czy w miejscu zabiegu ma Pani ranę, podrażnienie, infekcję lub chorobę skóry?",
+          "details": "Co to jest?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "scarring",
+          "text": "Czy rany goją się u Pani źle, zostają bliznowce lub przebarwienia?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "medicines",
+          "text": "Czy przyjmuje Pani na stałe leki lub brała je w ostatnich 4 tygodniach?",
+          "details": "Jakie?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "chronic_illness",
+          "text": "Czy choruje Pani przewlekle (np. cukrzyca, tarczyca, padaczka, choroba autoimmunologiczna) lub leczy się na nowotwór?",
+          "details": "Na co?",
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "tanning_2_weeks",
+          "text": "Czy w ostatnich 2 tygodniach mocno się Pani opalała lub planuje to po zabiegu?",
+          "details": null,
+          "flag": "yes"
+        },
+        {
+          "type": "question",
+          "id": "face_treatment",
+          "text": "Czy w ostatnich 4 tygodniach miała Pani inny zabieg na twarz?",
+          "details": "Jaki i kiedy?",
+          "flag": "yes"
+        },
+        {
+          "type": "advice",
+          "id": "before",
+          "when": "before",
+          "items": [
+            "Przez 5–7 dni nie używać retinolu, kwasów i peelingów.",
+            "Nie opalać się."
+          ]
+        },
+        {
+          "type": "advice",
+          "id": "after",
+          "when": "after",
+          "items": [
+            "Codziennie używać kremu SPF 50, co najmniej przez 4 tygodnie.",
+            "Nie zrywać łuszczącej się skóry.",
+            "Przez kilka dni bez sauny, basenu i mocnych kosmetyków.",
+            "Przy pęcherzach lub mocnym obrzęku skontaktować się z lekarzem."
+          ]
+        },
+        {
+          "type": "statement",
+          "id": "understood",
+          "text": "Rozumiem, na czym polega zabieg, i mogłam zadać pytania.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "truthful",
+          "text": "Podałam prawdziwe informacje o swoim zdrowiu i zgłoszę ich zmianę przed kolejnym zabiegiem.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "advice_read",
+          "text": "Zapoznałam się z zaleceniami i będę ich przestrzegać.",
+          "required": true,
+          "signer": "client"
+        },
+        {
+          "type": "statement",
+          "id": "treatment_consent",
+          "text": "Zgadzam się na wykonanie zabiegu: {zabieg}.",
+          "required": true,
+          "signer": "client"
+        }
+      ]
+    },
+    {
+      "key": "laser_hair_removal_record",
+      "kind": "record",
+      "name": "Epilacja laserowa",
+      "blocks": [
+        {
+          "type": "field",
+          "id": "body_area",
+          "label": "Partia ciała",
+          "value": "text",
+          "unit": null,
+          "choices": [],
+          "required": true,
+          "match": true
+        },
+        {
+          "type": "field",
+          "id": "skin_type",
+          "label": "Fototyp skóry",
+          "value": "choice",
+          "unit": null,
+          "choices": [
+            "I",
+            "II",
+            "III",
+            "IV",
+            "V",
+            "VI"
+          ],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "energy",
+          "label": "Energia",
+          "value": "number",
+          "unit": "J/cm²",
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "pulse",
+          "label": "Długość impulsu",
+          "value": "number",
+          "unit": "ms",
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "spot",
+          "label": "Plamka",
+          "value": "number",
+          "unit": "mm",
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "cooling",
+          "label": "Chłodzenie",
+          "value": "text",
+          "unit": null,
+          "choices": [],
+          "required": false,
+          "match": false
+        }
+      ]
+    },
+    {
+      "key": "rf_microneedling_record",
+      "kind": "record",
+      "name": "RF mikroigłowa",
+      "blocks": [
+        {
+          "type": "field",
+          "id": "body_area",
+          "label": "Okolica",
+          "value": "text",
+          "unit": null,
+          "choices": [],
+          "required": true,
+          "match": true
+        },
+        {
+          "type": "field",
+          "id": "depth",
+          "label": "Głębokość",
+          "value": "number",
+          "unit": "mm",
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "power",
+          "label": "Moc",
+          "value": "number",
+          "unit": "%",
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "passes",
+          "label": "Liczba przejść",
+          "value": "number",
+          "unit": null,
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "tip",
+          "label": "Końcówka (numer lub seria)",
+          "value": "text",
+          "unit": null,
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "anaesthetic",
+          "label": "Znieczulenie",
+          "value": "text",
+          "unit": null,
+          "choices": [],
+          "required": false,
+          "match": false
+        }
+      ]
+    },
+    {
+      "key": "brows_lashes_record",
+      "kind": "record",
+      "name": "Brwi i rzęsy",
+      "blocks": [
+        {
+          "type": "field",
+          "id": "colour",
+          "label": "Kolor i proporcje",
+          "value": "text",
+          "unit": null,
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "time",
+          "label": "Czas trzymania",
+          "value": "number",
+          "unit": "min",
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "rod",
+          "label": "Rozmiar wałka (rzęsy)",
+          "value": "text",
+          "unit": null,
+          "choices": [],
+          "required": false,
+          "match": false
+        }
+      ]
+    },
+    {
+      "key": "face_acids_record",
+      "kind": "record",
+      "name": "Zabieg z kwasami",
+      "blocks": [
+        {
+          "type": "field",
+          "id": "acid",
+          "label": "Kwas",
+          "value": "text",
+          "unit": null,
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "concentration",
+          "label": "Stężenie",
+          "value": "number",
+          "unit": "%",
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "layers",
+          "label": "Liczba warstw",
+          "value": "number",
+          "unit": null,
+          "choices": [],
+          "required": false,
+          "match": false
+        },
+        {
+          "type": "field",
+          "id": "time",
+          "label": "Czas",
+          "value": "number",
+          "unit": "min",
+          "choices": [],
+          "required": false,
+          "match": false
+        }
+      ]
+    }
+  ]
+}
