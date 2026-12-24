@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { TreatmentRecord } from '../../../api/generated/model'
 import { formatDate } from '../../../lib/format'
-import { settingsLine } from './record'
+import { RecordSummary } from './RecordSummary'
 
 /** The client's earlier records, the one to start from on top. */
 export function EarlierRecords({ records }: { records: readonly TreatmentRecord[] }) {
@@ -32,22 +32,7 @@ export function EarlierRecords({ records }: { records: readonly TreatmentRecord[
                 {record.person}
               </Text>
             </Text>
-            <Text size="sm">
-              {[record.values.find(({ match }) => match)?.value ?? record.service]
-                .concat(settingsLine(record) || [])
-                .join(': ')}
-            </Text>
-            {record.products && <Text size="sm">{record.products}</Text>}
-            {record.reaction && (
-              <Text size="sm" c="dimmed">
-                {t(`treatment.reactions.${record.reaction}`)}
-              </Text>
-            )}
-            {record.notes && (
-              <Text size="sm" c="dimmed" style={{ whiteSpace: 'pre-line' }}>
-                {record.notes}
-              </Text>
-            )}
+            <RecordSummary record={record} />
           </Stack>
         ))}
       </Stack>

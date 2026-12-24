@@ -87,6 +87,7 @@ def test_quick_search_finds_a_client_by_four_digits_with_her_next_visit(owner, s
         "last_name": "Lis",
         "phone": "+48601234567",
         "alert": "Uczulenie na lateks",
+        "data_removed_at": None,
     }
     assert result["next_visit"]["booking"] == upcoming.pk
     assert dt.datetime.fromisoformat(result["next_visit"]["starts_at"]) == at(12)

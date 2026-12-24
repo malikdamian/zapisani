@@ -9772,7 +9772,13 @@ components:
         alert:
           type: string
           title: Important information
+        data_removed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
       required:
+      - data_removed_at
       - first_name
       - id
     BookingClientRequest:

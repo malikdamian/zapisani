@@ -176,6 +176,8 @@ def create_record(
             raise ValidationError(
                 {"detail": _("A visit that did not take place has no treatment record.")}
             )
+        if booking.client.data_removed_at is not None:
+            raise ValidationError({"detail": _("This client's data was removed.")})
         if visit_day(booking) > tenant_today(booking.tenant):
             raise ValidationError(
                 {"detail": _("The treatment can be recorded from the day of the visit.")}

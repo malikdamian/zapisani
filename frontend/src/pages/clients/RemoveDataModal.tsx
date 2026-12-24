@@ -13,6 +13,7 @@ import {
   useClientsDataRemovalRetrieve,
 } from '../../api/generated/clients/clients'
 import type { Client, RemovalState } from '../../api/generated/model'
+import { formatDate } from '../../lib/format'
 import { todayInApp } from '../vouchers/vouchers'
 import { clientName, isTypedName, nameToType } from './clients'
 
@@ -62,8 +63,12 @@ function Content({ client, onClose }: Omit<Props, 'opened'>) {
       </Alert>
     )
   }
-  const { planned_visits: planned, visits_to_check_out: toCheckOut } = state.data
-  if (planned > 0 || toCheckOut > 0) {
+  const {
+    planned_visits: planned,
+    visits_to_check_out: toCheckOut,
+    birth_date_needed: birthDateNeeded,
+  } = state.data
+  if (planned > 0 || toCheckOut > 0 || birthDateNeeded) {
     return (
       <Stack>
         <Alert color="orange" icon={<IconAlertTriangle size={20} />}>
@@ -72,6 +77,7 @@ function Content({ client, onClose }: Omit<Props, 'opened'>) {
             {toCheckOut > 0 && (
               <Text>{t('clients.removeData.toCheckOut', { count: toCheckOut })}</Text>
             )}
+            {birthDateNeeded && <Text>{t('clients.removeData.birthDateNeeded')}</Text>}
           </Stack>
         </Alert>
         <Group justify="flex-end">
@@ -87,6 +93,7 @@ function Content({ client, onClose }: Omit<Props, 'opened'>) {
       client={client}
       vouchers={state.data.unused_vouchers}
       packages={state.data.active_packages}
+      sealed={state.data}
       onClose={onClose}
     />
   )
@@ -96,11 +103,13 @@ function RemovalForm({
   client,
   vouchers,
   packages,
+  sealed,
   onClose,
 }: {
   client: Client
   vouchers: RemovalState['unused_vouchers']
   packages: RemovalState['active_packages']
+  sealed: Pick<RemovalState, 'sealed_forms' | 'sealed_until'>
   onClose: () => void
 }) {
   const { t } = useTranslation()
@@ -162,6 +171,14 @@ function RemovalForm({
             {t('clients.removeData.packages', {
               count: packages.length,
               names: packages.join(', '),
+            })}
+          </Alert>
+        )}
+        {sealed.sealed_forms > 0 && sealed.sealed_until && (
+          <Alert color="orange">
+            {t('clients.removeData.sealed', {
+              count: sealed.sealed_forms,
+              day: formatDate(sealed.sealed_until),
             })}
           </Alert>
         )}

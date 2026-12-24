@@ -36,6 +36,8 @@ PIN_TRIES = 5
 
 def may_hand_over(membership: Membership, booking: Booking) -> bool:
     """Whoever may book this visit, or opens its forms. ``booking`` is one the member sees."""
+    if booking.client.data_removed_at is not None:
+        return False
     if membership.has_perm(Perm.MANAGE_ALL_BOOKINGS) or membership.has_perm(Perm.TREATMENT_RECORDS):
         return True
     return (
