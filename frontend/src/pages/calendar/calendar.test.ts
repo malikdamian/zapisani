@@ -160,12 +160,29 @@ describe('slotStart', () => {
 })
 
 describe('matchesFilter', () => {
+  const visit = (status: Booking['status'], form_state: Booking['form_state'] = null) => ({
+    status,
+    form_state,
+  })
+
+  it('finds the visits without a signed form', () => {
+    const states = ['missing', 'waiting', 'needs_guardian', 'to_check', 'signed', null] as const
+    expect(states.map((state) => matchesFilter(visit('confirmed', state), 'noForm'))).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+    ])
+  })
+
   it('splits visits as the status filter of the mockup', () => {
-    expect(matchesFilter('completed', 'active')).toBe(true)
-    expect(matchesFilter('no_show', 'active')).toBe(false)
-    expect(matchesFilter('no_show', 'cancelled')).toBe(true)
-    expect(matchesFilter('scheduled', 'completed')).toBe(false)
-    expect(matchesFilter('deleted', 'all')).toBe(false)
+    expect(matchesFilter(visit('completed'), 'active')).toBe(true)
+    expect(matchesFilter(visit('no_show'), 'active')).toBe(false)
+    expect(matchesFilter(visit('no_show'), 'cancelled')).toBe(true)
+    expect(matchesFilter(visit('scheduled'), 'completed')).toBe(false)
+    expect(matchesFilter(visit('deleted'), 'all')).toBe(false)
   })
 })
 
@@ -574,6 +591,34 @@ describe('tileIcons', () => {
     expect(tileIcons(busy, before)).toEqual(['alert', 'firstVisit', 'note'])
     expect(tileIcons(busy, after)).toEqual(['alert', 'overdue', 'firstVisit'])
     expect(tileIcons(busy, after, { short: true })).toEqual(['alert'])
+  })
+
+  it('always shows the state of the form, also without the details and on a short tile', () => {
+    const busy = visit('confirmed', {
+      form_state: 'signed',
+      first_visit: true,
+      note: 'Dzwonić domofonem',
+      client_info: { alert: 'Uczulenie' } as Booking['client_info'],
+    })
+
+    expect(tileIcons(busy, before)).toEqual(['alert', 'firstVisit', 'note', 'formSigned'])
+    expect(tileIcons({ ...busy, form_state: 'to_check' }, before, { short: true })).toEqual([
+      'alert',
+      'formToCheck',
+    ])
+    expect(tileIcons(busy, before, { details: false })).toEqual(['alert', 'formSigned'])
+  })
+
+  it('does not ask for a form before the day of the visit, only for a parent', () => {
+    const dayBefore = new Date('2027-03-14T12:00:00Z')
+
+    expect(tileIcons(visit('scheduled', { form_state: 'missing' }), dayBefore)).toEqual([])
+    expect(tileIcons(visit('scheduled', { form_state: 'missing' }), before)).toEqual([
+      'formMissing',
+    ])
+    expect(tileIcons(visit('scheduled', { form_state: 'needs_guardian' }), dayBefore)).toEqual([
+      'formGuardian',
+    ])
   })
 
   it('shows only the alert to a person without the details', () => {

@@ -20,7 +20,13 @@ import {
 import { DatePickerInput } from '@mantine/dates'
 import { useDebouncedValue, useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconArrowUp, IconPlus, IconX } from '@tabler/icons-react'
+import {
+  IconAlertTriangle,
+  IconArrowUp,
+  IconPlus,
+  IconUserExclamation,
+  IconX,
+} from '@tabler/icons-react'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { type ReactNode, useRef, useState } from 'react'
@@ -251,7 +257,11 @@ function VisitForm({
 
   const choice = checkRequest(day, resolved)
   // A visit being moved must not clash with itself.
-  const body = choice && editing ? { ...choice, booking: editing.id } : choice
+  const body: CheckRequest | null = choice && {
+    ...choice,
+    ...(editing && { booking: editing.id }),
+    ...(client && { client: client.id }),
+  }
   const [checked] = useDebouncedValue(body ? JSON.stringify(body) : '', 250)
   const check = useQuery({
     queryKey: ['/api/bookings/check/', checked],
@@ -567,6 +577,11 @@ function VisitForm({
         onChange={(event) => setNote(event.currentTarget.value)}
       />
 
+      {plan?.needs_guardian && (
+        <Alert color="orange" variant="light" icon={<IconUserExclamation size={16} />}>
+          <Text size="sm">{t('visitForms.bookingGuardian')}</Text>
+        </Alert>
+      )}
       {body && check.isFetching && !plan && <Loader size="sm" />}
       {conflicts.length === 0 && warnings.length > 0 && mayOverride && (
         <Checkbox

@@ -1,18 +1,26 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Booking } from '../../api/generated/model'
-import { freshChanges, nextSince } from './sync'
+import { freshChanges, nextSince, versionOf } from './sync'
 
 const booking = (id: number, version: number, updated = '2027-03-15T10:00:00Z') =>
   ({ id, version, updated_at: updated }) as Booking
 
 describe('freshChanges', () => {
   it('counts a visit once per version', () => {
-    const seen = new Map([[1, 2]])
+    const seen = new Map([[1, versionOf(booking(1, 2))]])
 
     expect(freshChanges(seen, [booking(1, 2), booking(2, 1)]).map((item) => item.id)).toEqual([2])
     expect(freshChanges(seen, [booking(1, 2), booking(2, 1)])).toEqual([])
     expect(freshChanges(seen, [booking(1, 3)]).map((item) => item.version)).toEqual([3])
+  })
+
+  it('counts a signed form, which does not change the version', () => {
+    const seen = new Map([[1, versionOf(booking(1, 2))]])
+    const signed = { ...booking(1, 2), form_state: 'signed' } as Booking
+
+    expect(freshChanges(seen, [signed])).toEqual([signed])
+    expect(freshChanges(seen, [signed])).toEqual([])
   })
 })
 

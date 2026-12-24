@@ -472,7 +472,13 @@
       "firstVisit": "Pierwsza wizyta klientki",
       "note": "Notatka do wizyty",
       "confirmed": "Potwierdzona",
-      "paid": "Rozliczona"
+      "paid": "Rozliczona",
+      "formNotDone": "Karta sprawdzona: nie wykonujemy",
+      "formToCheck": "Karta do sprawdzenia",
+      "formGuardian": "Potrzebny podpis rodzica",
+      "formMissing": "Brak podpisanej karty",
+      "formWaiting": "Klientka wypełnia kartę",
+      "formSigned": "Karta podpisana"
     },
     "pickDate": "{{date}}: wybierz inną datę",
     "filter": {
@@ -529,7 +535,8 @@
       "active": "Aktywne",
       "all": "Wszystkie",
       "completed": "Zakończone",
-      "cancelled": "Odwołane"
+      "cancelled": "Odwołane",
+      "noForm": "Bez podpisanej karty"
     },
     "peopleFilter": {
       "short": "Osoby",
@@ -992,6 +999,76 @@
     "closed": "Zabieg można zapisać od dnia wizyty, jeśli wizyta nie jest odwołana.",
     "earlier": "Poprzednie zabiegi",
     "noEarlier": "Nie ma jeszcze zapisów tego zabiegu."
+  },
+  "visitForms": {
+    "title": "Karta przedzabiegowa",
+    "loadFailed": "Nie udało się wczytać karty.",
+    "states": {
+      "missing": "Brak karty",
+      "waiting": "Czeka na podpis",
+      "needs_guardian": "Potrzebny podpis rodzica",
+      "to_check": "Do sprawdzenia",
+      "not_done": "Nie wykonujemy",
+      "signed": "Podpisana"
+    },
+    "needsGuardian": "Rodzic lub opiekun musi być na wizycie i podpisać kartę razem z klientką.",
+    "bookingGuardian": "Klientka nie będzie miała 18 lat w dniu wizyty. Rodzic lub opiekun musi przyjść z nią i podpisać kartę.",
+    "waiting": {
+      "device": "Klientka wypełnia kartę na urządzeniu salonu od {{from}}. Czas do {{until}}.",
+      "code": "Klientka wypełnia kartę na swoim urządzeniu od {{from}}. Czas do {{until}}."
+    },
+    "cancel": "Anuluj kartę",
+    "previous": "Poprzednia karta z {{day}}, można jej użyć ponownie.",
+    "onTheDay": "Kartę podpisuje się w dniu wizyty.",
+    "sign": "Podpisz kartę",
+    "signedAt": "{{name}}: podpisana o {{time}}.",
+    "toCheck_one": "{{count}} odpowiedź do sprawdzenia",
+    "toCheck_few": "{{count}} odpowiedzi do sprawdzenia",
+    "toCheck_many": "{{count}} odpowiedzi do sprawdzenia",
+    "toCheck_other": "{{count}} odpowiedzi do sprawdzenia",
+    "note": "Uwagi do decyzji",
+    "notePlaceholder": "np. mniejsza energia, próba na małym polu",
+    "decisions": {
+      "done": "Można wykonać",
+      "not_done": "Nie wykonujemy"
+    },
+    "changeDecision": "Zmień decyzję",
+    "show": "Zobacz kartę",
+    "more": "Więcej: karta",
+    "void": {
+      "title": "Unieważnij kartę",
+      "hint": "Karta zostanie w historii, ale nie będzie się liczyć. Klientka musi podpisać nową.",
+      "reason": "Powód",
+      "button": "Unieważnij",
+      "done": "Unieważniono kartę."
+    },
+    "handOver": {
+      "title": "Podpisz kartę",
+      "device": "Podaj klientce telefon, tablet lub laptop, na którym teraz pracujesz. Zobaczy tylko swoją kartę. Po podpisie odblokujesz ekran PIN-em salonu.",
+      "open": "Otwórz kartę tutaj"
+    },
+    "checkout": {
+      "missing": "Ta wizyta nie ma podpisanej karty przedzabiegowej. Możesz ją rozliczyć mimo to.",
+      "to_check": "Nikt nie sprawdził odpowiedzi w karcie przedzabiegowej. Możesz rozliczyć wizytę mimo to.",
+      "not_done": "Po sprawdzeniu karty wybrano „Nie wykonujemy”. Upewnij się, że zabieg się odbył."
+    },
+    "view": {
+      "client": "Klientka",
+      "treatment": "Zabieg",
+      "age": "Wiek",
+      "born": "data urodzenia {{day}}",
+      "adult": "ma ukończone 18 lat (odpowiedź w karcie)",
+      "minor": "nie ma 18 lat (odpowiedź w karcie)",
+      "guardian": {
+        "parent": "Rodzic",
+        "legal_guardian": "Opiekun prawny"
+      },
+      "signed": "Podpisana",
+      "handedOverBy": "Osoba, która podała kartę",
+      "answers": "Odpowiedzi",
+      "flagged": "Do sprawdzenia",
+      "statements": "Zaznaczone oświadczenia"
+    }
   },
   "checkout": {
     "title": "Rozlicz wizytę",

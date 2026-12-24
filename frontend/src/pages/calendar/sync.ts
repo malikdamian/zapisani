@@ -13,12 +13,17 @@ const CLOCK_MARGIN_MS = 60_000
 // versions already seen keep those visits from counting twice.
 const OVERLAP_MS = 5_000
 
-type Seen = Map<number, number>
+type Seen = Map<number, string>
+
+/** Signing a form changes the visit's state, not its version. */
+export function versionOf(booking: Booking): string {
+  return `${booking.version}/${booking.form_state ?? ''}`
+}
 
 /** The visits whose version this device has not seen yet; remembers them as seen. */
 export function freshChanges(seen: Seen, changes: readonly Booking[]): Booking[] {
-  const fresh = changes.filter((booking) => seen.get(booking.id) !== booking.version)
-  for (const booking of changes) seen.set(booking.id, booking.version)
+  const fresh = changes.filter((booking) => seen.get(booking.id) !== versionOf(booking))
+  for (const booking of changes) seen.set(booking.id, versionOf(booking))
   return fresh
 }
 
@@ -38,7 +43,7 @@ export function useCalendarSync(loaded: readonly Booking[] | undefined) {
   const since = useRef<string | null>(null)
 
   useEffect(() => {
-    for (const booking of loaded ?? []) seen.current.set(booking.id, booking.version)
+    for (const booking of loaded ?? []) seen.current.set(booking.id, versionOf(booking))
   }, [loaded])
 
   useQuery({
@@ -53,6 +58,7 @@ export function useCalendarSync(loaded: readonly Booking[] | undefined) {
             return (
               (queryKey[0] === '/api/bookings/calendar/' && params?.start !== undefined) ||
               queryKey[0] === '/api/bookings/month/' ||
+              String(queryKey[0]).endsWith('/forms/') ||
               String(queryKey[0]).startsWith('/api/waitlist/')
             )
           },
