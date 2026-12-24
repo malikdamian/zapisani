@@ -56,7 +56,7 @@ def record(owner, add_template, price_list, add_visit):
     add_template(
         kind="record", name="Zapis", blocks=[ENERGY], services=[price_list.legs.pk], published=True
     )
-    data = {"item": add_visit(40).items.get().pk, "values": {"energy": "16"}, "notes": "Rumień"}
+    data = {"item": add_visit(40).items.get().pk, "values": {"energy": "18.5"}, "notes": "Rumień"}
     response = owner.post(reverse("treatment-record-list"), data, format="json")
     assert response.status_code == 201, response.json()
     return response.json()
@@ -187,7 +187,7 @@ class TestTheCopyForTheClient:
         }
         assert "Czy jest Pani w ciąży? | nie" in text["Karty"]
         assert "Zgadzam się na zabieg: Laser łydki. | tak" in text["Karty"]
-        assert "Energia: 16 J/cm²" in text["Zapisy zabiegów"]
+        assert "Energia: 18,5 J/cm²" in text["Zapisy zabiegów"]
         assert "Rumień" in text["Zapisy zabiegów"]
         assert opened() == [AccessKind.COPY]
 

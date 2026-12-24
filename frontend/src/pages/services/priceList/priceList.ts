@@ -59,6 +59,12 @@ export const NO_INTERVAL = 'none'
 // As on the backend.
 export const MAX_RETURN_WEEKS = 52
 
+/** The text of the field: empty, or a number the API takes. */
+export function isReturnWeeks(text: string): boolean {
+  const weeks = Number(text)
+  return text === '' || (Number.isInteger(weeks) && weeks >= 1 && weeks <= MAX_RETURN_WEEKS)
+}
+
 /** The dialog for many services: each field keeps its value unless another one is chosen. */
 export type BulkChoice = { vat: string; consent: string; station: string; returnWeeks: string }
 

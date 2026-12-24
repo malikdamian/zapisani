@@ -11,6 +11,7 @@ import {
   shownCategories,
   toggleAll,
   UNCHANGED,
+  isReturnWeeks,
 } from './priceList'
 
 let nextId = 1
@@ -119,4 +120,9 @@ describe('many services at once', () => {
     expect(names(false)).toEqual(['Manicure hybrydowy', 'Żel na naturalnej płytce', 'Twarz'])
     expect(names(true)).toHaveLength(5)
   })
+})
+
+it('takes 1 to 52 weeks until the next visit, or nothing', () => {
+  expect(['', '1', '52'].every(isReturnWeeks)).toBe(true)
+  expect(['0', '53', '60', '2.5'].some(isReturnWeeks)).toBe(false)
 })

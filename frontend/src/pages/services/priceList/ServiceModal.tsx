@@ -33,7 +33,7 @@ import {
 } from '../../../api/generated/services/services'
 import { amountInputValue, parseAmount, toCents } from '../../../lib/money'
 import { StickyFooter } from '../../../components/StickyFooter'
-import { MAX_RETURN_WEEKS } from './priceList'
+import { isReturnWeeks, MAX_RETURN_WEEKS } from './priceList'
 import { useRefreshPriceList } from './queries'
 
 // As on the backend.
@@ -101,14 +101,9 @@ function useSchema() {
           .refine((value) => value.trim() === '' || amount(value), t('services.form.priceInvalid')),
         vat_rate: z.enum(VAT_RATES),
         resource_type: z.string(),
-        return_weeks: z.string().refine(
-          (value) => {
-            if (value === '') return true
-            const weeks = Number(value)
-            return Number.isInteger(weeks) && weeks >= 1 && weeks <= MAX_RETURN_WEEKS
-          },
-          t('services.form.returnWeeksInvalid', { max: MAX_RETURN_WEEKS }),
-        ),
+        return_weeks: z
+          .string()
+          .refine(isReturnWeeks, t('services.form.returnWeeksInvalid', { max: MAX_RETURN_WEEKS })),
         description: z.string(),
         is_online_bookable: z.boolean(),
         requires_consent: z.boolean(),
@@ -281,6 +276,8 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
                 step={DURATION_STEP}
                 min={DURATION_STEP}
                 max={MAX_DURATION}
+                // By default a number above the limit silently becomes the limit.
+                clampBehavior="none"
                 allowDecimal={false}
                 allowNegative={false}
                 value={field.value}
@@ -338,6 +335,7 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
               description={t('services.form.returnWeeksHint')}
               min={1}
               max={MAX_RETURN_WEEKS}
+              clampBehavior="none"
               allowDecimal={false}
               allowNegative={false}
               value={field.value}

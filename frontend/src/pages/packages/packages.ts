@@ -85,18 +85,39 @@ export function termsProblem(terms: SaleTerms) {
   return null
 }
 
-export type EarlierTerms = {
+export type EarlierKarnet = {
+  client: { id: number } | null
+  /** An offer's id, or "other" with an own name and services. */
+  kind: string | null
+  name: string
+  services: readonly string[]
   treatments: number | null
   used: number | null
   priceCents: number | null
   owedCents: number | null
+  validUntil: string | null
 }
 
-/** What is wrong with a karnet sold before the switch-over; the API checks the same. */
-export function earlierProblem({ treatments, used, priceCents, owedCents }: EarlierTerms) {
-  const terms = termsProblem({ treatments, priceCents, firstCents: null, instalments: false })
-  if (terms === 'treatments' || terms === 'price') return terms
-  if (used === null || used >= (treatments ?? 0)) return 'used'
-  if (owedCents === null || owedCents > (priceCents ?? 0)) return 'owed'
-  return null
+export const OTHER_KIND = 'other'
+
+export type EarlierField =
+  'client' | 'kind' | 'name' | 'services' | 'treatments' | 'used' | 'price' | 'owed' | 'validUntil'
+
+/** The fields to correct in a karnet sold before the switch-over; the API checks the same. */
+export function earlierProblems(karnet: EarlierKarnet): EarlierField[] {
+  const { kind, treatments, used, priceCents, owedCents } = karnet
+  const other = kind === OTHER_KIND
+  const wrong: Record<EarlierField, boolean> = {
+    client: !karnet.client,
+    kind: !kind,
+    name: other && karnet.name.trim() === '',
+    services: other && karnet.services.length === 0,
+    treatments: !treatments || !Number.isInteger(treatments) || treatments > MAX_TREATMENTS,
+    used: used === null || (treatments !== null && used >= treatments),
+    // Every treatment has to be worth at least 0,01 zł.
+    price: !priceCents || priceCents < (treatments ?? 0),
+    owed: owedCents === null || (priceCents !== null && owedCents > priceCents),
+    validUntil: !karnet.validUntil,
+  }
+  return (Object.keys(wrong) as EarlierField[]).filter((field) => wrong[field])
 }
