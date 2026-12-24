@@ -40,6 +40,19 @@ Compose also starts PostgreSQL 18 (host port 5433), Redis, Mailpit, a Celery wor
 beat. Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT`, `FRONTEND_PORT` or
 `MAILPIT_PORT`.
 
+### Open the app on a phone
+
+The QR code of a consent form needs an address that the phone can reach. On a network you trust,
+start the app with the address of the computer (here `192.168.1.20`):
+
+```bash
+FRONTEND_BIND=0.0.0.0 FRONTEND_URL=http://192.168.1.20:5173 \
+  DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,backend,192.168.1.20 docker compose up
+```
+
+Everyone in that network can then open the development app. Without these variables it answers only
+on the computer itself.
+
 ### Checks
 
 ```bash

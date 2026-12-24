@@ -14,13 +14,14 @@ import {
 import { FullPageLoader } from '../../components/FullPageLoader'
 import { ClientForm } from './ClientForm'
 import classes from './signing.module.css'
+import { SigningEnd } from './SigningEnd'
 import { UnlockForm } from './UnlockForm'
 
 /** The staff can cancel the form on another device. */
 const CHECK_EVERY = 30_000
 
-/** The client's screen: no menu, only her form (TRT-4). */
-export function SigningPage() {
+/** The client's screen: no menu, only her form (TRT-4). With `ownPhone` there is no app behind it. */
+export function SigningPage({ ownPhone = false }: { ownPhone?: boolean }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [where, setWhere] = useState('')
@@ -56,11 +57,21 @@ export function SigningPage() {
   // Unlocked in another tab, or the login ended: the app itself knows what to show.
   const gone = status === 404 || status === 403
   useEffect(() => {
-    if (gone) window.location.reload()
-  }, [gone])
+    if (gone && !ownPhone) window.location.reload()
+  }, [gone, ownPhone])
 
   // While the form is open its content stays the same, so the answers stay on the screen also
   // when a check in the background fails.
+  if (gone && ownPhone) {
+    return (
+      <div className={classes.page}>
+        <main className={classes.main} style={{ justifyContent: 'center', textAlign: 'center' }}>
+          <Title order={1}>{t('signing.phone.noFormTitle')}</Title>
+          <p>{t('signing.phone.noForm')}</p>
+        </main>
+      </div>
+    )
+  }
   if (!signing || gone) {
     if (!current.isError || gone) return <FullPageLoader />
     return (
@@ -113,9 +124,10 @@ export function SigningPage() {
           )}
         </>
       ) : (
-        <main className={classes.main} style={{ justifyContent: 'center', textAlign: 'center' }}>
-          <Title order={1}>{t(`signing.end.${signing.state}.title`)}</Title>
-          <p style={{ fontSize: 20 }}>{t(`signing.end.${signing.state}.text`)}</p>
+        <SigningEnd state={signing.state}>
+          {!signing.locked && signing.state === 'signed' && (
+            <p style={{ fontSize: 20 }}>{t('signing.phone.close')}</p>
+          )}
           {signing.locked && (
             <>
               {signing.state === 'signed' && (
@@ -124,7 +136,7 @@ export function SigningPage() {
               <div style={{ display: 'grid', justifyItems: 'center', marginTop: 24 }}>{unlock}</div>
             </>
           )}
-        </main>
+        </SigningEnd>
       )}
     </div>
   )
