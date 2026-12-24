@@ -128,6 +128,7 @@ SPECTACULAR_SETTINGS = {
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": "/api",
     "ENUM_NAME_OVERRIDES": {
+        "SkinReactionEnum": "treatments.models.SkinReaction",
         "ReturnSmsStateEnum": "messaging.returns.ReturnSmsState",
         "ImportFieldEnum": "services.price_import.ImportField",
         "RoleEnum": "core.models.Role",

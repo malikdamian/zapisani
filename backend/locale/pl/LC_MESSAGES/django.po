@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:17+0100\n"
+"POT-Creation-Date: 2026-12-24 11:32+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -168,7 +168,7 @@ msgstr "źródło"
 msgid "created by"
 msgstr "autor"
 
-#: bookings/models.py:100 treatments/models.py:99
+#: bookings/models.py:100 treatments/models.py:101 treatments/models.py:182
 msgid "version"
 msgstr "wersja"
 
@@ -236,6 +236,7 @@ msgid "active"
 msgstr "aktywny"
 
 #: bookings/models.py:194 sales/models.py:170 sales/models.py:636
+#: treatments/models.py:162
 msgid "visit service"
 msgstr "usługa wizyty"
 
@@ -495,60 +496,69 @@ msgstr ""
 msgid "You cannot save a visit despite the warnings."
 msgstr "Nie możesz zapisać wizyty mimo ostrzeżeń."
 
-#: bookings/visits.py:224
+#: bookings/visits.py:195
+#, python-format
+msgid "%(services)s: this service has a treatment record, so it must stay."
+msgstr "%(services)s: ta usługa ma zapis zabiegu, więc musi zostać w wizycie."
+
+#: bookings/visits.py:240
 msgid "This time has just been booked by someone else."
 msgstr "Ktoś właśnie zajął ten termin."
 
-#: bookings/visits.py:280
+#: bookings/visits.py:296
 msgid "A deleted visit cannot be changed."
 msgstr "Usuniętej wizyty nie można zmienić."
 
-#: bookings/visits.py:284
+#: bookings/visits.py:300
 msgid "Only planned visits can be moved. Restore the visit first."
 msgstr "Przenieść można tylko zaplanowaną wizytę. Najpierw ją przywróć."
 
-#: bookings/visits.py:341
+#: bookings/visits.py:319
+msgid "This visit has a treatment record, so the client must stay."
+msgstr "Ta wizyta ma zapis zabiegu, więc nie można zmienić klientki."
+
+#: bookings/visits.py:364
 msgid "Only the price of a planned visit can be changed."
 msgstr "Cenę można zmienić tylko w zaplanowanej wizycie."
 
-#: bookings/visits.py:345
+#: bookings/visits.py:368
 msgid "This service is not on the visit."
 msgstr "Tej usługi nie ma w wizycie."
 
-#: bookings/visits.py:368
+#: bookings/visits.py:391
 msgid "Only people who close visits can use a karnet."
 msgstr "Z karnetu może skorzystać tylko osoba, która rozlicza wizyty."
 
-#: bookings/visits.py:377
+#: bookings/visits.py:400
 msgid "A visit is completed by closing it (Rozlicz)."
 msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
 
-#: bookings/visits.py:380
+#: bookings/visits.py:403
 msgid "Correct the checkout first: voiding it reopens the visit."
 msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
 
-#: bookings/visits.py:384
+#: bookings/visits.py:407
 msgid "Only people who correct visits can change this one."
 msgstr "Tę wizytę może zmienić tylko osoba, która poprawia zakończone wizyty."
 
-#: bookings/visits.py:389
+#: bookings/visits.py:412
 #, python-format
 msgid "A visit with the status “%(old)s” cannot become “%(new)s”."
 msgstr "Wizyty o statusie „%(old)s” nie można zmienić na „%(new)s”."
 
-#: bookings/visits.py:395
+#: bookings/visits.py:418
 msgid "Only the owner can delete a visit."
 msgstr "Wizytę może usunąć tylko właściciel."
 
-#: bookings/visits.py:404
+#: bookings/visits.py:427
 msgid "Choose why the visit is cancelled."
 msgstr "Wybierz powód odwołania."
 
-#: bookings/visits.py:407
+#: bookings/visits.py:430
 msgid "This reason does not fit the status."
 msgstr "Ten powód nie pasuje do statusu."
 
-#: bookings/visits.py:440
+#: bookings/visits.py:463
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
@@ -888,7 +898,7 @@ msgstr "to samo imię i nazwisko, podobny numer"
 #: sales/models.py:483 sales/models.py:549 scheduling/models.py:49
 #: scheduling/models.py:182 services/models.py:17 services/models.py:57
 #: services/models.py:85 services/models.py:111 services/price_import.py:84
-#: treatments/models.py:48
+#: treatments/models.py:50
 msgid "name"
 msgstr "nazwa"
 
@@ -979,7 +989,7 @@ msgstr "miejscowość"
 msgid "important information"
 msgstr "ważna informacja"
 
-#: clients/models.py:104
+#: clients/models.py:104 treatments/models.py:179
 msgid "notes"
 msgstr "notatki"
 
@@ -1209,7 +1219,7 @@ msgstr "strefa czasowa"
 msgid "currency"
 msgstr "waluta"
 
-#: core/models.py:39
+#: core/models.py:39 treatments/models.py:174
 msgid "settings"
 msgstr "ustawienia"
 
@@ -2296,7 +2306,7 @@ msgstr "ustawienia wiadomości"
 
 #: messaging/models.py:189 messaging/models.py:309 sales/models.py:163
 #: sales/models.py:380 sales/models.py:625 scheduling/models.py:140
-#: scheduling/models.py:210 treatments/models.py:47
+#: scheduling/models.py:210 treatments/models.py:49
 msgid "kind"
 msgstr "rodzaj"
 
@@ -2600,6 +2610,7 @@ msgstr "Pominięte ręcznie."
 
 #: payroll/api.py:156 scheduling/shifts_api.py:194
 #: scheduling/time_off_api.py:150 staff/commission_api.py:93
+#: treatments/records.py:126 treatments/records.py:131
 msgid "Enter a number."
 msgstr "Podaj liczbę."
 
@@ -2746,11 +2757,11 @@ msgctxt "payroll"
 msgid "Approved"
 msgstr "Zatwierdzony"
 
-#: payroll/models.py:145 treatments/models.py:102
+#: payroll/models.py:145 treatments/models.py:104
 msgid "approved at"
 msgstr "zatwierdzono"
 
-#: payroll/models.py:152 treatments/models.py:109
+#: payroll/models.py:152 treatments/models.py:111
 msgid "approved by"
 msgstr "zatwierdziła osoba"
 
@@ -2763,7 +2774,7 @@ msgid "payroll months"
 msgstr "miesiące wynagrodzeń"
 
 #: payroll/models.py:193 sales/models.py:485 sales/models.py:550
-#: services/models.py:152 treatments/models.py:51
+#: services/models.py:152 treatments/models.py:53
 msgid "services"
 msgstr "usługi"
 
@@ -4438,7 +4449,7 @@ msgid "There can be up to %(limit)s items."
 msgstr "Lista może mieć do %(limit)s pozycji."
 
 #
-#: treatments/blocks.py:128 treatments/blocks.py:135
+#: treatments/blocks.py:128 treatments/blocks.py:135 treatments/records.py:133
 msgid "Choose one of the options."
 msgstr "Wybierz jedną z opcji."
 
@@ -4510,7 +4521,9 @@ msgstr "Tylko jedno pole może rozróżniać zapisy."
 msgid ""
 "The common part needs the required consents to store health information: the "
 "client's and the parent's."
-msgstr "Wspólna część potrzebuje dwóch wymaganych zgód na zapisanie informacji o zdrowiu: klientki i rodzica."
+msgstr ""
+"Wspólna część potrzebuje dwóch wymaganych zgód na zapisanie informacji o "
+"zdrowiu: klientki i rodzica."
 
 #: treatments/blocks.py:265
 msgid "Add at least one required statement."
@@ -4520,65 +4533,141 @@ msgstr "Dodaj co najmniej jedno wymagane oświadczenie."
 msgid "Add at least one field."
 msgstr "Dodaj co najmniej jedno pole."
 
-#: treatments/models.py:21
+#: treatments/models.py:23
 msgid "forms and records are kept for (years)"
 msgstr "czas przechowywania kart i zapisów (lata)"
 
-#: treatments/models.py:27 treatments/models.py:28
+#: treatments/models.py:29 treatments/models.py:30
 msgid "treatment settings"
 msgstr "ustawienia kart i zapisów zabiegów"
 
-#: treatments/models.py:39
+#: treatments/models.py:41
 msgctxt "form"
 msgid "Common part"
 msgstr "Wspólna część"
 
-#: treatments/models.py:40
+#: treatments/models.py:42
 msgctxt "form"
 msgid "Consent form"
 msgstr "Karta przedzabiegowa"
 
-#: treatments/models.py:41
+#: treatments/models.py:43
 msgctxt "form"
 msgid "Treatment record"
 msgstr "Zapis zabiegu"
 
-#: treatments/models.py:54
+#: treatments/models.py:56
 msgid "example"
 msgstr "przykład"
 
-#: treatments/models.py:56
+#: treatments/models.py:58
 msgid "example code"
 msgstr "kod przykładu"
 
-#: treatments/models.py:57
+#: treatments/models.py:59
 msgctxt "form"
 msgid "archived"
 msgstr "zarchiwizowana"
 
-#: treatments/models.py:62 treatments/models.py:97
+#: treatments/models.py:64 treatments/models.py:99
 msgid "form template"
 msgstr "wzór karty"
 
-#: treatments/models.py:63
+#: treatments/models.py:65
 msgid "form templates"
 msgstr "wzory kart"
 
-#: treatments/models.py:101
+#: treatments/models.py:103
 msgid "content"
 msgstr "treść"
 
-#: treatments/models.py:113
+#: treatments/models.py:115 treatments/models.py:171
 msgid "form version"
 msgstr "wersja wzoru"
 
-#: treatments/models.py:114
+#: treatments/models.py:116
 msgid "form versions"
 msgstr "wersje wzorów"
 
-#: treatments/models.py:133
+#: treatments/models.py:135
 msgid "draft"
 msgstr "szkic"
+
+#: treatments/models.py:147
+msgctxt "skin reaction"
+msgid "No reaction"
+msgstr "bez reakcji"
+
+#: treatments/models.py:148
+msgctxt "skin reaction"
+msgid "Slight redness"
+msgstr "lekkie zaczerwienienie"
+
+#: treatments/models.py:149
+msgctxt "skin reaction"
+msgid "Strong redness"
+msgstr "mocne zaczerwienienie"
+
+#: treatments/models.py:150
+msgctxt "skin reaction"
+msgid "Swelling"
+msgstr "obrzęk"
+
+#: treatments/models.py:151
+msgctxt "skin reaction"
+msgid "Other"
+msgstr "inna"
+
+#: treatments/models.py:175
+msgid "products used"
+msgstr "użyte preparaty"
+
+#: treatments/models.py:177
+msgid "skin reaction"
+msgstr "reakcja skóry"
+
+#: treatments/models.py:180
+msgid "for the next time"
+msgstr "na następny raz"
+
+#: treatments/models.py:188
+msgid "treatment record"
+msgstr "zapis zabiegu"
+
+#: treatments/models.py:189
+msgid "treatment records"
+msgstr "zapisy zabiegów"
+
+#: treatments/models.py:193
+#, python-format
+msgid "treatment record #%(number)s"
+msgstr "zapis zabiegu nr %(number)s"
+
+#: treatments/records.py:119
+msgid "Fill in this field."
+msgstr "Uzupełnij to pole."
+
+#: treatments/records.py:122
+#, python-format
+msgid "Enter up to %(limit)s characters."
+msgstr "Wpisz najwyżej %(limit)s znaków."
+
+#: treatments/records.py:165
+msgid "Fill in at least one field."
+msgstr "Uzupełnij przynajmniej jedno pole."
+
+#: treatments/records.py:190
+msgid "This service is no longer on the visit."
+msgstr "Tej usługi nie ma już w wizycie."
+
+#: treatments/records.py:196
+msgid "A visit that did not take place has no treatment record."
+msgstr "Wizyta, która się nie odbyła, nie ma zapisu zabiegu."
+
+#
+#: treatments/records.py:200
+msgid "The treatment can be recorded from the day of the visit."
+msgstr "Zabieg można zapisać od dnia wizyty."
 
 #: treatments/templates.py:39
 #, python-format

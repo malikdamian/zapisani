@@ -1,14 +1,16 @@
 """Consent forms and treatment records (DECISIONS.md, "Consent forms and treatment records")."""
 
-from typing import Any
+from typing import Any, ClassVar, Self
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
+from bookings.models import BookingItem
+from core.history import Change
 from core.models import TenantScopedModel, User
 from services.models import Service
 
@@ -139,3 +141,70 @@ class FormVersion(TenantScopedModel):
         ):
             raise ValueError("A published version cannot be changed.")
         super().save(*args, **kwargs)
+
+
+class SkinReaction(models.TextChoices):
+    NONE = "none", pgettext_lazy("skin reaction", "No reaction")
+    SLIGHT_REDNESS = "slight_redness", pgettext_lazy("skin reaction", "Slight redness")
+    STRONG_REDNESS = "strong_redness", pgettext_lazy("skin reaction", "Strong redness")
+    SWELLING = "swelling", pgettext_lazy("skin reaction", "Swelling")
+    OTHER = "other", pgettext_lazy("skin reaction", "Other")
+
+
+class TreatmentRecord(TenantScopedModel):
+    """What was done in one service of a visit. The client is the visit's, so a merge moves the
+    record too; the visit cannot drop the service or change its client (``bookings.visits``)."""
+
+    item = models.OneToOneField(
+        BookingItem,
+        on_delete=models.PROTECT,
+        related_name="treatment_record",
+        verbose_name=_("visit service"),
+    )
+    # Empty for a service without a record template.
+    form_version = models.ForeignKey(
+        FormVersion,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("form version"),
+    )
+    # The filled-in fields with a copy of their labels and units (``records.clean_values``).
+    values = models.JSONField(_("settings"), default=list, blank=True)
+    products = models.CharField(_("products used"), max_length=500, blank=True, default="")
+    reaction = models.CharField(
+        _("skin reaction"), max_length=20, choices=SkinReaction.choices, blank=True, default=""
+    )
+    notes = models.TextField(_("notes"), max_length=2000, blank=True, default="")
+    next_time = models.CharField(_("for the next time"), max_length=500, blank=True, default="")
+    # Raised with every change; a correction that started from an older one is refused (ADR 008).
+    version = models.PositiveIntegerField(_("version"), default=1)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("item", "form_version", "version")
+    history_custom_fields: ClassVar[tuple[str, ...]] = ("values",)
+
+    class Meta:
+        verbose_name = _("treatment record")
+        verbose_name_plural = _("treatment records")
+        ordering = ["pk"]
+
+    def __str__(self) -> str:
+        return gettext("treatment record #%(number)s") % {"number": self.pk}
+
+    @classmethod
+    def history_custom_changes(cls, old: Self | None, new: Self) -> list[Change]:
+        """Each changed field by its own label."""
+        before = {row["id"]: row for row in old.values} if old else {}
+        after = {row["id"]: row for row in new.values}
+        changes = []
+        for key in dict.fromkeys([*after, *before]):
+            was, now = _shown(before.get(key)), _shown(after.get(key))
+            if was != now:
+                label = (after.get(key) or before[key])["label"]
+                changes.append(Change(f"values.{key}", label, was, now))
+        return changes
+
+
+def _shown(row: dict[str, Any] | None) -> str | None:
+    return " ".join(filter(None, [row["value"], row["unit"]])) if row else None
