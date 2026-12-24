@@ -61,6 +61,7 @@ import { NoShowForm } from './NoShowForm'
 import { PreviousTreatments } from './PreviousTreatments'
 import { PromotionConsent } from './PromotionConsent'
 import { readsVisits } from './refresh'
+import { VisitTreatment } from './treatment/VisitTreatment'
 import { canBook } from './visitForm'
 import { VisitMessages } from './VisitMessages'
 import type { VisitDraft } from './VisitModal'
@@ -279,6 +280,8 @@ export function VisitPanel({
           </Text>
         </Alert>
       )}
+
+      {me.permissions.includes('treatment_records') && <VisitTreatment booking={booking} />}
 
       <Stack gap={8} pt={8} style={{ borderTop: '1px solid var(--mantine-color-gray-2)' }}>
         {items.map((item, index) => {

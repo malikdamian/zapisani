@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 11:32+0100\n"
+"POT-Creation-Date: 2026-12-24 11:39+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -168,7 +168,7 @@ msgstr "źródło"
 msgid "created by"
 msgstr "autor"
 
-#: bookings/models.py:100 treatments/models.py:101 treatments/models.py:182
+#: bookings/models.py:100 treatments/models.py:101 treatments/models.py:184
 msgid "version"
 msgstr "wersja"
 
@@ -989,7 +989,7 @@ msgstr "miejscowość"
 msgid "important information"
 msgstr "ważna informacja"
 
-#: clients/models.py:104 treatments/models.py:179
+#: clients/models.py:104
 msgid "notes"
 msgstr "notatki"
 
@@ -4627,18 +4627,23 @@ msgid "skin reaction"
 msgstr "reakcja skóry"
 
 #: treatments/models.py:180
+msgctxt "treatment"
+msgid "notes"
+msgstr "uwagi"
+
+#: treatments/models.py:182
 msgid "for the next time"
 msgstr "na następny raz"
 
-#: treatments/models.py:188
+#: treatments/models.py:190
 msgid "treatment record"
 msgstr "zapis zabiegu"
 
-#: treatments/models.py:189
+#: treatments/models.py:191
 msgid "treatment records"
 msgstr "zapisy zabiegów"
 
-#: treatments/models.py:193
+#: treatments/models.py:195
 #, python-format
 msgid "treatment record #%(number)s"
 msgstr "zapis zabiegu nr %(number)s"
