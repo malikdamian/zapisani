@@ -93,6 +93,7 @@ class SignedFormSerializer(TenantScopedModelSerializer[SignedForm]):
             "voided_at",
             "voided_by",
             "void_reason",
+            "sealed_until",
         ]
         read_only_fields = fields
 
@@ -122,7 +123,8 @@ class SignedFormViewSet(
     viewsets.GenericViewSet[SignedForm],
 ):
     """Reading covers the visits a person sees and earlier forms of the same clients; deciding
-    and voiding only the visits themselves."""
+    and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+    may remove a client's data."""
 
     queryset = SignedForm.objects.select_related(
         "client__tenant", "handed_over_by", "decided_by", "voided_by"
@@ -134,9 +136,13 @@ class SignedFormViewSet(
         membership = current_membership(self.request)
         visits = visible_visits(membership, Booking.objects.for_tenant(membership.tenant))
         seen = Q(booking__in=visits)
-        if self.request.method in SAFE_METHODS:
+        reading = self.request.method in SAFE_METHODS
+        if reading:
             seen |= Q(client__in=visits.values("client"))
-        return super().get_queryset().filter(seen)
+        forms = super().get_queryset().filter(seen)
+        if reading and membership.has_perm(Perm.REMOVE_CLIENT_DATA):
+            return forms
+        return forms.filter(sealed_at=None)
 
     def get_object(self) -> SignedForm:
         # Every way to one form goes through here, its history too.

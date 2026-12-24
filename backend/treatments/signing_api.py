@@ -80,7 +80,7 @@ class SignedRowSerializer(TenantScopedModelSerializer[SignedForm]):
 
     class Meta:
         model = SignedForm
-        fields = ["id", "name", "signed_at", "needs_check", "decision"]
+        fields = ["id", "name", "signed_at", "needs_check", "decision", "sealed_until"]
         read_only_fields = fields
 
 

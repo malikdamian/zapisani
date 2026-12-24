@@ -325,6 +325,9 @@ def test_an_open_visit_stops_the_removal(owner, zofia, salon, start, state):
         **state,
         "unused_vouchers": ["HERS"],
         "active_packages": ["Laser łydki"],
+        "sealed_forms": 0,
+        "sealed_until": None,
+        "birth_date_needed": False,
     }
     assert remove(owner, zofia).status_code == 400
 

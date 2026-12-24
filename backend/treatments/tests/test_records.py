@@ -359,16 +359,12 @@ class TestTheVisitKeepsItsRecord:
         assert "client" in response.json()
 
 
-def test_removing_a_client_clears_the_records_and_their_history(
+def test_removing_a_client_deletes_the_records_and_their_history(
     owner, laser_template, natalia, add_visit, add_record
 ):
-    record = add_record(
-        add_visit(40), **legs(), products="żel", reaction="swelling", notes="a", next_time="b"
-    )
+    record = add_record(add_visit(40), **legs(), products="żel", notes="a")
 
     remove_client_data(natalia, requested_on=timezone.localdate(), user=owner.user)
 
-    saved = TreatmentRecord.objects.get(pk=record["id"])
-    for row in (saved, *TreatmentRecord.history.filter(id=saved.pk)):
-        assert row.values == []
-        assert (row.products, row.reaction, row.notes, row.next_time) == ("", "", "", "")
+    assert not TreatmentRecord.objects.filter(pk=record["id"]).exists()
+    assert not TreatmentRecord.history.filter(id=record["id"]).exists()

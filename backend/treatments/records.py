@@ -13,7 +13,6 @@ from rest_framework.exceptions import ValidationError
 
 from bookings.models import ACTIVE_STATUSES, Booking, BookingItem
 from bookings.visits import visit_day
-from clients.removal import Person, clear, on_removal
 from core.models import Tenant
 from finance.recurring import tenant_today
 
@@ -232,15 +231,3 @@ def product_suggestions(tenant: Tenant) -> list[str]:
 
 def split_products(text: str) -> list[str]:
     return [name for name in (part.strip() for part in text.split(",")) if name]
-
-
-@on_removal
-def clear_records(person: Person) -> None:
-    clear(
-        TreatmentRecord.objects.filter(item__booking__client__in=person.ids),
-        values=[],
-        products="",
-        reaction="",
-        notes="",
-        next_time="",
-    )

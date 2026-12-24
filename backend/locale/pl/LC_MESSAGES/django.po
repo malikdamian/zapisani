@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 12:39+0100\n"
+"POT-Creation-Date: 2026-12-24 12:46+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -128,7 +128,8 @@ msgstr "blokada w kalendarzu"
 #: bookings/models.py:69 bookings/models.py:237 clients/models.py:174
 #: clients/models.py:269 clients/models.py:299 clients/models.py:330
 #: messaging/models.py:291 sales/models.py:93 sales/models.py:529
-#: treatments/models.py:315 treatments/models.py:430 treatments/models.py:476
+#: treatments/models.py:315 treatments/models.py:434 treatments/models.py:480
+#: treatments/models.py:501
 msgid "client"
 msgstr "klientka"
 
@@ -179,7 +180,7 @@ msgstr "zapisano mimo"
 
 #: bookings/models.py:114 bookings/models.py:160 bookings/models.py:273
 #: bookings/models.py:323 messaging/models.py:299 sales/models.py:85
-#: treatments/models.py:242 treatments/models.py:312 treatments/models.py:456
+#: treatments/models.py:242 treatments/models.py:312 treatments/models.py:460
 msgid "visit"
 msgstr "wizyta"
 
@@ -620,7 +621,7 @@ msgstr "Tag o tej nazwie już istnieje."
 msgid "Enter 9 digits or a number with the country code, e.g. +48 601 234 567."
 msgstr "Podaj 9 cyfr albo numer z kierunkowym kraju, np. +48 601 234 567."
 
-#: clients/api.py:290 clients/api.py:490
+#: clients/api.py:290 clients/api.py:497
 msgid "This tag is archived."
 msgstr "Ten tag jest zarchiwizowany."
 
@@ -645,7 +646,7 @@ msgid "A client cannot refer herself."
 msgstr "Klientka nie może polecić samej siebie."
 
 #
-#: clients/api.py:324 clients/merge.py:123 clients/removal.py:188
+#: clients/api.py:324 clients/merge.py:123 clients/removal.py:204
 msgid "This client was merged into another one."
 msgstr "Ta klientka została połączona z inną."
 
@@ -663,34 +664,36 @@ msgid "Choose another client."
 msgstr "Wybierz inną klientkę."
 
 #
-#: clients/api.py:444
+#: clients/api.py:451
 msgid "This is not the client's name."
 msgstr "To nie jest nazwisko tej klientki."
 
-#: clients/api.py:449
+#: clients/api.py:456
 msgid "This day is in the future."
 msgstr "Ten dzień jest w przyszłości."
 
 #
-#: clients/api.py:488
+#: clients/api.py:495
 msgid "Choose the tag."
 msgstr "Wybierz tag."
 
-#: clients/api.py:538
+#: clients/api.py:545
 msgid "Some of the clients do not exist."
 msgstr "Niektóre klientki nie istnieją."
 
-#: clients/api.py:541
+#: clients/api.py:548
 msgid "The data of some of the clients was removed."
 msgstr "Dane niektórych z tych klientek zostały usunięte."
 
-#: clients/api.py:545
+#: clients/api.py:552
 msgid "Merged clients cannot be restored."
 msgstr "Połączonych klientek nie można przywrócić."
 
-#: clients/api.py:631
+#: clients/api.py:638
 msgid "The copy has health data. Ask someone who may open the client's forms."
-msgstr "Kopia zawiera dane o zdrowiu. Poproś osobę, która może otwierać karty klientki."
+msgstr ""
+"Kopia zawiera dane o zdrowiu. Poproś osobę, która może otwierać karty "
+"klientki."
 
 #: clients/bm_import.py:101 services/price_import.py:66
 msgid "skipped"
@@ -1136,7 +1139,7 @@ msgstr "udzielona"
 msgid "recorded at"
 msgstr "data zapisu"
 
-#: clients/models.py:282 treatments/models.py:480
+#: clients/models.py:282 treatments/models.py:484
 msgid "recorded by"
 msgstr "kto zapisał"
 
@@ -1176,19 +1179,25 @@ msgstr "nie duplikat"
 msgid "not duplicates"
 msgstr "nie duplikaty"
 
-#: clients/removal.py:130
+#: clients/removal.py:134
 msgid "The client has a planned visit. Cancel it first."
 msgstr "Klientka ma zaplanowaną wizytę. Najpierw ją odwołaj."
 
-#: clients/removal.py:132
+#: clients/removal.py:136
 msgid "The client has a visit to check out. Close it first."
 msgstr "Klientka ma wizytę do rozliczenia. Najpierw ją zamknij."
 
-#: clients/removal.py:186
+#: clients/removal.py:140
+msgid ""
+"The client signed a form when she was under 18. Enter her full birth date "
+"first: it says how long the form is kept."
+msgstr "Klientka podpisała kartę przed ukończeniem 18 lat. Najpierw wpisz jej pełną datę urodzenia: od niej zależy, jak długo przechowujemy kartę."
+
+#: clients/removal.py:202
 msgid "This client's data was already removed."
 msgstr "Dane tej klientki są już usunięte."
 
-#: clients/removal.py:241
+#: clients/removal.py:257
 msgid "Removed client"
 msgstr "Klientka usunięta"
 
@@ -2656,7 +2665,7 @@ msgstr "Pominięte ręcznie."
 
 #: payroll/api.py:156 scheduling/shifts_api.py:194
 #: scheduling/time_off_api.py:150 staff/commission_api.py:93
-#: treatments/records.py:108 treatments/records.py:113
+#: treatments/records.py:107 treatments/records.py:112
 msgid "Enter a number."
 msgstr "Podaj liczbę."
 
@@ -2693,7 +2702,7 @@ msgid "B2B"
 msgstr "B2B"
 
 #: payroll/models.py:33 payroll/models.py:183 scheduling/models.py:92
-#: scheduling/models.py:136 staff/models.py:138 treatments/models.py:424
+#: scheduling/models.py:136 staff/models.py:138 treatments/models.py:428
 msgid "person"
 msgstr "osoba"
 
@@ -4500,7 +4509,7 @@ msgid "There can be up to %(limit)s items."
 msgstr "Lista może mieć do %(limit)s pozycji."
 
 #
-#: treatments/blocks.py:128 treatments/blocks.py:135 treatments/records.py:115
+#: treatments/blocks.py:128 treatments/blocks.py:135 treatments/records.py:114
 msgid "Choose one of the options."
 msgstr "Wybierz jedną z opcji."
 
@@ -4584,7 +4593,7 @@ msgstr "Dodaj co najmniej jedno wymagane oświadczenie."
 msgid "Add at least one field."
 msgstr "Dodaj co najmniej jedno pole."
 
-#: treatments/client_api.py:118
+#: treatments/client_api.py:119
 msgid "The date cannot be in the future."
 msgstr "Data nie może być z przyszłości."
 
@@ -4699,11 +4708,11 @@ msgstr "uwagi"
 msgid "for the next time"
 msgstr "na następny raz"
 
-#: treatments/models.py:197 treatments/models.py:448
+#: treatments/models.py:197 treatments/models.py:452
 msgid "treatment record"
 msgstr "zapis zabiegu"
 
-#: treatments/models.py:198
+#: treatments/models.py:198 treatments/models.py:504
 msgid "treatment records"
 msgstr "zapisy zabiegów"
 
@@ -4856,88 +4865,117 @@ msgstr "decyzja"
 msgid "note to the decision"
 msgstr "notatka do decyzji"
 
-#: treatments/models.py:393 treatments/models.py:440
+#
+#: treatments/models.py:381
+msgid "sealed at"
+msgstr "zamknięta dnia"
+
+#: treatments/models.py:382
+msgid "kept until"
+msgstr "przechowywana do"
+
+#: treatments/models.py:397 treatments/models.py:444
 msgid "signed form"
 msgstr "podpisana karta"
 
-#: treatments/models.py:394
+#: treatments/models.py:398 treatments/models.py:503
 msgid "signed forms"
 msgstr "podpisane karty"
 
-#: treatments/models.py:412
+#: treatments/models.py:416
 msgctxt "access"
 msgid "Signed form"
 msgstr "Karta"
 
-#: treatments/models.py:413
+#: treatments/models.py:417
 msgctxt "access"
 msgid "PDF of a signed form"
 msgstr "PDF karty"
 
-#: treatments/models.py:414
+#: treatments/models.py:418
 msgctxt "access"
 msgid "Treatment record"
 msgstr "Zapis zabiegu"
 
-#: treatments/models.py:416
+#: treatments/models.py:420
 msgctxt "access"
 msgid "Treatment records in a visit"
 msgstr "Zapisy zabiegów w wizycie"
 
-#: treatments/models.py:417
+#: treatments/models.py:421
 msgctxt "access"
 msgid "Copy of the client's data"
 msgstr "Kopia danych klientki"
 
-#: treatments/models.py:432
+#: treatments/models.py:436
 msgid "what was opened"
 msgstr "co otwarto"
 
-#: treatments/models.py:460
+#: treatments/models.py:464
 msgid "opening of health data"
 msgstr "otwarcie danych o zdrowiu"
 
-#: treatments/models.py:461
+#: treatments/models.py:465
 msgid "openings of health data"
 msgstr "otwarcia danych o zdrowiu"
 
-#: treatments/models.py:478
+#: treatments/models.py:482
 msgid "withdrawn on"
 msgstr "wycofana dnia"
 
-#: treatments/models.py:484
+#: treatments/models.py:488
 msgid "withdrawn consent to store health information"
 msgstr "wycofana zgoda na przechowywanie informacji o zdrowiu"
 
-#: treatments/models.py:485
+#: treatments/models.py:489
 msgid "withdrawn consents to store health information"
 msgstr "wycofane zgody na przechowywanie informacji o zdrowiu"
 
-#: treatments/records.py:101
+#: treatments/models.py:505
+msgid "deleted at"
+msgstr "usunięto"
+
+#: treatments/models.py:512
+msgid "deleted by"
+msgstr "usunął(-ęła)"
+
+#: treatments/models.py:516
+msgid "deletion of health data"
+msgstr "usunięcie danych o zdrowiu"
+
+#: treatments/models.py:517
+msgid "deletions of health data"
+msgstr "usunięcia danych o zdrowiu"
+
+#: treatments/records.py:100
 msgid "Fill in this field."
 msgstr "Uzupełnij to pole."
 
-#: treatments/records.py:104
+#: treatments/records.py:103
 #, python-format
 msgid "Enter up to %(limit)s characters."
 msgstr "Wpisz najwyżej %(limit)s znaków."
 
-#: treatments/records.py:147
+#: treatments/records.py:146
 msgid "Fill in at least one field."
 msgstr "Uzupełnij przynajmniej jedno pole."
 
-#: treatments/records.py:172
+#: treatments/records.py:171
 msgid "This service is no longer on the visit."
 msgstr "Tej usługi nie ma już w wizycie."
 
-#: treatments/records.py:178
+#: treatments/records.py:177
 msgid "A visit that did not take place has no treatment record."
 msgstr "Wizyta, która się nie odbyła, nie ma zapisu zabiegu."
 
 #
-#: treatments/records.py:182
+#: treatments/records.py:181
 msgid "The treatment can be recorded from the day of the visit."
 msgstr "Zabieg można zapisać od dnia wizyty."
+
+#: treatments/retention.py:195
+msgid "Nothing of this client is past its time."
+msgstr "Żadnej karcie ani zapisowi tej klientki nie minął jeszcze czas przechowywania."
 
 #: treatments/signed_forms.py:226
 msgid "The signature is too large. Clear it and sign again."

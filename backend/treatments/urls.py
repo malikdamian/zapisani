@@ -3,6 +3,7 @@ from rest_framework.routers import SimpleRouter
 
 from .client_api import AccessLogViewSet, ClientTreatmentsViewSet, HealthConsentViewSet
 from .records_api import TreatmentRecordViewSet
+from .retention_api import RetentionViewSet
 from .signed_forms_api import SignedFormViewSet
 from .signing_api import SigningViewSet, VisitFormsViewSet
 from .templates_api import FormTemplateViewSet, TreatmentSettingsViewSet
@@ -17,6 +18,11 @@ urlpatterns = [
         "treatments/settings/",
         TreatmentSettingsViewSet.as_view({"get": "show", "patch": "change"}),
         name="treatment-settings",
+    ),
+    path(
+        "treatments/retention/",
+        RetentionViewSet.as_view({"get": "show", "post": "erase"}),
+        name="treatment-retention",
     ),
     path(
         "bookings/<int:pk>/forms/", VisitFormsViewSet.as_view({"get": "show"}), name="visit-forms"

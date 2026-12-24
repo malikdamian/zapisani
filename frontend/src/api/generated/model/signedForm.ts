@@ -40,4 +40,6 @@ export interface SignedForm {
   /** @nullable */
   readonly voided_by: string | null
   readonly void_reason: string
+  /** @nullable */
+  readonly sealed_until: string | null
 }

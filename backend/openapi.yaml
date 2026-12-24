@@ -7566,7 +7566,8 @@ paths:
       operationId: signed_forms_retrieve
       description: |-
         Reading covers the visits a person sees and earlier forms of the same clients; deciding
-        and voiding only the visits themselves.
+        and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+        may remove a client's data.
       parameters:
       - in: path
         name: id
@@ -7625,7 +7626,8 @@ paths:
       operationId: signed_forms_history_list
       description: |-
         Reading covers the visits a person sees and earlier forms of the same clients; deciding
-        and voiding only the visits themselves.
+        and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
+        may remove a client's data.
       parameters:
       - in: path
         name: id
@@ -8656,6 +8658,49 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/ItemRecords'
+          description: ''
+  /api/treatments/retention/:
+    get:
+      operationId: treatments_retention_retrieve
+      description: '``treatments/retention/``.'
+      tags:
+      - treatments
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Retention'
+          description: ''
+    post:
+      operationId: treatments_retention_erase
+      description: |-
+        Deletes one client's forms and records that are past their time, with the files and
+        the change history. What is still inside the time stays.
+      tags:
+      - treatments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EraseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EraseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EraseRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Retention'
           description: ''
   /api/treatments/settings/:
     get:
@@ -11359,12 +11404,19 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        sealed_until:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Kept until
       required:
       - booking
       - decision
       - id
       - name
       - needs_check
+      - sealed_until
       - signed_at
       - signed_on
       - voided_at
@@ -12810,6 +12862,16 @@ components:
       required:
       - reason
       - refund
+    EraseRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        client:
+          type: integer
+      required:
+      - client
     Expense:
       type: object
       description: |-
@@ -15994,6 +16056,39 @@ components:
       description: |-
         * `pending` - Pending
         * `skipped` - Skipped
+    PastRetention:
+      type: object
+      properties:
+        client:
+          type: integer
+        name:
+          type: string
+        data_removed:
+          type: boolean
+          readOnly: true
+          description: She asked to remove her data; these forms were sealed until
+            now.
+        last_visit_on:
+          type: string
+          format: date
+          nullable: true
+        forms:
+          type: integer
+          description: How many are past their time.
+        records:
+          type: integer
+        birth_date_needed:
+          type: boolean
+          description: She signed as a minor. Some may have to stay until her 20th
+            birthday, so the card needs her full birth date first.
+      required:
+      - birth_date_needed
+      - client
+      - data_removed
+      - forms
+      - last_visit_on
+      - name
+      - records
     PatchedBlockKindRequest:
       type: object
       description: |-
@@ -18802,9 +18897,23 @@ components:
             type: string
           description: 'Names of karnety with treatments left: a warning, nobody will
             find them by her name.'
+        sealed_forms:
+          type: integer
+          description: 'Signed forms still inside the retention time: they stay, sealed.'
+        sealed_until:
+          type: string
+          format: date
+          nullable: true
+        birth_date_needed:
+          type: boolean
+          description: 'It stops the removal: she signed as a minor and the card has
+            no birthday.'
       required:
       - active_packages
+      - birth_date_needed
       - planned_visits
+      - sealed_forms
+      - sealed_until
       - unused_vouchers
       - visits_to_check_out
     Rendered:
@@ -18832,6 +18941,21 @@ components:
       description: |-
         * `month` - Month
         * `year` - Year
+    Retention:
+      type: object
+      properties:
+        due:
+          type: array
+          items:
+            $ref: '#/components/schemas/PastRetention'
+        withdrawn:
+          type: array
+          items:
+            $ref: '#/components/schemas/WithdrawnConsent'
+          description: Clients who took the consent back and still have forms or records.
+      required:
+      - due
+      - withdrawn
     ReturnDecision:
       type: object
       description: |-
@@ -20458,6 +20582,12 @@ components:
           type: string
           readOnly: true
           title: Reason for voiding
+        sealed_until:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Kept until
       required:
       - booking
       - content
@@ -20474,6 +20604,7 @@ components:
       - is_minor
       - needs_check
       - previous
+      - sealed_until
       - signed_at
       - signed_on
       - void_reason
@@ -20501,11 +20632,18 @@ components:
           allOf:
           - $ref: '#/components/schemas/TreatmentDecisionEnum'
           readOnly: true
+        sealed_until:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+          title: Kept until
       required:
       - decision
       - id
       - name
       - needs_check
+      - sealed_until
       - signed_at
     SigningModeEnum:
       enum:
@@ -22542,6 +22680,20 @@ components:
           type: string
           format: date
       required:
+      - withdrawn_on
+    WithdrawnConsent:
+      type: object
+      properties:
+        client:
+          type: integer
+        name:
+          type: string
+        withdrawn_on:
+          type: string
+          format: date
+      required:
+      - client
+      - name
       - withdrawn_on
     WorkShift:
       type: object

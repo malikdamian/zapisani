@@ -7,4 +7,4 @@ class TreatmentsConfig(AppConfig):
 
     def ready(self) -> None:
         # Registers the hooks for merging clients and for removing a client's data.
-        from . import access, records, signed_forms  # noqa: F401
+        from . import access, retention, signed_forms  # noqa: F401

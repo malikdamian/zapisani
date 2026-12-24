@@ -19,4 +19,6 @@ export interface ClientFormRow {
   readonly decision: TreatmentDecisionEnum
   /** @nullable */
   readonly voided_at: string | null
+  /** @nullable */
+  readonly sealed_until: string | null
 }

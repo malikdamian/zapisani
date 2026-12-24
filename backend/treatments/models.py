@@ -300,7 +300,7 @@ def signature_path(form: SignedForm, filename: str) -> str:
 
 class SignedForm(TenantScopedModel):
     """A form as the client signed it. A database trigger (migration 0005) refuses to change it:
-    only voiding, the decision, a merge of clients and the PDF may still be written."""
+    only voiding, the decision, a merge of clients, sealing and the PDF may still be written."""
 
     signing = models.ForeignKey(
         SigningSession,
@@ -376,6 +376,10 @@ class SignedForm(TenantScopedModel):
         verbose_name=_("decided by"),
     )
     decided_at = models.DateTimeField(_("decided at"), null=True, blank=True)
+    # The client asked to remove her data inside the retention time: only whoever answers for
+    # removing data opens the form, and it is deleted after this day (``retention``).
+    sealed_at = models.DateTimeField(_("sealed at"), null=True, blank=True)
+    sealed_until = models.DateField(_("kept until"), null=True, blank=True)
 
     history_hidden_fields: ClassVar[tuple[str, ...]] = (
         "content",
@@ -405,7 +409,7 @@ class SignedForm(TenantScopedModel):
 
     @property
     def needs_check(self) -> bool:
-        return bool(self.flags) and not self.decision
+        return bool(self.flags) and not self.decision and self.sealed_at is None
 
 
 class AccessKind(models.TextChoices):
@@ -487,3 +491,31 @@ class HealthConsentWithdrawal(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"#{self.client_id}, {self.withdrawn_on:%d.%m.%Y}"
+
+
+class HealthDataErasure(TenantScopedModel):
+    """The log of forms and records deleted after their time: only ids, to delete them again after
+    a restored backup."""
+
+    client = models.ForeignKey(
+        Client, on_delete=models.PROTECT, related_name="+", verbose_name=_("client")
+    )
+    forms = models.JSONField(_("signed forms"), default=list)
+    records = models.JSONField(_("treatment records"), default=list)
+    erased_at = models.DateTimeField(_("deleted at"))
+    erased_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("deleted by"),
+    )
+
+    class Meta:
+        verbose_name = _("deletion of health data")
+        verbose_name_plural = _("deletions of health data")
+        ordering = ["-erased_at", "-pk"]
+
+    def __str__(self) -> str:
+        return f"#{self.client_id}, {self.erased_at:%d.%m.%Y}"
