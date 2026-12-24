@@ -133,6 +133,12 @@ class MessagingSettings(TenantScopedModel):
         default=14,
         validators=[MaxValueValidator(365)],
     )
+    # How long before her return date a client is on the list "Czas na wizytę".
+    return_lead_days = models.PositiveSmallIntegerField(
+        _("days before the next visit is due"),
+        default=7,
+        validators=[MaxValueValidator(28)],
+    )
     quiet_hours_start = models.TimeField(_("quiet hours from"), default=dt.time(21))
     quiet_hours_end = models.TimeField(_("quiet hours until"), default=dt.time(8))
     strip_diacritics = models.BooleanField(_("send SMS without Polish letters"), default=True)

@@ -38,6 +38,11 @@ export interface PatchedMessagingSettingsRequest {
    * @maximum 365
    */
   campaign_min_days?: number
+  /**
+   * @minimum 0
+   * @maximum 28
+   */
+  return_lead_days?: number
   quiet_hours_start?: string
   quiet_hours_end?: string
   strip_diacritics?: boolean
