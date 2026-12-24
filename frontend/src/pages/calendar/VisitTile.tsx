@@ -38,7 +38,7 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
     client.phone && formatPhone(client.phone),
     details && status,
     ...event.icons
-      .filter((icon) => icon === 'overdue' || icon === 'firstVisit')
+      .filter((icon) => icon === 'overdue' || icon === 'firstVisit' || icon.startsWith('form'))
       .map((icon) => t(`calendar.icons.${icon}`)),
     booking.note && t('calendar.noteTip', { note: booking.note }),
   ]

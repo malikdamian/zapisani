@@ -56,6 +56,7 @@ import { noShowOffers } from '../packages/outlook'
 import { CheckoutModal } from '../sales/CheckoutModal'
 import { isActive, staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
+import { VisitForms } from './forms/VisitForms'
 import { ItemPrice } from './ItemPrice'
 import { NoShowForm } from './NoShowForm'
 import { PreviousTreatments } from './PreviousTreatments'
@@ -280,6 +281,8 @@ export function VisitPanel({
           </Text>
         </Alert>
       )}
+
+      {booking.form_state && <VisitForms booking={booking} />}
 
       {me.permissions.includes('treatment_records') && <VisitTreatment booking={booking} />}
 
