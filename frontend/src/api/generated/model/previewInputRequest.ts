@@ -5,8 +5,21 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ConsentChannelEnum } from './consentChannelEnum'
+import type { PreviewInputRequestKind } from './previewInputRequestKind'
 
 export interface PreviewInputRequest {
+  /**
+   * The template's kind: return_visit has fewer variables and a fixed last line.
+   *
+   * * `reminder` - Reminder
+   * * `after_visit` - After the visit
+   * * `moved` - Moved visit
+   * * `cancelled` - Cancelled visit
+   * * `confirmation` - Confirmation
+   * * `freed_time` - Freed time
+   * * `return_visit` - Time for the next visit
+   */
+  kind?: (typeof PreviewInputRequestKind)[keyof typeof PreviewInputRequestKind]
   channel: ConsentChannelEnum
   subject?: string
   text: string

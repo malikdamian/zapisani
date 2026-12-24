@@ -12,6 +12,7 @@
  * * `cancelled` - Cancelled visit
  * * `confirmation` - Confirmation
  * * `freed_time` - Freed time
+ * * `return_visit` - Time for the next visit
  */
 export type MessageTemplateKindEnum =
   (typeof MessageTemplateKindEnum)[keyof typeof MessageTemplateKindEnum]
@@ -23,4 +24,5 @@ export const MessageTemplateKindEnum = {
   cancelled: 'cancelled',
   confirmation: 'confirmation',
   freed_time: 'freed_time',
+  return_visit: 'return_visit',
 } as const

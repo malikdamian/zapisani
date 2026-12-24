@@ -5,6 +5,6 @@
  * OpenAPI spec version: 0.1.0
  */
 import { BlankEnum } from './blankEnum'
-import { MessageTemplateKindEnum } from './messageTemplateKindEnum'
+import { TemplateEnum } from './templateEnum'
 
-export const SendPreviewInputRequestTemplate = { ...MessageTemplateKindEnum, ...BlankEnum } as const
+export const SendPreviewInputRequestTemplate = { ...TemplateEnum, ...BlankEnum } as const

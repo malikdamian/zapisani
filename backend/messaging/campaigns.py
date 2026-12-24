@@ -23,12 +23,12 @@ from clients.visits import with_visit_dates
 from core.models import Tenant
 
 from .models import (
+    PROMOTION_KINDS,
     AudienceMode,
     Campaign,
     CampaignStatus,
     Channel,
     Message,
-    MessageKind,
     MessageStatus,
     MessagingSettings,
 )
@@ -37,7 +37,8 @@ from .rendering import SAMPLE_VISIT, empty_variables, render, salon_values
 from .sms_text import SmsCount, count_sms, sms_text
 from .templates import messaging_settings
 
-# Every campaign ends with it: the client must know how to resign.
+# Every campaign and invitation to the next visit ends with it: the client must know how to
+# resign.
 RESIGNATION = "Rezygnacja: {telefon_salonu}"
 # Messages that reached the client or still will; the others do not count towards the limit.
 REACHING_STATUSES = (
@@ -117,15 +118,17 @@ def matching_clients(tenant: Tenant, audience: Audience, now: dt.datetime) -> Qu
     return clients
 
 
-def recent_campaigns(tenant: Tenant, planned: dt.datetime, min_days: int) -> dict[int, dt.datetime]:
-    """Clients with another campaign closer than ``min_days`` to ``planned``, before or after it,
-    and when that one goes."""
+def recent_promotions(
+    tenant: Tenant, planned: dt.datetime, min_days: int
+) -> dict[int, dt.datetime]:
+    """Clients with another campaign, or an invitation to the next visit, closer than ``min_days``
+    to ``planned``, before or after it, and when that one goes."""
     if not min_days:
         return {}
     window = dt.timedelta(days=min_days)
     return dict(
         Message.objects.for_tenant(tenant)
-        .filter(kind=MessageKind.CAMPAIGN, status__in=REACHING_STATUSES)
+        .filter(kind__in=PROMOTION_KINDS, status__in=REACHING_STATUSES)
         .annotate(moment=Coalesce("sent_at", "due_at"))
         .filter(moment__gt=planned - window, moment__lt=planned + window)
         .order_by()
@@ -187,7 +190,7 @@ def plan_campaign(
     now = now or timezone.now()
     settings = messaging_settings(tenant)
     salon = salon_values(tenant, settings)
-    recent = recent_campaigns(tenant, send_at or now, settings.campaign_min_days)
+    recent = recent_promotions(tenant, send_at or now, settings.campaign_min_days)
     picked = audience.mode == AudienceMode.PICKED
     full_text = campaign_text(text)
     phones: set[str] = set()

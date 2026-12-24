@@ -17,4 +17,5 @@ export const MessagingMessagesListKindItem = {
   manual: 'manual',
   moved: 'moved',
   reminder: 'reminder',
+  return_visit: 'return_visit',
 } as const

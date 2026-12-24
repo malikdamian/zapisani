@@ -26,9 +26,17 @@ from core.api import (
 from core.models import Perm
 from core.permissions import HasPerm, current_membership
 
-from .models import Channel, MessageTemplate, MessagingSettings
+from .campaigns import campaign_text
+from .models import (
+    TEMPLATE_KIND_CHOICES,
+    Channel,
+    MessageKind,
+    MessageTemplate,
+    MessagingSettings,
+)
 from .providers import Sms, SmsError, email_sender, get_sms_provider, send_email
 from .rendering import (
+    RETURN_VARIABLES,
     VARIABLES,
     email_body,
     empty_variables,
@@ -57,6 +65,15 @@ def check_variables(*texts: str, allowed: Collection[str] = VARIABLES) -> None:
         )
 
 
+def variables_of(kind: str) -> Collection[str]:
+    return RETURN_VARIABLES if kind == MessageKind.RETURN_VISIT else VARIABLES
+
+
+def full_text(kind: str, text: str) -> str:
+    """A template's text as it goes: with the line about resigning where the app adds it."""
+    return campaign_text(text) if kind == MessageKind.RETURN_VISIT else text
+
+
 class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]):
     email_sender = serializers.SerializerMethodField(
         help_text="The From of e-mails: the sender name (or the salon's) on the server's address."
@@ -77,6 +94,8 @@ class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]
             "automatic_confirmations",
             "campaign_min_days",
             "return_lead_days",
+            "return_enabled",
+            "return_send_time",
             "quiet_hours_start",
             "quiet_hours_end",
             "strip_diacritics",
@@ -146,7 +165,7 @@ class MessageTemplateSerializer(TenantScopedModelSerializer[MessageTemplate]):
         if not text.strip():
             raise serializers.ValidationError({"text": _("A template cannot be empty.")})
         try:
-            check_variables(subject, text)
+            check_variables(subject, text, allowed=variables_of(template.kind if template else ""))
         except serializers.ValidationError as error:
             raise serializers.ValidationError({"text": error.detail}) from None
         return attrs
@@ -169,13 +188,20 @@ class RenderedSerializer(serializers.Serializer[dict[str, Any]]):
 
 
 class PreviewInputSerializer(serializers.Serializer[None]):
+    kind = serializers.ChoiceField(
+        choices=TEMPLATE_KIND_CHOICES,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="The template's kind: return_visit has fewer variables and a fixed last line.",
+    )
     channel = serializers.ChoiceField(choices=Channel.choices)
     subject = serializers.CharField(required=False, allow_blank=True, default="")
     text = serializers.CharField(allow_blank=True, trim_whitespace=False)
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         try:
-            check_variables(attrs["subject"], attrs["text"])
+            check_variables(attrs["subject"], attrs["text"], allowed=variables_of(attrs["kind"]))
         except serializers.ValidationError as error:
             raise serializers.ValidationError({"text": error.detail}) from None
         return attrs
@@ -238,10 +264,13 @@ class MessageTemplateViewSet(
         tenant = current_membership(request).tenant
         settings = messaging_settings(tenant)
         given = data.validated_data
-        texts = given["channel"], given["subject"], given["text"]
+        kind = given["kind"]
+        texts = given["channel"], given["subject"], full_text(kind, given["text"])
+        # An invitation is about one service.
+        services = 1 if kind == MessageKind.RETURN_VISIT else 2
         preview = {
             "sample": rendered(settings, *texts, sample_values(tenant, settings)),
-            "longest": rendered(settings, *texts, longest_values(tenant, settings)),
+            "longest": rendered(settings, *texts, longest_values(tenant, settings, services)),
         }
         return Response(PreviewSerializer(preview).data)
 
@@ -326,6 +355,9 @@ def checked_phone(value: str) -> str:
 
 
 class TestMessageInputSerializer(serializers.Serializer[None]):
+    kind = serializers.ChoiceField(
+        choices=TEMPLATE_KIND_CHOICES, required=False, allow_blank=True, default=""
+    )
     channel = serializers.ChoiceField(choices=Channel.choices)
     subject = serializers.CharField(required=False, allow_blank=True, default="")
     text = serializers.CharField(required=False, allow_blank=True, default="")
@@ -335,7 +367,7 @@ class TestMessageInputSerializer(serializers.Serializer[None]):
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         try:
-            check_variables(attrs["subject"], attrs["text"])
+            check_variables(attrs["subject"], attrs["text"], allowed=variables_of(attrs["kind"]))
         except serializers.ValidationError as error:
             raise serializers.ValidationError({"text": error.detail}) from None
         if attrs["channel"] == Channel.SMS:
@@ -389,7 +421,7 @@ class MessagingTestView(APIView):
         tenant = membership.tenant
         settings = messaging_settings(tenant)
         values = sample_values(tenant, settings)
-        text = given["text"] or TEST_TEXT
+        text = full_text(given["kind"], given["text"] or TEST_TEXT)
         if empty := empty_variables(values, given["subject"], text):
             raise serializers.ValidationError({"text": [empty_variables_text(empty)]})
         if given["channel"] == Channel.SMS:
