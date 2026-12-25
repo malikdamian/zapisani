@@ -64,6 +64,7 @@ import { PromotionConsent } from './PromotionConsent'
 import { readsVisits } from './refresh'
 import { VisitTreatment } from './treatment/VisitTreatment'
 import { canBook } from './visitForm'
+import { VisitCareSection } from './VisitCareSection'
 import { VisitMessages } from './VisitMessages'
 import type { VisitDraft } from './VisitModal'
 import { draftAfterCancelling, type FreedTime, freedTimes } from './waitlist/freed'
@@ -570,6 +571,7 @@ export function VisitPanel({
 
       {error && <Alert color="red">{error}</Alert>}
 
+      {details && <VisitCareSection booking={booking} />}
       {details && <VisitMessages booking={booking} />}
       <WaitlistModal draft={waitlist} onClose={() => setWaitlist(null)} />
 

@@ -284,8 +284,12 @@ def checkout_thanks(booking: Booking) -> CheckoutThanks:
     if end is None:
         return CheckoutThanks(offered=True)
     zone = ZoneInfo(booking.tenant.time_zone)
+    due_at = planned_time(end, now, settings, zone)
+    if due_at is None:
+        # Closed too late: it does not go, so there is nothing to choose.
+        return CheckoutThanks(offered=False)
     return CheckoutThanks(
         offered=True,
-        due_at=planned_time(end, now, settings, zone),
+        due_at=due_at,
         due_at_with_care=planned_time(end, now, settings, zone, after_care=True),
     )

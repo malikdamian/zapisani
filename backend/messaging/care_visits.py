@@ -7,7 +7,7 @@ built with it. "Pomiń" writes a skipped row for all of them, so nothing creates
 
 import datetime as dt
 from collections import defaultdict
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from zoneinfo import ZoneInfo
 
@@ -17,7 +17,9 @@ from django.utils.translation import gettext as _
 from rest_framework.exceptions import ValidationError
 
 from bookings.models import Booking, BookingItem
-from core.models import User
+from clients.models import Client
+from core.models import Tenant, User
+from services.models import Service
 
 from .care import in_order
 from .closed_visits import (
@@ -57,7 +59,15 @@ from .outbox import (
     write_message,
 )
 from .recipients import Skip
-from .rendering import empty_variables, render, visit_values
+from .rendering import (
+    date_text,
+    empty_variables,
+    joined,
+    render,
+    salon_values,
+    time_text,
+    visit_values,
+)
 from .templates import messaging_settings
 
 # Someone who books after the usual time gets the message a little later, not during the call.
@@ -74,11 +84,16 @@ class Advice:
 
 
 def advice_of(bookings: Collection[Booking]) -> dict[int, list[Advice]]:
-    """The approved and active advice for each visit; two services of one set give it once."""
+    """The approved and active advice for each visit."""
     services: defaultdict[int, set[int]] = defaultdict(set)
     items = BookingItem.objects.filter(booking__in=bookings).values_list("booking_id", "service_id")
     for booking_id, service_id in items:
         services[booking_id].add(service_id)
+    return advice_for_services(services)
+
+
+def advice_for_services(services: Mapping[int, set[int]]) -> dict[int, list[Advice]]:
+    """The advice for each group of services; two services of one set give it once."""
     links = {
         link.service_id: link
         for link in CareSetService.objects.filter(
@@ -90,7 +105,7 @@ def advice_of(bookings: Collection[Booking]) -> dict[int, list[Advice]]:
         .prefetch_related("care_set__messages")
     }
     found: dict[int, list[Advice]] = {}
-    for booking_id, service_ids in services.items():
+    for key, service_ids in services.items():
         of_visit = [links[pk] for pk in sorted(service_ids) if pk in links]
         advice = []
         for care_set in dict.fromkeys(link.care_set for link in of_visit):
@@ -100,7 +115,7 @@ def advice_of(bookings: Collection[Booking]) -> dict[int, list[Advice]]:
                 Advice(message, max(on, message.timing_since))
                 for message in in_order(care_set.messages.all())
             ]
-        found[booking_id] = advice
+        found[key] = advice
     return found
 
 
@@ -635,6 +650,90 @@ def _reminder_entry(
     zone = ZoneInfo(booking.tenant.time_zone)
     due = send_time(reminder_due(start, settings, zone), start, settings, zone)
     return _planned(booking, message, max(due, now), choice)
+
+
+# --- The visit form ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AdviceToTell:
+    """Advice that no message will bring, so staff say it while booking."""
+
+    message: CareMessage
+    text: str
+    problem: str
+
+
+def advice_to_tell(
+    tenant: Tenant,
+    client: Client | None,
+    services: Collection[Service],
+    start: dt.datetime,
+    booking: Booking | None = None,
+) -> list[AdviceToTell]:
+    """For a visit that is not saved yet, or a new time or services of ``booking``."""
+    now = timezone.now()
+    ids = {service.pk for service in services}
+    if start <= now:
+        return []
+    if booking is not None:
+        client = booking.client if client is None else client
+        saved = set(booking.items.values_list("service_id", flat=True))
+        if start == visit_start(booking) and ids == saved:
+            return []  # Nothing changes; the visit panel shows it.
+    settings = messaging_settings(tenant)
+    zone = ZoneInfo(tenant.time_zone)
+    local = start.astimezone(zone)
+    values = {
+        **salon_values(tenant, settings),
+        "imie": client.first_name if client else "",
+        "usluga": joined(service.name for service in services),
+        "data": date_text(local.date()),
+        "godzina": time_text(local),
+    }
+    rows = care_rows([booking])[booking.pk] if booking else []
+    found = []
+    for advice in advice_for_services({0: ids}).get(0, []):
+        message = advice.message
+        if any(row.care_message_id == message.pk and row.status in GIVEN for row in rows):
+            continue
+        problem = _problem_ahead(tenant, client, message, start, now, settings)
+        if problem:
+            # Without a client the text would start with a comma: ", from today...".
+            text = render(message.sms_text, values).lstrip(" ,!.")
+            found.append(AdviceToTell(message, text, problem))
+    return found
+
+
+def _problem_ahead(
+    tenant: Tenant,
+    client: Client | None,
+    message: CareMessage,
+    start: dt.datetime,
+    now: dt.datetime,
+    settings: MessagingSettings,
+) -> str:
+    """Why the message will not go to a visit booked now; empty when it will."""
+    if message.moment == CareMoment.AFTER:
+        return ""
+    if message.moment == CareMoment.BEFORE:
+        if before_time(message, start, now, settings, ZoneInfo(tenant.time_zone)) is None:
+            return _("The visit is too soon for this message.")
+    elif not settings.reminders_enabled:
+        return _("Reminders are turned off.")
+    elif now > start - LATE_BOOKING:
+        return _("The visit is too soon for a reminder.")
+    if client is None:
+        return ""
+    unsaved = Booking(tenant=tenant, client=client)
+    choice: Choice | None
+    if message.moment == CareMoment.BEFORE:
+        choice = care_choice(unsaved, message, settings)
+    else:
+        choice = choose_channel(unsaved, MessageKind.REMINDER, settings.reminder_channel)
+    if choice is None:
+        return _("The template of the reminder is off.")
+    return choice.recipient.reason if isinstance(choice.recipient, Skip) else ""
 
 
 # --- By hand -----------------------------------------------------------------------------------

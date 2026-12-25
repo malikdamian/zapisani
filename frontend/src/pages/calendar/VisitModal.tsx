@@ -97,6 +97,7 @@ import {
   visitSummary,
   worksBetween,
 } from './visitForm'
+import { TellClient } from './TellClient'
 import { readsVisits } from './refresh'
 import { ShiftDayModal, type ShiftTarget } from './ShiftDayModal'
 import { canEdit } from '../staff/schedule/schedule'
@@ -582,6 +583,7 @@ function VisitForm({
           <Text size="sm">{t('visitForms.bookingGuardian')}</Text>
         </Alert>
       )}
+      {plan && <TellClient advice={plan.advice} />}
       {body && check.isFetching && !plan && <Loader size="sm" />}
       {conflicts.length === 0 && warnings.length > 0 && mayOverride && (
         <Checkbox

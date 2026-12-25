@@ -1205,6 +1205,9 @@
     "save": "Rozlicz {{amount}}",
     "saveShort": "Rozlicz",
     "sendThanks": "Wyślij podziękowanie",
+    "sendCare": "Wyślij zalecenia po zabiegu",
+    "sendThanksAt": "Wyjdzie {{when}}.",
+    "sendThanksMoved": "Wyjdzie {{when}}, bo najpierw wychodzą zalecenia.",
     "sendThanksHint": "Wiadomość z linkiem do opinii Google, o czasie z ustawień SMS i e-mail. Można ją też wysłać albo pominąć później w wizycie."
   },
   "sales": {
@@ -3643,6 +3646,24 @@
       "time": "O której",
       "note": "Godzina dotyczy wiadomości wysyłanych kilka dni przed wizytą. Tekst „Razem z przypomnieniem” wychodzi tak, jak przypomnienie.",
       "open": "Treść zaleceń"
+    }
+  },
+  "visitCare": {
+    "title": "Zalecenia",
+    "tellTitle": "Powiedz klientce przy zapisie",
+    "wontGo": "Wiadomość „{{title}}” nie wyjdzie. {{problem}}",
+    "withSet": "{{title}} · {{name}}",
+    "afterCheckout": "Wyjdzie po rozliczeniu",
+    "afterHours_one": "Wyjdzie {{count}} h po wizycie, po rozliczeniu",
+    "afterHours_few": "Wyjdzie {{count}} h po wizycie, po rozliczeniu",
+    "afterHours_many": "Wyjdzie {{count}} h po wizycie, po rozliczeniu",
+    "afterHours_other": "Wyjdzie {{count}} h po wizycie, po rozliczeniu",
+    "went": "{{status}} {{when}}",
+    "restore": "Przywróć",
+    "done": {
+      "skip": "Zalecenie pominięte.",
+      "restore": "Zalecenie przywrócone.",
+      "send": "Zalecenia wyjdą w ciągu kilku minut."
     }
   },
   "visitMessages": {

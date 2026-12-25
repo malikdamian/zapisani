@@ -9639,6 +9639,27 @@ components:
       description: |-
         * `before` - Before the treatment
         * `after` - After the treatment
+    AdviceToTell:
+      type: object
+      properties:
+        care_message:
+          type: integer
+        moment:
+          $ref: '#/components/schemas/CareMomentEnum'
+        days:
+          type: integer
+          nullable: true
+        text:
+          type: string
+        problem:
+          type: string
+          description: Why no message brings it.
+      required:
+      - care_message
+      - days
+      - moment
+      - problem
+      - text
     AfterVisitActionRequest:
       type: object
       properties:
@@ -18744,7 +18765,14 @@ components:
           type: boolean
           description: The client is under 18 on that day and a service has a form
             to sign, so a parent has to come too. A reminder that never blocks saving.
+        advice:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdviceToTell'
+          description: Advice before the visit that no message will bring, for staff
+            to tell the client now.
       required:
+      - advice
       - conflicts
       - item_conflicts
       - items

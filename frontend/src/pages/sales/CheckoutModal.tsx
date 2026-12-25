@@ -31,6 +31,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react'
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
+import dayjs from 'dayjs'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -66,6 +67,7 @@ import { RecipientField } from '../vouchers/RecipientField'
 import { useSoldNotice } from '../vouchers/useSoldNotice'
 import { formatCode, normaliseCode } from '../vouchers/vouchers'
 import { ClientPicker, type PickedClient } from './ClientPicker'
+import { messageTime } from '../messages/messaging'
 import {
   centsOf,
   changeCents,
@@ -91,6 +93,8 @@ import {
   productLine,
   saleRequest,
   sendAfterVisit,
+  sendsCare,
+  thanksTime,
   serviceLine,
   usableVouchers,
   type VoucherInfo,
@@ -182,6 +186,8 @@ function CheckoutForm({
   const [accept, setAccept] = useState(false)
   // Shown only when the salon sends a message after visits; ticked by default.
   const [sendThanks, setSendThanks] = useState(true)
+  const [sendCare, setSendCare] = useState(true)
+  const thanks = draft && thanksTime(draft, sendCare)
   const [voucherCode, setVoucherCode] = useState('')
   const [buyer, setBuyer] = useState<PickedClient | null>(null)
   const [voucherQuery] = useDebouncedValue(normaliseCode(voucherCode), 300)
@@ -302,6 +308,7 @@ function CheckoutForm({
           client: buyer?.id ?? null,
           acceptWarnings: accept,
           sendAfterVisit: sendAfterVisit(draft, sendThanks),
+          sendCare: sendsCare(draft, sendCare),
         }),
       },
       {
@@ -623,13 +630,30 @@ function CheckoutForm({
           onChange={(event) => setAccept(event.currentTarget.checked)}
         />
       )}
+      {draft?.send_care && (
+        <Checkbox
+          label={t('checkout.sendCare')}
+          description={
+            draft.care_problem
+              ? t('visitMessages.willSkip', { reason: draft.care_problem })
+              : undefined
+          }
+          disabled={Boolean(draft.care_problem)}
+          checked={sendCare && !draft.care_problem}
+          onChange={(event) => setSendCare(event.currentTarget.checked)}
+        />
+      )}
       {draft?.send_after_visit && (
         <Checkbox
           label={t('checkout.sendThanks')}
           description={
             draft.after_visit_problem
               ? t('visitMessages.willSkip', { reason: draft.after_visit_problem })
-              : t('checkout.sendThanksHint')
+              : thanks
+                ? t(thanks.moved ? 'checkout.sendThanksMoved' : 'checkout.sendThanksAt', {
+                    when: messageTime(dayjs(thanks.at)),
+                  })
+                : t('checkout.sendThanksHint')
           }
           disabled={Boolean(draft.after_visit_problem)}
           checked={sendThanks && !draft.after_visit_problem}

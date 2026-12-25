@@ -461,6 +461,8 @@ type SaleRequestInput = {
   acceptWarnings: boolean
   /** "Wyślij podziękowanie"; only for a visit. */
   sendAfterVisit?: boolean
+  /** "Wyślij zalecenia po zabiegu"; only for a visit. */
+  sendCare?: boolean
 }
 
 export function saleRequest(input: SaleRequestInput): SaleInputRequest {
@@ -510,6 +512,7 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
     payments: [...karnety, ...payments],
     accept_warnings: input.acceptWarnings,
     ...(input.booking && input.sendAfterVisit === false ? { send_after_visit: false } : {}),
+    ...(input.booking && input.sendCare === false ? { send_care: false } : {}),
   }
 }
 
@@ -520,6 +523,24 @@ export function sendAfterVisit(
   ticked: boolean,
 ): boolean | undefined {
   return draft?.send_after_visit && !draft.after_visit_problem ? ticked : undefined
+}
+
+/** "Wyślij zalecenia po zabiegu" for the API, by the same rule. */
+export function sendsCare(
+  draft: Pick<Draft, 'send_care' | 'care_problem'> | undefined,
+  ticked: boolean,
+): boolean | undefined {
+  return draft?.send_care && !draft.care_problem ? ticked : undefined
+}
+
+/** When the thank-you goes; ``moved``: later, because the client gets the advice first. */
+export function thanksTime(
+  draft: Draft,
+  careTicked: boolean,
+): { at: string; moved: boolean } | undefined {
+  const { after_visit_at: at, after_visit_at_with_care: later } = draft
+  if (sendsCare(draft, careTicked) && later) return { at: later, moved: later !== at }
+  return at ? { at, moved: false } : undefined
 }
 
 /** A typed amount ("120,5" or 120.5) in grosze; null for an empty field. */
