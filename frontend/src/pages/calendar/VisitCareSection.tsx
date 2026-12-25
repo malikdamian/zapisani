@@ -22,7 +22,7 @@ import { useCareTitle } from '../messages/care/useCareTitle'
 import { MESSAGE_COLORS } from '../messages/messageLabels'
 import { MessageRow } from '../messages/MessageRow'
 import { messageTime } from '../messages/messaging'
-import { careRows, toTell } from './careRows'
+import { careRows, offersSending, toTell } from './careRows'
 import { TellClient } from './TellClient'
 import { mayMessage } from './visitActions'
 
@@ -106,9 +106,9 @@ export function VisitCareSection({ booking }: { booking: Booking }) {
           }
           detail={detail(entry)}
         >
-          {canAct && (entry.can_send || entry.can_skip || entry.can_restore) && (
+          {canAct && (offersSending(entry, dayjs()) || entry.can_skip || entry.can_restore) && (
             <Group gap={6} mt={6}>
-              {entry.can_send && button(entry, 'send', t('visitMessages.sendNow'))}
+              {offersSending(entry, dayjs()) && button(entry, 'send', t('visitMessages.sendNow'))}
               {entry.can_skip && button(entry, 'skip', t('visitMessages.skip'))}
               {entry.can_restore && button(entry, 'restore', t('visitCare.restore'))}
             </Group>
