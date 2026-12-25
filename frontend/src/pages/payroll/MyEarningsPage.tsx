@@ -144,6 +144,7 @@ function ThisMonth({ pay }: { pay: MyPay }) {
                 </Text>
                 <div style={{ minWidth: 0 }}>
                   <Text size="sm" fw={500} truncate>
+                    {item.kind === 'addon' && '+ '}
                     {item.name}
                   </Text>
                   <Text size="xs" c="dimmed">

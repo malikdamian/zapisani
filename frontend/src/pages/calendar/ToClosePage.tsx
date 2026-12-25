@@ -47,6 +47,7 @@ import { serviceList, staffName, visitPeople } from './calendar'
 import { FormStateBadge } from './forms/FormStateBadge'
 import { CalendarHeader } from './CalendarHeader'
 import {
+  addOnsPrice,
   allCovered,
   bulkVisits,
   groupByDay,
@@ -222,9 +223,16 @@ export function ToClosePage() {
       )
     }
     const typed = inputs[booking.id]?.price
+    const extras = addOnsPrice(booking)
     return (
       <NumberInput
         aria-label={t('toClose.columns.price')}
+        description={
+          extras > 0
+            ? t('toClose.withAddOns', { price: formatPrice(fromCents(extras)) })
+            : undefined
+        }
+        inputWrapperOrder={['label', 'input', 'description', 'error']}
         placeholder={formatPrice(item.price ?? '0', item.price_max)}
         value={typed === undefined || typed === null ? '' : typed / 100}
         onChange={(value) => setInput(booking.id, { price: centsOf(value) })}

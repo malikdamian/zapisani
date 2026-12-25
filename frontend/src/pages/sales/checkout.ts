@@ -1,5 +1,8 @@
 import type {
+  AddOn,
   Draft,
+  DraftAddOn,
+  DraftItem,
   Package,
   PackageOffer,
   SaleInputRequest,
@@ -17,8 +20,13 @@ import { hasFullName } from '../vouchers/vouchers'
 
 export type CheckoutLine = {
   key: string
-  kind: 'service' | 'product' | 'voucher' | 'package'
+  kind: 'service' | 'addon' | 'product' | 'voucher' | 'package'
+  /** The visit's service: the line itself, or the one an add-on belongs to. */
   bookingItem: number | null
+  /** The visit's add-on; null for one chosen at checkout. */
+  bookingAddOn: number | null
+  /** The add-on on the salon's list. */
+  addOn: number | null
   service: number | null
   name: string
   staffMember: number | null
@@ -86,6 +94,8 @@ let nextKey = 0
 const newKey = () => `line-${(nextKey += 1)}`
 
 const EMPTY = {
+  bookingAddOn: null,
+  addOn: null,
   free: false,
   discountCents: null,
   purchaseCents: null,
@@ -96,7 +106,14 @@ const EMPTY = {
 } as const
 
 export function linesFromDraft(draft: Draft): CheckoutLine[] {
-  return draft.items.map((item) => ({
+  return draft.items.flatMap((item) => [
+    itemLine(item),
+    ...item.add_ons.map((addOn) => visitAddOnLine(item, addOn)),
+  ])
+}
+
+function itemLine(item: DraftItem): CheckoutLine {
+  return {
     key: `item-${item.booking_item}`,
     kind: 'service',
     bookingItem: item.booking_item,
@@ -111,7 +128,89 @@ export function linesFromDraft(draft: Draft): CheckoutLine[] {
     },
     vatRate: item.vat_rate,
     ...EMPTY,
-  }))
+  }
+}
+
+type AddOnOfLine = {
+  id: number
+  name: string
+  price: string
+  catalogPrice: string
+  vat: '23' | '8'
+}
+
+function addOnLine(
+  key: string,
+  bookingItem: number,
+  bookingAddOn: number | null,
+  { id, name, price, catalogPrice, vat }: AddOnOfLine,
+): CheckoutLine {
+  return {
+    ...EMPTY,
+    key,
+    kind: 'addon',
+    bookingItem,
+    bookingAddOn,
+    addOn: id,
+    service: null,
+    name,
+    staffMember: null,
+    listCents: toCents(price),
+    range: null,
+    catalog: { min: toCents(catalogPrice), max: null },
+    vatRate: vat,
+  }
+}
+
+function visitAddOnLine(item: DraftItem, addOn: DraftAddOn): CheckoutLine {
+  return addOnLine(`add-on-${addOn.booking_add_on}`, item.booking_item, addOn.booking_add_on, {
+    id: addOn.add_on,
+    name: addOn.name,
+    price: addOn.price,
+    catalogPrice: addOn.catalog_price,
+    vat: addOn.vat_rate,
+  })
+}
+
+/** "Dodaj do zabiegu": what fits a service of the visit and is not in the checkout. One of the
+ * visit that was taken off comes back as it was. */
+export function addOnChoices(
+  item: DraftItem,
+  lines: readonly CheckoutLine[],
+  list: readonly AddOn[],
+): CheckoutLine[] {
+  const present = new Set(
+    lines
+      .filter((line) => line.kind === 'addon' && line.bookingItem === item.booking_item)
+      .map((line) => line.addOn),
+  )
+  const removed = item.add_ons.filter((addOn) => !present.has(addOn.add_on))
+  const ofVisit = new Set(item.add_ons.map((addOn) => addOn.add_on))
+  const fitting = list.filter(
+    (addOn) =>
+      !addOn.is_archived &&
+      addOn.services.includes(item.service) &&
+      !present.has(addOn.id) &&
+      !ofVisit.has(addOn.id),
+  )
+  return [
+    ...removed.map((addOn) => visitAddOnLine(item, addOn)),
+    ...fitting.map(({ id, name, price, vat_rate }) =>
+      addOnLine(`new-add-on-${item.booking_item}-${id}`, item.booking_item, null, {
+        id,
+        name,
+        price,
+        catalogPrice: price,
+        vat: vat_rate ?? '23',
+      }),
+    ),
+  ]
+}
+
+/** Puts an add-on under its service, after the ones already there. */
+export function insertAddOn(lines: readonly CheckoutLine[], line: CheckoutLine): CheckoutLine[] {
+  const last = lines.findLastIndex((entry) => entry.bookingItem === line.bookingItem)
+  return [...lines.slice(0, last + 1), line, ...lines.slice(last + 1)]
 }
 
 export function serviceLine(service: Service, staffMember: number | null): CheckoutLine {
@@ -154,7 +253,7 @@ export function lineDiscount(line: CheckoutLine, discount: ClientDiscount): numb
   if (line.free) return line.listCents
   if (line.discountCents !== null) return Math.min(line.discountCents, line.listCents)
   if (!discount.on) return 0
-  const percent = line.kind === 'service' ? discount.servicePct : discount.productPct
+  const percent = line.kind === 'product' ? discount.productPct : discount.servicePct
   return Math.round((line.listCents * percent) / 100)
 }
 
@@ -376,6 +475,12 @@ export function instalmentLine(item: OwnPackage): CheckoutLine {
   }
 }
 
+function addOnRequest(line: CheckoutLine): Partial<SaleItemInputRequest> {
+  return line.bookingAddOn === null
+    ? { booking_item: line.bookingItem, add_on: line.addOn }
+    : { booking_add_on: line.bookingAddOn }
+}
+
 function karnetRequest(karnet: KarnetSold): Partial<SaleItemInputRequest> {
   if (karnet.id !== null) return { package: karnet.id }
   return {
@@ -457,6 +562,8 @@ type SaleRequestInput = {
   payment: PaymentState
   receivedBy: number | null
   booking?: { id: number; version: number }
+  /** The visit's add-ons; those without a line were not done, so the visit loses them. */
+  visitAddOns?: readonly number[]
   client?: number | null
   acceptWarnings: boolean
   /** "Wyślij podziękowanie"; only for a visit. */
@@ -473,7 +580,7 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
   const covered = (line: CheckoutLine) => covers.get(line.key)?.ticked === true
   const items = lines.map((line): SaleItemInputRequest => ({
     kind: line.kind,
-    booking_item: line.bookingItem,
+    ...(line.kind === 'addon' ? addOnRequest(line) : { booking_item: line.bookingItem }),
     service: line.bookingItem ? null : line.service,
     name: line.kind === 'product' ? line.name.trim() : undefined,
     recipient_name: line.kind === 'voucher' ? line.recipient.trim() : undefined,
@@ -503,6 +610,9 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
         : null,
     voucher_code: part.method === 'voucher' ? (payment.voucher?.code ?? '') : undefined,
   }))
+  const removed = (input.visitAddOns ?? []).filter(
+    (id) => !lines.some((line) => line.bookingAddOn === id),
+  )
   return {
     booking: input.booking?.id ?? null,
     version: input.booking?.version,
@@ -510,6 +620,7 @@ export function saleRequest(input: SaleRequestInput): SaleInputRequest {
     received_by: input.receivedBy,
     items,
     payments: [...karnety, ...payments],
+    ...(removed.length > 0 ? { removed_add_ons: removed } : {}),
     accept_warnings: input.acceptWarnings,
     ...(input.booking && input.sendAfterVisit === false ? { send_after_visit: false } : {}),
     ...(input.booking && input.sendCare === false ? { send_care: false } : {}),

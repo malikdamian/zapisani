@@ -11,7 +11,13 @@ import {
   rowWhen,
 } from './toClose'
 
-const item = (id: number, price: string, price_max: string | null = null) => ({
+const item = (
+  id: number,
+  price: string,
+  price_max: string | null = null,
+  add_ons: { price: string }[] = [],
+) => ({
+  add_ons,
   id,
   price,
   price_max,
@@ -45,6 +51,17 @@ describe('rows', () => {
     expect(allCovered(covered(ranged, 1))).toBe(false)
     const single = covered(booking([item(1, '900.00', '1100.00')]), 1)
     expect([allCovered(single), rowPrice(single, undefined)]).toEqual([true, 0])
+  })
+
+  it('adds the add-ons, which no karnet covers', () => {
+    const lamp = [{ price: '50.00' }]
+    const visit = booking([item(1, '120.00', null, lamp)])
+    const covered: CloseRow = { ...visit, packages: [{ booking_item: 1 } as PlannedPackage] }
+    const ranged = booking([item(1, '900.00', '1100.00', lamp)])
+
+    expect(rowPrice(visit, undefined)).toBe(17000)
+    expect([allCovered(covered), rowPrice(covered, undefined)]).toEqual([false, 5000])
+    expect([rowPrice(ranged, undefined), rowPrice(ranged, 95000)]).toEqual([null, 100000])
   })
 
   it('shows the newest day first, with the visits of a day in their order', () => {

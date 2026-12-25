@@ -7,6 +7,7 @@ import type {
   BlockOccurrence,
   Booking,
   BookingItem,
+  BookingItemAddOn,
   BookingStatusEnum,
   Me,
   ScheduleCalendar,
@@ -593,6 +594,14 @@ export function chargedPrice(
   return booking.sale?.items.find((entry) => entry.booking_item === item.id)?.price ?? null
 }
 
+/** The same for an add-on. */
+export function chargedAddOn(
+  booking: Partial<Pick<Booking, 'sale'>>,
+  addOn: Pick<BookingItemAddOn, 'id'>,
+): string | null {
+  return booking.sale?.add_ons.find((entry) => entry.booking_add_on === addOn.id)?.price ?? null
+}
+
 /** The price of the visit's services and their add-ons: the charged one after the checkout, before
  * it a range when one of them has a range. */
 export function visitPrice(booking: Pick<Booking, 'items'> & Partial<Pick<Booking, 'sale'>>): {
@@ -602,9 +611,13 @@ export function visitPrice(booking: Pick<Booking, 'items'> & Partial<Pick<Bookin
   const cents = (value: string | null) => Math.round(Number(value) * 100)
   const items = booking.items.flatMap((item) => {
     const charged = chargedPrice(booking, item)
-    return charged === null
-      ? [item, ...item.add_ons.map(({ price }) => ({ price, price_max: null }))]
-      : [{ price: charged, price_max: null }]
+    return [
+      charged === null ? item : { price: charged, price_max: null },
+      ...item.add_ons.map((addOn) => ({
+        price: chargedAddOn(booking, addOn) ?? addOn.price,
+        price_max: null,
+      })),
+    ]
   })
   const price = items.reduce((sum, item) => sum + cents(item.price), 0)
   const ranged = items.some((item) => item.price_max)
@@ -615,14 +628,14 @@ export function visitPrice(booking: Pick<Booking, 'items'> & Partial<Pick<Bookin
   }
 }
 
-/** "Manicure hybrydowy, pedicure hybrydowy": the services of a visit in one line. */
+/** "Manicure hybrydowy + Lampa LED, pedicure hybrydowy": the services of a visit in one line. */
 export function serviceList(
   booking: Pick<Booking, 'items'>,
   name: (service: number) => string,
 ): string {
   return visitItems(booking)
     .map((item, index) => {
-      const text = name(item.service)
+      const text = [name(item.service), ...item.add_ons.map((addOn) => addOn.name)].join(' + ')
       // "RF twarz" keeps its capitals; "Pedicure" after a comma does not.
       const acronym = text.charAt(1) !== text.charAt(1).toLocaleLowerCase('pl')
       return index === 0 || acronym ? text : text.charAt(0).toLocaleLowerCase('pl') + text.slice(1)

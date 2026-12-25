@@ -26,6 +26,7 @@ import type {
 } from '../../api/generated/model'
 import { formatTime, formatTimeRange } from '../../lib/format'
 import { clientName } from '../clients/clients'
+import { withAddOnNames } from './addOns'
 import {
   dayAgenda,
   isActive,
@@ -276,14 +277,14 @@ export function PhoneDay(props: Props) {
                         ))}
                     </Group>
                     <Text size="sm" td={crossed} truncate>
-                      {entry.item.service_name}
+                      {withAddOnNames(entry.item)}
                     </Text>
                     {others.map((other) => {
                       const who = people.find((item) => item.id === other.staff_member)
                       return (
                         <Text key={other.id} size="xs" c="dimmed" td={crossed} truncate>
                           {t('calendar.phone.otherService', {
-                            service: other.service_name,
+                            service: withAddOnNames(other),
                             time: formatTime(other.starts_at),
                             person: who ? pickerName(who, people) : '–',
                           })}

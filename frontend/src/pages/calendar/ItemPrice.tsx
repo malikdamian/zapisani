@@ -11,7 +11,7 @@ import type { Booking, BookingItem, BookingItemAddOn, Service } from '../../api/
 import { formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { centsOf } from '../sales/checkout'
-import { chargedPrice } from './calendar'
+import { chargedAddOn, chargedPrice } from './calendar'
 
 type Props = {
   booking: Booking
@@ -30,7 +30,7 @@ export function ItemPrice({ booking, item, service, addOn, editable }: Props) {
   const [error, setError] = useState<string>()
   const save = useBookingsPricePartialUpdate({ mutation: { meta: { errorHandledInline: true } } })
   const name = addOn?.name ?? service?.name ?? ''
-  const charged = addOn ? null : chargedPrice(booking, item)
+  const charged = addOn ? chargedAddOn(booking, addOn) : chargedPrice(booking, item)
   const stored = addOn ? addOn.price : item.price
   const price = charged ?? stored
   const catalog =

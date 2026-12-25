@@ -32,7 +32,7 @@ import {
 } from '@tabler/icons-react'
 import { keepPreviousData, useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiError } from '../../api/client'
@@ -50,7 +50,7 @@ import type {
 } from '../../api/generated/model'
 import { usePackagesList } from '../../api/generated/packages/packages'
 import { useSalesCreate, useSalesDraftRetrieve } from '../../api/generated/sales/sales'
-import { useServicesList } from '../../api/generated/services/services'
+import { useServicesAddOnsList, useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useVouchersList, useVouchersLookupRetrieve } from '../../api/generated/vouchers/vouchers'
 import { useCurrentUser } from '../../auth/useMe'
@@ -69,6 +69,7 @@ import { formatCode, normaliseCode } from '../vouchers/vouchers'
 import { ClientPicker, type PickedClient } from './ClientPicker'
 import { messageTime } from '../messages/messaging'
 import {
+  addOnChoices,
   centsOf,
   changeCents,
   CHECKOUT_METHODS,
@@ -77,6 +78,7 @@ import {
   type ClientDiscount,
   coveredCents,
   incompleteLines,
+  insertAddOn,
   instalmentLine,
   leftAfter,
   lineDiscount,
@@ -159,6 +161,7 @@ function CheckoutForm({
   const queryClient = useQueryClient()
   const staff = useStaffMembersList()
   const services = useServicesList()
+  const addOns = useServicesAddOnsList({ query: { enabled: Boolean(draft) } })
   const me = useCurrentUser()
   // Money taken now belongs to today, also for an earlier visit. Without the right to Kasa only
   // saving says that the day is closed.
@@ -305,6 +308,9 @@ function CheckoutForm({
           payment: paying,
           receivedBy,
           booking: draft ? { id: draft.booking, version: draft.version } : undefined,
+          visitAddOns: draft?.items.flatMap((item) =>
+            item.add_ons.map((addOn) => addOn.booking_add_on),
+          ),
           client: buyer?.id ?? null,
           acceptWarnings: accept,
           sendAfterVisit: sendAfterVisit(draft, sendThanks),
@@ -395,18 +401,40 @@ function CheckoutForm({
           </Header>
           <Header span={2}>{t('checkout.columns.free')}</Header>
         </Grid>
-        {lines.map((line) => (
-          <LineRow
-            key={line.key}
-            line={line}
-            cover={covers.get(line.key)}
-            discount={discount}
-            people={people}
-            services={services.data ?? []}
-            onChange={(changes) => update(line.key, changes)}
-            onRemove={line.bookingItem ? undefined : () => remove(line.key)}
-          />
-        ))}
+        {lines.map((line, index) => {
+          const item = draft?.items.find((entry) => entry.booking_item === line.bookingItem)
+          const lastOfItem = item && lines[index + 1]?.bookingItem !== item.booking_item
+          return (
+            <Fragment key={line.key}>
+              <LineRow
+                line={line}
+                cover={covers.get(line.key)}
+                discount={discount}
+                people={people}
+                services={services.data ?? []}
+                onChange={(changes) => update(line.key, changes)}
+                onRemove={
+                  line.bookingItem && line.kind === 'service' ? undefined : () => remove(line.key)
+                }
+              />
+              {lastOfItem && (
+                <AddOnsOfService
+                  service={item.name}
+                  choices={addOnChoices(item, lines, addOns.data ?? [])}
+                  // Only a service with add-ons in the checkout needs to say who pays for them.
+                  paidApart={
+                    line.kind === 'addon' &&
+                    covers.get(`item-${item.booking_item}`)?.ticked === true
+                  }
+                  onAdd={(added) => {
+                    setWarnings([])
+                    setLines((current) => insertAddOn(current, added))
+                  }}
+                />
+              )}
+            </Fragment>
+          )
+        })}
         {lines.length === 0 && (
           <Text size="sm" c="dimmed" p="sm">
             {t('checkout.empty')}
@@ -751,6 +779,50 @@ function DayClosedAlert({ close }: { close: number }) {
   )
 }
 
+/** Under a service of the visit (mockup "RozliczenieDodatki"): what the client also chose. */
+function AddOnsOfService({
+  service,
+  choices,
+  paidApart,
+  onAdd,
+}: {
+  service: string
+  choices: CheckoutLine[]
+  /** A karnet covers the service, but not its add-ons. */
+  paidApart: boolean
+  onAdd: (line: CheckoutLine) => void
+}) {
+  const { t } = useTranslation()
+  if (choices.length === 0 && !paidApart) return null
+  return (
+    <Stack gap={6} px="sm" pb="xs">
+      {choices.length > 0 && (
+        <Group gap={6}>
+          <Text size="sm" c="dimmed">
+            {t('checkout.addOns.add')}
+          </Text>
+          {choices.map((line) => (
+            <Button
+              key={line.key}
+              size="xs"
+              variant="default"
+              leftSection={<IconPlus size={16} />}
+              onClick={() => onAdd(line)}
+            >
+              {line.name}, {formatPrice(fromCents(line.listCents ?? 0))}
+            </Button>
+          ))}
+        </Group>
+      )}
+      {paidApart && (
+        <Text size="sm" c="brand.8">
+          {t('checkout.addOns.paidApart', { service })}
+        </Text>
+      )}
+    </Stack>
+  )
+}
+
 type LineProps = {
   line: CheckoutLine
   /** The karnet that pays for the service, or could. */
@@ -777,15 +849,20 @@ function LineRow({ line, cover, discount, people, services, onChange, onRemove }
   // A voucher, a karnet and a service paid with one take no discount and are never free.
   const plain = line.kind === 'voucher' || line.kind === 'package' || covered
   const chooseService = line.kind === 'service' && line.bookingItem === null
-  const sub = line.bookingItem
-    ? t('checkout.fromVisit', { vat: line.vatRate })
-    : line.kind === 'service'
-      ? t('checkout.addedService', { vat: line.vatRate })
-      : line.kind === 'package'
-        ? line.karnet?.id === null
-          ? t('checkout.karnet.sold')
-          : ''
-        : t(line.kind === 'voucher' ? 'checkout.voucherSold' : 'checkout.product')
+  const sub =
+    line.kind === 'addon'
+      ? t(line.bookingAddOn === null ? 'checkout.addOns.added' : 'checkout.addOns.fromVisit', {
+          vat: line.vatRate,
+        })
+      : line.bookingItem
+        ? t('checkout.fromVisit', { vat: line.vatRate })
+        : line.kind === 'service'
+          ? t('checkout.addedService', { vat: line.vatRate })
+          : line.kind === 'package'
+            ? line.karnet?.id === null
+              ? t('checkout.karnet.sold')
+              : ''
+            : t(line.kind === 'voucher' ? 'checkout.voucherSold' : 'checkout.product')
   return (
     <Grid
       columns={COLUMNS}
@@ -851,6 +928,7 @@ function LineRow({ line, cover, discount, people, services, onChange, onRemove }
           </Stack>
         ) : (
           <Text fw={600} size="sm">
+            {line.kind === 'addon' && '+ '}
             {line.name}
           </Text>
         )}
