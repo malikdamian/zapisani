@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { DraftAddOn } from './draftAddOn'
 import type { ServiceVatRateEnum } from './serviceVatRateEnum'
 
 export interface DraftItem {
@@ -31,4 +32,6 @@ export interface DraftItem {
    */
   catalog_price_max: string | null
   vat_rate: ServiceVatRateEnum
+  /** Each one is an item of its own (kind addon). */
+  add_ons: DraftAddOn[]
 }

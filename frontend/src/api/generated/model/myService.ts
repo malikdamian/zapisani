@@ -4,9 +4,20 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { SaleItemKindEnum } from './saleItemKindEnum'
 
 export interface MyService {
   date: string
+  /**
+   * service or addon
+   *
+   * * `service` - Service
+   * * `product` - Product
+   * * `voucher` - Voucher
+   * * `package` - Karnet
+   * * `addon` - Add-on
+   */
+  kind: SaleItemKindEnum
   name: string
   /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
   readonly list_price: string

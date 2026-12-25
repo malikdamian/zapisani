@@ -10,6 +10,7 @@
  * * `product` - Product
  * * `voucher` - Voucher
  * * `package` - Karnet
+ * * `addon` - Add-on
  */
 export type SaleItemKindEnum = (typeof SaleItemKindEnum)[keyof typeof SaleItemKindEnum]
 
@@ -18,4 +19,5 @@ export const SaleItemKindEnum = {
   product: 'product',
   voucher: 'voucher',
   package: 'package',
+  addon: 'addon',
 } as const

@@ -74,6 +74,7 @@ def test_a_person_sees_her_commission_right_after_a_visit_is_closed(
     assert pay["services"] == [
         {
             "date": str(today),
+            "kind": "service",
             "name": "Manicure hybrydowy",
             "list_price": "120.00",
             "discount": "0.00",

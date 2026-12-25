@@ -26,11 +26,13 @@ from sales.models import SaleMethod
 from .reports import (
     NO_RATE,
     VOUCHER_SALES,
+    AddOnRow,
     MethodRow,
     Period,
     PeriodKind,
     PersonRow,
     ServiceRow,
+    ServicesReport,
     last_month,
     payments_report,
     people_report,
@@ -76,7 +78,7 @@ class PersonRowSerializer(serializers.Serializer[PersonRow]):
     color = serializers.CharField(source="person.color", allow_null=True)
     visits = serializers.IntegerField()
     services = serializers.IntegerField()
-    revenue = money()
+    revenue = money(help_text="Services and their add-ons.")
     average = money(help_text="Revenue per visit.")
     commission = money(allow_null=True, help_text="Empty without view_all_earnings.")
     no_shows = serializers.IntegerField()
@@ -105,11 +107,23 @@ class ServiceRowSerializer(serializers.Serializer[ServiceRow]):
     discounts = money()
 
 
+class AddOnRowSerializer(serializers.Serializer[AddOnRow]):
+    add_on = serializers.IntegerField(allow_null=True)
+    name = serializers.CharField()
+    count = serializers.IntegerField()
+    revenue = money()
+    average = money(help_text="Average price.")
+    discounts = money()
+
+
 class ServicesReportSerializer(serializers.Serializer[dict[str, Any]]):
     period = PeriodSerializer()
     rows = ServiceRowSerializer(many=True)
     categories = ServiceRowSerializer(many=True, help_text="The sums of each category.")
-    total = ServiceRowSerializer()
+    total = ServiceRowSerializer(help_text="Services without add-ons.")
+    add_ons = AddOnRowSerializer(many=True)
+    add_ons_total = AddOnRowSerializer()
+    revenue = money(help_text="Services and add-ons together.")
 
 
 class MethodRowSerializer(serializers.Serializer[MethodRow]):
@@ -184,9 +198,19 @@ def people_table(rows: list[PersonRow], total: PersonRow, period: Period, earnin
     )
 
 
-def services_table(rows: list[ServiceRow], total: ServiceRow, period: Period) -> Table:
-    def cells(row: ServiceRow, category: str, name: str) -> list[Any]:
+def services_table(report: ServicesReport, period: Period) -> Table:
+    def cells(row: ServiceRow | AddOnRow, category: str, name: str) -> list[Any]:
         return [category, name, _count(row.count), row.revenue, row.average, row.discounts]
+
+    rows = [cells(row, row.category_name, row.name) for row in report.rows]
+    totals = cells(report.total, _("Total"), "")
+    if report.add_ons:
+        # Add-ons are not services, so their numbers are never added up together.
+        rows.append(cells(report.total, _("Services in total"), ""))
+        rows += [cells(row, _("Add-ons"), row.name) for row in report.add_ons]
+        rows.append(cells(report.add_ons_total, _("Add-ons in total"), ""))
+        discounts = report.total.discounts + report.add_ons_total.discounts
+        totals = [_("Total"), "", None, report.revenue, None, discounts]
 
     return Table(
         title=f"{_('Services')} {_label(period)}",
@@ -199,8 +223,8 @@ def services_table(rows: list[ServiceRow], total: ServiceRow, period: Period) ->
             Column(_("Average price"), "money", 14),
             Column(_("Discounts given"), "money", 16),
         ],
-        rows=[cells(row, row.category_name, row.name) for row in rows],
-        totals=cells(total, _("Total"), ""),
+        rows=rows,
+        totals=totals,
     )
 
 
@@ -269,10 +293,10 @@ class ReportViewSet(viewsets.ViewSet):
     @extend_schema(parameters=[ReportQuerySerializer], responses=ServicesReportSerializer)
     @action(detail=False, methods=["get"])
     def services(self, request: Request) -> Response:
-        """Per service and category: count, revenue, average price and discounts."""
+        """Per service and category, and per add-on: count, revenue, average price, discounts."""
         query = self._query(request, ReportQuerySerializer)
-        rows, categories, total = services_report(query["tenant"], query["period"])
-        data = {"period": query["period"], "rows": rows, "categories": categories, "total": total}
+        report = services_report(query["tenant"], query["period"])
+        data = {"period": query["period"], "revenue": report.revenue, **vars(report)}
         return Response(ServicesReportSerializer(data).data)
 
     @extend_schema(parameters=[ReportQuerySerializer], responses=PaymentsReportSerializer)
@@ -302,8 +326,7 @@ class ReportViewSet(viewsets.ViewSet):
         if query["report"] == ReportKind.PEOPLE:
             table = people_table(*people_report(tenant, period), period, query["earnings"])
         elif query["report"] == ReportKind.SERVICES:
-            rows, _categories, total = services_report(tenant, period)
-            table = services_table(rows, total, period)
+            table = services_table(services_report(tenant, period), period)
         else:
             table = payments_table(period, payments_report(tenant, period))
         return file_response(table_xlsx(table), name=table.file_name, file_type="xlsx")

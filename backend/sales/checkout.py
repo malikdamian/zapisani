@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
-from bookings.models import Booking, BookingItem
+from bookings.models import Booking, BookingItem, BookingItemAddOn
 from bookings.visits import complete_by_checkout, reopen_after_void, visit_day
 from clients.models import Client
 from core.models import Membership, Perm, Tenant
@@ -21,11 +21,12 @@ from finance.recurring import add_months, tenant_today
 from messaging.after_visit import cancel_after_visit, checkout_thanks, skip_after_visit
 from messaging.care_visits import cancel_after_care, checkout_care, skip_after_care
 from payroll.locks import check_pay_open
-from services.models import Service, ServiceVatRate
+from services.models import AddOn, Service, ServiceVatRate
 from staff.commission import commission_rate
 from staff.models import StaffMember
 
 from .models import (
+    WORK_KINDS,
     Package,
     PackageOffer,
     Sale,
@@ -82,6 +83,10 @@ class ItemInput:
     package: Package | None = None
     treatments: int | None = None
     package_price: Decimal | None = None
+    # An add-on of the visit, or one from the list that the client chose during the visit; then
+    # ``booking_item`` is the service it is added to.
+    booking_add_on: BookingItemAddOn | None = None
+    add_on: AddOn | None = None
 
 
 @dataclass
@@ -107,6 +112,8 @@ class SaleInput:
     version: int | None = None
     client: Client | None = None
     note: str = ""
+    # Add-ons of the visit that were not done: they are taken off it.
+    removed_add_ons: list[BookingItemAddOn] = field(default_factory=list)
     # "Wyślij podziękowanie": unticked, the visit gets no message after the visit.
     send_after_visit: bool = True
     # "Wyślij zalecenia po zabiegu": unticked, the client gets no after-care.
@@ -141,6 +148,8 @@ class _Built:
     sold: list[tuple[SaleItem, Voucher]] = field(default_factory=list)
     # The vouchers that pay, by the index of their payment.
     used: dict[int, Voucher] = field(default_factory=dict)
+    # Add-ons chosen at checkout, saved on the visit and linked to their items.
+    new_add_ons: list[tuple[SaleItem, BookingItemAddOn]] = field(default_factory=list)
 
 
 def sales_settings(tenant: Tenant) -> SalesSettings:
@@ -175,7 +184,11 @@ def draft(membership: Membership, booking: Booking) -> Draft:
     thanks, care = checkout_thanks(booking), checkout_care(booking)
     return Draft(
         booking=booking,
-        items=list(booking.items.select_related("service", "staff_member").order_by("position")),
+        items=list(
+            booking.items.select_related("service", "staff_member")
+            .prefetch_related("add_ons__add_on")
+            .order_by("position")
+        ),
         service_discount_pct=client.service_discount_pct,
         product_discount_pct=client.product_discount_pct,
         received_by=own_staff_member(membership),
@@ -235,6 +248,67 @@ def _service_item(
         list_price=list_price,
         vat_rate=service.vat_rate,
     )
+
+
+def _visit_add_on(
+    entry: ItemInput, visit_items: dict[int, BookingItem], built: _Built
+) -> BookingItemAddOn | None:
+    """The add-on the item is for: one of the visit, or a new one for one of its services. The
+    time of the visit is over or agreed, so a new one adds no minutes."""
+    if entry.booking_add_on is not None:
+        if entry.booking_add_on.booking_item_id not in visit_items:
+            built.errors.append(_("An add-on of another visit cannot be closed here."))
+            return None
+        return entry.booking_add_on
+    item = visit_items.get(entry.booking_item.pk) if entry.booking_item is not None else None
+    if entry.add_on is None or item is None:
+        built.errors.append(_("Choose the add-on and the service of the visit it belongs to."))
+        return None
+    add_on = entry.add_on
+    if add_on.is_archived:
+        built.errors.append(_("%(name)s is archived.") % {"name": add_on.name})
+    elif not add_on.services.filter(pk=item.service_id).exists():
+        built.errors.append(
+            _("%(name)s does not fit %(service)s.")
+            % {"name": add_on.name, "service": item.service.name}
+        )
+    elif any(
+        other.add_on_id == add_on.pk
+        for other in (*item.add_ons.all(), *(new for _item, new in built.new_add_ons))
+        if other.booking_item_id == item.pk
+    ):
+        built.errors.append(_("%(name)s is on the list twice.") % {"name": add_on.name})
+    else:
+        price = add_on.price if entry.list_price is None else entry.list_price
+        return BookingItemAddOn(
+            tenant=item.tenant, booking_item=item, add_on=add_on, name=add_on.name, price=price
+        )
+    return None
+
+
+def _add_on_item(
+    entry: ItemInput,
+    visit_items: dict[int, BookingItem],
+    people: dict[int, StaffMember],
+    built: _Built,
+) -> SaleItem | None:
+    add_on = _visit_add_on(entry, visit_items, built)
+    if add_on is None:
+        return None
+    visit_item = visit_items[add_on.booking_item_id]
+    item = SaleItem(
+        kind=SaleItemKind.ADDON,
+        service=visit_item.service,
+        name=add_on.name,
+        staff_member=people.get(visit_item.pk, visit_item.staff_member),
+        list_price=add_on.price if entry.list_price is None else entry.list_price,
+        vat_rate=add_on.add_on.vat_rate,
+    )
+    if add_on.pk is None:
+        built.new_add_ons.append((item, add_on))
+    else:
+        item.booking_add_on = add_on
+    return item
 
 
 def _product_item(entry: ItemInput, built: _Built) -> SaleItem | None:
@@ -344,9 +418,10 @@ def _check_vouchers(
 
 
 def _add_commission(item: SaleItem, performed_on: dt.date, settings: SalesSettings) -> None:
-    """Service items only (products earn none for now); a free one only with the setting, on
-    its list price. The rate is the person's rate valid on the visit's day."""
-    if item.kind != SaleItemKind.SERVICE or item.staff_member is None or item.service is None:
+    """Services and their add-ons only (products earn none for now); a free one only with the
+    setting, on its list price. The rate is the person's rate for the service, valid on the
+    visit's day."""
+    if item.kind not in WORK_KINDS or item.staff_member is None or item.service is None:
         return
     if item.is_free and not settings.free_items_earn_commission:
         return
@@ -368,15 +443,26 @@ def _build_items(
 ) -> _Built:
     built = _Built(errors=list(desk.item_errors))
     visit_items = (
-        {item.pk: item for item in booking.items.select_related("service", "staff_member")}
+        {
+            item.pk: item
+            for item in booking.items.select_related("service", "staff_member").prefetch_related(
+                "add_ons"
+            )
+        }
         if booking is not None
         else {}
     )
+    # Who did each service, also when that was changed at checkout: they did its add-ons too.
+    people = {
+        entry.booking_item.pk: entry.staff_member
+        for entry in data.items
+        if entry.kind == SaleItemKind.SERVICE and entry.booking_item and entry.staff_member
+    }
     used: set[int] = set()
     for index, entry in enumerate(data.items):
         if index in desk.uses:
             entry = replace(entry, list_price=desk.uses[index].value)
-        if entry.booking_item is not None:
+        if entry.kind != SaleItemKind.ADDON and entry.booking_item is not None:
             if entry.booking_item.pk in used:
                 built.errors.append(_("A service of the visit is in the checkout twice."))
                 continue
@@ -387,6 +473,8 @@ def _build_items(
             item = _voucher_item(entry, built, tenant, day, settings)
         elif entry.kind == SaleItemKind.PRODUCT:
             item = _product_item(entry, built)
+        elif entry.kind == SaleItemKind.ADDON:
+            item = _add_on_item(entry, visit_items, people, built)
         else:
             item = desk.sold[index].item if index in desk.sold else None
         if item is None:
@@ -410,9 +498,29 @@ def _build_items(
             )
             % {"names": ", ".join(missing)}
         )
+    _check_add_ons(data, visit_items, built)
     if not data.items:
         built.errors.append(_("Add at least one item."))
     return built
+
+
+def _check_add_ons(data: SaleInput, visit_items: dict[int, BookingItem], built: _Built) -> None:
+    """Every add-on of the visit is either in the checkout once or removed."""
+    names = {
+        add_on.pk: add_on.name for item in visit_items.values() for add_on in item.add_ons.all()
+    }
+    removed = [add_on.pk for add_on in data.removed_add_ons]
+    chosen = [entry.booking_add_on.pk for entry in data.items if entry.booking_add_on] + removed
+    if any(pk not in names for pk in removed):
+        built.errors.append(_("An add-on of another visit cannot be removed here."))
+    if len(set(chosen)) != len(chosen):
+        built.errors.append(_("An add-on of the visit is in the checkout twice."))
+    missing = [name for pk, name in names.items() if pk not in chosen]
+    if missing:
+        built.errors.append(
+            _("Every add-on of the visit must be in the checkout or removed from it: %(names)s.")
+            % {"names": ", ".join(missing)}
+        )
 
 
 def _check_payments(payments: list[PaymentInput], total: Decimal) -> None:
@@ -513,6 +621,11 @@ def create_sale(
         check_pay_open(tenant, performed_on)
         if booking is not None and data.version is not None:
             booking = complete_by_checkout(booking, data.version, membership.user)
+            for add_on in data.removed_add_ons:
+                add_on.delete()
+            for item, add_on in built.new_add_ons:
+                add_on.save()
+                item.booking_add_on = add_on
         sale = Sale.objects.create(
             tenant=tenant,
             booking=booking,

@@ -107,6 +107,7 @@ def test_closing_a_visit_completes_it_and_writes_its_revenue(owner, salon):
         "position": 0,
         "kind": "service",
         "booking_item": booking.items.get().pk,
+        "booking_add_on": None,
         "service": salon.manicure.pk,
         "name": "Manicure hybrydowy",
         "staff_member": salon.ania.pk,
@@ -636,6 +637,7 @@ def test_the_draft_has_the_visit_services_and_the_client_discounts(owner, salon)
             "catalog_price": "120.00",
             "catalog_price_max": None,
             "vat_rate": "23",
+            "add_ons": [],
         }
     ]
 
@@ -686,6 +688,7 @@ def test_the_visit_shows_its_checkout(owner, salon):
             }
         ],
         "items": [{"booking_item": booking.items.get().pk, "price": "120.00"}],
+        "add_ons": [],
     }
 
 

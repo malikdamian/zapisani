@@ -19,7 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from bookings.api import BookingSerializer, with_first_visit, with_sale
-from bookings.models import Booking, BookingItem
+from bookings.models import Booking, BookingItem, BookingItemAddOn
 from bookings.visits import VersionConflict
 from clients.models import Client
 from core.api import TenantScopedModelSerializer, TenantScopedSerializer, TenantScopedViewSetMixin
@@ -28,7 +28,7 @@ from core.permissions import current_membership
 from core.tenancy import request_membership
 from finance.models import PaymentMethod
 from finance.recurring import tenant_today
-from services.models import Service, ServiceVatRate
+from services.models import AddOn, Service, ServiceVatRate
 from staff.models import StaffMember
 
 from . import bulk
@@ -93,6 +93,7 @@ class SaleItemSerializer(TenantScopedModelSerializer[SaleItem]):
             "position",
             "kind",
             "booking_item",
+            "booking_add_on",
             "service",
             "name",
             "staff_member",
@@ -195,6 +196,17 @@ class SaleSerializer(TenantScopedModelSerializer[Sale]):
         return str(sale.received_by) if sale.received_by else None
 
 
+class DraftAddOnSerializer(serializers.Serializer[BookingItemAddOn]):
+    booking_add_on = serializers.IntegerField(source="pk")
+    add_on = serializers.IntegerField(source="add_on_id")
+    name = serializers.CharField()
+    price = serializers.DecimalField(max_digits=10, decimal_places=2)
+    catalog_price = serializers.DecimalField(
+        max_digits=10, decimal_places=2, source="add_on.price", help_text="The list today."
+    )
+    vat_rate = serializers.ChoiceField(choices=ServiceVatRate.choices, source="add_on.vat_rate")
+
+
 class DraftItemSerializer(serializers.Serializer[BookingItem]):
     booking_item = serializers.IntegerField(source="pk")
     service = serializers.IntegerField(source="service_id")
@@ -218,6 +230,9 @@ class DraftItemSerializer(serializers.Serializer[BookingItem]):
         max_digits=10, decimal_places=2, source="service.price_max", allow_null=True
     )
     vat_rate = serializers.ChoiceField(choices=ServiceVatRate.choices, source="service.vat_rate")
+    add_ons = DraftAddOnSerializer(
+        many=True, source="add_ons.all", help_text="Each one is an item of its own (kind addon)."
+    )
 
 
 class DraftClientSerializer(serializers.Serializer[Client]):
@@ -234,7 +249,7 @@ class DraftSerializer(serializers.Serializer[Any]):
     client = DraftClientSerializer(source="booking.client")
     items = DraftItemSerializer(many=True)
     service_discount_pct = serializers.DecimalField(
-        max_digits=5, decimal_places=2, help_text="The client's discount on services."
+        max_digits=5, decimal_places=2, help_text="The client's discount on services and add-ons."
     )
     product_discount_pct = serializers.DecimalField(
         max_digits=5, decimal_places=2, help_text="The client's discount on products."
@@ -282,7 +297,20 @@ class SaleItemInputSerializer(TenantScopedSerializer[None]):
         queryset=BookingItem.objects.all(),
         required=False,
         allow_null=True,
-        help_text="The service of the visit this item closes.",
+        help_text="The service of the visit this item closes, or the one ``add_on`` is added to.",
+    )
+    booking_add_on = serializers.PrimaryKeyRelatedField(
+        queryset=BookingItemAddOn.objects.select_related("add_on"),
+        required=False,
+        allow_null=True,
+        help_text="Kind addon: the add-on of the visit this item closes.",
+    )
+    add_on = serializers.PrimaryKeyRelatedField(
+        queryset=AddOn.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="Kind addon: one from the list, added to ``booking_item`` at checkout. The time "
+        "of the visit stays.",
     )
     service = serializers.PrimaryKeyRelatedField(
         queryset=Service.objects.all(),
@@ -451,6 +479,14 @@ class SaleInputSerializer(TenantScopedSerializer[None]):
     )
     items = SaleItemInputSerializer(many=True)
     payments = SalePaymentInputSerializer(many=True, required=False, default=list)
+    removed_add_ons = serializers.PrimaryKeyRelatedField(
+        queryset=BookingItemAddOn.objects.all(),
+        many=True,
+        required=False,
+        default=list,
+        help_text="Add-ons of the visit that were not done: they are taken off it. The others must "
+        "be in ``items``.",
+    )
     note = serializers.CharField(required=False, default="", allow_blank=True)
     accept_warnings = serializers.BooleanField(
         required=False, default=False, help_text="Save despite the warnings, e.g. about a voucher."
@@ -588,6 +624,7 @@ def sale_input(values: dict[str, Any]) -> SaleInput:
         version=values.get("version"),
         client=values.get("client"),
         note=values["note"],
+        removed_add_ons=values["removed_add_ons"],
         send_after_visit=values["send_after_visit"],
         send_care=values["send_care"],
     )

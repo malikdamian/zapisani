@@ -31,6 +31,8 @@ export interface SaleInputRequest {
   received_by?: number | null
   items: SaleItemInputRequest[]
   payments?: SalePaymentInputRequest[]
+  /** Add-ons of the visit that were not done: they are taken off it. The others must be in ``items``. */
+  removed_add_ons?: number[]
   note?: string
   /** Save despite the warnings, e.g. about a voucher. */
   accept_warnings?: boolean

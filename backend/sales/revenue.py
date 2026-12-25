@@ -15,6 +15,7 @@ ZERO = Decimal(0)
 PREPAID = (SaleMethod.VOUCHER, SaleMethod.PACKAGE)
 KIND_SOURCE = {
     SaleItemKind.SERVICE: RevenueKey.TREATMENTS,
+    SaleItemKind.ADDON: RevenueKey.TREATMENTS,
     SaleItemKind.PRODUCT: RevenueKey.PRODUCTS,
     SaleItemKind.VOUCHER: RevenueKey.VOUCHERS,
     SaleItemKind.PACKAGE: RevenueKey.PACKAGES,

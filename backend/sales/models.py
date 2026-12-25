@@ -14,7 +14,7 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
-from bookings.models import Booking, BookingItem
+from bookings.models import Booking, BookingItem, BookingItemAddOn
 from clients.models import Client
 from core.models import TenantScopedModel, User
 from finance.models import Expense, PaymentMethod
@@ -42,6 +42,11 @@ class SaleItemKind(models.TextChoices):
     PRODUCT = "product", pgettext_lazy("sale item", "Product")
     VOUCHER = "voucher", pgettext_lazy("sale item", "Voucher")
     PACKAGE = "package", pgettext_lazy("sale item", "Karnet")
+    ADDON = "addon", pgettext_lazy("sale item", "Add-on")
+
+
+# What a person does during a visit: their takings and commission (ADR 015).
+WORK_KINDS = (SaleItemKind.SERVICE, SaleItemKind.ADDON)
 
 
 class SalesSettings(TenantScopedModel):
@@ -153,8 +158,9 @@ class Sale(TenantScopedModel):
 
 
 class SaleItem(TenantScopedModel):
-    """A service, product, voucher or karnet sold, with the prices and commission at the time of
-    sale. An item of the kind package is money for a karnet: its whole price or an instalment."""
+    """A service, add-on, product, voucher or karnet sold, with the prices and commission at the
+    time of sale. An item of the kind package is money for a karnet: its whole price or an
+    instalment."""
 
     sale = models.ForeignKey(
         Sale, on_delete=models.PROTECT, related_name="items", verbose_name=_("sale")
@@ -168,6 +174,16 @@ class SaleItem(TenantScopedModel):
         blank=True,
         related_name="sale_items",
         verbose_name=_("visit service"),
+    )
+    # An add-on of the visit. ``service`` is then the one it was added to. A voided sale lets the
+    # visit drop the add-on, and keeps its name and price.
+    booking_add_on = models.ForeignKey(
+        BookingItemAddOn,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="sale_items",
+        verbose_name=_("add-on of a visit"),
     )
     service = models.ForeignKey(
         Service,
@@ -260,6 +276,10 @@ class SaleItem(TenantScopedModel):
                 condition=Q(kind=SaleItemKind.PACKAGE, package__isnull=False)
                 | (~Q(kind=SaleItemKind.PACKAGE) & Q(package__isnull=True)),
                 name="sales_item_package_for_package_kind",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind=SaleItemKind.ADDON) | Q(booking_add_on__isnull=True),
+                name="sales_item_add_on_for_add_on_kind",
             ),
         ]
 

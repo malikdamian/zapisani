@@ -20,6 +20,8 @@ export interface SaleItem {
   /** @nullable */
   readonly booking_item: number | null
   /** @nullable */
+  readonly booking_add_on: number | null
+  /** @nullable */
   readonly service: number | null
   readonly name: string
   /** @nullable */

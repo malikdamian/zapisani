@@ -54,6 +54,7 @@ const SALE = {
   received_by_name: null,
   payments: [],
   items: [],
+  add_ons: [],
 } as BookingSale
 
 describe('mayChange', () => {

@@ -16,7 +16,7 @@ from django.utils.translation import gettext_lazy as _
 
 from bookings.models import BookingItem, BookingStatus
 from core.models import Tenant
-from sales.models import Sale, SaleItem, SaleItemKind, SaleMethod
+from sales.models import WORK_KINDS, Sale, SaleItem, SaleItemKind, SaleMethod
 from sales.revenue import PREPAID, split
 from staff.models import StaffMember
 
@@ -66,13 +66,14 @@ def last_month(tenant: Tenant, by_visit: bool) -> dt.date | None:
     return latest.replace(day=1) if latest else None
 
 
-def service_items(tenant: Tenant, period: Period) -> QuerySet[SaleItem]:
+def work_items(tenant: Tenant, period: Period) -> QuerySet[SaleItem]:
+    """Services and their add-ons."""
     return SaleItem.objects.filter(
         sale__tenant=tenant,
         sale__is_voided=False,
         sale__performed_on__gte=period.start,
         sale__performed_on__lt=period.end,
-        kind=SaleItemKind.SERVICE,
+        kind__in=WORK_KINDS,
     )
 
 
@@ -93,11 +94,11 @@ class PersonRow:
 def people_report(tenant: Tenant, period: Period) -> tuple[list[PersonRow], PersonRow]:
     stats = {
         row["staff_member"]: row
-        for row in service_items(tenant, period)
+        for row in work_items(tenant, period)
         .filter(staff_member__isnull=False)
         .values("staff_member")
         .annotate(
-            services=Count("pk"),
+            services=Count("pk", filter=Q(kind=SaleItemKind.SERVICE)),
             visits=Count("sale", distinct=True, filter=Q(sale__booking__isnull=False)),
             revenue=Sum("price"),
             commission=Sum("commission_amount"),
@@ -155,11 +156,53 @@ class ServiceRow:
         return average(self.revenue, self.count)
 
 
-def services_report(
-    tenant: Tenant, period: Period
-) -> tuple[list[ServiceRow], list[ServiceRow], ServiceRow]:
-    """Rows per service, grouped by category in the price list's order; then the categories'
-    sums and the total."""
+@dataclass
+class AddOnRow:
+    add_on: int | None
+    name: str
+    count: int = 0
+    revenue: Decimal = ZERO
+    discounts: Decimal = ZERO
+
+    @property
+    def average(self) -> Decimal:
+        return average(self.revenue, self.count)
+
+
+@dataclass
+class ServicesReport:
+    """Rows per service, grouped by category in the price list's order, with the categories' sums
+    and the total; add-ons apart, as they are not services."""
+
+    rows: list[ServiceRow]
+    categories: list[ServiceRow]
+    total: ServiceRow
+    add_ons: list[AddOnRow]
+    add_ons_total: AddOnRow
+
+    @property
+    def revenue(self) -> Decimal:
+        return self.total.revenue + self.add_ons_total.revenue
+
+
+def _add_on_rows(tenant: Tenant, period: Period) -> list[AddOnRow]:
+    return [
+        AddOnRow(
+            add_on=row["booking_add_on__add_on"],
+            name=row["booking_add_on__add_on__name"] or "",
+            count=row["count"],
+            revenue=row["revenue"] or ZERO,
+            discounts=row["discounts"] or ZERO,
+        )
+        for row in work_items(tenant, period)
+        .filter(kind=SaleItemKind.ADDON)
+        .values("booking_add_on__add_on", "booking_add_on__add_on__name")
+        .annotate(count=Count("pk"), revenue=Sum("price"), discounts=Sum("discount"))
+        .order_by("-revenue", "booking_add_on__add_on__name")
+    ]
+
+
+def services_report(tenant: Tenant, period: Period) -> ServicesReport:
     rows = [
         ServiceRow(
             service=row["service"],
@@ -170,8 +213,8 @@ def services_report(
             revenue=row["revenue"] or ZERO,
             discounts=row["discounts"] or ZERO,
         )
-        for row in service_items(tenant, period)
-        .filter(service__isnull=False)
+        for row in work_items(tenant, period)
+        .filter(kind=SaleItemKind.SERVICE, service__isnull=False)
         .values(
             "service",
             "service__name",
@@ -199,7 +242,15 @@ def services_report(
         revenue=sum((row.revenue for row in rows), ZERO),
         discounts=sum((row.discounts for row in rows), ZERO),
     )
-    return rows, list(categories.values()), total
+    add_ons = _add_on_rows(tenant, period)
+    add_ons_total = AddOnRow(
+        None,
+        "",
+        count=sum(row.count for row in add_ons),
+        revenue=sum((row.revenue for row in add_ons), ZERO),
+        discounts=sum((row.discounts for row in add_ons), ZERO),
+    )
+    return ServicesReport(rows, list(categories.values()), total, add_ons, add_ons_total)
 
 
 @dataclass

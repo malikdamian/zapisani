@@ -24,6 +24,7 @@ from core.api import (
 from core.models import Perm
 from core.permissions import HasPerm, current_membership
 from finance.recurring import tenant_today
+from sales.models import SaleItemKind
 
 from .api import PayStepSerializer, money
 from .calculation import ZERO
@@ -214,6 +215,7 @@ class CostsToReplaceSerializer(serializers.Serializer[dict[str, Any]]):
 
 class PayrollServiceSerializer(serializers.Serializer[Any]):
     date = serializers.DateField(source="sale.performed_on")
+    kind = serializers.ChoiceField(choices=SaleItemKind.choices, help_text="service or addon")
     name = serializers.CharField()
     price = money()
     is_free = serializers.BooleanField()
