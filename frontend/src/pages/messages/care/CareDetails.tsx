@@ -211,7 +211,10 @@ export function CareDetails({ careSet, all, settings }: Props) {
               {careSet.name}
             </Title>
             <Text size="sm" c="dimmed">
-              <ServiceNames services={careSet.services ?? []} />{' '}
+              <ServiceNames services={careSet.services ?? []} />
+              {/* While the names load the text ends with a space, and Chrome then drops a plain one
+                  here for good. */}
+              {'\u00A0'}
               <Anchor component="button" size="sm" fw={600} onClick={() => open('services')}>
                 {t('care.changeServices')}
               </Anchor>

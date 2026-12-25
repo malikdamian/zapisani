@@ -153,7 +153,7 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
   const isPhone = useMediaQuery('(max-width: 48em)')
   // "Dopisz do oczekujących": the waitlist form takes over what was already chosen here (WL-2).
   const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
-  const addOns = useServicesAddOnsList()
+  const addOns = useServicesAddOnsList({ query: { enabled: opened } })
   return (
     <>
       <Modal
