@@ -16,7 +16,7 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconCash, IconHistory, IconRepeat } from '@tabler/icons-react'
+import { IconAlertTriangle, IconCash, IconHistory, IconPlus, IconRepeat } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { type ReactNode, useState } from 'react'
@@ -35,7 +35,7 @@ import type {
 } from '../../api/generated/model'
 import { usePackagesFittingList } from '../../api/generated/packages/packages'
 import { useSalesVoidCreate } from '../../api/generated/sales/sales'
-import { useServicesList } from '../../api/generated/services/services'
+import { useServicesAddOnsList, useServicesList } from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useStationsUnitsList } from '../../api/generated/stations/stations'
 import { readsClients, seesVisitDetails } from '../../auth/access'
@@ -54,6 +54,7 @@ import { clientName } from '../clients/clients'
 import { PackageHint } from '../packages/PackageHint'
 import { noShowOffers } from '../packages/outlook'
 import { CheckoutModal } from '../sales/CheckoutModal'
+import { offeredAddOns, rowAddOns } from './addOns'
 import { isActive, staffName, statusColor, visitItems, visitPrice } from './calendar'
 import { BookAgainDialog } from './BookAgain'
 import { VisitForms } from './forms/VisitForms'
@@ -76,6 +77,7 @@ import {
   actionLayout,
   CANCEL_REASONS,
   cancelStatus,
+  mayChange,
   mayChangePrice,
   type VisitAction,
   visitStart,
@@ -141,6 +143,15 @@ export function VisitPanel({
   const crossed = details || isActive(booking.status) ? undefined : 'line-through'
   const hasMenu = details || layout.menu.length > 0 || againInMenu
   const open = booking.status === 'scheduled' || booking.status === 'confirmed'
+  const addOns = useServicesAddOnsList({ query: { enabled: details } })
+  const mayAddMore =
+    open &&
+    mayChange(booking, me) &&
+    items.some((item) =>
+      offeredAddOns({ ...item, minutes: null, addOns: rowAddOns(item) }, addOns.data ?? []).some(
+        (addOn) => !addOn.ticked,
+      ),
+    )
 
   // The salon cancels when it cannot work then, so nobody is offered that time.
   const freedNow = booking.status === 'cancelled_client' ? freedTimes(booking) : freed
@@ -302,33 +313,62 @@ export function VisitPanel({
                   background: person?.color ?? 'var(--mantine-color-gray-3)',
                 }}
               />
-              <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
-                <Text size="sm" fw={600} td={crossed}>
-                  {item.service_name}
-                </Text>
-                <Text size="xs" c="dimmed">
-                  {[
-                    formatTimeRange(item.starts_at, item.ends_at),
-                    person ? staffName(person) : '',
-                    station?.name ?? '',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Text>
-                {open && items.findIndex((other) => other.service === item.service) === index && (
-                  <PackageHint
-                    client={client.id}
-                    day={dayjs(item.starts_at).tz(APP_TIME_ZONE).format('YYYY-MM-DD')}
-                    service={item.service}
-                  />
-                )}
+              <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
+                <Group gap={8} wrap="nowrap" justify="space-between" align="flex-start">
+                  <Stack gap={0} style={{ minWidth: 0 }}>
+                    <Text size="sm" fw={600} td={crossed}>
+                      {item.service_name}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      {[
+                        formatTimeRange(item.starts_at, item.ends_at),
+                        person ? staffName(person) : '',
+                        station?.name ?? '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                    {open &&
+                      items.findIndex((other) => other.service === item.service) === index && (
+                        <PackageHint
+                          client={client.id}
+                          day={dayjs(item.starts_at).tz(APP_TIME_ZONE).format('YYYY-MM-DD')}
+                          service={item.service}
+                        />
+                      )}
+                  </Stack>
+                  <ItemPrice booking={booking} item={item} service={service} editable={pricing} />
+                </Group>
+                {item.add_ons.map((addOn) => (
+                  <Group key={addOn.id} gap={8} wrap="nowrap" justify="space-between">
+                    <Text size="sm" td={crossed}>
+                      + {addOn.name}
+                    </Text>
+                    <ItemPrice
+                      booking={booking}
+                      item={item}
+                      service={service}
+                      addOn={addOn}
+                      editable={pricing}
+                    />
+                  </Group>
+                ))}
               </Stack>
-              <ItemPrice booking={booking} item={item} service={service} editable={pricing} />
             </Group>
           )
         })}
       </Stack>
-      {details && items.length > 1 && (
+      {mayAddMore && (
+        <Button
+          variant="default"
+          leftSection={<IconPlus size={16} />}
+          style={{ alignSelf: 'flex-start' }}
+          onClick={() => onEdit(booking)}
+        >
+          {t('visitAddOns.add')}
+        </Button>
+      )}
+      {details && (items.length > 1 || items.some((item) => item.add_ons.length > 0)) && (
         <Group
           justify="space-between"
           pt={8}

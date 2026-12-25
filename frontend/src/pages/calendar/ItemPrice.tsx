@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { ApiError, apiErrorMessages } from '../../api/client'
 import { useBookingsPricePartialUpdate } from '../../api/generated/bookings/bookings'
-import type { Booking, BookingItem, Service } from '../../api/generated/model'
+import type { Booking, BookingItem, BookingItemAddOn, Service } from '../../api/generated/model'
 import { formatPrice } from '../../lib/format'
 import { fromCents } from '../../lib/money'
 import { centsOf } from '../sales/checkout'
@@ -17,30 +17,34 @@ type Props = {
   booking: Booking
   item: BookingItem
   service: Service | undefined
+  /** The price of this add-on of the service instead. */
+  addOn?: BookingItemAddOn
   editable: boolean
 }
 
-/** A service's price in the visit panel; a click lets it be typed (FIX-3). */
-export function ItemPrice({ booking, item, service, editable }: Props) {
+/** A price in the visit panel, of a service or its add-on; a click lets it be typed (FIX-3). */
+export function ItemPrice({ booking, item, service, addOn, editable }: Props) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [typing, setTyping] = useState<number | string | null>(null)
   const [error, setError] = useState<string>()
   const save = useBookingsPricePartialUpdate({ mutation: { meta: { errorHandledInline: true } } })
-  const name = service?.name ?? ''
-  const charged = chargedPrice(booking, item)
-  const price = charged ?? item.price
-  const catalog = service && charged === null ? formatPrice(service.price, service.price_max) : null
+  const name = addOn?.name ?? service?.name ?? ''
+  const charged = addOn ? null : chargedPrice(booking, item)
+  const stored = addOn ? addOn.price : item.price
+  const price = charged ?? stored
+  const catalog =
+    service && !addOn && charged === null ? formatPrice(service.price, service.price_max) : null
 
   // The API leaves the price out for whoever may not see it.
   if (price === null) return null
-  const shown = formatPrice(price, charged === null ? item.price_max : null)
+  const shown = formatPrice(price, charged === null && !addOn ? item.price_max : null)
 
   const submit = () => {
     // Enter saves, and leaving the field then would save again.
     if (save.isPending) return
     const cents = typing === null ? null : centsOf(typing)
-    if (cents === null || fromCents(cents) === item.price) {
+    if (cents === null || fromCents(cents) === stored) {
       setTyping(null)
       return
     }
@@ -48,7 +52,12 @@ export function ItemPrice({ booking, item, service, editable }: Props) {
     save.mutate(
       {
         id: booking.id,
-        data: { version: booking.version, item: item.id, price: fromCents(cents) },
+        data: {
+          version: booking.version,
+          item: item.id,
+          price: fromCents(cents),
+          ...(addOn && { add_on: addOn.id }),
+        },
       },
       {
         onSuccess: () => {
@@ -106,7 +115,7 @@ export function ItemPrice({ booking, item, service, editable }: Props) {
         <UnstyledButton
           data-touch
           aria-label={t('visitPanel.changePrice', { service: name })}
-          onClick={() => setTyping(Number(item.price))}
+          onClick={() => setTyping(Number(stored))}
         >
           <Group gap={4} wrap="nowrap">
             <Text size="sm" fw={600} td="underline" style={{ textDecorationStyle: 'dotted' }}>

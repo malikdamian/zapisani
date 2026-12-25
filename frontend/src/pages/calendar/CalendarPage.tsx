@@ -42,6 +42,7 @@ import { useCurrentUser } from '../../auth/useMe'
 import { formatShortDay } from '../../lib/format'
 
 import { clientName } from '../clients/clients'
+import { withAddOnNames } from './addOns'
 import {
   type CalendarEvent,
   type CalendarPrefs,
@@ -238,7 +239,7 @@ export function CalendarPage() {
     prefs.view === 'week' ? person : undefined,
   ).map((event) => ({
     ...event,
-    serviceName: event.item.service_name,
+    serviceName: withAddOnNames(event.item),
     color: colors.get(event.resourceId) ?? NO_COLOR,
     onHover: setHoveredId,
     opened: event.booking.id === selectedId,

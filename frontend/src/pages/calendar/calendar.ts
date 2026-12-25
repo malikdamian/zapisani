@@ -593,16 +593,18 @@ export function chargedPrice(
   return booking.sale?.items.find((entry) => entry.booking_item === item.id)?.price ?? null
 }
 
-/** The price of the visit's services: the charged one after the checkout, before it a range when
- * one of them has a range. */
+/** The price of the visit's services and their add-ons: the charged one after the checkout, before
+ * it a range when one of them has a range. */
 export function visitPrice(booking: Pick<Booking, 'items'> & Partial<Pick<Booking, 'sale'>>): {
   price: string
   priceMax: string | null
 } {
   const cents = (value: string | null) => Math.round(Number(value) * 100)
-  const items = booking.items.map((item) => {
+  const items = booking.items.flatMap((item) => {
     const charged = chargedPrice(booking, item)
-    return charged === null ? item : { price: charged, price_max: null }
+    return charged === null
+      ? [item, ...item.add_ons.map(({ price }) => ({ price, price_max: null }))]
+      : [{ price: charged, price_max: null }]
   })
   const price = items.reduce((sum, item) => sum + cents(item.price), 0)
   const ranged = items.some((item) => item.price_max)

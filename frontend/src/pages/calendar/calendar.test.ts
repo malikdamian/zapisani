@@ -494,6 +494,7 @@ describe('a visit with several services', () => {
     to: string,
     price = '100.00',
     price_max: string | null = null,
+    extras: string[] = [],
   ) => ({
     id,
     service,
@@ -502,6 +503,7 @@ describe('a visit with several services', () => {
     ends_at: `2027-03-15T${to}:00+01:00`,
     price,
     price_max,
+    add_ons: extras.map((extra) => ({ price: extra })),
   })
   const visit = (items: ReturnType<typeof part>[]) => ({ items }) as unknown as Booking
   const names: Record<number, string> = {
@@ -551,6 +553,11 @@ describe('a visit with several services', () => {
         ]),
       ),
     ).toEqual({ price: '290.00', priceMax: '340.00' })
+  })
+
+  it('adds the add-ons to both ends of the range', () => {
+    const service = part(1, 1, 5, '10:00', '11:30', '150.00', '200.00', ['50.00', '20.00'])
+    expect(visitPrice(visit([service]))).toEqual({ price: '220.00', priceMax: '270.00' })
   })
 
   it('is what the client paid once the visit is checked out', () => {

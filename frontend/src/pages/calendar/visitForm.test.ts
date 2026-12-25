@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type {
+  AddOn,
   Booking,
   Me,
   ScheduleCalendar,
@@ -186,6 +187,24 @@ describe('checkRequest', () => {
       },
     ])
   })
+
+  it('sends the add-ons and whether they make the visit longer', () => {
+    const addOn = { addOn: 5, name: 'Lampa LED', price: '50.00', minutes: 10 }
+    const short = { ...addOn, addOn: 6, minutes: 0 }
+    const rows = [row('10:00', 70, { addOns: [addOn, short] }), row('12:00', 60, { addOns: [] })]
+
+    expect(checkRequest('2027-03-15', rows)?.items.map((item) => item.add_ons)).toEqual([
+      [
+        { add_on: 5, without_time: false },
+        { add_on: 6, without_time: true },
+      ],
+      // An empty list takes the add-ons off a visit that has them.
+      [],
+    ])
+    expect(visitSummary(rows)?.price).toBe(
+      (Number(visitSummary([row('10:00', 70), row('12:00', 60)])?.price) + 100).toFixed(2),
+    )
+  })
 })
 
 describe('service rows', () => {
@@ -327,6 +346,14 @@ describe('missingFields', () => {
 })
 
 describe('booking again', () => {
+  const LAMP: AddOn = {
+    id: 5,
+    name: 'Lampa LED',
+    price: '50.00',
+    extra_minutes: 10,
+    services: [1],
+    position: 0,
+  }
   const visit = {
     id: 7,
     items: [
@@ -337,6 +364,7 @@ describe('booking again', () => {
         duration_minutes: 30,
         resource: null,
         price: '50.00',
+        add_ons: [],
       },
       {
         service: 1,
@@ -346,18 +374,23 @@ describe('booking again', () => {
         resource: 4,
         price: '90.00',
         price_max: '120.00',
+        add_ons: [{ id: 1, add_on: 5, name: 'Lampa LED', price: '40.00', extra_minutes: 10 }],
       },
     ],
   } as unknown as Booking
 
   it('keeps the services, people, hours and resources at today prices', () => {
-    const rows = againRows(visit, [service(1, 1, 'Manicure', { price: '100.00' })])
+    const rows = againRows(visit, [service(1, 1, 'Manicure', { price: '100.00' })], [LAMP])
 
     expect(
       rows.map((row) => [row.service, row.person, row.time, row.minutes, row.resource]),
     ).toEqual([
       [1, 2, '11:00', 60, 4],
       [2, 3, '12:00', 30, null],
+    ])
+    expect(rows.map((row) => row.addOns)).toEqual([
+      [{ addOn: 5, name: 'Lampa LED', price: '50.00', minutes: 10 }],
+      [],
     ])
     expect(rows.map((row) => [row.price, row.priceMax])).toEqual([
       ['100.00', null],
@@ -402,7 +435,7 @@ describe("the client's last visit with a service", () => {
   }
 
   it('is saved only after it was chosen', () => {
-    const [used] = changeRow([row], 0, lastChanges(last))
+    const [used] = changeRow([row], 0, lastChanges(row, last))
 
     expect(checkRequest('2027-03-15', [row])?.items[0]).not.toHaveProperty('price')
     expect(checkRequest('2027-03-15', [used])?.items[0]).toMatchObject({
@@ -410,6 +443,15 @@ describe("the client's last visit with a service", () => {
       price: '200.00',
     })
     expect([sameAsLast(row, last), sameAsLast(used, last)]).toEqual([false, true])
+  })
+
+  it('leaves the time of ticked add-ons on top', () => {
+    const lamp = { addOn: 5, name: 'Lampa LED', price: '50.00', minutes: 10 }
+    const extended = { ...row, minutes: 70, addOns: [lamp] }
+    const [used] = changeRow([extended], 0, lastChanges(extended, last))
+
+    expect(used.minutes).toBe(85)
+    expect(sameAsLast(used, last)).toBe(true)
   })
 
   it('names the year only when it is another one', () => {
