@@ -503,7 +503,7 @@ describe('a visit with several services', () => {
     ends_at: `2027-03-15T${to}:00+01:00`,
     price,
     price_max,
-    add_ons: extras.map((extra) => ({ price: extra })),
+    add_ons: extras.map((price, index) => ({ id: index + 1, price })),
   })
   const visit = (items: ReturnType<typeof part>[]) => ({ items }) as unknown as Booking
   const names: Record<number, string> = {
@@ -560,12 +560,25 @@ describe('a visit with several services', () => {
     expect(visitPrice(visit([service]))).toEqual({ price: '220.00', priceMax: '270.00' })
   })
 
+  it('takes the price charged for an add-on', () => {
+    const service = part(1, 1, 5, '10:00', '11:30', '150.00', null, ['50.00'])
+    const sale = {
+      items: [{ booking_item: 1, price: '150.00' }],
+      add_ons: [{ booking_add_on: 1, price: '0.00' }],
+    } as unknown as BookingSale
+
+    expect(visitPrice({ ...visit([service]), sale }).price).toBe('150.00')
+  })
+
   it('is what the client paid once the visit is checked out', () => {
     const closed = visit([
       part(1, 1, 5, '10:00', '11:30', '140.00'),
       part(2, 2, 7, '11:30', '13:00', '180.00', '220.00'),
     ])
-    const sale = { items: [{ booking_item: 2, price: '200.00' }] } as unknown as BookingSale
+    const sale = {
+      items: [{ booking_item: 2, price: '200.00' }],
+      add_ons: [],
+    } as unknown as BookingSale
 
     expect(visitPrice({ ...closed, sale })).toEqual({ price: '340.00', priceMax: null })
     expect(chargedPrice({ sale }, { id: 2 })).toBe('200.00')

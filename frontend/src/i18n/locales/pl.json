@@ -1215,7 +1215,13 @@
     "sendCare": "Wyślij zalecenia po zabiegu",
     "sendThanksAt": "Wyjdzie {{when}}.",
     "sendThanksMoved": "Wyjdzie {{when}}, bo najpierw wychodzą zalecenia.",
-    "sendThanksHint": "Wiadomość z linkiem do opinii Google, o czasie z ustawień SMS i e-mail. Można ją też wysłać albo pominąć później w wizycie."
+    "sendThanksHint": "Wiadomość z linkiem do opinii Google, o czasie z ustawień SMS i e-mail. Można ją też wysłać albo pominąć później w wizycie.",
+    "addOns": {
+      "add": "Dodaj do zabiegu:",
+      "fromVisit": "dodatek z wizyty · VAT {{vat}}%",
+      "added": "dodany teraz · VAT {{vat}}%",
+      "paidApart": "Karnet pokrywa zabieg {{service}}. Dodatki są płatne osobno."
+    }
   },
   "sales": {
     "clientSearch": "Szukaj klientki po nazwisku lub telefonie",
@@ -1536,7 +1542,8 @@
       "person": "Kto",
       "price": "Cena",
       "method": "Płatność"
-    }
+    },
+    "withAddOns": "oraz dodatki {{price}}"
   },
   "payroll": {
     "contract": {
@@ -1740,7 +1747,10 @@
       "folded_one": "{{count}} usługa razem",
       "folded_few": "{{count}} usługi razem",
       "folded_many": "{{count}} usług razem",
-      "note": "Kliknięcie kategorii zwija jej usługi do sumy kategorii albo rozwija je z powrotem."
+      "note": "Kliknięcie kategorii zwija jej usługi do sumy kategorii albo rozwija je z powrotem.",
+      "addOns": "Dodatki",
+      "servicesTotal": "Usługi razem",
+      "addOnsTotal": "Dodatki razem"
     },
     "payments": {
       "method": "Forma płatności",

@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Draft, PackageOffer } from '../../api/generated/model'
+import type { AddOn, Draft, PackageOffer } from '../../api/generated/model'
 import {
+  addOnChoices,
   centsOf,
   changeCents,
   checkoutTotals,
   type ClientDiscount,
   coveredCents,
   incompleteLines,
+  insertAddOn,
   instalmentLine,
   karnetOfOffer,
   leftAfter,
@@ -118,6 +120,111 @@ describe('lines', () => {
     expect(offCatalog(manicure)).toBe(false)
     expect(offCatalog({ ...manicure, listCents: 20000 })).toBe(true)
     expect(offCatalog({ ...productLine(), listCents: 4500 })).toBe(false)
+  })
+})
+
+describe('add-ons', () => {
+  const lamp = {
+    booking_add_on: 21,
+    add_on: 1,
+    name: 'Lampa LED',
+    price: '50.00',
+    catalog_price: '60.00',
+    vat_rate: '23',
+  } as const
+  const [first, second] = draft.items
+  const visit: Draft = { ...draft, items: [{ ...first, add_ons: [lamp] }, second] }
+  const onList = (id: number, name: string, fields: Partial<AddOn> = {}): AddOn => ({
+    id,
+    name,
+    price: '40.00',
+    services: [2],
+    position: id,
+    is_archived: false,
+    ...fields,
+  })
+  const list = [
+    onList(1, 'Lampa LED'),
+    onList(2, 'Maska'),
+    onList(3, 'Stary', { is_archived: true }),
+    onList(4, 'Do ust', { services: [3] }),
+  ]
+  const lines = linesFromDraft(visit)
+  const names = (choices: { name: string }[]) => choices.map((line) => line.name)
+
+  it('stand under their service with the discount on services', () => {
+    expect(lines.map((line) => [line.kind, line.name])).toEqual([
+      ['service', 'Manicure hybrydowy'],
+      ['addon', 'Lampa LED'],
+      ['service', 'Powiększanie ust'],
+    ])
+    expect(lineDiscount(lines[1], on)).toBe(500)
+    expect(offCatalog(lines[1])).toBe(true)
+  })
+
+  it('offer what fits, and what was taken off as it was', () => {
+    expect(names(addOnChoices(visit.items[0], lines, list))).toEqual(['Maska'])
+    expect(names(addOnChoices(second, lines, list))).toEqual(['Do ust'])
+
+    const without = lines.filter((line) => line.kind !== 'addon')
+    const [back, mask] = addOnChoices(visit.items[0], without, list)
+    expect([back.bookingAddOn, back.listCents]).toEqual([21, 5000])
+    expect(names(insertAddOn(insertAddOn(without, back), mask))).toEqual([
+      'Manicure hybrydowy',
+      'Lampa LED',
+      'Maska',
+      'Powiększanie ust',
+    ])
+  })
+
+  it('are never paid with a karnet or a service voucher', () => {
+    const karnet: OwnPackage = {
+      id: 5,
+      name: 'Manicure',
+      services: [2],
+      treatments: 6,
+      left: 4,
+      value_left: '400.00',
+      valid_until: '2027-12-01',
+      status: 'active',
+      owed: '0.00',
+    }
+    const own = lines.slice(0, 2)
+    const covers = planPackages(own, [karnet])
+    const request = saleRequest({
+      lines: own,
+      covers,
+      discount: off,
+      payment: card,
+      receivedBy: null,
+      booking: { id: 7, version: 3 },
+      visitAddOns: [21],
+      acceptWarnings: false,
+    })
+
+    expect(request.payments).toMatchObject([
+      { method: 'package', item: 0, package: 5 },
+      { method: 'card', amount: '50.00' },
+    ])
+    expect(request.items[1]).toMatchObject({ kind: 'addon', booking_add_on: 21 })
+    expect(request.items[1]).not.toHaveProperty('booking_item')
+    expect(request).not.toHaveProperty('removed_add_ons')
+  })
+
+  it('tell the API what was added and what was not done', () => {
+    const [mask] = addOnChoices(visit.items[0], lines, list)
+    const request = saleRequest({
+      lines: [lines[0], mask],
+      discount: off,
+      payment: card,
+      receivedBy: null,
+      booking: { id: 7, version: 3 },
+      visitAddOns: [21],
+      acceptWarnings: false,
+    })
+
+    expect(request.items[1]).toMatchObject({ booking_item: 11, add_on: 2, list_price: '40.00' })
+    expect(request.removed_add_ons).toEqual([21])
   })
 })
 

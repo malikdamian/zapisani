@@ -75,6 +75,7 @@ export function EntryDetails({ entry, canCorrect, onClose }: Props) {
                 {formatDay(item.date)}
               </Text>
               <Text size="sm" style={{ flex: 1 }} truncate>
+                {item.kind === 'addon' && '+ '}
                 {item.name}
               </Text>
               <Text size="xs" c="dimmed" style={{ whiteSpace: 'nowrap' }}>

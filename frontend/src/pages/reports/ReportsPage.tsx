@@ -35,6 +35,7 @@ import {
 } from '../../api/generated/reports/reports'
 import { useCurrentUser } from '../../auth/useMe'
 import { formatMoney, formatMonth } from '../../lib/format'
+import { fromCents, toCents } from '../../lib/money'
 import { today } from '../finance/recurring/schedule'
 import { serviceLines, share, shiftPeriod } from './reports'
 
@@ -175,9 +176,9 @@ function ServicesReport({ query, onQuery }: ReportProps) {
   const report = useReportsServicesRetrieve(query, keep)
   const [folded, setFolded] = useState<ReadonlySet<number | null>>(new Set())
   if (!report.data) return <Waiting failed={report.isError} />
-  const { rows, categories, total } = report.data
+  const { rows, categories, total, add_ons: addOns, add_ons_total: addOnsTotal } = report.data
   const lines = serviceLines(rows, categories, folded)
-  const revenues = lines.map((line) => line.row.revenue)
+  const revenues = [...lines.map((line) => line.row.revenue), ...addOns.map((row) => row.revenue)]
   const toggle = (category: number | null) =>
     setFolded((current) => {
       const next = new Set(current)
@@ -226,12 +227,50 @@ function ServicesReport({ query, onQuery }: ReportProps) {
         </Table.Tr>
       ))}
       <Table.Tr fw={700} bg="gray.0">
-        <Table.Td colSpan={2}>{t('reports.total')}</Table.Td>
+        <Table.Td colSpan={2}>
+          {t(addOns.length > 0 ? 'reports.services.servicesTotal' : 'reports.total')}
+        </Table.Td>
         <Num>{total.count}</Num>
         <Num>{formatMoney(total.revenue)}</Num>
         <Num>{formatMoney(total.average)}</Num>
         <Num>{formatMoney(total.discounts)}</Num>
       </Table.Tr>
+      {addOns.map((row, index) => (
+        <Table.Tr key={`a${row.add_on}`}>
+          <Table.Td>
+            {index === 0 && (
+              <Text size="sm" fw={600}>
+                {t('reports.services.addOns')}
+              </Text>
+            )}
+          </Table.Td>
+          <Table.Td>{row.name}</Table.Td>
+          <Num>{row.count}</Num>
+          <Bar value={row.revenue} values={revenues} />
+          <Num>{formatMoney(row.average)}</Num>
+          <Num>{formatMoney(row.discounts)}</Num>
+        </Table.Tr>
+      ))}
+      {addOns.length > 0 && (
+        <>
+          <Table.Tr fw={700} bg="gray.0">
+            <Table.Td colSpan={2}>{t('reports.services.addOnsTotal')}</Table.Td>
+            <Num>{addOnsTotal.count}</Num>
+            <Num>{formatMoney(addOnsTotal.revenue)}</Num>
+            <Num>{formatMoney(addOnsTotal.average)}</Num>
+            <Num>{formatMoney(addOnsTotal.discounts)}</Num>
+          </Table.Tr>
+          {/* Add-ons are not services, so their numbers are not added up. */}
+          <Table.Tr fw={700} bg="gray.1">
+            <Table.Td colSpan={3}>{t('reports.total')}</Table.Td>
+            <Num>{formatMoney(report.data.revenue)}</Num>
+            <Table.Td />
+            <Num>
+              {formatMoney(fromCents(toCents(total.discounts) + toCents(addOnsTotal.discounts)))}
+            </Num>
+          </Table.Tr>
+        </>
+      )}
     </ReportTable>
   )
 }

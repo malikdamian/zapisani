@@ -23,9 +23,16 @@ function paidItems(booking: CloseRow): BookingItem[] {
   )
 }
 
+/** What the add-ons cost, in grosze: no karnet covers them. */
+export function addOnsPrice(booking: CloseRow): number {
+  return booking.items
+    .flatMap((item) => item.add_ons)
+    .reduce((sum, addOn) => sum + toCents(addOn.price ?? '0'), 0)
+}
+
 /** Whether karnety pay for the whole visit. */
 export function allCovered(booking: CloseRow): boolean {
-  return booking.items.length > 0 && paidItems(booking).length === 0
+  return booking.items.length > 0 && paidItems(booking).length === 0 && addOnsPrice(booking) === 0
 }
 
 /** A visit with several services and a price range needs the full checkout. */
@@ -34,10 +41,11 @@ export function needsCheckout(booking: CloseRow): boolean {
 }
 
 /** What the client pays in grosze: the typed price for a range, else the list prices of what no
- * karnet covers; null while a range waits for its price. */
+ * karnet covers, with the add-ons; null while a range waits for its price. */
 export function rowPrice(booking: CloseRow, typed: number | null | undefined): number | null {
-  if (hasRange(booking)) return typed ?? null
-  return paidItems(booking).reduce((sum, part) => sum + toCents(part.price ?? '0'), 0)
+  const extras = addOnsPrice(booking)
+  if (hasRange(booking)) return typed == null ? null : typed + extras
+  return paidItems(booking).reduce((sum, part) => sum + toCents(part.price ?? '0'), extras)
 }
 
 export function hasRange(booking: CloseRow): boolean {
