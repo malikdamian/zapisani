@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { BookingSaleAddOn } from './bookingSaleAddOn'
 import type { BookingSaleItem } from './bookingSaleItem'
 import type { BookingSalePayment } from './bookingSalePayment'
 
@@ -21,4 +22,6 @@ export interface BookingSale {
   readonly payments: readonly BookingSalePayment[]
   /** The visit's services with the prices charged; without what was added. */
   readonly items: readonly BookingSaleItem[]
+  /** The same for the add-ons. */
+  readonly add_ons: readonly BookingSaleAddOn[]
 }

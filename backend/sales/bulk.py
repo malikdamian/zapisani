@@ -132,13 +132,14 @@ def closed_with_package(sales: Iterable[Sale]) -> list[int]:
 
 def close_visits(membership: Membership, visits: Iterable[BulkVisit]) -> list[Sale]:
     """One sale per visit, dated on the visit's day, so its revenue lands on that day in Kasa.
-    A karnet that fits covers its services; the others are paid at their list prices (a range
-    uses the typed price) with one method."""
+    A karnet that fits covers its services; the others and all add-ons are paid at their list
+    prices (a range uses the typed price) with one method."""
     received_by = own_staff_member(membership)
 
     def close(visit: BulkVisit) -> Sale:
         booking = visit.booking
-        items = list(booking.items.order_by("position", "pk"))
+        items = list(booking.items.prefetch_related("add_ons").order_by("position", "pk"))
+        add_ons = [add_on for item in items for add_on in item.add_ons.all()]
         covered = planned_packages([booking])
         prices = [
             visit.prices.get(item.pk) if item.price_max is not None else item.price
@@ -150,7 +151,7 @@ def close_visits(membership: Membership, visits: Iterable[BulkVisit]) -> list[Sa
                 for item, price in zip(items, prices, strict=True)
                 if item.pk not in covered
             ),
-            ZERO,
+            sum((add_on.price for add_on in add_ons), ZERO),
         )
         payments = [
             PaymentInput(SaleMethod.PACKAGE, item=index, package=covered[item.pk].package)
@@ -167,7 +168,9 @@ def close_visits(membership: Membership, visits: Iterable[BulkVisit]) -> list[Sa
                     list_price=price if item.price_max is not None else None,
                 )
                 for item, price in zip(items, prices, strict=True)
-            ],
+            ]
+            # After the services, whose places the karnety point at.
+            + [ItemInput(kind=SaleItemKind.ADDON, booking_add_on=add_on) for add_on in add_ons],
             payments=payments,
             received_by=received_by,
             booking=booking,

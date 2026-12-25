@@ -240,6 +240,13 @@ class BookingSaleItemSerializer(serializers.Serializer[SaleItem]):
     )
 
 
+class BookingSaleAddOnSerializer(serializers.Serializer[SaleItem]):
+    booking_add_on = serializers.IntegerField(source="booking_add_on_id")
+    price = serializers.DecimalField(
+        max_digits=10, decimal_places=2, help_text="What the client paid, after discounts."
+    )
+
+
 class BookingSaleSerializer(serializers.Serializer[Sale]):
     """What the visit panel shows about the visit's checkout."""
 
@@ -253,6 +260,7 @@ class BookingSaleSerializer(serializers.Serializer[Sale]):
     items = serializers.SerializerMethodField(
         help_text="The visit's services with the prices charged; without what was added."
     )
+    add_ons = serializers.SerializerMethodField(help_text="The same for the add-ons.")
 
     @extend_schema_field(BookingSalePaymentSerializer(many=True))
     def get_payments(self, sale: Sale) -> Any:
@@ -266,6 +274,11 @@ class BookingSaleSerializer(serializers.Serializer[Sale]):
     def get_items(self, sale: Sale) -> Any:
         items: Any = [item for item in sale.items.all() if item.booking_item_id is not None]
         return BookingSaleItemSerializer(items, many=True).data
+
+    @extend_schema_field(BookingSaleAddOnSerializer(many=True))
+    def get_add_ons(self, sale: Sale) -> Any:
+        items: Any = [item for item in sale.items.all() if item.booking_add_on_id is not None]
+        return BookingSaleAddOnSerializer(items, many=True).data
 
 
 def with_payments(sales: QuerySet[Sale]) -> QuerySet[Sale]:

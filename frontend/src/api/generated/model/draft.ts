@@ -14,7 +14,7 @@ export interface Draft {
   client: DraftClient
   items: DraftItem[]
   /**
-   * The client's discount on services.
+   * The client's discount on services and add-ons.
    * @pattern ^-?\d{0,3}(?:\.\d{0,2})?$
    */
   service_discount_pct: string

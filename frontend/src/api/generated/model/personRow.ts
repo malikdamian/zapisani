@@ -14,7 +14,10 @@ export interface PersonRow {
   color: string | null
   visits: number
   services: number
-  /** @pattern ^-?\d{0,10}(?:\.\d{0,2})?$ */
+  /**
+   * Services and their add-ons.
+   * @pattern ^-?\d{0,10}(?:\.\d{0,2})?$
+   */
   revenue: string
   /**
    * Revenue per visit.

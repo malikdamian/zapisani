@@ -14,10 +14,20 @@ import type { SaleItemKindEnum } from './saleItemKindEnum'
 export interface SaleItemInputRequest {
   kind: SaleItemKindEnum
   /**
-   * The service of the visit this item closes.
+   * The service of the visit this item closes, or the one ``add_on`` is added to.
    * @nullable
    */
   booking_item?: number | null
+  /**
+   * Kind addon: the add-on of the visit this item closes.
+   * @nullable
+   */
+  booking_add_on?: number | null
+  /**
+   * Kind addon: one from the list, added to ``booking_item`` at checkout. The time of the visit stays.
+   * @nullable
+   */
+  add_on?: number | null
   /**
    * For a service added at checkout.
    * @nullable

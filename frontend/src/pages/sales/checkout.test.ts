@@ -48,6 +48,7 @@ const draft: Draft = {
       catalog_price: '140.00',
       catalog_price_max: null,
       vat_rate: '23',
+      add_ons: [],
     },
     {
       booking_item: 12,
@@ -60,6 +61,7 @@ const draft: Draft = {
       catalog_price: '900.00',
       catalog_price_max: '1100.00',
       vat_rate: '8',
+      add_ons: [],
     },
   ],
   service_discount_pct: '10.00',

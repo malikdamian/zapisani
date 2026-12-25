@@ -648,7 +648,7 @@ export const getReportsServicesRetrieveUrl = (params?: ReportsServicesRetrievePa
 }
 
 /**
- * Per service and category: count, revenue, average price and discounts.
+ * Per service and category, and per add-on: count, revenue, average price, discounts.
  */
 export const reportsServicesRetrieve = async (
   params?: ReportsServicesRetrieveParams,
@@ -696,7 +696,7 @@ export type ReportsServicesRetrieveQueryResult = NonNullable<
 >
 export type ReportsServicesRetrieveQueryError = ErrorType<unknown>
 
-/** Per service and category: count, revenue, average price and discounts. */
+/** Per service and category, and per add-on: count, revenue, average price, discounts. */
 export function useReportsServicesRetrieve<
   TData = Awaited<ReturnType<typeof reportsServicesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -718,7 +718,7 @@ export function useReportsServicesRetrieve<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Per service and category: count, revenue, average price and discounts. */
+/** Per service and category, and per add-on: count, revenue, average price, discounts. */
 export function useReportsServicesRetrieve<
   TData = Awaited<ReturnType<typeof reportsServicesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -740,7 +740,7 @@ export function useReportsServicesRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Per service and category: count, revenue, average price and discounts. */
+/** Per service and category, and per add-on: count, revenue, average price, discounts. */
 export function useReportsServicesRetrieve<
   TData = Awaited<ReturnType<typeof reportsServicesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -754,7 +754,7 @@ export function useReportsServicesRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Per service and category: count, revenue, average price and discounts. */
+/** Per service and category, and per add-on: count, revenue, average price, discounts. */
 export function useReportsServicesRetrieve<
   TData = Awaited<ReturnType<typeof reportsServicesRetrieve>>,
   TError = ErrorType<unknown>,

@@ -16,6 +16,7 @@ from core.models import Perm
 from core.permissions import HasPerm, current_membership
 from finance.recurring import tenant_today
 from sales.checkout import own_staff_member
+from sales.models import SaleItemKind
 
 from .api import money
 from .mine import my_pay
@@ -31,6 +32,7 @@ class RateLineSerializer(serializers.Serializer[Any]):
 
 class MyServiceSerializer(serializers.Serializer[Any]):
     date = serializers.DateField(source="sale.performed_on")
+    kind = serializers.ChoiceField(choices=SaleItemKind.choices, help_text="service or addon")
     name = serializers.CharField()
     list_price = money()
     discount = money()

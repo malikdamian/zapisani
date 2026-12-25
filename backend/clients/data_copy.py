@@ -110,6 +110,7 @@ def _visits(client: Client) -> Table:
         BookingItem.objects.filter(booking__client=client)
         .exclude(booking__status=BookingStatus.DELETED)
         .select_related("booking", "service", "staff_member")
+        .prefetch_related("add_ons")
         .order_by("-starts_at", "pk")
     )
     columns = [
@@ -117,6 +118,7 @@ def _visits(client: Client) -> Table:
         Column(header(BookingItem, "service"), width=32),
         Column(header(BookingItem, "staff_member"), width=24),
         Column(header(BookingItem, "price"), "money"),
+        Column(_("Add-ons"), width=32),
         Column(header(Booking, "status"), width=18),
         Column(header(Booking, "note"), width=40),
         Column(header(Booking, "cancel_note"), width=40),
@@ -127,6 +129,10 @@ def _visits(client: Client) -> Table:
             item.service.name,
             str(item.staff_member),
             item.price,
+            ", ".join(
+                f"{add_on.name} ({formats.number_format(add_on.price, 2)} zł)"
+                for add_on in item.add_ons.all()
+            ),
             item.booking.get_status_display(),
             item.booking.note,
             item.booking.cancel_note,

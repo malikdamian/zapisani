@@ -5,14 +5,14 @@ import datetime as dt
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal
 
-from django.db.models import Count, Exists, OuterRef, QuerySet, Sum
+from django.db.models import Exists, OuterRef, QuerySet, Sum
 
 from sales.models import SaleItem, SaleMethod, SalePayment
 from staff.models import CommissionRate, StaffMember
 
 from .calculation import ZERO
 from .models import ContractType, PayrollEntry, PayrollStatus
-from .months import service_items
+from .months import SERVICE_COUNT, service_items
 from .pay import agreement_on
 
 
@@ -85,7 +85,7 @@ def my_pay(person: StaffMember, today: dt.date) -> MyPay:
     first = today.replace(day=1)
     services = month_services(person, first)
     totals = services.aggregate(
-        count=Count("pk"), value=Sum("price"), commission=Sum("commission_amount")
+        count=SERVICE_COUNT, value=Sum("price"), commission=Sum("commission_amount")
     )
     commission = totals["commission"] or ZERO
     agreement = agreement_on(person, first)

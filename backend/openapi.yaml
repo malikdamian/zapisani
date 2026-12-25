@@ -6105,7 +6105,8 @@ paths:
   /api/reports/services/:
     get:
       operationId: reports_services_retrieve
-      description: 'Per service and category: count, revenue, average price and discounts.'
+      description: 'Per service and category, and per add-on: count, revenue, average
+        price, discounts.'
       parameters:
       - in: query
         name: date
@@ -9849,6 +9850,36 @@ components:
       - name
       - price
       - services
+    AddOnRow:
+      type: object
+      properties:
+        add_on:
+          type: integer
+          nullable: true
+        name:
+          type: string
+        count:
+          type: integer
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Average price.
+        discounts:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - add_on
+      - average
+      - count
+      - discounts
+      - name
+      - revenue
     AdviceBlock:
       type: object
       properties:
@@ -10492,13 +10523,33 @@ components:
           readOnly: true
           description: The visit's services with the prices charged; without what
             was added.
+        add_ons:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingSaleAddOn'
+          readOnly: true
+          description: The same for the add-ons.
       required:
+      - add_ons
       - date
       - id
       - items
       - payments
       - received_by_name
       - total
+    BookingSaleAddOn:
+      type: object
+      properties:
+        booking_add_on:
+          type: integer
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: What the client paid, after discounts.
+      required:
+      - booking_add_on
+      - price
     BookingSaleItem:
       type: object
       properties:
@@ -13349,7 +13400,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
-          description: The client's discount on services.
+          description: The client's discount on services and add-ons.
         product_discount_pct:
           type: string
           format: decimal
@@ -13406,6 +13457,33 @@ components:
       - send_care
       - service_discount_pct
       - version
+    DraftAddOn:
+      type: object
+      properties:
+        booking_add_on:
+          type: integer
+        add_on:
+          type: integer
+        name:
+          type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        catalog_price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          description: The list today.
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+      required:
+      - add_on
+      - booking_add_on
+      - catalog_price
+      - name
+      - price
+      - vat_rate
     DraftClient:
       type: object
       properties:
@@ -13461,7 +13539,13 @@ components:
           nullable: true
         vat_rate:
           $ref: '#/components/schemas/ServiceVatRateEnum'
+        add_ons:
+          type: array
+          items:
+            $ref: '#/components/schemas/DraftAddOn'
+          description: Each one is an item of its own (kind addon).
       required:
+      - add_ons
       - booking_item
       - catalog_price
       - catalog_price_max
@@ -15940,6 +16024,17 @@ components:
         date:
           type: string
           format: date
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/SaleItemKindEnum'
+          description: |-
+            service or addon
+
+            * `service` - Service
+            * `product` - Product
+            * `voucher` - Voucher
+            * `package` - Karnet
+            * `addon` - Add-on
         name:
           type: string
         list_price:
@@ -15977,6 +16072,7 @@ components:
       - date
       - discount
       - is_free
+      - kind
       - list_price
       - name
       - price
@@ -18843,6 +18939,17 @@ components:
         date:
           type: string
           format: date
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/SaleItemKindEnum'
+          description: |-
+            service or addon
+
+            * `service` - Service
+            * `product` - Product
+            * `voucher` - Voucher
+            * `package` - Karnet
+            * `addon` - Add-on
         name:
           type: string
         price:
@@ -18870,6 +18977,7 @@ components:
       - commission_rate
       - date
       - is_free
+      - kind
       - name
       - price
     PayrollStatusEnum:
@@ -19041,6 +19149,7 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Services and their add-ons.
         average:
           type: string
           format: decimal
@@ -20535,6 +20644,12 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/SalePaymentInputRequest'
+        removed_add_ons:
+          type: array
+          items:
+            type: integer
+          description: 'Add-ons of the visit that were not done: they are taken off
+            it. The others must be in ``items``.'
         note:
           type: string
           default: ''
@@ -20577,6 +20692,11 @@ components:
           readOnly: true
           nullable: true
           title: Visit service
+        booking_add_on:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Add-on of a visit
         service:
           type: integer
           readOnly: true
@@ -20647,6 +20767,7 @@ components:
           nullable: true
           title: Karnet
       required:
+      - booking_add_on
       - booking_item
       - commission_amount
       - commission_rate
@@ -20676,7 +20797,17 @@ components:
         booking_item:
           type: integer
           nullable: true
-          description: The service of the visit this item closes.
+          description: The service of the visit this item closes, or the one ``add_on``
+            is added to.
+        booking_add_on:
+          type: integer
+          nullable: true
+          description: 'Kind addon: the add-on of the visit this item closes.'
+        add_on:
+          type: integer
+          nullable: true
+          description: 'Kind addon: one from the list, added to ``booking_item`` at
+            checkout. The time of the visit stays.'
         service:
           type: integer
           nullable: true
@@ -20774,12 +20905,14 @@ components:
       - product
       - voucher
       - package
+      - addon
       type: string
       description: |-
         * `service` - Service
         * `product` - Product
         * `voucher` - Voucher
         * `package` - Karnet
+        * `addon` - Add-on
     SaleMethodEnum:
       enum:
       - cash
@@ -21366,10 +21499,26 @@ components:
             $ref: '#/components/schemas/ServiceRow'
           description: The sums of each category.
         total:
-          $ref: '#/components/schemas/ServiceRow'
+          allOf:
+          - $ref: '#/components/schemas/ServiceRow'
+          description: Services without add-ons.
+        add_ons:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddOnRow'
+        add_ons_total:
+          $ref: '#/components/schemas/AddOnRow'
+        revenue:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: Services and add-ons together.
       required:
+      - add_ons
+      - add_ons_total
       - categories
       - period
+      - revenue
       - rows
       - total
     SetPasswordRequest:

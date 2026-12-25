@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { AddOnRow } from './addOnRow'
 import type { Period } from './period'
 import type { ServiceRow } from './serviceRow'
 
@@ -12,5 +13,13 @@ export interface ServicesReport {
   rows: ServiceRow[]
   /** The sums of each category. */
   categories: ServiceRow[]
+  /** Services without add-ons. */
   total: ServiceRow
+  add_ons: AddOnRow[]
+  add_ons_total: AddOnRow
+  /**
+   * Services and add-ons together.
+   * @pattern ^-?\d{0,10}(?:\.\d{0,2})?$
+   */
+  revenue: string
 }

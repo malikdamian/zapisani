@@ -17,13 +17,15 @@ from bookings.models import Booking
 from bookings.visits import EDITABLE_STATUSES
 from core.models import Tenant, User
 from finance.models import StaffCost
-from sales.models import SaleItem, SaleItemKind
+from sales.models import WORK_KINDS, SaleItem, SaleItemKind
 from staff.models import StaffMember
 
 from .calculation import CENT, ZERO, Step
 from .models import PayrollEntry, PayrollMonth, PayrollStatus
 from .pay import agreement_on, pay_slip
 from .rates import rates_for
+
+SERVICE_COUNT = Count("pk", filter=Q(kind=SaleItemKind.SERVICE))
 
 
 class CostsToReplace(APIException):
@@ -43,13 +45,14 @@ def payroll_for(tenant: Tenant, day: dt.date) -> PayrollMonth:
 
 
 def service_items(tenant: Tenant, first: dt.date) -> QuerySet[SaleItem]:
-    """Services of the month's visits from active sales, counted by the visit's day."""
+    """Services and add-ons of the month's visits from active sales, counted by the visit's day.
+    ``SERVICE_COUNT`` counts the services alone."""
     return SaleItem.objects.filter(
         sale__tenant=tenant,
         sale__is_voided=False,
         sale__performed_on__gte=first,
         sale__performed_on__lt=next_month(first),
-        kind=SaleItemKind.SERVICE,
+        kind__in=WORK_KINDS,
         staff_member__isnull=False,
     )
 
@@ -86,7 +89,7 @@ def recalculate(payroll: PayrollMonth) -> None:
         row["staff_member"]: row
         for row in service_items(tenant, first)
         .values("staff_member")
-        .annotate(count=Count("pk"), value=Sum("price"), commission=Sum("commission_amount"))
+        .annotate(count=SERVICE_COUNT, value=Sum("price"), commission=Sum("commission_amount"))
     }
     rates = rates_for(tenant, first.year).rates()
     taxed = _taxed_before(tenant, first)
