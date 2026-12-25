@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   Checkbox,
+  Chip,
   ColorSwatch,
   Grid,
   Group,
@@ -41,6 +42,7 @@ import {
   useBookingsPartialUpdate,
 } from '../../api/generated/bookings/bookings'
 import type {
+  AddOn,
   Booking,
   CheckRequest,
   LastService,
@@ -50,7 +52,11 @@ import type {
   WaitlistEntry,
 } from '../../api/generated/model'
 import { useSchedulingCalendarRetrieve } from '../../api/generated/scheduling/scheduling'
-import { useServicesCategoriesList, useServicesList } from '../../api/generated/services/services'
+import {
+  useServicesAddOnsList,
+  useServicesCategoriesList,
+  useServicesList,
+} from '../../api/generated/services/services'
 import { useStaffMembersList } from '../../api/generated/staff/staff'
 import { useStationsUnitsList } from '../../api/generated/stations/stations'
 import { useCurrentUser } from '../../auth/useMe'
@@ -64,6 +70,14 @@ import {
 import { StickyFooter } from '../../components/StickyFooter'
 import { clientName } from '../clients/clients'
 import { PackageHint } from '../packages/PackageHint'
+import {
+  addOnMinutes,
+  keepsLength,
+  offeredAddOns,
+  toggleAddOn,
+  withoutTime,
+  withTime,
+} from './addOns'
 import { isActive, staffName, visitStart } from './calendar'
 import { ClientSection } from './ClientSection'
 import { EMPTY_CLIENT, type NewClient, useSaveClient, type VisitClient } from './newClient'
@@ -73,6 +87,7 @@ import { type ServiceOption, serviceFilterWithOthers } from './serviceFilter'
 import { TimeSelect } from './TimeSelect'
 import { useFreeStarts } from './useFreeStarts'
 import {
+  addOnsPrice,
   lastChanges,
   lastDay,
   sameAsLast,
@@ -138,6 +153,7 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
   const isPhone = useMediaQuery('(max-width: 48em)')
   // "Dopisz do oczekujących": the waitlist form takes over what was already chosen here (WL-2).
   const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
+  const addOns = useServicesAddOnsList()
   return (
     <>
       <Modal
@@ -147,9 +163,12 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
         size="xl"
         fullScreen={isPhone}
       >
-        {opened && (
+        {/* Booking again starts from the add-ons still on the list, so it waits for the list. */}
+        {opened && draft.again && addOns.isPending && <Loader />}
+        {opened && !(draft.again && addOns.isPending) && (
           <VisitForm
             draft={draft}
+            addOns={addOns.data ?? []}
             onCancel={onClose}
             onSaved={(booking) => {
               onClose()
@@ -190,11 +209,13 @@ function minuteOfDay(moment: string, day: string): number | null {
 
 function VisitForm({
   draft,
+  addOns,
   onCancel,
   onSaved,
   onWaitlist,
 }: {
   draft: VisitDraft
+  addOns: readonly AddOn[]
   onCancel: () => void
   onSaved: (booking: Booking) => void
   onWaitlist: (draft: WaitlistDraft) => void
@@ -223,7 +244,7 @@ function VisitForm({
     editing
       ? rowsOf(editing)
       : draft.again
-        ? againRows(draft.again, services.data ?? [])
+        ? againRows(draft.again, services.data ?? [], addOns)
         : [firstRow(draft, services.data ?? [])],
   )
   const nextKey = useRef(rows.length)
@@ -374,6 +395,7 @@ function VisitForm({
         price: service?.price ?? null,
         priceMax: service?.price_max ?? null,
         ownPrice: false,
+        addOns: [],
       }),
     )
   }
@@ -410,14 +432,28 @@ function VisitForm({
     update(placeRows(moved, start))
   }
 
+  /** Whether the person is busy even without the time of the add-ons, so "Dodaj bez wydłużania"
+   * would not help. */
+  const busyAnyway = (index: number): boolean => {
+    const row = resolved[index]
+    const end = rowEnd(row)
+    if (row.time === null || end === null) return false
+    const from = toMinutes(row.time)
+    const to = end - addOnMinutes(row)
+    return busyBefore(index).some(
+      (span) => span.person === row.person && span.from < to && from < span.to,
+    )
+  }
+
   const toWaitlist = () => {
     const chosen = services.data?.find((item) => item.id === first.service)
+    const minutes = first.minutes === null ? null : first.minutes - addOnMinutes(first)
     onWaitlist({
       client,
       newClient,
       service: first.service,
       // The service's own length stays its own when the price list changes.
-      minutes: first.minutes === chosen?.duration_minutes ? null : first.minutes,
+      minutes: minutes === chosen?.duration_minutes ? null : minutes,
       person: first.service === null ? null : first.person,
     })
   }
@@ -524,6 +560,8 @@ function VisitForm({
             count={resolved.length}
             people={people}
             services={services.data ?? []}
+            addOns={addOns}
+            busyAnyway={busyAnyway(index)}
             plan={plan}
             last={
               client ? lastServices.data?.find((item) => item.service === row.service) : undefined
@@ -654,6 +692,8 @@ function ServiceRowFields({
   count,
   people,
   services,
+  addOns,
+  busyAnyway,
   plan,
   last,
   marked,
@@ -671,6 +711,9 @@ function ServiceRowFields({
   count: number
   people: readonly StaffMember[]
   services: readonly Service[]
+  addOns: readonly AddOn[]
+  /** Without its add-ons the service would still not fit. */
+  busyAnyway: boolean
   plan: Plan | undefined
   /** What the client had the last time she had this service (UX-4). */
   last: LastService | undefined
@@ -725,6 +768,8 @@ function ServiceRowFields({
   // Labels above the first row only, as a table header; on a phone every row has them.
   const label = (text: string) => (index === 0 || isPhone ? text : undefined)
   const end = rowEnd(row)
+  const offered = offeredAddOns(row, addOns)
+  const extras = addOnsPrice(row)
 
   return (
     <Paper withBorder p="xs">
@@ -849,6 +894,44 @@ function ServiceRowFields({
             </Grid.Col>
           </Grid>
 
+          {service && offered.length > 0 && (
+            <Group gap={6} role="group" aria-label={t('visitAddOns.title')}>
+              <Text size="sm" fw={500}>
+                {t('visitAddOns.title')}
+              </Text>
+              {offered.map((addOn) => (
+                <Chip
+                  key={addOn.addOn}
+                  size="sm"
+                  checked={addOn.ticked}
+                  onChange={() => onChange(toggleAddOn(row, addOn, addOns))}
+                >
+                  <strong>{addOn.name}</strong>{' '}
+                  {[
+                    `+${formatPrice(addOn.price)}`,
+                    addOn.minutes > 0 && `+${formatDuration(addOn.minutes)}`,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')}
+                </Chip>
+              ))}
+            </Group>
+          )}
+          {keepsLength(row, addOns) && (
+            <Text size="sm" c="dimmed">
+              {t('visitAddOns.kept')}{' '}
+              <Anchor
+                component="button"
+                type="button"
+                size="sm"
+                fw={600}
+                onClick={() => onChange(withTime(row, addOns))}
+              >
+                {t('visitAddOns.extend')}
+              </Anchor>
+            </Text>
+          )}
+
           {service && (
             <Group justify="space-between" gap="xs">
               <Group gap="xs">
@@ -899,6 +982,7 @@ function ServiceRowFields({
                 ]
                   .filter(Boolean)
                   .join(' · ')}
+                {extras && ` + ${formatPrice(extras)}`}
                 {row.ownPrice &&
                   row.price &&
                   formatPrice(row.price) !== formatPrice(service.price, service.price_max) && (
@@ -930,7 +1014,7 @@ function ServiceRowFields({
                   type="button"
                   size="sm"
                   aria-label={t('visit.useLastLabel', { service: service.name })}
-                  onClick={() => onChange(lastChanges(last))}
+                  onClick={() => onChange(lastChanges(row, last))}
                 >
                   {t('visit.useLast')}
                 </Anchor>
@@ -947,6 +1031,15 @@ function ServiceRowFields({
               </Text>
             </Alert>
           ))}
+          {conflicts.length > 0 && addOnMinutes(row) > 0 && !busyAnyway && (
+            <Button
+              variant="default"
+              style={{ alignSelf: 'flex-start' }}
+              onClick={() => onChange(withoutTime(row))}
+            >
+              {t('visitAddOns.withoutTime')}
+            </Button>
+          )}
           {warnings.map((warning) => (
             <Alert
               key={warning.code + warning.message}

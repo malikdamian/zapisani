@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 
 import type {
+  AddOn,
   Booking,
   CheckRequest,
   LastService,
@@ -12,6 +13,7 @@ import type {
   SuggestedReturn,
 } from '../../api/generated/model'
 import { APP_TIME_ZONE } from '../../lib/format'
+import { addOnMinutes, addOnsAgain, type RowAddOn, rowAddOns } from './addOns'
 
 /** The visit form offers start times every 5 minutes (DECISIONS.md "Main calendar view"), at any
  * time of the day: one outside the opening hours gets the rule 3 warning (#170). */
@@ -144,13 +146,15 @@ export type ServiceRow = {
   autoPerson: boolean
   /** "HH:mm" in the salon. */
   time: string | null
+  /** With the add-ons. */
   minutes: number | null
   resource: number | null
-  /** The price of the visit's row, else of the service. */
+  /** The price of the visit's row, else of the service; without the add-ons. */
   price: string | null
   priceMax: string | null
   /** The price was chosen for this visit, so it is saved instead of the price list's. */
   ownPrice?: boolean
+  addOns?: RowAddOn[]
 }
 
 const cents = (price: string) => Math.round(Number(price) * 100)
@@ -276,6 +280,7 @@ export function rowsOf(booking: Booking): ServiceRow[] {
       resource: item.resource ?? null,
       price: item.price,
       priceMax: item.price_max ?? null,
+      addOns: rowAddOns(item),
     }))
 }
 
@@ -290,19 +295,26 @@ export function checkRequest(day: string, rows: readonly ServiceRow[]): CheckReq
       duration_minutes: row.minutes as number,
       resource: row.resource,
       ...(row.ownPrice && row.price !== null ? { price: row.price } : {}),
+      ...(row.addOns && {
+        add_ons: row.addOns.map((addOn) => ({
+          add_on: addOn.addOn,
+          without_time: addOn.minutes === 0,
+        })),
+      }),
     })),
   }
 }
 
 /** What "Użyj" takes from the client's last visit with the service (UX-4). */
-export function lastChanges(last: LastService): Partial<ServiceRow> {
-  return { minutes: last.duration_minutes, price: last.price, priceMax: null, ownPrice: true }
+export function lastChanges(row: ServiceRow, last: LastService): Partial<ServiceRow> {
+  const minutes = last.duration_minutes + addOnMinutes(row)
+  return { minutes, price: last.price, priceMax: null, ownPrice: true }
 }
 
 /** Whether the row already has the last price and length, so there is nothing to use. */
 export function sameAsLast(row: ServiceRow, last: LastService): boolean {
   return (
-    row.minutes === last.duration_minutes &&
+    row.minutes === last.duration_minutes + addOnMinutes(row) &&
     row.priceMax === null &&
     row.price !== null &&
     cents(row.price) === cents(last.price)
@@ -313,6 +325,15 @@ export function sameAsLast(row: ServiceRow, last: LastService): boolean {
 export function lastDay(last: LastService, today: Date): string {
   const day = dayjs(last.starts_at).tz(APP_TIME_ZONE)
   return day.format(day.isSame(dayjs(today).tz(APP_TIME_ZONE), 'year') ? 'D.MM' : 'D.MM.YYYY')
+}
+
+function addOnCents(row: ServiceRow): number {
+  return (row.addOns ?? []).reduce((sum, addOn) => sum + cents(addOn.price), 0)
+}
+
+/** What the add-ons of the service cost together, or null without any. */
+export function addOnsPrice(row: ServiceRow): string | null {
+  return row.addOns?.length ? (addOnCents(row) / 100).toFixed(2) : null
 }
 
 export type VisitSummary = {
@@ -330,9 +351,10 @@ export function visitSummary(rows: readonly ServiceRow[]): VisitSummary | null {
   const starts = rows.map((row) => toMinutes(row.time as string))
   const label = (total: number) =>
     `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
-  const price = rows.reduce((sum, row) => sum + cents(row.price ?? '0'), 0)
+  const extras = rows.reduce((sum, row) => sum + addOnCents(row), 0)
+  const price = rows.reduce((sum, row) => sum + cents(row.price ?? '0'), extras)
   const ranged = rows.some((row) => row.priceMax)
-  const priceMax = rows.reduce((sum, row) => sum + cents(row.priceMax ?? row.price ?? '0'), 0)
+  const priceMax = rows.reduce((sum, row) => sum + cents(row.priceMax ?? row.price ?? '0'), extras)
   return {
     from: label(Math.min(...starts)),
     to: label(Math.max(...(ends as number[]))),
@@ -426,9 +448,15 @@ export function missingFields(filled: Record<MissingField, boolean>): MissingFie
 
 // "Umów ponownie" (CAL-11)
 
-/** The visit's services, people, hours and resources for a new visit, at today's prices. */
-export function againRows(booking: Booking, services: readonly Service[]): ServiceRow[] {
-  return rowsOf(booking).map((row) => {
+/** The visit's services with their add-ons, people, hours and resources for a new visit, at
+ * today's prices. */
+export function againRows(
+  booking: Booking,
+  services: readonly Service[],
+  addOns: readonly AddOn[],
+): ServiceRow[] {
+  return rowsOf(booking).map((old) => {
+    const row = { ...old, ...addOnsAgain(old, addOns) }
     const service = services.find((item) => item.id === row.service)
     return service
       ? { ...row, price: service.price, priceMax: service.price_max ?? null }

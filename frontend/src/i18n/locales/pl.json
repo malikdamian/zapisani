@@ -762,6 +762,13 @@
     "saveChanges": "Zapisz zmiany",
     "saved": "Zapisano wizytę: {{client}}, {{when}}."
   },
+  "visitAddOns": {
+    "title": "Dodatki",
+    "add": "Dodaj dodatek",
+    "withoutTime": "Dodaj bez wydłużania",
+    "kept": "Dodatki nie wydłużają tej wizyty.",
+    "extend": "Wydłuż jednak"
+  },
   "visitStatus": {
     "scheduled": "Zaplanowana",
     "confirmed": "Potwierdzona",
