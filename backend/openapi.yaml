@@ -7532,6 +7532,167 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/services/add-ons/:
+    get:
+      operationId: services_add_ons_list
+      description: |-
+        The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+        booked: they keep the name, the price and the minutes.
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AddOn'
+          description: ''
+    post:
+      operationId: services_add_ons_create
+      description: |-
+        The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+        booked: they keep the name, the price and the minutes.
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddOnRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AddOnRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AddOnRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddOn'
+          description: ''
+  /api/services/add-ons/{id}/:
+    get:
+      operationId: services_add_ons_retrieve
+      description: |-
+        The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+        booked: they keep the name, the price and the minutes.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this add-on.
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddOn'
+          description: ''
+    patch:
+      operationId: services_add_ons_partial_update
+      description: |-
+        The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+        booked: they keep the name, the price and the minutes.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this add-on.
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAddOnRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedAddOnRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedAddOnRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddOn'
+          description: ''
+  /api/services/add-ons/{id}/history/:
+    get:
+      operationId: services_add_ons_history_list
+      description: |-
+        The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+        booked: they keep the name, the price and the minutes.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this add-on.
+        required: true
+      tags:
+      - services
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HistoryEntry'
+          description: ''
+  /api/services/add-ons/{id}/move/:
+    post:
+      operationId: services_add_ons_move_create
+      description: Moves the item up or down among the items shown with it (see ``ordering.move``).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this add-on.
+        required: true
+      tags:
+      - services
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MoveRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/services/bulk/:
     post:
       operationId: services_bulk_create
@@ -9588,6 +9749,83 @@ components:
       - name
       - opened_at
       - person
+    AddOn:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        extra_minutes:
+          type: integer
+          maximum: 600
+          minimum: 0
+          description: In steps of 5 minutes; 0 when the visit does not get longer.
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+        services:
+          type: array
+          items:
+            type: integer
+          description: The services it fits, at least one. Saving sends the full list.
+        position:
+          type: integer
+          readOnly: true
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - id
+      - name
+      - position
+      - price
+      - services
+    AddOnRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        extra_minutes:
+          type: integer
+          maximum: 600
+          minimum: 0
+          description: In steps of 5 minutes; 0 when the visit does not get longer.
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+        services:
+          type: array
+          items:
+            type: integer
+          description: The services it fits, at least one. Saving sends the full list.
+        is_archived:
+          type: boolean
+          title: Archived
+      required:
+      - name
+      - price
+      - services
     AdviceBlock:
       type: object
       properties:
@@ -16669,6 +16907,37 @@ components:
       - last_visit_on
       - name
       - records
+    PatchedAddOnRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        extra_minutes:
+          type: integer
+          maximum: 600
+          minimum: 0
+          description: In steps of 5 minutes; 0 when the visit does not get longer.
+        vat_rate:
+          $ref: '#/components/schemas/ServiceVatRateEnum'
+        services:
+          type: array
+          items:
+            type: integer
+          description: The services it fits, at least one. Saving sends the full list.
+        is_archived:
+          type: boolean
+          title: Archived
     PatchedBlockKindRequest:
       type: object
       description: |-

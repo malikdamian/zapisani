@@ -21,9 +21,12 @@ import type {
 } from '@tanstack/react-query'
 
 import type {
+  AddOn,
+  AddOnRequest,
   CategoryArchiveRequest,
   HistoryEntry,
   MoveRequest,
+  PatchedAddOnRequest,
   PatchedServiceCategoryRequest,
   PatchedServiceRequest,
   PriceImportPreview,
@@ -710,6 +713,701 @@ export const useServicesMoveCreate = <TError = ErrorType<unknown>, TContext = un
   TContext
 > => {
   return useMutation(getServicesMoveCreateMutationOptions(options), queryClient)
+}
+export const getServicesAddOnsListUrl = () => {
+  return `/api/services/add-ons/`
+}
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export const servicesAddOnsList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AddOn[]> => {
+  return apiFetch<AddOn[]>(getServicesAddOnsListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getServicesAddOnsListQueryKey = () => {
+  return [`/api/services/add-ons/`] as const
+}
+
+export const getServicesAddOnsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof servicesAddOnsList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsList>>, TError, TData>>
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getServicesAddOnsListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof servicesAddOnsList>>> = ({ signal }) =>
+    servicesAddOnsList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof servicesAddOnsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ServicesAddOnsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof servicesAddOnsList>>
+>
+export type ServicesAddOnsListQueryError = ErrorType<unknown>
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsList<
+  TData = Awaited<ReturnType<typeof servicesAddOnsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsList>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof servicesAddOnsList>>,
+          TError,
+          Awaited<ReturnType<typeof servicesAddOnsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsList<
+  TData = Awaited<ReturnType<typeof servicesAddOnsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof servicesAddOnsList>>,
+          TError,
+          Awaited<ReturnType<typeof servicesAddOnsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsList<
+  TData = Awaited<ReturnType<typeof servicesAddOnsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsList<
+  TData = Awaited<ReturnType<typeof servicesAddOnsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsList>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getServicesAddOnsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getServicesAddOnsCreateUrl = () => {
+  return `/api/services/add-ons/`
+}
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export const servicesAddOnsCreate = async (
+  addOnRequest: AddOnRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AddOn> => {
+  return apiFetch<AddOn>(getServicesAddOnsCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(addOnRequest),
+  })
+}
+
+export const getServicesAddOnsCreateMutationKey = () => ['servicesAddOnsCreate'] as const
+
+export const getServicesAddOnsCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof servicesAddOnsCreate>>,
+    TError,
+    ServicesAddOnsCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof servicesAddOnsCreate>>,
+  TError,
+  ServicesAddOnsCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getServicesAddOnsCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof servicesAddOnsCreate>>,
+    ServicesAddOnsCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return servicesAddOnsCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ServicesAddOnsCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof servicesAddOnsCreate>>
+>
+export type ServicesAddOnsCreateMutationBody = AddOnRequest
+export type ServicesAddOnsCreateMutationError = ErrorType<unknown>
+export type ServicesAddOnsCreateMutationVariables = { data: AddOnRequest }
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export const useServicesAddOnsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof servicesAddOnsCreate>>,
+      TError,
+      ServicesAddOnsCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof servicesAddOnsCreate>>,
+  TError,
+  ServicesAddOnsCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getServicesAddOnsCreateMutationOptions(options), queryClient)
+}
+export const getServicesAddOnsRetrieveUrl = (id: number) => {
+  return `/api/services/add-ons/${id}/`
+}
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export const servicesAddOnsRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AddOn> => {
+  return apiFetch<AddOn>(getServicesAddOnsRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getServicesAddOnsRetrieveQueryKey = (id: number) => {
+  return [`/api/services/add-ons/${id}/`] as const
+}
+
+export const getServicesAddOnsRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getServicesAddOnsRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof servicesAddOnsRetrieve>>> = ({ signal }) =>
+    servicesAddOnsRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type ServicesAddOnsRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof servicesAddOnsRetrieve>>
+>
+export type ServicesAddOnsRetrieveQueryError = ErrorType<unknown>
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsRetrieve<
+  TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof servicesAddOnsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsRetrieve<
+  TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof servicesAddOnsRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsRetrieve<
+  TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsRetrieve<
+  TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getServicesAddOnsRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getServicesAddOnsPartialUpdateUrl = (id: number) => {
+  return `/api/services/add-ons/${id}/`
+}
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export const servicesAddOnsPartialUpdate = async (
+  id: number,
+  patchedAddOnRequest?: PatchedAddOnRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AddOn> => {
+  return apiFetch<AddOn>(getServicesAddOnsPartialUpdateUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(patchedAddOnRequest),
+  })
+}
+
+export const getServicesAddOnsPartialUpdateMutationKey = () =>
+  ['servicesAddOnsPartialUpdate'] as const
+
+export const getServicesAddOnsPartialUpdateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof servicesAddOnsPartialUpdate>>,
+    TError,
+    ServicesAddOnsPartialUpdateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof servicesAddOnsPartialUpdate>>,
+  TError,
+  ServicesAddOnsPartialUpdateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getServicesAddOnsPartialUpdateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof servicesAddOnsPartialUpdate>>,
+    ServicesAddOnsPartialUpdateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return servicesAddOnsPartialUpdate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ServicesAddOnsPartialUpdateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof servicesAddOnsPartialUpdate>>
+>
+export type ServicesAddOnsPartialUpdateMutationBody = PatchedAddOnRequest | undefined
+export type ServicesAddOnsPartialUpdateMutationError = ErrorType<unknown>
+export type ServicesAddOnsPartialUpdateMutationVariables = {
+  id: number
+  data?: PatchedAddOnRequest
+}
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export const useServicesAddOnsPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof servicesAddOnsPartialUpdate>>,
+      TError,
+      ServicesAddOnsPartialUpdateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof servicesAddOnsPartialUpdate>>,
+  TError,
+  ServicesAddOnsPartialUpdateMutationVariables,
+  TContext
+> => {
+  return useMutation(getServicesAddOnsPartialUpdateMutationOptions(options), queryClient)
+}
+export const getServicesAddOnsHistoryListUrl = (id: number) => {
+  return `/api/services/add-ons/${id}/history/`
+}
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export const servicesAddOnsHistoryList = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<HistoryEntry[]> => {
+  return apiFetch<HistoryEntry[]>(getServicesAddOnsHistoryListUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getServicesAddOnsHistoryListQueryKey = (id: number) => {
+  return [`/api/services/add-ons/${id}/history/`] as const
+}
+
+export const getServicesAddOnsHistoryListQueryOptions = <
+  TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getServicesAddOnsHistoryListQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof servicesAddOnsHistoryList>>> = ({
+    signal,
+  }) => servicesAddOnsHistoryList(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type ServicesAddOnsHistoryListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof servicesAddOnsHistoryList>>
+>
+export type ServicesAddOnsHistoryListQueryError = ErrorType<unknown>
+
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsHistoryList<
+  TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof servicesAddOnsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsHistoryList<
+  TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
+          TError,
+          Awaited<ReturnType<typeof servicesAddOnsHistoryList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsHistoryList<
+  TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
+ * booked: they keep the name, the price and the minutes.
+ */
+export function useServicesAddOnsHistoryList<
+  TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getServicesAddOnsHistoryListQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getServicesAddOnsMoveCreateUrl = (id: number) => {
+  return `/api/services/add-ons/${id}/move/`
+}
+
+/**
+ * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ */
+export const servicesAddOnsMoveCreate = async (
+  id: number,
+  moveRequest: MoveRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getServicesAddOnsMoveCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(moveRequest),
+  })
+}
+
+export const getServicesAddOnsMoveCreateMutationKey = () => ['servicesAddOnsMoveCreate'] as const
+
+export const getServicesAddOnsMoveCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof servicesAddOnsMoveCreate>>,
+    TError,
+    ServicesAddOnsMoveCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof servicesAddOnsMoveCreate>>,
+  TError,
+  ServicesAddOnsMoveCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getServicesAddOnsMoveCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof servicesAddOnsMoveCreate>>,
+    ServicesAddOnsMoveCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return servicesAddOnsMoveCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ServicesAddOnsMoveCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof servicesAddOnsMoveCreate>>
+>
+export type ServicesAddOnsMoveCreateMutationBody = MoveRequest
+export type ServicesAddOnsMoveCreateMutationError = ErrorType<unknown>
+export type ServicesAddOnsMoveCreateMutationVariables = { id: number; data: MoveRequest }
+
+/** Moves the item up or down among the items shown with it (see ``ordering.move``). */
+export const useServicesAddOnsMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof servicesAddOnsMoveCreate>>,
+      TError,
+      ServicesAddOnsMoveCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof servicesAddOnsMoveCreate>>,
+  TError,
+  ServicesAddOnsMoveCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getServicesAddOnsMoveCreateMutationOptions(options), queryClient)
 }
 export const getServicesBulkCreateUrl = () => {
   return `/api/services/bulk/`
