@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { AdviceToTell } from './adviceToTell'
 import type { Conflict } from './conflict'
 import type { PlannedItem } from './plannedItem'
 import type { Warning } from './warning'
@@ -19,4 +20,6 @@ export interface Plan {
   warnings: Warning[]
   /** The client is under 18 on that day and a service has a form to sign, so a parent has to come too. A reminder that never blocks saving. */
   needs_guardian: boolean
+  /** Advice before the visit that no message will bring, for staff to tell the client now. */
+  advice: AdviceToTell[]
 }

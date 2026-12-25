@@ -41,7 +41,9 @@ export function VisitMessages({ booking }: { booking: Booking }) {
 
   if (messages.isError) return <Alert color="red">{t('visitMessages.loadFailed')}</Alert>
   if (!messages.data) return <Skeleton h={60} />
-  const { messages: rows, after_visit: planned } = messages.data
+  const { after_visit: planned } = messages.data
+  // The advice has its own section above.
+  const rows = messages.data.messages.filter((row) => row.kind !== 'care')
   const canAct = mayMessage(booking, me)
 
   const run = (send: boolean) => {

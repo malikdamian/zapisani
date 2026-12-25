@@ -24,6 +24,8 @@ import {
   productLine,
   saleRequest,
   sendAfterVisit,
+  sendsCare,
+  thanksTime,
   usableVouchers,
   voucherCap,
   type VoucherInfo,
@@ -338,6 +340,29 @@ describe('sendAfterVisit', () => {
       sendAfterVisit({ send_after_visit: false, after_visit_problem: '' }, true),
     ).toBeUndefined()
     expect(sendAfterVisit(undefined, true)).toBeUndefined()
+  })
+})
+
+describe('advice after the visit', () => {
+  const offered: Draft = {
+    ...draft,
+    send_after_visit: true,
+    after_visit_at: '2026-12-22T15:10:00Z',
+    after_visit_at_with_care: '2026-12-23T13:10:00Z',
+    send_care: true,
+  }
+
+  it('sends the tick only when the advice can go', () => {
+    expect(sendsCare(offered, false)).toBe(false)
+    expect(sendsCare({ ...offered, care_problem: 'Brak zgody.' }, false)).toBeUndefined()
+    expect(sendsCare(draft, false)).toBeUndefined()
+  })
+
+  it('moves the thank-you to the next day while the advice goes', () => {
+    expect(thanksTime(offered, true)).toEqual({ at: '2026-12-23T13:10:00Z', moved: true })
+    expect(thanksTime(offered, false)).toEqual({ at: '2026-12-22T15:10:00Z', moved: false })
+    expect(thanksTime({ ...offered, care_problem: 'Brak zgody.' }, true)?.moved).toBe(false)
+    expect(thanksTime(draft, true)).toBeUndefined()
   })
 })
 

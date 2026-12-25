@@ -56,6 +56,7 @@ import {
 import { CareNameModal } from './CareNameModal'
 import { CareServicesModal } from './CareServicesModal'
 import { MessageEditor } from './MessageEditor'
+import { useCareTitle } from './useCareTitle'
 
 const SERVICES_SHOWN = 3
 
@@ -64,6 +65,7 @@ type Props = { careSet: CareSet; all: readonly CareSet[]; settings: Settings }
 /** One set: its services, state and messages. Mount it with a key per set. */
 export function CareDetails({ careSet, all, settings }: Props) {
   const { t } = useTranslation()
+  const title = useCareTitle()
   const queryClient = useQueryClient()
   const saved = careSet.messages.map(draftOf)
   const [messages, setMessages] = useState(saved)
@@ -185,12 +187,6 @@ export function CareDetails({ careSet, all, settings }: Props) {
       ),
       ...errorsOf(errors.fields, index),
     }
-  }
-  const title = (message: DraftMessage): string => {
-    if (message.moment !== 'before') return t(`care.title.${message.moment}`)
-    return message.days === ''
-      ? t('care.title.beforeEmpty')
-      : t('care.title.before', { count: message.days })
   }
   const when = (message: DraftMessage): string => {
     if (message.moment === 'before') {

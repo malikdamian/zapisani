@@ -47,6 +47,8 @@ from core.permissions import (
     sees_visit_details,
 )
 from core.tenancy import request_membership
+from messaging.care_visits import advice_to_tell
+from messaging.models import CareMoment
 from sales.models import (
     Package,
     PackageUse,
@@ -433,6 +435,14 @@ class ConflictSerializer(serializers.Serializer[None]):
     item = serializers.IntegerField(help_text="Index of the service in the request.")
 
 
+class AdviceToTellSerializer(serializers.Serializer[Any]):
+    care_message = serializers.IntegerField(source="message.pk")
+    moment = serializers.ChoiceField(choices=CareMoment.choices, source="message.moment")
+    days = serializers.IntegerField(allow_null=True, source="message.days")
+    text = serializers.CharField()
+    problem = serializers.CharField(help_text="Why no message brings it.")
+
+
 class PlanSerializer(serializers.Serializer[dict[str, Any]]):
     items = PlannedItemSerializer(
         many=True,
@@ -450,6 +460,11 @@ class PlanSerializer(serializers.Serializer[dict[str, Any]]):
     needs_guardian = serializers.BooleanField(
         help_text="The client is under 18 on that day and a service has a form to sign, so a "
         "parent has to come too. A reminder that never blocks saving."
+    )
+    advice = AdviceToTellSerializer(
+        many=True,
+        help_text="Advice before the visit that no message will bring, for staff to tell the "
+        "client now.",
     )
 
 
@@ -1032,6 +1047,13 @@ class BookingViewSet(
             ],
             "warnings": [vars(warning) for warning in plan.warnings],
             "needs_guardian": client is not None and needs_guardian(tenant, client, services, day),
+            "advice": advice_to_tell(
+                tenant,
+                client,
+                [item["service"] for item in values["items"]],
+                first,
+                values.get("booking"),
+            ),
         }
         return Response(PlanSerializer(result).data)
 

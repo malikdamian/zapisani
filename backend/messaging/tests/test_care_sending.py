@@ -709,3 +709,88 @@ def test_two_runs_at_once_create_one_message(salon, zofia, care):
 
     assert sorted(created) == [0, 1]
     assert len(advice()) == 1
+
+
+# --- The visit form ----------------------------------------------------------------------------
+
+
+def told(client, salon, start, booking=None, service=None, with_client=True):
+    body = {
+        "items": [
+            {
+                "service": (service or salon.manicure).pk,
+                "staff_member": salon.ania.pk,
+                "starts_at": start.isoformat(),
+            }
+        ],
+        "booking": booking.pk if booking else None,
+        "client": salon.zofia.pk if with_client else None,
+    }
+    response = client.post(reverse("booking-check"), body, format="json")
+    assert response.status_code == 200, response.json()
+    return [(row["text"], row["problem"]) for row in response.json()["advice"]]
+
+
+SOON = "Do wizyty zostało za mało czasu na tę wiadomość."
+
+
+def test_the_form_shows_advice_that_will_not_go(owner, salon, zofia, care):
+    care(("before", 28), ("with_reminder", 0), ("after", 0))
+    now = timezone.now()
+
+    assert told(owner, salon, now + 6 * DAY) == [("Rada before 28. Salon A", SOON)]
+    assert told(owner, salon, now + 20 * DAY) == []
+    assert told(owner, salon, now - DAY) == []
+    assert told(owner, salon, now + 6 * DAY, service=salon.pedicure) == []
+
+
+def test_the_form_shows_advice_the_client_cannot_get(owner, salon, care):
+    care(("before", 28), ("with_reminder", 0))
+
+    rows = told(owner, salon, timezone.now() + 40 * DAY)
+
+    assert [text for text, _problem in rows] == [
+        "Rada before 28. Salon A",
+        "Rada with_reminder 0. Salon A",
+    ]
+    assert all("Brak zgody" in problem for _text, problem in rows)
+
+
+def test_the_form_shows_advice_before_a_client_is_chosen(owner, salon, care):
+    [message] = care(("before", 28))
+    message.sms_text = "{imie}, od dziś bez opalania."
+    message.save()
+
+    rows = told(owner, salon, timezone.now() + 6 * DAY, with_client=False)
+
+    assert rows == [("od dziś bez opalania.", SOON)]
+
+
+def test_the_form_of_a_changed_visit(owner, salon, zofia, care):
+    [message] = care(("before", 28))
+    start = timezone.now() + 6 * DAY
+    booking = booked(salon, start=start, when=timezone.now())
+
+    # The visit panel already shows it for the present time.
+    assert told(owner, salon, start, booking) == []
+    assert told(owner, salon, start + DAY, booking) == [("Rada before 28. Salon A", SOON)]
+    Message.objects.create(
+        tenant=salon.tenant,
+        client=zofia,
+        booking=booking,
+        kind="care",
+        care_message=message,
+        channel="sms",
+        status=MessageStatus.SENT,
+        visit_starts_at=start,
+    )
+    assert told(owner, salon, start + DAY, booking) == []
+
+
+def test_checkout_of_an_old_visit_offers_neither_message(owner, salon, zofia, care):
+    care(("after", 0))
+    old = booked(salon, start=timezone.now() - 3 * DAY, when=timezone.now() - 9 * DAY)
+
+    data = draft(owner, old)
+
+    assert (data["send_care"], data["send_after_visit"]) == (False, False)
