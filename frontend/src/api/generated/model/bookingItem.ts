@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { BookingItemAddOn } from './bookingItemAddOn'
 
 /**
  * Hides the ``tenant`` field and limits related fields to the request's tenant.
@@ -24,7 +25,7 @@ export interface BookingItem {
   readonly ends_at: string
   readonly duration_minutes: number
   /**
-   * Null for whoever only does it.
+   * Of the service alone. Null for whoever only does it.
    * @nullable
    * @pattern ^-?\d{0,6}(?:\.\d{0,2})?$
    */
@@ -34,4 +35,5 @@ export interface BookingItem {
    * @pattern ^-?\d{0,6}(?:\.\d{0,2})?$
    */
   readonly price_max: string | null
+  readonly add_ons: readonly BookingItemAddOn[]
 }

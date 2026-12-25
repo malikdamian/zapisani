@@ -18,6 +18,7 @@ from django.db.models import (
     Subquery,
 )
 from django.utils import timezone
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from django_filters import rest_framework as filters
 from django_filters.rest_framework import DjangoFilterBackend
@@ -38,7 +39,13 @@ from core.api import (
     TenantScopedSerializer,
     TenantScopedViewSetMixin,
 )
-from core.history import HistoryEntry, entries_from_rows, history_entries
+from core.history import (
+    Change,
+    HistoryAction,
+    HistoryEntry,
+    entries_from_rows,
+    history_entries,
+)
 from core.models import Membership, Perm
 from core.permissions import (
     current_membership,
@@ -61,7 +68,7 @@ from sales.models import (
 from sales.packages import package_state, with_counts
 from scheduling.blocks import Occurrence
 from scheduling.models import TimeOffKind
-from services.models import Resource, Service
+from services.models import AddOn, Resource, Service
 from staff.models import StaffMember
 from treatments.visit_states import (
     VisitFormState,
@@ -72,6 +79,7 @@ from treatments.visit_states import (
 )
 
 from . import rules
+from .add_ons import AddOnRequest
 from .clients import (
     LastService,
     VisitSummary,
@@ -83,6 +91,7 @@ from .clients import (
 from .models import (
     Booking,
     BookingItem,
+    BookingItemAddOn,
     BookingStatus,
     BookingWarning,
     CancelReason,
@@ -149,12 +158,26 @@ class BookingClientSerializer(serializers.ModelSerializer[Client]):
         read_only_fields = ["data_removed_at"]
 
 
+class BookingItemAddOnSerializer(TenantScopedModelSerializer[BookingItemAddOn]):
+    class Meta:
+        model = BookingItemAddOn
+        fields = ["id", "add_on", "name", "price", "extra_minutes"]
+        read_only_fields = fields
+        extra_kwargs = {
+            "price": {"allow_null": True, "help_text": "Null for whoever only does it."},
+            "extra_minutes": {
+                "help_text": "Already in the time of the service; 0 when it did not get longer."
+            },
+        }
+
+
 class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
     service_name = serializers.CharField(
         source="service.name",
         read_only=True,
         help_text="For the calendar of people who cannot read the price list.",
     )
+    add_ons = BookingItemAddOnSerializer(many=True, read_only=True)
 
     class Meta:
         model = BookingItem
@@ -170,10 +193,14 @@ class BookingItemSerializer(TenantScopedModelSerializer[BookingItem]):
             "duration_minutes",
             "price",
             "price_max",
+            "add_ons",
         ]
         read_only_fields = fields
         extra_kwargs = {
-            "price": {"allow_null": True, "help_text": "Null for whoever only does it."}
+            "price": {
+                "allow_null": True,
+                "help_text": "Of the service alone. Null for whoever only does it.",
+            }
         }
 
 
@@ -360,7 +387,13 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
         own = getattr(membership, "staff_member", None)
         data["client_info"]["phone"] = ""
         data["items"] = [
-            item | {"resource": None, "price": None, "price_max": None}
+            item
+            | {
+                "resource": None,
+                "price": None,
+                "price_max": None,
+                "add_ons": [add_on | {"price": None} for add_on in item["add_ons"]],
+            }
             for item in data["items"]
             if own is not None and item["staff_member"] == own.pk
         ]
@@ -475,6 +508,25 @@ class FreeSlotSerializer(serializers.Serializer[dict[str, Any]]):
 # --- Input -------------------------------------------------------------------------------------
 
 
+class AddOnInputSerializer(TenantScopedSerializer[None]):
+    add_on = serializers.PrimaryKeyRelatedField(queryset=AddOn.objects.all())
+    without_time = serializers.BooleanField(
+        required=False,
+        allow_null=True,
+        default=None,
+        help_text="True: the price is added and the service does not get longer. False: with its "
+        "minutes. Empty: as the visit has it, or with its minutes when it is new.",
+    )
+    price = serializers.DecimalField(
+        max_digits=8,
+        decimal_places=2,
+        min_value=Decimal(0),
+        required=False,
+        allow_null=True,
+        help_text="A price for this visit. Empty: the list's, or in a change the visit's own.",
+    )
+
+
 class ItemInputSerializer(TenantScopedSerializer[None]):
     service = serializers.PrimaryKeyRelatedField(queryset=Service.objects.all())
     staff_member = serializers.PrimaryKeyRelatedField(queryset=StaffMember.objects.all())
@@ -484,7 +536,7 @@ class ItemInputSerializer(TenantScopedSerializer[None]):
         allow_null=True,
         min_value=DURATION_STEP,
         max_value=MAX_DURATION,
-        help_text="Empty: the length of the service.",
+        help_text="With the add-ons. Empty: the length of the service and of its add-ons.",
     )
     resource = serializers.PrimaryKeyRelatedField(
         queryset=Resource.objects.all(),
@@ -501,6 +553,21 @@ class ItemInputSerializer(TenantScopedSerializer[None]):
         help_text="A price for this visit instead of the price list's. Empty: the price list's, "
         "or in a change the visit's own.",
     )
+    add_ons = AddOnInputSerializer(
+        many=True,
+        required=False,
+        allow_null=True,
+        help_text="The full list. Empty: in a change the visit keeps the ones it has.",
+    )
+
+
+def _add_on_requests(add_ons: list[dict[str, Any]] | None) -> list[AddOnRequest] | None:
+    if add_ons is None:
+        return None
+    return [
+        AddOnRequest(add_on["add_on"], add_on["without_time"], add_on.get("price"))
+        for add_on in add_ons
+    ]
 
 
 def item_requests(items: list[dict[str, Any]]) -> list[ItemRequest]:
@@ -512,6 +579,7 @@ def item_requests(items: list[dict[str, Any]]) -> list[ItemRequest]:
             item.get("duration_minutes"),
             item.get("resource"),
             item.get("price"),
+            _add_on_requests(item.get("add_ons")),
         )
         for item in items
     ]
@@ -577,6 +645,11 @@ class PriceChangeSerializer(serializers.Serializer[None]):
         help_text="The version the change started from; 409 when the visit changed meanwhile."
     )
     item = serializers.IntegerField(help_text="The visit service whose price changes.")
+    add_on = serializers.IntegerField(
+        required=False,
+        allow_null=True,
+        help_text="An add-on of that service (its id on the visit) whose price changes instead.",
+    )
     price = serializers.DecimalField(
         max_digits=8,
         decimal_places=2,
@@ -743,18 +816,26 @@ class BookingPagination(PageNumberPagination):
 
 
 def visit_history(booking: Booking) -> list[HistoryEntry]:
-    """Changes of the visit and of its services as one list, newest first.
+    """Changes of the visit, its services and their add-ons as one list, newest first.
 
-    One save writes a row for the visit and one for each service; rows saved together by one
-    person become one entry.
+    One save writes a row for the visit and one for each service and add-on; rows saved together
+    by one person become one entry.
     """
     entries = [(entry, ("visit", booking.pk)) for entry in history_entries(booking)]
     rows = BookingItem.history.filter(booking_id=booking.pk)
-    for item_id in set(rows.values_list("id", flat=True)):
+    items = set(rows.values_list("id", flat=True))
+    for item_id in items:
         for entry in entries_from_rows(BookingItem, rows.filter(id=item_id)):
-            # Service rows live in another table; negative ids keep the entry ids unique.
-            entry.id = -entry.id
+            # Rows of other tables: negative even and odd ids keep the entry ids unique.
+            entry.id = -2 * entry.id
             entries.append((entry, ("item", item_id)))
+    extras = BookingItemAddOn.history.filter(booking_item_id__in=items)
+    for add_on_id, name in dict(extras.order_by("history_id").values_list("id", "name")).items():
+        for entry in entries_from_rows(BookingItemAddOn, extras.filter(id=add_on_id)):
+            entry.id = -2 * entry.id - 1
+            if entry.action == HistoryAction.DELETED:
+                entry.changes.append(Change("add_on", gettext("Add-on"), name, None))
+            entries.append((entry, ("add_on", add_on_id)))
     merged: list[tuple[HistoryEntry, set[tuple[str, int]]]] = []
     for entry, record in sorted(entries, key=lambda pair: pair[0].date):
         if merged:
@@ -782,7 +863,9 @@ class BookingViewSet(
 
     queryset = with_first_visit(
         with_sale(
-            Booking.objects.select_related("client", "tenant").prefetch_related("items__service")
+            Booking.objects.select_related("client", "tenant").prefetch_related(
+                "items__service", "items__add_ons"
+            )
         )
     )
     serializer_class = BookingSerializer
@@ -896,6 +979,7 @@ class BookingViewSet(
                 values["version"],
                 values["item"],
                 values["price"],
+                values.get("add_on"),
             )
         except VersionConflict as conflict:
             return self._conflict(conflict)
@@ -943,7 +1027,9 @@ class BookingViewSet(
                 pk__in=in_range.values("booking_id")
             )
         bookings = with_sale(
-            bookings.select_related("client", "tenant").prefetch_related("items__service")
+            bookings.select_related("client", "tenant").prefetch_related(
+                "items__service", "items__add_ons"
+            )
         )
         bookings = with_first_visit(bookings).order_by("pk")
         return Response(self.get_serializer(bookings, many=True).data)

@@ -86,6 +86,7 @@ def test_staff_see_only_the_hour_the_client_and_the_service(account, visits, sal
                 "duration_minutes": item.duration_minutes,
                 "price": None,
                 "price_max": None,
+                "add_ons": [],
             }
         ]
         assert (body["note"], body["cancel_note"], body["cancel_reason"]) == ("", "", "")

@@ -15,9 +15,9 @@ from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
 
 from clients.models import Client
-from core.history import Change
+from core.history import Change, display_value
 from core.models import TenantScopedModel, User
-from services.models import Resource, Service
+from services.models import AddOn, Resource, Service
 from staff.models import StaffMember
 
 
@@ -225,6 +225,72 @@ class BookingItem(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.service} {self.starts_at:%Y-%m-%d %H:%M}"
+
+
+class BookingItemAddOn(TenantScopedModel):
+    """An extra of one service of a visit, done by its person at its station (ADR 015). The time
+    of the service already includes the minutes."""
+
+    booking_item = models.ForeignKey(
+        BookingItem,
+        on_delete=models.PROTECT,
+        related_name="add_ons",
+        verbose_name=_("visit service"),
+    )
+    add_on = models.ForeignKey(
+        AddOn, on_delete=models.PROTECT, related_name="+", verbose_name=_("add-on")
+    )
+    # Copied when it is ticked, so a later change of the list does not alter the visit.
+    name = models.CharField(_("name"), max_length=200)
+    price = models.DecimalField(_("price"), max_digits=8, decimal_places=2)
+    # 0 also when it was added without making the visit longer.
+    extra_minutes = models.PositiveSmallIntegerField(_("extra minutes"), default=0)
+
+    history_hidden_fields: ClassVar[tuple[str, ...]] = ("booking_item", "add_on")
+    # Shown with the add-on's name: the history of a visit mixes the prices of several things.
+    history_custom_fields: ClassVar[tuple[str, ...]] = ("name", "price", "extra_minutes")
+
+    class Meta:
+        verbose_name = _("add-on of a visit")
+        verbose_name_plural = _("add-ons of a visit")
+        ordering = ["add_on__position", "pk"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["booking_item", "add_on"], name="bookings_item_add_on_once"
+            ),
+            models.CheckConstraint(
+                condition=Q(price__gte=0), name="bookings_item_add_on_price_not_negative"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+    @classmethod
+    def history_custom_changes(cls, old: Self | None, new: Self) -> list[Change]:
+        def shown(version: Self, field: str) -> str | None:
+            return display_value(cls._meta.get_field(field), version)  # type: ignore[arg-type]
+
+        if old is None:
+            return [
+                Change("add_on", gettext("Add-on"), None, new.name),
+                Change("add_on_price", _price_of(new), None, shown(new, "price")),
+            ]
+        changes = []
+        if old.price != new.price:
+            changes.append(
+                Change("add_on_price", _price_of(new), shown(old, "price"), shown(new, "price"))
+            )
+        if old.extra_minutes != new.extra_minutes:
+            label = gettext("%(name)s: extra minutes") % {"name": new.name}
+            changes.append(
+                Change("add_on_minutes", label, str(old.extra_minutes), str(new.extra_minutes))
+            )
+        return changes
+
+
+def _price_of(add_on: BookingItemAddOn) -> str:
+    return gettext("%(name)s: price") % {"name": add_on.name}
 
 
 class WaitlistStatus(models.TextChoices):

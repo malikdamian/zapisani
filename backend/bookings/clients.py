@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from decimal import Decimal
 
-from django.db.models import Count, Min, Prefetch, Q, Sum
+from django.db.models import Count, Min, Prefetch, Q
 from django.utils import timezone
 
 from clients.merge import on_merge
@@ -14,6 +14,7 @@ from clients.removal import Person, clear, on_removal
 from sales.clients import client_spend
 from sales.models import SaleItem
 
+from .add_ons import own_minutes, total, with_add_ons
 from .models import Booking, BookingItem, BookingStatus
 
 UPCOMING = (BookingStatus.SCHEDULED, BookingStatus.CONFIRMED)
@@ -71,17 +72,15 @@ def summary(client: Client, now: dt.datetime | None = None) -> VisitSummary:
         no_shows=Count("pk", filter=Q(status=BookingStatus.NO_SHOW)),
     )
     # Visits completed before checkout existed have no sale; their prices still count.
-    without_sale = (
-        BookingItem.objects.filter(booking__client=client, booking__status=BookingStatus.COMPLETED)
-        .exclude(booking__sales__is_voided=False)
-        .aggregate(total=Sum("price"))["total"]
-    )
+    without_sale = BookingItem.objects.filter(
+        booking__client=client, booking__status=BookingStatus.COMPLETED
+    ).exclude(booking__sales__is_voided=False)
     upcoming = next_visits([client], now).get(client.pk)
     return VisitSummary(
         next_visit=upcoming.starts_at if upcoming else None,
         completed=counts["completed"],
         no_shows=counts["no_shows"],
-        spent=client_spend(client) + (without_sale or Decimal(0)),
+        spent=client_spend(client) + total(with_add_ons(without_sale)),
     )
 
 
@@ -92,6 +91,7 @@ class LastService:
     service: int
     staff_member: int
     starts_at: dt.datetime
+    # Without the add-ons of that visit.
     duration_minutes: int
     price: Decimal
 
@@ -106,13 +106,14 @@ def last_services(client: Client) -> list[LastService]:
         BookingItem.objects.filter(booking__client=client, booking__status=BookingStatus.COMPLETED)
         .order_by("-starts_at", "-pk")
         .prefetch_related(
+            "add_ons",
             Prefetch(
                 "sale_items",
                 queryset=SaleItem.objects.filter(sale__is_voided=False).select_related(
                     "package_payment"
                 ),
                 to_attr="sold",
-            )
+            ),
         )
     )
     found: dict[int, LastService] = {}
@@ -120,7 +121,7 @@ def last_services(client: Client) -> list[LastService]:
         price = _paid(item)
         if price and item.service_id not in found:
             found[item.service_id] = LastService(
-                item.service_id, item.staff_member_id, item.starts_at, item.duration_minutes, price
+                item.service_id, item.staff_member_id, item.starts_at, own_minutes(item), price
             )
     return list(found.values())
 

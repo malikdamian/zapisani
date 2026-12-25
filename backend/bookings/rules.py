@@ -22,6 +22,7 @@ from scheduling.time_off import is_off
 from services.models import Resource, Service
 from staff.models import StaffMember, StaffService, StaffStation
 
+from .add_ons import AddOnRequest, PlannedAddOn, plan_add_ons
 from .models import Booking, BookingItem, BookingWarning
 
 DURATION_STEP = 5
@@ -40,6 +41,8 @@ class ItemRequest:
     resource: Resource | None = None
     # A price typed for this visit; None keeps the visit's or copies the price list's.
     price: Decimal | None = None
+    # None keeps the add-ons the service has on the visit.
+    add_ons: Sequence[AddOnRequest] | None = None
 
 
 @dataclass
@@ -50,6 +53,9 @@ class PlannedItem:
     resource: Resource | None
     # The index of the service in the request; an item with a wrong length is not planned.
     index: int = 0
+    add_ons: list[PlannedAddOn] = field(default_factory=list)
+    # The row of the visit that already holds this service.
+    row: BookingItem | None = None
 
 
 @dataclass
@@ -99,10 +105,27 @@ def plan_visit(
     zone = ZoneInfo(tenant.time_zone)
     plan = Plan()
     others = active_items(tenant, booking)
+    rows = _rows_of(booking, requests)
     for index, request in enumerate(requests):
-        _plan_item(plan, tenant, others, index, request, zone)
+        _plan_item(plan, tenant, others, index, request, rows.get(index), zone)
         plan.error_items += [index] * (len(plan.errors) - len(plan.error_items))
     return plan
+
+
+def _rows_of(booking: Booking | None, requests: Sequence[ItemRequest]) -> dict[int, BookingItem]:
+    """The present row of each requested service, by its index. Services go in the order of their
+    starts, so a reordered visit keeps what each service has copied."""
+    if booking is None or booking.pk is None:
+        return {}
+    unused = list(booking.items.order_by("position", "pk").prefetch_related("add_ons__add_on"))
+    rows: dict[int, BookingItem] = {}
+    for index in sorted(range(len(requests)), key=lambda index: (requests[index].starts_at, index)):
+        service = requests[index].service
+        row = next((row for row in unused if row.service_id == service.pk), None)
+        if row is not None:
+            unused.remove(row)
+            rows[index] = row
+    return rows
 
 
 def _plan_item(
@@ -111,9 +134,14 @@ def _plan_item(
     others: QuerySet[BookingItem],
     index: int,
     request: ItemRequest,
+    row: BookingItem | None,
     zone: ZoneInfo,
 ) -> None:
+    add_ons, problems = plan_add_ons(request.service, request.add_ons, row)
+    plan.errors += problems
     duration = request.duration_minutes or request.service.duration_minutes
+    if duration and not request.duration_minutes:
+        duration += sum(add_on.extra_minutes for add_on in add_ons)
     if not duration:
         plan.errors.append(_("Enter the length of the visit."))
         return
@@ -126,7 +154,7 @@ def _plan_item(
     earlier = plan.items
     _check_person(plan, others, request, start, end, earlier, zone)
     resource = _choose_resource(plan, tenant, others, request, start, end, earlier, zone)
-    plan.items.append(PlannedItem(request, end, duration, resource, index))
+    plan.items.append(PlannedItem(request, end, duration, resource, index, add_ons, row))
     plan.warnings += [
         Warning(code, message, index)
         for code, message in warnings_for(
