@@ -9791,6 +9791,29 @@ components:
       - position
       - price
       - services
+    AddOnInputRequest:
+      type: object
+      description: |-
+        A plain serializer (e.g. for an action's input) whose related fields accept only records
+        of the request's tenant, like ``TenantScopedModelSerializer``.
+      properties:
+        add_on:
+          type: integer
+        without_time:
+          type: boolean
+          nullable: true
+          description: 'True: the price is added and the service does not get longer.
+            False: with its minutes. Empty: as the visit has it, or with its minutes
+            when it is new.'
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: 'A price for this visit. Empty: the list''s, or in a change
+            the visit''s own.'
+      required:
+      - add_on
     AddOnRequest:
       type: object
       description: |-
@@ -10366,7 +10389,7 @@ components:
           pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
           readOnly: true
           nullable: true
-          description: Null for whoever only does it.
+          description: Of the service alone. Null for whoever only does it.
         price_max:
           type: string
           format: decimal
@@ -10374,7 +10397,13 @@ components:
           readOnly: true
           nullable: true
           title: Highest price
+        add_ons:
+          type: array
+          items:
+            $ref: '#/components/schemas/BookingItemAddOn'
+          readOnly: true
       required:
+      - add_ons
       - duration_minutes
       - ends_at
       - id
@@ -10386,6 +10415,40 @@ components:
       - service_name
       - staff_member
       - starts_at
+    BookingItemAddOn:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        add_on:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          description: Null for whoever only does it.
+        extra_minutes:
+          type: integer
+          readOnly: true
+          description: Already in the time of the service; 0 when it did not get longer.
+      required:
+      - add_on
+      - extra_minutes
+      - id
+      - name
+      - price
     BookingPackage:
       type: object
       properties:
@@ -14804,7 +14867,8 @@ components:
           maximum: 600
           minimum: 5
           nullable: true
-          description: 'Empty: the length of the service.'
+          description: 'With the add-ons. Empty: the length of the service and of
+            its add-ons.'
         resource:
           type: integer
           nullable: true
@@ -14816,6 +14880,13 @@ components:
           nullable: true
           description: 'A price for this visit instead of the price list''s. Empty:
             the price list''s, or in a change the visit''s own.'
+        add_ons:
+          type: array
+          items:
+            $ref: '#/components/schemas/AddOnInputRequest'
+          nullable: true
+          description: 'The full list. Empty: in a change the visit keeps the ones
+            it has.'
       required:
       - service
       - staff_member
@@ -17749,6 +17820,11 @@ components:
         item:
           type: integer
           description: The visit service whose price changes.
+        add_on:
+          type: integer
+          nullable: true
+          description: An add-on of that service (its id on the visit) whose price
+            changes instead.
         price:
           type: string
           format: decimal

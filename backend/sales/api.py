@@ -701,7 +701,9 @@ class SaleViewSet(
         )
         bookings = with_first_visit(
             with_sale(
-                bookings.select_related("client", "tenant").prefetch_related("items__service")
+                bookings.select_related("client", "tenant").prefetch_related(
+                    "items__service", "items__add_ons"
+                )
             )
         )
         visits = list(bookings)

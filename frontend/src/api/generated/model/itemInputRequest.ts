@@ -4,6 +4,7 @@
  * Zapisani API
  * OpenAPI spec version: 0.1.0
  */
+import type { AddOnInputRequest } from './addOnInputRequest'
 
 /**
  * A plain serializer (e.g. for an action's input) whose related fields accept only records
@@ -14,7 +15,7 @@ export interface ItemInputRequest {
   staff_member: number
   starts_at: string
   /**
-   * Empty: the length of the service.
+   * With the add-ons. Empty: the length of the service and of its add-ons.
    * @minimum 5
    * @maximum 600
    * @nullable
@@ -31,4 +32,9 @@ export interface ItemInputRequest {
    * @pattern ^-?\d{0,6}(?:\.\d{0,2})?$
    */
   price?: string | null
+  /**
+   * The full list. Empty: in a change the visit keeps the ones it has.
+   * @nullable
+   */
+  add_ons?: AddOnInputRequest[] | null
 }

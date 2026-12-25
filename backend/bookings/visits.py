@@ -19,6 +19,7 @@ from core.permissions import sees_everyone
 from messaging.visit_changes import after_move, after_salon_cancel
 from sales.no_shows import give_back_no_show, lock_packages, take_no_show
 
+from .add_ons import write_add_ons
 from .models import (
     ACTIVE_STATUSES,
     CANCELLED_STATUSES,
@@ -145,18 +146,15 @@ def _check_plan(plan: Plan, membership: Membership, accept_warnings: bool) -> No
 
 def _write_items(booking: Booking, plan: Plan) -> None:
     """Puts the planned services on the visit in the order of their starts, so ``position``
-    follows ``starts_at``. A row of the same service is reused first, so a reordered visit
-    keeps each service's copied price."""
-    unused = list(booking.items.order_by("position", "pk"))
+    follows ``starts_at``. The row that already holds a service keeps its copied price."""
     ordered = sorted(plan.items, key=lambda planned: (planned.request.starts_at, planned.index))
-    matched: list[BookingItem | None] = []
-    for planned in ordered:
-        same = next((row for row in unused if row.service_id == planned.request.service.pk), None)
-        if same is not None:
-            unused.remove(same)
-        matched.append(same)
-    _check_records_stay(booking, [row for row in matched if row is not None])
-    rows = [row or (unused.pop(0) if unused else BookingItem(booking=booking)) for row in matched]
+    kept = [planned.row for planned in ordered if planned.row is not None]
+    _check_records_stay(booking, kept)
+    unused = [row for row in booking.items.order_by("position", "pk") if row not in kept]
+    rows = [
+        planned.row or (unused.pop(0) if unused else BookingItem(booking=booking))
+        for planned in ordered
+    ]
     with connection.cursor() as cursor:
         # Two rows of the visit may swap their times: the slots are checked once all are written.
         cursor.execute(f"SET CONSTRAINTS {ITEM_CONSTRAINTS} DEFERRED")
@@ -178,7 +176,9 @@ def _write_items(booking: Booking, plan: Plan) -> None:
         item.duration_minutes = planned.duration_minutes
         item.is_active = booking.is_active
         item.save()
+        write_add_ons(item, planned.add_ons)
     for item in unused:
+        write_add_ons(item, [])
         item.delete()
     with connection.cursor() as cursor:
         cursor.execute(f"SET CONSTRAINTS {ITEM_CONSTRAINTS} IMMEDIATE")
@@ -365,10 +365,16 @@ def _check_may_price(membership: Membership, booking: Booking) -> None:
 
 
 def change_price(
-    membership: Membership, booking: Booking, version: int, item_pk: int, price: Decimal
+    membership: Membership,
+    booking: Booking,
+    version: int,
+    item_pk: int,
+    price: Decimal,
+    add_on_pk: int | None = None,
 ) -> Booking:
     """The price typed in the visit panel replaces the one copied from the price list, range
-    included (FIX-3); checkout starts from it."""
+    included (FIX-3); checkout starts from it. With ``add_on_pk`` it is the price of that add-on
+    of the service."""
     with transaction.atomic():
         booking = _lock(booking, version)
         if booking.status not in EDITABLE_STATUSES:
@@ -379,8 +385,15 @@ def change_price(
         if item is None:
             raise ValidationError({"item": [_("This service is not on the visit.")]})
         _check_may_price(membership, booking)
-        item.price, item.price_max = price, None
-        item.save()
+        if add_on_pk is not None:
+            add_on = item.add_ons.filter(pk=add_on_pk).first()
+            if add_on is None:
+                raise ValidationError({"add_on": [_("This add-on is not on the visit.")]})
+            add_on.price = price
+            add_on.save()
+        else:
+            item.price, item.price_max = price, None
+            item.save()
         booking.version += 1
         booking.save()
     return booking

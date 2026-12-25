@@ -11,6 +11,11 @@ export interface PatchedPriceChangeRequest {
   /** The visit service whose price changes. */
   item?: number
   /**
+   * An add-on of that service (its id on the visit) whose price changes instead.
+   * @nullable
+   */
+  add_on?: number | null
+  /**
    * The new price; it replaces the copied price and range.
    * @pattern ^-?\d{0,6}(?:\.\d{0,2})?$
    */
