@@ -678,3 +678,38 @@ def test_a_wrong_new_karnet_is_reported_before_its_use(owner, salon, offer):
     response = post(owner, visit(salon), items=[sold], payments=[use, card("900.00")])
 
     assert "600,00 zł" in response.json()["items"][0]
+
+
+# --- A visit changed after its sale was voided -------------------------------------------------
+
+
+def test_a_reopened_visit_can_drop_a_service(owner, salon):
+    booking = visit(salon)
+    foot = add_item(salon, booking, salon.pedicure, salon.ania, at(11), "150")
+    package = make_package(salon, services=[salon.pedicure])
+    sale = post(owner, booking, payments=[by_karnet(package, 1), card("120.00")]).json()
+    void(owner, sale["id"])
+    booking.refresh_from_db()
+    kept = booking.items.get(service=salon.manicure)
+
+    response = owner.patch(
+        reverse("booking-detail", args=[booking.pk]),
+        {
+            "version": booking.version,
+            "items": [
+                {
+                    "service": kept.service_id,
+                    "staff_member": kept.staff_member_id,
+                    "starts_at": kept.starts_at.isoformat(),
+                }
+            ],
+        },
+        format="json",
+    )
+
+    assert response.status_code == 200, response.json()
+    assert list(booking.items.all()) == [kept]
+    sold = SaleItem.objects.get(sale_id=sale["id"], service=salon.pedicure)
+    assert (sold.name, sold.booking_item) == (foot.service.name, None)
+    use = PackageUse.objects.get()
+    assert (use.is_cancelled, use.booking_item, state(package).left) == (True, None, 6)

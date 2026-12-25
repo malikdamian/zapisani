@@ -167,16 +167,16 @@ class SaleItem(TenantScopedModel):
     )
     position = models.PositiveSmallIntegerField(_("position"), default=0)
     kind = models.CharField(_("kind"), max_length=10, choices=SaleItemKind.choices)
+    # A voided sale lets the visit drop the service or add-on, and keeps its name and price.
     booking_item = models.ForeignKey(
         BookingItem,
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="sale_items",
         verbose_name=_("visit service"),
     )
-    # An add-on of the visit. ``service`` is then the one it was added to. A voided sale lets the
-    # visit drop the add-on, and keeps its name and price.
+    # An add-on of the visit; ``service`` is then the one it was added to.
     booking_add_on = models.ForeignKey(
         BookingItemAddOn,
         on_delete=models.SET_NULL,
@@ -647,9 +647,10 @@ class PackageUse(TenantScopedModel):
     # Kept, so the values of all treatments add up to the price whatever is corrected later.
     value = models.DecimalField(_("value"), max_digits=10, decimal_places=2)
     date = models.DateField(_("date"))
+    # Empty also when the use was cancelled and the visit dropped the service.
     booking_item = models.ForeignKey(
         BookingItem,
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="package_uses",
