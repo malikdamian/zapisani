@@ -19,6 +19,9 @@ const VARIABLES = [
   'link_opinii',
 ] as const
 
+/** Advice does not ask for a review. */
+export const CARE_VARIABLES = VARIABLES.filter((name) => name !== 'link_opinii')
+
 /** The invitation to the next visit names the service; that visit has no day or hour yet. */
 const RETURN_VARIABLES = ['imie', 'usluga', 'salon', 'telefon_salonu', 'adres_salonu'] as const
 
@@ -145,6 +148,13 @@ export const LONG_REVIEW_LINK = 40
 /** The API always sends every field; the generated types mark those with a default optional. */
 export type Settings = Required<MessagingSettings>
 export type Template = Required<MessageTemplate>
+
+/** The salon data that a text needs and the settings do not have. */
+export function emptyVariables(text: string, settings: Settings): SettingsVariable[] {
+  return SETTINGS_VARIABLES.filter(
+    (variable) => !settings[SETTINGS_FIELDS[variable]].trim() && text.includes(`{${variable}}`),
+  )
+}
 
 export type MissingData = { variable: SettingsVariable; kinds: TemplateKind[] }
 

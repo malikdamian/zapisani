@@ -3334,6 +3334,7 @@
       "log": "Wiadomości",
       "campaigns": "Promocje",
       "templates": "Szablony",
+      "care": "Zalecenia",
       "settings": "Ustawienia"
     },
     "kinds": {
@@ -3523,6 +3524,125 @@
       "sampleNote": "Próbny e-mail nie trafia do historii wiadomości.",
       "send": "Wyślij",
       "sent": "Wysłano na {{to}}."
+    }
+  },
+  "care": {
+    "loadFailed": "Nie udało się wczytać zaleceń.",
+    "empty": "Nie ma jeszcze żadnych zaleceń. Dodaj własny zestaw albo zacznij od przykładów i popraw je.",
+    "choose": "Zestaw",
+    "addSet": "Dodaj zestaw",
+    "addTitle": "Nowy zestaw zaleceń",
+    "rename": "Zmień nazwę",
+    "loadExamples": "Dodaj przykładowe zalecenia",
+    "name": "Nazwa",
+    "namePlaceholder": "np. Epilacja laserowa",
+    "states": {
+      "example": "Przykład",
+      "draft": "Do zatwierdzenia",
+      "on": "Włączony",
+      "off": "Wyłączony",
+      "noServices": "Włączony, bez usług"
+    },
+    "messages_one": "{{count}} wiadomość",
+    "messages_few": "{{count}} wiadomości",
+    "messages_many": "{{count}} wiadomości",
+    "messages_other": "{{count}} wiadomości",
+    "listItem": "{{state}}, {{messages}}",
+    "services": "Usługi: {{names}}",
+    "servicesNone": "Usługi: brak",
+    "andOthers_one": "{{names}} i jeszcze {{count}}",
+    "andOthers_few": "{{names}} i jeszcze {{count}}",
+    "andOthers_many": "{{names}} i jeszcze {{count}}",
+    "andOthers_other": "{{names}} i jeszcze {{count}}",
+    "changeServices": "Zmień",
+    "pickerTitle": "Usługi z tymi zaleceniami",
+    "pickerHint": "Usługa może mieć tylko jeden zestaw zaleceń.",
+    "takenBy": "Ma już zestaw: {{name}}",
+    "approvedBy": "Zatwierdzono {{date}}, {{name}}",
+    "approve": "Zatwierdź treść",
+    "approveTitle": "Zatwierdzić treść zaleceń?",
+    "approveText": "Od teraz te wiadomości będą wychodzić do klientek umówionych na wybrane usługi. Zatwierdź dopiero, gdy treść sprawdzi osoba, która wykonuje te zabiegi.",
+    "approveNoServices": "Ten zestaw nie ma jeszcze usług. Dopóki ich nie wybierzesz, nic nie wyjdzie.",
+    "turnOff": "Wyłącz zestaw",
+    "turnOn": "Włącz zestaw",
+    "exampleTitle": "To przykład.",
+    "exampleNote": "Sprawdź treść, zanim ją zatwierdzisz. Do tego czasu nic nie wyjdzie do klientek.",
+    "draftNote": "Ten zestaw czeka na zatwierdzenie. Do tego czasu nic nie wyjdzie do klientek.",
+    "offNote": "Zestaw jest wyłączony, więc nic nie wychodzi do klientek.",
+    "noServicesNote": "Wybierz usługi. Bez nich nic nie wyjdzie do klientek.",
+    "reminder": {
+      "off": "Przypomnienia są wyłączone, więc zalecenie „Razem z przypomnieniem” nie wyjdzie.",
+      "late": "Przypomnienie wychodzi 2 h przed wizytą. Na zalecenia, jak się przygotować, może to być za późno.",
+      "open": "Zmień w Ustawieniach"
+    },
+    "missing": "Brakuje danych salonu: {{names}}. Teksty, które ich używają, nie wyjdą, dopóki ich nie uzupełnisz.",
+    "missingOpen": "Uzupełnij w Ustawieniach",
+    "tabs": "Wiadomości zestawu",
+    "addMessage": "Dodaj wiadomość",
+    "maxMessages": "Zestaw może mieć najwyżej {{max}} wiadomości.",
+    "noMessages": "Ten zestaw nie ma jeszcze wiadomości.",
+    "removeMessage": "Usuń wiadomość",
+    "title": {
+      "before_one": "{{count}} dzień przed",
+      "before_few": "{{count}} dni przed",
+      "before_many": "{{count}} dni przed",
+      "before_other": "{{count}} dnia przed",
+      "beforeEmpty": "Przed wizytą",
+      "with_reminder": "Z przypomnieniem",
+      "after": "Po wizycie"
+    },
+    "when": {
+      "before": "o {{time}}",
+      "reminderOff": "przypomnienia wyłączone",
+      "afterNow": "od razu po rozliczeniu",
+      "afterHours_one": "{{count}} h po wizycie",
+      "afterHours_few": "{{count}} h po wizycie",
+      "afterHours_many": "{{count}} h po wizycie",
+      "afterHours_other": "{{count}} h po wizycie"
+    },
+    "moment": "Kiedy",
+    "moments": {
+      "before": "Dni przed wizytą",
+      "with_reminder": "Razem z przypomnieniem",
+      "after": "Po wizycie"
+    },
+    "days": "Dni przed",
+    "hours": "Godzin po wizycie",
+    "hoursHint": "0: od razu po rozliczeniu",
+    "daysInvalid": "Podaj liczbę od 1 do {{max}}.",
+    "hoursInvalid": "Podaj liczbę od 0 do {{max}}.",
+    "sms": "SMS",
+    "emailSubject": "Temat e-maila",
+    "email": "E-mail, pełna treść",
+    "longestCase": "długie imię i nazwy usług",
+    "withReminder": "Liczone razem z tekstem przypomnienia.",
+    "preview": "Podgląd",
+    "previewReminder": "Zwykły tekst to przypomnienie, pogrubiony to zalecenie. Klientka dostaje jedną wiadomość.",
+    "previewChannel": {
+      "sms_or_email": "E-mail wychodzi, gdy SMS-a nie da się wysłać.",
+      "sms": "Zalecenia wychodzą tylko SMS-em.",
+      "email": "Zalecenia wychodzą tylko e-mailem."
+    },
+    "discard": "Odrzuć zmiany",
+    "notify": {
+      "saved": "Zapisano zalecenia.",
+      "servicesSaved": "Zapisano usługi.",
+      "approved": "Zatwierdzono: {{name}}.",
+      "on": "Włączono: {{name}}.",
+      "off": "Wyłączono: {{name}}."
+    },
+    "service": {
+      "label": "Zalecenia: {{name}}",
+      "none": "Zalecenia: brak zestawu",
+      "open": "Otwórz",
+      "choose": "Wybierz"
+    },
+    "settings": {
+      "title": "Zalecenia przed zabiegiem i po nim",
+      "channel": "Kanał",
+      "time": "O której",
+      "note": "Godzina dotyczy wiadomości wysyłanych kilka dni przed wizytą. Tekst „Razem z przypomnieniem” wychodzi tak, jak przypomnienie.",
+      "open": "Treść zaleceń"
     }
   },
   "visitMessages": {

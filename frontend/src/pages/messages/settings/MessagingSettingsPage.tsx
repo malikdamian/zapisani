@@ -9,6 +9,7 @@ import {
   NumberInput,
   Paper,
   SegmentedControl,
+  Select,
   SimpleGrid,
   Skeleton,
   Stack,
@@ -48,6 +49,7 @@ import {
   type Settings,
   type Template,
 } from '../messaging'
+import { messagesTabs } from '../tabs'
 import { TestMessageModal } from '../TestMessageModal'
 
 const AFTER_VISIT_MODES: AfterVisitModeEnum[] = ['off', 'after_checkout', 'hours_after']
@@ -199,6 +201,8 @@ function SettingsForm({ saved }: { saved: Settings }) {
             </Text>
           </Card>
 
+          <CareCard draft={draft} set={set} errors={errors.fields} />
+
           <ReturnCard draft={draft} set={set} errors={errors.fields} />
 
           <Card title={t('messaging.settings.campaigns.title')}>
@@ -328,6 +332,44 @@ type CardProps = {
   draft: Settings
   set: (changes: Partial<Settings>) => void
   errors: Record<string, string>
+}
+
+const CARE_CHANNELS = ['sms_or_email', 'sms', 'email'] as const
+
+/** How the advice goes; its texts are in Zalecenia. */
+function CareCard({ draft, set, errors }: CardProps) {
+  const { t } = useTranslation()
+  return (
+    <Card title={t('care.settings.title')}>
+      <Group gap="sm" align="flex-end">
+        <Select
+          label={t('care.settings.channel')}
+          w={260}
+          allowDeselect={false}
+          value={draft.care_channel}
+          error={errors.care_channel}
+          onChange={(value) => value && set({ care_channel: value as Settings['care_channel'] })}
+          data={CARE_CHANNELS.map((value) => ({
+            value,
+            label: t(`messaging.channels.${value}`),
+          }))}
+        />
+        <TimeInput
+          label={t('care.settings.time')}
+          w={120}
+          value={draft.care_send_time.slice(0, 5)}
+          error={errors.care_send_time}
+          onChange={(event) => set({ care_send_time: event.currentTarget.value })}
+        />
+      </Group>
+      <Text size="xs" c="dimmed">
+        {t('care.settings.note')}{' '}
+        <Anchor component={Link} to={messagesTabs.care.path} size="xs" fw={600}>
+          {t('care.settings.open')}
+        </Anchor>
+      </Text>
+    </Card>
+  )
 }
 
 /** "SMS: czas na kolejną wizytę" (RET-6, mockup "UstawieniaPowrotow"). */

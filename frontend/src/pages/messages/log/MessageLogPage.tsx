@@ -57,6 +57,7 @@ import {
 const KINDS: MessagingMessagesListKindItem[] = [
   'reminder',
   'after_visit',
+  'care',
   'moved',
   'cancelled',
   'manual',

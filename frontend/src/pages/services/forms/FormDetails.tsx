@@ -25,11 +25,19 @@ import { MoreButton } from '../../../components/MoreButton'
 import { StickyFooter } from '../../../components/StickyFooter'
 import { UnsavedGuard } from '../../../components/UnsavedGuard'
 import { formatDate } from '../../../lib/format'
+import { ServicePicker } from '../ServicePicker'
 import { ContentEditor } from './ContentEditor'
 import { FormNameModal } from './FormNameModal'
 import { FormPreview } from './FormPreview'
-import { blocksOf, contentOf, formState, sameContent, shareQuestions, shownVersion } from './forms'
-import { FormServices } from './FormServices'
+import {
+  blocksOf,
+  contentOf,
+  formState,
+  sameContent,
+  shareQuestions,
+  shownVersion,
+  takenServices,
+} from './forms'
 
 type Props = { template: FormTemplate; templates: readonly FormTemplate[] }
 
@@ -268,10 +276,10 @@ export function FormDetails({ template, templates }: Props) {
               {t('forms.services', { count: services.size })}
             </Title>
             {!template.is_archived && (
-              <FormServices
-                template={template}
-                templates={templates}
+              <ServicePicker
                 selected={services}
+                taken={takenServices(template, templates)}
+                takenLabel={(name) => t('forms.takenBy', { name })}
                 onChange={setServices}
               />
             )}
