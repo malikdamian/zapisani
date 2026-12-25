@@ -2312,6 +2312,7 @@
   "services": {
     "tabs": {
       "priceList": "Cennik",
+      "addOns": "Dodatki",
       "packages": "Karnety",
       "forms": "Wzory kart",
       "stations": "Stanowiska",
@@ -2516,6 +2517,40 @@
       "saved": "Zapisano.",
       "archived": "Zarchiwizowano: {{name}}.",
       "restored": "Przywrócono: {{name}}."
+    }
+  },
+  "addOns": {
+    "intro": "Dodatek dokłada się do usługi w wizycie. Ma własną cenę i czas, a sam nie może być wizytą.",
+    "add": "Dodaj dodatek",
+    "addTitle": "Nowy dodatek",
+    "edit": "Edytuj",
+    "editTitle": "Dodatek",
+    "empty": "Nie ma jeszcze żadnego dodatku.",
+    "loadFailed": "Nie udało się wczytać dodatków.",
+    "addOn": "Dodatek",
+    "name": "Nazwa",
+    "namePlaceholder": "np. Lampa LED",
+    "price": "Cena",
+    "time": "Czas",
+    "services": "Do usług",
+    "extraMinutes": "Dodatkowe minuty",
+    "minutesInvalid": "Wpisz liczbę od 0 do 600, co 5 minut.",
+    "servicesRequired": "Wybierz co najmniej jedną usługę.",
+    "minutes": "+{{count}} min",
+    "noMinutes": "bez zmian",
+    "wholeCategory": "Cała kategoria: {{name}}",
+    "more_one": "i {{count}} inna",
+    "more_few": "i {{count}} inne",
+    "more_many": "i {{count}} innych",
+    "more_other": "i {{count}} innych",
+    "commission": "Prowizja jest taka jak od usługi, do której dodatek należy.",
+    "bookedKeepTerms": "Umówione wizyty zachowują dawną cenę i czas.",
+    "saved": "Zapisano: {{name}}.",
+    "archivedBadge": "Zarchiwizowany",
+    "service": {
+      "label": "Dodatki: {{names}}.",
+      "none": "Ta usługa nie ma dodatków.",
+      "open": "Otwórz dodatki"
     }
   },
   "forms": {

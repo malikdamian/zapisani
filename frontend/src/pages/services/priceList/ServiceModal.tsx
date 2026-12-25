@@ -35,6 +35,7 @@ import { useCurrentUser } from '../../../auth/useMe'
 import { amountInputValue, parseAmount, toCents } from '../../../lib/money'
 import { StickyFooter } from '../../../components/StickyFooter'
 import { ServiceCareSet } from '../../messages/care/ServiceCareSet'
+import { ServiceAddOns } from '../addOns/ServiceAddOns'
 import { isReturnWeeks, MAX_RETURN_WEEKS } from './priceList'
 import { useRefreshPriceList } from './queries'
 
@@ -356,6 +357,7 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
           error={errors.description?.message}
         />
         <Checkbox label={t('services.form.consent')} {...form.register('requires_consent')} />
+        {service && <ServiceAddOns service={service.id} />}
         {service && me.permissions.includes('manage_messaging') && (
           <ServiceCareSet service={service.id} />
         )}
