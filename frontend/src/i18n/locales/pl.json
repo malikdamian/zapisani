@@ -521,7 +521,25 @@
         "takesBookings": "Przyjmuje wizyty",
         "takesBookingsHint": "Wyłącz dla osób, które pracują w salonie, ale nie mają klientek w kalendarzu.",
         "bookableOnline": "Rezerwacja online",
-        "bookableOnlineHint": "Klientki mogą wybrać tę osobę na stronie rezerwacji. Widzą tylko imię."
+        "bookableOnlineHint": "Klientki mogą wybrać tę osobę na stronie rezerwacji. Widzą imię i zdjęcie, jeśli je dodasz."
+      },
+      "photo": {
+        "label": "Zdjęcie na stronie rezerwacji",
+        "hint": "Dodaj zdjęcie tylko za zgodą tej osoby: strona rezerwacji jest publiczna. Klientki zobaczą je, gdy rezerwacja online tej osoby jest włączona.",
+        "afterSaving": "Zdjęcie na stronę rezerwacji dodasz po zapisaniu tej osoby.",
+        "alt": "Zdjęcie: {{name}}",
+        "add": "Dodaj zdjęcie",
+        "change": "Zmień zdjęcie",
+        "remove": "Usuń zdjęcie",
+        "saved": "Zapisano zdjęcie.",
+        "removed": "Usunięto zdjęcie.",
+        "wrongType": "Dodaj plik JPG, PNG lub WebP.",
+        "unreadable": "Nie udało się odczytać zdjęcia. Wybierz inne.",
+        "cropTitle": "Wybierz kadr",
+        "cropHint": "Przesuń zdjęcie, aby twarz była w kole. Klientki zobaczą to, co jest w środku.",
+        "frame": "Kadr zdjęcia, przesuwaj strzałkami",
+        "zoom": "Powiększenie",
+        "save": "Zapisz zdjęcie"
       },
       "notifications": {
         "saved": "Zapisano.",

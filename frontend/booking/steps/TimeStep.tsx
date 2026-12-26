@@ -23,8 +23,9 @@ import {
   formatWeekdayShort,
   today,
 } from '../../src/lib/format'
-import { useOnlineTimesRetrieve } from '../api/generated/endpoints'
+import { getOnlinePhotoRetrieveUrl, useOnlineTimesRetrieve } from '../api/generated/endpoints'
 import { chosenServices, peopleFor } from '../choice'
+import { Face } from '../components/Face'
 import { LoadError } from '../components/Message'
 import { Notice } from '../components/Notice'
 import { StepPage } from '../components/StepPage'
@@ -40,6 +41,7 @@ export function TimeStep() {
   const [choice, change] = useChoice()
   const link = useStepLink()
   const people = peopleFor(salon, chosenServices(salon, choice))
+  const anyone = { id: null, name: t('time.anyone'), photo_version: '' }
   const hasServices = choice.services.length > 0
 
   // Who is free first, and which days can be booked at all.
@@ -109,7 +111,7 @@ export function TimeStep() {
         <>
           {people.length > 1 && (
             <Box className={classes.people} role="group" aria-label={t('time.person')}>
-              {[{ id: null, name: t('time.anyone') }, ...people].map(({ id, name }, index) => {
+              {[anyone, ...people].map(({ id, name, photo_version }, index) => {
                 const first = window.data && firstFreeDay(window.data.people, id)
                 return (
                   <UnstyledButton
@@ -118,13 +120,16 @@ export function TimeStep() {
                     aria-pressed={choice.person === id}
                     onClick={() => change({ person: id, week: null, day: null, time: null })}
                   >
-                    <Box
-                      className={classes.face}
-                      bg={id === null ? '#efebe9' : FACES[(index - 1) % FACES.length]}
-                      aria-hidden
+                    <Face
+                      color={id === null ? '#efebe9' : FACES[(index - 1) % FACES.length]}
+                      photo={
+                        id !== null && photo_version
+                          ? `${getOnlinePhotoRetrieveUrl(slug, id)}?v=${photo_version}`
+                          : undefined
+                      }
                     >
                       {id === null ? <IconUsers size={24} /> : name.charAt(0)}
-                    </Box>
+                    </Face>
                     <Text fw={600} fz={15} lh={1.2}>
                       {name}
                     </Text>
