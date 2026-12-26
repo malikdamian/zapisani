@@ -250,6 +250,12 @@ export type PhoneStatus =
   | { kind: 'shift'; hours: string[] }
   | { kind: 'notWorking' }
 
+/** The address that opens a visit in the calendar, on its day. */
+export function visitPath(booking: number, startsAt: string | Date): string {
+  const day = dayjs(startsAt).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
+  return `/calendar?date=${day}&visit=${booking}`
+}
+
 /** The name of a day the salon is closed, e.g. a holiday; null on other days and without a name. */
 export function closedDayName(schedule: ScheduleCalendar | undefined, day: string): string | null {
   const salon = schedule?.days.find((entry) => entry.date === day)

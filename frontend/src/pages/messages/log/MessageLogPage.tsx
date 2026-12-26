@@ -26,6 +26,7 @@ import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
+import { visitPath } from '../../calendar/calendar'
 import { apiErrorMessages } from '../../../api/client'
 import {
   useMessagingMessagesCancelCreate,
@@ -417,11 +418,7 @@ function RowDetails({ row }: { row: LogMessage }) {
               </Button>
             ))}
             {row.booking !== null && row.visit_at && (
-              <Anchor
-                component={Link}
-                size="sm"
-                to={`/calendar?date=${dayjs(row.visit_at).format('YYYY-MM-DD')}&visit=${row.booking}`}
-              >
+              <Anchor component={Link} size="sm" to={visitPath(row.booking, row.visit_at)}>
                 {t('messageLog.openVisit')}
               </Anchor>
             )}
