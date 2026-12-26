@@ -68,7 +68,8 @@ class Schedule:
         without the person's other visits and blocks, and with a free station of its own type for
         each service. Every ``step`` minutes on the clock."""
         hours = self.opening.hours_on(date)
-        if hours is None or (person.pk, date) in self.days_off:
+        shifts = self.shifts.get((person.pk, date), [])
+        if not shifts or hours is None or (person.pk, date) in self.days_off:
             return []
         length = dt.timedelta(minutes=sum(part.minutes for part in parts))
         day = (self._utc(date, dt.time()), self._utc(date + dt.timedelta(days=1), dt.time()))
@@ -88,7 +89,7 @@ class Schedule:
             before = after
 
         found: list[dt.datetime] = []
-        for begins, ends in self.shifts.get((person.pk, date), []):
+        for begins, ends in shifts:
             first = _round_up(max(begins, hours[0]), step)
             last_end = self._utc(date, min(ends, hours[1]))
             if first >= 24 * 60:

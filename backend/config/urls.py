@@ -18,6 +18,7 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/", include("messaging.urls")),
     path("api/", include("treatments.urls")),
     path("api/", include("online.urls")),
+    path("api/", include("online.public_urls")),
 ]
 
 if settings.DEBUG:

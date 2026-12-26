@@ -16,7 +16,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.throttling import BaseThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 
 from . import emails, login_throttle
@@ -27,8 +27,8 @@ from .tokens import invitation_token_generator, password_reset_token_generator
 
 
 def client_ip(request: Request) -> str:
-    # Behind Caddy (FND-8) the real address comes from a trusted proxy header.
-    return str(request.META.get("REMOTE_ADDR", ""))
+    """The address the throttles use too: only a proxy of our own can name another one."""
+    return str(BaseThrottle().get_ident(request) or "")
 
 
 class LoginSerializer(serializers.Serializer[None]):

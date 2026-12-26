@@ -119,7 +119,12 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "password_reset": "5/hour",
         "set_password": "20/hour",
+        # Per IP address; phones in one mobile network can share an address.
+        "online_page": "120/min",
     },
+    # How many proxies in front of the app add the client's address to X-Forwarded-For. With 0 the
+    # header is ignored, because anybody can send it.
+    "NUM_PROXIES": env.int("TRUSTED_PROXIES", default=0),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
 }
 
@@ -129,6 +134,7 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
     "SCHEMA_PATH_PREFIX": "/api",
+    "PREPROCESSING_HOOKS": ["online.schema.staff_endpoints"],
     "ENUM_NAME_OVERRIDES": {
         "CareStateEnum": "messaging.care_visits.CareState",
         "CareMomentEnum": "messaging.models.CareMoment",
