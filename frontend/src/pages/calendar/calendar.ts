@@ -250,6 +250,12 @@ export type PhoneStatus =
   | { kind: 'shift'; hours: string[] }
   | { kind: 'notWorking' }
 
+/** The name of a day the salon is closed, e.g. a holiday; null on other days and without a name. */
+export function closedDayName(schedule: ScheduleCalendar | undefined, day: string): string | null {
+  const salon = schedule?.days.find((entry) => entry.date === day)
+  return (salon && !salon.opens_at && salon.closed_day) || null
+}
+
 /** What the phone says about the person's day; null when the schedule does not cover the day. */
 export function phoneStatus(
   schedule: ScheduleCalendar | undefined,
