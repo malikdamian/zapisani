@@ -1,107 +1,24 @@
 // @vitest-environment jsdom
-import './i18n'
-
-import { QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
-import { createRoot, type Root } from 'react-dom/client'
-import { createMemoryRouter } from 'react-router'
-import { RouterProvider } from 'react-router/dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
-import { queryClient } from './api/queryClient'
-import { routes } from './router'
+import { salonApi } from './testApi'
+import {
+  address,
+  answerWith,
+  button,
+  buttons,
+  click,
+  fetchMock,
+  json,
+  open,
+  setUpPage,
+  shows,
+  text,
+} from './testPage'
 import { makeSalon } from './testSalon'
 
-const DAYS: Record<string, string[]> = {
-  '2027-01-05': ['2027-01-05T09:15:00Z', '2027-01-05T14:00:00Z'],
-  '2027-01-07': ['2027-01-07T17:00:00Z'],
-}
-
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-
-/** Free on Tuesday 5 and Thursday 7 January; Kasia (8) has nothing. */
-function answer(url: string): Response {
-  const { pathname, searchParams } = new URL(url, 'http://localhost')
-  if (pathname.endsWith('/info/')) return json(200, makeSalon())
-  const from = searchParams.get('date') ?? '2027-01-01'
-  const free = searchParams.get('person') === '8' ? {} : DAYS
-  const days = Array.from({ length: Number(searchParams.get('days')) }, (_, number) => {
-    const date = new Date(Date.parse(from) + number * 86_400_000).toISOString().slice(0, 10)
-    return { date, times: (free as typeof DAYS)[date] ?? [] }
-  })
-  return json(200, {
-    first_date: '2027-01-01',
-    last_date: '2027-02-01',
-    days,
-    people: [
-      { id: 7, first_day: '2027-01-05' },
-      { id: 8, first_day: null },
-    ],
-  })
-}
-
-const fetchMock = vi.fn(async (url: string) => answer(url))
-let root: Root
-let router: ReturnType<typeof createMemoryRouter>
-
-async function open(address: string) {
-  router = createMemoryRouter(routes, { initialEntries: [address] })
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>,
-    ),
-  )
-}
-/** What a screen reader gets, without the styles that Mantine puts in the page. */
-const textOf = (element: Element) => {
-  const copy = element.cloneNode(true) as Element
-  copy.querySelectorAll('style, [aria-hidden="true"]').forEach((hidden) => hidden.remove())
-  return copy.textContent ?? ''
-}
-const text = () => textOf(document.body)
-const settle = () => act(async () => await new Promise((done) => setTimeout(done, 10)))
-// The check stays outside act(): an error inside it would drop React's waiting work.
-const shows = (part: string, timeout = 1000) =>
-  vi.waitFor(async () => {
-    await settle()
-    expect(text()).toContain(part)
-  }, timeout)
-const buttons = () => [...document.querySelectorAll('button')]
-const button = (name: string) => {
-  const found = buttons().find((element) =>
-    (element.getAttribute('aria-label') ?? textOf(element)).startsWith(name),
-  )
-  if (!found) throw new Error(`No button "${name}"`)
-  return found
-}
-const click = (name: string) => act(async () => button(name).click())
-const address = () => router.state.location.pathname + router.state.location.search
-
-beforeEach(() => {
-  queryClient.clear()
-  fetchMock.mockReset().mockImplementation(async (url) => answer(url))
-  vi.stubGlobal('fetch', fetchMock)
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  vi.stubGlobal('scrollTo', vi.fn())
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }))
-  root = createRoot(document.body.appendChild(document.createElement('div')))
-})
-
-afterEach(() => {
-  act(() => root.unmount())
-  document.body.innerHTML = ''
-  vi.unstubAllGlobals()
-})
+setUpPage(salonApi)
 
 describe('the booking page', () => {
   it('leads from the services to a free hour', async () => {
@@ -166,7 +83,7 @@ describe('the booking page', () => {
   })
 
   it('says that the page is off', async () => {
-    fetchMock.mockImplementation(async () => json(404, { detail: 'Not found.' }))
+    answerWith(() => json(404, { detail: 'Not found.' }))
     await open('/other')
     await shows('Ta strona rezerwacji nie działa')
     expect(buttons()).toHaveLength(0)
@@ -177,7 +94,7 @@ describe('the booking page', () => {
     await open('/salon')
     // After the retries, 1 and 2 seconds later.
     await shows('Sprawdź połączenie', 5000)
-    fetchMock.mockImplementation(async (url) => answer(url))
+    answerWith(salonApi)
     await click('Spróbuj jeszcze raz')
     await shows('Na co chcesz się umówić?')
   })
@@ -186,7 +103,7 @@ describe('the booking page', () => {
     await open('/salon')
     await shows('Na co chcesz się umówić?')
     await click('Manicure hybrydowy')
-    fetchMock.mockImplementation(async (url) =>
+    answerWith((url) =>
       url.includes('/times/')
         ? json(400, { services: ['Wybierz usługi jeszcze raz.'] })
         : json(200, makeSalon({ categories: makeSalon().categories.slice(1) })),

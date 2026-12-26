@@ -10,14 +10,17 @@
     "changedTitle": "Oferta salonu właśnie się zmieniła",
     "changed": "Odśwież stronę i wybierz usługi jeszcze raz.",
     "refresh": "Odśwież",
-    "retry": "Spróbuj jeszcze raz"
+    "retry": "Spróbuj jeszcze raz",
+    "action": "Coś poszło nie tak. Sprawdź połączenie z internetem i spróbuj jeszcze raz.",
+    "personCheck": "Nie udało się sprawdzić, że nie jesteś robotem. Spróbuj jeszcze raz albo zadzwoń do salonu."
   },
   "header": {
     "reviews": "Opinie w Google"
   },
   "steps": {
     "time": "krok 2 z 3",
-    "details": "krok 3 z 3"
+    "details": "krok 3 z 3",
+    "code": "ostatni krok"
   },
   "services": {
     "title": "Na co chcesz się umówić?",
@@ -50,7 +53,9 @@
     "call": "Zadzwoń, a dopiszemy Cię do oczekujących:",
     "showFirst": "Pokaż najbliższy wolny dzień: {{day}}",
     "choose": "Wybierz godzinę",
-    "next": "Dalej"
+    "next": "Dalej",
+    "takenTitle": "Ktoś właśnie zajął {{time}}.",
+    "taken": "Wybierz inną godzinę. Twoje dane zostały zapisane w formularzu."
   },
   "summary": {
     "title": "Twoja wizyta",
@@ -61,8 +66,65 @@
     "payment": "Płatność w salonie"
   },
   "details": {
-    "title": "Prawie gotowe",
-    "call": "Zadzwoń do salonu, żeby potwierdzić ten termin.",
-    "callButton": "Zadzwoń: {{phone}}"
+    "title": "Twoje dane",
+    "firstName": "Imię",
+    "lastName": "Nazwisko",
+    "phone": "Numer telefonu",
+    "phoneHint": "Wyślemy kod SMS, potwierdzenie i przypomnienie o wizycie.",
+    "provedPhone": "Potwierdzony numer telefonu",
+    "as": "Umawiasz się jako",
+    "remembered": "Pamiętamy ten telefon, więc nie potrzebujesz kodu.",
+    "logout": "To nie ja, wyloguj",
+    "addNote": "Dodaj wiadomość dla salonu",
+    "note": "Wiadomość dla salonu",
+    "notePlaceholder": "np. mam starą hybrydę do zdjęcia",
+    "noteHint": "Nie wpisuj informacji o zdrowiu. Zapytamy o nie w salonie.",
+    "promotions": "Chcę dostawać promocje SMS-em. Nieobowiązkowe, zgodę można wycofać w każdej chwili.",
+    "data": "Dane przetwarza {{salon}}, żeby umówić i wykonać wizytę. <privacy>Informacja o danych</privacy> i <terms>regulamin</terms>.",
+    "minor": "Nie masz 18 lat? Rodzic lub opiekun podpisze formularz w salonie.",
+    "missingFirstName": "Wpisz imię.",
+    "missingLastName": "Wpisz nazwisko.",
+    "wrongPhone": "Numer telefonu ma mieć 9 cyfr.",
+    "sendCode": "Wyślij kod SMS",
+    "book": "Umów wizytę"
+  },
+  "code": {
+    "title": "Wpisz kod z SMS-a",
+    "sent": "Wysłaliśmy go na numer <phone>{{phone}}</phone>. Kod działa {{minutes}} minut.",
+    "label": "Kod",
+    "wrong": "Kod ma 6 cyfr.",
+    "remember": "Zapamiętaj mnie na tym telefonie",
+    "rememberHint": "Następnym razem bez kodu. Na cudzym telefonie odznacz.",
+    "resend": "Wyślij kod jeszcze raz",
+    "resendIn": "Wyślij kod jeszcze raz (za {{seconds}} s)",
+    "resent": "Wysłaliśmy nowy kod.",
+    "change": "Zmień numer telefonu"
+  },
+  "call": {
+    "title": "Umów tę wizytę telefonicznie",
+    "blocked": "Nie możemy zapisać tej wizyty przez internet. Zadzwoń do nas, znajdziemy termin razem.",
+    "hours": "Salon jest otwarty: {{hours}}.",
+    "button": "Zadzwoń: {{phone}}"
+  },
+  "done": {
+    "title": "Do zobaczenia!",
+    "text": "Wizyta jest umówiona. Potwierdzenie z linkiem wysłaliśmy SMS-em.",
+    "calendar": "Dodaj do kalendarza",
+    "directions": "Pokaż dojazd",
+    "calendarTitle": "{{services}} – {{salon}}",
+    "calendarText": "Telefon do salonu: {{phone}}",
+    "fileName": "wizyta.ics",
+    "cancel_zero": "Możesz odwołać wizytę z linku w SMS-ie, zanim się zacznie.",
+    "cancel_one": "Możesz odwołać wizytę z linku w SMS-ie do {{count}} godziny przed terminem. Później zadzwoń do salonu.",
+    "cancel_few": "Możesz odwołać wizytę z linku w SMS-ie do {{count}} godzin przed terminem. Później zadzwoń do salonu.",
+    "cancel_many": "Możesz odwołać wizytę z linku w SMS-ie do {{count}} godzin przed terminem. Później zadzwoń do salonu.",
+    "cancel_other": "Możesz odwołać wizytę z linku w SMS-ie do {{count}} godziny przed terminem. Później zadzwoń do salonu.",
+    "callToCancel": "Żeby odwołać tę wizytę, zadzwoń do salonu.",
+    "another": "Umów kolejną wizytę"
+  },
+  "texts": {
+    "terms": "Regulamin",
+    "privacy_notice": "Informacja o danych",
+    "back": "Wróć do rezerwacji"
   }
 }

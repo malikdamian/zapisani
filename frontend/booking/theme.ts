@@ -35,6 +35,10 @@ export function salonTheme(color: string): MantineThemeOverride {
 
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: { '--line': '#e6e0de', '--control-line': '#8f8683' },
-  light: { '--mantine-color-dimmed': '#655e5c', '--mantine-color-placeholder': '#6f6865' },
+  light: {
+    '--mantine-color-error': '#b42318',
+    '--mantine-color-dimmed': '#655e5c',
+    '--mantine-color-placeholder': '#6f6865',
+  },
   dark: {},
 })
