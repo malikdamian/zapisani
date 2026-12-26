@@ -106,6 +106,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount())
   queryClient.clear()
+  localStorage.clear()
   document.body.innerHTML = ''
   vi.unstubAllGlobals()
 })
@@ -136,6 +137,33 @@ async function openCalendar(width: number) {
   })
   await act(() => vi.waitFor(() => expect(document.body.textContent).toContain('+ Lampa LED')))
 }
+
+const press = (label: string) =>
+  act(async () => {
+    const button = document.querySelector<HTMLElement>(`[aria-label="${label}"]`)
+    if (!button) throw new Error(`No button "${label}"`)
+    button.click()
+    await Promise.resolve()
+  })
+
+describe('the address of the calendar', () => {
+  it('follows the day and drops the visit of the day before', async () => {
+    await openCalendar(1440)
+    const steps = history.length
+    await press(i18n.t('calendar.nextDay'))
+
+    expect(router.state.location.search).toBe('?date=2026-12-29')
+    expect(history.length).toBe(steps)
+  })
+
+  it('shows a linked visit also when the month view was used last', async () => {
+    localStorage.setItem('zapisani.calendar.1', JSON.stringify({ view: 'month', version: 3 }))
+    await openCalendar(1440)
+
+    expect(document.body.textContent).toContain('Ewa Kos')
+    expect(document.querySelector('.rbc-time-view')).not.toBeNull()
+  })
+})
 
 describe('the calendar of a person who only sees their own', () => {
   it.each([1440, 390])('opens with a visit and no refused request at %i px', async (width) => {

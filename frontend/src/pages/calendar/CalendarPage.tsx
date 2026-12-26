@@ -26,6 +26,7 @@ import {
   type MouseEvent as ReactMouseEvent,
   type PointerEvent,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from 'react'
@@ -138,23 +139,41 @@ type PersonColumn = {
 export function CalendarPage() {
   const { t } = useTranslation()
   const me = useCurrentUser()
-  // A link may open a day and a visit: /calendar?date=2026-12-12&visit=42.
-  const [params] = useSearchParams()
-  const [date, setDate] = useState(() => linkedDate(params.get('date')))
-  const [prefs, setPrefs] = useState(() => loadPrefs(me.id))
+  // The address keeps the day and the open visit (/calendar?date=2026-12-12&visit=42), so Back,
+  // a refresh and a link show the same. Without a day it is today.
+  const [params, setParams] = useSearchParams()
+  const linkedDay = params.get('date')
+  const date = useMemo(() => linkedDate(linkedDay), [linkedDay])
+  const selectedId = Number(params.get('visit')) || null
+  const show = (next: { date?: Date; visit?: number | null }) =>
+    setParams(
+      (current) => {
+        const changed = new URLSearchParams(current)
+        if (next.date) {
+          const day = dayjs(next.date).format('YYYY-MM-DD')
+          if (day === dayjs(toCalendarTime(new Date())).format('YYYY-MM-DD')) changed.delete('date')
+          else changed.set('date', day)
+        }
+        if (next.visit) changed.set('visit', String(next.visit))
+        else if (next.visit === null) changed.delete('visit')
+        return changed
+      },
+      { replace: true },
+    )
+  const goTo = (day: Date) => show({ date: day, visit: null })
+  const [savedPrefs, setPrefs] = useState(() => loadPrefs(me.id))
+  // The month has no room for a visit, so a link to one shows its day.
+  const prefs: CalendarPrefs =
+    selectedId !== null && savedPrefs.view === 'month' ? { ...savedPrefs, view: 'day' } : savedPrefs
   const [draft, setDraft] = useState<VisitDraft | null>(null)
   const [shiftTarget, setShiftTarget] = useState<ShiftTarget | null>(null)
-  const [selectedId, setSelectedId] = useState<number | null>(
-    () => Number(params.get('visit')) || null,
-  )
   // Hovering one tile of a visit with several services highlights its other tiles.
   const [hoveredId, setHoveredId] = useState<number | null>(null)
   // The tile being dragged and the column under the pointer, for the drag preview.
   const [dragging, setDragging] = useState<number | null>(null)
   const dragTarget = useRef<number | null>(null)
   const freed = useFreedTimes((booking) => {
-    setDate(toCalendarTime(visitStart(booking) ?? new Date()))
-    setSelectedId(booking.id)
+    show({ date: toCalendarTime(visitStart(booking) ?? new Date()), visit: booking.id })
   })
   const { begin: beginMove, dialog: moveDialog } = useVisitMove(freed)
   const moveBlock = useBlockMove()
@@ -178,6 +197,7 @@ export function CalendarPage() {
   const [chosen, setChosen] = useState<number | null>(null)
   const updatePrefs = (changes: Partial<CalendarPrefs>) => {
     if (changes.person != null) setChosen(changes.person)
+    if (changes.view === 'month' && selectedId !== null) show({ visit: null })
     setPrefs((current) => {
       const next = { ...current, ...changes }
       savePrefs(me.id, next)
@@ -221,7 +241,7 @@ export function CalendarPage() {
   const panel = selected && (
     <VisitPanel
       booking={selected}
-      onClose={() => setSelectedId(null)}
+      onClose={() => show({ visit: null })}
       onEdit={(booking) => setDraft({ booking })}
       onMove={(booking) => setDraft({ booking, moving: true })}
       onAgain={(booking, day) => setDraft({ again: booking, day: dayjs(day).toDate() })}
@@ -379,7 +399,7 @@ export function CalendarPage() {
       {phone ? (
         <PhoneDay
           date={date}
-          onDate={setDate}
+          onDate={goTo}
           people={people}
           person={person}
           onPerson={(id) => updatePrefs({ person: id })}
@@ -391,7 +411,7 @@ export function CalendarPage() {
           details={details}
           state={state}
           onRetry={retry}
-          onOpen={(booking) => setSelectedId(booking.id)}
+          onOpen={(booking) => show({ visit: booking.id })}
           onBook={
             bookablePeople(people, me).some((item) => item.id === person) ? setDraft : undefined
           }
@@ -400,7 +420,7 @@ export function CalendarPage() {
         <>
           <CalendarToolbar
             date={date}
-            onDate={setDate}
+            onDate={goTo}
             prefs={prefs}
             onPrefs={updatePrefs}
             people={people}
@@ -421,7 +441,7 @@ export function CalendarPage() {
                   : null
               }
               onOpenDay={(day) => {
-                setDate(dayjs(day).toDate())
+                goTo(dayjs(day).toDate())
                 updatePrefs({ view: 'day' })
               }}
             />
@@ -486,7 +506,7 @@ export function CalendarPage() {
                         localizer={calendarLocalizer}
                         culture="pl"
                         date={date}
-                        onNavigate={setDate}
+                        onNavigate={goTo}
                         view={prefs.view}
                         onView={(view) => updatePrefs({ view: view === 'week' ? 'week' : 'day' })}
                         views={['day', 'week']}
@@ -513,7 +533,7 @@ export function CalendarPage() {
                             : {}
                         }}
                         onSelectEvent={(event) => {
-                          if (!isBlockEvent(event)) setSelectedId(event.booking.id)
+                          if (!isBlockEvent(event)) show({ visit: event.booking.id })
                           else if (mayChangeBlock(event.block, me)) {
                             setBlockDraft({ occurrence: event.block })
                           }
@@ -599,7 +619,7 @@ export function CalendarPage() {
                           key={dayjs(date).format('YYYY-MM')}
                           value={dayjs(date).format('YYYY-MM-DD')}
                           defaultDate={dayjs(date).format('YYYY-MM-DD')}
-                          onChange={(value) => value && setDate(dayjs(value).toDate())}
+                          onChange={(value) => value && goTo(dayjs(value).toDate())}
                         />
                       </Paper>
                     )}
@@ -612,7 +632,7 @@ export function CalendarPage() {
       )}
       <Drawer
         opened={Boolean(panel) && wide === false}
-        onClose={() => setSelectedId(null)}
+        onClose={() => show({ visit: null })}
         position={phone ? 'bottom' : 'right'}
         withCloseButton={false}
         size={phone ? '85%' : 'md'}
@@ -625,7 +645,7 @@ export function CalendarPage() {
         draft={draft ?? {}}
         onClose={() => setDraft(null)}
         onSaved={(booking) => {
-          setDate(toCalendarTime(visitStart(booking) ?? new Date()))
+          show({ date: toCalendarTime(visitStart(booking) ?? new Date()) })
           if (draft?.booking) void freed.notify(draft.booking, booking)
         }}
       />
