@@ -623,6 +623,14 @@ describe('tileIcons', () => {
     expect(tileIcons(busy, after, { short: true })).toEqual(['alert'])
   })
 
+  it('marks a visit booked online, also a cancelled one', () => {
+    const online = { source: 'online', note: 'Proszę o ciszę' } as const
+
+    expect(tileIcons(visit('scheduled', online), before)).toEqual(['online', 'note'])
+    expect(tileIcons(visit('cancelled_client', online), before)).toContain('online')
+    expect(tileIcons(visit('scheduled', online), before, { details: false })).toEqual([])
+  })
+
   it('always shows the state of the form, also without the details and on a short tile', () => {
     const busy = visit('confirmed', {
       form_state: 'signed',

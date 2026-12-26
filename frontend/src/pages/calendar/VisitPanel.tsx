@@ -16,7 +16,14 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { IconAlertTriangle, IconCash, IconHistory, IconPlus, IconRepeat } from '@tabler/icons-react'
+import {
+  IconAlertTriangle,
+  IconCash,
+  IconHistory,
+  IconPlus,
+  IconRepeat,
+  IconWorld,
+} from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { type ReactNode, useState } from 'react'
@@ -60,6 +67,8 @@ import { BookAgainDialog } from './BookAgain'
 import { VisitForms } from './forms/VisitForms'
 import { ItemPrice } from './ItemPrice'
 import { NoShowForm } from './NoShowForm'
+import { DuplicateLink } from './online/DuplicateLink'
+import { useSeenWhenOpened } from './online/useOnlineNews'
 import { PreviousTreatments } from './PreviousTreatments'
 import { PromotionConsent } from './PromotionConsent'
 import { readsVisits } from './refresh'
@@ -113,6 +122,7 @@ export function VisitPanel({
   const queryClient = useQueryClient()
   const staff = useStaffMembersList()
   const details = seesVisitDetails(me)
+  useSeenWhenOpened(booking)
   const services = useServicesList({ query: { enabled: details } })
   const units = useStationsUnitsList({ query: { enabled: details } })
   const [cancelling, setCancelling] = useState(false)
@@ -282,6 +292,13 @@ export function VisitPanel({
               {formatPhone(client.phone)}
             </Anchor>
           )}
+          {details && booking.source === 'online' && (
+            <Group gap={4} wrap="nowrap">
+              <IconWorld size={14} color="var(--mantine-color-indigo-8)" aria-hidden />
+              <Text size="sm">{t('onlineNews.booked')}</Text>
+            </Group>
+          )}
+          <DuplicateLink booking={booking} />
         </Stack>
         <CloseButton aria-label={t('common.close')} onClick={onClose} />
       </Group>
@@ -389,7 +406,11 @@ export function VisitPanel({
           </Badge>
         </Detail>
       )}
-      {booking.note && <Detail label={t('visitPanel.note')}>{booking.note}</Detail>}
+      {booking.note && (
+        <Detail label={t(booking.source === 'online' ? 'onlineNews.note' : 'visitPanel.note')}>
+          {booking.note}
+        </Detail>
+      )}
       {booking.cancel_note && (
         <Detail label={t('visitPanel.cancelNote')}>{booking.cancel_note}</Detail>
       )}

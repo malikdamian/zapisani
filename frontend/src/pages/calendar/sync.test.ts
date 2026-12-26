@@ -22,6 +22,13 @@ describe('freshChanges', () => {
     expect(freshChanges(seen, [signed])).toEqual([signed])
     expect(freshChanges(seen, [signed])).toEqual([])
   })
+
+  it('counts an online visit that somebody has opened', () => {
+    const news = { ...booking(1, 1), is_online_news: true } as Booking
+    const seen = new Map([[1, versionOf(news)]])
+
+    expect(freshChanges(seen, [{ ...news, is_online_news: false }])).toHaveLength(1)
+  })
 })
 
 describe('nextSince', () => {
