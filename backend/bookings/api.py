@@ -51,6 +51,7 @@ from core.permissions import (
     current_membership,
     finds_clients,
     reads_clients,
+    sees_everyone,
     sees_visit_details,
 )
 from core.tenancy import request_membership
@@ -98,6 +99,7 @@ from .models import (
     WaitlistEntry,
 )
 from .month import MonthDay, PersonDay, month_days
+from .online import mark_seen, online_news
 from .returns import Return, suggested_return
 from .rules import DURATION_STEP, MAX_DURATION, ItemRequest, plan_visit
 from .visits import (
@@ -130,6 +132,8 @@ class CanBook(BasePermission):
         "history": sees_visit_details,
         "list": sees_visit_details,
         "previous_treatments": sees_visit_details,
+        "online_news": sees_everyone,
+        "online_news_seen": sees_everyone,
     }
 
     def has_permission(self, request: Request, view: APIView) -> bool:
@@ -374,6 +378,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "status_changed_by",
             "note",
             "source",
+            "is_online_news",
             "created_by",
             "created_at",
             "updated_at",
@@ -415,6 +420,7 @@ class BookingSerializer(TenantScopedModelSerializer[Booking]):
             "note": "",
             "cancel_reason": "",
             "cancel_note": "",
+            "is_online_news": False,
             "status_changed_by": None,
             "created_by": None,
             "overridden_rules": [],
@@ -786,6 +792,17 @@ class QuickSearchQuerySerializer(serializers.Serializer[None]):
     q = serializers.CharField(min_length=2, help_text="A few digits of the phone, or a name.")
 
 
+class SeenVisitSerializer(serializers.Serializer[None]):
+    id = serializers.IntegerField()
+    version = serializers.IntegerField(help_text="The version of the visit that was seen.")
+
+
+class SeenVisitsSerializer(serializers.Serializer[None]):
+    bookings = SeenVisitSerializer(  # type: ignore[call-arg]
+        many=True, allow_empty=False, max_length=500
+    )
+
+
 class NextVisitSerializer(serializers.Serializer[BookingItem]):
     booking = serializers.IntegerField(source="booking_id")
     starts_at = serializers.DateTimeField()
@@ -1061,6 +1078,26 @@ class BookingViewSet(
             raise serializers.ValidationError(_("Give the first and the last day."))
         days = month_days(current_membership(request), values["start"], values["end"])
         return Response([MonthDaySerializer(day).data for day in days])
+
+    @extend_schema(responses=BookingSerializer(many=True), filters=False)
+    @action(detail=False, methods=["get"], url_path="online-news", pagination_class=None)
+    def online_news(self, request: Request) -> Response:
+        """Visits that clients booked or cancelled online and nobody has opened, newest first."""
+        tenant = current_membership(request).tenant
+        news = self.get_queryset().filter(pk__in=online_news(tenant).values("pk"))
+        return Response(self.get_serializer(news.order_by("-updated_at", "-pk"), many=True).data)
+
+    @extend_schema(request=SeenVisitsSerializer, responses={204: None})
+    @action(detail=False, methods=["post"], url_path="online-news/seen")
+    def online_news_seen(self, request: Request) -> Response:
+        """Takes visits off the list for everyone. One that changed after ``version`` stays."""
+        data = SeenVisitsSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        mark_seen(
+            current_membership(request).tenant,
+            [(seen["id"], seen["version"]) for seen in data.validated_data["bookings"]],
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @extend_schema(
         parameters=[ClientQuerySerializer], responses=VisitSummarySerializer, filters=False

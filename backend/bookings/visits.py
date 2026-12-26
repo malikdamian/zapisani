@@ -292,6 +292,7 @@ def save_new_visit(
         client=data.client,
         note=data.note,
         source=data.source,
+        is_online_news=data.source == BookingSource.ONLINE,
         created_by=user,
         overridden_rules=plan.warning_codes,
     )

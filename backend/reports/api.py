@@ -16,6 +16,7 @@ from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from bookings.models import BookingSource
 from core.models import Perm
 from core.permissions import HasPerm, current_membership
 from finance.exports import Column, Table, file_response, table_xlsx
@@ -33,11 +34,13 @@ from .reports import (
     PersonRow,
     ServiceRow,
     ServicesReport,
+    SourceRow,
     last_month,
     payments_report,
     people_report,
     period_of,
     services_report,
+    sources_report,
 )
 
 PERMISSIONS: list[type[BasePermission]] = [IsAuthenticated, HasPerm(Perm.VIEW_FINANCE)]
@@ -51,6 +54,7 @@ class ReportKind(models.TextChoices):
     PEOPLE = "people", gettext_lazy("People")
     SERVICES = "services", gettext_lazy("Services")
     PAYMENTS = "payments", gettext_lazy("Payments and VAT")
+    SOURCES = "sources", gettext_lazy("Visits by source")
 
 
 def money(**kwargs: Any) -> serializers.DecimalField:
@@ -148,6 +152,24 @@ class PaymentsReportSerializer(serializers.Serializer[dict[str, Any]]):
     vouchers_sold = money()
 
 
+class SourceTotalSerializer(serializers.Serializer[SourceRow]):
+    visits = serializers.IntegerField(help_text="All of them, also cancelled and missed.")
+    completed = serializers.IntegerField()
+    cancelled = serializers.IntegerField()
+    no_shows = serializers.IntegerField()
+
+
+class SourceRowSerializer(SourceTotalSerializer):
+    # `source` is also an attribute of every serializer, which only the types mind.
+    source = serializers.ChoiceField(choices=BookingSource.choices)  # type: ignore[assignment]
+
+
+class SourcesReportSerializer(serializers.Serializer[dict[str, Any]]):
+    period = PeriodSerializer()
+    rows = SourceRowSerializer(many=True)
+    total = SourceTotalSerializer()
+
+
 class LastMonthQuerySerializer(serializers.Serializer[None]):
     report = serializers.ChoiceField(choices=ReportKind.choices)
 
@@ -225,6 +247,27 @@ def services_table(report: ServicesReport, period: Period) -> Table:
         ],
         rows=rows,
         totals=totals,
+    )
+
+
+def sources_table(rows: list[SourceRow], total: SourceRow, period: Period) -> Table:
+    def cells(row: SourceRow, name: str) -> list[Any]:
+        numbers = (row.visits, row.completed, row.cancelled, row.no_shows)
+        return [name, *(_count(number) for number in numbers)]
+
+    labels = dict(BookingSource.choices)
+    return Table(
+        title=f"{_('Visits by source')} {_label(period)}",
+        file_name=f"{_('report-sources')}-{_label(period)}",
+        columns=[
+            Column(_("Source"), width=24),
+            Column(_("Visits"), width=10),
+            Column(_("Completed visits"), width=18),
+            Column(_("Cancelled visits"), width=18),
+            Column(_("No-shows"), width=12),
+        ],
+        rows=[cells(row, str(labels[row.source])) for row in rows],
+        totals=cells(total, _("Total")),
     )
 
 
@@ -307,6 +350,15 @@ class ReportViewSet(viewsets.ViewSet):
         report = payments_report(query["tenant"], query["period"])
         return Response(PaymentsReportSerializer({"period": query["period"], **vars(report)}).data)
 
+    @extend_schema(parameters=[ReportQuerySerializer], responses=SourcesReportSerializer)
+    @action(detail=False, methods=["get"])
+    def sources(self, request: Request) -> Response:
+        """Visits booked in the salon and online: all, completed, cancelled and missed."""
+        query = self._query(request, ReportQuerySerializer)
+        rows, total = sources_report(query["tenant"], query["period"])
+        data = {"period": query["period"], "rows": rows, "total": total}
+        return Response(SourcesReportSerializer(data).data)
+
     @extend_schema(parameters=[LastMonthQuerySerializer], responses=LastMonthSerializer)
     @action(detail=False, methods=["get"], url_path="last-month")
     def last_month(self, request: Request) -> Response:
@@ -327,6 +379,8 @@ class ReportViewSet(viewsets.ViewSet):
             table = people_table(*people_report(tenant, period), period, query["earnings"])
         elif query["report"] == ReportKind.SERVICES:
             table = services_table(services_report(tenant, period), period)
+        elif query["report"] == ReportKind.SOURCES:
+            table = sources_table(*sources_report(tenant, period), period)
         else:
             table = payments_table(period, payments_report(tenant, period))
         return file_response(table_xlsx(table), name=table.file_name, file_type="xlsx")

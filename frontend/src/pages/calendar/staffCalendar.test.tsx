@@ -68,6 +68,7 @@ const visit: Omit<Booking, 'cancel_reason'> & { cancel_reason: '' } = {
   no_show_packages: [],
   suggested_return: null,
   form_state: null,
+  is_online_news: false,
 }
 
 /** What the API lets a person without any permission read; it answers 403 to the rest. */

@@ -11,10 +11,10 @@ from decimal import ROUND_HALF_UP, Decimal
 from zoneinfo import ZoneInfo
 
 from django.db import models
-from django.db.models import Count, Max, Q, QuerySet, Sum
+from django.db.models import Count, Max, Min, Q, QuerySet, Sum
 from django.utils.translation import gettext_lazy as _
 
-from bookings.models import BookingItem, BookingStatus
+from bookings.models import CANCELLED_STATUSES, Booking, BookingItem, BookingSource, BookingStatus
 from core.models import Tenant
 from sales.models import WORK_KINDS, Sale, SaleItem, SaleItemKind, SaleMethod
 from sales.revenue import PREPAID, split
@@ -139,6 +139,47 @@ def people_report(tenant: Tenant, period: Period) -> tuple[list[PersonRow], Pers
         no_shows=sum(row.no_shows for row in rows),
     )
     return rows, total
+
+
+@dataclass
+class SourceRow:
+    """How visits were booked. ``visits`` counts all of them, also cancelled and missed."""
+
+    source: str
+    visits: int = 0
+    completed: int = 0
+    cancelled: int = 0
+    no_shows: int = 0
+
+
+def sources_report(tenant: Tenant, period: Period) -> tuple[list[SourceRow], SourceRow]:
+    """Visits of the period by who booked them, whether or not they took place."""
+    zone = ZoneInfo(tenant.time_zone)
+    # The day of a visit is the day of its first service, so it counts in one period.
+    visits = (
+        Booking.objects.for_tenant(tenant)
+        .exclude(status=BookingStatus.DELETED)
+        .annotate(start=Min("items__starts_at"))
+        .filter(
+            start__gte=dt.datetime.combine(period.start, dt.time(), zone),
+            start__lt=dt.datetime.combine(period.end, dt.time(), zone),
+        )
+    )
+    rows = {source: SourceRow(source) for source in (BookingSource.STAFF, BookingSource.ONLINE)}
+    for source, status in visits.values_list("source", "status"):
+        row = rows[BookingSource(source)]
+        row.visits += 1
+        row.completed += status == BookingStatus.COMPLETED
+        row.cancelled += status in CANCELLED_STATUSES
+        row.no_shows += status == BookingStatus.NO_SHOW
+    total = SourceRow(
+        "",
+        visits=sum(row.visits for row in rows.values()),
+        completed=sum(row.completed for row in rows.values()),
+        cancelled=sum(row.cancelled for row in rows.values()),
+        no_shows=sum(row.no_shows for row in rows.values()),
+    )
+    return list(rows.values()), total
 
 
 @dataclass

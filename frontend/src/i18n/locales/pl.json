@@ -1803,7 +1803,8 @@
     "kinds": {
       "people": "Osoby",
       "services": "Usługi",
-      "payments": "Płatności i VAT"
+      "payments": "Płatności i VAT",
+      "sources": "Skąd wizyty"
     },
     "people": {
       "person": "Osoba",

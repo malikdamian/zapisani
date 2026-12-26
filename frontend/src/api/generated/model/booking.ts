@@ -35,6 +35,7 @@ export interface Booking {
   readonly status_changed_by: number | null
   readonly note: string
   readonly source: BookingSourceEnum
+  readonly is_online_news: boolean
   /** @nullable */
   readonly created_by: number | null
   readonly created_at: string
