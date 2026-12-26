@@ -1,9 +1,14 @@
 import dayjs from 'dayjs'
 
-import { formatHour } from '../src/lib/format'
+import { APP_TIME_ZONE, formatHour } from '../src/lib/format'
 import type { OnlineDay, OnlineTimes } from './api/generated/model'
 
 const iso = (day: dayjs.Dayjs) => day.format('YYYY-MM-DD')
+
+/** "2027-01-05", "9:15" in the salon → the moment, for the API. */
+export function startOf(day: string, time: string): string {
+  return dayjs.tz(`${day}T${time.padStart(5, '0')}`, APP_TIME_ZONE).toISOString()
+}
 
 export function mondayOf(date: string): string {
   const day = dayjs(date)

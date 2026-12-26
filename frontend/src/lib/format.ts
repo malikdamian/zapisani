@@ -81,6 +81,11 @@ type DateInput = string | Date
 
 const inAppTimeZone = (value: DateInput) => dayjs(value).tz(APP_TIME_ZONE)
 
+/** The day of a moment in the salon, "2026-12-04". */
+export function isoDay(value: DateInput): string {
+  return inAppTimeZone(value).format('YYYY-MM-DD')
+}
+
 /** 04.12.2026 */
 export function formatDate(value: DateInput): string {
   return inAppTimeZone(value).format('DD.MM.YYYY')

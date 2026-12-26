@@ -15,14 +15,18 @@ export const makeSalon = (values: Partial<OnlineSalon> = {}): OnlineSalon => ({
   address: 'ul. Przykładowa 1, Warszawa',
   phone: '22 555 01 23',
   review_link: 'https://example.com/reviews',
-  opening_hours: [],
+  opening_hours: [0, 1, 2, 3, 4, 5].map((weekday) => ({
+    weekday,
+    opens_at: weekday === 5 ? '09:00:00' : '08:00:00',
+    closes_at: weekday === 5 ? '15:00:00' : '19:00:00',
+  })),
   color: '#0f5f59',
   logo_version: '',
   welcome_text: '',
-  terms: '',
-  privacy_notice: '',
+  terms: 'Wizytę można odwołać.',
+  privacy_notice: 'Dane przetwarza salon.',
   cancel_limit_hours: 24,
-  turnstile_site_key: '',
+  turnstile_site_key: 'site-key',
   categories: [
     {
       id: 1,

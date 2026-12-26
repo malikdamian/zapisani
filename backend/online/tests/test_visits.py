@@ -1,8 +1,10 @@
 """Booking online, "Twoje wizyty" and the link to a visit (ONL-7, ADR 016 and 017)."""
 
 import datetime as dt
+import re
 import threading
 import uuid
+from typing import Any
 
 import pytest
 from django.db import connection
@@ -103,6 +105,47 @@ def staff_visit(salon, person, start, service=None, client=None, source=BookingS
         price=service.price,
     )
     return booking
+
+
+# The whole path, as the page sends it
+
+
+def test_the_first_visit_needs_a_code_and_the_second_does_not(
+    shop, sent, monkeypatch, django_capture_on_commit_callbacks
+):
+    monkeypatch.setattr("online.turnstile.is_person", lambda token, ip: token == "person")
+    phone = APIClient(enforce_csrf_checks=True)
+
+    def post(address: str, data: dict[str, Any]) -> Any:
+        token = phone.cookies["csrftoken"].value
+        with django_capture_on_commit_callbacks(execute=True):
+            return phone.post(address, data, format="json", headers={"X-CSRFToken": token})
+
+    def book_first_hour(service, person, date, **name) -> Any:
+        query = {"services": service.pk, "person": person.pk, "date": date.isoformat(), "days": 1}
+        hours = phone.get(url("times"), query).json()["days"][0]["times"]
+        visit = {"services": [service.pk], "person": person.pk, "starts_at": hours[0]}
+        return post(url("bookings"), {"request_key": str(uuid.uuid4()), **visit, **name})
+
+    assert phone.get(url("me")).json()["phone"] == ""
+    natalia = {"first_name": "Natalia", "last_name": "Sowa"}
+    assert book_first_hour(shop.manicure, shop.ania, NEXT_WEEK, **natalia).status_code == 401
+
+    asked = {"phone": "601 234 567", "turnstile_token": "person"}
+    check = post(url("phone-checks"), asked).json()["id"]
+    code = re.findall(r"\b\d{6}\b", sent[-1].text)[0]
+    confirm = reverse("online-phone-check-confirm", kwargs={"salon": "salon-a", "check_id": check})
+    assert post(confirm, {"code": code, "remember": True}).json()["phone"] == PHONE
+    assert book_first_hour(shop.manicure, shop.ania, NEXT_WEEK, **natalia).status_code == 201
+
+    # Weeks later: the page knows her, so it asks for nothing.
+    known = phone.get(url("me")).json()
+    assert known == {"phone": PHONE, **natalia}
+    second = book_first_hour(shop.pedicure, shop.ania, LATER, **natalia)
+    assert second.status_code == 201
+    assert PhoneCheck.objects.count() == 1
+    assert Client.objects.get(phone=PHONE).bookings.count() == 2
+    assert len(phone.get(url("visits")).json()) == 2
 
 
 # Booking

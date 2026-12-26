@@ -254,3 +254,57 @@
   background: var(--mantine-color-salon-7);
   color: white;
 }
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.textButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--mantine-color-salon-7);
+  font-weight: 600;
+}
+
+.textButton:disabled {
+  color: var(--mantine-color-dimmed);
+  cursor: default;
+}
+
+.field label {
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field input {
+  height: 50px;
+}
+
+.field p {
+  font-size: 14px;
+}
+
+.field input,
+.field textarea {
+  border: 1.5px solid var(--control-line);
+  border-radius: 12px;
+  font-size: 16px;
+}
+
+.field input[data-error],
+.field textarea[data-error] {
+  border-color: var(--mantine-color-error);
+}
+
+.codeField input {
+  height: 72px;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-align: center;
+}

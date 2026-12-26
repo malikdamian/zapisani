@@ -26,6 +26,7 @@ import {
 import { useOnlineTimesRetrieve } from '../api/generated/endpoints'
 import { chosenServices, peopleFor } from '../choice'
 import { LoadError } from '../components/Message'
+import { Notice } from '../components/Notice'
 import { StepPage } from '../components/StepPage'
 import classes from '../page.module.css'
 import { phoneLink, useChoice, useSalon, useStepLink } from '../salon'
@@ -35,7 +36,7 @@ const FACES = ['#f1d9c9', '#d5e3d8', '#dcd9ec', '#f3e3b8', '#cfe3ec', '#f0d3dc']
 
 export function TimeStep() {
   const { t } = useTranslation()
-  const { slug, salon, reload } = useSalon()
+  const { slug, salon, reload, draft, updateDraft } = useSalon()
   const [choice, change] = useChoice()
   const link = useStepLink()
   const people = peopleFor(salon, chosenServices(salon, choice))
@@ -90,6 +91,11 @@ export function TimeStep() {
         disabled: !isFree,
       }}
     >
+      {draft.takenTime && (
+        <Notice color="orange">
+          <strong>{t('time.takenTitle', { time: draft.takenTime })}</strong> {t('time.taken')}
+        </Notice>
+      )}
       {failed ? (
         <LoadError
           error={failed}
@@ -197,7 +203,10 @@ export function TimeStep() {
                       key={hour}
                       className={classes.hour}
                       aria-pressed={isFree && hour === choice.time}
-                      onClick={() => change({ week: monday, day: day.date, time: hour })}
+                      onClick={() => {
+                        change({ week: monday, day: day.date, time: hour })
+                        updateDraft({ takenTime: null })
+                      }}
                     >
                       {hour}
                     </UnstyledButton>
