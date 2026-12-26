@@ -14,6 +14,8 @@ type Props = {
   icon?: ReactNode
   /** Without it the page starts with the salon's own header. */
   back?: { step: Step; label: string }
+  /** In the corner of the salon's header, instead of the link to "Twoje wizyty". */
+  action?: ReactNode
   /** Goes to a step, or sends the form with this id. */
   next?: {
     label: string
@@ -27,7 +29,7 @@ type Props = {
 
 /** One step of the booking: the header, the content and the summary with the button that goes on,
  * at the bottom on a phone and on the right on a wide screen. */
-export function StepPage({ title, icon, back, next, hideTime = false, children }: Props) {
+export function StepPage({ title, icon, back, action, next, hideTime = false, children }: Props) {
   const { t } = useTranslation()
   const { salon } = useSalon()
   const link = useStepLink()
@@ -86,7 +88,7 @@ export function StepPage({ title, icon, back, next, hideTime = false, children }
           </Box>
         </header>
       ) : (
-        <SalonHeader />
+        <SalonHeader action={action} />
       )}
       <Box className={classes.columns}>
         <main className={classes.main}>
