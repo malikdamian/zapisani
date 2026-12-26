@@ -8677,6 +8677,77 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/staff/members/{id}/photo/:
+    get:
+      operationId: staff_members_photo_retrieve
+      description: '``PATCH`` with ``is_active`` deactivates or reactivates a person.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff member.
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    post:
+      operationId: staff_members_photo_create
+      description: Adds or replaces the photo clients see on the public page.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff member.
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffPhotoRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+          description: ''
+    delete:
+      operationId: staff_members_photo_destroy
+      description: The public page goes back to the person's initial.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this staff member.
+        required: true
+      tags:
+      - staff
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+          description: ''
   /api/stations/types/:
     get:
       operationId: stations_types_list
@@ -22636,6 +22707,10 @@ components:
           type: boolean
           description: Clients can choose the person on the public page, if she takes
             bookings.
+        photo_version:
+          type: string
+          readOnly: true
+          description: Changes with every new photo; empty when there is none.
         position:
           type: integer
           readOnly: true
@@ -22653,6 +22728,7 @@ components:
       required:
       - first_name
       - id
+      - photo_version
       - position
     StaffMemberRequest:
       type: object
@@ -22710,6 +22786,15 @@ components:
             business links that account and keeps its role.'
       required:
       - first_name
+    StaffPhotoRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+          description: JPEG, PNG or WebP, up to 2 MB.
+      required:
+      - file
     StatementBlock:
       type: object
       properties:

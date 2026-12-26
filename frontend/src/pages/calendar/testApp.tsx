@@ -12,7 +12,13 @@ import { router } from '../../router'
 
 /** The whole app with a pretended API, for tests of the calendar. */
 
-export const ania: StaffMember = { id: 5, first_name: 'Ania', last_name: 'Nowak', position: 0 }
+export const ania: StaffMember = {
+  id: 5,
+  first_name: 'Ania',
+  last_name: 'Nowak',
+  position: 0,
+  photo_version: '',
+}
 export const schedule: ScheduleCalendar = {
   days: [],
   shifts: [],

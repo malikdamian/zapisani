@@ -84,7 +84,8 @@ paths:
   /api/public/{salon}/logo/:
     get:
       operationId: online_logo_retrieve
-      description: The only file of the salon that needs no login (ADR 006).
+      description: This and the photos below are the only files that need no login
+        (ADR 006).
       parameters:
       - in: path
         name: salon
@@ -141,6 +142,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OnlineClient'
+          description: ''
+  /api/public/{salon}/people/{person}/photo/:
+    get:
+      operationId: online_photo_retrieve
+      description: The photo of somebody who can be booked online; for anybody else
+        a 404.
+      parameters:
+      - in: path
+        name: person
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - people
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/public/{salon}/phone-checks/:
     post:
@@ -531,9 +560,13 @@ components:
           type: string
           description: The first name; with the initial of the last name when two
             people share it.
+        photo_version:
+          type: string
+          description: Empty when there is no photo.
       required:
       - id
       - name
+      - photo_version
     OnlineSalon:
       type: object
       properties:

@@ -72,7 +72,7 @@ jobs:
         run: |
           uv export --no-dev --no-emit-project --format requirements-txt --quiet \
             > "$RUNNER_TEMP/requirements.txt"
-          # CVE-2026-137940: Pillow (through fpdf2) has no fixed version yet. It is only in ImageMath,
+          # CVE-2026-137940: Pillow has no fixed version yet. It is only in ImageMath,
           # which neither the app nor fpdf2 uses. Remove this when Pillow has a fix.
           uvx pip-audit@2.10.1 --disable-pip --ignore-vuln CVE-2026-137940 \
             --requirement "$RUNNER_TEMP/requirements.txt"

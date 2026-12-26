@@ -1174,6 +1174,7 @@ dependencies = [
     { name = "fpdf2" },
     { name = "httpx" },
     { name = "openpyxl" },
+    { name = "pillow" },
     { name = "psycopg", extra = ["binary"] },
     { name = "python-dateutil" },
 ]
@@ -1205,6 +1206,7 @@ requires-dist = [
     { name = "fpdf2", specifier = ">=2.9.0" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
+    { name = "pillow", specifier = ">=13" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2" },
     { name = "python-dateutil", specifier = ">=2.9" },
 ]

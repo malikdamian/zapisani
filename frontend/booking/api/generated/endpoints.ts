@@ -310,7 +310,7 @@ export const getOnlineLogoRetrieveUrl = (salon: string) => {
 }
 
 /**
- * The only file of the salon that needs no login (ADR 006).
+ * This and the photos below are the only files that need no login (ADR 006).
  */
 export const onlineLogoRetrieve = async (
   salon: string,
@@ -358,7 +358,7 @@ export type OnlineLogoRetrieveQueryResult = NonNullable<
 >
 export type OnlineLogoRetrieveQueryError = ErrorType<unknown>
 
-/** The only file of the salon that needs no login (ADR 006). */
+/** This and the photos below are the only files that need no login (ADR 006). */
 export function useOnlineLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineLogoRetrieve>>,
   TError = ErrorType<unknown>,
@@ -378,7 +378,7 @@ export function useOnlineLogoRetrieve<
   },
   queryClient?: QueryClient,
 ): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The only file of the salon that needs no login (ADR 006). */
+/** This and the photos below are the only files that need no login (ADR 006). */
 export function useOnlineLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineLogoRetrieve>>,
   TError = ErrorType<unknown>,
@@ -400,7 +400,7 @@ export function useOnlineLogoRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The only file of the salon that needs no login (ADR 006). */
+/** This and the photos below are the only files that need no login (ADR 006). */
 export function useOnlineLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineLogoRetrieve>>,
   TError = ErrorType<unknown>,
@@ -412,7 +412,7 @@ export function useOnlineLogoRetrieve<
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The only file of the salon that needs no login (ADR 006). */
+/** This and the photos below are the only files that need no login (ADR 006). */
 export function useOnlineLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineLogoRetrieve>>,
   TError = ErrorType<unknown>,
@@ -632,6 +632,142 @@ export function useOnlineMeRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getOnlineMeRetrieveQueryOptions(salon, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getOnlinePhotoRetrieveUrl = (salon: string, person: number) => {
+  return `/api/public/${salon}/people/${person}/photo/`
+}
+
+/**
+ * The photo of somebody who can be booked online; for anybody else a 404.
+ */
+export const onlinePhotoRetrieve = async (
+  salon: string,
+  person: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getOnlinePhotoRetrieveUrl(salon, person), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getOnlinePhotoRetrieveQueryKey = (salon: string, person: number) => {
+  return [`/api/public/${salon}/people/${person}/photo/`] as const
+}
+
+export const getOnlinePhotoRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  salon: string,
+  person: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getOnlinePhotoRetrieveQueryKey(salon, person)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof onlinePhotoRetrieve>>> = ({ signal }) =>
+    onlinePhotoRetrieve(salon, person, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: salon !== null && salon !== undefined && person !== null && person !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type OnlinePhotoRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof onlinePhotoRetrieve>>
+>
+export type OnlinePhotoRetrieveQueryError = ErrorType<unknown>
+
+/** The photo of somebody who can be booked online; for anybody else a 404. */
+export function useOnlinePhotoRetrieve<
+  TData = Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  salon: string,
+  person: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof onlinePhotoRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The photo of somebody who can be booked online; for anybody else a 404. */
+export function useOnlinePhotoRetrieve<
+  TData = Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  salon: string,
+  person: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof onlinePhotoRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The photo of somebody who can be booked online; for anybody else a 404. */
+export function useOnlinePhotoRetrieve<
+  TData = Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  salon: string,
+  person: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** The photo of somebody who can be booked online; for anybody else a 404. */
+export function useOnlinePhotoRetrieve<
+  TData = Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  salon: string,
+  person: number,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError, TData>>
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getOnlinePhotoRetrieveQueryOptions(salon, person, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

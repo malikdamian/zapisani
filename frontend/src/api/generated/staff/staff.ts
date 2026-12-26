@@ -29,6 +29,7 @@ import type {
   StaffCommissionRatesListParams,
   StaffMember,
   StaffMemberRequest,
+  StaffPhotoRequest,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -976,4 +977,310 @@ export const useStaffMembersMoveCreate = <TError = ErrorType<unknown>, TContext 
   TContext
 > => {
   return useMutation(getStaffMembersMoveCreateMutationOptions(options), queryClient)
+}
+export const getStaffMembersPhotoRetrieveUrl = (id: number) => {
+  return `/api/staff/members/${id}/photo/`
+}
+
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ */
+export const staffMembersPhotoRetrieve = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Blob> => {
+  return apiFetch<Blob>(getStaffMembersPhotoRetrieveUrl(id), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getStaffMembersPhotoRetrieveQueryKey = (id: number) => {
+  return [`/api/staff/members/${id}/photo/`] as const
+}
+
+export const getStaffMembersPhotoRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getStaffMembersPhotoRetrieveQueryKey(id)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>> = ({
+    signal,
+  }) => staffMembersPhotoRetrieve(id, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+}
+
+export type StaffMembersPhotoRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>
+>
+export type StaffMembersPhotoRetrieveQueryError = ErrorType<unknown>
+
+/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+export function useStaffMembersPhotoRetrieve<
+  TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+export function useStaffMembersPhotoRetrieve<
+  TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+export function useStaffMembersPhotoRetrieve<
+  TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+export function useStaffMembersPhotoRetrieve<
+  TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getStaffMembersPhotoRetrieveQueryOptions(id, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getStaffMembersPhotoCreateUrl = (id: number) => {
+  return `/api/staff/members/${id}/photo/`
+}
+
+/**
+ * Adds or replaces the photo clients see on the public page.
+ */
+export const staffMembersPhotoCreate = async (
+  id: number,
+  staffPhotoRequest: StaffPhotoRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffMember> => {
+  const formData = new FormData()
+  formData.append(`file`, staffPhotoRequest.file)
+
+  return apiFetch<StaffMember>(getStaffMembersPhotoCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export const getStaffMembersPhotoCreateMutationKey = () => ['staffMembersPhotoCreate'] as const
+
+export const getStaffMembersPhotoCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof staffMembersPhotoCreate>>,
+    TError,
+    StaffMembersPhotoCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof staffMembersPhotoCreate>>,
+  TError,
+  StaffMembersPhotoCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getStaffMembersPhotoCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof staffMembersPhotoCreate>>,
+    StaffMembersPhotoCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return staffMembersPhotoCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type StaffMembersPhotoCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof staffMembersPhotoCreate>>
+>
+export type StaffMembersPhotoCreateMutationBody = StaffPhotoRequest
+export type StaffMembersPhotoCreateMutationError = ErrorType<unknown>
+export type StaffMembersPhotoCreateMutationVariables = { id: number; data: StaffPhotoRequest }
+
+/** Adds or replaces the photo clients see on the public page. */
+export const useStaffMembersPhotoCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof staffMembersPhotoCreate>>,
+      TError,
+      StaffMembersPhotoCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof staffMembersPhotoCreate>>,
+  TError,
+  StaffMembersPhotoCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getStaffMembersPhotoCreateMutationOptions(options), queryClient)
+}
+export const getStaffMembersPhotoDestroyUrl = (id: number) => {
+  return `/api/staff/members/${id}/photo/`
+}
+
+/**
+ * The public page goes back to the person's initial.
+ */
+export const staffMembersPhotoDestroy = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<StaffMember> => {
+  return apiFetch<StaffMember>(getStaffMembersPhotoDestroyUrl(id), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export const getStaffMembersPhotoDestroyMutationKey = () => ['staffMembersPhotoDestroy'] as const
+
+export const getStaffMembersPhotoDestroyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof staffMembersPhotoDestroy>>,
+    TError,
+    StaffMembersPhotoDestroyMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof staffMembersPhotoDestroy>>,
+  TError,
+  StaffMembersPhotoDestroyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getStaffMembersPhotoDestroyMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof staffMembersPhotoDestroy>>,
+    StaffMembersPhotoDestroyMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return staffMembersPhotoDestroy(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type StaffMembersPhotoDestroyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof staffMembersPhotoDestroy>>
+>
+
+export type StaffMembersPhotoDestroyMutationError = ErrorType<unknown>
+export type StaffMembersPhotoDestroyMutationVariables = { id: number }
+
+/** The public page goes back to the person's initial. */
+export const useStaffMembersPhotoDestroy = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof staffMembersPhotoDestroy>>,
+      TError,
+      StaffMembersPhotoDestroyMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof staffMembersPhotoDestroy>>,
+  TError,
+  StaffMembersPhotoDestroyMutationVariables,
+  TContext
+> => {
+  return useMutation(getStaffMembersPhotoDestroyMutationOptions(options), queryClient)
 }

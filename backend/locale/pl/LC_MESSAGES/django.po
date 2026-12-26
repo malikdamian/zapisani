@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 11:16+0100\n"
+"POT-Creation-Date: 2026-12-26 13:25+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -38,7 +38,7 @@ msgstr "%(name)s nie pasuje do usługi %(service)s."
 msgid "Only a no-show takes a treatment from a karnet."
 msgstr "Zabieg z karnetu można odliczyć tylko przy nieobecności."
 
-#: bookings/api.py:708 bookings/api.py:1076 scheduling/calendar_api.py:47
+#: bookings/api.py:708 bookings/api.py:1078 scheduling/calendar_api.py:47
 msgid "Give the first and the last day."
 msgstr "Podaj pierwszy i ostatni dzień."
 
@@ -47,11 +47,11 @@ msgstr "Podaj pierwszy i ostatni dzień."
 msgid "Choose at most %(days)d days."
 msgstr "Wybierz najwyżej %(days)d dni."
 
-#: bookings/api.py:865 bookings/models.py:286
+#: bookings/api.py:867 bookings/models.py:286
 msgid "Add-on"
 msgstr "Dodatek"
 
-#: bookings/api.py:1211 bookings/rules.py:171
+#: bookings/api.py:1213 bookings/rules.py:171
 msgid "Enter the length of the visit."
 msgstr "Podaj czas trwania wizyty."
 
@@ -225,22 +225,22 @@ msgid "Saved despite"
 msgstr "Zapisano mimo"
 
 #: bookings/models.py:176 core/models.py:95 sales/models.py:168
-#: sales/models.py:297 scheduling/models.py:187 staff/models.py:53
+#: sales/models.py:297 scheduling/models.py:187 staff/models.py:66
 msgid "position"
 msgstr "pozycja"
 
 #: bookings/models.py:178 bookings/models.py:320 sales/models.py:194
-#: sales/models.py:411 services/models.py:153 staff/models.py:84
-#: staff/models.py:156
+#: sales/models.py:411 services/models.py:153 staff/models.py:115
+#: staff/models.py:187
 msgid "service"
 msgstr "usługa"
 
-#: bookings/models.py:184 bookings/models.py:463 staff/models.py:58
-#: staff/models.py:81 staff/models.py:107
+#: bookings/models.py:184 bookings/models.py:463 staff/models.py:72
+#: staff/models.py:112 staff/models.py:138
 msgid "staff member"
 msgstr "osoba z zespołu"
 
-#: bookings/models.py:192 services/models.py:63 staff/models.py:114
+#: bookings/models.py:192 services/models.py:63 staff/models.py:145
 msgid "station"
 msgstr "stanowisko"
 
@@ -1035,7 +1035,7 @@ msgid "client sources"
 msgstr "źródła klientek"
 
 #: clients/models.py:47 online/models.py:59 scheduling/models.py:183
-#: staff/models.py:48
+#: staff/models.py:56
 msgid "colour"
 msgstr "kolor"
 
@@ -1061,12 +1061,12 @@ msgid "Male"
 msgstr "Mężczyzna"
 
 #
-#: clients/models.py:73 staff/models.py:37
+#: clients/models.py:73 staff/models.py:45
 msgid "first name"
 msgstr "imię"
 
 #
-#: clients/models.py:74 staff/models.py:38
+#: clients/models.py:74 staff/models.py:46
 msgid "last name"
 msgstr "nazwisko"
 
@@ -2961,11 +2961,11 @@ msgstr "Pominięte ręcznie."
 msgid "Online booking is on, so this text cannot be empty."
 msgstr "Rezerwacja online jest włączona, więc ten tekst nie może być pusty."
 
-#: online/api.py:102
+#: online/api.py:102 staff/photos.py:31
 msgid "The file is larger than 2 MB."
 msgstr "Plik jest większy niż 2 MB."
 
-#: online/api.py:108
+#: online/api.py:108 staff/photos.py:33
 msgid "Add a JPEG, PNG or WebP file."
 msgstr "Dodaj plik JPEG, PNG lub WebP."
 
@@ -3131,12 +3131,12 @@ msgstr "Nie udało się sprawdzić, że nie jesteś robotem. Spróbuj za chwilę
 msgid "Enter a Polish phone number: 9 digits."
 msgstr "Wpisz polski numer telefonu: 9 cyfr."
 
-#: online/public_api.py:203
+#: online/public_api.py:228
 msgid "Choose the services again."
 msgstr "Wybierz usługi jeszcze raz."
 
 #
-#: online/public_api.py:219
+#: online/public_api.py:244
 msgid "Choose another person."
 msgstr "Wybierz inną osobę."
 
@@ -3210,7 +3210,7 @@ msgid "B2B"
 msgstr "B2B"
 
 #: payroll/models.py:33 payroll/models.py:183 scheduling/models.py:92
-#: scheduling/models.py:136 staff/models.py:140 treatments/models.py:435
+#: scheduling/models.py:136 staff/models.py:171 treatments/models.py:435
 msgid "person"
 msgstr "osoba"
 
@@ -3222,7 +3222,7 @@ msgstr "umowa"
 msgid "gross salary"
 msgstr "wynagrodzenie brutto"
 
-#: payroll/models.py:48 staff/models.py:168
+#: payroll/models.py:48 staff/models.py:199
 msgid "valid from"
 msgstr "obowiązuje od"
 
@@ -4728,7 +4728,7 @@ msgid "archived"
 msgstr "zarchiwizowany"
 
 #: services/models.py:23 services/models.py:57 services/models.py:135
-#: services/price_import.py:92 staff/models.py:111
+#: services/price_import.py:92 staff/models.py:142
 msgid "station type"
 msgstr "typ stanowiska"
 
@@ -4758,7 +4758,7 @@ msgstr "kategoria usług"
 msgid "service categories"
 msgstr "kategorie usług"
 
-#: services/models.py:111 services/price_import.py:93 staff/models.py:148
+#: services/models.py:111 services/price_import.py:93 staff/models.py:179
 msgid "category"
 msgstr "kategoria"
 
@@ -4920,34 +4920,34 @@ msgstr ""
 msgid "A station type with this name already exists."
 msgstr "Typ stanowiska o tej nazwie już istnieje."
 
-#: staff/api.py:106
+#: staff/api.py:116
 msgid ""
 "Only active accounts of people who accepted the invitation can be linked."
 msgstr "Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
 
 #
-#: staff/api.py:113 staff/api.py:164
+#: staff/api.py:123 staff/api.py:174
 msgid "This account is already linked to another person."
 msgstr "To konto jest już połączone z inną osobą."
 
-#: staff/api.py:123
+#: staff/api.py:133
 msgid "Archived services cannot be assigned."
 msgstr "Zarchiwizowanych usług nie można przypisać."
 
-#: staff/api.py:128
+#: staff/api.py:138
 msgid "Archived stations cannot be assigned."
 msgstr "Zarchiwizowanych stanowisk nie można przypisać."
 
-#: staff/api.py:137
+#: staff/api.py:147
 msgid "Choose an existing account or send an invitation, not both."
 msgstr "Wybierz istniejące konto albo wyślij zaproszenie, nie oba naraz."
 
 #
-#: staff/api.py:141
+#: staff/api.py:151
 msgid "This person already has an account in the app."
 msgstr "Ta osoba ma już konto w aplikacji."
 
-#: staff/api.py:155
+#: staff/api.py:165
 msgid "This account is deactivated."
 msgstr "To konto jest nieaktywne."
 
@@ -4959,62 +4959,91 @@ msgstr "Wybierz kategorię albo usługę, nie obie."
 msgid "Enter the person's default rate."
 msgstr "Podaj domyślną stawkę tej osoby."
 
-#: staff/models.py:27
+#: staff/models.py:31
 msgid "Enter the colour as #RRGGBB."
 msgstr "Podaj kolor w formacie #RRGGBB."
 
 #
-#: staff/models.py:39
+#: staff/models.py:47
 msgctxt "staff member"
 msgid "active"
 msgstr "aktywna"
 
-#: staff/models.py:46
+#: staff/models.py:54
 msgid "account in the app"
 msgstr "konto w aplikacji"
 
-#: staff/models.py:49
+#: staff/models.py:57
 msgid "takes bookings"
 msgstr "przyjmuje wizyty"
 
-#: staff/models.py:51
+#: staff/models.py:59
 msgid "bookable online"
 msgstr "rezerwacja online"
 
+#: staff/models.py:63
+msgid "photo"
+msgstr "zdjęcie"
+
 #
-#: staff/models.py:59
+#: staff/models.py:73
 msgid "staff members"
 msgstr "osoby z zespołu"
 
+#: staff/models.py:86
+msgid "photo removed"
+msgstr "usunięto zdjęcie"
+
 #: staff/models.py:88
+msgid "photo changed"
+msgstr "zmieniono zdjęcie"
+
+#: staff/models.py:88
+msgid "photo added"
+msgstr "dodano zdjęcie"
+
+#: staff/models.py:89
+msgid "Photo"
+msgstr "Zdjęcie"
+
+#: staff/models.py:119
 msgid "service of a person"
 msgstr "usługa osoby"
 
-#: staff/models.py:89
+#: staff/models.py:120
 msgid "services of people"
 msgstr "usługi osób"
 
-#: staff/models.py:118
+#: staff/models.py:149
 msgid "own station"
 msgstr "własne stanowisko"
 
-#: staff/models.py:119
+#: staff/models.py:150
 msgid "own stations"
 msgstr "własne stanowiska"
 
-#: staff/models.py:161
+#: staff/models.py:192
 msgid "rate (%)"
 msgstr "stawka (%)"
 
 #
-#: staff/models.py:171
+#: staff/models.py:202
 msgid "commission rate"
 msgstr "stawka prowizji"
 
 #
-#: staff/models.py:172
+#: staff/models.py:203
 msgid "commission rates"
 msgstr "stawki prowizji"
+
+#: staff/photos.py:37
+msgid "The photo has too many pixels. Choose a smaller one."
+msgstr "Zdjęcie ma za dużo pikseli. Wybierz mniejsze."
+
+#
+#: staff/photos.py:40
+msgid "The photo could not be read. Choose another one."
+msgstr "Nie udało się odczytać zdjęcia. Wybierz inne."
 
 #
 #: treatments/access.py:76

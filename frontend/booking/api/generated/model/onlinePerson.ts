@@ -9,4 +9,6 @@ export interface OnlinePerson {
   id: number
   /** The first name; with the initial of the last name when two people share it. */
   name: string
+  /** Empty when there is no photo. */
+  photo_version: string
 }

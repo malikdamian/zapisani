@@ -22,8 +22,7 @@ Build the screens from these files instead of designing them again. Read them th
 `start` is the property that opens a file at a given screen. With `wide` the booking page shows its
 desktop layout, with the summary on the right (1180 px).
 
-The first version shows the circles with initials as they are. Photos of the staff replace them later
-(ONL-13).
+The circles with initials are for people without a photo; a photo replaces the initial (ONL-13).
 "SD" stands for the salon's logo. The colour comes from the salon's settings.
 
 Without a mockup: Ustawienia › Rezerwacja online (ONL-3), "Nowe z internetu" (ONL-11) and logging in
