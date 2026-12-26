@@ -15,16 +15,16 @@ import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 
 import { useBookingsQuickSearchList } from '../api/generated/bookings/bookings'
 import type { NextVisit } from '../api/generated/model'
 import { useServicesList } from '../api/generated/services/services'
 import { useStaffMembersList } from '../api/generated/staff/staff'
-import { readsClients } from '../auth/access'
+import { readsClients, seesEveryone } from '../auth/access'
 import { useCurrentUser } from '../auth/useMe'
 import { APP_TIME_ZONE, formatPhone, formatTime } from '../lib/format'
-import { staffName } from '../pages/calendar/calendar'
+import { staffName, visitPath } from '../pages/calendar/calendar'
 import { type VisitDraft, VisitModal } from '../pages/calendar/VisitModal'
 import { canBook, phoneFromSearch } from '../pages/calendar/visitForm'
 import { clientName } from '../pages/clients/clients'
@@ -56,6 +56,9 @@ export function QuickSearch() {
     setOpened(false)
     setValue('')
   }
+  // The calendar of someone who sees only their own visits would not show another person's.
+  const opensVisit = (visit: NextVisit) =>
+    seesEveryone(me) || visit.staff_member === me.staff_member
   const nextVisit = (visit: NextVisit | null) => {
     if (!visit) return t('quickSearch.noNextVisit')
     const day = dayjs(visit.starts_at).tz(APP_TIME_ZONE).format('dd DD.MM')
@@ -140,9 +143,21 @@ export function QuickSearch() {
                         <Text size="xs">{result.client.alert}</Text>
                       </Alert>
                     )}
-                    <Text size="xs" c="dimmed">
-                      {nextVisit(result.next_visit)}
-                    </Text>
+                    {result.next_visit && opensVisit(result.next_visit) ? (
+                      <Anchor
+                        component={Link}
+                        to={visitPath(result.next_visit.booking, result.next_visit.starts_at)}
+                        onClick={close}
+                        size="xs"
+                        data-touch
+                      >
+                        {nextVisit(result.next_visit)}
+                      </Anchor>
+                    ) : (
+                      <Text size="xs" c="dimmed">
+                        {nextVisit(result.next_visit)}
+                      </Text>
+                    )}
                     <Group gap="xs">
                       {bookable && (
                         <Button

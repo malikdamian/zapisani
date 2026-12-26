@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 import {
   Alert,
+  Anchor,
   Badge,
   Box,
   Center,
@@ -17,6 +18,7 @@ import {
 import { IconRepeat } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { useBookingsList, useBookingsSummaryRetrieve } from '../../api/generated/bookings/bookings'
 import type { Booking, Client } from '../../api/generated/model'
@@ -27,6 +29,7 @@ import {
   serviceList,
   staffName,
   statusColor,
+  visitPath,
   visitPeople,
   visitPrice,
   visitStart,
@@ -187,7 +190,18 @@ function VisitsTable({
               return (
                 <Table.Tr key={booking.id}>
                   <Table.Td>
-                    {start ? formatDateTime(start) : '–'}
+                    {start ? (
+                      <Anchor
+                        component={Link}
+                        to={visitPath(booking.id, start)}
+                        size="sm"
+                        data-touch
+                      >
+                        {formatDateTime(start)}
+                      </Anchor>
+                    ) : (
+                      '–'
+                    )}
                     {/* Narrower screens show the missing columns under the others (UXR-7). */}
                     <Box hiddenFrom="sm">
                       <Text size="sm">{serviceList(booking, serviceName)}</Text>

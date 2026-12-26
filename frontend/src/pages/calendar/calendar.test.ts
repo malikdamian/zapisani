@@ -26,6 +26,7 @@ import {
   loadState,
   personDay,
   closedDayName,
+  visitPath,
   phoneStatus,
   savePrefs,
   slotStart,
@@ -299,6 +300,12 @@ describe('loadState', () => {
     expect(loadState([query({ ...paused, isPending: true })])).toBe('failed')
     expect(loadState([query({ ...paused, isPlaceholderData: true })])).toBe('failed')
     expect(loadState([query(paused)])).toBe('ready')
+  })
+})
+
+describe('visitPath', () => {
+  it('takes the day in the salon, not in UTC', () => {
+    expect(visitPath(42, '2026-12-28T23:30:00Z')).toBe('/calendar?date=2026-12-29&visit=42')
   })
 })
 

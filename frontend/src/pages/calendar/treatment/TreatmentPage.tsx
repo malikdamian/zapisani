@@ -5,10 +5,9 @@ import { Link, useParams, useSearchParams } from 'react-router'
 
 import { useBookingsRetrieve } from '../../../api/generated/bookings/bookings'
 import { useTreatmentRecordsVisitList } from '../../../api/generated/treatment-records/treatment-records'
-import dayjs from 'dayjs'
-import { APP_TIME_ZONE } from '../../../lib/format'
 import { clientName } from '../../clients/clients'
 import { FormStateBadge } from '../forms/FormStateBadge'
+import { visitPath } from '../calendar'
 import { visitStart, visitWhen } from '../visitActions'
 import { mayRecord } from './record'
 import { RecordEditor } from './RecordEditor'
@@ -48,17 +47,12 @@ export function TreatmentPage() {
   const booking = visit.data
   const name = clientName(booking.client_info)
   const start = visitStart(booking)
-  const day = start && dayjs(start).tz(APP_TIME_ZONE).format('YYYY-MM-DD')
   const selected = rows.data.find((row) => String(row.item) === params.get('item')) ?? rows.data[0]
 
   return (
     <Stack>
       <div>
-        <Anchor
-          component={Link}
-          to={day ? `/calendar?date=${day}&visit=${booking.id}` : '/calendar'}
-          size="sm"
-        >
+        <Anchor component={Link} to={start ? visitPath(booking.id, start) : '/calendar'} size="sm">
           <Group gap={4} component="span" display="inline-flex">
             <IconArrowLeft size={14} />
             {t('treatment.back')}
