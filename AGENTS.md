@@ -28,7 +28,8 @@ All code, docs, commit messages and PR descriptions are in English.
 ```
 backend/        # Django project (settings in config/settings/: base, dev, test, prod);
                 # apps: core (tenant, users, permissions), finance, clients, staff,
-                # services, scheduling, payroll, vouchers, messaging, treatments, reports
+                # services, scheduling, payroll, vouchers, messaging, treatments, reports,
+                # online
 frontend/       # React SPA
 docs/           # DECISIONS.md, adr/
 docker-compose.yml

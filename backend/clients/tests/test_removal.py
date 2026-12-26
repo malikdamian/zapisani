@@ -69,6 +69,9 @@ def zofia(salon, owner):
         legacy_last_visit_at=at(9, date=PAST_MONDAY),
         legacy_last_staff=salon.ania,
         legacy_last_staff_text="Ania",
+        online_blocked_at=at(9, date=PAST_MONDAY),
+        online_blocked_by=owner.user,
+        online_block_reason="Śliwińska nie przychodzi",
     )
     client.tags.add(ClientTag.objects.create(tenant=tenant, name="VIP"))
     ClientConsent.objects.create(
@@ -506,7 +509,10 @@ def test_the_copy_has_everything_about_her(owner, zofia, salon):
         "Karty",
         "Zapisy zabiegów",
     ]
-    assert all(text in sheets["Dane"] for text in (PHONE, EMAIL, "lateks", "VIP", "05.06.1990"))
+    assert all(
+        text in sheets["Dane"]
+        for text in (PHONE, EMAIL, "lateks", "VIP", "05.06.1990", "nie przychodzi")
+    )
     assert "Marketing | tak" in sheets["Zgody"]
     assert "Śliwińska prosi o ciszę" in sheets["Wizyty"]
     assert book["Wizyty"].max_row == 3

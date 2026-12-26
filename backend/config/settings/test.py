@@ -15,6 +15,7 @@ CELERY_TASK_ALWAYS_EAGER = True
 CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}}
 MAILERS = {"default": {"BACKEND": "django.core.mail.backends.locmem.EmailBackend"}}
 FRONTEND_URL = "http://app.test"
+BOOKING_PAGE_URL = "http://umow.test"
 SMS_PROVIDER = "fake"
 SMSAPI_TOKEN = ""
 SMSAPI_REPORT_SECRET = ""

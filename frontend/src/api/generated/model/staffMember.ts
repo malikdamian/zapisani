@@ -30,6 +30,8 @@ export interface StaffMember {
    */
   color?: string
   takes_bookings?: boolean
+  /** Clients can choose the person on the public page, if she takes bookings. */
+  bookable_online?: boolean
   readonly position: number
   /** The services the person performs. Saving sends the full list. */
   services?: number[]

@@ -12,6 +12,7 @@ from typing import Any, cast
 from django.db import transaction
 from django.db.models import QuerySet, TextChoices, prefetch_related_objects
 from django.http import HttpResponse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
@@ -173,6 +174,16 @@ class ClientRefSerializer(serializers.ModelSerializer[Client]):
         fields = ["id", "first_name", "last_name"]
 
 
+class OnlineBlockSerializer(serializers.ModelSerializer[Client]):
+    reason = serializers.CharField(source="online_block_reason", max_length=200)
+    blocked_at = serializers.DateTimeField(source="online_blocked_at", read_only=True)
+    blocked_by = HistoryUserSerializer(source="online_blocked_by", read_only=True, allow_null=True)
+
+    class Meta:
+        model = Client
+        fields = ["reason", "blocked_at", "blocked_by"]
+
+
 class ClientSerializer(TenantScopedModelSerializer[Client]):
     consents = ConsentSerializer(
         many=True,
@@ -185,6 +196,11 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
         help_text="Other active clients with the same phone: a warning, saving is allowed."
     )
     referred_by_client = ClientRefSerializer(source="referred_by", read_only=True, allow_null=True)
+    online_block = OnlineBlockSerializer(
+        read_only=True,
+        allow_null=True,
+        help_text="Set when she may not book online; change it with `online-block/`.",
+    )
     last_visit_at = serializers.DateTimeField(
         read_only=True,
         allow_null=True,
@@ -233,6 +249,7 @@ class ClientSerializer(TenantScopedModelSerializer[Client]):
             "is_archived",
             "merged_into",
             "data_removed_at",
+            "online_block",
             "same_phone",
             "created_at",
         ]
@@ -509,7 +526,7 @@ class ClientViewSet(
 ):
     """Clients by last name. Archived, never deleted; filter with ``is_archived=false``."""
 
-    queryset = Client.objects.select_related("referred_by").prefetch_related(
+    queryset = Client.objects.select_related("referred_by", "online_blocked_by").prefetch_related(
         "tags", "consents__recorded_by"
     )
     serializer_class = ClientSerializer
@@ -572,7 +589,9 @@ class ClientViewSet(
         tenant = current_membership(request).tenant
         suggestions = duplicate_suggestions(tenant)
         clients = [client for item in suggestions for client in (item.first, item.second)]
-        prefetch_related_objects(clients, "referred_by", "tags", "consents__recorded_by")
+        prefetch_related_objects(
+            clients, "referred_by", "online_blocked_by", "tags", "consents__recorded_by"
+        )
         same_phone = same_phone_clients(tenant, clients)
         context = {**self.get_serializer_context(), "same_phone": same_phone}
         return Response(
@@ -602,6 +621,40 @@ class ClientViewSet(
         data.is_valid(raise_exception=True)
         merge_clients(client, data.validated_data["other"], data.validated_data["take"])
         return Response(self.get_serializer(self.get_queryset().get(pk=client.pk)).data)
+
+    @extend_schema(request=OnlineBlockSerializer, responses=ClientSerializer)
+    @action(detail=True, methods=["post"], url_path="online-block")
+    def online_block(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Blocks online booking for every client with this phone, or changes the reason."""
+        with transaction.atomic():
+            client = self._locked_client()
+            data = OnlineBlockSerializer(data=request.data)
+            data.is_valid(raise_exception=True)
+            if client.data_removed_at:
+                raise serializers.ValidationError(_("This client's data was removed."))
+            if client.merged_into_id:
+                raise serializers.ValidationError(_("This client was merged into another one."))
+            if client.online_blocked_at is None:
+                client.online_blocked_at = timezone.now()
+                client.online_blocked_by = current_membership(request).user
+            client.online_block_reason = data.validated_data["online_block_reason"]
+            client.save()
+        return Response(self.get_serializer(self.get_object()).data)
+
+    @extend_schema(request=None, responses={200: ClientSerializer})
+    @online_block.mapping.delete
+    def online_unblock(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Lets her book online again."""
+        with transaction.atomic():
+            client = self._locked_client()
+            if client.online_blocked_at is not None:
+                client.online_blocked_at = client.online_blocked_by = None
+                client.online_block_reason = ""
+                client.save()
+        return Response(self.get_serializer(self.get_object()).data)
+
+    def _locked_client(self) -> Client:
+        return Client.objects.select_for_update().get(pk=self.get_object().pk)
 
     @extend_schema(responses={(200, "text/csv"): OpenApiTypes.BINARY}, filters=True)
     @action(

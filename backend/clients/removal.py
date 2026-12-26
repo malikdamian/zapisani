@@ -50,6 +50,9 @@ EMPTY_VALUES: dict[str, Any] = {
     "legacy_last_visit_at": None,
     "legacy_last_staff": None,
     "legacy_last_staff_text": "",
+    "online_blocked_at": None,
+    "online_blocked_by": None,
+    "online_block_reason": "",
 }
 
 

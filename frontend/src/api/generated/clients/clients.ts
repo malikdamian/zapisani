@@ -42,6 +42,7 @@ import type {
   HistoryEntry,
   MergeRequest,
   MoveRequest,
+  OnlineBlockRequest,
   PaginatedClientList,
   PatchedClientRequest,
   PatchedClientSourceRequest,
@@ -1489,6 +1490,173 @@ export const useClientsMergeCreate = <TError = ErrorType<unknown>, TContext = un
   TContext
 > => {
   return useMutation(getClientsMergeCreateMutationOptions(options), queryClient)
+}
+export const getClientsOnlineBlockCreateUrl = (id: number) => {
+  return `/api/clients/${id}/online-block/`
+}
+
+/**
+ * Blocks online booking for every client with this phone, or changes the reason.
+ */
+export const clientsOnlineBlockCreate = async (
+  id: number,
+  onlineBlockRequest: OnlineBlockRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Client> => {
+  return apiFetch<Client>(getClientsOnlineBlockCreateUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(onlineBlockRequest),
+  })
+}
+
+export const getClientsOnlineBlockCreateMutationKey = () => ['clientsOnlineBlockCreate'] as const
+
+export const getClientsOnlineBlockCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsOnlineBlockCreate>>,
+    TError,
+    ClientsOnlineBlockCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsOnlineBlockCreate>>,
+  TError,
+  ClientsOnlineBlockCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsOnlineBlockCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsOnlineBlockCreate>>,
+    ClientsOnlineBlockCreateMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return clientsOnlineBlockCreate(id, data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsOnlineBlockCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsOnlineBlockCreate>>
+>
+export type ClientsOnlineBlockCreateMutationBody = OnlineBlockRequest
+export type ClientsOnlineBlockCreateMutationError = ErrorType<unknown>
+export type ClientsOnlineBlockCreateMutationVariables = { id: number; data: OnlineBlockRequest }
+
+/** Blocks online booking for every client with this phone, or changes the reason. */
+export const useClientsOnlineBlockCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsOnlineBlockCreate>>,
+      TError,
+      ClientsOnlineBlockCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsOnlineBlockCreate>>,
+  TError,
+  ClientsOnlineBlockCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsOnlineBlockCreateMutationOptions(options), queryClient)
+}
+export const getClientsOnlineBlockDestroyUrl = (id: number) => {
+  return `/api/clients/${id}/online-block/`
+}
+
+/**
+ * Lets her book online again.
+ */
+export const clientsOnlineBlockDestroy = async (
+  id: number,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Client> => {
+  return apiFetch<Client>(getClientsOnlineBlockDestroyUrl(id), {
+    ...options,
+    method: 'DELETE',
+  })
+}
+
+export const getClientsOnlineBlockDestroyMutationKey = () => ['clientsOnlineBlockDestroy'] as const
+
+export const getClientsOnlineBlockDestroyMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof clientsOnlineBlockDestroy>>,
+    TError,
+    ClientsOnlineBlockDestroyMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof clientsOnlineBlockDestroy>>,
+  TError,
+  ClientsOnlineBlockDestroyMutationVariables,
+  TContext
+> => {
+  const mutationKey = getClientsOnlineBlockDestroyMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof clientsOnlineBlockDestroy>>,
+    ClientsOnlineBlockDestroyMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return clientsOnlineBlockDestroy(id, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type ClientsOnlineBlockDestroyMutationResult = NonNullable<
+  Awaited<ReturnType<typeof clientsOnlineBlockDestroy>>
+>
+
+export type ClientsOnlineBlockDestroyMutationError = ErrorType<unknown>
+export type ClientsOnlineBlockDestroyMutationVariables = { id: number }
+
+/** Lets her book online again. */
+export const useClientsOnlineBlockDestroy = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof clientsOnlineBlockDestroy>>,
+      TError,
+      ClientsOnlineBlockDestroyMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof clientsOnlineBlockDestroy>>,
+  TError,
+  ClientsOnlineBlockDestroyMutationVariables,
+  TContext
+> => {
+  return useMutation(getClientsOnlineBlockDestroyMutationOptions(options), queryClient)
 }
 export const getClientsTreatmentsRetrieveUrl = (id: number) => {
   return `/api/clients/${id}/treatments/`

@@ -78,6 +78,7 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
             "membership",
             "color",
             "takes_bookings",
+            "bookable_online",
             "position",
             "services",
             "stations",
@@ -88,6 +89,10 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
             "membership": {
                 "validators": [],
                 "help_text": "The person's account in the app, if they have one.",
+            },
+            "bookable_online": {
+                "help_text": "Clients can choose the person on the public page, if she takes "
+                "bookings."
             },
             "color": {"required": False, "help_text": "#RRGGBB; new people get the next one."},
         }

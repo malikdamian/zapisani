@@ -30,6 +30,7 @@ def test_a_person_is_added_without_an_account(owner, tenant_a):
         "membership": None,
         "color": "#FFC9C9",
         "takes_bookings": True,
+        "bookable_online": False,
         "position": 0,
         "services": [],
         "stations": [],
