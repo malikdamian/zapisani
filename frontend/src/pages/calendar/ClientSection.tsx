@@ -12,13 +12,14 @@ import {
 } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { IconAlertTriangle, IconPlus, IconSearch } from '@tabler/icons-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useBookingsQuickSearchList } from '../../api/generated/bookings/bookings'
 import { useClientsList } from '../../api/generated/clients/clients'
 import { readsClients } from '../../auth/access'
 import { useCurrentUser } from '../../auth/useMe'
+import { useResultKeys } from '../../components/useResultKeys'
 import { formatPhone } from '../../lib/format'
 import { clientName } from '../clients/clients'
 import type { NewClient, VisitClient } from './newClient'
@@ -58,6 +59,9 @@ export function ClientSection({
     ? (found.data?.results ?? [])
     : (quick.data ?? []).map((result) => result.client)
   const canAdd = me.permissions.includes('manage_clients')
+  const list = useRef<HTMLDivElement>(null)
+  const answered = listed ? found.isSuccess : quick.isSuccess
+  const { field, onKeyDown } = useResultKeys(list, searching && answered && query === search.trim())
   const phone = phoneFromSearch(search)
   const edit = (changes: Partial<NewClient>) =>
     newClient && onNewClient({ ...newClient, ...changes })
@@ -165,14 +169,16 @@ export function ClientSection({
         leftSection={<IconSearch size={16} />}
         value={search}
         onChange={(event) => setSearch(event.currentTarget.value)}
+        ref={field}
+        onKeyDown={onKeyDown}
         error={marked}
         data-autofocus
       />
       {query.length >= 2 && (
         <Paper withBorder>
-          <Stack gap={0}>
+          <Stack gap={0} ref={list} onKeyDown={onKeyDown}>
             {results.map((item) => (
-              <UnstyledButton key={item.id} p="xs" onClick={() => onClient(item)}>
+              <UnstyledButton key={item.id} p="xs" data-result onClick={() => onClient(item)}>
                 <Group justify="space-between" wrap="nowrap">
                   <Text size="sm" fw={500}>
                     {clientName(item)}
@@ -198,6 +204,7 @@ export function ClientSection({
             {canAdd && (
               <UnstyledButton
                 p="xs"
+                data-result="action"
                 onClick={() =>
                   onNewClient({
                     ...nameFromSearch(search),

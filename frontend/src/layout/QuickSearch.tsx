@@ -13,7 +13,7 @@ import { useDebouncedValue } from '@mantine/hooks'
 import { IconAlertTriangle, IconSearch } from '@tabler/icons-react'
 import { keepPreviousData } from '@tanstack/react-query'
 import dayjs from 'dayjs'
-import { Fragment, useState } from 'react'
+import { Fragment, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 
@@ -23,6 +23,7 @@ import { useServicesList } from '../api/generated/services/services'
 import { useStaffMembersList } from '../api/generated/staff/staff'
 import { readsClients, seesEveryone } from '../auth/access'
 import { useCurrentUser } from '../auth/useMe'
+import { useResultKeys } from '../components/useResultKeys'
 import { APP_TIME_ZONE, formatPhone, formatTime } from '../lib/format'
 import { staffName, visitPath } from '../pages/calendar/calendar'
 import { type VisitDraft, VisitModal } from '../pages/calendar/VisitModal'
@@ -51,6 +52,12 @@ export function QuickSearch() {
   const staff = useStaffMembersList({ query: { enabled: searching } })
   const phone = phoneFromSearch(query)
   const found = searching ? (results.data ?? []) : []
+
+  const list = useRef<HTMLDivElement>(null)
+  const { field, onKeyDown } = useResultKeys(
+    list,
+    searching && results.isSuccess && !results.isPlaceholderData && query === value.trim(),
+  )
 
   const close = () => {
     setOpened(false)
@@ -92,13 +99,17 @@ export function QuickSearch() {
               setOpened(true)
             }}
             onFocus={() => setOpened(true)}
-            onKeyDown={(event) => event.key === 'Escape' && setOpened(false)}
+            ref={field}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setOpened(false)
+              else onKeyDown(event)
+            }}
             w={{ base: 150, xs: 220, sm: 300 }}
           />
         </Popover.Target>
         <Popover.Dropdown p="xs">
           {found.length === 0 ? (
-            <Stack gap="xs">
+            <Stack gap="xs" ref={list} onKeyDown={onKeyDown}>
               <Text size="sm">
                 {phone
                   ? t('quickSearch.noPhone', { phone: query })
@@ -110,6 +121,7 @@ export function QuickSearch() {
                   type="button"
                   size="sm"
                   ta="left"
+                  data-result="action"
                   onClick={() => {
                     setDraft({ newClient: { phone } })
                     close()
@@ -120,15 +132,30 @@ export function QuickSearch() {
               )}
             </Stack>
           ) : (
-            <Stack gap="xs">
+            <Stack gap="xs" ref={list} onKeyDown={onKeyDown}>
               {found.map((result, index) => (
                 <Fragment key={result.client.id}>
                   {index > 0 && <Divider />}
                   <Stack gap={4}>
                     <Group justify="space-between" wrap="nowrap">
-                      <Text fw={600} truncate>
-                        {clientName(result.client)}
-                      </Text>
+                      {readsClients(me) ? (
+                        <Anchor
+                          component={Link}
+                          to={`/clients/${result.client.id}`}
+                          onClick={close}
+                          c="inherit"
+                          fw={600}
+                          truncate
+                          data-result
+                          data-touch
+                        >
+                          {clientName(result.client)}
+                        </Anchor>
+                      ) : (
+                        <Text fw={600} truncate>
+                          {clientName(result.client)}
+                        </Text>
+                      )}
                       <Text size="sm" c="dimmed" style={{ flex: 'none' }}>
                         {result.client.phone ? formatPhone(result.client.phone) : ''}
                       </Text>
@@ -162,6 +189,8 @@ export function QuickSearch() {
                       {bookable && (
                         <Button
                           size="compact-sm"
+                          // Without the client card, booking is what Enter opens.
+                          data-result={readsClients(me) ? undefined : true}
                           onClick={() => {
                             setDraft({ client: result.client })
                             close()
