@@ -68,6 +68,8 @@ import {
   formatPrice,
 } from '../../lib/format'
 import { StickyFooter } from '../../components/StickyFooter'
+import { UnsavedDialog } from '../../components/UnsavedDialog'
+import { useCloseGuard, useReportChanges } from '../../components/useCloseGuard'
 import { clientName } from '../clients/clients'
 import { PackageHint } from '../packages/PackageHint'
 import {
@@ -154,11 +156,12 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
   // "Dopisz do oczekujących": the waitlist form takes over what was already chosen here (WL-2).
   const [waitlist, setWaitlist] = useState<WaitlistDraft | null>(null)
   const addOns = useServicesAddOnsList({ query: { enabled: opened } })
+  const guard = useCloseGuard(onClose)
   return (
     <>
       <Modal
         opened={opened}
-        onClose={onClose}
+        {...guard.modal}
         title={t(draft.moving ? 'move.title' : draft.booking ? 'visit.editTitle' : 'visit.title')}
         size="xl"
         fullScreen={isPhone}
@@ -169,6 +172,7 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
           <VisitForm
             draft={draft}
             addOns={addOns.data ?? []}
+            onChanged={guard.onChanged}
             onCancel={onClose}
             onSaved={(booking) => {
               onClose()
@@ -181,6 +185,7 @@ export function VisitModal({ opened, draft, onClose, onSaved }: Props) {
           />
         )}
       </Modal>
+      <UnsavedDialog {...guard.dialog} />
       <WaitlistModal draft={waitlist} onClose={() => setWaitlist(null)} />
     </>
   )
@@ -210,12 +215,14 @@ function minuteOfDay(moment: string, day: string): number | null {
 function VisitForm({
   draft,
   addOns,
+  onChanged,
   onCancel,
   onSaved,
   onWaitlist,
 }: {
   draft: VisitDraft
   addOns: readonly AddOn[]
+  onChanged: (changed: boolean) => void
   onCancel: () => void
   onSaved: (booking: Booking) => void
   onWaitlist: (draft: WaitlistDraft) => void
@@ -265,6 +272,7 @@ function VisitForm({
     person: bookable(row.person) ? row.person : withoutPerson(row),
   }))
   const [note, setNote] = useState(editing?.note ?? '')
+  useReportChanges([client?.id, newClient, day, rows, note], onChanged)
   const [override, setOverride] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const lastServices = useBookingsLastServicesList(

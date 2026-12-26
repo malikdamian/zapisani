@@ -60,6 +60,8 @@ import { staffName } from '../calendar/calendar'
 import { FormWarning } from '../calendar/forms/FormWarning'
 import { visitWhen } from '../calendar/visitActions'
 import { StickyFooter } from '../../components/StickyFooter'
+import { UnsavedDialog } from '../../components/UnsavedDialog'
+import { useCloseGuard, useReportChanges } from '../../components/useCloseGuard'
 import { ClientLink } from '../clients/ClientLink'
 import { clientName } from '../clients/clients'
 import { useRefreshCashDesk } from '../finance/cashDesk/queries'
@@ -119,29 +121,34 @@ const COLUMNS = 24
 export function CheckoutModal({ opened, onClose, booking, onSaved }: Props) {
   const { t } = useTranslation()
   const isPhone = useMediaQuery('(max-width: 48em)')
+  const guard = useCloseGuard(onClose)
   const done = (sale: Sale) => {
     onClose()
     onSaved?.(sale)
   }
+  const form = { onChanged: guard.onChanged, onCancel: onClose, onDone: done }
   return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={t(booking ? 'checkout.title' : 'checkout.frontDeskTitle')}
-      size={960}
-      fullScreen={isPhone}
-    >
-      {opened &&
-        (booking ? (
-          <VisitCheckout booking={booking} onCancel={onClose} onDone={done} />
-        ) : (
-          <CheckoutForm onCancel={onClose} onDone={done} />
-        ))}
-    </Modal>
+    <>
+      <Modal
+        opened={opened}
+        {...guard.modal}
+        title={t(booking ? 'checkout.title' : 'checkout.frontDeskTitle')}
+        size={960}
+        fullScreen={isPhone}
+      >
+        {opened &&
+          (booking ? <VisitCheckout booking={booking} {...form} /> : <CheckoutForm {...form} />)}
+      </Modal>
+      <UnsavedDialog {...guard.dialog} />
+    </>
   )
 }
 
-type FormProps = { onCancel: () => void; onDone: (sale: Sale) => void }
+type FormProps = {
+  onChanged: (changed: boolean) => void
+  onCancel: () => void
+  onDone: (sale: Sale) => void
+}
 
 function VisitCheckout({ booking, ...props }: FormProps & { booking: Booking }) {
   const { t } = useTranslation()
@@ -154,6 +161,7 @@ function VisitCheckout({ booking, ...props }: FormProps & { booking: Booking }) 
 function CheckoutForm({
   booking,
   draft,
+  onChanged,
   onCancel,
   onDone,
 }: FormProps & { booking?: Booking; draft?: Draft }) {
@@ -193,6 +201,10 @@ function CheckoutForm({
   const thanks = draft && thanksTime(draft, sendCare)
   const [voucherCode, setVoucherCode] = useState('')
   const [buyer, setBuyer] = useState<PickedClient | null>(null)
+  useReportChanges(
+    [lines, discountOn, payment, receivedBy, sendThanks, sendCare, voucherCode, buyer?.id],
+    onChanged,
+  )
   const [voucherQuery] = useDebouncedValue(normaliseCode(voucherCode), 300)
   const paysWithVoucher = payment.method === 'voucher'
   const lookup = useVouchersLookupRetrieve(

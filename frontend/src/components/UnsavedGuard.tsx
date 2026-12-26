@@ -1,7 +1,7 @@
-import { Button, Group, Modal, Stack, Text } from '@mantine/core'
 import { useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useBlocker } from 'react-router'
+
+import { UnsavedDialog } from './UnsavedDialog'
 
 type Props = {
   when: boolean
@@ -11,7 +11,6 @@ type Props = {
 
 /** Asks before leaving a page with unsaved changes, in the app and when the tab is closed. */
 export function UnsavedGuard({ when, search = false }: Props) {
-  const { t } = useTranslation()
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       when &&
@@ -28,22 +27,10 @@ export function UnsavedGuard({ when, search = false }: Props) {
   }, [when])
 
   return (
-    <Modal
+    <UnsavedDialog
       opened={blocker.state === 'blocked'}
-      onClose={() => blocker.reset?.()}
-      title={t('unsaved.title')}
-    >
-      <Stack>
-        <Text size="sm">{t('unsaved.text')}</Text>
-        <Group justify="flex-end">
-          <Button variant="default" color="red" onClick={() => blocker.proceed?.()}>
-            {t('unsaved.leave')}
-          </Button>
-          <Button onClick={() => blocker.reset?.()} data-autofocus>
-            {t('unsaved.stay')}
-          </Button>
-        </Group>
-      </Stack>
-    </Modal>
+      onStay={() => blocker.reset?.()}
+      onLeave={() => blocker.proceed?.()}
+    />
   )
 }
