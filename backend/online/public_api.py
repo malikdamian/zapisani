@@ -196,6 +196,30 @@ class OnlineLogoView(PublicView):
         return response
 
 
+def chosen_services(salon: Tenant, ids: list[int]) -> list[Service]:
+    offered = {service.pk: service for service in online_services(salon)}
+    # The same words for a service that is off, archived or of another business.
+    if any(pk not in offered for pk in ids) or len(set(ids)) != len(ids):
+        raise serializers.ValidationError({"services": [_("Choose the services again.")]})
+    return [offered[pk] for pk in ids]
+
+
+def chosen_people(salon: Tenant, services: list[Service], chosen: int | None) -> list[StaffMember]:
+    """Everybody online who does all the services, or only the chosen person."""
+    by_service = people_by_service(salon)
+    people = [
+        person
+        for person in online_people(salon)
+        if all(person.pk in by_service.get(service.pk, []) for service in services)
+    ]
+    if chosen is None:
+        return people
+    people = [person for person in people if person.pk == chosen]
+    if not people:
+        raise serializers.ValidationError({"person": [_("Choose another person.")]})
+    return people
+
+
 class OnlineTimesQuerySerializer(serializers.Serializer[Any]):
     services = serializers.ListField(
         child=serializers.IntegerField(),
@@ -241,13 +265,9 @@ class OnlineTimesView(PublicView):
         """Free hours for one or several services in a row, done by one person."""
         query = OnlineTimesQuerySerializer(data=request.query_params)
         query.is_valid(raise_exception=True)
-        services = self._services(query.validated_data["services"])
-        people = self._people(services)
         chosen = query.validated_data.get("person")
-        if chosen is not None:
-            people = [person for person in people if person.pk == chosen]
-            if not people:
-                raise serializers.ValidationError({"person": [_("Choose another person.")]})
+        services = chosen_services(self.salon, query.validated_data["services"])
+        people = chosen_people(self.salon, services, chosen)
 
         window = booking_window(self.online)
         asked = query.validated_data.get("date") or window.first
@@ -269,18 +289,3 @@ class OnlineTimesView(PublicView):
         response = Response(OnlineTimesSerializer(data).data)
         response["Cache-Control"] = "no-store"
         return response
-
-    def _services(self, ids: list[int]) -> list[Service]:
-        offered = {service.pk: service for service in online_services(self.salon)}
-        # The same words for a service that is off, archived or of another business.
-        if any(pk not in offered for pk in ids) or len(set(ids)) != len(ids):
-            raise serializers.ValidationError({"services": [_("Choose the services again.")]})
-        return [offered[pk] for pk in ids]
-
-    def _people(self, services: list[Service]) -> list[StaffMember]:
-        by_service = people_by_service(self.salon)
-        return [
-            person
-            for person in online_people(self.salon)
-            if all(person.pk in by_service.get(service.pk, []) for service in services)
-        ]

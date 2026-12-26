@@ -104,6 +104,7 @@ def values_for(
         "godzina": "",
         "usluga": "",
         "pracownica": "",
+        "link_wizyty": "",
     }
 
 

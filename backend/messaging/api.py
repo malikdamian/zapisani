@@ -23,10 +23,12 @@ from core.api import (
     TenantScopedModelSerializer,
     TenantScopedViewSetMixin,
 )
-from core.models import Perm
+from core.models import Perm, Tenant
 from core.permissions import HasPerm, current_membership
+from online.links import is_page_open
 
 from .campaigns import campaign_text
+from .confirmations import VISIT_LINK, with_visit_link
 from .models import (
     TEMPLATE_KIND_CHOICES,
     Channel,
@@ -36,6 +38,7 @@ from .models import (
 )
 from .providers import Sms, SmsError, email_sender, get_sms_provider, send_email
 from .rendering import (
+    LINK_VARIABLES,
     RETURN_VARIABLES,
     VARIABLES,
     email_body,
@@ -66,12 +69,19 @@ def check_variables(*texts: str, allowed: Collection[str] = VARIABLES) -> None:
 
 
 def variables_of(kind: str) -> Collection[str]:
+    if kind in (MessageKind.CONFIRMATION, MessageKind.REMINDER):
+        return LINK_VARIABLES
     return RETURN_VARIABLES if kind == MessageKind.RETURN_VISIT else VARIABLES
 
 
-def full_text(kind: str, text: str) -> str:
-    """A template's text as it goes: with the line about resigning where the app adds it."""
-    return campaign_text(text) if kind == MessageKind.RETURN_VISIT else text
+def full_text(tenant: Tenant, kind: str, channel: str, text: str) -> str:
+    """A template's text as it goes, with the line that the app adds: about resigning, or the link
+    in the confirmation of a visit booked online."""
+    if kind == MessageKind.RETURN_VISIT:
+        return campaign_text(text)
+    if kind == MessageKind.CONFIRMATION and channel == Channel.SMS and is_page_open(tenant):
+        return with_visit_link(text)
+    return text
 
 
 class MessagingSettingsSerializer(TenantScopedModelSerializer[MessagingSettings]):
@@ -170,6 +180,10 @@ class MessageTemplateSerializer(TenantScopedModelSerializer[MessageTemplate]):
             check_variables(subject, text, allowed=variables_of(template.kind if template else ""))
         except serializers.ValidationError as error:
             raise serializers.ValidationError({"text": error.detail}) from None
+        if template and VISIT_LINK in f"{subject} {text}" and not is_page_open(template.tenant):
+            raise serializers.ValidationError(
+                {"text": _("The link to the visit works only while online booking is on.")}
+            )
         return attrs
 
 
@@ -267,7 +281,11 @@ class MessageTemplateViewSet(
         settings = messaging_settings(tenant)
         given = data.validated_data
         kind = given["kind"]
-        texts = given["channel"], given["subject"], full_text(kind, given["text"])
+        texts = (
+            given["channel"],
+            given["subject"],
+            full_text(tenant, kind, given["channel"], given["text"]),
+        )
         # An invitation is about one service.
         services = 1 if kind == MessageKind.RETURN_VISIT else 2
         preview = {
@@ -423,7 +441,7 @@ class MessagingTestView(APIView):
         tenant = membership.tenant
         settings = messaging_settings(tenant)
         values = sample_values(tenant, settings)
-        text = full_text(given["kind"], given["text"] or TEST_TEXT)
+        text = full_text(tenant, given["kind"], given["channel"], given["text"] or TEST_TEXT)
         if empty := empty_variables(values, given["subject"], text):
             raise serializers.ValidationError({"text": [empty_variables_text(empty)]})
         if given["channel"] == Channel.SMS:

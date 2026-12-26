@@ -9,7 +9,6 @@ from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from drf_spectacular.utils import extend_schema
 from rest_framework import serializers, status
-from rest_framework.exceptions import APIException
 from rest_framework.request import Request
 from rest_framework.response import Response
 
@@ -20,6 +19,7 @@ from . import phone_checks, turnstile
 from .models import RememberedPhone
 from .phone_checks import CodeProblem, CodeRefused
 from .public_api import PublicView
+from .refusals import PublicRefused
 
 POLISH_NUMBER = re.compile(r"\+48\d{9}")
 NOT_A_PERSON = "not_a_person"
@@ -38,19 +38,17 @@ def problem_text(problem: str) -> str:
     }[problem]
 
 
-STATUSES = {
+STATUSES: dict[str, int] = {
     CodeProblem.PHONE_LIMIT: status.HTTP_429_TOO_MANY_REQUESTS,
     CodeProblem.DAILY_LIMIT: status.HTTP_429_TOO_MANY_REQUESTS,
     CodeProblem.NOT_SENT: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
 
-class PublicRefused(APIException):
-    """An answer the page can tell apart by its code: ``{"detail": …, "code": …}``."""
-
-    def __init__(self, problem: str) -> None:
-        self.status_code = STATUSES.get(problem, status.HTTP_400_BAD_REQUEST)  # type: ignore[call-overload]
-        super().__init__({"detail": problem_text(problem), "code": str(problem)})
+def refused(problem: str) -> PublicRefused:
+    return PublicRefused(
+        problem, problem_text(problem), STATUSES.get(problem, status.HTTP_400_BAD_REQUEST)
+    )
 
 
 class PhoneRefusalSerializer(serializers.Serializer[Any]):
@@ -120,11 +118,11 @@ class PhoneCheckView(PublicView):
         data = PhoneCheckInputSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         if not turnstile.is_person(data.validated_data["turnstile_token"], client_ip(request)):
-            raise PublicRefused(NOT_A_PERSON)
+            raise refused(NOT_A_PERSON)
         try:
             check = phone_checks.send_code(self.online, data.validated_data["phone"])
-        except CodeRefused as refused:
-            raise PublicRefused(refused.problem) from None
+        except CodeRefused as error:
+            raise refused(error.problem) from None
         return Response(PhoneCheckSerializer(check).data, status=status.HTTP_201_CREATED)
 
 
@@ -141,8 +139,8 @@ class ConfirmCodeView(PublicView):
         data.is_valid(raise_exception=True)
         try:
             check = phone_checks.confirm_code(self.salon, check_id, data.validated_data["code"])
-        except CodeRefused as refused:
-            raise PublicRefused(refused.problem) from None
+        except CodeRefused as error:
+            raise refused(error.problem) from None
         response = Response()
         phone = phone_checks.remember(
             request._request, response, check, for_long=data.validated_data["remember"]

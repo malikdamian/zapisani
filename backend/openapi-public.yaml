@@ -3,6 +3,63 @@ info:
   title: Zapisani public booking API
   version: 0.1.0
 paths:
+  /api/public/{salon}/bookings/:
+    post:
+      operationId: online_bookings_create
+      description: Books a visit for the phone this browser proved.
+      parameters:
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookVisitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BookVisitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BookVisitRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineVisit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitRefusal'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitRefusal'
+          description: ''
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitRefusal'
+          description: ''
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitRefusal'
+          description: ''
   /api/public/{salon}/info/:
     get:
       operationId: online_salon_retrieve
@@ -231,24 +288,155 @@ paths:
               schema:
                 $ref: '#/components/schemas/OnlineTimes'
           description: ''
+  /api/public/{salon}/visit/:
+    get:
+      operationId: online_visit_retrieve
+      description: Only shows the visit, so a preview of the link cannot cancel anything.
+      parameters:
+      - in: header
+        name: Visit-Key
+        schema:
+          type: string
+        description: From the visit's link.
+        required: true
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - visit
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineVisit'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitRefusal'
+          description: ''
+  /api/public/{salon}/visit/cancel/:
+    post:
+      operationId: online_visit_cancel
+      description: Finds the salon by its slug. An unknown, inactive or switched-off
+        one is the same 404.
+      parameters:
+      - in: header
+        name: Visit-Key
+        schema:
+          type: string
+        description: From the visit's link.
+        required: true
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - visit
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineVisit'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitRefusal'
+          description: ''
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitRefusal'
+          description: ''
+  /api/public/{salon}/visits/:
+    get:
+      operationId: online_visits_list
+      description: '"Twoje wizyty": those ahead, the next one first, and then the
+        last ten.'
+      parameters:
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - visits
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OnlineVisit'
+          description: ''
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitRefusal'
+          description: ''
 components:
   schemas:
-    CodeEnum:
-      enum:
-      - phone_limit
-      - daily_limit
-      - not_sent
-      - wrong_code
-      - code_ended
-      - not_a_person
-      type: string
-      description: |-
-        * `phone_limit` - phone_limit
-        * `daily_limit` - daily_limit
-        * `not_sent` - not_sent
-        * `wrong_code` - wrong_code
-        * `code_ended` - code_ended
-        * `not_a_person` - not_a_person
+    BookVisitRequest:
+      type: object
+      properties:
+        request_key:
+          type: string
+          format: uuid
+          description: Made by the page for each visit. Sent again, it returns the
+            same visit.
+        services:
+          type: array
+          items:
+            type: integer
+          description: In the order they are done.
+          maxItems: 10
+          minItems: 1
+        person:
+          type: integer
+          nullable: true
+          description: 'Without it: anyone.'
+        starts_at:
+          type: string
+          format: date-time
+        first_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        last_name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        note:
+          type: string
+          default: ''
+          maxLength: 200
+        wants_promotions:
+          type: boolean
+          default: false
+          description: Consent to promotions by SMS. False changes nothing.
+      required:
+      - first_name
+      - last_name
+      - request_key
+      - services
+      - starts_at
     ConfirmCodeRequest:
       type: object
       properties:
@@ -462,6 +650,53 @@ components:
       - first_date
       - last_date
       - people
+    OnlineVisit:
+      type: object
+      properties:
+        key:
+          type: string
+          description: For the Visit-Key header.
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/VisitService'
+        people:
+          type: array
+          items:
+            type: string
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: Set for a price range.
+        is_cancelled:
+          type: boolean
+        cancel_until:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Empty: it cannot be cancelled online any more.'
+      required:
+      - cancel_until
+      - ends_at
+      - is_cancelled
+      - key
+      - people
+      - price
+      - price_max
+      - services
+      - starts_at
     PhoneCheck:
       type: object
       properties:
@@ -495,7 +730,61 @@ components:
         detail:
           type: string
         code:
-          $ref: '#/components/schemas/CodeEnum'
+          $ref: '#/components/schemas/PhoneRefusalCodeEnum'
       required:
       - code
       - detail
+    PhoneRefusalCodeEnum:
+      enum:
+      - phone_limit
+      - daily_limit
+      - not_sent
+      - wrong_code
+      - code_ended
+      - not_a_person
+      type: string
+      description: |-
+        * `phone_limit` - phone_limit
+        * `daily_limit` - daily_limit
+        * `not_sent` - not_sent
+        * `wrong_code` - wrong_code
+        * `code_ended` - code_ended
+        * `not_a_person` - not_a_person
+    VisitRefusal:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          $ref: '#/components/schemas/VisitRefusalCodeEnum'
+      required:
+      - code
+      - detail
+    VisitRefusalCodeEnum:
+      enum:
+      - phone_needed
+      - blocked
+      - too_many_visits
+      - same_service
+      - taken
+      - link_ended
+      - too_late
+      type: string
+      description: |-
+        * `phone_needed` - phone_needed
+        * `blocked` - blocked
+        * `too_many_visits` - too_many_visits
+        * `same_service` - same_service
+        * `taken` - taken
+        * `link_ended` - link_ended
+        * `too_late` - too_late
+    VisitService:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name

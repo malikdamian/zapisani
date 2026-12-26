@@ -9,10 +9,11 @@ from dataclasses import dataclass
 
 from django.utils.translation import gettext as _
 
+from bookings.models import Booking, BookingSource
 from clients.models import Client, ConsentPurpose
 from clients.text import PLACEHOLDER_PHONE
 
-from .models import Channel
+from .models import Channel, MessageKind
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,27 @@ def has_consent(client: Client, channel: str, purpose: str) -> bool:
     )
 
 
+def has_refused(client: Client, channel: str, purpose: str) -> bool:
+    """Said no, which is more than never having been asked."""
+    return any(
+        consent.channel == channel
+        and consent.purpose == purpose
+        and consent.pk is not None
+        and not consent.granted
+        for consent in client.current_consents
+    )
+
+
+def consent_implied(booking: Booking | None, kind: str) -> bool:
+    """Whoever books online is told on the page that these two messages will come, so only an
+    earlier refusal stops them."""
+    return (
+        booking is not None
+        and booking.source == BookingSource.ONLINE
+        and kind in (MessageKind.CONFIRMATION, MessageKind.REMINDER)
+    )
+
+
 def no_consent_reason(channel: str, purpose: str) -> str:
     if purpose == ConsentPurpose.MARKETING:
         return _("No consent to marketing.")
@@ -46,15 +68,20 @@ def recipient_for(
     *,
     purpose: str = ConsentPurpose.NOTIFICATIONS,
     ignore_consent: bool = False,
+    implied: bool = False,
 ) -> Recipient | Skip:
     """The client's phone or e-mail for the channel, or why the message cannot go.
 
     ``ignore_consent`` is for a manual message that someone with ``manage_messaging`` confirmed.
-    Marketing without consent is against the law, so nobody can skip that one.
+    Marketing without consent is against the law, so nobody can skip that one. ``implied``: see
+    ``consent_implied``.
     """
     if ignore_consent and purpose == ConsentPurpose.MARKETING:
         raise ValueError("The marketing consent cannot be skipped.")
-    if not ignore_consent and not has_consent(client, channel, purpose):
+    allowed = has_consent(client, channel, purpose) or (
+        implied and not has_refused(client, channel, purpose)
+    )
+    if not ignore_consent and not allowed:
         return Skip(no_consent_reason(channel, purpose))
     if channel == Channel.SMS:
         # Imported clients may still have Beautymanago's placeholder for "no phone".

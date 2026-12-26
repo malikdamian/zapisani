@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 10:32+0100\n"
+"POT-Creation-Date: 2026-12-26 10:41+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -149,7 +149,7 @@ msgstr "blokada w kalendarzu"
 
 #: bookings/models.py:69 bookings/models.py:307 clients/models.py:188
 #: clients/models.py:287 clients/models.py:317 clients/models.py:348
-#: messaging/models.py:422 online/models.py:124 sales/models.py:98
+#: messaging/models.py:422 online/models.py:148 sales/models.py:98
 #: sales/models.py:549 treatments/models.py:320 treatments/models.py:441
 #: treatments/models.py:487 treatments/models.py:508
 msgid "client"
@@ -206,8 +206,9 @@ msgid "saved despite"
 msgstr "zapisano mimo"
 
 #: bookings/models.py:118 bookings/models.py:164 bookings/models.py:343
-#: bookings/models.py:393 messaging/models.py:430 sales/models.py:90
-#: treatments/models.py:242 treatments/models.py:317 treatments/models.py:467
+#: bookings/models.py:393 messaging/models.py:430 online/models.py:117
+#: sales/models.py:90 treatments/models.py:242 treatments/models.py:317
+#: treatments/models.py:467
 msgid "visit"
 msgstr "wizyta"
 
@@ -441,12 +442,12 @@ msgid "waitlist contacts"
 msgstr "kontakty z oczekującymi"
 
 #
-#: bookings/returns.py:160 messaging/care_visits.py:354 messaging/outbox.py:349
+#: bookings/returns.py:160 messaging/care_visits.py:354 messaging/outbox.py:351
 msgid "The visit is not closed any more."
 msgstr "Wizyta nie jest już rozliczona."
 
 #
-#: bookings/returns.py:162 messaging/outbox.py:363
+#: bookings/returns.py:162 messaging/outbox.py:370
 msgid "The client is archived."
 msgstr "Klientka jest w archiwum."
 
@@ -1029,7 +1030,7 @@ msgstr "źródło klientki"
 msgid "client sources"
 msgstr "źródła klientek"
 
-#: clients/models.py:47 online/models.py:58 scheduling/models.py:183
+#: clients/models.py:47 online/models.py:59 scheduling/models.py:183
 #: staff/models.py:48
 msgid "colour"
 msgstr "kolor"
@@ -1065,7 +1066,7 @@ msgstr "imię"
 msgid "last name"
 msgstr "nazwisko"
 
-#: clients/models.py:75 online/models.py:89 online/models.py:116
+#: clients/models.py:75 online/models.py:90 online/models.py:140
 msgid "phone"
 msgstr "telefon"
 
@@ -1359,7 +1360,8 @@ msgstr "waluta"
 msgid "settings"
 msgstr "ustawienia"
 
-#: core/models.py:43 core/models.py:67 online/models.py:87 online/models.py:112
+#: core/models.py:43 core/models.py:67 online/models.py:88 online/models.py:113
+#: online/models.py:136
 msgid "tenant"
 msgstr "firma"
 
@@ -2127,30 +2129,34 @@ msgstr "Szablon wiadomości po wizycie jest wyłączony."
 msgid "The sale was voided."
 msgstr "Rozliczenie zostało unieważnione."
 
-#: messaging/api.py:63
+#: messaging/api.py:66
 #, python-format
 msgid "Unknown variables: %(names)s. Use: %(variables)s."
 msgstr "Nieznane zmienne: %(names)s. Dostępne: %(variables)s."
 
-#: messaging/api.py:122
+#: messaging/api.py:132
 msgid ""
 "Use only letters without Polish characters, digits, spaces, dots and dashes."
 msgstr ""
 "Użyj tylko liter bez polskich znaków, cyfr, spacji, kropek i myślników."
 
-#: messaging/api.py:168
+#: messaging/api.py:178
 msgid "A template cannot be empty."
 msgstr "Szablon nie może być pusty."
 
-#: messaging/api.py:355
+#: messaging/api.py:185
+msgid "The link to the visit works only while online booking is on."
+msgstr "Link do wizyty działa tylko przy włączonej rezerwacji online."
+
+#: messaging/api.py:373
 msgid "Enter a phone number."
 msgstr "Podaj numer telefonu."
 
-#: messaging/api.py:387
+#: messaging/api.py:405
 msgid "SMSAPI did not send the SMS. Try again later."
 msgstr "SMSAPI nie wysłało SMS. Spróbuj ponownie później."
 
-#: messaging/api.py:389
+#: messaging/api.py:407
 #, python-format
 msgid ""
 "SMSAPI did not send the SMS (error %(code)d). Check the number, the sender "
@@ -2158,11 +2164,11 @@ msgid ""
 msgstr ""
 "SMSAPI nie wysłało SMS (błąd %(code)d). Sprawdź numer, nazwę nadawcy i saldo."
 
-#: messaging/api.py:433
+#: messaging/api.py:451
 msgid "Test message"
 msgstr "Wiadomość próbna"
 
-#: messaging/api.py:442
+#: messaging/api.py:460
 msgid "The e-mail was not sent. Check the e-mail settings of the server."
 msgstr "Nie udało się wysłać e-maila. Sprawdź ustawienia e-maila na serwerze."
 
@@ -2174,12 +2180,12 @@ msgstr "Ta promocja nie jest już szkicem."
 msgid "Nobody would get this promotion."
 msgstr "Nikt nie dostanie tej promocji."
 
-#: messaging/campaign_sending.py:109 messaging/manual.py:169
+#: messaging/campaign_sending.py:109 messaging/manual.py:170
 msgid "Write the message."
 msgstr "Wpisz treść wiadomości."
 
 #
-#: messaging/campaign_sending.py:118 messaging/manual.py:175
+#: messaging/campaign_sending.py:118 messaging/manual.py:176
 msgid "This time has already passed."
 msgstr "Ten termin już minął."
 
@@ -2294,18 +2300,18 @@ msgstr "Tylko jeden tekst z zestawu może iść razem z przypomnieniem."
 msgid "This advice is turned off."
 msgstr "Te zalecenia są wyłączone."
 
-#: messaging/care_visits.py:357 messaging/outbox.py:338 messaging/outbox.py:352
-#: messaging/visit_changes.py:77
+#: messaging/care_visits.py:357 messaging/outbox.py:340 messaging/outbox.py:354
+#: messaging/outbox.py:359 messaging/visit_changes.py:77
 msgid "The visit was cancelled."
 msgstr "Wizyta została odwołana."
 
 #
-#: messaging/care_visits.py:360 messaging/outbox.py:341
+#: messaging/care_visits.py:360 messaging/outbox.py:343
 msgid "The visit has already started."
 msgstr "Wizyta już się zaczęła."
 
 #: messaging/care_visits.py:362 messaging/care_visits.py:374
-#: messaging/outbox.py:343
+#: messaging/outbox.py:345 messaging/outbox.py:356
 msgid "The visit was moved."
 msgstr "Wizyta została przeniesiona."
 
@@ -2329,7 +2335,7 @@ msgid "The reminder went before this advice was added."
 msgstr "Przypomnienie wyszło, zanim dodano to zalecenie."
 
 #: messaging/care_visits.py:644 messaging/care_visits.py:723
-#: messaging/outbox.py:336
+#: messaging/outbox.py:338
 msgid "Reminders are turned off."
 msgstr "Przypomnienia są wyłączone."
 
@@ -2384,7 +2390,7 @@ msgstr "Podaj miesiąc w formacie RRRR-MM."
 msgid "You cannot send messages to clients."
 msgstr "Nie możesz wysyłać wiadomości do klientów."
 
-#: messaging/manual.py:167
+#: messaging/manual.py:168
 msgid "Only people who manage messages can send without consent."
 msgstr "Bez zgody może wysłać tylko osoba zarządzająca wiadomościami."
 
@@ -2770,7 +2776,7 @@ msgstr "czas wysyłki"
 msgid "confirmed by"
 msgstr "zatwierdziła"
 
-#: messaging/models.py:397 online/models.py:93
+#: messaging/models.py:397 online/models.py:94
 msgid "confirmed at"
 msgstr "zatwierdzona"
 
@@ -2839,19 +2845,19 @@ msgstr "wysłał(a)"
 msgid "messages"
 msgstr "wiadomości"
 
-#: messaging/outbox.py:354 messaging/visit_changes.py:59
+#: messaging/outbox.py:361 messaging/visit_changes.py:59
 msgid "The visit was changed again."
 msgstr "Wizyta została zmieniona ponownie."
 
-#: messaging/outbox.py:357
+#: messaging/outbox.py:364
 msgid "The visit was restored."
 msgstr "Wizyta została przywrócona."
 
-#: messaging/outbox.py:361
+#: messaging/outbox.py:368
 msgid "The promotion was stopped."
 msgstr "Promocja została zatrzymana."
 
-#: messaging/outbox.py:389
+#: messaging/outbox.py:397
 msgid "Another client with this phone gets the promotion."
 msgstr "Promocję dostaje inna klientka z tym numerem."
 
@@ -2859,32 +2865,32 @@ msgstr "Promocję dostaje inna klientka z tym numerem."
 msgid "SMSAPI did not answer."
 msgstr "SMSAPI nie odpowiada."
 
-#: messaging/recipients.py:37
+#: messaging/recipients.py:59
 msgid "No consent to marketing."
 msgstr "Brak zgody marketingowej."
 
-#: messaging/recipients.py:39
+#: messaging/recipients.py:61
 msgid "No consent to SMS notifications."
 msgstr "Brak zgody na powiadomienia SMS."
 
-#: messaging/recipients.py:40
+#: messaging/recipients.py:62
 msgid "No consent to e-mail notifications."
 msgstr "Brak zgody na powiadomienia e-mail."
 
-#: messaging/recipients.py:62
+#: messaging/recipients.py:89
 msgid "No phone number."
 msgstr "Brak numeru telefonu."
 
-#: messaging/recipients.py:65
+#: messaging/recipients.py:92
 msgid "No e-mail address."
 msgstr "Brak adresu e-mail."
 
-#: messaging/rendering.py:96
+#: messaging/rendering.py:103
 #, python-format
 msgid "Missing in the message settings: %(names)s."
 msgstr "Brak w ustawieniach wiadomości: %(names)s."
 
-#: messaging/rendering.py:98
+#: messaging/rendering.py:105
 #, python-format
 msgid "Fill in the text: %(names)s."
 msgstr "Uzupełnij w treści: %(names)s."
@@ -2958,124 +2964,142 @@ msgstr "Plik jest większy niż 2 MB."
 msgid "Add a JPEG, PNG or WebP file."
 msgstr "Dodaj plik JPEG, PNG lub WebP."
 
-#: online/models.py:26
+#: online/models.py:27
 msgid "online booking is on"
 msgstr "rezerwacja online włączona"
 
-#: online/models.py:28
+#: online/models.py:29
 msgid "shortest notice (hours)"
 msgstr "najkrótsze wyprzedzenie (godziny)"
 
-#: online/models.py:31
+#: online/models.py:32
 msgid "days ahead"
 msgstr "dni naprzód"
 
-#: online/models.py:36
+#: online/models.py:37
 msgid "online cancelling ends (hours before the visit)"
 msgstr "koniec odwoływania online (godziny przed wizytą)"
 
-#: online/models.py:41
+#: online/models.py:42
 msgid "open online visits per phone number"
 msgstr "otwarte wizyty online na numer telefonu"
 
-#: online/models.py:47
+#: online/models.py:48
 msgid "days between two online visits of the same service"
 msgstr "dni między dwiema wizytami online z tą samą usługą"
 
-#: online/models.py:53
+#: online/models.py:54
 msgid "SMS codes per day"
 msgstr "kody SMS na dzień"
 
-#: online/models.py:60
+#: online/models.py:61
 msgid "welcome text"
 msgstr "tekst powitalny"
 
-#: online/models.py:61
+#: online/models.py:62
 msgid "privacy notice"
 msgstr "informacja o danych osobowych"
 
-#: online/models.py:62
+#: online/models.py:63
 msgid "terms"
 msgstr "regulamin"
 
-#: online/models.py:64
+#: online/models.py:65
 msgid "logo"
 msgstr "logo"
 
-#: online/models.py:65
+#: online/models.py:66
 msgid "logo file type"
 msgstr "typ pliku logo"
 
-#: online/models.py:70 online/models.py:71
+#: online/models.py:71 online/models.py:72
 msgid "online booking settings"
 msgstr "ustawienia rezerwacji online"
 
-#: online/models.py:90 sales/models.py:398 treatments/models.py:254
+#: online/models.py:91 sales/models.py:398 treatments/models.py:254
 msgid "code"
 msgstr "kod"
 
-#: online/models.py:91
+#: online/models.py:92
 msgid "tries"
 msgstr "próby"
 
-#: online/models.py:92 online/models.py:129
+#: online/models.py:93 online/models.py:153
 msgid "expires at"
 msgstr "ważny do"
 
-#: online/models.py:96
+#: online/models.py:97
 msgid "phone check"
 msgstr "sprawdzenie telefonu"
 
-#: online/models.py:97
+#: online/models.py:98
 msgid "phone checks"
 msgstr "sprawdzenia telefonów"
 
 #: online/models.py:115
+msgid "key"
+msgstr "klucz"
+
+#: online/models.py:121
+msgid "online booking request"
+msgstr "zgłoszenie rezerwacji online"
+
+#: online/models.py:122
+msgid "online booking requests"
+msgstr "zgłoszenia rezerwacji online"
+
+#: online/models.py:139
 msgid "token"
 msgstr "token"
 
-#: online/models.py:127
+#: online/models.py:151
 msgid "remembered"
 msgstr "zapamiętany"
 
 #
-#: online/models.py:128
+#: online/models.py:152
 msgid "last used at"
 msgstr "ostatnio użyty"
 
-#: online/models.py:132
+#: online/models.py:156
 msgid "remembered phone"
 msgstr "zapamiętany telefon"
 
-#: online/models.py:133
+#: online/models.py:157
 msgid "remembered phones"
 msgstr "zapamiętane telefony"
 
-#: online/offer.py:14
+#: online/offer.py:15
 msgid "Fill in the terms."
 msgstr "Uzupełnij regulamin."
 
-#: online/offer.py:15
+#: online/offer.py:16
 msgid "Fill in the privacy notice."
 msgstr "Uzupełnij informację o danych osobowych."
 
-#: online/offer.py:16
+#: online/offer.py:17
 msgid "Choose at least one service with a length for online booking."
 msgstr ""
 "Wybierz co najmniej jedną usługę z czasem trwania do rezerwacji online."
 
-#: online/offer.py:17
+#: online/offer.py:18
 msgid "Switch on online booking for at least one person."
 msgstr "Włącz rezerwację online co najmniej jednej osobie."
 
-#: online/offer.py:20
+#: online/offer.py:21
+msgid "Fill in the salon data used in the SMS that confirms a visit."
+msgstr "Uzupełnij dane salonu używane w SMS-ie z potwierdzeniem wizyty."
+
+#: online/offer.py:25
 msgid "Nobody who can be booked online does any of the online services."
 msgstr "Żadna osoba dostępna online nie wykonuje usług dostępnych online."
 
 #: online/phone_api.py:31
 msgid ""
 "Too many codes went to this number. Try again in an hour or call the salon."
-msgstr "Na ten numer wysłaliśmy już za dużo kodów. Spróbuj za godzinę albo zadzwoń do salonu."
+msgstr ""
+"Na ten numer wysłaliśmy już za dużo kodów. Spróbuj za godzinę albo zadzwoń "
+"do salonu."
 
 #: online/phone_api.py:33
 msgid "We cannot send a code now. Call the salon to book a visit."
@@ -3098,18 +3122,50 @@ msgstr "Ten kod już nie działa. Poproś o nowy."
 msgid "We could not check that you are a person. Try again in a moment."
 msgstr "Nie udało się sprawdzić, że nie jesteś robotem. Spróbuj za chwilę."
 
-#: online/phone_api.py:74
+#: online/phone_api.py:72
 msgid "Enter a Polish phone number: 9 digits."
 msgstr "Wpisz polski numer telefonu: 9 cyfr."
 
+#: online/public_api.py:203
+msgid "Choose the services again."
+msgstr "Wybierz usługi jeszcze raz."
+
 #
-#: online/public_api.py:250
+#: online/public_api.py:219
 msgid "Choose another person."
 msgstr "Wybierz inną osobę."
 
-#: online/public_api.py:277
-msgid "Choose the services again."
-msgstr "Wybierz usługi jeszcze raz."
+#: online/visits_api.py:38
+msgid "Confirm your phone number with a code."
+msgstr "Potwierdź numer telefonu kodem."
+
+#: online/visits_api.py:39
+msgid "Call the salon to book this visit."
+msgstr "Umów tę wizytę telefonicznie."
+
+#: online/visits_api.py:41
+msgid ""
+"You already have the most visits that can be booked online. Call the salon "
+"to book another one."
+msgstr "Masz już tyle wizyt, ile można umówić przez internet. Kolejną umów telefonicznie."
+
+#: online/visits_api.py:45
+msgid ""
+"You already have a visit with this service around this day. Call the salon "
+"to book another one."
+msgstr "Masz już wizytę z tą usługą w podobnym terminie. Kolejną umów telefonicznie."
+
+#: online/visits_api.py:48
+msgid "Somebody has just taken this hour. Choose another one."
+msgstr "Ktoś właśnie zajął tę godzinę. Wybierz inną."
+
+#: online/visits_api.py:49
+msgid "This link no longer works."
+msgstr "Ten link już nie działa."
+
+#: online/visits_api.py:51
+msgid "It is too late to cancel online. Call the salon to cancel the visit."
+msgstr "Jest już za późno na odwołanie przez internet. Zadzwoń do salonu, żeby odwołać wizytę."
 
 #: payroll/api.py:192
 msgid "This person has no contract on the month's first day."

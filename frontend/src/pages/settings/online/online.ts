@@ -1,4 +1,5 @@
 import type { OnlineBookingSettings, OnlineMissingEnum } from '../../../api/generated/model'
+import { messagesTabs } from '../../messages/tabs'
 import { servicesTabs } from '../../services/tabs'
 import { staffTabs } from '../../staff/tabs'
 
@@ -47,6 +48,7 @@ export const MISSING_LINKS: Record<OnlineMissingEnum, string> = {
   services: servicesTabs.priceList.path,
   people: staffTabs.people.path,
   people_services: staffTabs.people.path,
+  confirmation: messagesTabs.settings.path,
 }
 
 export const LOGO_TYPES = ['image/jpeg', 'image/png', 'image/webp']

@@ -13,6 +13,7 @@ from messaging.rendering import (
     visit_values,
 )
 from messaging.templates import messaging_settings
+from online.links import visit_link
 from sales.tests.conftest import add_item, visit
 
 
@@ -52,6 +53,7 @@ def test_a_visit_fills_every_variable(salon):
         "telefon_salonu": "512 000 111",
         "adres_salonu": "ul. Lipowa 4",
         "link_opinii": "g.page/r/demo/review",
+        "link_wizyty": visit_link(booking),
     }
 
 

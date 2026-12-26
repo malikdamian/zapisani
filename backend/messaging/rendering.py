@@ -13,6 +13,7 @@ from django.utils.translation import gettext as _
 from bookings.models import Booking
 from clients.models import Client
 from core.models import Tenant
+from online.links import page_link, visit_link
 from services.models import Service
 from staff.models import StaffMember
 
@@ -29,6 +30,8 @@ VARIABLES = (
     "adres_salonu",
     "link_opinii",
 )
+# Only while the visit is ahead: the link ends when it starts.
+LINK_VARIABLES = (*VARIABLES, "link_wizyty")
 # A campaign is not about a visit.
 CAMPAIGN_VARIABLES = ("imie", "salon", "telefon_salonu", "adres_salonu")
 # The invitation to the next visit names the service; that visit has no day or hour yet.
@@ -60,6 +63,10 @@ LONGEST_FALLBACK = {
 }
 
 Values = Mapping[str, str]
+
+
+# The longest number of a visit in years to come, and a signature of the usual length.
+SAMPLE_VISIT_KEY = "1234567-abcdefghijklmnop"
 
 
 def unknown_variables(*texts: str, allowed: Iterable[str] = VARIABLES) -> list[str]:
@@ -132,6 +139,8 @@ def visit_values(booking: Booking, settings: MessagingSettings) -> dict[str, str
     zone = ZoneInfo(booking.tenant.time_zone)
     values = salon_values(booking.tenant, settings)
     values["imie"] = booking.client.first_name
+    # A visit that is not saved yet, in the preview of its messages, has no link.
+    values["link_wizyty"] = visit_link(booking) if booking.pk else ""
     values["usluga"] = joined(item.service.name for item in items)
     values["pracownica"] = joined(item.staff_member.first_name for item in items)
     if items:
@@ -143,8 +152,12 @@ def visit_values(booking: Booking, settings: MessagingSettings) -> dict[str, str
     return values
 
 
+def sample_link(tenant: Tenant) -> dict[str, str]:
+    return {"link_wizyty": f"{page_link(tenant.slug)}/w#{SAMPLE_VISIT_KEY}"}
+
+
 def sample_values(tenant: Tenant, settings: MessagingSettings) -> dict[str, str]:
-    return {**SAMPLE_VISIT, **salon_values(tenant, settings)}
+    return {**SAMPLE_VISIT, **salon_values(tenant, settings), **sample_link(tenant)}
 
 
 def longest_values(
@@ -157,6 +170,7 @@ def longest_values(
     services = Service.objects.for_tenant(tenant).filter(is_archived=False)
     return {
         **salon_values(tenant, settings),
+        **sample_link(tenant),
         "imie": _longest(clients, "first_name") or LONGEST_FALLBACK["imie"],
         "data": "czw 22.12",
         "godzina": "10:30",
