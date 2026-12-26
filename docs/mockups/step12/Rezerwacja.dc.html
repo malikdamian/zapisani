@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Rezerwacja online</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{rootW}}; height: {{rootH}}; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #22201f; font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.45">
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ true }}"><header style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: {{tint}}; flex: none"><div aria-hidden="true" style="width: 52px; height: 52px; border-radius: 14px; background: {{accent}}; color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 700; flex: none">SD</div><div style="flex: 1; font-size: 14px; line-height: 1.35"><strong style="font-size: 18px">Salon Demo</strong><br>ul. Przykładowa 1, Warszawa<br><a href="#opinie-google" style="color: {{accent}}; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px">Opinie w Google</a></div><a href="Wizyty.dc.html" style="color: {{accent}}; font-weight: 600; font-size: 15px; text-decoration: none; display: flex; align-items: center; min-height: 44px">Twoje wizyty</a></header></sc-if>
+<sc-if value="{{isFlow}}" hint-placeholder-val="{{ false }}"><header style="display: flex; align-items: center; gap: 4px; padding: 8px 20px; flex: none; border-bottom: 1px solid #e6e0de"><button onClick="{{back}}" aria-label="Wstecz" style="width: 44px; height: 44px; margin-left: -12px; border: 0; background: none; color: #22201f; cursor: pointer; flex: none"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block; margin: auto"><path d="M15 5l-7 7 7 7"></path></svg></button><strong style="flex: 1">Salon Demo</strong><span style="font-size: 14px; color: #655e5c">{{stepNo}}</span></header></sc-if>
+<div style="flex: 1; min-height: 0; display: flex">
+<main style="flex: 1; min-width: 0; overflow-y: auto; padding: 20px 20px 24px"><div style="max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ true }}">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Na co chcesz się umówić?</h1>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{cats}}" as="c" hint-placeholder-count="5"><button onClick="{{c.go}}" aria-pressed="{{c.on}}" style="min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1.5px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{c.name}}</button></sc-for></div>
+<div style="display: flex; flex-direction: column"><sc-for list="{{services}}" as="s" hint-placeholder-count="6"><button onClick="{{s.go}}" aria-pressed="{{s.on}}" disabled="{{s.off}}" style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 0; border: 0; border-bottom: 1px solid #e6e0de; background: none; color: #22201f; font: inherit; text-align: left; cursor: pointer"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-weight: 600; color: {{s.ink}}">{{s.name}}</strong><span style="font-size: 14px; color: #655e5c">{{s.sub}}</span></span><span style="font-weight: 600; white-space: nowrap; color: {{s.ink}}">{{s.price}}</span><span aria-hidden="true" style="width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid {{s.bd}}; background: {{s.bg}}; color: {{s.fg}}; display: grid; place-items: center; font-size: 18px; line-height: 1; flex: none">{{s.sign}}</span></button></sc-for></div></sc-if><sc-if value="{{isTime}}" hint-placeholder-val="{{ false }}">
+<sc-if value="{{taken}}" hint-placeholder-val="{{ false }}"><div role="alert" style="background: #fdf0d9; color: #5d3a00; border-radius: 14px; padding: 14px 16px"><strong>Ktoś właśnie zajął 10:15.</strong> Wybierz inną godzinę. Twoje dane zostały zapisane w formularzu.</div></sc-if>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Kiedy i u kogo?</h1>
+<div role="group" aria-label="Osoba" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{people}}" as="p" hint-placeholder-count="4"><button onClick="{{p.go}}" aria-pressed="{{p.on}}" style="border: 0; background: none; padding: 4px 0; font: inherit; color: #22201f; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; justify-content: flex-start"><span aria-hidden="true" style="width: 58px; height: 58px; border-radius: 50%; background: {{p.bg}}; color: #22201f; display: grid; place-items: center; font-weight: 700; font-size: 18px; box-shadow: 0 0 0 3px #fff, 0 0 0 {{p.ring}} {{accent}}">{{p.mark}}</span><span style="font-size: 15px; font-weight: 600; margin-top: 4px">{{p.name}}</span><span style="font-size: 13px; color: #655e5c">{{p.next}}</span></button></sc-for></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; align-items: center; justify-content: space-between"><strong>{{weekName}}</strong><span style="display: flex; gap: 4px"><button onClick="{{prevWeek}}" disabled="{{firstWeek}}" aria-label="Poprzedni tydzień" style="width: 44px; height: 44px; border: 0; background: none; color: {{prevInk}}; font-size: 22px; cursor: pointer">‹</button><button onClick="{{nextWeek}}" disabled="{{lastWeek}}" aria-label="Następny tydzień" style="width: 44px; height: 44px; border: 0; background: none; color: {{nextInk}}; font-size: 22px; cursor: pointer">›</button></span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px"><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><button onClick="{{d.go}}" disabled="{{d.off}}" aria-pressed="{{d.on}}" aria-label="{{d.label}}" style="border: 0; border-radius: 12px; padding: 8px 0; min-height: 62px; background: {{d.bg}}; color: {{d.fg}}; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 13px">{{d.wd}}</span><strong style="font-size: 19px; text-decoration: {{d.deco}}">{{d.n}}</strong></button></sc-for></div></div>
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; color: #655e5c">{{g.name}}</span><div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{g.times}}" as="t" hint-placeholder-count="4"><button onClick="{{t.go}}" aria-pressed="{{t.on}}" style="min-height: 46px; border-radius: 12px; border: 1.5px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-weight: 600; cursor: pointer">{{t.h}}</button></sc-for></div></div></sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{ false }}"><div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff"><strong>W tym tygodniu nie ma wolnych godzin.</strong><p style="margin: 4px 0 0; color: #655e5c">Zadzwoń, a dopiszemy Cię do oczekujących: 22 555 01 23</p></div></sc-if></sc-if><sc-if value="{{isData}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Twoje dane</h1>
+<sc-if value="{{phone}}" hint-placeholder-val="{{ true }}"><div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff; background: {{tint}}; border-color: transparent; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 18px">{{when}}</strong><span>{{names}}</span><span style="color: #514a48">{{whoLong}}, {{mins}}, {{total}}</span></div></sc-if>
+<sc-if value="{{unknown}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 18px"><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Imię<input id="fn" autocomplete="given-name" value="{{fn}}" onInput="{{setFn}}" style="box-sizing: border-box; width: 100%; height: 50px; border: 1.5px solid #8f8683; border-radius: 12px; padding: 0 14px; font: inherit; color: #22201f; background: #fff"></label><label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Nazwisko<input id="ln" autocomplete="family-name" value="{{ln}}" onInput="{{setLn}}" style="box-sizing: border-box; width: 100%; height: 50px; border: 1.5px solid #8f8683; border-radius: 12px; padding: 0 14px; font: inherit; color: #22201f; background: #fff"></label></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Numer telefonu<input id="tel" type="tel" inputmode="tel" autocomplete="tel" value="{{tel}}" onInput="{{setTel}}" style="box-sizing: border-box; width: 100%; height: 50px; border: 1.5px solid #8f8683; border-radius: 12px; padding: 0 14px; font: inherit; color: #22201f; background: #fff"><span style="font-weight: 400; font-size: 14px; color: #655e5c">Wyślemy kod SMS, potwierdzenie i przypomnienie o wizycie.</span></label></div></sc-if>
+<sc-if value="{{known}}" hint-placeholder-val="{{ false }}"><div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: #655e5c">Umawiasz się jako</span><strong style="font-size: 18px">{{who1}}</strong><span>{{telShown}}</span><button onClick="{{logout}}" style="border: 0; background: none; padding: 0; min-height: 44px; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer; text-align: left">To nie ja, wyloguj</button><span style="font-size: 14px; color: #655e5c">Pamiętamy ten telefon, więc nie potrzebujesz kodu.</span></div></sc-if>
+<sc-if value="{{noteClosed}}" hint-placeholder-val="{{ true }}"><button onClick="{{openNote}}" style="border: 0; background: none; padding: 0; min-height: 44px; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer; text-align: left">+ Dodaj wiadomość dla salonu</button></sc-if>
+<sc-if value="{{noteOpen}}" hint-placeholder-val="{{ false }}"><label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Wiadomość dla salonu<textarea id="note" rows="2" maxlength="200" placeholder="np. mam starą hybrydę do zdjęcia" style="box-sizing: border-box; width: 100%; height: 50px; border: 1.5px solid #8f8683; border-radius: 12px; padding: 0 14px; font: inherit; color: #22201f; background: #fff; height: 72px; padding: 12px 14px; resize: none"></textarea><span style="font-weight: 400; font-size: 14px; color: #655e5c">Nie wpisuj informacji o zdrowiu. Zapytamy o nie w salonie.</span></label></sc-if>
+<sc-if value="{{unknown}}" hint-placeholder-val="{{ true }}"><label style="display: flex; gap: 12px; align-items: flex-start; min-height: 44px; cursor: pointer"><input id="mk" type="checkbox" checked="{{mk}}" onChange="{{setMk}}" style="width: 24px; height: 24px; margin: 0; flex: none; accent-color: {{accent}}"><span style="font-size: 15px">Chcę dostawać promocje SMS-em. Nieobowiązkowe, zgodę można wycofać w każdej chwili.</span></label></sc-if>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="background: #fdecea; color: #8f1d13; border-radius: 12px; padding: 12px 14px; font-weight: 600">{{err}}</div></sc-if>
+<span style="font-size: 14px; color: #655e5c">Dane przetwarza Salon Demo, żeby umówić i wykonać wizytę. <a href="#rodo" style="color: {{accent}}">Informacja o danych</a> i <a href="#regulamin" style="color: {{accent}}">regulamin</a>.</span></sc-if><sc-if value="{{isCode}}" hint-placeholder-val="{{ false }}">
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Wpisz kod z SMS-a</h1>
+<p style="margin: 0; color: #655e5c">Wysłaliśmy go na numer <strong style="color: #22201f">{{telShown}}</strong>. Kod działa 10 minut.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Kod<input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onInput="{{setCode}}" style="box-sizing: border-box; width: 100%; height: 50px; border: 1.5px solid #8f8683; border-radius: 12px; padding: 0 14px; font: inherit; color: #22201f; background: #fff; height: 72px; font-size: 34px; font-weight: 700; letter-spacing: 0.3em; text-align: center"></label>
+<label style="display: flex; gap: 12px; align-items: center; min-height: 44px; cursor: pointer"><input id="rem" type="checkbox" checked="{{rem}}" onChange="{{setRem}}" style="width: 24px; height: 24px; margin: 0; flex: none; accent-color: {{accent}}"><span>Zapamiętaj mnie na tym telefonie<br><span style="font-size: 14px; color: #655e5c">Następnym razem bez kodu. Na cudzym telefonie odznacz.</span></span></label>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}"><div role="alert" style="background: #fdecea; color: #8f1d13; border-radius: 12px; padding: 12px 14px; font-weight: 600">{{err}}</div></sc-if>
+<div style="display: flex; flex-direction: column"><button onClick="{{resend}}" style="border: 0; background: none; padding: 0; min-height: 44px; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer; text-align: left">{{resendText}}</button><button onClick="{{back}}" style="border: 0; background: none; padding: 0; min-height: 44px; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer; text-align: left">Zmień numer telefonu</button></div>
+<div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff"><strong>{{when}}</strong><br>{{names}}, {{whoLong}}</div></sc-if><sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px"><div aria-hidden="true" style="width: 72px; height: 72px; border-radius: 50%; background: {{accent}}; display: grid; place-items: center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; font-size: 32px">Do zobaczenia!</h1><p style="margin: 0">Wizyta jest umówiona. Potwierdzenie z linkiem wysłaliśmy SMS-em.</p></div>
+<div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff; background: {{tint}}; border-color: transparent; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 18px">{{when}}</strong><span>{{names}}</span><span style="color: #514a48">{{whoLong}}, {{mins}}, {{total}}</span></div>
+<div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff"><strong>Salon Demo</strong><br>ul. Przykładowa 1, Warszawa<br><span style="color: #655e5c">22 555 01 23</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><button style="box-sizing: border-box; min-height: 48px; border: 1.5px solid #e6e0de; border-radius: 14px; padding: 0 18px; background: #fff; color: #22201f; font: inherit; font-weight: 600; cursor: pointer; width: 100%; padding: 0 8px">Dodaj do kalendarza</button><button style="box-sizing: border-box; min-height: 48px; border: 1.5px solid #e6e0de; border-radius: 14px; padding: 0 18px; background: #fff; color: #22201f; font: inherit; font-weight: 600; cursor: pointer; width: 100%; padding: 0 8px">Pokaż dojazd</button></div>
+<p style="margin: 0; font-size: 15px; color: #655e5c">Możesz odwołać wizytę z linku w SMS-ie do 24 godzin przed terminem. Później zadzwoń do salonu.</p>
+<button onClick="{{restart}}" style="border: 0; background: none; padding: 0; min-height: 44px; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer; text-align: left">Umów kolejną wizytę</button></sc-if><sc-if value="{{isBlocked}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 40px"><h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Umów tę wizytę telefonicznie</h1><p style="margin: 0">Nie możemy zapisać tej wizyty przez internet. Zadzwoń do nas, znajdziemy termin razem.</p><p style="margin: 0; color: #655e5c">Dzwoń od poniedziałku do piątku 8:00–19:00, w sobotę 9:00–15:00.</p></div>
+<a href="tel:+48225550123" style="box-sizing: border-box; min-height: 52px; border: 0; border-radius: 14px; padding: 0 22px; background: {{accent}}; color: #fff; font: inherit; font-weight: 700; cursor: pointer; width: 100%; display: grid; place-items: center; text-decoration: none">Zadzwoń: 22 555 01 23</a></sc-if>
+</div></main>
+<sc-if value="{{showAside}}" hint-placeholder-val="{{ false }}"><aside style="width: 340px; flex: none; border-left: 1px solid #e6e0de; padding: 32px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; background: #faf8f7"><strong style="font-size: 20px">Twoja wizyta</strong><span>{{names}}</span><span>{{whoLong}}</span><strong style="font-size: 18px">{{when}}</strong><div style="border-top: 1px solid #e6e0de; padding-top: 14px; display: flex; justify-content: space-between"><span>{{mins}}</span><strong>{{total}}</strong></div><button onClick="{{next}}" style="box-sizing: border-box; min-height: 52px; border: 0; border-radius: 14px; padding: 0 22px; background: {{accent}}; color: #fff; font: inherit; font-weight: 700; cursor: pointer; width: 100%; background: {{nextBg}}">{{nextText}}</button><span style="font-size: 14px; color: #655e5c">Płatność w salonie</span></aside></sc-if>
+</div>
+<sc-if value="{{showBar}}" hint-placeholder-val="{{ true }}"><footer style="flex: none; border-top: 1px solid #e6e0de; padding: 12px 20px 18px; display: flex; align-items: center; gap: 14px; background: #fff"><sc-if value="{{hasSum}}" hint-placeholder-val="{{ true }}"><div style="flex: 1; font-size: 15px; line-height: 1.35"><strong>{{barTop}}</strong><br><span style="color: #655e5c">{{barSub}}</span></div></sc-if><button onClick="{{next}}" style="box-sizing: border-box; min-height: 52px; border: 0; border-radius: 14px; padding: 0 22px; background: {{accent}}; color: #fff; font: inherit; font-weight: 700; cursor: pointer; width: 100%; flex: 1; background: {{nextBg}}">{{nextText}}</button></footer></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#96475a", "options": ["#96475a", "#0f5f59", "#33415c"]}, "start": {"editor": "enum", "options": ["start", "time", "taken", "data", "code", "done", "blocked", "known"], "default": "start"}, "wide": {"editor": null}, "$preview": {"width": 390, "height": 844}}'>
+const S = [
+  { id: 1, cat: 'Paznokcie', name: 'Manicure hybrydowy', min: 90, zl: 130, who: ['A', 'K'] },
+  { id: 2, cat: 'Paznokcie', name: 'Pedicure hybrydowy', min: 75, zl: 160, who: ['A', 'K'] },
+  { id: 3, cat: 'Brwi', name: 'Henna i regulacja brwi', min: 30, zl: 50, who: ['K', 'O'] },
+  { id: 4, cat: 'Brwi', name: 'Laminacja brwi', min: 60, zl: 120, who: ['K'] },
+  { id: 5, cat: 'Twarz', name: 'Oczyszczanie wodorowe', min: 60, zl: 220, who: ['O'] },
+  { id: 6, cat: 'Twarz', name: 'RF mikroigłowe', min: 60, zl: 450, to: 600, who: ['O'] },
+  { id: 7, cat: 'Laser', name: 'Epilacja laserowa, pachy', min: 20, zl: 150, who: ['O'] },
+];
+const PEOPLE = { A: { name: 'Ania', at: 'u Ani', bg: '#f1d9c9' }, K: { name: 'Kasia', at: 'u Kasi', bg: '#d5e3d8' }, O: { name: 'Ola', at: 'u Oli', bg: '#dcd9ec' } };
+const WEEKS = [
+  { name: '28 grudnia – 3 stycznia', days: [['pn', 28, 'poniedziałek, 28 grudnia'], ['wt', 29, 'wtorek, 29 grudnia'], ['śr', 30, 'środa, 30 grudnia'], ['cz', 31, 'czwartek, 31 grudnia'], ['pt', 1, 'piątek, 1 stycznia'], ['so', 2, 'sobota, 2 stycznia'], ['nd', 3, 'niedziela, 3 stycznia']] },
+  { name: '4–10 stycznia', days: [['pn', 4, 'poniedziałek, 4 stycznia'], ['wt', 5, 'wtorek, 5 stycznia'], ['śr', 6, 'środa, 6 stycznia'], ['cz', 7, 'czwartek, 7 stycznia'], ['pt', 8, 'piątek, 8 stycznia'], ['so', 9, 'sobota, 9 stycznia'], ['nd', 10, 'niedziela, 10 stycznia']] },
+];
+// Free starts per person and day of the month; sample data.
+const FREE = {
+  A: { 29: ['10:15', '12:00', '16:30'], 30: ['9:00', '14:45'], 2: ['9:30'], 5: ['8:00', '11:15', '15:00'], 7: ['10:00', '13:30'] },
+  K: { 29: ['8:30', '13:15', '16:30', '17:00'], 31: ['9:00', '10:30'], 4: ['12:15', '17:15'], 8: ['9:45', '14:00'] },
+  O: { 30: ['11:30', '15:15'], 2: ['10:00', '12:45'], 4: ['8:15', '16:00'], 5: ['9:30', '13:00'], 9: ['9:00', '11:45'] },
+};
+const ORDER = [28, 29, 30, 31, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const num = (h) => Number(h.replace(':', ''));
+const length = (m) => (m < 60 ? m + ' min' : Math.floor(m / 60) + ' godz.' + (m % 60 ? ' ' + (m % 60) + ' min' : ''));
+
+class Component extends DCLogic {
+  state = { step: null, cat: 'Wszystkie', sel: null, who: null, week: 0, day: null, h: null, fn: null, ln: null, tel: null, note: false, mk: false, code: '', rem: true, err: '', sent: false, known: null };
+  renderVals() {
+    const s = this.state, set = (o) => this.setState({ err: '', ...o });
+    const accent = this.props.accent ?? '#96475a', wide = this.props.wide === true || this.props.wide === 'true';
+    const start = this.props.start ?? 'start', step0 = s.step ?? start, step = { taken: 'time', known: 'data' }[step0] ?? step0;
+    const known = s.known ?? start === 'known'; // the phone is remembered, so no form and no code
+    const later = start !== 'start';
+    const sel = s.sel ?? (later ? [1] : []), chosen = S.filter((x) => sel.includes(x.id));
+    const can = Object.keys(PEOPLE).filter((p) => chosen.every((x) => x.who.includes(p)));
+    const who = can.includes(s.who) ? s.who : null;
+    const free = (p, d) => FREE[p][d] || [];
+    const timesOn = (p, d) => [...new Set((p ? [p] : can).flatMap((q) => free(q, d)))].sort((a, b) => num(a) - num(b));
+    const first = (p) => ORDER.find((d) => timesOn(p, d).length);
+    const week = WEEKS[s.week], inWeek = week.days.map((d) => d[1]);
+    const day = s.day !== null && inWeek.includes(s.day) && timesOn(who, s.day).length ? s.day : inWeek.find((d) => timesOn(who, d).length);
+    const filled = later && start !== 'time' && start !== 'taken';
+    const h0 = s.h ?? (filled || (wide && start === 'time') ? '10:15' : null);
+    const times = day === undefined ? [] : timesOn(who, day).filter((t) => !(step0 === 'taken' && t === '10:15'));
+    const h = times.includes(h0) || step === 'done' ? h0 : null;
+    const person = who ?? (h ? can.find((p) => free(p, day).includes(h)) : null);
+    const dayRow = WEEKS.flatMap((w) => w.days).find((d) => d[1] === day);
+    const min = chosen.reduce((a, x) => a + x.min, 0), zl = chosen.reduce((a, x) => a + x.zl, 0), from = chosen.some((x) => x.to);
+    const total = (from ? 'od ' : '') + zl + ' zł', names = chosen.map((x) => x.name).join(' + ');
+    const when = dayRow && h ? dayRow[2] + ', ' + h : 'Wybierz godzinę';
+    const fn = s.fn ?? (filled ? 'Natalia' : ''), ln = s.ln ?? (filled ? 'Sowa' : ''), tel = s.tel ?? (filled ? '500 555 123' : '');
+    const digits = tel.replace(/\D/g, '');
+    const on = { bd: accent, bg: accent, fg: '#fff' }, off = { bd: '#cfc7c4', bg: '#fff', fg: '#22201f' };
+    const ready = { start: sel.length > 0, time: !!h, data: true, code: s.code.length === 6 }[step] ?? true;
+    const next = () => {
+      if (step === 'start' && ready) set({ step: 'time' });
+      if (step === 'time' && ready) set({ step: 'data', day, h });
+      if (step === 'data' && known) set({ step: 'done' });
+      else if (step === 'data') {
+        if (!fn.trim() || !ln.trim()) set({ err: 'Wpisz imię i nazwisko.' });
+        else if (digits.length !== 9) set({ err: 'Numer telefonu ma mieć 9 cyfr.' });
+        else set({ step: 'code' });
+      }
+      if (step === 'code') s.code.length === 6 ? set({ step: 'done', known: s.rem, fn, ln, tel }) : set({ err: 'Kod ma 6 cyfr.' });
+    };
+    const prev = { time: 'start', data: 'time', code: 'data', blocked: 'data' };
+    const groups = [['Przed południem', (t) => num(t) < 1200], ['Po południu', (t) => num(t) >= 1200 && num(t) < 1700], ['Wieczorem', (t) => num(t) >= 1700]]
+      .map(([name, fits]) => ({ name, times: times.filter(fits).map((t) => ({ h: t, on: t === h, ...(t === h ? on : off), go: () => set({ h: t, day, step: 'time' }) })) }))
+      .filter((g) => g.times.length);
+    const near = (p) => { const d = WEEKS.flatMap((w) => w.days).find((x) => x[1] === first(p)); return d ? 'od ' + d[0] + ' ' + d[1] : 'brak'; };
+    const wideBar = wide && step !== 'done' && step !== 'blocked';
+    return {
+      accent, tint: `color-mix(in srgb, ${accent} 12%, white)`, rootW: wide ? '1180px' : '390px', rootH: '844px',
+      isStart: step === 'start', isTime: step === 'time', isData: step === 'data', isCode: step === 'code', isDone: step === 'done', isBlocked: step === 'blocked',
+      isFlow: ['time', 'data', 'code'].includes(step), taken: step0 === 'taken', phone: !wide,
+      stepNo: { time: 'krok 2 z 3', data: 'krok 3 z 3', code: 'ostatni krok' }[step] ?? '',
+      showAside: wideBar, showBar: !wide && ['start', 'time', 'data', 'code'].includes(step) && (step !== 'start' || sel.length > 0),
+      hasSum: step === 'start' || step === 'time',
+      barTop: step === 'time' && h ? dayRow[0] + ' ' + dayRow[1] + ', ' + h : total, barSub: step === 'time' && h ? PEOPLE[person].at : length(min),
+      next, nextBg: ready ? accent : '#77706d', back: () => set({ step: prev[step] ?? 'start' }),
+      nextText: { start: 'Wybierz termin', time: h ? 'Dalej' : 'Wybierz godzinę', data: known ? 'Umów wizytę' : 'Wyślij kod SMS', code: 'Umów wizytę' }[step] ?? '',
+      cats: ['Wszystkie', 'Paznokcie', 'Brwi', 'Twarz', 'Laser'].map((name) => ({ name, on: s.cat === name, ...(s.cat === name ? on : off), go: () => set({ cat: name }) })),
+      services: S.filter((x) => s.cat === 'Wszystkie' || x.cat === s.cat).map((x) => {
+        const is = sel.includes(x.id), fits = can.some((p) => x.who.includes(p));
+        return { name: x.name, sub: fits ? length(x.min) : 'Wykonuje inna osoba, umów osobno', price: x.to ? x.zl + '–' + x.to + ' zł' : x.zl + ' zł', on: is, off: !fits, ink: fits ? '#22201f' : '#746d6a', sign: is ? '✓' : fits ? '+' : '–', ...(is ? on : fits ? off : { bd: '#e6e0de', bg: '#fff', fg: '#746d6a' }), go: () => fits && set({ sel: is ? sel.filter((i) => i !== x.id) : [...sel, x.id], who: null, day: null, h: null, week: 0 }) };
+      }),
+      people: [null, ...can].map((p) => ({ name: p ? PEOPLE[p].name : 'Dowolna', mark: p ? PEOPLE[p].name[0] : '✻', bg: p ? PEOPLE[p].bg : '#efebe9', on: who === p, ring: who === p ? '6px' : '0', next: near(p), go: () => { const d = first(p); set({ who: p, h: null, day: d ?? null, week: ORDER.indexOf(d) >= 7 ? 1 : 0, step: 'time' }); } })),
+      weekName: week.name, firstWeek: s.week === 0, lastWeek: s.week === 1, prevInk: s.week === 0 ? '#bdb5b2' : '#22201f', nextInk: s.week === 1 ? '#bdb5b2' : '#22201f',
+      prevWeek: () => set({ week: 0, day: null, h: null }), nextWeek: () => set({ week: 1, day: null, h: null }),
+      days: week.days.map(([wd, n, label]) => { const ok = timesOn(who, n).length > 0, is = n === day; return { wd, n, label: label + (ok ? '' : ', brak wolnych godzin'), off: !ok, on: is, bg: is ? accent : ok ? `color-mix(in srgb, ${accent} 12%, white)` : '#fff', fg: is ? '#fff' : ok ? '#22201f' : '#746d6a', deco: ok ? 'none' : 'line-through', go: () => ok && set({ day: n, h: null }) }; }),
+      groups, none: times.length === 0,
+      when, names, whoLong: person ? PEOPLE[person].at : 'dowolna osoba', mins: length(min), total,
+      known, unknown: !known, who1: fn + ' ' + ln, logout: () => set({ known: false, fn: '', ln: '', tel: '', code: '', step: 'data' }),
+      fn, ln, tel, setFn: (e) => set({ fn: e.target.value }), setLn: (e) => set({ ln: e.target.value }), setTel: (e) => set({ tel: e.target.value }),
+      noteOpen: s.note, noteClosed: !s.note, openNote: () => set({ note: true }), mk: s.mk, setMk: () => set({ mk: !s.mk }),
+      telShown: digits.replace(/(\d{3})(?=\d)/g, '$1 '), code: s.code, setCode: (e) => set({ code: e.target.value.replace(/\D/g, '').slice(0, 6) }), rem: s.rem, setRem: () => set({ rem: !s.rem }),
+      resend: () => set({ sent: true }), resendText: s.sent ? 'Wysłaliśmy nowy kod' : 'Wyślij kod jeszcze raz', err: s.err,
+      restart: () => this.setState({ step: 'start', sel: [], who: null, week: 0, day: null, h: null, code: '', err: '' }),
+    };
+  }
+}
+
+</script>
+</body>
+</html>

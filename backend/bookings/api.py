@@ -78,7 +78,6 @@ from treatments.visit_states import (
     with_changed_forms,
 )
 
-from . import rules
 from .add_ons import AddOnRequest
 from .clients import (
     LastService,
@@ -88,6 +87,7 @@ from .clients import (
     previous_treatments,
     summary,
 )
+from .free_times import free_slots
 from .models import (
     Booking,
     BookingItem,
@@ -1175,7 +1175,7 @@ class BookingViewSet(
             raise serializers.ValidationError(
                 {"duration_minutes": [_("Enter the length of the visit.")]}
             )
-        slots = rules.free_slots(
+        slots = free_slots(
             current_membership(request).tenant,
             values["staff_member"],
             service,

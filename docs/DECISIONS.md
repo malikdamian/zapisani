@@ -10,9 +10,10 @@
      Phase 2 because it replaces a paper notebook; (7) SMS campaigns, also brought forward;
      (8) karnety (prepaid series), as Beautymanago has them; (9) time for the next visit;
      (10) consent forms and treatment records, brought forward because they replace BeautyCheck;
-     (11) care messages and service add-ons, the add-ons brought forward from Phase 2.
+     (11) care messages and service add-ons, the add-ons brought forward from Phase 2;
+     (12) online booking, the first part of Phase 2.
      The switch-over from Beautymanago runs alongside.
-  3. **Phase 2** – online booking via link, full vouchers, import of visit history.
+  3. **Phase 2** – full vouchers, import of visit history (online booking is step 12).
   4. **Phase 3** – SaaS, online payments/deposits, iOS.
 - Later (phase not set): monthly budgets per expense category with an alert when exceeded.
 - On touch screens controls are at least 44 px high and field text is 16 px, set once in
@@ -190,8 +191,8 @@ CareMessage, AddOn, BookingItemAddOn.
 - Price is fixed or a range (`price` and `price_max`), shown as "150–250 zł". The display form may
   still change, so it lives in one formatting function.
 - VAT rate per service: 23% or 8% (editable list), default 23%.
-- Optional station type. Stored now, used from Phase 2: "available online". "Requires consent" is
-  used from step 10 (see "Consent forms and treatment records").
+- Optional station type. "Available online" is used from step 12 (see "Online booking"); "Requires
+  consent" from step 10 (see "Consent forms and treatment records").
 - Archived instead of deleted; archived services stay in history and reports.
 - The VAT rate, "requires consent" and the station type can be set for many services or a whole
   category at once (FIX-8): all of them or none, each change in the service's history. Items
@@ -233,7 +234,9 @@ CareMessage, AddOn, BookingItemAddOn.
 - API: `calendar/` lists the visits of a date range (at most 42 days) or, with `changed_since`,
   every visit changed since then on any day and with any status, so a calendar can drop a visit
   that moved away (ADR 008). `check/` answers what saving would say without saving, for the form;
-  `free-slots/` gives the start times when a person is free for a service on a day.
+  `free-slots/` gives the start times when a person is free for a service on a day, within the
+  opening hours and every 5 minutes on the clock. The waitlist and the public page use the same
+  calculation (`bookings/free_times.py`).
 - Changing the items of a visit (more services, drag and drop, "Przenieś") goes through the
   normal change endpoint with `version`; there is no separate move endpoint.
 - "Umów ponownie" (visit details "…" menu, client card): a date picker, then Nowa wizyta with the
@@ -829,6 +832,76 @@ Rules marked (to confirm) are assumptions the salon has not confirmed yet.
   add-ons. In reports they count in the takings, not in the number of services; the services report
   has a separate list "Dodatki".
 - Not yet: add-ons in online booking, pieces, stock of products.
+
+## Online booking
+Rules marked (to confirm) are assumptions that Damian or the salon has not confirmed yet. Architecture:
+ADR 016 (public page) and ADR 017 (login of clients). Architecture plan: the doc "Online booking:
+architecture plan".
+
+### The page
+- A public page for each salon, opened from a link: logo, name, address, phone, a link to Google
+  reviews, the salon's colour and a welcome text. Same repository and server, its own address (to
+  confirm).
+- Steps: services, then person and time on one screen, then details, then the code. Free hours are
+  visible to everybody; the phone number comes last.
+- Several services in one booking, one after another, done by one person (one person: to confirm).
+  They count as one block of time; each needs a free station of its own type for its own part. A
+  service that the chosen people do not do is greyed out with "umów osobno".
+- Only services with `is_online_bookable`, a length and at least one person who is bookable online.
+  A price range shows as a range, and the total then as "od". Add-ons are not offered yet.
+- People show with their first name and initial; photos come later (ONL-13). "Dowolna" takes the
+  free person with the fewest booked minutes that day.
+- Hours start every 15 minutes, a week at a time. The salon's settings limit them: shortest notice
+  (default 3 h) and how far ahead (default 60 days) (both to confirm).
+- With no free hour the page asks the client to call. Joining the waitlist online comes later.
+
+### Booking
+- The visit goes straight into the calendar with status scheduled and source online; nobody has to
+  accept it (to confirm). All conflict rules apply and none can be overridden.
+- No hold while the client types (to confirm). If the hour is taken meanwhile, "Dowolna" tries the
+  next free person; otherwise the client chooses again and keeps what she typed. The error never
+  names a person or her hours.
+- One transaction saves the client, her consents, the visit and the confirmation. One phone check
+  makes one booking, so a double tap returns the same visit.
+- Limits per phone number: at most 2 open online visits and one of the same service in 7 days (to
+  confirm); the salon can change both.
+- The message for the salon is optional, up to 200 characters and folded. The page asks not to write
+  about health. It becomes the visit's note.
+
+### The client
+- She proves her phone with an SMS code the first time on a device. The device is then remembered for
+  6 months from the last visit to the page, with "Wyloguj". No password.
+- Same phone and same name (without case and Polish letters): the visit goes to her card. Same phone,
+  another name: a new card, and the duplicate search shows the pair to the salon. Several cards that
+  fit: the one with the latest visit.
+- The page never says whether a number is known, and changes nothing on an existing card except
+  consents.
+- `manage_clients` can block online booking for a client, with a reason. It counts for every card
+  with that phone. She sees "Umów tę wizytę telefonicznie", and only after the code.
+- Promotional SMS consent: unticked, optional, stored with the source online.
+- "Twoje wizyty" lists visits booked online from her number, not those booked in the salon, because
+  families share numbers.
+- She can cancel online until a set time before the start (default 24 h), later by phone (to
+  confirm). There is no moving: she cancels and books again (to confirm). It counts as cancelled by
+  the client, so the waitlist hint works as usual.
+- Under 18: the page says that a parent or guardian has to sign the form in the salon.
+
+### Messages and the salon
+- The confirmation goes at once, also in quiet hours, with the link to the visit. The reminder can use
+  the same `{link_wizyty}`.
+- The confirmation and the reminder of a visit booked online do not need a notification consent, only
+  no earlier refusal (a lawyer has to confirm). The page says which messages will come.
+- In the calendar the visit has a mark "online". "Nowe z internetu" lists new and cancelled online
+  visits that nobody has opened yet, for whoever sees everyone's visits.
+- Settings: Ustawienia › Rezerwacja online (`manage_settings`): on or off (default off), limits, logo,
+  colour, welcome text, terms and privacy notice. The page cannot be switched on without both texts.
+
+### Before the page opens
+- The app is deployed (#9), clients can no longer book in Beautymanago, the security test of the
+  public page is done, and a lawyer has checked the privacy notice, terms, data processing agreements
+  and the wording of the last button.
+- Later: photos of the staff, reviews written by clients in the app, several people in one booking, moving online, joining
+  the waitlist, add-ons, Google or Apple sign-in, deposits.
 
 ## Waitlist
 - Replaces the salon's paper notebook: a client who wants a taken time is written down, and the app

@@ -13,11 +13,10 @@ from django.utils import timezone
 
 from core.models import Tenant
 from finance.recurring import tenant_today
-from scheduling.models import WorkShift
 from staff.models import StaffMember, StaffService
 
+from .free_times import Part, load_schedule
 from .models import ContactResult, WaitlistEntry, WaitlistStatus
-from .rules import free_slots
 
 # "Sprawdź terminy": her first starts in the next days, at most one per person and day.
 SLOTS = 5
@@ -71,9 +70,14 @@ def matches(
     does = set(
         StaffService.objects.filter(staff_member=person).values_list("service_id", flat=True)
     )
-    waiting = entries.filter(
-        status=WaitlistStatus.WAITING, date_from__lte=day, date_to__gte=day
-    ).select_related("service__resource_type")
+    waiting = list(
+        entries.filter(
+            status=WaitlistStatus.WAITING, date_from__lte=day, date_to__gte=day
+        ).select_related("service")
+    )
+    if not waiting:
+        return []
+    schedule = load_schedule(tenant, [person], day, day, [entry.service for entry in waiting])
     # The free starts are worked out once for each service and length, not for each client.
     starts: dict[tuple[int, int], list[dt.datetime]] = {}
     found: list[Match] = []
@@ -86,7 +90,7 @@ def matches(
         minutes = entry_minutes(entry)
         key = (entry.service_id, minutes)
         if key not in starts:
-            starts[key] = free_slots(tenant, person, entry.service, day, minutes)
+            starts[key] = schedule.starts(person, day, [Part(entry.service, minutes)])
         length = dt.timedelta(minutes=minutes)
         fitting = [
             slot
@@ -127,26 +131,20 @@ def next_slots(entry: WaitlistEntry) -> list[Slot]:
         if chosen
         else people.filter(service_links__service=entry.service_id)
     )
-    # Only the days somebody works, so a free fortnight does not cost a search for each day.
-    shifts = (
-        WorkShift.objects.for_tenant(tenant)
-        .filter(staff_member__in=people, date__gte=first, date__lte=last)
-        .values_list("date", "staff_member")
-        .distinct()
-    )
-    by_day: dict[dt.date, set[int]] = {}
-    for day, member in shifts:
-        if not entry.weekdays or day.weekday() in entry.weekdays:
-            by_day.setdefault(day, set()).add(member)
-    members = {member.pk: member for member in people}
-    length = dt.timedelta(minutes=entry_minutes(entry))
+    members = list(people)
+    schedule = load_schedule(tenant, members, first, last, [entry.service])
+    part = Part(entry.service, entry_minutes(entry))
+    length = dt.timedelta(minutes=part.minutes)
     found: list[Slot] = []
-    for day in sorted(by_day):
+    for offset in range((last - first).days + 1):
+        day = first + dt.timedelta(days=offset)
+        if entry.weekdays and day.weekday() not in entry.weekdays:
+            continue
         of_day = []
-        for pk in by_day[day]:
-            for slot in free_slots(tenant, members[pk], entry.service, day, entry_minutes(entry)):
+        for member in members:
+            for slot in schedule.starts(member, day, [part]):
                 if slot > now and _suits(entry, slot, length, zone):
-                    of_day.append(Slot(members[pk], slot, slot + length))
+                    of_day.append(Slot(member, slot, slot + length))
                     break
         found += sorted(of_day, key=lambda slot: (slot.starts_at, slot.staff_member.position))
         if len(found) >= SLOTS:
