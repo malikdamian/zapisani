@@ -7844,9 +7844,9 @@ paths:
     post:
       operationId: services_bulk_create
       description: |-
-        Sets the VAT rate, the consent, the station type or the return interval of many
-        services: all of them or none (FIX-8). Items already sold keep the VAT they were sold
-        with.
+        Sets the VAT rate, the consent, the station type, the return interval or online
+        booking of many services: all of them or none (FIX-8). Items already sold keep the VAT
+        they were sold with.
       tags:
       - services
       requestBody:
@@ -18504,7 +18504,7 @@ components:
         is_online_bookable:
           type: boolean
           title: Available online
-          description: Stored now, used by online booking (Phase 2).
+          description: Clients can book it on the public page, if it has a length.
         requires_consent:
           type: boolean
           description: The client signs a consent form.
@@ -21625,7 +21625,7 @@ components:
         is_online_bookable:
           type: boolean
           title: Available online
-          description: Stored now, used by online booking (Phase 2).
+          description: Clients can book it on the public page, if it has a length.
         requires_consent:
           type: boolean
           description: The client signs a consent form.
@@ -21671,6 +21671,8 @@ components:
           minimum: 1
           nullable: true
           description: 'Null: the services have no return interval.'
+        is_online_bookable:
+          type: boolean
       required:
       - ids
     ServiceCategory:
@@ -21772,7 +21774,7 @@ components:
         is_online_bookable:
           type: boolean
           title: Available online
-          description: Stored now, used by online booking (Phase 2).
+          description: Clients can book it on the public page, if it has a length.
         requires_consent:
           type: boolean
           description: The client signs a consent form.

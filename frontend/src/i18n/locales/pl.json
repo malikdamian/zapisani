@@ -113,10 +113,80 @@
       "hours": "Godziny i dni wolne",
       "calendar": "Kalendarz",
       "checkout": "Rozliczenia i vouchery",
+      "online": "Rezerwacja online",
       "forms": "Karty zabiegów",
       "payrollRates": "Stawki płacowe",
       "team": "Zespół",
       "import": "Import"
+    }
+  },
+  "onlineSettings": {
+    "title": "Rezerwacja online",
+    "description": "Strona, na której klientki same umawiają wizyty. Wizyta trafia od razu do kalendarza.",
+    "enabled": "Klientki mogą rezerwować online",
+    "switchedOn": "Rezerwacja online jest włączona.",
+    "switchedOff": "Rezerwacja online jest wyłączona.",
+    "saved": "Zapisano ustawienia rezerwacji online.",
+    "fillIn": "Uzupełnij, żeby włączyć rezerwację",
+    "nothingToBook": "Na stronie nie ma teraz czego zarezerwować",
+    "missing": {
+      "terms": "Regulamin rezerwacji",
+      "privacy_notice": "Informacja o danych osobowych",
+      "services": "Co najmniej jedna usługa z czasem trwania, dostępna online",
+      "people": "Co najmniej jedna osoba z włączoną rezerwacją online",
+      "people_services": "Osoba dostępna online, która wykonuje usługę dostępną online"
+    },
+    "address": "Adres strony",
+    "addressOn": "Wyślij go klientkom albo dodaj na Instagramie i w wizytówce Google.",
+    "addressOff": "Strona zacznie działać po włączeniu rezerwacji.",
+    "copy": "Kopiuj",
+    "copied": "Skopiowano",
+    "logo": {
+      "title": "Logo",
+      "description": "Widoczne na górze strony. Plik JPG, PNG lub WebP, do 2 MB.",
+      "alt": "Logo salonu",
+      "add": "Dodaj logo",
+      "change": "Zmień logo",
+      "remove": "Usuń logo",
+      "tooBig": "Plik jest większy niż 2 MB.",
+      "wrongType": "Dodaj plik JPG, PNG lub WebP."
+    },
+    "limits": {
+      "title": "Zasady rezerwacji",
+      "description": "Co klientka może zrobić sama, bez telefonu do salonu.",
+      "hours": "godz.",
+      "days_one": "dzień",
+      "days_few": "dni",
+      "days_many": "dni",
+      "days_other": "dni",
+      "min_notice_hours": "Najpóźniej przed wizytą",
+      "min_notice_hours_hint": "0: także wolna godzina za chwilę.",
+      "max_days_ahead": "Jak daleko naprzód",
+      "max_days_ahead_hint": "Dalsze terminy są niewidoczne.",
+      "cancel_limit_hours": "Odwołanie online do",
+      "cancel_limit_hours_hint": "Tyle przed wizytą; później tylko telefonicznie.",
+      "max_open_visits": "Umówione wizyty na jeden numer",
+      "max_open_visits_hint": "Liczą się tylko przyszłe wizyty umówione online.",
+      "same_service_days": "Przerwa między wizytami z tą samą usługą",
+      "same_service_days_hint": "0: bez ograniczenia.",
+      "daily_sms_codes": "Kody SMS dziennie",
+      "daily_sms_codes_hint": "Każdy kod kosztuje jak zwykły SMS. Limit chroni przed nadużyciem."
+    },
+    "look": {
+      "title": "Wygląd",
+      "color": "Kolor salonu",
+      "colorHint": "Kolor przycisków i zaznaczeń.",
+      "colorInvalid": "Podaj kolor w formacie #RRGGBB.",
+      "colorLight": "Ten kolor jest za jasny: biały napis na przycisku będzie słabo widoczny. Wybierz ciemniejszy.",
+      "sample": "Umów wizytę",
+      "welcome": "Tekst powitalny",
+      "welcomeHint": "Krótko, np. o parkingu albo wejściu. Do 500 znaków."
+    },
+    "texts": {
+      "title": "Regulamin i dane osobowe",
+      "description": "Oba teksty są potrzebne, żeby włączyć rezerwację. Pokaż je prawnikowi, zanim strona ruszy.",
+      "terms": "Regulamin rezerwacji",
+      "privacyNotice": "Informacja o danych osobowych"
     }
   },
   "salon": {
@@ -367,6 +437,7 @@
       "empty": "Nie dodano jeszcze nikogo.",
       "noAccount": "Bez konta",
       "noBookings": "nie przyjmuje wizyt",
+      "online": "online",
       "servicesCount_one": "{{count}} usługa",
       "servicesCount_few": "{{count}} usługi",
       "servicesCount_many": "{{count}} usług",
@@ -447,7 +518,9 @@
         "colorInvalid": "Podaj kolor w formacie #RRGGBB.",
         "colorDark": "Ten kolor jest ciemny: ciemny tekst na kafelku wizyty będzie słabo widoczny.",
         "takesBookings": "Przyjmuje wizyty",
-        "takesBookingsHint": "Wyłącz dla osób, które pracują w salonie, ale nie mają klientek w kalendarzu."
+        "takesBookingsHint": "Wyłącz dla osób, które pracują w salonie, ale nie mają klientek w kalendarzu.",
+        "bookableOnline": "Rezerwacja online",
+        "bookableOnlineHint": "Klientki mogą wybrać tę osobę na stronie rezerwacji. Widzą imię i pierwszą literę nazwiska."
       },
       "notifications": {
         "saved": "Zapisano.",
@@ -1925,6 +1998,17 @@
       "done_other": "Zmieniono {{count}} klientki.",
       "campaign": "Wyślij promocję"
     },
+    "onlineBlock": {
+      "title": "Rezerwacja online zablokowana",
+      "block": "Zablokuj rezerwację online",
+      "unblock": "Odblokuj",
+      "explain": "Blokada działa dla każdej karty z tym numerem telefonu. Klientka zobaczy prośbę o telefon do salonu, bez powodu. W salonie nadal można ją umówić.",
+      "reason": "Powód",
+      "reasonHint": "Widzi go tylko zespół. Będzie w kopii danych, jeśli klientka o nią poprosi.",
+      "submit": "Zablokuj",
+      "blocked": "Zablokowano rezerwację online.",
+      "unblocked": "Odblokowano rezerwację online."
+    },
     "genders": {
       "female": "Kobieta",
       "male": "Mężczyzna",
@@ -2467,6 +2551,10 @@
       "weeks_other": "{{count}} tygodnia",
       "yes": "Tak",
       "no": "Nie",
+      "withoutLength_one": "{{count}} usługa nie ma czasu, więc klientki nie zobaczą jej na stronie.",
+      "withoutLength_few": "{{count}} usługi nie mają czasu, więc klientki nie zobaczą ich na stronie.",
+      "withoutLength_many": "{{count}} usług nie ma czasu, więc klientki nie zobaczą ich na stronie.",
+      "withoutLength_other": "{{count}} usługi nie mają czasu, więc klientki nie zobaczą ich na stronie.",
       "submit_one": "Zmień {{count}} usługę",
       "submit_few": "Zmień {{count}} usługi",
       "submit_many": "Zmień {{count}} usług",
@@ -2487,13 +2575,20 @@
     "staffCount_many": "{{count}} osób",
     "staffCount_other": "{{count}} osoby",
     "nobody": "nikt nie wykonuje",
+    "onlineNoLength": "online: brak czasu",
+    "onlineFilter": {
+      "label": "Rezerwacja online",
+      "all": "Wszystkie usługi",
+      "yes": "Dostępne online",
+      "no": "Niedostępne online",
+      "none": "Żadna usługa nie pasuje do filtra."
+    },
     "columns": {
       "name": "Usługa",
       "duration": "Czas",
       "price": "Cena",
       "station": "Stanowisko",
-      "staff": "Wykonuje",
-      "online": "Online"
+      "staff": "Wykonuje"
     },
     "categoryForm": {
       "newTitle": "Nowa kategoria",
@@ -2530,6 +2625,7 @@
       "noStation": "Bez stanowiska",
       "description": "Opis",
       "online": "Dostępna w rezerwacji online",
+      "onlineNoLength": "Podaj czas usługi. Bez niego klientka nie zobaczy jej na stronie rezerwacji.",
       "consent": "Wymaga zgody klienta",
       "returnWeeks": "Kolejna wizyta po (tygodnie)",
       "returnWeeksHint": "Aplikacja podpowie wtedy termin następnej wizyty. Puste: bez podpowiedzi.",

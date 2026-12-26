@@ -29,4 +29,5 @@ export interface ServiceBulkRequest {
    * @nullable
    */
   return_weeks?: number | null
+  is_online_bookable?: boolean
 }

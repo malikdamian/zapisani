@@ -10,6 +10,7 @@ import {
   Group,
   Loader,
   Paper,
+  Select,
   Stack,
   Switch,
   Table,
@@ -48,7 +49,14 @@ import { consentGap } from '../forms/forms'
 import { ArchiveCategoryModal } from './ArchiveCategoryModal'
 import { CategoryNameModal } from './CategoryNameModal'
 import { CategoryHistoryDrawer, ServiceHistoryDrawer } from './HistoryDrawers'
-import { selectedServices, serviceStaff, shownCategories, toggleAll } from './priceList'
+import {
+  ONLINE_FILTERS,
+  type OnlineFilter,
+  selectedServices,
+  serviceStaff,
+  shownCategories,
+  toggleAll,
+} from './priceList'
 import { useRefreshPriceList } from './queries'
 import { ServiceBulkBar } from './ServiceBulkBar'
 import { ServiceModal } from './ServiceModal'
@@ -81,6 +89,7 @@ export function PriceListPage() {
   const staff = useStaffMembersList()
   const refresh = useRefreshPriceList()
   const [search, setSearch] = useState('')
+  const [online, setOnline] = useState<OnlineFilter>('all')
   const [showArchived, setShowArchived] = useState(false)
   const [reordering, setReordering] = useState(false)
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set())
@@ -132,12 +141,13 @@ export function PriceListPage() {
     })
 
   const all = categories.data ?? []
-  const shown = shownCategories(all, search, showArchived)
+  const shown = shownCategories(all, search, showArchived, online)
   const types = stationTypes.data ?? []
   const stationNames = new Map(types.map((type) => [type.id, type.name]))
   // Undefined until the people load, so no service is flagged too early.
   const peopleNames = staff.data ? serviceStaff(staff.data) : undefined
   const searching = search.trim() !== ''
+  const filtering = searching || online !== 'all'
   const selected = selectedServices(all, ticked, showArchived)
   const selection: Selection | undefined =
     canManage && !reordering
@@ -160,6 +170,17 @@ export function PriceListPage() {
             style={{ flex: '1 1 16rem', maxWidth: '24rem' }}
           />
           <Group>
+            <Select
+              aria-label={t('services.onlineFilter.label')}
+              data={ONLINE_FILTERS.map((value) => ({
+                value,
+                label: t(`services.onlineFilter.${value}`),
+              }))}
+              value={online}
+              onChange={(value) => setOnline((value ?? 'all') as OnlineFilter)}
+              allowDeselect={false}
+              w={210}
+            />
             <Switch
               label={t('services.showArchived')}
               checked={showArchived}
@@ -204,9 +225,11 @@ export function PriceListPage() {
             <Text c="dimmed">
               {searching
                 ? t('services.noMatches', { search: search.trim() })
-                : canManage
-                  ? t('services.empty')
-                  : t('services.emptyReadOnly')}
+                : filtering
+                  ? t('services.onlineFilter.none')
+                  : canManage
+                    ? t('services.empty')
+                    : t('services.emptyReadOnly')}
             </Text>
           </Paper>
         )}
@@ -225,7 +248,7 @@ export function PriceListPage() {
             categories={all}
             stationNames={stationNames}
             staffNames={peopleNames}
-            expanded={searching || !collapsed.has(category.id)}
+            expanded={filtering || !collapsed.has(category.id)}
             onToggle={() => toggle(category)}
             canManage={canManage}
             selection={selection}
@@ -495,6 +518,11 @@ function ServiceName({ service }: { service: Service }) {
       {service.is_archived && (
         <Badge color="gray" variant="light" size="sm">
           {t('services.archived')}
+        </Badge>
+      )}
+      {service.is_online_bookable && !service.duration_minutes && !service.is_archived && (
+        <Badge color="orange" variant="light" size="sm" style={{ flexShrink: 0 }}>
+          {t('services.onlineNoLength')}
         </Badge>
       )}
       {gap && (

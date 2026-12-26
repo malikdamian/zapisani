@@ -5,6 +5,7 @@ export const settingsTabs = {
   hours: { path: '/settings/hours', anyOf: ['manage_settings'] },
   calendar: { path: '/settings/calendar', anyOf: ['manage_settings'] },
   checkout: { path: '/settings/checkout', anyOf: ['manage_settings'] },
+  online: { path: '/settings/online', anyOf: ['manage_settings'] },
   forms: { path: '/settings/forms', anyOf: ['manage_settings', 'remove_client_data'] },
   // Only for people who may see Wynagrodzenia too.
   payrollRates: {

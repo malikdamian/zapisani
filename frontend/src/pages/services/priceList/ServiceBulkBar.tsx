@@ -27,11 +27,13 @@ const NOTHING: BulkChoice = {
   consent: UNCHANGED,
   station: UNCHANGED,
   returnWeeks: UNCHANGED,
+  online: UNCHANGED,
 }
 
 const WEEKS = Array.from({ length: MAX_RETURN_WEEKS }, (_, index) => index + 1)
 
-/** One change of VAT, consent, station type or return interval for the selected services (FIX-8). */
+/** One change of VAT, consent, station type, return interval or online booking for the selected
+ * services (FIX-8, ONL-3). */
 export function ServiceBulkBar({ selected, stationTypes, onClear }: Props) {
   const { t } = useTranslation()
   const refresh = useRefreshPriceList()
@@ -40,6 +42,7 @@ export function ServiceBulkBar({ selected, stationTypes, onClear }: Props) {
   const [error, setError] = useState<string>()
   const save = useServicesBulkCreate({ mutation: { meta: { errorHandledInline: true } } })
   const count = selected.length
+  const withoutLength = selected.filter((service) => !service.duration_minutes).length
   const changes = bulkChanges(choice)
   const unchanged = { value: UNCHANGED, label: t('services.bulk.unchanged') }
   const choose = (field: keyof BulkChoice) => (value: string | null) =>
@@ -145,6 +148,22 @@ export function ServiceBulkBar({ selected, stationTypes, onClear }: Props) {
             allowDeselect={false}
             searchable
           />
+          <Select
+            label={t('services.form.online')}
+            data={[
+              unchanged,
+              { value: 'yes', label: t('services.bulk.yes') },
+              { value: 'no', label: t('services.bulk.no') },
+            ]}
+            value={choice.online}
+            onChange={choose('online')}
+            allowDeselect={false}
+          />
+          {choice.online === 'yes' && withoutLength > 0 && (
+            <Text size="sm" c="orange.8">
+              {t('services.bulk.withoutLength', { count: withoutLength })}
+            </Text>
+          )}
           {error && <Alert color="red">{error}</Alert>}
           <Group justify="flex-end">
             <Button variant="default" onClick={() => setOpened(false)}>

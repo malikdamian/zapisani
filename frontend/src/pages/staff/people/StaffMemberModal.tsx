@@ -122,6 +122,7 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
             t('staff.people.form.colorInvalid'),
           ),
         takes_bookings: z.boolean(),
+        bookable_online: z.boolean(),
         invite: z.boolean(),
         invite_email: z.string().trim(),
         invite_role: z.enum(InvitableRoleEnum),
@@ -145,6 +146,7 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
       membership: person?.membership ? String(person.membership) : null,
       color: person?.color ?? '',
       takes_bookings: person?.takes_bookings ?? true,
+      bookable_online: person?.bookable_online ?? false,
       invite: false,
       invite_email: '',
       invite_role: InvitableRoleEnum.staff as InvitableRoleEnum,
@@ -202,6 +204,7 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
       // Empty for a new person: the backend gives the next colour of the palette.
       ...(values.color ? { color: values.color.toUpperCase() } : {}),
       takes_bookings: values.takes_bookings,
+      bookable_online: values.bookable_online,
       services: [...services],
       ...(stationTypes.data ? { stations: [...chosenStations] } : {}),
     }
@@ -210,6 +213,7 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
   }
   const { errors } = form.formState
   const color = useWatch({ control: form.control, name: 'color' })
+  const takesBookings = useWatch({ control: form.control, name: 'takes_bookings' })
   const serviceCount = tree.reduce((sum, item) => sum + tickedCount(item.services, services), 0)
 
   return (
@@ -337,6 +341,19 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
                     label={t('staff.people.form.takesBookings')}
                     description={t('staff.people.form.takesBookingsHint')}
                     checked={field.value}
+                    onChange={(event) => field.onChange(event.currentTarget.checked)}
+                  />
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="bookable_online"
+                render={({ field }) => (
+                  <Switch
+                    label={t('staff.people.form.bookableOnline')}
+                    description={t('staff.people.form.bookableOnlineHint')}
+                    checked={field.value && takesBookings}
+                    disabled={!takesBookings}
                     onChange={(event) => field.onChange(event.currentTarget.checked)}
                   />
                 )}
