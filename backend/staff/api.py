@@ -38,7 +38,7 @@ from services.models import Resource, Service
 
 from . import profile
 from .models import StaffMember
-from .photos import WrongPhoto, square_photo
+from .photos import square_photo
 
 
 class StaffInvitationSerializer(serializers.Serializer[None]):
@@ -252,10 +252,7 @@ class StaffPhotoSerializer(serializers.Serializer[None]):
     file = serializers.FileField(help_text="JPEG, PNG or WebP, up to 2 MB.")
 
     def validate_file(self, file: File[bytes]) -> File[bytes]:
-        try:
-            return square_photo(file)
-        except WrongPhoto as error:
-            raise serializers.ValidationError(str(error)) from error
+        return square_photo(file)
 
 
 class ReadsOwnRow(BasePermission):

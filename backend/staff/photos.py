@@ -2,6 +2,7 @@
 
 from io import BytesIO
 
+from django.core.exceptions import ValidationError
 from django.core.files import File
 from django.core.files.base import ContentFile
 from django.utils.translation import gettext as _
@@ -17,10 +18,6 @@ MAX_PIXELS = 25_000_000
 SIDE = 480
 
 
-class WrongPhoto(Exception):
-    """The message says what is wrong with the file."""
-
-
 def square_photo(file: File[bytes]) -> ContentFile[bytes]:
     """A new JPEG: upright, square and small.
 
@@ -28,16 +25,16 @@ def square_photo(file: File[bytes]) -> ContentFile[bytes]:
     time, the camera, comments or bytes added after the picture.
     """
     if (file.size or 0) > MAX_PHOTO_SIZE:
-        raise WrongPhoto(_("The file is larger than 2 MB."))
+        raise ValidationError(_("The file is larger than 2 MB."))
     if detect_file_type(file) not in (JPEG, PNG, WEBP):
-        raise WrongPhoto(_("Add a JPEG, PNG or WebP file."))
+        raise ValidationError(_("Add a JPEG, PNG or WebP file."))
     try:
         with Image.open(file, formats=["JPEG", "PNG", "WEBP"]) as image:
             if image.width * image.height > MAX_PIXELS:
-                raise WrongPhoto(_("The photo has too many pixels. Choose a smaller one."))
+                raise ValidationError(_("The photo has too many pixels. Choose a smaller one."))
             upright = ImageOps.exif_transpose(image).convert("RGBA")
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
-        raise WrongPhoto(_("The photo could not be read. Choose another one.")) from error
+        raise ValidationError(_("The photo could not be read. Choose another one.")) from error
     side = min(SIDE, *upright.size)
     square = ImageOps.fit(upright, (side, side), Image.Resampling.LANCZOS)
     photo = Image.new("RGB", square.size, "white")
