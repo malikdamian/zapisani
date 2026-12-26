@@ -1,5 +1,7 @@
-import { Anchor, Box, Text } from '@mantine/core'
+import { Anchor, Box, Group, Text } from '@mantine/core'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { formatPhone } from '../../src/lib/format'
 import { getOnlineLogoRetrieveUrl } from '../api/generated/endpoints'
@@ -14,7 +16,7 @@ function initials(name: string): string {
     .join('')
 }
 
-export function SalonHeader() {
+export function SalonHeader({ action }: { action?: ReactNode }) {
   const { t } = useTranslation()
   const { slug, salon } = useSalon()
   return (
@@ -32,9 +34,20 @@ export function SalonHeader() {
           )}
         </Box>
         <Box style={{ flex: 1, minWidth: 0 }}>
-          <Text fw={700} fz={18} lh={1.35}>
-            {salon.name}
-          </Text>
+          <Group justify="space-between" wrap="nowrap" gap={12}>
+            <Text fw={700} fz={18} lh={1.35}>
+              {salon.name}
+            </Text>
+            <Box className={classes.headerAction}>
+              {action === undefined ? (
+                <Link className={classes.textButton} to={`/${slug}/visits`}>
+                  {t('visits.title')}
+                </Link>
+              ) : (
+                action
+              )}
+            </Box>
+          </Group>
           {salon.address && (
             <Text size="sm" lh={1.35}>
               {salon.address}

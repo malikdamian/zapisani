@@ -20,6 +20,13 @@
   margin: 0 auto;
 }
 
+.headerAction {
+  /* 44 px to touch, but the row is only as high as the name. */
+  margin: -10px 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
 .logo {
   display: grid;
   flex: none;
@@ -263,6 +270,7 @@
 
 .textButton {
   display: flex;
+  text-decoration: none;
   align-items: center;
   gap: 6px;
   min-height: 44px;

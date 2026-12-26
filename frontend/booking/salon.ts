@@ -1,7 +1,7 @@
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router'
 
-import type { OnlineSalon } from './api/generated/model'
-import { type Choice, readChoice, writeChoice } from './choice'
+import type { OnlineSalon, OnlineVisit } from './api/generated/model'
+import { allServices, type Choice, readChoice, writeChoice } from './choice'
 import type { Draft } from './draft'
 
 export type SalonContext = {
@@ -51,6 +51,13 @@ export function useGoTo(): (step: Step) => void {
   const navigate = useNavigate()
   const link = useStepLink()
   return (step) => void navigate(link(step))
+}
+
+/** The hours for the same services, or the list when the salon no longer offers them all. */
+export function bookAgainLink(slug: string, salon: OnlineSalon, visit: OnlineVisit): string {
+  const offered = new Set(allServices(salon).map((service) => service.id))
+  const ids = visit.services.map((service) => service.id)
+  return ids.every((id) => offered.has(id)) ? `/${slug}/time?services=${ids}` : `/${slug}`
 }
 
 export function phoneLink(phone: string): string {
