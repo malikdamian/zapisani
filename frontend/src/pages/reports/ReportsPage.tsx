@@ -348,11 +348,20 @@ function EmptyReport({
   const other =
     month && shiftPeriod(month, query.period, 0) !== shiftPeriod(query.date, query.period, 0)
   return (
-    <Paper withBorder p="xl">
+    <Paper withBorder p={{ base: 'md', sm: 'xl' }}>
       <Stack align="center" gap="sm">
         <Text c="dimmed">{t('reports.empty')}</Text>
         {other && (
-          <Button variant="default" onClick={() => onQuery({ period: 'month', date: month })}>
+          <Button
+            variant="default"
+            // The text takes two lines on a phone.
+            h="auto"
+            mih={36}
+            py={6}
+            maw="100%"
+            styles={{ label: { whiteSpace: 'normal', lineHeight: 1.3 } }}
+            onClick={() => onQuery({ period: 'month', date: month })}
+          >
             {t('reports.lastMonth', { month: formatMonth(month.slice(0, 7)) })}
           </Button>
         )}
