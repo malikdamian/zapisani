@@ -689,6 +689,25 @@ def test_cancelling_online_ends_before_the_visit(shop, book, monkeypatch):
     assert Booking.objects.get().status == BookingStatus.SCHEDULED
 
 
+def test_a_cancelled_hour_is_free_again_on_the_page(shop, book):
+    query = {
+        "services": shop.manicure.pk,
+        "person": shop.ania.pk,
+        "date": NEXT_WEEK.isoformat(),
+        "days": 1,
+    }
+
+    def is_free() -> bool:
+        day = APIClient().get(url("times"), query).json()["days"][0]
+        return at(12, date=NEXT_WEEK) in [dt.datetime.fromisoformat(time) for time in day["times"]]
+
+    assert is_free()
+    key = book(person=shop.ania.pk).json()["key"]
+    assert not is_free()
+    APIClient().post(url("visit-cancel"), headers={"Visit-Key": key})
+    assert is_free()
+
+
 def test_a_deleted_visit_has_no_link(shop, book):
     header = {"Visit-Key": book().json()["key"]}
     Booking.objects.update(status=BookingStatus.DELETED)

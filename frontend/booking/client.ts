@@ -58,11 +58,12 @@ export function useAction() {
   return { run, isRunning, error, setError }
 }
 
+export type Action = ReturnType<typeof useAction>
+
 /** The person check and the SMS with a code. */
 export function useSendCode(getToken: () => Promise<string>) {
   const { t } = useTranslation()
   const { slug, updateDraft } = useSalon()
-  const goTo = useGoTo()
   return async (phone: string) => {
     let token: string
     try {
@@ -70,17 +71,8 @@ export function useSendCode(getToken: () => Promise<string>) {
     } catch {
       throw new ApiError(0, { detail: t('errors.personCheck') })
     }
-    try {
-      const { id } = await onlinePhoneCheckCreate(slug, { phone, turnstile_token: token })
-      updateDraft({ check: { id, phone, sentAt: Date.now() } })
-    } catch (error) {
-      const refusal = refusalOf(error)
-      if (refusal?.code !== 'daily_limit' && refusal?.code !== 'phone_limit') throw error
-      updateDraft({ refusal })
-      goTo('call')
-      return false
-    }
-    return true
+    const { id } = await onlinePhoneCheckCreate(slug, { phone, turnstile_token: token })
+    updateDraft({ check: { id, phone, sentAt: Date.now() } })
   }
 }
 

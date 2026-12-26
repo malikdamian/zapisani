@@ -16,7 +16,7 @@ import { Navigate } from 'react-router'
 
 import { formatPhone } from '../../src/lib/format'
 import { onlineLogoutCreate } from '../api/generated/endpoints'
-import { useAction, useBook, useRememberedClient, useSendCode } from '../client'
+import { refusalOf, useAction, useBook, useRememberedClient, useSendCode } from '../client'
 import { ChosenVisit } from '../components/ChosenVisit'
 import { Notice } from '../components/Notice'
 import { StepPage } from '../components/StepPage'
@@ -28,6 +28,8 @@ import { useSummary } from '../summary'
 import { usePersonCheck } from '../turnstile'
 
 const FORM = 'details'
+/** Without a code the visit can only be booked by phone. */
+const NO_CODES = ['daily_limit', 'phone_limit']
 
 export function DetailsStep() {
   const { t } = useTranslation()
@@ -67,7 +69,15 @@ export function DetailsStep() {
         await book({ firstName: client.first_name, lastName: client.last_name })
       } else if (client.phone) {
         await book(draft)
-      } else if (await sendCode(phone)) {
+      } else {
+        try {
+          await sendCode(phone)
+        } catch (error) {
+          const refusal = refusalOf(error)
+          if (!refusal || !NO_CODES.includes(refusal.code)) throw error
+          updateDraft({ refusal })
+          return goTo('call')
+        }
         goTo('code')
       }
     })

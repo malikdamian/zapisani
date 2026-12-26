@@ -126,5 +126,33 @@
     "terms": "Regulamin",
     "privacy_notice": "Informacja o danych",
     "back": "Wróć do rezerwacji"
+  },
+  "visits": {
+    "title": "Twoje wizyty",
+    "login": "Podaj numer, z którego umawiasz się przez internet. Wyślemy kod SMS.",
+    "show": "Pokaż wizyty",
+    "empty": "Nie masz teraz żadnej wizyty umówionej przez internet.",
+    "cancel": "Odwołaj wizytę",
+    "earlier": "Wcześniejsze",
+    "again": "Umów ponownie",
+    "which": "Widzisz tu wizyty umówione przez internet z numeru {{phone}}. O pozostałe zapytaj w salonie.",
+    "new": "Umów nową wizytę",
+    "logout": "Wyloguj",
+    "loggedOutTitle": "Wylogowano",
+    "loggedOut": "Ten telefon już Cię nie pamięta. Żeby zobaczyć swoje wizyty, podaj numer i kod z SMS-a.",
+    "bookFirst": "Umów wizytę"
+  },
+  "visit": {
+    "title": "Twoja wizyta",
+    "askTitle": "Odwołać tę wizytę?",
+    "ask": "Termin od razu zwolni się dla innych osób.",
+    "yes": "Tak, odwołaj",
+    "no": "Zostaw wizytę",
+    "cancelledTitle": "Wizyta odwołana",
+    "cancelledNow": "Zwolniliśmy termin: {{when}}. Dziękujemy, że dajesz znać wcześniej.",
+    "cancelled": "Ta wizyta jest już odwołana: {{when}}.",
+    "anotherTime": "Wybierz inny termin",
+    "endedTitle": "Ten link już nie działa",
+    "ended": "Wizyta już się odbyła albo salon ją usunął. Możesz umówić się na nową."
   }
 }

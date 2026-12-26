@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BookVisitRequest, OnlineClient } from './api/generated/model'
 import { salonApi } from './testApi'
+import { setUpTurnstile, turnstile } from './testTurnstile'
 import {
   address,
   button,
@@ -77,36 +78,12 @@ function bookingApi(url: string, options?: RequestInit): Response {
   return salonApi(url)
 }
 
-/** One object for all tests: the page loads Cloudflare's script once. */
-const turnstile = {
-  fails: false,
-  answer: (() => undefined) as () => void,
-  render: (
-    _box: HTMLElement,
-    options: { callback: (token: string) => void; 'error-callback': () => boolean },
-  ) => {
-    turnstile.answer = () =>
-      turnstile.fails ? options['error-callback']() : options.callback(`token-${api.codes + 1}`)
-    return 'widget'
-  },
-  execute: () => turnstile.answer(),
-  reset: () => undefined,
-  remove: () => undefined,
-}
-
 setUpPage(bookingApi)
+setUpTurnstile()
 
 beforeEach(() => {
   Object.assign(api, { me: NOBODY, booked: [], refusals: [], codes: 0 })
-  document.cookie = 'csrftoken=abc'
-  turnstile.fails = false
-  vi.stubGlobal('turnstile', turnstile)
-  // jsdom loads no scripts, so the tag only says that it is ready.
-  vi.spyOn(document.head, 'append').mockImplementation((script) => {
-    setTimeout(() => (script as HTMLScriptElement).onload?.(new Event('load')))
-  })
 })
-afterEach(() => vi.restoreAllMocks())
 
 const sent = (path: string) =>
   fetchMock.mock.calls

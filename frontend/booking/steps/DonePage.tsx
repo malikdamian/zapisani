@@ -1,18 +1,9 @@
 import { Box, Button, Paper, SimpleGrid, Skeleton, Text, ThemeIcon } from '@mantine/core'
 import { IconCheck } from '@tabler/icons-react'
-import dayjs from 'dayjs'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useLocation } from 'react-router'
 
-import {
-  formatDayHeading,
-  formatHour,
-  formatLongDuration,
-  formatPhone,
-  formatPrice,
-  isoDay,
-  today,
-} from '../../src/lib/format'
+import { formatPhone } from '../../src/lib/format'
 import { useOnlineVisitRetrieve } from '../api/generated/endpoints'
 import { calendarFile, saveFile } from '../calendarFile'
 import { ChosenVisit } from '../components/ChosenVisit'
@@ -20,11 +11,13 @@ import { LoadError } from '../components/Message'
 import { StepPage } from '../components/StepPage'
 import classes from '../page.module.css'
 import { useSalon, visitQueryKey } from '../salon'
+import { useVisitText } from '../visitText'
 
 /** The key of the visit is after "#", so a reload shows it again and no server sees it. */
 export function DonePage() {
   const { t } = useTranslation()
   const { slug, salon } = useSalon()
+  const text = useVisitText()
   const key = useLocation().hash.slice(1)
   const {
     data: visit,
@@ -44,16 +37,14 @@ export function DonePage() {
     )
   }
 
-  const names = visit.services.map((service) => service.name).join(' + ')
-  const minutes = dayjs(visit.ends_at).diff(visit.starts_at, 'minute')
-  const price = formatPrice(visit.price)
+  const visitText = text(visit)
   const saveToCalendar = () =>
     saveFile(
       calendarFile({
         id: visit.key,
         start: visit.starts_at,
         end: visit.ends_at,
-        title: t('done.calendarTitle', { services: names, salon: salon.name }),
+        title: t('done.calendarTitle', { services: visitText.names, salon: salon.name }),
         place: salon.address,
         text: salon.phone ? t('done.calendarText', { phone: formatPhone(salon.phone) }) : '',
       }),
@@ -64,18 +55,7 @@ export function DonePage() {
   return (
     <StepPage title={t('done.title')} icon={<DoneIcon />}>
       <Text>{t('done.text')}</Text>
-      <ChosenVisit
-        when={t('summary.when', {
-          day: formatDayHeading(isoDay(visit.starts_at), today()),
-          time: formatHour(visit.starts_at),
-        })}
-        names={names}
-        details={[
-          ...visit.people,
-          formatLongDuration(minutes),
-          visit.price_max ? t('summary.from', { price }) : price,
-        ]}
-      />
+      <ChosenVisit {...visitText} />
       <Paper withBorder p="md" radius={16}>
         <Text fw={700}>{salon.name}</Text>
         {salon.address && <Text>{salon.address}</Text>}
