@@ -41,6 +41,11 @@ def search_text(*parts: str) -> str:
     return fold(" ".join(part for part in parts if part))
 
 
+def phone_digits(query: str) -> str:
+    """The digits of a query that is only a (part of a) phone number, otherwise ""."""
+    return re.sub(r"\D", "", query) if _PHONE_QUERY.fullmatch(query.strip()) else ""
+
+
 def search[M: Model](queryset: QuerySet[M], query: str) -> QuerySet[M]:
     """Clients whose name, e-mail or phone matches every word of the query.
 

@@ -121,6 +121,7 @@ REST_FRAMEWORK = {
         "set_password": "20/hour",
         # Per IP address; phones in one mobile network can share an address.
         "online_page": "120/min",
+        "online_code": "20/hour",
     },
     # How many proxies in front of the app add the client's address to X-Forwarded-For. With 0 the
     # header is ignored, because anybody can send it.
@@ -253,6 +254,11 @@ SMSAPI_TOKEN = env("SMSAPI_TOKEN", default="")
 # Part of the delivery-report URL given to SMSAPI; without it no reports are asked for.
 SMSAPI_REPORT_SECRET = env("SMSAPI_REPORT_SECRET", default="")
 
+# Cloudflare Turnstile checks that a person asks for a booking code (ADR 017). The defaults are
+# Cloudflare's public test keys, which let everybody through; ``prod.py`` has no default.
+TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY", default="1x00000000000000000000AA")
+TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="1x0000000000000000000000000000000AA")
+
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
 CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_ALWAYS_EAGER = False
@@ -265,5 +271,9 @@ CELERY_BEAT_SCHEDULE: dict[str, Any] = {
     "run-message-outbox": {
         "task": "messaging.tasks.run_message_outbox",
         "schedule": crontab(minute="*/5"),
+    },
+    "delete-old-phone-checks": {
+        "task": "online.tasks.delete_old_phone_checks",
+        "schedule": crontab(hour=3, minute=30),
     },
 }

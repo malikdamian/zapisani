@@ -329,6 +329,8 @@ def claim_due_messages(now: dt.datetime, limit: int = BATCH_SIZE) -> list[Messag
 def check_before_sending(message: Message, now: dt.datetime) -> tuple[str, str] | None:
     """Why the message must not go now: (status, reason), or ``None`` when it may go."""
     booking = message.booking
+    # Only a code has no client, and a code never waits in the outbox.
+    assert message.client is not None
     if booking is not None and message.kind == MessageKind.REMINDER:
         if not messaging_settings(message.tenant).reminders_enabled:
             return MessageStatus.CANCELLED, _("Reminders are turned off.")

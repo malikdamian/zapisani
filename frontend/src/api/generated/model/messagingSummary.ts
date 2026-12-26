@@ -20,6 +20,8 @@ export interface MessagingSummary {
   /** E-mails that went this month. */
   emails: number
   failed_today: number
+  /** Online booking sent its codes for today, so its page asks clients to call. */
+  booking_codes_used_up: boolean
   /**
    * test: messages are only logged (console provider).
    *

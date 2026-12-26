@@ -46,6 +46,142 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/public/{salon}/logout/:
+    post:
+      operationId: online_logout_create
+      description: Finds the salon by its slug. An unknown, inactive or switched-off
+        one is the same 404.
+      parameters:
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - logout
+      security:
+      - {}
+      responses:
+        '204':
+          description: No response body
+  /api/public/{salon}/me/:
+    get:
+      operationId: online_me_retrieve
+      description: Who this browser is remembered as; the six months start again.
+      parameters:
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineClient'
+          description: ''
+  /api/public/{salon}/phone-checks/:
+    post:
+      operationId: online_phone_check_create
+      description: Sends a code. The answer is the same for a known, an unknown and
+        a blocked number.
+      parameters:
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - phone-checks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhoneCheckInputRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PhoneCheckInputRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PhoneCheckInputRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneCheck'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneRefusal'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneRefusal'
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneRefusal'
+          description: ''
+  /api/public/{salon}/phone-checks/{check_id}/confirm/:
+    post:
+      operationId: online_phone_check_confirm
+      description: A right code gives this browser a cookie that proves the phone.
+      parameters:
+      - in: path
+        name: check_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - phone-checks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmCodeRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ConfirmCodeRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ConfirmCodeRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineClient'
+          description: ''
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhoneRefusal'
+          description: ''
   /api/public/{salon}/times/:
     get:
       operationId: online_times_retrieve
@@ -97,6 +233,35 @@ paths:
           description: ''
 components:
   schemas:
+    CodeEnum:
+      enum:
+      - phone_limit
+      - daily_limit
+      - not_sent
+      - wrong_code
+      - code_ended
+      - not_a_person
+      type: string
+      description: |-
+        * `phone_limit` - phone_limit
+        * `daily_limit` - daily_limit
+        * `not_sent` - not_sent
+        * `wrong_code` - wrong_code
+        * `code_ended` - code_ended
+        * `not_a_person` - not_a_person
+    ConfirmCodeRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          pattern: ^[0-9]{6}$
+        remember:
+          type: boolean
+          default: false
+          description: For six months; otherwise until the browser is closed.
+      required:
+      - code
     OnlineCategory:
       type: object
       properties:
@@ -112,6 +277,21 @@ components:
       - id
       - name
       - services
+    OnlineClient:
+      type: object
+      properties:
+        phone:
+          type: string
+          description: 'E.164. Empty: this browser proved no phone.'
+        first_name:
+          type: string
+          description: Empty until she books from this browser.
+        last_name:
+          type: string
+      required:
+      - first_name
+      - last_name
+      - phone
     OnlineDay:
       type: object
       properties:
@@ -199,6 +379,9 @@ components:
         cancel_limit_hours:
           type: integer
           description: How long before a visit it can still be cancelled online.
+        turnstile_site_key:
+          type: string
+          description: For the check that a person asks for a code.
         categories:
           type: array
           items:
@@ -220,6 +403,7 @@ components:
       - privacy_notice
       - review_link
       - terms
+      - turnstile_site_key
       - welcome_text
     OnlineService:
       type: object
@@ -278,3 +462,40 @@ components:
       - first_date
       - last_date
       - people
+    PhoneCheck:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - id
+    PhoneCheckInputRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          minLength: 1
+          description: A Polish number.
+          maxLength: 30
+        turnstile_token:
+          type: string
+          minLength: 1
+          maxLength: 2048
+      required:
+      - phone
+      - turnstile_token
+    PhoneRefusal:
+      type: object
+      properties:
+        detail:
+          type: string
+        code:
+          $ref: '#/components/schemas/CodeEnum'
+      required:
+      - code
+      - detail

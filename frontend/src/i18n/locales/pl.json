@@ -3836,6 +3836,7 @@
     "sendNowDone": "Podziękowanie wyjdzie w ciągu kilku minut.",
     "skipDone": "Podziękowanie pominięte.",
     "kinds": {
+      "phone_code": "Kod do rezerwacji",
       "reminder": "Przypomnienie",
       "after_visit": "Podziękowanie",
       "moved": "Zmiana terminu",
@@ -3939,6 +3940,7 @@
       "attention": "Wymaga uwagi",
       "attentionDetail": "niewysłane dziś"
     },
+    "codesUsedUp": "Rezerwacja online wysłała dziś już wszystkie kody SMS, więc nowe klientki widzą prośbę o telefon. Limit możesz zmienić w Ustawieniach, w sekcji Rezerwacja online.",
     "lowBalance_one": "Na koncie SMSAPI zostało już tylko na ok. {{count}} SMS. Doładuj konto, żeby przypomnienia nie przestały wychodzić.",
     "lowBalance_few": "Na koncie SMSAPI zostało już tylko na ok. {{count}} SMS. Doładuj konto, żeby przypomnienia nie przestały wychodzić.",
     "lowBalance_many": "Na koncie SMSAPI zostało już tylko na ok. {{count}} SMS. Doładuj konto, żeby przypomnienia nie przestały wychodzić.",
