@@ -1608,7 +1608,10 @@
         "cost": "Koszt salonu"
       },
       "note": "Stawki ZUS i podatku są w Ustawieniach › Stawki płacowe i trzeba je sprawdzić z księgową. Po zatwierdzeniu każda osoba trafia do kosztów pracowników w Finansach: do wypłaty, ZUS i podatek osobno.",
-      "replaceTitle": "Zastąpić wpisane koszty?",
+      "confirmTitle": "Zatwierdzić miesiąc {{month}}?",
+      "confirmText": "Koszty pracowników ({{cost}}) trafią do Finansów, a sprzedaży z tego miesiąca nie będzie można zmieniać. Zatwierdzony miesiąc można otworzyć ponownie.",
+      "confirmEarly": "Ten miesiąc jeszcze się nie skończył.",
+      "confirm": "Zatwierdź miesiąc",
       "replaceText": "Te osoby mają już ręcznie wpisane koszty za ten miesiąc w Finansach. Zatwierdzenie zastąpi je kwotami z wynagrodzeń.",
       "replaceConfirm": "Zastąp i zatwierdź",
       "calculation": "Wyliczenie",
