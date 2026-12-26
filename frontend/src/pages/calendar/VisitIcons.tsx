@@ -12,6 +12,7 @@ import {
   IconNote,
   IconSparkles,
   IconUserExclamation,
+  IconWorld,
 } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
@@ -27,6 +28,7 @@ const ICONS: Record<TileIcon, { icon: Icon; color: string }> = {
   formSigned: { icon: IconFileCheck, color: 'green-9' },
   overdue: { icon: IconCashOff, color: 'red-8' },
   firstVisit: { icon: IconSparkles, color: 'violet-8' },
+  online: { icon: IconWorld, color: 'indigo-8' },
   note: { icon: IconNote, color: 'gray-8' },
   confirmed: { icon: IconCheck, color: 'green-9' },
   paid: { icon: IconCash, color: 'green-9' },

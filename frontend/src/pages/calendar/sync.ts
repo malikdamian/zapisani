@@ -15,9 +15,9 @@ const OVERLAP_MS = 5_000
 
 type Seen = Map<number, string>
 
-/** Signing a form changes the visit's state, not its version. */
+/** Signing a form and opening a visit booked online do not change its version. */
 export function versionOf(booking: Booking): string {
-  return `${booking.version}/${booking.form_state ?? ''}`
+  return `${booking.version}/${booking.form_state ?? ''}/${booking.is_online_news}`
 }
 
 /** The visits whose version this device has not seen yet; remembers them as seen. */
@@ -58,6 +58,7 @@ export function useCalendarSync(loaded: readonly Booking[] | undefined) {
             return (
               (queryKey[0] === '/api/bookings/calendar/' && params?.start !== undefined) ||
               queryKey[0] === '/api/bookings/month/' ||
+              queryKey[0] === '/api/bookings/online-news/' ||
               String(queryKey[0]).endsWith('/forms/') ||
               String(queryKey[0]).startsWith('/api/waitlist/')
             )

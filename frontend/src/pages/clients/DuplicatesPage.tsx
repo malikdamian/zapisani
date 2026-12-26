@@ -16,7 +16,7 @@ import { notifications } from '@mantine/notifications'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 
 import {
   useClientsDuplicatesDismissCreate,
@@ -37,6 +37,12 @@ export function DuplicatesPage() {
   const navigate = useNavigate()
   const refresh = useRefreshClients()
   const duplicates = useClientsDuplicatesList()
+  // A link from an online visit shows only the pairs with that client.
+  const [params] = useSearchParams()
+  const client = Number(params.get('client')) || null
+  const pairs = (duplicates.data ?? []).filter(
+    (pair) => client === null || pair.first.id === client || pair.second.id === client,
+  )
   const [merging, setMerging] = useState<DuplicatePair>()
   const dismiss = useClientsDuplicatesDismissCreate({
     mutation: {
@@ -59,6 +65,11 @@ export function DuplicatesPage() {
         {t('clients.duplicates.title')}
       </Title>
       <Text c="dimmed">{t('clients.duplicates.description')}</Text>
+      {client !== null && (
+        <Anchor component={Link} to="/clients/duplicates" size="sm">
+          {t('clients.duplicates.showAll')}
+        </Anchor>
+      )}
 
       {duplicates.isPending ? (
         <Center p="xl">
@@ -73,10 +84,10 @@ export function DuplicatesPage() {
             </Button>
           </Group>
         </Alert>
-      ) : duplicates.data.length === 0 ? (
+      ) : pairs.length === 0 ? (
         <Text c="dimmed">{t('clients.duplicates.empty')}</Text>
       ) : (
-        duplicates.data.map((pair) => (
+        pairs.map((pair) => (
           <Paper key={`${pair.first.id}-${pair.second.id}`} withBorder p="md">
             <Stack gap="sm">
               <Group justify="space-between">

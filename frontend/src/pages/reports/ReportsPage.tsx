@@ -25,6 +25,7 @@ import type {
   ReportsExportRetrieveReport,
   ReportPeriodEnum,
   SaleMethodEnum,
+  SourceTotal,
 } from '../../api/generated/model'
 import {
   getReportsExportRetrieveUrl,
@@ -32,19 +33,20 @@ import {
   useReportsPaymentsRetrieve,
   useReportsPeopleRetrieve,
   useReportsServicesRetrieve,
+  useReportsSourcesRetrieve,
 } from '../../api/generated/reports/reports'
 import { useCurrentUser } from '../../auth/useMe'
-import { formatMoney, formatMonth } from '../../lib/format'
+import { formatMoney, formatMonth, formatPercent } from '../../lib/format'
 import { fromCents, toCents } from '../../lib/money'
 import { today } from '../finance/recurring/schedule'
 import { serviceLines, share, shiftPeriod } from './reports'
 
 type Query = { period: ReportPeriodEnum; date: string }
 type ReportProps = { query: Query; onQuery: (query: Query) => void }
-const KINDS: readonly ReportsExportRetrieveReport[] = ['people', 'services', 'payments']
+const KINDS: readonly ReportsExportRetrieveReport[] = ['people', 'services', 'payments', 'sources']
 
-/** Raporty (REP-1, mockup "Raporty"): people, services, and payments with VAT for a month or a
- * year, each as an XLSX file too. */
+/** Raporty (REP-1, mockup "Raporty"): people, services, payments with VAT and visits by source for
+ * a month or a year, each as an XLSX file too. */
 export function ReportsPage() {
   const { t } = useTranslation()
   const me = useCurrentUser()
@@ -79,11 +81,13 @@ export function ReportsPage() {
         )}
       </Group>
       <Group gap="sm" wrap="wrap">
-        <SegmentedControl
-          value={kind}
-          onChange={(value) => setKind(value as ReportsExportRetrieveReport)}
-          data={KINDS.map((value) => ({ value, label: t(`reports.kinds.${value}`) }))}
-        />
+        <Box maw="100%" style={{ overflowX: 'auto' }}>
+          <SegmentedControl
+            value={kind}
+            onChange={(value) => setKind(value as ReportsExportRetrieveReport)}
+            data={KINDS.map((value) => ({ value, label: t(`reports.kinds.${value}`) }))}
+          />
+        </Box>
         <SegmentedControl
           value={query.period}
           onChange={(value) => {
@@ -119,6 +123,7 @@ export function ReportsPage() {
       {kind === 'people' && <PeopleReport query={query} onQuery={setQuery} />}
       {kind === 'services' && <ServicesReport query={query} onQuery={setQuery} />}
       {kind === 'payments' && <PaymentsReport query={query} onQuery={setQuery} />}
+      {kind === 'sources' && <SourcesReport query={query} />}
     </Stack>
   )
 }
@@ -330,6 +335,56 @@ function PaymentsReport({ query, onQuery }: ReportProps) {
         {data.rates.map((rate) => (
           <Num key={rate}>–</Num>
         ))}
+      </Table.Tr>
+    </ReportTable>
+  )
+}
+
+/** Who booked the visits: the salon or the clients themselves (ONL-11). */
+function SourcesReport({ query }: { query: Query }) {
+  const { t } = useTranslation()
+  const report = useReportsSourcesRetrieve(query, keep)
+  if (!report.data) return <Waiting failed={report.isError} />
+  const { rows, total } = report.data
+  const numbers = (row: SourceTotal) => (
+    <>
+      <Num>{row.visits}</Num>
+      <Num>{total.visits > 0 ? formatPercent((row.visits / total.visits) * 100) : '–'}</Num>
+      <Num>{row.completed}</Num>
+      <Num>{row.cancelled}</Num>
+      <Num>{row.no_shows}</Num>
+    </>
+  )
+  return (
+    <ReportTable
+      head={[
+        t('reports.sources.source'),
+        t('reports.sources.visits'),
+        t('reports.sources.share'),
+        t('reports.sources.completed'),
+        t('reports.sources.cancelled'),
+        t('reports.sources.noShows'),
+      ]}
+      empty={
+        total.visits === 0 && (
+          <Paper withBorder p={{ base: 'md', sm: 'xl' }}>
+            <Text c="dimmed" ta="center">
+              {t('reports.sources.empty')}
+            </Text>
+          </Paper>
+        )
+      }
+      note={t('reports.sources.note')}
+    >
+      {rows.map((row) => (
+        <Table.Tr key={row.source}>
+          <Table.Td>{t(`reports.sources.kinds.${row.source}`)}</Table.Td>
+          {numbers(row)}
+        </Table.Tr>
+      ))}
+      <Table.Tr fw={700} bg="gray.0">
+        <Table.Td>{t('reports.total')}</Table.Td>
+        {numbers(total)}
       </Table.Tr>
     </ReportTable>
   )

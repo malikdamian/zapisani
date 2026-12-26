@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { createBrowserRouter, Navigate, Outlet, redirect, type RouteObject } from 'react-router'
 
-import { BOOKS_VISITS } from './auth/access'
+import { BOOKS_VISITS, SEES_EVERYONE } from './auth/access'
 import { GuestOnly } from './auth/GuestOnly'
 import { RequireAuth } from './auth/RequireAuth'
 import { RequirePermission } from './auth/RequirePermission'
@@ -144,6 +144,10 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
     tabRoute(
       { path: 'to-close', allOf: ['close_visits'], anyOf: BOOKS_VISITS },
       async () => (await import('./pages/calendar/ToClosePage')).ToClosePage,
+    ),
+    tabRoute(
+      { path: 'online', anyOf: SEES_EVERYONE },
+      async () => (await import('./pages/calendar/online/OnlineNewsPage')).OnlineNewsPage,
     ),
     tabRoute(
       { path: 'visits/:bookingId/treatment', allOf: ['treatment_records'] },

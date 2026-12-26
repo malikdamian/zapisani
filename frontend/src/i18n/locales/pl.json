@@ -544,6 +544,7 @@
       "alert": "Ważna informacja o klientce",
       "overdue": "Nierozliczona po terminie",
       "firstVisit": "Pierwsza wizyta klientki",
+      "online": "Umówiona przez internet",
       "note": "Notatka do wizyty",
       "confirmed": "Potwierdzona",
       "paid": "Rozliczona",
@@ -581,7 +582,8 @@
       "toClose": "Do rozliczenia ({{count}})",
       "toCloseUncounted": "Do rozliczenia",
       "waitlist": "Oczekujące ({{count}})",
-      "waitlistUncounted": "Oczekujące"
+      "waitlistUncounted": "Oczekujące",
+      "online": "Nowe z internetu ({{count}})"
     },
     "previousDay": "Poprzedni dzień",
     "nextDay": "Następny dzień",
@@ -1843,6 +1845,20 @@
       "packagesUsed": "Karnety wykorzystane",
       "vouchersSold": "Vouchery sprzedane ({{count}})",
       "note": "Dla księgowej: sumy brutto według formy płatności i stawki VAT, według dnia sprzedaży. Wykorzystanie vouchera lub karnetu nie jest przychodem, bo przychód był w dniu zapłaty za niego. Raport liczy sprzedaż z rozliczeń, bez przychodów wpisanych ręcznie w Finansach."
+    },
+    "sources": {
+      "source": "Jak umówiona",
+      "visits": "Wizyty",
+      "share": "Udział",
+      "completed": "Odbyte",
+      "cancelled": "Odwołane",
+      "noShows": "Nie przyszła",
+      "kinds": {
+        "staff": "W salonie",
+        "online": "Przez internet"
+      },
+      "empty": "Brak wizyt w tym okresie.",
+      "note": "Wszystkie wizyty według dnia wizyty, także przyszłe i jeszcze nierozliczone. Bez wizyt usuniętych."
     }
   },
   "quickSearch": {
@@ -2101,7 +2117,8 @@
       "merge": "Połącz",
       "dismiss": "To różne osoby",
       "dismissed": "Ta para nie będzie już proponowana.",
-      "since": "W bazie od {{date}}"
+      "since": "W bazie od {{date}}",
+      "showAll": "Pokaż wszystkie pary"
     },
     "removeData": {
       "title": "Usuń dane klientki",
@@ -4332,5 +4349,18 @@
     "confirmTitle": "Usunąć karty i zapisy?",
     "confirm": "{{name}}: karty i zapisy po czasie przechowywania znikną na zawsze, razem z podpisami i historią zmian. Nie można tego cofnąć.",
     "done": "Usunięto karty i zapisy."
+  },
+  "onlineNews": {
+    "markAll": "Oznacz wszystkie",
+    "loadFailed": "Nie udało się wczytać nowych wizyt z internetu.",
+    "empty": "Nic nowego z internetu.",
+    "emptyHint": "Tu pojawią się wizyty, które klientki same umówiły lub odwołały, dopóki nikt ich nie otworzy.",
+    "new": "Nowa",
+    "cancelled": "Odwołana",
+    "message": "Wiadomość: {{text}}",
+    "open": "Pokaż w kalendarzu",
+    "booked": "Umówiona przez internet",
+    "note": "Wiadomość z rezerwacji",
+    "duplicate": "Podobna karta: porównaj"
   }
 }

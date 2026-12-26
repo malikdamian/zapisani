@@ -6,16 +6,18 @@ import { useSalesToCloseList } from '../../api/generated/sales/sales'
 import { useWaitlistList } from '../../api/generated/waitlist/waitlist'
 import { closesVisits } from '../../auth/access'
 import { useCurrentUser } from '../../auth/useMe'
+import { useOnlineNews } from './online/useOnlineNews'
 import { canBook } from './visitForm'
 
 const PATHS = {
   day: '/calendar',
   toClose: '/calendar/to-close',
   waitlist: '/calendar/waitlist',
+  online: '/calendar/online',
 } as const
 
 /** "Dzień", "Do rozliczenia (N)" for people who check out visits, and "Oczekujące (N)" for everyone
- * who books visits (WL-2). */
+ * who books visits (WL-2). "Nowe z internetu (N)" is there only when it has something to show. */
 export function CalendarTabs({ active }: { active: keyof typeof PATHS }) {
   const { t } = useTranslation()
   const me = useCurrentUser()
@@ -26,7 +28,9 @@ export function CalendarTabs({ active }: { active: keyof typeof PATHS }) {
   const inline = { meta: { errorHandledInline: true } }
   const open = useSalesToCloseList(undefined, { query: { enabled: closes, ...inline } })
   const waiting = useWaitlistList(undefined, { query: { enabled: books, ...inline } })
-  if (!closes && !books) return null
+  const news = useOnlineNews().data?.length ?? 0
+  const online = news > 0 || active === 'online'
+  if (!closes && !books && !online) return null
   return (
     <Tabs
       style={{ flex: 'none', maxWidth: '100%' }}
@@ -35,6 +39,12 @@ export function CalendarTabs({ active }: { active: keyof typeof PATHS }) {
     >
       <Tabs.List style={{ flexWrap: 'nowrap', overflowX: 'auto', overflowY: 'hidden' }}>
         <Tabs.Tab value="day">{t('calendar.tabs.day')}</Tabs.Tab>
+        {/* Second, or a phone would hide it past the edge. */}
+        {online && (
+          <Tabs.Tab value="online" fw={news > 0 ? 600 : undefined}>
+            {t('calendar.tabs.online', { count: news })}
+          </Tabs.Tab>
+        )}
         {closes && (
           <Tabs.Tab value="toClose">
             {open.data
