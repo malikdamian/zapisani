@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from core.models import Tenant
 from services.models import Service
-from staff.models import StaffMember
+from staff.models import StaffMember, StaffService
 
 from .models import OnlineBookingSettings
 
@@ -35,8 +35,24 @@ def online_people(tenant: Tenant) -> QuerySet[StaffMember]:
 def online_services(tenant: Tenant) -> QuerySet[Service]:
     """Services marked for the page. A client can choose one only if somebody online does it."""
     return Service.objects.for_tenant(tenant).filter(
-        is_online_bookable=True, is_archived=False, duration_minutes__isnull=False
+        is_online_bookable=True,
+        is_archived=False,
+        category__is_archived=False,
+        duration_minutes__isnull=False,
     )
+
+
+def people_by_service(tenant: Tenant) -> dict[int, list[int]]:
+    """Who of the people online does each service, both by id."""
+    found: dict[int, list[int]] = {}
+    for service, person in (
+        StaffService.objects.for_tenant(tenant)
+        .filter(staff_member__in=online_people(tenant))
+        .order_by("staff_member__position", "staff_member")
+        .values_list("service", "staff_member")
+    ):
+        found.setdefault(service, []).append(person)
+    return found
 
 
 def missing_texts(terms: str, privacy_notice: str) -> list[Missing]:

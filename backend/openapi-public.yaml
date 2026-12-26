@@ -1,0 +1,280 @@
+openapi: 3.0.3
+info:
+  title: Zapisani public booking API
+  version: 0.1.0
+paths:
+  /api/public/{salon}/info/:
+    get:
+      operationId: online_salon_retrieve
+      description: The salon, its services and the people a client can choose.
+      parameters:
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - info
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineSalon'
+          description: ''
+  /api/public/{salon}/logo/:
+    get:
+      operationId: online_logo_retrieve
+      description: The only file of the salon that needs no login (ADR 006).
+      parameters:
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      tags:
+      - logo
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/public/{salon}/times/:
+    get:
+      operationId: online_times_retrieve
+      description: Free hours for one or several services in a row, done by one person.
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: The first day; moved into the days that can be booked.
+      - in: query
+        name: days
+        schema:
+          type: integer
+          maximum: 14
+          minimum: 1
+          default: 7
+      - in: query
+        name: person
+        schema:
+          type: integer
+        description: 'Without it: anyone.'
+      - in: path
+        name: salon
+        schema:
+          type: string
+        required: true
+      - in: query
+        name: services
+        schema:
+          type: array
+          items:
+            type: integer
+          maxItems: 10
+          minItems: 1
+        description: In the order they are done.
+        required: true
+      tags:
+      - times
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineTimes'
+          description: ''
+components:
+  schemas:
+    OnlineCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        services:
+          type: array
+          items:
+            $ref: '#/components/schemas/OnlineService'
+      required:
+      - id
+      - name
+      - services
+    OnlineDay:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        times:
+          type: array
+          items:
+            type: string
+            format: date-time
+      required:
+      - date
+      - times
+    OnlineFirstDay:
+      type: object
+      properties:
+        id:
+          type: integer
+        first_day:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - first_day
+      - id
+    OnlineHours:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          description: 0 is Monday. Closed days are left out.
+        opens_at:
+          type: string
+          format: time
+        closes_at:
+          type: string
+          format: time
+      required:
+      - closes_at
+      - opens_at
+      - weekday
+    OnlinePerson:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+          description: The first name; with the initial of the last name when two
+            people share it.
+      required:
+      - id
+      - name
+    OnlineSalon:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+          description: Empty when the salon gave none.
+        phone:
+          type: string
+          description: Empty when the salon gave none.
+        review_link:
+          type: string
+          description: An http(s) address or empty.
+        opening_hours:
+          type: array
+          items:
+            $ref: '#/components/schemas/OnlineHours'
+        color:
+          type: string
+          description: '#RRGGBB.'
+        logo_version:
+          type: string
+          description: Empty when there is no logo.
+        welcome_text:
+          type: string
+        terms:
+          type: string
+        privacy_notice:
+          type: string
+        cancel_limit_hours:
+          type: integer
+          description: How long before a visit it can still be cancelled online.
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/OnlineCategory'
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/OnlinePerson'
+      required:
+      - address
+      - cancel_limit_hours
+      - categories
+      - color
+      - logo_version
+      - name
+      - opening_hours
+      - people
+      - phone
+      - privacy_notice
+      - review_link
+      - terms
+      - welcome_text
+    OnlineService:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        duration_minutes:
+          type: integer
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+        price_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          description: Set for a price range.
+        people:
+          type: array
+          items:
+            type: integer
+          description: Who does the service, by id.
+      required:
+      - duration_minutes
+      - id
+      - name
+      - people
+      - price
+      - price_max
+    OnlineTimes:
+      type: object
+      properties:
+        first_date:
+          type: string
+          format: date
+          description: The first day that can be booked.
+        last_date:
+          type: string
+          format: date
+          description: The last day that can be booked.
+        days:
+          type: array
+          items:
+            $ref: '#/components/schemas/OnlineDay'
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/OnlineFirstDay'
+          description: 'For anyone: each person who does all the services, with her
+            first free day. Empty when a person was asked for.'
+      required:
+      - days
+      - first_date
+      - last_date
+      - people

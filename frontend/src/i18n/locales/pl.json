@@ -520,7 +520,7 @@
         "takesBookings": "Przyjmuje wizyty",
         "takesBookingsHint": "Wyłącz dla osób, które pracują w salonie, ale nie mają klientek w kalendarzu.",
         "bookableOnline": "Rezerwacja online",
-        "bookableOnlineHint": "Klientki mogą wybrać tę osobę na stronie rezerwacji. Widzą imię i pierwszą literę nazwiska."
+        "bookableOnlineHint": "Klientki mogą wybrać tę osobę na stronie rezerwacji. Widzą tylko imię."
       },
       "notifications": {
         "saved": "Zapisano.",

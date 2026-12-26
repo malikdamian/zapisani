@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 10:01+0100\n"
+"POT-Creation-Date: 2026-12-26 10:24+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -51,7 +51,7 @@ msgstr "Wybierz najwyżej %(days)d dni."
 msgid "Add-on"
 msgstr "Dodatek"
 
-#: bookings/api.py:1176 bookings/rules.py:146
+#: bookings/api.py:1176 bookings/rules.py:171
 msgid "Enter the length of the visit."
 msgstr "Podaj czas trwania wizyty."
 
@@ -488,151 +488,151 @@ msgstr "w ciągu 7 dni"
 msgid "past the date"
 msgstr "po terminie"
 
-#: bookings/rules.py:149
+#: bookings/rules.py:174
 msgid "Enter the length in steps of 5 minutes, up to 10 hours."
 msgstr "Podaj czas w krokach co 5 minut, najwyżej 10 godzin."
 
-#: bookings/rules.py:191 bookings/rules.py:195
+#: bookings/rules.py:216 bookings/rules.py:221
 #, python-format
 msgid "%(person)s already has a visit %(span)s."
 msgstr "%(person)s ma już wizytę %(span)s."
 
-#: bookings/rules.py:230
+#: bookings/rules.py:257
 #, python-format
 msgid "%(unit)s is not a %(type)s station."
 msgstr "%(unit)s nie jest stanowiskiem typu %(type)s."
 
-#: bookings/rules.py:235
+#: bookings/rules.py:262
 #, python-format
 msgid "%(unit)s is busy %(span)s."
 msgstr "%(unit)s jest zajęte %(span)s."
 
-#: bookings/rules.py:248
+#: bookings/rules.py:276
 #, python-format
 msgid "All %(type)s stations are busy %(span)s (%(units)s)."
 msgstr "Wszystkie stanowiska typu %(type)s są zajęte %(span)s (%(units)s)."
 
-#: bookings/rules.py:268
+#: bookings/rules.py:297
 msgid "The salon is closed that day."
 msgstr "W tym dniu salon jest zamknięty."
 
-#: bookings/rules.py:276
+#: bookings/rules.py:305
 #, python-format
 msgid "The salon is open %(span)s that day."
 msgstr "W tym dniu salon jest otwarty %(span)s."
 
-#: bookings/rules.py:281
+#: bookings/rules.py:310
 #, python-format
 msgid "%(person)s is off that day."
 msgstr "%(person)s ma tego dnia wolne."
 
-#: bookings/rules.py:291
+#: bookings/rules.py:320
 #, python-format
 msgid "%(person)s does not work that day."
 msgstr "%(person)s nie pracuje tego dnia."
 
-#: bookings/rules.py:302
+#: bookings/rules.py:331
 #, python-format
 msgid "%(person)s works %(span)s that day. The visit is outside the schedule."
 msgstr "%(person)s pracuje tego dnia %(span)s. Wizyta wychodzi poza grafik."
 
-#: bookings/rules.py:309
+#: bookings/rules.py:338
 #, python-format
 msgid "%(person)s has a block all day: %(title)s."
 msgstr "%(person)s ma blokadę na cały dzień: %(title)s."
 
-#: bookings/rules.py:314
+#: bookings/rules.py:343
 #, python-format
 msgid "%(person)s has a block: %(title)s %(span)s."
 msgstr "%(person)s ma blokadę: %(title)s %(span)s."
 
-#: bookings/rules.py:324
+#: bookings/rules.py:353
 #, python-format
 msgid "%(person)s does not do %(service)s."
 msgstr "%(person)s nie wykonuje usługi %(service)s."
 
-#: bookings/visits.py:129
+#: bookings/visits.py:141
 msgid "You can change only your own visits."
 msgstr "Możesz zmieniać tylko swoje wizyty."
 
-#: bookings/visits.py:131
+#: bookings/visits.py:143
 msgid "Only people who manage all visits can change past visits."
 msgstr ""
 "Minione wizyty może zmieniać tylko osoba, która zarządza wszystkimi wizytami."
 
-#: bookings/visits.py:143
+#: bookings/visits.py:160
 msgid "You cannot save a visit despite the warnings."
 msgstr "Nie możesz zapisać wizyty mimo ostrzeżeń."
 
-#: bookings/visits.py:195
+#: bookings/visits.py:212
 #, python-format
 msgid "%(services)s: this service has a treatment record, so it must stay."
 msgstr "%(services)s: ta usługa ma zapis zabiegu, więc musi zostać w wizycie."
 
-#: bookings/visits.py:246
+#: bookings/visits.py:263
 msgid "This time has just been booked by someone else."
 msgstr "Ktoś właśnie zajął ten termin."
 
-#: bookings/visits.py:302
+#: bookings/visits.py:332
 msgid "A deleted visit cannot be changed."
 msgstr "Usuniętej wizyty nie można zmienić."
 
-#: bookings/visits.py:306
+#: bookings/visits.py:336
 msgid "Only planned visits can be moved. Restore the visit first."
 msgstr "Przenieść można tylko zaplanowaną wizytę. Najpierw ją przywróć."
 
-#: bookings/visits.py:329
+#: bookings/visits.py:359
 msgid "The visit has a signed form or record, so the client must stay."
 msgstr ""
 "Ta wizyta ma podpisaną kartę albo zapis zabiegu, więc nie można zmienić "
 "klientki."
 
-#: bookings/visits.py:382
+#: bookings/visits.py:412
 msgid "Only the price of a planned visit can be changed."
 msgstr "Cenę można zmienić tylko w zaplanowanej wizycie."
 
-#: bookings/visits.py:386
+#: bookings/visits.py:416
 msgid "This service is not on the visit."
 msgstr "Tej usługi nie ma w wizycie."
 
-#: bookings/visits.py:391
+#: bookings/visits.py:421
 msgid "This add-on is not on the visit."
 msgstr "Tego dodatku nie ma w tej wizycie."
 
-#: bookings/visits.py:416
+#: bookings/visits.py:446
 msgid "Only people who close visits can use a karnet."
 msgstr "Z karnetu może skorzystać tylko osoba, która rozlicza wizyty."
 
-#: bookings/visits.py:425
-msgid "A visit is completed by closing it (Rozlicz)."
-msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
-
-#: bookings/visits.py:428
-msgid "Correct the checkout first: voiding it reopens the visit."
-msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
-
-#: bookings/visits.py:432
+#: bookings/visits.py:450
 msgid "Only people who correct visits can change this one."
 msgstr "Tę wizytę może zmienić tylko osoba, która poprawia zakończone wizyty."
 
-#: bookings/visits.py:437
+#: bookings/visits.py:452
+msgid "Only the owner can delete a visit."
+msgstr "Wizytę może usunąć tylko właściciel."
+
+#: bookings/visits.py:491
+msgid "A visit is completed by closing it (Rozlicz)."
+msgstr "Wizytę kończy się, rozliczając ją (Rozlicz)."
+
+#: bookings/visits.py:494
+msgid "Correct the checkout first: voiding it reopens the visit."
+msgstr "Najpierw popraw rozliczenie: unieważnienie go otwiera wizytę ponownie."
+
+#: bookings/visits.py:502
 #, python-format
 msgid "A visit with the status “%(old)s” cannot become “%(new)s”."
 msgstr "Wizyty o statusie „%(old)s” nie można zmienić na „%(new)s”."
 
-#: bookings/visits.py:443
-msgid "Only the owner can delete a visit."
-msgstr "Wizytę może usunąć tylko właściciel."
-
-#: bookings/visits.py:452
+#: bookings/visits.py:511
 msgid "Choose why the visit is cancelled."
 msgstr "Wybierz powód odwołania."
 
-#: bookings/visits.py:455
+#: bookings/visits.py:513
 msgid "This reason does not fit the status."
 msgstr "Ten powód nie pasuje do statusu."
 
-#: bookings/visits.py:488
+#: bookings/visits.py:543
 msgid "Only a scheduled or confirmed visit can be closed."
 msgstr "Rozliczyć można tylko wizytę zaplanowaną albo potwierdzoną."
 
@@ -651,7 +651,7 @@ msgstr "Ten wpis dotyczy innej klientki."
 
 #: bookings/waitlist_api.py:149 scheduling/blocks_api.py:60
 #: services/add_ons_api.py:59 services/import_api.py:114
-#: services/services_api.py:83
+#: services/services_api.py:85
 msgid "Enter the length in steps of 5 minutes."
 msgstr "Podaj czas w krokach co 5 minut."
 
@@ -1314,23 +1314,23 @@ msgstr "Nieprawidłowy e-mail lub hasło."
 msgid "Your account is not active in any business."
 msgstr "Twoje konto nie jest aktywne w żadnej firmie."
 
-#: core/history.py:24
+#: core/history.py:27
 msgid "Created"
 msgstr "Utworzono"
 
-#: core/history.py:25
+#: core/history.py:28
 msgid "Changed"
 msgstr "Zmieniono"
 
-#: core/history.py:26
+#: core/history.py:29
 msgid "Deleted"
 msgstr "Usunięto"
 
-#: core/history.py:125 finance/exports.py:217
+#: core/history.py:159 finance/exports.py:217
 msgid "Yes"
 msgstr "Tak"
 
-#: core/history.py:125
+#: core/history.py:159
 msgid "No"
 msgstr "Nie"
 
@@ -3012,7 +3012,8 @@ msgstr "Uzupełnij informację o danych osobowych."
 
 #: online/offer.py:16
 msgid "Choose at least one service with a length for online booking."
-msgstr "Wybierz co najmniej jedną usługę z czasem trwania do rezerwacji online."
+msgstr ""
+"Wybierz co najmniej jedną usługę z czasem trwania do rezerwacji online."
 
 #: online/offer.py:17
 msgid "Switch on online booking for at least one person."
@@ -3021,6 +3022,15 @@ msgstr "Włącz rezerwację online co najmniej jednej osobie."
 #: online/offer.py:20
 msgid "Nobody who can be booked online does any of the online services."
 msgstr "Żadna osoba dostępna online nie wykonuje usług dostępnych online."
+
+#
+#: online/public_api.py:245
+msgid "Choose another person."
+msgstr "Wybierz inną osobę."
+
+#: online/public_api.py:273
+msgid "Choose the services again."
+msgstr "Wybierz usługi jeszcze raz."
 
 #: payroll/api.py:192
 msgid "This person has no contract on the month's first day."
@@ -4532,7 +4542,7 @@ msgstr ""
 msgid "An add-on with this name already exists."
 msgstr "Dodatek o tej nazwie już istnieje."
 
-#: services/import_api.py:121 services/services_api.py:107
+#: services/import_api.py:121 services/services_api.py:109
 msgid "The highest price must be higher than the price."
 msgstr "Cena maksymalna musi być wyższa niż cena."
 
@@ -4694,23 +4704,23 @@ msgstr "W pliku nie ma kolumny „Nazwa”."
 msgid "The category \"%(category)s\" already has a service named \"%(name)s\"."
 msgstr "Kategoria „%(category)s” ma już usługę „%(name)s”."
 
-#: services/services_api.py:95
+#: services/services_api.py:97
 msgid "This category is archived."
 msgstr "Ta kategoria jest zarchiwizowana."
 
-#: services/services_api.py:102 services/services_api.py:275
+#: services/services_api.py:104 services/services_api.py:284
 msgid "This station type is archived."
 msgstr "Ten typ stanowiska jest zarchiwizowany."
 
-#: services/services_api.py:115
+#: services/services_api.py:117
 msgid "This category already has a service with this name."
 msgstr "Ta kategoria ma już usługę o tej nazwie."
 
-#: services/services_api.py:134
+#: services/services_api.py:136
 msgid "A category with this name already exists."
 msgstr "Kategoria o tej nazwie już istnieje."
 
-#: services/services_api.py:147
+#: services/services_api.py:149
 msgid ""
 "This category has active services. Archive them with the category or move "
 "them to another category."
@@ -4718,21 +4728,21 @@ msgstr ""
 "Ta kategoria ma aktywne usługi. Zarchiwizuj je razem z kategorią albo "
 "przenieś do innej kategorii."
 
-#: services/services_api.py:233
+#: services/services_api.py:235
 msgid "Choose another active category for the services."
 msgstr "Wybierz inną aktywną kategorię dla usług."
 
-#: services/services_api.py:242
+#: services/services_api.py:244
 #, python-format
 msgid "This category already has services named: %(names)s."
 msgstr "Ta kategoria ma już usługi o nazwach: %(names)s."
 
 #
-#: services/services_api.py:280
+#: services/services_api.py:289
 msgid "Choose what to change."
 msgstr "Wybierz, co zmienić."
 
-#: services/services_api.py:336
+#: services/services_api.py:345
 msgid "Some of the services do not exist."
 msgstr "Niektóre z usług nie istnieją."
 

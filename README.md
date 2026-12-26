@@ -76,8 +76,12 @@ schema in `backend/openapi.yaml`. After changing an endpoint, update both and co
 
 ```bash
 docker compose exec backend python manage.py spectacular --lang en --file openapi.yaml
+docker compose exec backend python manage.py spectacular --lang en --file openapi-public.yaml \
+  --custom-settings online.schema.PUBLIC_SCHEMA
 cd frontend && npm run api:generate
 ```
+
+`openapi-public.yaml` describes only the public booking page (ADR 016).
 
 Do not edit `frontend/src/api/generated/` by hand. CI fails when either is out of date.
 
