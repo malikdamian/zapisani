@@ -9,6 +9,7 @@ import datetime as dt
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
+from enum import StrEnum
 from zoneinfo import ZoneInfo
 
 from django.db.models import QuerySet
@@ -27,6 +28,17 @@ from .models import Booking, BookingItem, BookingWarning
 
 DURATION_STEP = 5
 MAX_DURATION = 600
+
+
+class Refusal(StrEnum):
+    """Why a visit is refused, without a name or an hour: all the public page may say."""
+
+    TAKEN = "taken"
+    # Rules 3 and 4, or a time in the past.
+    UNAVAILABLE = "unavailable"
+    # The visit has already started, ended or been cancelled.
+    CLOSED = "closed"
+    INVALID = "invalid"
 
 
 @dataclass
@@ -70,7 +82,20 @@ class Plan:
     errors: list[str] = field(default_factory=list)
     # The index of the requested service each error belongs to, in step with ``errors``.
     error_items: list[int] = field(default_factory=list)
+    # Whether each error is about a taken time, in step with ``errors``.
+    refusals: list[Refusal] = field(default_factory=list)
     warnings: list[Warning] = field(default_factory=list)
+
+    def refuse(self, message: str, refusal: Refusal = Refusal.INVALID) -> None:
+        self.errors.append(message)
+        self.refusals.append(refusal)
+
+    @property
+    def refusal(self) -> Refusal:
+        """One reason for all errors: choosing another time helps only if every one is a taken
+        time."""
+        taken = all(refusal == Refusal.TAKEN for refusal in self.refusals)
+        return Refusal.TAKEN if taken else Refusal.INVALID
 
     @property
     def warning_codes(self) -> str:
@@ -137,15 +162,16 @@ def _plan_item(
     zone: ZoneInfo,
 ) -> None:
     add_ons, problems = plan_add_ons(request.service, request.add_ons, row)
-    plan.errors += problems
+    for problem in problems:
+        plan.refuse(problem)
     duration = request.duration_minutes or request.service.duration_minutes
     if duration and not request.duration_minutes:
         duration += sum(add_on.extra_minutes for add_on in add_ons)
     if not duration:
-        plan.errors.append(_("Enter the length of the visit."))
+        plan.refuse(_("Enter the length of the visit."))
         return
     if duration % DURATION_STEP or not 0 < duration <= MAX_DURATION:
-        plan.errors.append(_("Enter the length in steps of 5 minutes, up to 10 hours."))
+        plan.refuse(_("Enter the length in steps of 5 minutes, up to 10 hours."))
         return
     # In UTC: adding minutes to a local time is wrong on daylight-saving days.
     start = request.starts_at.astimezone(dt.UTC)
@@ -186,13 +212,15 @@ def _check_person(
         )
         if busy_here is not None:
             span = _span(busy_here.request.starts_at, busy_here.ends_at, zone)
-            plan.errors.append(
-                _("%(person)s already has a visit %(span)s.") % {"person": person, "span": span}
+            plan.refuse(
+                _("%(person)s already has a visit %(span)s.") % {"person": person, "span": span},
+                Refusal.TAKEN,
             )
         return
-    plan.errors.append(
+    plan.refuse(
         _("%(person)s already has a visit %(span)s.")
-        % {"person": person, "span": _span(busy.starts_at, busy.ends_at, zone)}
+        % {"person": person, "span": _span(busy.starts_at, busy.ends_at, zone)},
+        Refusal.TAKEN,
     )
 
 
@@ -225,13 +253,14 @@ def _choose_resource(
     span = _span(start, end, zone)
     if request.resource is not None:
         if request.resource.resource_type_id != station_type.pk or request.resource.is_archived:
-            plan.errors.append(
+            plan.refuse(
                 _("%(unit)s is not a %(type)s station.")
                 % {"unit": request.resource, "type": station_type}
             )
         elif request.resource.pk in busy:
-            plan.errors.append(
-                _("%(unit)s is busy %(span)s.") % {"unit": request.resource, "span": span}
+            plan.refuse(
+                _("%(unit)s is busy %(span)s.") % {"unit": request.resource, "span": span},
+                Refusal.TAKEN,
             )
         return request.resource
     own = set(
@@ -243,9 +272,10 @@ def _choose_resource(
     free.sort(key=lambda unit: unit.pk not in own)
     if free:
         return free[0]
-    plan.errors.append(
+    plan.refuse(
         _("All %(type)s stations are busy %(span)s (%(units)s).")
-        % {"type": station_type, "span": span, "units": ", ".join(str(unit) for unit in units)}
+        % {"type": station_type, "span": span, "units": ", ".join(str(unit) for unit in units)},
+        Refusal.TAKEN,
     )
     return None
 

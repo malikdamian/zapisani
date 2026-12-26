@@ -891,6 +891,7 @@ architecture plan".
   the same `{link_wizyty}`.
 - The confirmation and the reminder of a visit booked online do not need a notification consent, only
   no earlier refusal (a lawyer has to confirm). The page says which messages will come.
+- The history of a visit shows "Klientka (online)" for what she did herself.
 - In the calendar the visit has a mark "online". "Nowe z internetu" lists new and cancelled online
   visits that nobody has opened yet, for whoever sees everyone's visits.
 - Settings: Ustawienia › Rezerwacja online (`manage_settings`): on or off (default off), limits, logo,

@@ -1,4 +1,8 @@
-"""Saving visits and changing their status (CAL-1, DECISIONS.md "Appointment statuses")."""
+"""Saving visits and changing their status (CAL-1, DECISIONS.md "Appointment statuses").
+
+Staff come through functions that take a ``Membership`` and check its permissions; clients through
+``online.py``. Both use the same rules and writes below (ADR 016).
+"""
 
 import datetime as dt
 from collections.abc import Callable, Collection, Iterable, Sequence
@@ -30,7 +34,7 @@ from .models import (
     CancelReason,
     WaitlistEntry,
 )
-from .rules import ItemRequest, Plan, plan_visit
+from .rules import ItemRequest, Plan, Refusal, plan_visit
 from .waitlist import check_bookable, mark_booked
 
 S = BookingStatus
@@ -89,6 +93,14 @@ class VersionConflict(Exception):
         self.booking = booking
 
 
+class VisitRefused(ValidationError):
+    """The texts are for staff and may name a person; ``refusal`` is safe to show to anyone."""
+
+    def __init__(self, detail: dict[str, list[str]], refusal: Refusal) -> None:
+        super().__init__(detail)
+        self.refusal = refusal
+
+
 @dataclass
 class VisitData:
     client: Client
@@ -131,14 +143,19 @@ def check_may_change(
         raise PermissionDenied(_("Only people who manage all visits can change past visits."))
 
 
-def _check_plan(plan: Plan, membership: Membership, accept_warnings: bool) -> None:
+def refuse_problems(plan: Plan) -> None:
+    """Raises VisitRefused for an error or a warning."""
     if plan.errors:
-        raise ValidationError({"items": plan.errors})
-    if not plan.warnings:
-        return
-    if not accept_warnings:
-        raise ValidationError({"warnings": [warning.message for warning in plan.warnings]})
-    if not membership.has_perm(Perm.OVERRIDE_BOOKING_RULES):
+        raise VisitRefused({"items": plan.errors}, plan.refusal)
+    if plan.warnings:
+        messages = [warning.message for warning in plan.warnings]
+        raise VisitRefused({"warnings": messages}, Refusal.UNAVAILABLE)
+
+
+def _check_plan(plan: Plan, membership: Membership, accept_warnings: bool) -> None:
+    if plan.errors or not accept_warnings:
+        refuse_problems(plan)
+    elif plan.warnings and not membership.has_perm(Perm.OVERRIDE_BOOKING_RULES):
         raise ValidationError(
             {"accept_warnings": [_("You cannot save a visit despite the warnings.")]}
         )
@@ -242,8 +259,9 @@ def _save_or_explain(
             if not existed:
                 booking.pk = None
             plan = plan_visit(booking.tenant, requests, booking if existed else None)
-            raise ValidationError(
-                {"items": plan.errors or [_("This time has just been booked by someone else.")]}
+            raise VisitRefused(
+                {"items": plan.errors or [_("This time has just been booked by someone else.")]},
+                Refusal.TAKEN,
             ) from error
 
 
@@ -255,14 +273,26 @@ def create_visit(membership: Membership, data: VisitData, accept_warnings: bool 
     )
     if data.waitlist_entry is not None:
         check_bookable(data.waitlist_entry, data.client)
-    plan = plan_visit(membership.tenant, data.items)
-    _check_plan(plan, membership, accept_warnings)
+    return save_new_visit(
+        membership.tenant,
+        data,
+        membership.user,
+        lambda plan: _check_plan(plan, membership, accept_warnings),
+    )
+
+
+def save_new_visit(
+    tenant: Tenant, data: VisitData, user: User | None, check: Callable[[Plan], None]
+) -> Booking:
+    """Plans and writes a visit; ``check`` raises unless the plan may be saved."""
+    plan = plan_visit(tenant, data.items)
+    check(plan)
     booking = Booking(
-        tenant=membership.tenant,
+        tenant=tenant,
         client=data.client,
         note=data.note,
         source=data.source,
-        created_by=membership.user,
+        created_by=user,
         overridden_rules=plan.warning_codes,
     )
 
@@ -281,10 +311,10 @@ def visit_day(booking: Booking) -> dt.date:
     return timezone.localdate(first, timezone=ZoneInfo(booking.tenant.time_zone))
 
 
-def _lock(booking: Booking, version: int) -> Booking:
+def _lock(booking: Booking, version: int | None) -> Booking:
     """The visit locked for the change; VersionConflict when someone changed it meanwhile."""
     locked = Booking.objects.select_for_update().get(pk=booking.pk)
-    if locked.version != version:
+    if version is not None and locked.version != version:
         raise VersionConflict(locked)
     return locked
 
@@ -414,31 +444,10 @@ def change_status(
     a treatment from a karnet."""
     if package_items and not membership.has_perm(Perm.CLOSE_VISITS):
         raise PermissionDenied(_("Only people who close visits can use a karnet."))
-    with transaction.atomic():
-        if package_items or booking.status == S.NO_SHOW:
-            lock_packages(booking)
-        booking = _lock(booking, version)
-        old = booking.status
-        if status == old:
-            return booking
-        if status == S.COMPLETED:
-            raise ValidationError({"status": [_("A visit is completed by closing it (Rozlicz).")]})
-        if old == S.COMPLETED and booking.sales.filter(is_voided=False).exists():
-            raise ValidationError(
-                {"status": [_("Correct the checkout first: voiding it reopens the visit.")]}
-            )
-        if status in CORRECTIONS.get(old, frozenset()):
-            if not membership.has_perm(Perm.CORRECT_BOOKINGS):
-                raise PermissionDenied(_("Only people who correct visits can change this one."))
-        elif status not in TRANSITIONS[old]:
-            raise ValidationError(
-                {
-                    "status": [
-                        _("A visit with the status “%(old)s” cannot become “%(new)s”.")
-                        % {"old": S(old).label, "new": S(status).label}
-                    ]
-                }
-            )
+
+    def check(booking: Booking, correction: bool) -> None:
+        if correction and not membership.has_perm(Perm.CORRECT_BOOKINGS):
+            raise PermissionDenied(_("Only people who correct visits can change this one."))
         if status == S.DELETED and not membership.has_perm(Perm.DELETE_BOOKINGS):
             raise PermissionDenied(_("Only the owner can delete a visit."))
         current = _current_requests(booking)
@@ -447,24 +456,70 @@ def change_status(
             [request.staff_member.pk for request in current],
             [request.starts_at for request in current],
         )
-        if status in CANCELLED_STATUSES:
-            if not reason:
-                raise ValidationError({"cancel_reason": [_("Choose why the visit is cancelled.")]})
-            if REASON_STATUS.get(CancelReason(reason), status) != status:
-                raise ValidationError(
-                    {"cancel_reason": [_("This reason does not fit the status.")]}
-                )
-            booking.cancel_reason, booking.cancel_note = reason, note
-        elif old in CANCELLED_STATUSES:
-            booking.cancel_reason, booking.cancel_note = "", ""
-        if old == S.NO_SHOW:
-            give_back_no_show(booking)
-        _save_or_explain(booking, current, lambda: _write_status(booking, status, membership.user))
-        if status == S.NO_SHOW and package_items:
+
+    with transaction.atomic():
+        if package_items or booking.status == S.NO_SHOW:
+            lock_packages(booking)
+        booking, changed = save_status(
+            booking, version, status, check, user=membership.user, reason=reason, note=note
+        )
+        if changed and status == S.NO_SHOW and package_items:
             take_no_show(booking, package_items, visit_day(booking), membership.user)
-        if status == S.CANCELLED_SALON and notify_client:
+        if changed and status == S.CANCELLED_SALON and notify_client:
             after_salon_cancel(booking, membership.user)
     return booking
+
+
+def save_status(
+    booking: Booking,
+    version: int | None,
+    status: str,
+    check: Callable[[Booking, bool], None],
+    *,
+    user: User | None,
+    reason: str = "",
+    note: str = "",
+) -> tuple[Booking, bool]:
+    """The fresh visit, and whether its status changed. ``check(booking, correction)`` raises
+    unless the change is allowed. Without a ``version`` the visit may have changed since it was
+    read. Call it inside a transaction."""
+    booking = _lock(booking, version)
+    old = booking.status
+    if status == old:
+        return booking, False
+    if status == S.COMPLETED:
+        raise ValidationError({"status": [_("A visit is completed by closing it (Rozlicz).")]})
+    if old == S.COMPLETED and booking.sales.filter(is_voided=False).exists():
+        raise VisitRefused(
+            {"status": [_("Correct the checkout first: voiding it reopens the visit.")]},
+            Refusal.CLOSED,
+        )
+    correction = status in CORRECTIONS.get(old, frozenset())
+    if not correction and status not in TRANSITIONS[old]:
+        raise VisitRefused(
+            {
+                "status": [
+                    _("A visit with the status “%(old)s” cannot become “%(new)s”.")
+                    % {"old": S(old).label, "new": S(status).label}
+                ]
+            },
+            Refusal.CLOSED,
+        )
+    check(booking, correction)
+    if status in CANCELLED_STATUSES:
+        if not reason:
+            raise ValidationError({"cancel_reason": [_("Choose why the visit is cancelled.")]})
+        if REASON_STATUS.get(CancelReason(reason), status) != status:
+            raise ValidationError({"cancel_reason": [_("This reason does not fit the status.")]})
+        booking.cancel_reason, booking.cancel_note = reason, note
+    elif old in CANCELLED_STATUSES:
+        booking.cancel_reason, booking.cancel_note = "", ""
+    if old == S.NO_SHOW:
+        give_back_no_show(booking)
+    _save_or_explain(
+        booking, _current_requests(booking), lambda: _write_status(booking, status, user)
+    )
+    return booking, True
 
 
 def _write_status(booking: Booking, status: str, user: User | None) -> None:

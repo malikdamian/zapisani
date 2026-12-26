@@ -856,7 +856,7 @@ def visit_history(booking: Booking) -> list[HistoryEntry]:
             # One save writes each record once, so a second row of a record is a new change.
             if (
                 record not in records
-                and last.user == entry.user
+                and (last.user, last.by_client) == (entry.user, entry.by_client)
                 and entry.date - last.date < SAME_CHANGE
             ):
                 last.changes += entry.changes

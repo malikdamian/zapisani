@@ -4,6 +4,9 @@
 entries people can read: who changed what and when, with old and new values as text.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -35,6 +38,29 @@ DATE_FORMAT = "d.m.Y"
 DATETIME_FORMAT = "d.m.Y H:i"
 
 
+# The change reason of rows saved by a client on the public page.
+BY_CLIENT = "by_client"
+_client_is_saving: ContextVar[bool] = ContextVar("client_is_saving", default=False)
+
+
+@contextmanager
+def changes_by_client() -> Iterator[None]:
+    """Everything saved inside belongs to the client in the history, also when somebody from the
+    salon is logged in to the same browser."""
+    token = _client_is_saving.set(True)
+    try:
+        yield
+    finally:
+        _client_is_saving.reset(token)
+
+
+def mark_client_changes(sender: Any, history_instance: Any, **kwargs: Any) -> None:
+    """Receiver of ``pre_create_historical_record``."""
+    if _client_is_saving.get():
+        history_instance.history_user = None
+        history_instance.history_change_reason = BY_CLIENT
+
+
 @dataclass
 class Change:
     field: str
@@ -50,6 +76,7 @@ class HistoryEntry:
     action: HistoryAction
     user: User | None
     changes: list[Change] = field(default_factory=list)
+    by_client: bool = False
 
 
 def history_entries(record: TenantScopedModel) -> list[HistoryEntry]:
@@ -73,7 +100,14 @@ def entries_from_rows(
             changes += model.history_reason_changes(row.history_change_reason)
         if changes or action != HistoryAction.CHANGED:
             entries.append(
-                HistoryEntry(row.pk, row.history_date, action, row.history_user, changes)
+                HistoryEntry(
+                    row.pk,
+                    row.history_date,
+                    action,
+                    row.history_user,
+                    changes,
+                    by_client=row.history_change_reason == BY_CLIENT,
+                )
             )
         previous = current
     return entries[::-1]
