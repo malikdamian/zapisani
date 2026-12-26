@@ -67,6 +67,7 @@ import { RecipientField } from '../vouchers/RecipientField'
 import { useSoldNotice } from '../vouchers/useSoldNotice'
 import { formatCode, normaliseCode } from '../vouchers/vouchers'
 import { ClientPicker, type PickedClient } from './ClientPicker'
+import { DiscountField } from './DiscountField'
 import { messageTime } from '../messages/messaging'
 import {
   addOnChoices,
@@ -81,7 +82,6 @@ import {
   insertAddOn,
   instalmentLine,
   leftAfter,
-  lineDiscount,
   linePrice,
   linesFromDraft,
   newKarnetLine,
@@ -1015,14 +1015,11 @@ function LineRow({ line, cover, discount, people, services, onChange, onRemove }
             </Text>
           </PhoneLabel>
         ) : (
-          <NumberInput
+          <DiscountField
             label={label(t('checkout.columns.discount'))}
-            aria-label={t('checkout.columns.discount')}
-            value={fromCentsInput(lineDiscount(line, discount) || null)}
-            onChange={(value) => onChange({ discountCents: centsOf(value) ?? 0 })}
-            size="xs"
-            styles={{ input: { textAlign: 'right' } }}
-            {...amountProps}
+            line={line}
+            discount={discount}
+            onChange={onChange}
           />
         )}
       </Grid.Col>

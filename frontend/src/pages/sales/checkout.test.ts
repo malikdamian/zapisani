@@ -32,6 +32,7 @@ import {
   voucherCap,
   type VoucherInfo,
   voucherLine,
+  switchDiscountUnit,
 } from './checkout'
 
 const draft: Draft = {
@@ -108,6 +109,35 @@ describe('lines', () => {
     expect(lineDiscount({ ...manicure, discountCents: 2000 }, on)).toBe(2000)
     expect(lineDiscount({ ...manicure, discountCents: 99999 }, on)).toBe(14000)
     expect(lineDiscount({ ...manicure, free: true }, on)).toBe(14000)
+  })
+
+  it('takes a typed percent of the list price', () => {
+    const [manicure] = linesFromDraft(draft)
+    const tenth = { ...manicure, discountPct: 10 }
+
+    expect(lineDiscount(tenth, off)).toBe(1400)
+    expect(lineDiscount({ ...tenth, listCents: 20000 }, off)).toBe(2000)
+    expect(lineDiscount({ ...tenth, discountPct: 250 }, off)).toBe(14000)
+    expect(lineDiscount({ ...tenth, discountPct: 0 }, on)).toBe(0)
+  })
+
+  it('changes the unit of a discount and keeps the number', () => {
+    const [manicure] = linesFromDraft(draft)
+    const typed = { ...manicure, discountCents: 1000 }
+
+    expect(switchDiscountUnit(typed, off)).toEqual({ discountCents: null, discountPct: 10 })
+    expect(switchDiscountUnit({ ...manicure, discountPct: 15 }, on)).toEqual({
+      discountCents: 1500,
+      discountPct: null,
+    })
+  })
+
+  it("shows the client's own discount in percent and follows it again in złoty", () => {
+    const [manicure] = linesFromDraft(draft)
+    const percent = { ...manicure, ...switchDiscountUnit(manicure, on) }
+
+    expect(percent.discountPct).toBe(10)
+    expect(switchDiscountUnit(percent, on)).toEqual({ discountCents: null, discountPct: null })
   })
 
   it('adds up the totals and spots a price the price list does not give', () => {

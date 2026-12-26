@@ -1186,6 +1186,8 @@
       "voided": "Voucher jest unieważniony."
     },
     "clientDiscount": "Rabat klientki: {{text}}",
+    "discountInPercent": "Zmień rabat na procenty",
+    "discountInZloty": "Zmień rabat na złote",
     "discountOnServices": "{{pct}}% na usługi",
     "discountOnProducts": "{{pct}}% na produkty",
     "discountTotal": "Razem rabaty: {{amount}}",
