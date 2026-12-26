@@ -233,7 +233,9 @@ CareMessage, AddOn, BookingItemAddOn.
 - API: `calendar/` lists the visits of a date range (at most 42 days) or, with `changed_since`,
   every visit changed since then on any day and with any status, so a calendar can drop a visit
   that moved away (ADR 008). `check/` answers what saving would say without saving, for the form;
-  `free-slots/` gives the start times when a person is free for a service on a day.
+  `free-slots/` gives the start times when a person is free for a service on a day, within the
+  opening hours and every 5 minutes on the clock. The waitlist and the public page use the same
+  calculation (`bookings/free_times.py`).
 - Changing the items of a visit (more services, drag and drop, "Przenieś") goes through the
   normal change endpoint with `version`; there is no separate move endpoint.
 - "Umów ponownie" (visit details "…" menu, client card): a date picker, then Nowa wizyta with the
