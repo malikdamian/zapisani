@@ -11,8 +11,9 @@ from psycopg.errors import DeadlockDetected
 from rest_framework.exceptions import ValidationError
 
 from bookings import visits
+from bookings.free_times import free_slots
 from bookings.models import Booking, BookingItem
-from bookings.rules import ItemRequest, free_slots, plan_visit
+from bookings.rules import ItemRequest, plan_visit
 from bookings.visits import VisitData, create_visit
 from core.models import Membership
 from scheduling.models import OpeningHours

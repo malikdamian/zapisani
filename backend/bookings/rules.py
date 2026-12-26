@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from django.db.models import Q, QuerySet
+from django.db.models import QuerySet
 from django.utils.translation import gettext as _
 
 from core.models import Tenant
@@ -27,7 +27,6 @@ from .models import Booking, BookingItem, BookingWarning
 
 DURATION_STEP = 5
 MAX_DURATION = 600
-FREE_SLOT_STEP = dt.timedelta(minutes=5)
 
 
 @dataclass
@@ -339,57 +338,3 @@ def _covered(shifts: list[WorkShift], start: dt.datetime, end: dt.datetime) -> b
         if covered_until >= wanted_until:
             return True
     return False
-
-
-def free_slots(
-    tenant: Tenant,
-    person: StaffMember,
-    service: Service,
-    date: dt.date,
-    duration: int,
-    moving: Booking | None = None,
-) -> list[dt.datetime]:
-    """Start times on ``date`` when the service fits: in the person's shifts, without her other
-    visits and blocks, with a free station when the service needs one. Every 5 minutes. The time
-    and station of the visit being moved count as free."""
-    zone = ZoneInfo(tenant.time_zone)
-    if opening(tenant, date, date).hours_on(date) is None or is_off(person, date):
-        return []
-    length = dt.timedelta(minutes=duration)
-    shifts = WorkShift.objects.filter(staff_member=person, date=date).order_by("start_time")
-    day_start = dt.datetime.combine(date, dt.time(), zone)
-    day_end = dt.datetime.combine(date + dt.timedelta(days=1), dt.time(), zone)
-    items = active_items(tenant, exclude=moving).filter(
-        starts_at__lt=day_end, ends_at__gt=day_start
-    )
-    person_busy = [(item.starts_at, item.ends_at) for item in items.filter(staff_member=person)]
-    person_busy += [
-        (block.starts_at, block.ends_at)
-        for block in person_blocks(tenant, person, day_start, day_end)
-    ]
-    units: list[int] = []
-    unit_busy: dict[int, list[tuple[dt.datetime, dt.datetime]]] = {}
-    if service.resource_type is not None:
-        units = list(
-            Resource.objects.for_tenant(tenant)
-            .filter(resource_type=service.resource_type, is_archived=False)
-            .values_list("pk", flat=True)
-        )
-        unit_busy = {unit: [] for unit in units}
-        for item in items.filter(Q(resource__in=units)):
-            assert item.resource_id is not None
-            unit_busy[item.resource_id].append((item.starts_at, item.ends_at))
-
-    def clashes(spans: Iterable[tuple[dt.datetime, dt.datetime]], start: dt.datetime) -> bool:
-        return any(begin < start + length and start < finish for begin, finish in spans)
-
-    slots: list[dt.datetime] = []
-    for shift in shifts:
-        start = dt.datetime.combine(date, shift.start_time, zone).astimezone(dt.UTC)
-        shift_end = dt.datetime.combine(date, shift.end_time, zone).astimezone(dt.UTC)
-        while start + length <= shift_end:
-            free_unit = not units or any(not clashes(unit_busy[unit], start) for unit in units)
-            if not clashes(person_busy, start) and free_unit and start not in slots:
-                slots.append(start)
-            start += FREE_SLOT_STEP
-    return slots
