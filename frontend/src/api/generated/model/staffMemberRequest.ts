@@ -34,6 +34,8 @@ export interface StaffMemberRequest {
    */
   color?: string
   takes_bookings?: boolean
+  /** Clients can choose the person on the public page, if she takes bookings. */
+  bookable_online?: boolean
   /** The services the person performs. Saving sends the full list. */
   services?: number[]
   /** The person's own stations; there may be several of one type. Saving sends the full list. */

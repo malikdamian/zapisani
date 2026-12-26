@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 01:28+0100\n"
+"POT-Creation-Date: 2026-12-26 10:01+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -147,8 +147,8 @@ msgstr "usługa nieprzypisana do osoby"
 msgid "calendar block"
 msgstr "blokada w kalendarzu"
 
-#: bookings/models.py:69 bookings/models.py:307 clients/models.py:174
-#: clients/models.py:269 clients/models.py:299 clients/models.py:330
+#: bookings/models.py:69 bookings/models.py:307 clients/models.py:188
+#: clients/models.py:287 clients/models.py:317 clients/models.py:348
 #: messaging/models.py:415 sales/models.py:98 sales/models.py:549
 #: treatments/models.py:320 treatments/models.py:441 treatments/models.py:487
 #: treatments/models.py:508
@@ -179,16 +179,16 @@ msgstr "kto zmienił status"
 
 #: bookings/models.py:87 bookings/models.py:330 finance/models.py:506
 #: finance/models.py:584 sales/models.py:115 sales/models.py:587
-#: sales/models.py:667 scheduling/models.py:142 scheduling/models.py:213
+#: sales/models.py:668 scheduling/models.py:142 scheduling/models.py:213
 msgid "note"
 msgstr "notatka"
 
-#: bookings/models.py:89 clients/models.py:274
+#: bookings/models.py:89 clients/models.py:292
 msgid "source"
 msgstr "źródło"
 
 #: bookings/models.py:97 sales/models.py:133 sales/models.py:461
-#: sales/models.py:612 sales/models.py:675 scheduling/models.py:231
+#: sales/models.py:612 sales/models.py:676 scheduling/models.py:231
 msgid "created by"
 msgstr "autor"
 
@@ -220,22 +220,22 @@ msgid "Saved despite"
 msgstr "Zapisano mimo"
 
 #: bookings/models.py:166 core/models.py:95 sales/models.py:168
-#: sales/models.py:297 scheduling/models.py:187 staff/models.py:51
+#: sales/models.py:297 scheduling/models.py:187 staff/models.py:53
 msgid "position"
 msgstr "pozycja"
 
 #: bookings/models.py:168 bookings/models.py:310 sales/models.py:194
-#: sales/models.py:411 services/models.py:153 staff/models.py:82
-#: staff/models.py:154
+#: sales/models.py:411 services/models.py:153 staff/models.py:84
+#: staff/models.py:156
 msgid "service"
 msgstr "usługa"
 
-#: bookings/models.py:174 bookings/models.py:453 staff/models.py:56
-#: staff/models.py:79 staff/models.py:105
+#: bookings/models.py:174 bookings/models.py:453 staff/models.py:58
+#: staff/models.py:81 staff/models.py:107
 msgid "staff member"
 msgstr "osoba z zespołu"
 
-#: bookings/models.py:182 services/models.py:63 staff/models.py:112
+#: bookings/models.py:182 services/models.py:63 staff/models.py:114
 msgid "station"
 msgstr "stanowisko"
 
@@ -266,8 +266,8 @@ msgstr "cena maksymalna"
 msgid "active"
 msgstr "aktywny"
 
-#: bookings/models.py:198 bookings/models.py:238 sales/models.py:176
-#: sales/models.py:656 treatments/models.py:169
+#: bookings/models.py:198 bookings/models.py:238 sales/models.py:177
+#: sales/models.py:657 treatments/models.py:169
 msgid "visit service"
 msgstr "usługa wizyty"
 
@@ -679,87 +679,89 @@ msgid "past the last day"
 msgstr "po terminie"
 
 #
-#: clients/api.py:85 finance/revenue_api.py:59
+#: clients/api.py:86 finance/revenue_api.py:59
 msgid "A source with this name already exists."
 msgstr "Źródło o tej nazwie już istnieje."
 
-#: clients/api.py:127
+#: clients/api.py:128
 msgid "A tag with this name already exists."
 msgstr "Tag o tej nazwie już istnieje."
 
-#: clients/api.py:281
+#: clients/api.py:298
 msgid "Enter 9 digits or a number with the country code, e.g. +48 601 234 567."
 msgstr "Podaj 9 cyfr albo numer z kierunkowym kraju, np. +48 601 234 567."
 
-#: clients/api.py:290 clients/api.py:497
+#: clients/api.py:307 clients/api.py:514
 msgid "This tag is archived."
 msgstr "Ten tag jest zarchiwizowany."
 
-#: clients/api.py:296
+#: clients/api.py:313
 msgid "Each consent can be given once."
 msgstr "Każdą zgodę można podać tylko raz."
 
-#: clients/api.py:302 clients/merge.py:121 treatments/records.py:180
+#: clients/api.py:319 clients/api.py:634 clients/merge.py:121
+#: treatments/records.py:180
 msgid "This client's data was removed."
 msgstr "Dane tej klientki zostały usunięte."
 
-#: clients/api.py:309
+#: clients/api.py:326
 msgid "Enter a phone number or an e-mail address."
 msgstr "Podaj numer telefonu lub adres e-mail."
 
-#: clients/api.py:318 finance/cash_desk_api.py:173 finance/revenue_api.py:189
+#: clients/api.py:335 finance/cash_desk_api.py:173 finance/revenue_api.py:189
 msgid "This source is archived."
 msgstr "To źródło jest zarchiwizowane."
 
-#: clients/api.py:321
+#: clients/api.py:338
 msgid "A client cannot refer herself."
 msgstr "Klientka nie może polecić samej siebie."
 
 #
-#: clients/api.py:324 clients/merge.py:123 clients/removal.py:204
+#: clients/api.py:341 clients/api.py:636 clients/merge.py:123
+#: clients/removal.py:207
 msgid "This client was merged into another one."
 msgstr "Ta klientka została połączona z inną."
 
-#: clients/api.py:332
+#: clients/api.py:349
 msgid "Enter both the day and the month of birth."
 msgstr "Podaj dzień i miesiąc urodzenia."
 
-#: clients/api.py:339
+#: clients/api.py:356
 msgid "This day does not exist."
 msgstr "Taki dzień nie istnieje."
 
 #
-#: clients/api.py:405 clients/merge.py:116
+#: clients/api.py:422 clients/merge.py:116
 msgid "Choose another client."
 msgstr "Wybierz inną klientkę."
 
 #
-#: clients/api.py:451
+#: clients/api.py:468
 msgid "This is not the client's name."
 msgstr "To nie jest nazwisko tej klientki."
 
-#: clients/api.py:456
+#: clients/api.py:473
 msgid "This day is in the future."
 msgstr "Ten dzień jest w przyszłości."
 
 #
-#: clients/api.py:495
+#: clients/api.py:512
 msgid "Choose the tag."
 msgstr "Wybierz tag."
 
-#: clients/api.py:545
+#: clients/api.py:562
 msgid "Some of the clients do not exist."
 msgstr "Niektóre klientki nie istnieją."
 
-#: clients/api.py:548
+#: clients/api.py:565
 msgid "The data of some of the clients was removed."
 msgstr "Dane niektórych z tych klientek zostały usunięte."
 
-#: clients/api.py:552
+#: clients/api.py:569
 msgid "Merged clients cannot be restored."
 msgstr "Połączonych klientek nie można przywrócić."
 
-#: clients/api.py:638
+#: clients/api.py:691
 msgid "The copy has health data. Ask someone who may open the client's forms."
 msgstr ""
 "Kopia zawiera dane o zdrowiu. Poproś osobę, która może otwierać karty "
@@ -878,121 +880,121 @@ msgstr "Telefon"
 msgid "Beautymanago code"
 msgstr "kod w Beautymanago"
 
-#: clients/data_copy.py:82 clients/exports.py:33
+#: clients/data_copy.py:84 clients/exports.py:33
 msgid "Birthday"
 msgstr "Urodziny"
 
-#: clients/data_copy.py:84
+#: clients/data_copy.py:86
 msgid "Client since"
 msgstr "Klientka od"
 
-#: clients/data_copy.py:85
+#: clients/data_copy.py:87
 msgid "Data"
 msgstr "Dane"
 
-#: clients/data_copy.py:85
+#: clients/data_copy.py:87
 msgid "Field"
 msgstr "Pole"
 
-#: clients/data_copy.py:85
+#: clients/data_copy.py:87
 msgid "Value"
 msgstr "Wartość"
 
-#: clients/data_copy.py:95 clients/data_copy.py:170 clients/data_copy.py:265
-#: clients/data_copy.py:286 clients/exports.py:21
+#: clients/data_copy.py:97 clients/data_copy.py:172 clients/data_copy.py:267
+#: clients/data_copy.py:288 clients/exports.py:21
 msgid "yes"
 msgstr "tak"
 
-#: clients/data_copy.py:95 clients/data_copy.py:170 clients/data_copy.py:266
+#: clients/data_copy.py:97 clients/data_copy.py:172 clients/data_copy.py:268
 #: clients/exports.py:21
 msgid "no"
 msgstr "nie"
 
-#: clients/data_copy.py:101
+#: clients/data_copy.py:103
 msgid "Consents"
 msgstr "Zgody"
 
-#: clients/data_copy.py:121 reports/api.py:210
+#: clients/data_copy.py:123 reports/api.py:210
 msgid "Add-ons"
 msgstr "Dodatki"
 
-#: clients/data_copy.py:142 reports/api.py:172
+#: clients/data_copy.py:144 reports/api.py:172
 msgid "Visits"
 msgstr "Wizyty"
 
-#: clients/data_copy.py:159
+#: clients/data_copy.py:161
 msgid "Payment"
 msgstr "Płatność"
 
-#: clients/data_copy.py:175
+#: clients/data_copy.py:177
 msgid "Purchases"
 msgstr "Zakupy"
 
-#: clients/data_copy.py:193 finance/models.py:434
+#: clients/data_copy.py:195 finance/models.py:434
 msgid "Vouchers"
 msgstr "Vouchery"
 
-#: clients/data_copy.py:206
+#: clients/data_copy.py:208
 msgid "Treatments left"
 msgstr "Pozostałe zabiegi"
 
-#: clients/data_copy.py:208
+#: clients/data_copy.py:210
 msgid "Paid"
 msgstr "Zapłacono"
 
-#: clients/data_copy.py:210
+#: clients/data_copy.py:212
 msgid "Status"
 msgstr "Status"
 
-#: clients/data_copy.py:228 finance/models.py:435
+#: clients/data_copy.py:230 finance/models.py:435
 msgid "Karnety"
 msgstr "Karnety"
 
-#: clients/data_copy.py:249
+#: clients/data_copy.py:251
 msgid "Messages"
 msgstr "Wiadomości"
 
-#: clients/data_copy.py:259 clients/models.py:257
+#: clients/data_copy.py:261 clients/models.py:275
 msgid "Form"
 msgstr "Karta"
 
-#: clients/data_copy.py:260
+#: clients/data_copy.py:262
 msgid "Text"
 msgstr "Treść"
 
-#: clients/data_copy.py:261
+#: clients/data_copy.py:263
 msgid "Answer"
 msgstr "Odpowiedź"
 
-#: clients/data_copy.py:262
+#: clients/data_copy.py:264
 msgid "Details"
 msgstr "Szczegóły"
 
-#: clients/data_copy.py:267
+#: clients/data_copy.py:269
 msgid "I don't know"
 msgstr "nie wiem"
 
-#: clients/data_copy.py:292
+#: clients/data_copy.py:294
 msgid "Consent forms"
 msgstr "Karty"
 
-#: clients/data_copy.py:304
+#: clients/data_copy.py:306
 msgid "Visit"
 msgstr "Wizyta"
 
-#: clients/data_copy.py:305 reports/api.py:220
+#: clients/data_copy.py:307 reports/api.py:220
 msgid "Service"
 msgstr "Usługa"
 
-#: clients/data_copy.py:306 reports/api.py:171
+#: clients/data_copy.py:308 reports/api.py:171
 msgid "Person"
 msgstr "Osoba"
 
-#: clients/data_copy.py:329
+#: clients/data_copy.py:331
 msgid "Treatment records"
 msgstr "Zapisy zabiegów"
 
-#: clients/data_copy.py:333
+#: clients/data_copy.py:335
 msgctxt "file name"
 msgid "client-data"
 msgstr "dane-klientki"
@@ -1027,7 +1029,8 @@ msgstr "źródło klientki"
 msgid "client sources"
 msgstr "źródła klientek"
 
-#: clients/models.py:47 scheduling/models.py:183 staff/models.py:48
+#: clients/models.py:47 online/models.py:57 scheduling/models.py:183
+#: staff/models.py:48
 msgid "colour"
 msgstr "kolor"
 
@@ -1151,107 +1154,119 @@ msgstr "zarchiwizowana"
 msgid "merged into"
 msgstr "połączona z"
 
-#: clients/models.py:167 clients/models.py:302
+#: clients/models.py:167 clients/models.py:320
 msgid "data removed at"
 msgstr "dane usunięto"
 
-#: clients/models.py:175
+#: clients/models.py:169
+msgid "online booking blocked at"
+msgstr "rezerwacja online zablokowana dnia"
+
+#: clients/models.py:176
+msgid "online booking blocked by"
+msgstr "rezerwację online zablokował(a)"
+
+#: clients/models.py:179
+msgid "why online booking is blocked"
+msgstr "powód blokady rezerwacji online"
+
+#: clients/models.py:189
 msgid "clients"
 msgstr "klienci"
 
-#: clients/models.py:217
+#: clients/models.py:231
 msgid "Merged with"
 msgstr "Połączono z"
 
-#: clients/models.py:246 messaging/models.py:62 messaging/models.py:69
+#: clients/models.py:264 messaging/models.py:62 messaging/models.py:69
 msgid "E-mail"
 msgstr "E-mail"
 
-#: clients/models.py:250
+#: clients/models.py:268
 msgid "Notifications"
 msgstr "Przypomnienia"
 
-#: clients/models.py:251
+#: clients/models.py:269
 msgid "Marketing"
 msgstr "Marketing"
 
-#: clients/models.py:255
+#: clients/models.py:273
 msgid "Import from Beautymanago"
 msgstr "Import z Beautymanago"
 
-#: clients/models.py:256
+#: clients/models.py:274
 msgid "At the reception"
 msgstr "W recepcji"
 
-#: clients/models.py:258
+#: clients/models.py:276
 msgid "Online"
 msgstr "Online"
 
-#: clients/models.py:271 messaging/models.py:201 messaging/models.py:443
+#: clients/models.py:289 messaging/models.py:201 messaging/models.py:443
 msgid "channel"
 msgstr "kanał"
 
-#: clients/models.py:272
+#: clients/models.py:290
 msgid "purpose"
 msgstr "cel"
 
-#: clients/models.py:273
+#: clients/models.py:291
 msgid "granted"
 msgstr "udzielona"
 
-#: clients/models.py:275
+#: clients/models.py:293
 msgid "recorded at"
 msgstr "data zapisu"
 
-#: clients/models.py:282 treatments/models.py:491
+#: clients/models.py:300 treatments/models.py:491
 msgid "recorded by"
 msgstr "kto zapisał"
 
-#: clients/models.py:286
+#: clients/models.py:304
 msgid "consent"
 msgstr "zgoda"
 
-#: clients/models.py:287
+#: clients/models.py:305
 msgid "consents"
 msgstr "zgody"
 
-#: clients/models.py:301
+#: clients/models.py:319
 msgid "requested on"
 msgstr "data prośby"
 
-#: clients/models.py:309
+#: clients/models.py:327
 msgid "removed by"
 msgstr "usunął/usunęła"
 
-#: clients/models.py:315
+#: clients/models.py:333
 msgid "removal of client data"
 msgstr "usunięcie danych klientki"
 
-#: clients/models.py:316
+#: clients/models.py:334
 msgid "removals of client data"
 msgstr "usunięcia danych klientek"
 
-#: clients/models.py:333
+#: clients/models.py:351
 msgid "other client"
 msgstr "druga klientka"
 
-#: clients/models.py:337
+#: clients/models.py:355
 msgid "not a duplicate"
 msgstr "nie duplikat"
 
-#: clients/models.py:338
+#: clients/models.py:356
 msgid "not duplicates"
 msgstr "nie duplikaty"
 
-#: clients/removal.py:134
+#: clients/removal.py:137
 msgid "The client has a planned visit. Cancel it first."
 msgstr "Klientka ma zaplanowaną wizytę. Najpierw ją odwołaj."
 
-#: clients/removal.py:136
+#: clients/removal.py:139
 msgid "The client has a visit to check out. Close it first."
 msgstr "Klientka ma wizytę do rozliczenia. Najpierw ją zamknij."
 
-#: clients/removal.py:140
+#: clients/removal.py:143
 msgid ""
 "The client signed a form when she was under 18. Enter her full birth date "
 "first: it says how long the form is kept."
@@ -1259,11 +1274,11 @@ msgstr ""
 "Klientka podpisała kartę przed ukończeniem 18 lat. Najpierw wpisz jej pełną "
 "datę urodzenia: od niej zależy, jak długo przechowujemy kartę."
 
-#: clients/removal.py:202
+#: clients/removal.py:205
 msgid "This client's data was already removed."
 msgstr "Dane tej klientki są już usunięte."
 
-#: clients/removal.py:257
+#: clients/removal.py:260
 msgid "Removed client"
 msgstr "Klientka usunięta"
 
@@ -2923,6 +2938,90 @@ msgstr "Ta wizyta nie ma wiadomości po wizycie do pominięcia."
 msgid "Skipped by hand."
 msgstr "Pominięte ręcznie."
 
+#: online/api.py:90
+msgid "Online booking is on, so this text cannot be empty."
+msgstr "Rezerwacja online jest włączona, więc ten tekst nie może być pusty."
+
+#: online/api.py:102
+msgid "The file is larger than 2 MB."
+msgstr "Plik jest większy niż 2 MB."
+
+#: online/api.py:108
+msgid "Add a JPEG, PNG or WebP file."
+msgstr "Dodaj plik JPEG, PNG lub WebP."
+
+#: online/models.py:25
+msgid "online booking is on"
+msgstr "rezerwacja online włączona"
+
+#: online/models.py:27
+msgid "shortest notice (hours)"
+msgstr "najkrótsze wyprzedzenie (godziny)"
+
+#: online/models.py:30
+msgid "days ahead"
+msgstr "dni naprzód"
+
+#: online/models.py:35
+msgid "online cancelling ends (hours before the visit)"
+msgstr "koniec odwoływania online (godziny przed wizytą)"
+
+#: online/models.py:40
+msgid "open online visits per phone number"
+msgstr "otwarte wizyty online na numer telefonu"
+
+#: online/models.py:46
+msgid "days between two online visits of the same service"
+msgstr "dni między dwiema wizytami online z tą samą usługą"
+
+#: online/models.py:52
+msgid "SMS codes per day"
+msgstr "kody SMS na dzień"
+
+#: online/models.py:59
+msgid "welcome text"
+msgstr "tekst powitalny"
+
+#: online/models.py:60
+msgid "privacy notice"
+msgstr "informacja o danych osobowych"
+
+#: online/models.py:61
+msgid "terms"
+msgstr "regulamin"
+
+#: online/models.py:63
+msgid "logo"
+msgstr "logo"
+
+#: online/models.py:64
+msgid "logo file type"
+msgstr "typ pliku logo"
+
+#: online/models.py:69 online/models.py:70
+msgid "online booking settings"
+msgstr "ustawienia rezerwacji online"
+
+#: online/offer.py:14
+msgid "Fill in the terms."
+msgstr "Uzupełnij regulamin."
+
+#: online/offer.py:15
+msgid "Fill in the privacy notice."
+msgstr "Uzupełnij informację o danych osobowych."
+
+#: online/offer.py:16
+msgid "Choose at least one service with a length for online booking."
+msgstr "Wybierz co najmniej jedną usługę z czasem trwania do rezerwacji online."
+
+#: online/offer.py:17
+msgid "Switch on online booking for at least one person."
+msgstr "Włącz rezerwację online co najmniej jednej osobie."
+
+#: online/offer.py:20
+msgid "Nobody who can be booked online does any of the online services."
+msgstr "Żadna osoba dostępna online nie wykonuje usług dostępnych online."
+
 #: payroll/api.py:192
 msgid "This person has no contract on the month's first day."
 msgstr "Ta osoba nie ma umowy w pierwszym dniu miesiąca."
@@ -2956,7 +3055,7 @@ msgid "B2B"
 msgstr "B2B"
 
 #: payroll/models.py:33 payroll/models.py:183 scheduling/models.py:92
-#: scheduling/models.py:136 staff/models.py:138 treatments/models.py:435
+#: scheduling/models.py:136 staff/models.py:140 treatments/models.py:435
 msgid "person"
 msgstr "osoba"
 
@@ -2968,7 +3067,7 @@ msgstr "umowa"
 msgid "gross salary"
 msgstr "wynagrodzenie brutto"
 
-#: payroll/models.py:48 staff/models.py:166
+#: payroll/models.py:48 staff/models.py:168
 msgid "valid from"
 msgstr "obowiązuje od"
 
@@ -3370,7 +3469,9 @@ msgstr "Dodatek z wizyty jest w rozliczeniu dwa razy."
 msgid ""
 "Every add-on of the visit must be in the checkout or removed from it: "
 "%(names)s."
-msgstr "Każdy dodatek z wizyty musi być w rozliczeniu albo z niego usunięty: %(names)s."
+msgstr ""
+"Każdy dodatek z wizyty musi być w rozliczeniu albo z niego usunięty: "
+"%(names)s."
 
 #: sales/checkout.py:530
 msgid "There is nothing to pay."
@@ -3552,7 +3653,7 @@ msgstr "kwota"
 msgid "cash received"
 msgstr "otrzymana gotówka"
 
-#: sales/models.py:338 sales/models.py:681
+#: sales/models.py:338 sales/models.py:682
 msgid "use of a karnet"
 msgstr "wykorzystanie karnetu"
 
@@ -3719,18 +3820,18 @@ msgctxt "karnet use"
 msgid "Correction"
 msgstr "Korekta"
 
-#: sales/models.py:664
+#: sales/models.py:665
 msgctxt "karnet use"
 msgid "person"
 msgstr "osoba"
 
 #
-#: sales/models.py:668
+#: sales/models.py:669
 msgctxt "karnet use"
 msgid "cancelled"
 msgstr "cofnięte"
 
-#: sales/models.py:682
+#: sales/models.py:683
 msgid "uses of karnety"
 msgstr "wykorzystania karnetów"
 
@@ -4456,7 +4557,7 @@ msgid "archived"
 msgstr "zarchiwizowany"
 
 #: services/models.py:23 services/models.py:57 services/models.py:135
-#: services/price_import.py:92 staff/models.py:109
+#: services/price_import.py:92 staff/models.py:111
 msgid "station type"
 msgstr "typ stanowiska"
 
@@ -4486,7 +4587,7 @@ msgstr "kategoria usług"
 msgid "service categories"
 msgstr "kategorie usług"
 
-#: services/models.py:111 services/price_import.py:93 staff/models.py:146
+#: services/models.py:111 services/price_import.py:93 staff/models.py:148
 msgid "category"
 msgstr "kategoria"
 
@@ -4648,34 +4749,34 @@ msgstr ""
 msgid "A station type with this name already exists."
 msgstr "Typ stanowiska o tej nazwie już istnieje."
 
-#: staff/api.py:101
+#: staff/api.py:106
 msgid ""
 "Only active accounts of people who accepted the invitation can be linked."
 msgstr "Można połączyć tylko aktywne konto osoby, która przyjęła zaproszenie."
 
 #
-#: staff/api.py:108 staff/api.py:159
+#: staff/api.py:113 staff/api.py:164
 msgid "This account is already linked to another person."
 msgstr "To konto jest już połączone z inną osobą."
 
-#: staff/api.py:118
+#: staff/api.py:123
 msgid "Archived services cannot be assigned."
 msgstr "Zarchiwizowanych usług nie można przypisać."
 
-#: staff/api.py:123
+#: staff/api.py:128
 msgid "Archived stations cannot be assigned."
 msgstr "Zarchiwizowanych stanowisk nie można przypisać."
 
-#: staff/api.py:132
+#: staff/api.py:137
 msgid "Choose an existing account or send an invitation, not both."
 msgstr "Wybierz istniejące konto albo wyślij zaproszenie, nie oba naraz."
 
 #
-#: staff/api.py:136
+#: staff/api.py:141
 msgid "This person already has an account in the app."
 msgstr "Ta osoba ma już konto w aplikacji."
 
-#: staff/api.py:150
+#: staff/api.py:155
 msgid "This account is deactivated."
 msgstr "To konto jest nieaktywne."
 
@@ -4705,38 +4806,42 @@ msgstr "konto w aplikacji"
 msgid "takes bookings"
 msgstr "przyjmuje wizyty"
 
+#: staff/models.py:51
+msgid "bookable online"
+msgstr "rezerwacja online"
+
 #
-#: staff/models.py:57
+#: staff/models.py:59
 msgid "staff members"
 msgstr "osoby z zespołu"
 
-#: staff/models.py:86
+#: staff/models.py:88
 msgid "service of a person"
 msgstr "usługa osoby"
 
-#: staff/models.py:87
+#: staff/models.py:89
 msgid "services of people"
 msgstr "usługi osób"
 
-#: staff/models.py:116
+#: staff/models.py:118
 msgid "own station"
 msgstr "własne stanowisko"
 
-#: staff/models.py:117
+#: staff/models.py:119
 msgid "own stations"
 msgstr "własne stanowiska"
 
-#: staff/models.py:159
+#: staff/models.py:161
 msgid "rate (%)"
 msgstr "stawka (%)"
 
 #
-#: staff/models.py:169
+#: staff/models.py:171
 msgid "commission rate"
 msgstr "stawka prowizji"
 
 #
-#: staff/models.py:170
+#: staff/models.py:172
 msgid "commission rates"
 msgstr "stawki prowizji"
 

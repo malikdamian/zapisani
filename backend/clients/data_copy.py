@@ -31,6 +31,8 @@ CLIENT_FIELDS = (
     "product_discount_pct",
     "external_id",
     "legacy_last_visit_at",
+    "online_blocked_at",
+    "online_block_reason",
 )
 
 

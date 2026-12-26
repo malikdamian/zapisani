@@ -7,6 +7,7 @@
 import type { ClientGender } from './clientGender'
 import type { ClientRef } from './clientRef'
 import type { Consent } from './consent'
+import type { OnlineBlock } from './onlineBlock'
 
 /**
  * Hides the ``tenant`` field and limits related fields to the request's tenant.
@@ -104,6 +105,8 @@ export interface Client {
   readonly merged_into: number | null
   /** @nullable */
   readonly data_removed_at: string | null
+  /** Set when she may not book online; change it with `online-block/`. */
+  readonly online_block: OnlineBlock | null
   /** Other active clients with the same phone: a warning, saving is allowed. */
   readonly same_phone: readonly ClientRef[]
   /** For imported clients, the date added in Beautymanago. */

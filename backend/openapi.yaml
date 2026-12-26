@@ -1120,6 +1120,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/Client'
           description: ''
+  /api/clients/{id}/online-block/:
+    post:
+      operationId: clients_online_block_create
+      description: Blocks online booking for every client with this phone, or changes
+        the reason.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      tags:
+      - clients
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnlineBlockRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OnlineBlockRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OnlineBlockRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
+    delete:
+      operationId: clients_online_block_destroy
+      description: Lets her book online again.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: A unique integer value identifying this client.
+        required: true
+      tags:
+      - clients
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+          description: ''
   /api/clients/{id}/treatments/:
     get:
       operationId: clients_treatments_retrieve
@@ -5085,6 +5141,96 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VisitMessages'
+          description: ''
+  /api/online/settings/:
+    get:
+      operationId: online_settings_retrieve
+      description: '``online/settings/`` without an id, one per business.'
+      tags:
+      - online
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineBookingSettings'
+          description: ''
+    patch:
+      operationId: online_settings_partial_update
+      description: '``online/settings/`` without an id, one per business.'
+      tags:
+      - online
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedOnlineBookingSettingsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedOnlineBookingSettingsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedOnlineBookingSettingsRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineBookingSettings'
+          description: ''
+  /api/online/settings/logo/:
+    get:
+      operationId: online_settings_logo_retrieve
+      description: '``online/settings/`` without an id, one per business.'
+      tags:
+      - online
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+          description: ''
+    post:
+      operationId: online_settings_logo_create
+      description: '``online/settings/`` without an id, one per business.'
+      tags:
+      - online
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LogoRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineBookingSettings'
+          description: ''
+    delete:
+      operationId: online_settings_logo_destroy
+      description: The page goes back to the salon's name without a logo.
+      tags:
+      - online
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OnlineBookingSettings'
           description: ''
   /api/package-offers/:
     get:
@@ -12150,6 +12296,12 @@ components:
           format: date-time
           readOnly: true
           nullable: true
+        online_block:
+          allOf:
+          - $ref: '#/components/schemas/OnlineBlock'
+          readOnly: true
+          nullable: true
+          description: Set when she may not book online; change it with `online-block/`.
         same_phone:
           type: array
           items:
@@ -12174,6 +12326,7 @@ components:
       - legacy_last_visit_at
       - merged_into
       - next_visit_at
+      - online_block
       - referred_by_client
       - same_phone
       - visit_count
@@ -15216,6 +15369,14 @@ components:
       required:
       - email
       - password
+    LogoRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+      - file
     Me:
       type: object
       properties:
@@ -16163,6 +16324,123 @@ components:
       - entry
       - staff_member
       - starts_at
+    OnlineBlock:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+        blocked_at:
+          type: string
+          format: date-time
+          readOnly: true
+        blocked_by:
+          allOf:
+          - $ref: '#/components/schemas/HistoryUser'
+          readOnly: true
+          nullable: true
+      required:
+      - blocked_at
+      - blocked_by
+      - reason
+    OnlineBlockRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - reason
+    OnlineBookingSettings:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        is_enabled:
+          type: boolean
+          title: Online booking is on
+        min_notice_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+          title: Shortest notice (hours)
+        max_days_ahead:
+          type: integer
+          maximum: 365
+          minimum: 1
+          title: Days ahead
+        cancel_limit_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+          title: Online cancelling ends (hours before the visit)
+        max_open_visits:
+          type: integer
+          maximum: 20
+          minimum: 1
+          title: Open online visits per phone number
+        same_service_days:
+          type: integer
+          maximum: 90
+          minimum: 0
+          title: Days between two online visits of the same service
+          description: 0 switches this limit off.
+        daily_sms_codes:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          title: SMS codes per day
+        color:
+          type: string
+          title: Colour
+          description: '#RRGGBB.'
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
+        welcome_text:
+          type: string
+          maxLength: 500
+        privacy_notice:
+          type: string
+          maxLength: 20000
+        terms:
+          type: string
+          maxLength: 20000
+        page_url:
+          type: string
+          readOnly: true
+          description: The address clients open.
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/OnlineMissingEnum'
+          readOnly: true
+          description: What to fill in before online booking can be switched on.
+        logo_version:
+          type: string
+          readOnly: true
+          description: Changes with every new logo; empty when there is none.
+      required:
+      - logo_version
+      - missing
+      - page_url
+    OnlineMissingEnum:
+      enum:
+      - terms
+      - privacy_notice
+      - services
+      - people
+      - people_services
+      type: string
+      description: |-
+        * `terms` - Fill in the terms.
+        * `privacy_notice` - Fill in the privacy notice.
+        * `services` - Choose at least one service with a length for online booking.
+        * `people` - Switch on online booking for at least one person.
+        * `people_services` - Nobody who can be booked online does any of the online services.
     OpenRequest:
       type: object
       properties:
@@ -17732,6 +18010,64 @@ components:
             maxLength: 254
           - type: string
             maxLength: 0
+    PatchedOnlineBookingSettingsRequest:
+      type: object
+      description: |-
+        Hides the ``tenant`` field and limits related fields to the request's tenant.
+
+        A client therefore can neither choose the tenant nor link to another tenant's record:
+        such an id fails validation as "object does not exist".
+      properties:
+        is_enabled:
+          type: boolean
+          title: Online booking is on
+        min_notice_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+          title: Shortest notice (hours)
+        max_days_ahead:
+          type: integer
+          maximum: 365
+          minimum: 1
+          title: Days ahead
+        cancel_limit_hours:
+          type: integer
+          maximum: 168
+          minimum: 0
+          title: Online cancelling ends (hours before the visit)
+        max_open_visits:
+          type: integer
+          maximum: 20
+          minimum: 1
+          title: Open online visits per phone number
+        same_service_days:
+          type: integer
+          maximum: 90
+          minimum: 0
+          title: Days between two online visits of the same service
+          description: 0 switches this limit off.
+        daily_sms_codes:
+          type: integer
+          maximum: 1000
+          minimum: 1
+          title: SMS codes per day
+        color:
+          type: string
+          minLength: 1
+          title: Colour
+          description: '#RRGGBB.'
+          pattern: ^#[0-9A-Fa-f]{6}$
+          maxLength: 7
+        welcome_text:
+          type: string
+          maxLength: 500
+        privacy_notice:
+          type: string
+          maxLength: 20000
+        terms:
+          type: string
+          maxLength: 20000
     PatchedOpeningHoursRequest:
       type: object
       description: |-
@@ -18228,6 +18564,10 @@ components:
           maxLength: 7
         takes_bookings:
           type: boolean
+        bookable_online:
+          type: boolean
+          description: Clients can choose the person on the public page, if she takes
+            bookings.
         services:
           type: array
           items:
@@ -22115,6 +22455,10 @@ components:
           maxLength: 7
         takes_bookings:
           type: boolean
+        bookable_online:
+          type: boolean
+          description: Clients can choose the person on the public page, if she takes
+            bookings.
         position:
           type: integer
           readOnly: true
@@ -22165,6 +22509,10 @@ components:
           maxLength: 7
         takes_bookings:
           type: boolean
+        bookable_online:
+          type: boolean
+          description: Clients can choose the person on the public page, if she takes
+            bookings.
         services:
           type: array
           items:

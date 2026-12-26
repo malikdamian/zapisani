@@ -47,6 +47,8 @@ class StaffMember(TenantScopedModel):
     )
     color = models.CharField(_("colour"), max_length=7, default=PALETTE[0], validators=[hex_color])
     takes_bookings = models.BooleanField(_("takes bookings"), default=True)
+    # Also needs ``takes_bookings``.
+    bookable_online = models.BooleanField(_("bookable online"), default=False)
     # The order of the people in the calendar.
     position = models.PositiveIntegerField(_("position"), default=0)
 

@@ -10,6 +10,7 @@ x-backend: &backend
     CELERY_BROKER_URL: redis://redis:6379/0
     CACHE_URL: redis://redis:6379/1
     FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+    BOOKING_PAGE_URL: ${BOOKING_PAGE_URL:-http://localhost:5174}
     DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
     SMTP_HOST: mailpit
     SMTP_PORT: "1025"

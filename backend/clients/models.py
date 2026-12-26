@@ -165,10 +165,24 @@ class Client(TenantScopedModel):
     )
     # Set when her personal data was removed on her request (see ``removal.py``).
     data_removed_at = models.DateTimeField(_("data removed at"), null=True, blank=True)
+    # Set while she may not book online. It counts for every client with her phone.
+    online_blocked_at = models.DateTimeField(_("online booking blocked at"), null=True, blank=True)
+    online_blocked_by = models.ForeignKey(
+        User,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("online booking blocked by"),
+    )
+    online_block_reason = models.CharField(
+        _("why online booking is blocked"), max_length=200, blank=True, default=""
+    )
     # Name, e-mail and phone digits without case and diacritics, for the search.
     search_text = models.TextField(editable=False, default="")
 
-    history_hidden_fields = ("search_text",)
+    # The entry about the reason already says who blocked her and when.
+    history_hidden_fields = ("search_text", "online_blocked_at", "online_blocked_by")
 
     class Meta:
         verbose_name = _("client")
@@ -215,6 +229,10 @@ class Client(TenantScopedModel):
             return []
         other = cls.objects.filter(pk=int(pk)).first()
         return [Change(MERGED_FROM, gettext("Merged with"), None, str(other or f"#{pk}"))]
+
+    @property
+    def online_block(self) -> Client | None:
+        return self if self.online_blocked_at else None
 
     @property
     def current_consents(self) -> list[ClientConsent]:

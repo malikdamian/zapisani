@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "reports",
     "messaging",
     "treatments",
+    "online",
 ]
 
 MIDDLEWARE = [
@@ -141,6 +142,7 @@ SPECTACULAR_SETTINGS = {
         "SkinReactionEnum": "treatments.models.SkinReaction",
         "ReturnSmsStateEnum": "messaging.returns.ReturnSmsState",
         "ImportFieldEnum": "services.price_import.ImportField",
+        "OnlineMissingEnum": "online.offer.Missing",
         "RoleEnum": "core.models.Role",
         "PermissionEnum": "core.models.Perm",
         "InvitableRoleEnum": "core.team_api.INVITABLE_ROLES",
@@ -213,6 +215,8 @@ CACHES = {
 APP_NAME = env("APP_NAME", default="Zapisani")
 # Links in e-mails point to the SPA.
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173").rstrip("/")
+# The public booking page has its own host (ADR 016); each salon is at /<slug>.
+BOOKING_PAGE_URL = env("BOOKING_PAGE_URL", default="http://localhost:5174").rstrip("/")
 
 # Accounts and login. Sessions are per device, so one person can be logged in on many devices.
 PASSWORD_RESET_TIMEOUT = 60 * 60 * 24

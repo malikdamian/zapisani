@@ -125,6 +125,9 @@ def merge_clients(kept: Client, merged: Client, take: Iterable[str]) -> Client:
         for group in groups:
             for name in FIELD_GROUPS[group]:
                 setattr(kept, name, getattr(merged, name))
+        if merged.online_blocked_at and not kept.online_blocked_at:
+            for name in ("online_blocked_at", "online_blocked_by", "online_block_reason"):
+                setattr(kept, name, getattr(merged, name))
         if kept.referred_by_id in (kept.pk, merged.pk):
             kept.referred_by = None
         if "external_id" in groups:

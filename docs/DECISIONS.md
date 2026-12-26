@@ -166,7 +166,7 @@ ResourceType, Resource, StaffStation, OpeningHours, ClosedDay, WorkShift, TimeOf
 Booking + BookingItem (a visit with several services), BlockKind, CalendarBlock,
 CalendarBlockException, Voucher, PackageOffer, Package, PackageUse, MessageTemplate, MessageLog,
 FormTemplate, FormVersion, SigningSession, SignedForm, TreatmentRecord, SensitiveAccess, CareSet,
-CareMessage, AddOn, BookingItemAddOn.
+CareMessage, AddOn, BookingItemAddOn, OnlineBookingSettings.
 
 ### Stations and rooms
 - Stations/rooms are resources separate from staff, grouped by type (ResourceType = a pool).
@@ -877,7 +877,7 @@ architecture plan".
 - The page never says whether a number is known, and changes nothing on an existing card except
   consents.
 - `manage_clients` can block online booking for a client, with a reason. It counts for every card
-  with that phone. She sees "Umów tę wizytę telefonicznie", and only after the code.
+  with that phone, and a merged card keeps it. She sees "Umów tę wizytę telefonicznie", and only after the code.
 - Promotional SMS consent: unticked, optional, stored with the source online.
 - "Twoje wizyty" lists visits booked online from her number, not those booked in the salon, because
   families share numbers.
@@ -894,7 +894,11 @@ architecture plan".
 - In the calendar the visit has a mark "online". "Nowe z internetu" lists new and cancelled online
   visits that nobody has opened yet, for whoever sees everyone's visits.
 - Settings: Ustawienia › Rezerwacja online (`manage_settings`): on or off (default off), limits, logo,
-  colour, welcome text, terms and privacy notice. The page cannot be switched on without both texts.
+  colour, welcome text, terms and privacy notice. The page cannot be switched on without both texts,
+  or while nothing can be booked. When the last service or person goes offline later, the page stays
+  on and asks the client to call. At most 50 SMS codes a day by default (to confirm).
+- The logo is a JPEG, PNG or WebP file up to 2 MB. A person has her own switch "Rezerwacja online"
+  (`manage_staff`, off by default) and also has to take bookings.
 
 ### Before the page opens
 - The app is deployed (#9), clients can no longer book in Beautymanago, the security test of the
