@@ -87,8 +87,11 @@ export function PayrollPage() {
     setSelectedId(null)
     setMonth(dayjs(month).add(months, 'month').format('YYYY-MM-DD'))
   }
-  const approveMonth = (replace = false) =>
-    data && approve.mutate({ id: data.id, data: { replace_costs: replace } })
+  const costsToReplace = data?.costs_to_replace ?? []
+  const approveMonth = () =>
+    data && approve.mutate({ id: data.id, data: { replace_costs: costsToReplace.length > 0 } })
+  const monthName = formatMonth(month.slice(0, 7))
+  const monthRuns = today() <= dayjs(month).endOf('month').format('YYYY-MM-DD')
   const details = selected && (
     <EntryDetails
       entry={selected}
@@ -156,11 +159,8 @@ export function PayrollPage() {
           <Group gap="xs">
             {draft ? (
               <Button
-                disabled={openVisits.length > 0}
-                loading={approve.isPending}
-                onClick={() =>
-                  data.costs_to_replace.length ? setConfirming(true) : approveMonth()
-                }
+                disabled={openVisits.length > 0 || entries.length === 0}
+                onClick={() => setConfirming(true)}
               >
                 {t('payroll.month.approve')}
               </Button>
@@ -315,21 +315,33 @@ export function PayrollPage() {
       <Modal
         opened={confirming}
         onClose={() => setConfirming(false)}
-        title={t('payroll.month.replaceTitle')}
+        title={t('payroll.month.confirmTitle', { month: monthName })}
       >
         <Stack gap="sm">
-          <Text size="sm">{t('payroll.month.replaceText')}</Text>
-          <List size="sm">
-            {data?.costs_to_replace.map((name) => (
-              <List.Item key={name}>{name}</List.Item>
-            ))}
-          </List>
+          <Text size="sm">
+            {t('payroll.month.confirmText', { cost: formatMoney(totals?.cost ?? '0') })}
+          </Text>
+          {monthRuns && <Alert color="orange">{t('payroll.month.confirmEarly')}</Alert>}
+          {costsToReplace.length > 0 && (
+            <Alert color="orange">
+              <Text size="sm">{t('payroll.month.replaceText')}</Text>
+              <List size="sm">
+                {costsToReplace.map((name) => (
+                  <List.Item key={name}>{name}</List.Item>
+                ))}
+              </List>
+            </Alert>
+          )}
           <Group justify="flex-end">
             <Button variant="default" onClick={() => setConfirming(false)}>
               {t('common.cancel')}
             </Button>
-            <Button loading={approve.isPending} onClick={() => approveMonth(true)}>
-              {t('payroll.month.replaceConfirm')}
+            <Button loading={approve.isPending} onClick={approveMonth}>
+              {t(
+                costsToReplace.length > 0
+                  ? 'payroll.month.replaceConfirm'
+                  : 'payroll.month.confirm',
+              )}
             </Button>
           </Group>
         </Stack>
