@@ -15,14 +15,16 @@ export const STRIP = 7
 const overlap = (a: Span, b: Span) => a.start < b.end && b.start < a.end
 
 /** Where the events of one column go. Overlapping ones share the width, but a cancelled visit
- * gives way to a booked one: it stays as a strip on the right, so it can still be opened. */
-export function placeEvents(spans: readonly Span[]): Place[] {
+ * gives way to a booked one: it stays as a strip on the right, so it can still be opened.
+ * A tile is never shorter than ``shortest``, so a shorter visit takes that much room. */
+export function placeEvents(real: readonly Span[], shortest = 0): Place[] {
+  const spans = real.map((span) => ({ ...span, end: Math.max(span.end, span.start + shortest) }))
   const places: Place[] = spans.map(() => ({ left: 0, width: 100 }))
   const order = spans.map((_, index) => index)
   const behind = order.filter(
     (index) =>
-      spans[index].cancelled &&
-      spans.some((other) => !other.cancelled && overlap(spans[index], other)),
+      real[index].cancelled &&
+      real.some((other) => !other.cancelled && overlap(real[index], other)),
   )
   for (const index of behind) places[index] = { left: 100 - STRIP, width: STRIP }
 
@@ -70,6 +72,9 @@ export function placeEvents(spans: readonly Span[]): Place[] {
 
 const GAP = 3
 
+// The library draws a tile at least 20 px high, about the room of 20 minutes.
+const SHORTEST_MS = 20 * 60_000
+
 /** react-big-calendar's layout of a column, with `placeEvents` for the widths. */
 export const dayLayout: DayLayoutFunction<CalendarItem> = ({ events, slotMetrics, accessors }) => {
   const spans = events.map((event) => ({
@@ -77,7 +82,7 @@ export const dayLayout: DayLayoutFunction<CalendarItem> = ({ events, slotMetrics
     end: (accessors.end(event) as Date).getTime(),
     cancelled: !isBlockEvent(event) && isStruckThrough(event.booking.status),
   }))
-  const places = placeEvents(spans)
+  const places = placeEvents(spans, SHORTEST_MS)
   return events.map((event, index) => {
     const { top, height } = slotMetrics.getRange(accessors.start(event), accessors.end(event)) as {
       top: number
