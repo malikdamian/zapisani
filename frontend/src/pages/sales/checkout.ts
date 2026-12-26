@@ -40,6 +40,8 @@ export type CheckoutLine = {
   free: boolean
   /** A discount typed by hand; null follows the client's discount. */
   discountCents: number | null
+  /** A typed discount in percent of the list price, instead of an amount. */
+  discountPct: number | null
   purchaseCents: number | null
   /** A voucher sold: for whom it is, a first and last name, and her client record if any. */
   recipient: string
@@ -98,6 +100,7 @@ const EMPTY = {
   addOn: null,
   free: false,
   discountCents: null,
+  discountPct: null,
   purchaseCents: null,
   recipient: '',
   recipientClient: null,
@@ -251,10 +254,33 @@ export function productLine(): CheckoutLine {
 export function lineDiscount(line: CheckoutLine, discount: ClientDiscount): number {
   if (line.listCents === null || line.kind === 'voucher' || line.kind === 'package') return 0
   if (line.free) return line.listCents
+  if (line.discountPct !== null) return percentOf(line.listCents, line.discountPct)
   if (line.discountCents !== null) return Math.min(line.discountCents, line.listCents)
+  return percentOf(line.listCents, clientPercent(line, discount))
+}
+
+const percentOf = (cents: number, percent: number) =>
+  Math.round((cents * Math.min(percent, 100)) / 100)
+
+/** The client's own discount on the line, 0 when it is switched off. */
+function clientPercent(line: CheckoutLine, discount: ClientDiscount): number {
   if (!discount.on) return 0
-  const percent = line.kind === 'product' ? discount.productPct : discount.servicePct
-  return Math.round((line.listCents * percent) / 100)
+  return line.kind === 'product' ? discount.productPct : discount.servicePct
+}
+
+type TypedDiscount = Pick<CheckoutLine, 'discountCents' | 'discountPct'>
+
+/** The other unit for the same number: "10 zł" becomes "10%" and back. The client's own discount
+ * shows its percent, and going back to złoty follows it again. */
+export function switchDiscountUnit(line: CheckoutLine, discount: ClientDiscount): TypedDiscount {
+  const own = clientPercent(line, discount)
+  if (line.discountPct === null) {
+    const typed = line.discountCents === null ? own : line.discountCents / 100
+    return { discountCents: null, discountPct: Math.min(typed, 100) }
+  }
+  return line.discountPct === own
+    ? { discountCents: null, discountPct: null }
+    : { discountCents: Math.round(line.discountPct * 100), discountPct: null }
 }
 
 export function linePrice(line: CheckoutLine, discount: ClientDiscount): number {
