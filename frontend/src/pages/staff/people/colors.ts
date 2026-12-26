@@ -27,6 +27,11 @@ function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
+/** Whether white text on this colour meets the WCAG AA contrast of 4.5:1. */
+export function readableWithWhiteText(hex: string): boolean {
+  return !HEX_COLOR.test(hex) || 1.05 / (luminance(hex) + 0.05) >= 4.5
+}
+
 /** Whether dark text on this colour meets the WCAG AA contrast of 4.5:1. */
 export function readableWithDarkText(hex: string): boolean {
   if (!HEX_COLOR.test(hex)) return true

@@ -519,6 +519,23 @@ def test_a_whole_category_gets_a_return_interval_and_loses_it_again(owner):
     assert weeks() == [None, None, 4]
 
 
+def test_a_whole_category_goes_online(owner):
+    nails = add_category(owner, "Paznokcie")
+    services = [make_service(owner, nails, "Manicure"), make_service(owner, nails, "Pedicure")]
+
+    def online() -> list[bool]:
+        for service in services:
+            service.refresh_from_db()
+        return [service.is_online_bookable for service in services]
+
+    assert bulk(owner, services, is_online_bookable=True).status_code == 204
+    assert online() == [True, True]
+    assert bulk(owner, services, vat_rate="23").status_code == 204
+    assert online() == [True, True]
+    assert bulk(owner, services[:1], is_online_bookable=False).status_code == 204
+    assert online() == [False, True]
+
+
 def test_a_bulk_change_is_all_or_nothing(owner, api_client_for, tenant_a, tenant_b):
     nails = add_category(owner, "Paznokcie")
     service = make_service(owner, nails, "Manicure", vat_rate="8")

@@ -30,6 +30,7 @@ import {
   IconPhone,
   IconRestore,
   IconUserX,
+  IconWorldOff,
 } from '@tabler/icons-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
@@ -61,6 +62,7 @@ import { WaitlistModal } from '../calendar/waitlist/WaitlistModal'
 import { canBook } from '../calendar/visitForm'
 import { ClientCounters, ClientVisitsTab } from './ClientVisits'
 import { MergeModal } from './MergeModal'
+import { OnlineBlockAlert, OnlineBlockModal } from './OnlineBlock'
 import { birthdayLabel, clientName } from './clients'
 import { ClientTags } from './ClientTags'
 import { ClientMessages } from './ClientMessages'
@@ -128,6 +130,7 @@ function ClientCard({ client }: { client: Client }) {
   const [editOpened, editState] = useDisclosure()
   const [mergeOpened, mergeState] = useDisclosure()
   const [removeOpened, removeState] = useDisclosure()
+  const [blockOpened, blockState] = useDisclosure()
   const download = useDownload()
   const removed = Boolean(client.data_removed_at)
   const canEdit = canManage && !removed
@@ -223,6 +226,14 @@ function ClientCard({ client }: { client: Client }) {
                             {t('clients.card.merge')}
                           </Menu.Item>
                         )}
+                        {canEdit && !client.online_block && (
+                          <Menu.Item
+                            leftSection={<IconWorldOff size={16} />}
+                            onClick={blockState.open}
+                          >
+                            {t('clients.onlineBlock.block')}
+                          </Menu.Item>
+                        )}
                         {canExport && (
                           <Menu.Item
                             leftSection={<IconDownload size={16} />}
@@ -299,6 +310,8 @@ function ClientCard({ client }: { client: Client }) {
             </Alert>
           )}
 
+          <OnlineBlockAlert client={client} canEdit={canEdit} />
+
           <ClientCounters client={client} />
         </Stack>
       </Paper>
@@ -339,6 +352,7 @@ function ClientCard({ client }: { client: Client }) {
       </Tabs>
 
       <VisitModal opened={bookOpened} draft={{ client }} onClose={bookState.close} />
+      <OnlineBlockModal opened={blockOpened} client={client} onClose={blockState.close} />
       <RemoveDataModal opened={removeOpened} client={client} onClose={removeState.close} />
       <WaitlistModal draft={waitlist} onClose={() => setWaitlist(null)} />
       <MergeModal

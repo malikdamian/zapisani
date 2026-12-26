@@ -10,31 +10,40 @@ export function searchKey(text: string): string {
     .trim()
 }
 
+/** Cennik: all services, only those a client can book online, or only the others. */
+export const ONLINE_FILTERS = ['all', 'yes', 'no'] as const
+export type OnlineFilter = (typeof ONLINE_FILTERS)[number]
+
 export type ShownCategory = { category: ServiceCategory; services: Service[] }
 
 /**
  * The categories and services to show. A search matches service names and category names: a
  * matching category shows all its services ("RF" finds every RF service). While searching,
- * categories without a match are hidden.
+ * categories without a match are hidden, and so they are with a filter for online booking.
  */
 export function shownCategories(
   categories: readonly ServiceCategory[],
   search: string,
   showArchived: boolean,
+  online: OnlineFilter = 'all',
 ): ShownCategory[] {
   const query = searchKey(search)
+  const fits = (service: Service) =>
+    (showArchived || !service.is_archived) &&
+    (online === 'all' || (service.is_online_bookable ?? false) === (online === 'yes'))
   return categories
     .filter((category) => showArchived || !category.is_archived)
     .map((category) => {
-      const services = category.services.filter((service) => showArchived || !service.is_archived)
+      const services = category.services.filter(fits)
       if (!query || searchKey(category.name).includes(query)) return { category, services }
       return {
         category,
         services: services.filter((service) => searchKey(service.name).includes(query)),
       }
     })
-    .filter(({ services }) => !query || services.length > 0)
+    .filter(({ services }) => (!query && online === 'all') || services.length > 0)
 }
+
 /** The active people who perform each service, by name. */
 export function serviceStaff(
   people: readonly {
@@ -66,7 +75,13 @@ export function isReturnWeeks(text: string): boolean {
 }
 
 /** The dialog for many services: each field keeps its value unless another one is chosen. */
-export type BulkChoice = { vat: string; consent: string; station: string; returnWeeks: string }
+export type BulkChoice = {
+  vat: string
+  consent: string
+  station: string
+  returnWeeks: string
+  online: string
+}
 
 /** Only the chosen fields, as the API wants them; null when nothing is chosen. */
 export function bulkChanges(choice: BulkChoice): Omit<ServiceBulkRequest, 'ids'> | null {
@@ -77,6 +92,7 @@ export function bulkChanges(choice: BulkChoice): Omit<ServiceBulkRequest, 'ids'>
     changes.resource_type = choice.station === NO_STATION ? null : Number(choice.station)
   if (choice.returnWeeks !== UNCHANGED)
     changes.return_weeks = choice.returnWeeks === NO_INTERVAL ? null : Number(choice.returnWeeks)
+  if (choice.online !== UNCHANGED) changes.is_online_bookable = choice.online === 'yes'
   return Object.keys(changes).length ? changes : null
 }
 

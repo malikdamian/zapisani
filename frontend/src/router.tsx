@@ -297,6 +297,11 @@ const moduleRoutes: Partial<Record<ModuleKey, RouteObject[]>> = {
           async () => (await import('./pages/settings/salon/CheckoutSection')).CheckoutSection,
         ),
         tabRoute(
+          settingsTabs.online,
+          async () =>
+            (await import('./pages/settings/online/OnlineSettingsPage')).OnlineSettingsPage,
+        ),
+        tabRoute(
           settingsTabs.forms,
           async () => (await import('./pages/settings/salon/FormsSection')).FormsSection,
         ),

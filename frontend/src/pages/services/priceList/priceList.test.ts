@@ -5,6 +5,7 @@ import {
   bulkChanges,
   NO_INTERVAL,
   NO_STATION,
+  type OnlineFilter,
   searchKey,
   selectedServices,
   serviceStaff,
@@ -71,6 +72,32 @@ describe('shownCategories', () => {
   })
 })
 
+describe('the filter for online booking', () => {
+  const online = { ...service('Henna'), is_online_bookable: true }
+  const list = [
+    category('Brwi', [online, service('Regulacja')]),
+    category('Rzęsy', [service('Lifting')]),
+  ]
+  const names = (filter: OnlineFilter, search = '') =>
+    shownCategories(list, search, false, filter).map((item) => [
+      item.category.name,
+      item.services.map(({ name }) => name),
+    ])
+
+  it('shows one kind of services and only the categories that have some', () => {
+    expect(names('yes')).toEqual([['Brwi', ['Henna']]])
+    expect(names('no')).toEqual([
+      ['Brwi', ['Regulacja']],
+      ['Rzęsy', ['Lifting']],
+    ])
+  })
+
+  it('works together with the search', () => {
+    expect(names('no', 'brwi')).toEqual([['Brwi', ['Regulacja']]])
+    expect(names('yes', 'lifting')).toEqual([])
+  })
+})
+
 describe('serviceStaff', () => {
   it('lists the active people of each service', () => {
     const names = serviceStaff([
@@ -92,6 +119,7 @@ describe('many services at once', () => {
       consent: UNCHANGED,
       station: UNCHANGED,
       returnWeeks: UNCHANGED,
+      online: UNCHANGED,
     }
 
     expect(bulkChanges(nothing)).toBeNull()
@@ -103,6 +131,7 @@ describe('many services at once', () => {
     expect(bulkChanges({ ...nothing, station: '7' })).toEqual({ resource_type: 7 })
     expect(bulkChanges({ ...nothing, returnWeeks: '3' })).toEqual({ return_weeks: 3 })
     expect(bulkChanges({ ...nothing, returnWeeks: NO_INTERVAL })).toEqual({ return_weeks: null })
+    expect(bulkChanges({ ...nothing, online: 'yes' })).toEqual({ is_online_bookable: true })
   })
 
   it('ticks a whole category, then unticks it', () => {

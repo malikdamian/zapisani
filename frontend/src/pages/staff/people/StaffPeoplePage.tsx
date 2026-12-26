@@ -152,6 +152,11 @@ export function StaffPeoplePage() {
                       {t('staff.people.noBookings')}
                     </Badge>
                   )}
+                  {person.is_active && person.takes_bookings && person.bookable_online && (
+                    <Badge variant="light" size="sm">
+                      {t('staff.people.online')}
+                    </Badge>
+                  )}
                 </Group>
               ),
             },

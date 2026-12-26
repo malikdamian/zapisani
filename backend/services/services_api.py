@@ -73,7 +73,9 @@ class ServiceSerializer(TenantScopedModelSerializer[Service]):
                 "max_value": MAX_RETURN_WEEKS,
                 "help_text": "Weeks until the client should come back; empty: no interval.",
             },
-            "is_online_bookable": {"help_text": "Stored now, used by online booking (Phase 2)."},
+            "is_online_bookable": {
+                "help_text": "Clients can book it on the public page, if it has a length."
+            },
             "requires_consent": {"help_text": "The client signs a consent form."},
             "external_id": {"help_text": "The code of the service in Beautymanago."},
         }
@@ -247,7 +249,13 @@ class ServiceCategoryViewSet(
 
 
 MAX_BULK = 500
-BULK_FIELDS = ("vat_rate", "requires_consent", "resource_type", "return_weeks")
+BULK_FIELDS = (
+    "vat_rate",
+    "requires_consent",
+    "resource_type",
+    "return_weeks",
+    "is_online_bookable",
+)
 
 
 class ServiceBulkSerializer(TenantScopedSerializer[None]):
@@ -269,6 +277,7 @@ class ServiceBulkSerializer(TenantScopedSerializer[None]):
         max_value=MAX_RETURN_WEEKS,
         help_text="Null: the services have no return interval.",
     )
+    is_online_bookable = serializers.BooleanField(required=False)
 
     def validate_resource_type(self, station_type: ResourceType | None) -> ResourceType | None:
         if station_type is not None and station_type.is_archived:
@@ -318,9 +327,9 @@ class ServiceViewSet(
     @extend_schema(request=ServiceBulkSerializer, responses={204: None})
     @action(detail=False, methods=["post"])
     def bulk(self, request: Request) -> Response:
-        """Sets the VAT rate, the consent, the station type or the return interval of many
-        services: all of them or none (FIX-8). Items already sold keep the VAT they were sold
-        with."""
+        """Sets the VAT rate, the consent, the station type, the return interval or online
+        booking of many services: all of them or none (FIX-8). Items already sold keep the VAT
+        they were sold with."""
         data = ServiceBulkSerializer(data=request.data, context=self.get_serializer_context())
         data.is_valid(raise_exception=True)
         values = data.validated_data

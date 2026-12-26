@@ -48,7 +48,7 @@ export interface ServiceRequest {
    */
   return_weeks?: number | null
   description?: string
-  /** Stored now, used by online booking (Phase 2). */
+  /** Clients can book it on the public page, if it has a length. */
   is_online_bookable?: boolean
   /** The client signs a consent form. */
   requires_consent?: boolean

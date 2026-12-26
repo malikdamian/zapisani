@@ -16,7 +16,7 @@ import {
 import { useMediaQuery } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
 import { useMemo, useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 
@@ -205,6 +205,10 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
   const create = useServicesCreate({ mutation })
   const update = useServicesPartialUpdate({ mutation })
   const { errors } = form.formState
+  const [online, duration] = useWatch({
+    control: form.control,
+    name: ['is_online_bookable', 'duration'],
+  })
   // An archived category or station type stays selectable only for the service that has it.
   const categoryOptions = categories
     .filter((item) => !item.is_archived || item.id === service?.category)
@@ -357,6 +361,11 @@ function ServiceForm({ service, category, categories, stationTypes, onDone }: Fo
           error={errors.description?.message}
         />
         <Checkbox label={t('services.form.consent')} {...form.register('requires_consent')} />
+        <Checkbox
+          label={t('services.form.online')}
+          description={online && !duration ? t('services.form.onlineNoLength') : undefined}
+          {...form.register('is_online_bookable')}
+        />
         {service && <ServiceAddOns service={service.id} />}
         {service && me.permissions.includes('manage_messaging') && (
           <ServiceCareSet service={service.id} />
