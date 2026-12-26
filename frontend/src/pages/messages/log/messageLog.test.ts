@@ -22,11 +22,15 @@ describe('rangeDates', () => {
 
 describe('rowActions', () => {
   it('offers cancel and send now for a planned message and resend for a failed one', () => {
-    expect(rowActions('scheduled')).toEqual(['cancel', 'sendNow'])
-    expect(rowActions('failed')).toEqual(['resend'])
-    expect(rowActions('sent')).toEqual([])
-    expect(rowActions('sending')).toEqual([])
-    expect(rowActions('skipped')).toEqual([])
+    expect(rowActions('scheduled', 'reminder')).toEqual(['cancel', 'sendNow'])
+    expect(rowActions('failed', 'reminder')).toEqual(['resend'])
+    expect(rowActions('sent', 'reminder')).toEqual([])
+    expect(rowActions('sending', 'reminder')).toEqual([])
+    expect(rowActions('skipped', 'reminder')).toEqual([])
+  })
+
+  it('never sends a booking code again', () => {
+    expect(rowActions('failed', 'phone_code')).toEqual([])
   })
 })
 

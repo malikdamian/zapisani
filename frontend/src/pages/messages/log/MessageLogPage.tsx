@@ -63,6 +63,7 @@ const KINDS: MessagingMessagesListKindItem[] = [
   'cancelled',
   'manual',
   'campaign',
+  'phone_code',
 ]
 const PAGE_SIZE = 50
 
@@ -106,6 +107,11 @@ export function MessageLogPage() {
       {summary.data?.balance_low && (
         <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
           {t('messageLog.lowBalance', { count: summary.data.balance_sms ?? 0 })}
+        </Alert>
+      )}
+      {summary.data?.booking_codes_used_up && (
+        <Alert color="orange" variant="light" icon={<IconAlertTriangle size={16} />}>
+          {t('messageLog.codesUsedUp')}
         </Alert>
       )}
       <Group gap="sm" wrap="wrap">
@@ -310,7 +316,7 @@ function LogRow({ row, opened, onToggle }: RowProps) {
       </Table.Td>
       <Table.Td>
         <Text size="sm" fw={600}>
-          {clientName(row.client)}
+          {row.client ? clientName(row.client) : formatPhone(row.recipient) || '–'}
         </Text>
         {/* A phone has no room for these columns. */}
         <Text size="xs" c="dimmed" hiddenFrom="sm">
@@ -405,7 +411,7 @@ function RowDetails({ row }: { row: LogMessage }) {
           </Text>
           {error && <Alert color="red">{error}</Alert>}
           <Group gap="xs">
-            {rowActions(row.status).map((action) => (
+            {rowActions(row.status, row.kind).map((action) => (
               <Button
                 key={action}
                 size="compact-sm"

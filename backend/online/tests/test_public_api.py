@@ -30,30 +30,6 @@ def url(name: str, salon: str = "salon-a") -> str:
     return reverse(f"online-{name}", kwargs={"salon": salon})
 
 
-@pytest.fixture
-def page(salon, time_machine_monday):
-    """The open page of Salon A: Ania and Ola do a manicure, only Ania a pedicure."""
-    for service in (salon.manicure, salon.pedicure):
-        service.is_online_bookable = True
-        service.save()
-    StaffService.objects.create(
-        tenant=salon.tenant, staff_member=salon.ania, service=salon.pedicure
-    )
-    for person in (salon.ania, salon.ola):
-        person.bookable_online = True
-        person.save()
-    salon.online = OnlineBookingSettings.objects.create(
-        tenant=salon.tenant, is_enabled=True, terms="Regulamin", privacy_notice="Dane"
-    )
-    return salon
-
-
-@pytest.fixture
-def time_machine_monday(monkeypatch):
-    """It is MONDAY, 8:00 in Warsaw."""
-    monkeypatch.setattr("online.times.timezone.now", lambda: at(8).astimezone(dt.UTC))
-
-
 def info():
     response = APIClient().get(url("salon"))
     assert response.status_code == 200
@@ -115,6 +91,7 @@ def test_the_page_shows_exactly_these_fields(page):
         "terms": "Regulamin",
         "privacy_notice": "Dane",
         "cancel_limit_hours": 24,
+        "turnstile_site_key": "1x00000000000000000000AA",
         "categories": [
             {
                 "id": category,

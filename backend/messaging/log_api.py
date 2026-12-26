@@ -22,10 +22,11 @@ from rest_framework.views import APIView
 
 from bookings.models import BookingItem
 from clients.models import Client
-from clients.text import search
+from clients.text import phone_digits, search
 from core.api import TenantScopedViewSetMixin
 from core.permissions import current_membership
 from core.tenancy import request_tenant
+from online.phone_checks import daily_limit_reached
 
 from .api import MESSAGING_PERMISSIONS, SMS_MODES
 from .models import Channel, Message, MessageKind, MessageStatus
@@ -87,7 +88,11 @@ class MessageFilter(filters.FilterSet):  # type: ignore[misc]
         return queryset.filter(moment_before(day_start(value + dt.timedelta(days=1), self.zone())))
 
     def filter_search(self, queryset: QuerySet[Message], name: str, value: str) -> Any:
-        return queryset.filter(client__in=search(tenant_clients(self.request), value))
+        found = Q(client__in=search(tenant_clients(self.request), value))
+        if digits := phone_digits(value):
+            # A code has no client, only the number it went to.
+            found |= Q(client__isnull=True, recipient__contains=digits)
+        return queryset.filter(found)
 
 
 class LogClientSerializer(serializers.ModelSerializer[Client]):
@@ -104,7 +109,7 @@ class LogMessageSerializer(VisitMessageSerializer):
     visit_at = serializers.DateTimeField(
         read_only=True, allow_null=True, help_text="When the visit starts, for its link."
     )
-    client = LogClientSerializer(read_only=True)
+    client = LogClientSerializer(read_only=True, allow_null=True, help_text="Empty for a code.")
     sent_by = serializers.SerializerMethodField()
 
     class Meta(VisitMessageSerializer.Meta):
@@ -181,6 +186,9 @@ class MessageViewSet(
         now = timezone.now()
         with transaction.atomic():
             message = self.locked(pk)
+            if message.kind == MessageKind.PHONE_CODE:
+                # The code is not kept, and its client asks for a new one on the page.
+                raise serializers.ValidationError({"detail": _("A code cannot be sent again.")})
             if message.status not in (MessageStatus.FAILED, MessageStatus.SCHEDULED):
                 raise serializers.ValidationError(
                     {"detail": _("Only a failed or planned message can be sent now.")}
@@ -205,6 +213,9 @@ class MessagingSummarySerializer(serializers.Serializer[dict[str, Any]]):
     )
     emails = serializers.IntegerField(help_text="E-mails that went this month.")
     failed_today = serializers.IntegerField()
+    booking_codes_used_up = serializers.BooleanField(
+        help_text="Online booking sent its codes for today, so its page asks clients to call."
+    )
     sms_mode = serializers.ChoiceField(
         choices=SMS_MODES,
         help_text="test: messages are only logged (console provider).",
@@ -273,6 +284,7 @@ class MessagingSummaryView(APIView):
             **totals,
             "sms_cost": (totals["sms_parts"] * price).quantize(Decimal("0.01")),
             "failed_today": failed_today,
+            "booking_codes_used_up": daily_limit_reached(tenant),
             "sms_mode": "smsapi" if django_settings.SMS_PROVIDER == "smsapi" else "test",
             "balance": balance,
             "balance_sms": balance_sms,

@@ -113,6 +113,14 @@ def scoping_problems(view: type) -> list[str]:
 ENDPOINTS = tenant_scoped_endpoints()
 
 
+# Fields that may be empty, but not in a row with random values.
+FILLED = {"messaging.message": ["client"]}
+
+
+def make_record(model, tenant):
+    return baker.make(model, tenant=tenant, _fill_optional=FILLED.get(model._meta.label_lower, []))
+
+
 def _ids(response) -> list[int]:
     data = response.json()
     rows = data["results"] if isinstance(data, dict) and "results" in data else data
@@ -162,13 +170,13 @@ def test_scoping_check_reports_an_unscoped_view():
 @pytest.mark.parametrize("endpoint", ENDPOINTS, ids=lambda endpoint: endpoint.view.__name__)
 class TestEveryTenantScopedEndpoint:
     def test_anonymous_user_is_rejected(self, endpoint, tenant_b):
-        obj = baker.make(endpoint.model, tenant=tenant_b)
+        obj = make_record(endpoint.model, tenant_b)
 
         for url in endpoint.read_urls(obj):
             assert APIClient().get(url).status_code in (401, 403), url
 
     def test_user_without_tenant_is_rejected(self, endpoint, api_client_for, tenant_b):
-        obj = baker.make(endpoint.model, tenant=tenant_b)
+        obj = make_record(endpoint.model, tenant_b)
         client = api_client_for(None)
 
         for url in endpoint.read_urls(obj):
@@ -177,8 +185,8 @@ class TestEveryTenantScopedEndpoint:
     def test_other_tenant_data_is_invisible_and_untouchable(
         self, endpoint, api_client_for, tenant_a, tenant_b
     ):
-        own = baker.make(endpoint.model, tenant=tenant_a)
-        other = baker.make(endpoint.model, tenant=tenant_b)
+        own = make_record(endpoint.model, tenant_a)
+        other = make_record(endpoint.model, tenant_b)
         client = api_client_for(tenant_a)
 
         if endpoint.list_name:

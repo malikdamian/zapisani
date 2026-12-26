@@ -33,6 +33,7 @@ class MessageKind(models.TextChoices):
     CAMPAIGN = "campaign", _("Promotion")
     RETURN_VISIT = "return_visit", _("Time for the next visit")
     CARE = "care", _("Advice")
+    PHONE_CODE = "phone_code", _("Code for online booking")
 
 
 # The kinds the outbox creates by itself, at most once per visit and channel.
@@ -411,8 +412,14 @@ class Campaign(TenantScopedModel):
 class Message(TenantScopedModel):
     """One SMS or e-mail: what was (or will be) sent, to whom, and what happened to it."""
 
+    # Empty only for a code: it goes to a number, before anybody knows whose it is.
     client = models.ForeignKey(
-        Client, on_delete=models.PROTECT, related_name="messages", verbose_name=_("client")
+        Client,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="messages",
+        verbose_name=_("client"),
     )
     booking = models.ForeignKey(
         Booking,
@@ -498,6 +505,10 @@ class Message(TenantScopedModel):
                 fields=["booking", "kind", "channel"],
                 condition=Q(kind__in=AUTOMATIC_KINDS) & ~Q(status="cancelled"),
                 name="messaging_one_automatic_message_per_visit",
+            ),
+            models.CheckConstraint(
+                condition=Q(client__isnull=False) | Q(kind="phone_code"),
+                name="messaging_message_has_a_client",
             ),
             # A moved visit may get the advice again, for its new start.
             models.UniqueConstraint(

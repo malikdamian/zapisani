@@ -1,6 +1,6 @@
 import type { Dayjs } from 'dayjs'
 
-import type { MessageStatusEnum } from '../../../api/generated/model'
+import type { MessageKindEnum, MessageStatusEnum } from '../../../api/generated/model'
 
 export const RANGES = ['today', 'two', 'month'] as const
 export type Range = (typeof RANGES)[number]
@@ -26,8 +26,10 @@ export type StatusFilter = keyof typeof STATUS_FILTERS
 
 export type RowAction = 'cancel' | 'sendNow' | 'resend'
 
-/** What can be done with a row: a planned one can be stopped or sent now, a failed one again. */
-export function rowActions(status: MessageStatusEnum): RowAction[] {
+/** What can be done with a row: a planned one can be stopped or sent now, a failed one again. A
+ * code cannot: it is not kept, and the client asks for a new one herself. */
+export function rowActions(status: MessageStatusEnum, kind: MessageKindEnum): RowAction[] {
+  if (kind === 'phone_code') return []
   if (status === 'scheduled') return ['cancel', 'sendNow']
   if (status === 'failed') return ['resend']
   return []

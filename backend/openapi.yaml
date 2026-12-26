@@ -4559,6 +4559,7 @@ paths:
             - freed_time
             - manual
             - moved
+            - phone_code
             - reminder
             - return_visit
         description: |-
@@ -4572,6 +4573,7 @@ paths:
           * `campaign` - Promotion
           * `return_visit` - Time for the next visit
           * `care` - Advice
+          * `phone_code` - Code for online booking
         explode: true
         style: form
       - name: page
@@ -15318,6 +15320,8 @@ components:
           allOf:
           - $ref: '#/components/schemas/LogClient'
           readOnly: true
+          nullable: true
+          description: Empty for a code.
         booking:
           type: integer
           readOnly: true
@@ -15549,6 +15553,7 @@ components:
       - campaign
       - return_visit
       - care
+      - phone_code
       type: string
       description: |-
         * `reminder` - Reminder
@@ -15561,6 +15566,7 @@ components:
         * `campaign` - Promotion
         * `return_visit` - Time for the next visit
         * `care` - Advice
+        * `phone_code` - Code for online booking
     MessageStatusEnum:
       enum:
       - scheduled
@@ -15769,6 +15775,10 @@ components:
           description: E-mails that went this month.
         failed_today:
           type: integer
+        booking_codes_used_up:
+          type: boolean
+          description: Online booking sent its codes for today, so its page asks clients
+            to call.
         sms_mode:
           allOf:
           - $ref: '#/components/schemas/SmsModeEnum'
@@ -15794,6 +15804,7 @@ components:
       - balance
       - balance_low
       - balance_sms
+      - booking_codes_used_up
       - emails
       - failed_today
       - month

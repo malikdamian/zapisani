@@ -8,6 +8,7 @@ import datetime as dt
 from pathlib import PurePath
 from typing import Any
 
+from django.conf import settings
 from django.http import FileResponse
 from django.utils.translation import gettext as _
 from drf_spectacular.types import OpenApiTypes
@@ -104,6 +105,9 @@ class OnlineSalonSerializer(serializers.Serializer[Any]):
     cancel_limit_hours = serializers.IntegerField(
         help_text="How long before a visit it can still be cancelled online."
     )
+    turnstile_site_key = serializers.CharField(
+        help_text="For the check that a person asks for a code."
+    )
     categories = OnlineCategorySerializer(many=True)
     people = OnlinePersonSerializer(many=True)
 
@@ -170,6 +174,7 @@ class OnlineSalonView(PublicView):
             "terms": online.terms,
             "privacy_notice": online.privacy_notice,
             "cancel_limit_hours": online.cancel_limit_hours,
+            "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
             "categories": categories(services, by_service),
             "people": [{"id": pk, "name": name} for pk, name in public_names(people).items()],
         }

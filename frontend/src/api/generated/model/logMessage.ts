@@ -30,7 +30,8 @@ export interface LogMessage {
   readonly delivered_at: string | null
   readonly created_at: string
   readonly at: string
-  readonly client: LogClient
+  /** Empty for a code. */
+  readonly client: LogClient | null
   /** @nullable */
   readonly booking: number | null
   /**

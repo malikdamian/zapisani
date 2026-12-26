@@ -6,7 +6,8 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from core.models import TenantScopedModel
+from clients.models import Client
+from core.models import Tenant, TenantScopedModel, TimeStampedModel
 from finance.attachments import FILE_TYPES
 from staff.models import hex_color
 
@@ -74,3 +75,62 @@ class OnlineBookingSettings(TenantScopedModel):
 
     def __str__(self) -> str:
         return str(self._meta.verbose_name)
+
+
+class PhoneCheck(TimeStampedModel):
+    """An SMS code sent to prove a phone number (ADR 017). Deleted after 30 days, so it has no
+    change history."""
+
+    # Part of the address that confirms the code, so it must not be guessable.
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    tenant = models.ForeignKey(
+        Tenant, on_delete=models.PROTECT, related_name="+", verbose_name=_("tenant")
+    )
+    phone = models.CharField(_("phone"), max_length=16)
+    code_hash = models.CharField(_("code"), max_length=64)
+    tries = models.PositiveSmallIntegerField(_("tries"), default=0)
+    expires_at = models.DateTimeField(_("expires at"))
+    confirmed_at = models.DateTimeField(_("confirmed at"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("phone check")
+        verbose_name_plural = _("phone checks")
+        indexes = [
+            models.Index(fields=["tenant", "created_at"]),
+            models.Index(fields=["phone", "created_at"]),
+        ]
+
+    def __str__(self) -> str:
+        return str(self.pk)
+
+
+class RememberedPhone(TimeStampedModel):
+    """A browser that proved a phone number, for one salon (ADR 017). "Wyloguj" deletes the row,
+    so it has no change history."""
+
+    tenant = models.ForeignKey(
+        Tenant, on_delete=models.PROTECT, related_name="+", verbose_name=_("tenant")
+    )
+    # SHA-256 of the random token in the cookie; the token itself is not stored.
+    token_hash = models.CharField(_("token"), max_length=64, unique=True)
+    phone = models.CharField(_("phone"), max_length=16)
+    # Known after the first booking: the card her visits go to.
+    client = models.ForeignKey(
+        Client,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="remembered_phones",
+        verbose_name=_("client"),
+    )
+    # Without "Zapamiętaj mnie" the proof ends with the browser session.
+    is_remembered = models.BooleanField(_("remembered"), default=False)
+    last_used_at = models.DateTimeField(_("last used at"))
+    expires_at = models.DateTimeField(_("expires at"))
+
+    class Meta:
+        verbose_name = _("remembered phone")
+        verbose_name_plural = _("remembered phones")
+
+    def __str__(self) -> str:
+        return str(self.pk)

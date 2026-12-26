@@ -17,6 +17,7 @@ export const MessagingMessagesListKindItem = {
   freed_time: 'freed_time',
   manual: 'manual',
   moved: 'moved',
+  phone_code: 'phone_code',
   reminder: 'reminder',
   return_visit: 'return_visit',
 } as const

@@ -10,7 +10,11 @@ def clear_messages(person: Person) -> None:
     """What was sent, when and for how much stays, without the number and the text. The
     provider's error goes too: it may repeat the address."""
     messages = Message.objects.filter(client__in=person.ids)
+    codes = Message.objects.filter(
+        tenant=person.tenant, client__isnull=True, recipient__in=person.contacts
+    )
     for message in messages.filter(status=MessageStatus.SCHEDULED).select_for_update():
         message.status = MessageStatus.CANCELLED
         message.save()
-    clear(messages, recipient="", subject="", text="", error="")
+    for records in (messages, codes):
+        clear(records, recipient="", subject="", text="", error="")
