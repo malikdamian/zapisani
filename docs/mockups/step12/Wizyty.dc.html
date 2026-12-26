@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Twoje wizyty</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{rootW}}; height: {{rootH}}; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; background: #fff; color: #22201f; font-family: Figtree, system-ui, sans-serif; font-size: 16px; line-height: 1.45"><header style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: {{tint}}; flex: none"><div aria-hidden="true" style="width: 52px; height: 52px; border-radius: 14px; background: {{accent}}; color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 700; flex: none">SD</div><div style="flex: 1; font-size: 14px; line-height: 1.35"><strong style="font-size: 18px">Salon Demo</strong><br>22 555 01 23</div><sc-if value="{{inside}}" hint-placeholder-val="{{ true }}"><button onClick="{{out}}" style="border: 0; background: none; padding: 0; min-height: 44px; color: {{accent}}; font: inherit; font-weight: 600; cursor: pointer; text-align: left">Wyloguj</button></sc-if></header>
+<main style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}"><h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Twoje wizyty</h1><div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 18px">wtorek, 29 grudnia, 10:15</strong><span>Manicure hybrydowy</span><span style="color: #655e5c">u Ani, 1 godz. 30 min, 130 zł</span><button onClick="{{ask}}" style="box-sizing: border-box; min-height: 48px; border: 1.5px solid #e6e0de; border-radius: 14px; padding: 0 18px; background: #fff; color: #22201f; font: inherit; font-weight: 600; cursor: pointer; width: 100%; margin-top: 10px">Odwołaj wizytę</button></div><strong style="font-size: 18px">Wcześniejsze</strong><div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 4px"><strong>8 grudnia</strong><span>Henna i regulacja brwi</span><span style="color: #655e5c">u Kasi, 50 zł</span><a href="Rezerwacja.dc.html" style="box-sizing: border-box; min-height: 48px; border: 1.5px solid #e6e0de; border-radius: 14px; padding: 0 18px; background: #fff; color: #22201f; font: inherit; font-weight: 600; cursor: pointer; width: 100%; margin-top: 10px; display: grid; place-items: center; text-decoration: none">Umów ponownie</a></div><span style="font-size: 14px; color: #655e5c">Widzisz tu wizyty umówione przez internet z numeru 500 555 123. O pozostałe zapytaj w salonie.</span><a href="Rezerwacja.dc.html" style="box-sizing: border-box; min-height: 52px; border: 0; border-radius: 14px; padding: 0 22px; background: {{accent}}; color: #fff; font: inherit; font-weight: 700; cursor: pointer; width: 100%; display: grid; place-items: center; text-decoration: none">Umów nową wizytę</a></sc-if>
+<sc-if value="{{isAsk}}" hint-placeholder-val="{{ false }}"><h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Odwołać tę wizytę?</h1><div style="border: 1.5px solid #e6e0de; border-radius: 16px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 18px">wtorek, 29 grudnia, 10:15</strong><span>Manicure hybrydowy</span><span style="color: #655e5c">u Ani, 1 godz. 30 min, 130 zł</span></div><p style="margin: 0">Termin od razu zwolni się dla innych klientek.</p><button onClick="{{yes}}" style="box-sizing: border-box; min-height: 52px; border: 0; border-radius: 14px; padding: 0 22px; background: {{accent}}; color: #fff; font: inherit; font-weight: 700; cursor: pointer; width: 100%; background: #a4271b">Tak, odwołaj</button><button onClick="{{no}}" style="box-sizing: border-box; min-height: 48px; border: 1.5px solid #e6e0de; border-radius: 14px; padding: 0 18px; background: #fff; color: #22201f; font: inherit; font-weight: 600; cursor: pointer; width: 100%">Zostaw wizytę</button></sc-if>
+<sc-if value="{{isOff}}" hint-placeholder-val="{{ false }}"><h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Wizyta odwołana</h1><p style="margin: 0">Zwolniliśmy wtorek, 29 grudnia, 10:15. Dziękujemy, że dajesz znać wcześniej.</p><a href="Rezerwacja.dc.html" style="box-sizing: border-box; min-height: 52px; border: 0; border-radius: 14px; padding: 0 22px; background: {{accent}}; color: #fff; font: inherit; font-weight: 700; cursor: pointer; width: 100%; display: grid; place-items: center; text-decoration: none">Wybierz inny termin</a></sc-if>
+<sc-if value="{{isOut}}" hint-placeholder-val="{{ false }}"><h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em">Wylogowano</h1><p style="margin: 0">Ten telefon już Cię nie pamięta. Żeby zobaczyć swoje wizyty, podaj numer i kod z SMS-a.</p><a href="Rezerwacja.dc.html" style="box-sizing: border-box; min-height: 52px; border: 0; border-radius: 14px; padding: 0 22px; background: {{accent}}; color: #fff; font: inherit; font-weight: 700; cursor: pointer; width: 100%; display: grid; place-items: center; text-decoration: none">Umów wizytę</a></sc-if>
+</main></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent": {"editor": "color", "default": "#96475a", "options": ["#96475a", "#0f5f59", "#33415c"]}, "start": {"editor": "enum", "options": ["list", "ask", "off", "out"], "default": "list"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  state = { step: null };
+  renderVals() {
+    const accent = this.props.accent ?? '#96475a', step = this.state.step ?? this.props.start ?? 'list';
+    const go = (s) => () => this.setState({ step: s });
+    return { accent, tint: `color-mix(in srgb, ${accent} 12%, white)`, rootW: '390px', rootH: '844px', isList: step === 'list', isAsk: step === 'ask', isOff: step === 'off', isOut: step === 'out', inside: step !== 'out', out: go('out'), ask: go('ask'), yes: go('off'), no: go('list') };
+  }
+}
+</script>
+</body>
+</html>
