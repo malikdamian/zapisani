@@ -55,6 +55,24 @@ describe('the booking page', () => {
     expect(button('Manicure').getAttribute('aria-pressed')).toBe('true')
   })
 
+  it('shows the photo of a person, and the initial without one or when it is gone', async () => {
+    const people = makeSalon().people.map((person) =>
+      person.name === 'Ania' ? { ...person, photo_version: 'abc' } : person,
+    )
+    answerWith((url) => (url.endsWith('/info/') ? json(200, makeSalon({ people })) : salonApi(url)))
+    await open('/salon/time?services=1')
+    await shows('Przed południem')
+    const photos = () => [...document.querySelectorAll('img')]
+    expect(photos().map((photo) => photo.getAttribute('src'))).toEqual([
+      '/api/public/salon/people/7/photo/?v=abc',
+    ])
+    expect(button('Kasia').textContent).toMatch(/^KKasia/)
+
+    await act(async () => photos()[0]?.dispatchEvent(new Event('error')))
+    expect(photos()).toEqual([])
+    expect(button('Ania').textContent).toMatch(/^AAnia/)
+  })
+
   it('does not go on with an hour that is no longer free', async () => {
     await open('/salon/time?services=1&day=2027-01-05&time=9:00')
     await shows('Przed południem')

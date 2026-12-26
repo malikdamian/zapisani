@@ -41,6 +41,7 @@ import { accountOptions } from './accounts'
 import { HEX_COLOR, PALETTE, readableWithDarkText } from './colors'
 import { CommissionRates } from './CommissionRates'
 import { PayAgreements } from './PayAgreements'
+import { PhotoField } from './PhotoField'
 import { ServicePicker, StationPicker } from './ProfilePickers'
 import { useRefreshStaff } from './queries'
 import { serviceTree, tickedCount } from './serviceTree'
@@ -71,15 +72,25 @@ export function StaffMemberModal({ opened, person, people, accounts, onClose }: 
   const title = person ? t('staff.people.form.editTitle') : t('staff.people.form.newTitle')
 
   return (
-    <Modal opened={opened} onClose={onClose} title={title} size="lg" fullScreen={isPhone}>
-      <StaffMemberForm
-        key={person?.id ?? 'new'}
-        person={person}
-        people={people}
-        accounts={accounts}
-        onDone={onClose}
-      />
-    </Modal>
+    // A stack, so Escape in the window of the photo does not close the profile too.
+    <Modal.Stack>
+      <Modal
+        stackId="profile"
+        opened={opened}
+        onClose={onClose}
+        title={title}
+        size="lg"
+        fullScreen={isPhone}
+      >
+        <StaffMemberForm
+          key={person?.id ?? 'new'}
+          person={person}
+          people={people}
+          accounts={accounts}
+          onDone={onClose}
+        />
+      </Modal>
+    </Modal.Stack>
   )
 }
 
@@ -358,6 +369,13 @@ function StaffMemberForm({ person, people, accounts, onDone }: FormProps) {
                   />
                 )}
               />
+              {person ? (
+                <PhotoField person={person} />
+              ) : (
+                <Text size="sm" c="dimmed">
+                  {t('staff.people.photo.afterSaving')}
+                </Text>
+              )}
             </Stack>
           </Tabs.Panel>
 
