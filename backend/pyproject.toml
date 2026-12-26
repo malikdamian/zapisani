@@ -17,6 +17,7 @@ dependencies = [
     "httpx>=0.29.0",
     "python-dateutil>=2.9",
     "fpdf2>=2.9.0",
+    "pillow>=13",
 ]
 
 [dependency-groups]

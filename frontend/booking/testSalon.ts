@@ -46,9 +46,9 @@ export const makeSalon = (values: Partial<OnlineSalon> = {}): OnlineSalon => ({
     },
   ],
   people: [
-    { id: 7, name: 'Ania' },
-    { id: 8, name: 'Kasia' },
-    { id: 9, name: 'Ola' },
+    { id: 7, name: 'Ania', photo_version: '' },
+    { id: 8, name: 'Kasia', photo_version: '' },
+    { id: 9, name: 'Ola', photo_version: '' },
   ],
   ...values,
 })

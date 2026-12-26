@@ -849,8 +849,14 @@ architecture plan".
   service that the chosen people do not do is greyed out with "umów osobno".
 - Only services with `is_online_bookable`, a length and at least one person who is bookable online.
   A price range shows as a range, and the total then as "od". Add-ons are not offered yet.
-- People show with their first name and initial; photos come later (ONL-13). "Dowolna" takes the
+- People show with their first name and their photo, or its initial without one. "Dowolna" takes the
   free person with the fewest booked minutes that day.
+- The photo is added in the person's profile (`manage_staff`), only when she agrees to show it on a
+  public page (a lawyer confirms the form of the consent). The app crops it to a square; the server
+  makes a new JPEG of at most 480 px from it, without the place, time or anything else from the file.
+  The public address works only for people who can be booked online now and closes when the photo is
+  removed. The removed file stays on the server's disk (ADR 006); whether it has to be erased when
+  the consent is withdrawn is a question for the lawyer (to confirm).
 - Hours start every 15 minutes, a week at a time. The salon's settings limit them: shortest notice
   (default 3 h) and how far ahead (default 60 days) (both to confirm).
 - With no free hour the page asks the client to call. Joining the waitlist online comes later.
@@ -909,7 +915,7 @@ architecture plan".
 - The app is deployed (#9), clients can no longer book in Beautymanago, the security test of the
   public page is done, and a lawyer has checked the privacy notice, terms, data processing agreements
   and the wording of the last button.
-- Later: photos of the staff, reviews written by clients in the app, several people in one booking, moving online, joining
+- Later: reviews written by clients in the app, several people in one booking, moving online, joining
   the waitlist, add-ons, Google or Apple sign-in, deposits.
 
 ## Waitlist

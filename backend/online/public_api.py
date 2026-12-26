@@ -89,6 +89,7 @@ class OnlinePersonSerializer(serializers.Serializer[Any]):
     name = serializers.CharField(
         help_text="The first name; with the initial of the last name when two people share it."
     )
+    photo_version = serializers.CharField(help_text="Empty when there is no photo.")
 
 
 class OnlineSalonSerializer(serializers.Serializer[Any]):
@@ -162,6 +163,7 @@ class OnlineSalonView(PublicView):
         by_service = people_by_service(self.salon)
         busy_with = {pk for service in services for pk in by_service.get(service.pk, [])}
         people = [person for person in online_people(self.salon) if person.pk in busy_with]
+        names = public_names(people)
         data = {
             "name": self.salon.name,
             "address": contact.salon_address,
@@ -176,7 +178,14 @@ class OnlineSalonView(PublicView):
             "cancel_limit_hours": online.cancel_limit_hours,
             "turnstile_site_key": settings.TURNSTILE_SITE_KEY,
             "categories": categories(services, by_service),
-            "people": [{"id": pk, "name": name} for pk, name in public_names(people).items()],
+            "people": [
+                {
+                    "id": person.pk,
+                    "name": names[person.pk],
+                    "photo_version": person.photo_version,
+                }
+                for person in people
+            ],
         }
         return Response(OnlineSalonSerializer(data).data)
 
@@ -187,12 +196,28 @@ class OnlineLogoView(PublicView):
         responses={(200, "application/octet-stream"): OpenApiTypes.BINARY},
     )
     def get(self, request: Request, salon: str) -> FileResponse:
-        """The only file of the salon that needs no login (ADR 006)."""
+        """This and the photos below are the only files that need no login (ADR 006)."""
         if not self.online.logo:
             raise NotFound()
         response = FileResponse(self.online.logo.open("rb"), content_type=self.online.logo_type)
         # The page asks with the version of the logo in the address.
         response["Cache-Control"] = "public, max-age=86400"
+        return response
+
+
+class OnlinePhotoView(PublicView):
+    @extend_schema(
+        operation_id="online_photo_retrieve",
+        responses={(200, "image/jpeg"): OpenApiTypes.BINARY},
+    )
+    def get(self, request: Request, salon: str, person: int) -> FileResponse:
+        """The photo of somebody who can be booked online; for anybody else a 404."""
+        member = online_people(self.salon).filter(pk=person).first()
+        if member is None or not member.photo:
+            raise NotFound()
+        response = FileResponse(member.photo.open("rb"), content_type="image/jpeg")
+        # Not in shared caches, which would still give out a photo that was removed.
+        response["Cache-Control"] = "private, max-age=3600"
         return response
 
 

@@ -116,7 +116,10 @@ def test_the_page_shows_exactly_these_fields(page):
                 ],
             }
         ],
-        "people": [{"id": page.ania.pk, "name": "Ania"}, {"id": page.ola.pk, "name": "Ola"}],
+        "people": [
+            {"id": page.ania.pk, "name": "Ania", "photo_version": ""},
+            {"id": page.ola.pk, "name": "Ola", "photo_version": ""},
+        ],
     }
 
 
@@ -269,6 +272,66 @@ def test_only_the_logo_can_be_downloaded(page, api_client_for):
     assert response["X-Content-Type-Options"] == "nosniff"
     assert "tajne" not in response["Content-Disposition"]
     assert info()["logo_version"]
+
+
+# Photos of the staff
+
+
+def photo_url(person, salon: str = "salon-a") -> str:
+    return reverse("online-photo", kwargs={"salon": salon, "person": person.pk})
+
+
+def photo_status(person, salon: str = "salon-a") -> int:
+    return APIClient().get(photo_url(person, salon)).status_code
+
+
+@pytest.fixture
+def photo(page):
+    page.ania.photo.save("tajne imię.jpg", ContentFile(b"jpeg"))
+    return page.ania
+
+
+def test_the_page_shows_the_photo_of_a_person(page, photo):
+    response = APIClient().get(photo_url(photo))
+
+    assert b"".join(response) == b"jpeg"
+    assert response["Content-Type"] == "image/jpeg"
+    assert response["X-Content-Type-Options"] == "nosniff"
+    assert "public" not in response["Cache-Control"]
+    assert "tajne" not in response["Content-Disposition"]
+    people = {person["name"]: person["photo_version"] for person in info()["people"]}
+    assert people == {"Ania": photo.photo_version, "Ola": ""}
+    assert photo_status(page.ola) == 404
+
+
+@pytest.mark.parametrize(
+    "change",
+    [{"photo": ""}, {"bookable_online": False}, {"takes_bookings": False}, {"is_active": False}],
+    ids=["removed", "not online", "takes no bookings", "inactive"],
+)
+def test_the_address_of_a_photo_closes_with_the_person(page, photo, change):
+    assert photo_status(photo) == 200
+
+    for field, value in change.items():
+        setattr(photo, field, value)
+    photo.save()
+
+    assert photo_status(photo) == 404
+    assert not any(person["photo_version"] for person in info()["people"])
+
+
+def test_a_photo_opens_only_on_the_page_of_its_salon(page, photo, tenant_b):
+    OnlineBookingSettings.objects.create(tenant=tenant_b, is_enabled=True)
+    assert photo_status(photo, "salon-b") == 404
+
+    page.online.is_enabled = False
+    page.online.save()
+    assert photo_status(photo) == 404
+
+
+@pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])
+def test_a_photo_cannot_be_changed_on_the_page(photo, method):
+    assert getattr(APIClient(), method)(photo_url(photo)).status_code == 405
 
 
 # Free hours

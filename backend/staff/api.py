@@ -6,12 +6,16 @@ person reads only her own row, for her calendar. Changes need manage_staff.
 
 from typing import Any
 
+from django.core.files import File
 from django.db import transaction
 from django.db.models import QuerySet
+from django.http import FileResponse
 from django.utils.translation import gettext_lazy as _
+from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, serializers, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import NotFound
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -34,6 +38,7 @@ from services.models import Resource, Service
 
 from . import profile
 from .models import StaffMember
+from .photos import square_photo
 
 
 class StaffInvitationSerializer(serializers.Serializer[None]):
@@ -68,6 +73,10 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
         "the full list.",
     )
 
+    photo_version = serializers.CharField(
+        read_only=True, help_text="Changes with every new photo; empty when there is none."
+    )
+
     class Meta:
         model = StaffMember
         fields = [
@@ -79,6 +88,7 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
             "color",
             "takes_bookings",
             "bookable_online",
+            "photo_version",
             "position",
             "services",
             "stations",
@@ -238,6 +248,13 @@ class StaffMemberSerializer(TenantScopedModelSerializer[StaffMember]):
         member._prefetched_objects_cache = {}  # type: ignore[attr-defined]
 
 
+class StaffPhotoSerializer(serializers.Serializer[None]):
+    file = serializers.FileField(help_text="JPEG, PNG or WebP, up to 2 MB.")
+
+    def validate_file(self, file: File[bytes]) -> File[bytes]:
+        return square_photo(file)
+
+
 class ReadsOwnRow(BasePermission):
     """The calendar's column needs the person's name and colour, also without any flag."""
 
@@ -279,3 +296,48 @@ class StaffMemberViewSet(
         data.is_valid(raise_exception=True)
         profile.move(member, data.validated_data["direction"])
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @extend_schema(
+        operation_id="staff_members_photo_retrieve",
+        responses={(200, "image/jpeg"): OpenApiTypes.BINARY},
+    )
+    @action(
+        detail=True,
+        methods=["get"],
+        permission_classes=[IsAuthenticated, HasPerm(Perm.MANAGE_STAFF)],
+    )
+    def photo(self, request: Request, *args: Any, **kwargs: Any) -> FileResponse:
+        member = self.get_object()
+        if not member.photo:
+            raise NotFound()
+        response = FileResponse(member.photo.open("rb"), content_type="image/jpeg")
+        response["Cache-Control"] = "private, max-age=3600"
+        return response
+
+    @extend_schema(
+        operation_id="staff_members_photo_create",
+        request={"multipart/form-data": StaffPhotoSerializer},
+        responses=StaffMemberSerializer,
+    )
+    @photo.mapping.post
+    def upload_photo(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """Adds or replaces the photo clients see on the public page."""
+        member = self.get_object()
+        upload = StaffPhotoSerializer(data=request.data)
+        upload.is_valid(raise_exception=True)
+        member.photo = upload.validated_data["file"]
+        member.save()
+        return Response(self.get_serializer(member).data)
+
+    @extend_schema(
+        operation_id="staff_members_photo_destroy",
+        request=None,
+        responses={200: StaffMemberSerializer},
+    )
+    @photo.mapping.delete
+    def remove_photo(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        """The public page goes back to the person's initial."""
+        member = self.get_object()
+        member.photo = ""
+        member.save()
+        return Response(self.get_serializer(member).data)

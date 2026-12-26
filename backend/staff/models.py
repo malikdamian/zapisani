@@ -1,9 +1,13 @@
+import uuid
+from pathlib import PurePath
+
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import Q
+from django.utils.translation import gettext, pgettext_lazy
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
 
+from core.history import Change
 from core.models import Membership, TenantScopedModel
 from services.models import Resource, ResourceType, Service, ServiceCategory
 
@@ -25,6 +29,10 @@ PALETTE = (
 )
 
 hex_color = RegexValidator(r"^#[0-9A-Fa-f]{6}$", _("Enter the colour as #RRGGBB."))
+
+
+def photo_path(person: StaffMember, filename: str) -> str:
+    return f"tenants/{person.tenant_id}/staff/{uuid.uuid4().hex}.jpg"
 
 
 class StaffMember(TenantScopedModel):
@@ -49,10 +57,16 @@ class StaffMember(TenantScopedModel):
     takes_bookings = models.BooleanField(_("takes bookings"), default=True)
     # Also needs ``takes_bookings``.
     bookable_online = models.BooleanField(_("bookable online"), default=False)
+    # Always a JPEG made by ``photos.square_photo``. A replaced or removed one stays on the disk
+    # (ADR 006).
+    photo = models.FileField(
+        _("photo"), upload_to=photo_path, max_length=255, blank=True, default=""
+    )
     # The order of the people in the calendar.
     position = models.PositiveIntegerField(_("position"), default=0)
 
     history_hidden_fields = ("position",)
+    history_custom_fields = ("photo",)
 
     class Meta:
         verbose_name = _("staff member")
@@ -61,6 +75,23 @@ class StaffMember(TenantScopedModel):
 
     def __str__(self) -> str:
         return f"{self.first_name} {self.last_name}".strip()
+
+    @classmethod
+    def history_custom_changes(cls, old: StaffMember | None, new: StaffMember) -> list[Change]:
+        """What happened to the photo, not the random name of its file."""
+        before, after = old.photo.name if old else "", new.photo.name
+        if (before or "") == (after or ""):
+            return []
+        if not after:
+            text = gettext("photo removed")
+        else:
+            text = gettext("photo changed") if before else gettext("photo added")
+        return [Change("photo", gettext("Photo"), None, text)]
+
+    @property
+    def photo_version(self) -> str:
+        """Changes with every new photo; empty when there is none."""
+        return PurePath(self.photo.name or "").stem
 
     @property
     def services(self) -> list[Service]:

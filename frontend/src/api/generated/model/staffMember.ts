@@ -32,6 +32,8 @@ export interface StaffMember {
   takes_bookings?: boolean
   /** Clients can choose the person on the public page, if she takes bookings. */
   bookable_online?: boolean
+  /** Changes with every new photo; empty when there is none. */
+  readonly photo_version: string
   readonly position: number
   /** The services the person performs. Saving sends the full list. */
   services?: number[]
