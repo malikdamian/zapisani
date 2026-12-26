@@ -7,7 +7,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'dist-booking']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -18,6 +18,23 @@ export default defineConfig([
     ],
     languageOptions: {
       globals: globals.browser,
+    },
+  },
+  {
+    files: ['booking/**/*.{ts,tsx}'],
+    rules: {
+      // The public page must not carry the staff app (ADR 016).
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '/src/(?!lib/format$|api/http$|baseTheme$|touch\\.css$)',
+              message: 'Only shared files without staff code can be used in booking/.',
+            },
+          ],
+        },
+      ],
     },
   },
   prettier,

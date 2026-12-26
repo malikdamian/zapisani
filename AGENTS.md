@@ -30,7 +30,8 @@ backend/        # Django project (settings in config/settings/: base, dev, test,
                 # apps: core (tenant, users, permissions), finance, clients, staff,
                 # services, scheduling, payroll, vouchers, messaging, treatments, reports,
                 # online
-frontend/       # React SPA
+frontend/       # React SPA; booking/ is the public booking page, with its own build, texts and API
+                # client. It shares only the files that eslint.config.js allows (ADR 016)
 docs/           # DECISIONS.md, adr/
 docker-compose.yml
 ```

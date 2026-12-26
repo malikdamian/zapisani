@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev:booking": "vite --config vite.booking.config.ts",
+    "build": "tsc -b && vite build && npm run build:booking",
+    "build:booking": "vite build --config vite.booking.config.ts && node booking/checkSize.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "format": "prettier --write .",

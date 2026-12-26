@@ -19,6 +19,7 @@ docker compose up --build
 | What | URL |
 | --- | --- |
 | App (Vite dev server) | http://localhost:5173 |
+| Booking page for clients (switch it on in Ustawienia first) | http://localhost:5174/<address of the salon> |
 | API health check | http://localhost:5173/api/health/ |
 | Django admin | http://localhost:5173/admin/ |
 | API docs (development only) | http://localhost:5173/api/docs/ |
@@ -37,8 +38,8 @@ E-mails (password reset, invitations) are not sent to real addresses in developm
 catches them all, and you can read them and click their links at http://localhost:8025.
 
 Compose also starts PostgreSQL 18 (host port 5433), Redis, Mailpit, a Celery worker and Celery
-beat. Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT`, `FRONTEND_PORT` or
-`MAILPIT_PORT`.
+beat. Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT`, `FRONTEND_PORT`,
+`BOOKING_PORT` or `MAILPIT_PORT`.
 
 ### Open the app on a phone
 
@@ -81,9 +82,11 @@ docker compose exec backend python manage.py spectacular --lang en --file openap
 cd frontend && npm run api:generate
 ```
 
-`openapi-public.yaml` describes only the public booking page (ADR 016).
+`openapi-public.yaml` describes only the public booking page (ADR 016). The page lives in
+`frontend/booking/` with its own build, texts and API client. `npm run build` fails when it gets
+too big for a phone (`booking/checkSize.mjs`).
 
-Do not edit `frontend/src/api/generated/` by hand. CI fails when either is out of date.
+Do not edit `frontend/src/api/generated/` or `frontend/booking/api/generated/` by hand. CI fails when either is out of date.
 
 ### Dependencies
 

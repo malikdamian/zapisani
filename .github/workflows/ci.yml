@@ -104,13 +104,13 @@ jobs:
       - name: Tests (Vitest)
         run: npm test
       - name: Check the generated API client
-        # The client must match backend/openapi.yaml (the backend tests check that file).
+        # The clients must match backend/openapi*.yaml (the backend tests check those files).
         run: |
           npm run api:generate
-          if [ -n "$(git status --porcelain -- src/api/generated)" ]; then
-            echo "::error::src/api/generated is out of date. Run 'npm run api:generate' and commit."
-            git status --short -- src/api/generated
+          if [ -n "$(git status --porcelain -- src/api/generated booking/api/generated)" ]; then
+            echo "::error::The generated API client is out of date. Run 'npm run api:generate' and commit."
+            git status --short -- src/api/generated booking/api/generated
             exit 1
           fi
-      - name: Build
+      - name: Build (also checks the size of the booking page)
         run: npm run build

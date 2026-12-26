@@ -12,6 +12,7 @@ import {
 } from '@mantine/core'
 
 import i18n from './i18n'
+import { baseTheme } from './baseTheme'
 
 // Shades around the prototype's teal #0f5f59 (index 7).
 const brand: MantineColorsTuple = [
@@ -34,18 +35,13 @@ const orange = [
   '#a13406',
 ] as unknown as MantineColorsTuple
 
-const fontFamily = "'Inter Variable', system-ui, sans-serif"
-
 // Mantine's "×" buttons have no name of their own for screen readers.
 const closeButtonProps = { 'aria-label': i18n.t('common.close') }
 
 export const theme = createTheme({
+  ...baseTheme,
   primaryColor: 'brand',
-  primaryShade: 7,
   colors: { brand, orange },
-  fontFamily,
-  headings: { fontFamily },
-  defaultRadius: 'md',
   components: {
     NavLink: NavLink.extend({ styles: { root: { borderRadius: 'var(--mantine-radius-md)' } } }),
     Alert: Alert.extend({ defaultProps: { closeButtonLabel: i18n.t('common.close') } }),

@@ -58,6 +58,11 @@ export function formatDuration(minutes: number): string {
   return rest ? `${hours}\u00a0h ${rest}\u00a0min` : `${hours}\u00a0h`
 }
 
+/** 45 → "45 min", 90 → "1 godz. 30 min", for clients, who read it once. */
+export function formatLongDuration(minutes: number): string {
+  return formatDuration(minutes).replace('\u00a0h', '\u00a0godz.')
+}
+
 const fileSize = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
 
 /** 245 KB, 1,2 MB */
@@ -65,6 +70,11 @@ export function formatFileSize(bytes: number): string {
   const kilobytes = bytes / 1024
   if (kilobytes < 1024) return `${fileSize.format(Math.max(1, Math.round(kilobytes)))} KB`
   return `${fileSize.format(kilobytes / 1024)} MB`
+}
+
+/** The present day in the salon, "2026-12-26". */
+export function today(): string {
+  return dayjs().tz(APP_TIME_ZONE).format('YYYY-MM-DD')
 }
 
 type DateInput = string | Date
@@ -130,6 +140,20 @@ export function formatShortDay(value: string): string {
 /** "śr 23.12", a moment's day in a short list of times. */
 export function formatWeekdayDate(value: DateInput): string {
   return inAppTimeZone(value).format('dd D.MM').toLocaleLowerCase('pl')
+}
+
+/** "2027-01-13" → "śr 13.01", for values without a time. */
+export function formatWeekdayDay(value: string): string {
+  return dayjs(value).format('dd D.MM').toLocaleLowerCase('pl')
+}
+
+/** "4–10 stycznia" or "28 grudnia – 3 stycznia", a week near today, so without the year. */
+export function formatWeek(start: string, end: string): string {
+  const [first, last] = [dayjs(start), dayjs(end)]
+  const full = last.format('D MMMM')
+  return first.isSame(last, 'month')
+    ? `${first.format('D')}–${full}`
+    : `${first.format('D MMMM')} – ${full}`
 }
 
 /** "2027-01-13" → "śr, 13 stycznia", a day of the coming year inside a sentence. */

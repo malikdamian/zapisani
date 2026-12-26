@@ -1,0 +1,68 @@
+{
+  "title": "{{salon}} – rezerwacja online",
+  "back": "Wstecz",
+  "loading": "Wczytuję…",
+  "errors": {
+    "offTitle": "Ta strona rezerwacji nie działa",
+    "off": "Sprawdź adres albo zadzwoń do salonu, żeby umówić wizytę.",
+    "connectionTitle": "Nie udało się wczytać strony",
+    "connection": "Sprawdź połączenie z internetem i spróbuj jeszcze raz.",
+    "changedTitle": "Oferta salonu właśnie się zmieniła",
+    "changed": "Odśwież stronę i wybierz usługi jeszcze raz.",
+    "refresh": "Odśwież",
+    "retry": "Spróbuj jeszcze raz"
+  },
+  "header": {
+    "reviews": "Opinie w Google"
+  },
+  "steps": {
+    "time": "krok 2 z 3",
+    "details": "krok 3 z 3"
+  },
+  "services": {
+    "title": "Na co chcesz się umówić?",
+    "all": "Wszystkie",
+    "categories": "Kategorie usług",
+    "otherPerson": "Wykonuje inna osoba, umów osobno",
+    "tooMany_one": "Przez internet umówisz {{count}} usługę naraz",
+    "tooMany_few": "Przez internet umówisz najwyżej {{count}} usługi naraz",
+    "tooMany_many": "Przez internet umówisz najwyżej {{count}} usług naraz",
+    "tooMany_other": "Przez internet umówisz najwyżej {{count}} usługi naraz",
+    "next": "Wybierz termin",
+    "emptyTitle": "Teraz nie można umówić się przez internet",
+    "empty": "Zadzwoń do salonu, znajdziemy termin razem."
+  },
+  "time": {
+    "title": "Kiedy i u kogo?",
+    "person": "Osoba",
+    "anyone": "Dowolna",
+    "from": "od {{day}}",
+    "noTimes": "brak",
+    "previousWeek": "Poprzedni tydzień",
+    "nextWeek": "Następny tydzień",
+    "days": "Dzień",
+    "dayWithout": "{{day}}, brak wolnych godzin",
+    "morning": "Przed południem",
+    "afternoon": "Po południu",
+    "evening": "Wieczorem",
+    "noneInWeek": "W tym tygodniu nie ma wolnych godzin.",
+    "none": "Przez internet nie ma teraz wolnych godzin.",
+    "call": "Zadzwoń, a dopiszemy Cię do oczekujących:",
+    "showFirst": "Pokaż najbliższy wolny dzień: {{day}}",
+    "choose": "Wybierz godzinę",
+    "next": "Dalej"
+  },
+  "summary": {
+    "title": "Twoja wizyta",
+    "empty": "Wybierz usługę z listy.",
+    "from": "od {{price}}",
+    "anyone": "dowolna osoba",
+    "when": "{{day}}, {{time}}",
+    "payment": "Płatność w salonie"
+  },
+  "details": {
+    "title": "Prawie gotowe",
+    "call": "Zadzwoń do salonu, żeby potwierdzić ten termin.",
+    "callButton": "Zadzwoń: {{phone}}"
+  }
+}
