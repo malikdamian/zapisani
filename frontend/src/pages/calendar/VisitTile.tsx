@@ -78,10 +78,13 @@ export function VisitTile({ event }: EventProps<CalendarEvent>) {
                 {event.serviceName}
               </Text>
             )}
-            {icons.map((icon) => (
-              <VisitIcon key={icon} name={icon} />
-            ))}
-            {chain}
+            {/* In half a column the icons give way before the name. */}
+            <Group gap={4} wrap="nowrap" className={classes.icons} style={{ flexShrink: 1000 }}>
+              {icons.map((icon) => (
+                <VisitIcon key={icon} name={icon} />
+              ))}
+              {chain}
+            </Group>
           </Group>
         ) : (
           <>

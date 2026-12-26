@@ -41,6 +41,21 @@ describe('placeEvents', () => {
     ])
   })
 
+  it('puts a visit shorter than its tile next to the following one', () => {
+    expect(placeEvents([visit(0, 10), visit(10, 40)], 20)).toEqual([
+      { left: 0, width: 50 },
+      { left: 50, width: 50 },
+    ])
+    expect(placeEvents([visit(0, 20), visit(20, 40)], 20)[0]).toEqual({ left: 0, width: 100 })
+  })
+
+  it('keeps a short cancelled visit readable before the next one', () => {
+    expect(placeEvents([visit(0, 10, true), visit(10, 40)], 20)).toEqual([
+      { left: 0, width: 50 },
+      { left: 50, width: 50 },
+    ])
+  })
+
   it('has nothing to place in an empty column', () => {
     expect(placeEvents([])).toEqual([])
   })
