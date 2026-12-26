@@ -4,10 +4,11 @@ Nothing here takes a membership or accepts a warning, and a refusal is only a co
 for staff name people and their hours.
 """
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 
 from django.db import transaction
+from django.db.models import Q, QuerySet
 from django.utils import timezone
 
 from core.history import changes_by_client
@@ -50,7 +51,7 @@ def cancel_online(booking: Booking) -> Booking:
             raise OnlineRefused(Refusal.CLOSED)
 
     with _without_details(), changes_by_client(), transaction.atomic():
-        booking, _changed = save_status(
+        booking, changed = save_status(
             booking,
             None,
             BookingStatus.CANCELLED_CLIENT,
@@ -58,4 +59,34 @@ def cancel_online(booking: Booking) -> Booking:
             user=None,
             reason=CancelReason.CLIENT,
         )
+        if changed:
+            booking.is_online_news = True
+            Booking.objects.filter(pk=booking.pk).update(is_online_news=True)
     return booking
+
+
+def online_news(tenant: Tenant) -> QuerySet[Booking]:
+    """ "Nowe z internetu": what clients booked or cancelled and nobody has opened. A visit the
+    salon has closed, or cancelled itself, is no news any more."""
+    return Booking.objects.for_tenant(tenant).filter(
+        is_online_news=True,
+        status__in=[
+            BookingStatus.SCHEDULED,
+            BookingStatus.CONFIRMED,
+            BookingStatus.CANCELLED_CLIENT,
+        ],
+    )
+
+
+def mark_seen(tenant: Tenant, versions: Iterable[tuple[int, int]]) -> None:
+    """``versions``: ids of visits with the version that was seen. A visit the client cancelled
+    in the meantime stays on the list."""
+    seen = Q()
+    for pk, version in versions:
+        seen |= Q(pk=pk, version=version)
+    if seen:
+        # Who opened a visit is not kept (DECISIONS.md), so there is no history entry. The new
+        # ``updated_at`` takes the visit off the list on the other devices (ADR 008).
+        Booking.objects.for_tenant(tenant).filter(seen, is_online_news=True).update(
+            is_online_news=False, updated_at=timezone.now()
+        )

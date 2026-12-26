@@ -96,6 +96,8 @@ class Booking(TenantScopedModel):
         related_name="+",
         verbose_name=_("created by"),
     )
+    # Booked or cancelled by the client online, and nobody at the salon has opened it since.
+    is_online_news = models.BooleanField(_("online news"), default=False)
     # Raised with every change; an edit that started from an older version is refused (ADR 008).
     version = models.PositiveIntegerField(_("version"), default=1)
     # Since when it has its present time and services: advice "28 days before" is too late for a
@@ -107,6 +109,7 @@ class Booking(TenantScopedModel):
     # The entry itself says who changed the visit and when.
     history_hidden_fields: ClassVar[tuple[str, ...]] = (
         "version",
+        "is_online_news",
         "planned_at",
         "status_changed_at",
         "status_changed_by",
@@ -118,7 +121,14 @@ class Booking(TenantScopedModel):
         verbose_name = _("visit")
         verbose_name_plural = _("visits")
         ordering = ["pk"]
-        indexes = [models.Index(fields=["tenant", "updated_at"])]
+        indexes = [
+            models.Index(fields=["tenant", "updated_at"]),
+            models.Index(
+                fields=["tenant"],
+                condition=Q(is_online_news=True),
+                name="bookings_online_news",
+            ),
+        ]
 
     def __str__(self) -> str:
         return f"{self.client} #{self.pk}"

@@ -26,7 +26,9 @@ import type {
   ReportsPaymentsRetrieveParams,
   ReportsPeopleRetrieveParams,
   ReportsServicesRetrieveParams,
+  ReportsSourcesRetrieveParams,
   ServicesReport,
+  SourcesReport,
 } from '../model'
 
 import { apiFetch } from '../../client'
@@ -769,6 +771,151 @@ export function useReportsServicesRetrieve<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getReportsServicesRetrieveQueryOptions(params, options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getReportsSourcesRetrieveUrl = (params?: ReportsSourcesRetrieveParams) => {
+  const normalizedParams = new URLSearchParams()
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  })
+
+  const stringifiedParams = normalizedParams.toString()
+
+  return stringifiedParams.length > 0
+    ? `/api/reports/sources/?${stringifiedParams}`
+    : `/api/reports/sources/`
+}
+
+/**
+ * Visits booked in the salon and online: all, completed, cancelled and missed.
+ */
+export const reportsSourcesRetrieve = async (
+  params?: ReportsSourcesRetrieveParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SourcesReport> => {
+  return apiFetch<SourcesReport>(getReportsSourcesRetrieveUrl(params), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getReportsSourcesRetrieveQueryKey = (params?: ReportsSourcesRetrieveParams) => {
+  return [`/api/reports/sources/`, ...(params ? [params] : [])] as const
+}
+
+export const getReportsSourcesRetrieveQueryOptions = <
+  TData = Awaited<ReturnType<typeof reportsSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ReportsSourcesRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsSourcesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getReportsSourcesRetrieveQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof reportsSourcesRetrieve>>> = ({ signal }) =>
+    reportsSourcesRetrieve(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof reportsSourcesRetrieve>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReportsSourcesRetrieveQueryResult = NonNullable<
+  Awaited<ReturnType<typeof reportsSourcesRetrieve>>
+>
+export type ReportsSourcesRetrieveQueryError = ErrorType<unknown>
+
+/** Visits booked in the salon and online: all, completed, cancelled and missed. */
+export function useReportsSourcesRetrieve<
+  TData = Awaited<ReturnType<typeof reportsSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | ReportsSourcesRetrieveParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsSourcesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportsSourcesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof reportsSourcesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Visits booked in the salon and online: all, completed, cancelled and missed. */
+export function useReportsSourcesRetrieve<
+  TData = Awaited<ReturnType<typeof reportsSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ReportsSourcesRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsSourcesRetrieve>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportsSourcesRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof reportsSourcesRetrieve>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Visits booked in the salon and online: all, completed, cancelled and missed. */
+export function useReportsSourcesRetrieve<
+  TData = Awaited<ReturnType<typeof reportsSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ReportsSourcesRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsSourcesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Visits booked in the salon and online: all, completed, cancelled and missed. */
+export function useReportsSourcesRetrieve<
+  TData = Awaited<ReturnType<typeof reportsSourcesRetrieve>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ReportsSourcesRetrieveParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof reportsSourcesRetrieve>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getReportsSourcesRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>

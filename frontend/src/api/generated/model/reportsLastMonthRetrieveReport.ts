@@ -12,4 +12,5 @@ export const ReportsLastMonthRetrieveReport = {
   people: 'people',
   services: 'services',
   payments: 'payments',
+  sources: 'sources',
 } as const

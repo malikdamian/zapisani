@@ -41,6 +41,7 @@ import type {
   PatchedVisitChangeRequest,
   Plan,
   QuickSearchResult,
+  SeenVisitsRequest,
   StatusChangeRequest,
   Treatment,
   VisitForms,
@@ -1989,6 +1990,216 @@ export function useBookingsMonthList<
   return withQueryKey(query, queryOptions.queryKey)
 }
 
+export const getBookingsOnlineNewsListUrl = () => {
+  return `/api/bookings/online-news/`
+}
+
+/**
+ * Visits that clients booked or cancelled online and nobody has opened, newest first.
+ */
+export const bookingsOnlineNewsList = async (
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<Booking[]> => {
+  return apiFetch<Booking[]>(getBookingsOnlineNewsListUrl(), {
+    ...options,
+    method: 'GET',
+  })
+}
+
+export const getBookingsOnlineNewsListQueryKey = () => {
+  return [`/api/bookings/online-news/`] as const
+}
+
+export const getBookingsOnlineNewsListQueryOptions = <
+  TData = Awaited<ReturnType<typeof bookingsOnlineNewsList>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof bookingsOnlineNewsList>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiFetch>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getBookingsOnlineNewsListQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof bookingsOnlineNewsList>>> = ({ signal }) =>
+    bookingsOnlineNewsList({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof bookingsOnlineNewsList>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type BookingsOnlineNewsListQueryResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsOnlineNewsList>>
+>
+export type BookingsOnlineNewsListQueryError = ErrorType<unknown>
+
+/** Visits that clients booked or cancelled online and nobody has opened, newest first. */
+export function useBookingsOnlineNewsList<
+  TData = Awaited<ReturnType<typeof bookingsOnlineNewsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsOnlineNewsList>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsOnlineNewsList>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsOnlineNewsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Visits that clients booked or cancelled online and nobody has opened, newest first. */
+export function useBookingsOnlineNewsList<
+  TData = Awaited<ReturnType<typeof bookingsOnlineNewsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsOnlineNewsList>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof bookingsOnlineNewsList>>,
+          TError,
+          Awaited<ReturnType<typeof bookingsOnlineNewsList>>
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Visits that clients booked or cancelled online and nobody has opened, newest first. */
+export function useBookingsOnlineNewsList<
+  TData = Awaited<ReturnType<typeof bookingsOnlineNewsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsOnlineNewsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/** Visits that clients booked or cancelled online and nobody has opened, newest first. */
+export function useBookingsOnlineNewsList<
+  TData = Awaited<ReturnType<typeof bookingsOnlineNewsList>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof bookingsOnlineNewsList>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getBookingsOnlineNewsListQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>
+  }
+
+  return withQueryKey(query, queryOptions.queryKey)
+}
+
+export const getBookingsOnlineNewsSeenCreateUrl = () => {
+  return `/api/bookings/online-news/seen/`
+}
+
+/**
+ * Takes visits off the list for everyone. One that changed after ``version`` stays.
+ */
+export const bookingsOnlineNewsSeenCreate = async (
+  seenVisitsRequest: SeenVisitsRequest,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getBookingsOnlineNewsSeenCreateUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(seenVisitsRequest),
+  })
+}
+
+export const getBookingsOnlineNewsSeenCreateMutationKey = () =>
+  ['bookingsOnlineNewsSeenCreate'] as const
+
+export const getBookingsOnlineNewsSeenCreateMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bookingsOnlineNewsSeenCreate>>,
+    TError,
+    BookingsOnlineNewsSeenCreateMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiFetch>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bookingsOnlineNewsSeenCreate>>,
+  TError,
+  BookingsOnlineNewsSeenCreateMutationVariables,
+  TContext
+> => {
+  const mutationKey = getBookingsOnlineNewsSeenCreateMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bookingsOnlineNewsSeenCreate>>,
+    BookingsOnlineNewsSeenCreateMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return bookingsOnlineNewsSeenCreate(data, requestOptions)
+  }
+
+  return { mutationFn, ...mutationOptions }
+}
+
+export type BookingsOnlineNewsSeenCreateMutationResult = NonNullable<
+  Awaited<ReturnType<typeof bookingsOnlineNewsSeenCreate>>
+>
+export type BookingsOnlineNewsSeenCreateMutationBody = SeenVisitsRequest
+export type BookingsOnlineNewsSeenCreateMutationError = ErrorType<unknown>
+export type BookingsOnlineNewsSeenCreateMutationVariables = { data: SeenVisitsRequest }
+
+/** Takes visits off the list for everyone. One that changed after ``version`` stays. */
+export const useBookingsOnlineNewsSeenCreate = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof bookingsOnlineNewsSeenCreate>>,
+      TError,
+      BookingsOnlineNewsSeenCreateMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiFetch>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof bookingsOnlineNewsSeenCreate>>,
+  TError,
+  BookingsOnlineNewsSeenCreateMutationVariables,
+  TContext
+> => {
+  return useMutation(getBookingsOnlineNewsSeenCreateMutationOptions(options), queryClient)
+}
 export const getBookingsQuickSearchListUrl = (params: BookingsQuickSearchListParams) => {
   const normalizedParams = new URLSearchParams()
 

@@ -11,6 +11,7 @@ export type ReportsLastMonthRetrieveParams = {
    * * `people` - People
    * * `services` - Services
    * * `payments` - Payments and VAT
+   * * `sources` - Visits by source
    * @minLength 1
    */
   report: ReportsLastMonthRetrieveReport

@@ -8,7 +8,7 @@ import pytest
 from django.urls import reverse
 from openpyxl import load_workbook
 
-from bookings.models import BookingStatus
+from bookings.models import Booking, BookingStatus
 from core.models import Perm, Role
 from sales.models import Sale, SaleItem, SalePayment, Voucher
 from sales.tests.conftest import at, visit
@@ -20,6 +20,7 @@ pytestmark = pytest.mark.django_db
 PEOPLE = reverse("report-people")
 SERVICES = reverse("report-services")
 PAYMENTS = reverse("report-payments")
+SOURCES = reverse("report-sources")
 EXPORT = reverse("report-export")
 NOVEMBER = {"period": "month", "date": "2026-11-15"}
 
@@ -283,3 +284,41 @@ def test_the_last_month_with_data(api_client_for, tenant_a, tenant_b, salon):
     assert last("else").status_code == 400
     assert last("people", api_client_for(tenant_b)).json() == {"month": None}
     assert last("people", api_client_for(tenant_a, role=Role.STAFF)).status_code == 403
+
+
+def test_visits_by_source(api_client_for, tenant_b, salon):
+    owner = api_client_for(salon.tenant)
+
+    def booked(day, source, status):
+        booking = visit(salon, start=at(10, date=day))
+        Booking.objects.filter(pk=booking.pk).update(source=source, status=status)
+
+    days = iter(range(2, 28))
+    for source, status in [
+        ("online", "completed"),
+        ("online", "cancelled_client"),
+        ("online", "deleted"),
+        ("staff", "completed"),
+        ("staff", "scheduled"),
+        ("staff", "no_show"),
+        ("staff", "cancelled_salon"),
+    ]:
+        booked(dt.date(2026, 11, next(days)), source, status)
+    booked(dt.date(2026, 12, 1), "online", "completed")
+
+    report = owner.get(SOURCES, NOVEMBER).json()
+    names = ("source", "visits", "completed", "cancelled", "no_shows")
+    assert [tuple(row[name] for name in names) for row in report["rows"]] == [
+        ("staff", 4, 1, 1, 1),
+        ("online", 2, 1, 1, 0),
+    ]
+    assert report["total"] == {"visits": 6, "completed": 2, "cancelled": 2, "no_shows": 1}
+    assert api_client_for(tenant_b).get(SOURCES, NOVEMBER).json()["total"]["visits"] == 0
+    assert api_client_for(salon.tenant, role=Role.STAFF).get(SOURCES, NOVEMBER).status_code == 403
+
+    file = owner.get(EXPORT, {**NOVEMBER, "report": "sources"})
+    sheet = load_workbook(io.BytesIO(file.content)).active
+    assert sheet is not None
+    rows = [[cell.value for cell in row] for row in sheet.iter_rows()]
+    assert ["Zapisana online", 2, 1, 1, 0] in rows
+    assert ["Razem", 6, 2, 2, 1] in rows

@@ -668,6 +668,48 @@ paths:
                 items:
                   $ref: '#/components/schemas/MonthDay'
           description: ''
+  /api/bookings/online-news/:
+    get:
+      operationId: bookings_online_news_list
+      description: Visits that clients booked or cancelled online and nobody has opened,
+        newest first.
+      tags:
+      - bookings
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+          description: ''
+  /api/bookings/online-news/seen/:
+    post:
+      operationId: bookings_online_news_seen_create
+      description: Takes visits off the list for everyone. One that changed after
+        ``version`` stays.
+      tags:
+      - bookings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeenVisitsRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SeenVisitsRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SeenVisitsRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/bookings/quick-search/:
     get:
       operationId: bookings_quick_search_list
@@ -6131,12 +6173,14 @@ paths:
           - people
           - services
           - payments
+          - sources
           type: string
           minLength: 1
         description: |-
           * `people` - People
           * `services` - Services
           * `payments` - Payments and VAT
+          * `sources` - Visits by source
         required: true
       tags:
       - reports
@@ -6162,12 +6206,14 @@ paths:
           - people
           - services
           - payments
+          - sources
           type: string
           minLength: 1
         description: |-
           * `people` - People
           * `services` - Services
           * `payments` - Payments and VAT
+          * `sources` - Visits by source
         required: true
       tags:
       - reports
@@ -6284,6 +6330,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ServicesReport'
+          description: ''
+  /api/reports/sources/:
+    get:
+      operationId: reports_sources_retrieve
+      description: 'Visits booked in the salon and online: all, completed, cancelled
+        and missed.'
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Any day of the month or year; today.
+      - in: query
+        name: period
+        schema:
+          enum:
+          - month
+          - year
+          type: string
+          default: month
+          minLength: 1
+        description: |-
+          * `month` - Month
+          * `year` - Year
+      tags:
+      - reports
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourcesReport'
           description: ''
   /api/return-decisions/:
     post:
@@ -10394,6 +10475,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/BookingSourceEnum'
           readOnly: true
+        is_online_news:
+          type: boolean
+          readOnly: true
+          title: Online news
         created_by:
           type: integer
           readOnly: true
@@ -10462,6 +10547,7 @@ components:
       - first_visit
       - form_state
       - id
+      - is_online_news
       - items
       - no_show_packages
       - note
@@ -21445,6 +21531,26 @@ components:
       properties:
         time_off_requires_approval:
           type: boolean
+    SeenVisitRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        version:
+          type: integer
+          description: The version of the visit that was seen.
+      required:
+      - id
+      - version
+    SeenVisitsRequest:
+      type: object
+      properties:
+        bookings:
+          type: array
+          items:
+            $ref: '#/components/schemas/SeenVisitRequest'
+      required:
+      - bookings
     SendPreview:
       type: object
       properties:
@@ -22225,6 +22331,58 @@ components:
       - mode
       - sender
       - sender_status
+    SourceRow:
+      type: object
+      properties:
+        visits:
+          type: integer
+          description: All of them, also cancelled and missed.
+        completed:
+          type: integer
+        cancelled:
+          type: integer
+        no_shows:
+          type: integer
+        source:
+          $ref: '#/components/schemas/BookingSourceEnum'
+      required:
+      - cancelled
+      - completed
+      - no_shows
+      - source
+      - visits
+    SourceTotal:
+      type: object
+      properties:
+        visits:
+          type: integer
+          description: All of them, also cancelled and missed.
+        completed:
+          type: integer
+        cancelled:
+          type: integer
+        no_shows:
+          type: integer
+      required:
+      - cancelled
+      - completed
+      - no_shows
+      - visits
+    SourcesReport:
+      type: object
+      properties:
+        period:
+          $ref: '#/components/schemas/Period'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceRow'
+        total:
+          $ref: '#/components/schemas/SourceTotal'
+      required:
+      - period
+      - rows
+      - total
     StaffCost:
       type: object
       description: The person and the month of an entry do not change; a new entry
@@ -23054,6 +23212,10 @@ components:
           allOf:
           - $ref: '#/components/schemas/BookingSourceEnum'
           readOnly: true
+        is_online_news:
+          type: boolean
+          readOnly: true
+          title: Online news
         created_by:
           type: integer
           readOnly: true
@@ -23129,6 +23291,7 @@ components:
       - first_visit
       - form_state
       - id
+      - is_online_news
       - items
       - no_show_packages
       - note
