@@ -82,7 +82,7 @@ services:
     <<: *backend
     command: celery -A config beat --loglevel=info --schedule /tmp/celerybeat-schedule
 
-  frontend:
+  frontend: &frontend
     build: ./frontend
     environment:
       VITE_API_PROXY_TARGET: http://backend:8000
@@ -94,6 +94,13 @@ services:
     depends_on:
       backend:
         condition: service_healthy
+
+  # The public booking page: http://localhost:5174/<address of the salon>
+  booking:
+    <<: *frontend
+    command: npm run dev:booking -- --host 0.0.0.0
+    ports:
+      - "${FRONTEND_BIND:-127.0.0.1}:${BOOKING_PORT:-5174}:5174"
 
 volumes:
   pgdata:

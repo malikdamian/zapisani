@@ -1,0 +1,256 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.salonHeader {
+  background: color-mix(in srgb, var(--mantine-color-salon-7) 12%, white);
+}
+
+.stepHeader {
+  border-bottom: 1px solid var(--line);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--mantine-color-salon-7);
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.logo[data-image] {
+  background: white;
+}
+
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.columns {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 20px 20px 24px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.aside {
+  display: none;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: block;
+    flex: none;
+    width: 340px;
+    border-left: 1px solid var(--line);
+    background: #faf8f7;
+  }
+}
+
+/* Stays in sight next to a long list of services. */
+.summary {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px;
+}
+
+.next {
+  flex: 1;
+
+  &:disabled {
+    background: #77706d;
+    color: white;
+  }
+}
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: white;
+
+  @media (min-width: $mantine-breakpoint-md) {
+    display: none;
+  }
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+.categories {
+  display: flex;
+  gap: 8px;
+  /* To the edges of the screen, so a cut-off name shows that there is more. */
+  margin: 0 -20px;
+  padding: 2px 20px 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.category {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid #cfc7c4;
+  border-radius: 22px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.service {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.service:disabled {
+  color: #746d6a;
+  cursor: default;
+}
+
+.mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid #cfc7c4;
+  border-radius: 50%;
+}
+
+.service:disabled .mark {
+  border-color: var(--line);
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 10px 6px;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 0;
+  text-align: center;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.person[aria-pressed='true'] .face {
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 6px var(--mantine-color-salon-7);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 62px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--mantine-color-salon-7) 12%, white);
+}
+
+.day:disabled {
+  background: none;
+  color: #746d6a;
+  cursor: default;
+}
+
+.day:disabled strong {
+  text-decoration: line-through;
+}
+
+.hours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.hour {
+  min-height: 46px;
+  border: 1.5px solid #cfc7c4;
+  border-radius: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.category[aria-pressed='true'],
+.service[aria-pressed='true'] .mark,
+.day[aria-pressed='true'],
+.hour[aria-pressed='true'] {
+  border-color: var(--mantine-color-salon-7);
+  background: var(--mantine-color-salon-7);
+  color: white;
+}

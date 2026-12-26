@@ -1,0 +1,8 @@
+{
+  // A project of its own: the page has its own texts, so its translation keys have other types.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.booking.tsbuildinfo"
+  },
+  "include": ["booking"]
+}

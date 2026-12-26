@@ -20,6 +20,9 @@ import {
   formatMonthRange,
   formatPercent,
   formatShortWeek,
+  formatLongDuration,
+  formatWeek,
+  formatWeekdayDay,
   formatPersonName,
   formatPhone,
   formatPrice,
@@ -65,6 +68,17 @@ describe('dates', () => {
     expect(formatDayHeading('2026-12-12', '2026-12-22')).toBe('Sobota, 12 grudnia')
     expect(formatDayHeading('2027-01-01', '2026-12-22')).toBe('Piątek, 1 stycznia 2027')
     expect(formatDayHeading('2026-12-12', '2026-12-22', { short: true })).toBe('So, 12 grudnia')
+  })
+
+  it('names a week and its days without a year', () => {
+    expect(formatWeek('2027-01-04', '2027-01-10')).toBe('4–10 stycznia')
+    expect(formatWeek('2026-12-28', '2027-01-03')).toBe('28 grudnia – 3 stycznia')
+    expect(formatWeekdayDay('2027-01-13')).toBe('śr 13.01')
+  })
+
+  it('writes a length for clients in words', () => {
+    expect(formatLongDuration(45)).toBe(`45${nbsp}min`)
+    expect(formatLongDuration(90)).toBe(`1${nbsp}godz. 30${nbsp}min`)
   })
 
   it('shortens a week', () => {

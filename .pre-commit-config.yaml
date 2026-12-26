@@ -1,6 +1,6 @@
 # Git hooks, run by prek (https://github.com/j178/prek) before each commit.
 # Setup: see CONTRIBUTING.md. CI runs the same checks, so a skipped hook cannot break main.
-exclude: ^(frontend/src/api/generated/|backend/openapi(-public)?\.yaml$)
+exclude: ^(frontend/(src|booking)/api/generated/|backend/openapi(-public)?\.yaml$)
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
