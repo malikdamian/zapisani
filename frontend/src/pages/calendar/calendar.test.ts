@@ -25,6 +25,7 @@ import {
   matchesFilter,
   loadState,
   personDay,
+  closedDayName,
   phoneStatus,
   savePrefs,
   slotStart,
@@ -315,6 +316,8 @@ describe('phoneStatus', () => {
     })
     expect(phoneStatus(schedule, 2, '2027-03-16')).toEqual({ kind: 'absent', absence: null })
     expect(phoneStatus(schedule, 1, '2027-03-16')).toEqual({ kind: 'notWorking' })
+    expect(closedDayName(schedule, '2027-03-16')).toBeNull()
+    expect(closedDayName(schedule, '2027-03-17')).toBe('Remont')
   })
 })
 

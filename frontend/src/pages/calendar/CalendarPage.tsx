@@ -46,6 +46,7 @@ import { withAddOnNames } from './addOns'
 import {
   type CalendarEvent,
   type CalendarPrefs,
+  closedDayName,
   dayColumns,
   fromCalendarTime,
   calendarLocalizer,
@@ -252,7 +253,9 @@ export function CalendarPage() {
       id: item.id,
       name: staffName(item),
       color: item.color ?? NO_COLOR,
-      hours: day.absent ? absence : day.hours.join(', ') || t('calendar.notWorking'),
+      hours: day.absent
+        ? absence
+        : day.hours.join(', ') || closedDayName(schedule.data, start) || t('calendar.notWorking'),
       absent: day.absent,
       visits: visitCount(visits, item.id),
     }
@@ -575,7 +578,14 @@ export function CalendarPage() {
                           resourceHeader: PersonHeader,
                           week: {
                             header: ({ date: day }) => (
-                              <WeekDayHeader day={day} absence={absenceLabel(day)} />
+                              <WeekDayHeader
+                                day={day}
+                                absence={absenceLabel(day)}
+                                closed={closedDayName(
+                                  schedule.data,
+                                  dayjs(day).format('YYYY-MM-DD'),
+                                )}
+                              />
                             ),
                           },
                         }}
@@ -711,15 +721,24 @@ function PersonHeader({ resource }: ResourceHeaderProps<PersonColumn>) {
   )
 }
 
-function WeekDayHeader({ day, absence }: { day: Date; absence: string | null }) {
+function WeekDayHeader({
+  day,
+  absence,
+  closed,
+}: {
+  day: Date
+  absence: string | null
+  /** The name of a day the salon is closed. */
+  closed: string | null
+}) {
   return (
     <Box py={2}>
       <Text size="sm" fw={600}>
         {formatShortDay(dayjs(day).format('YYYY-MM-DD'))}
       </Text>
-      {absence && (
-        <Text size="xs" c="red.8" truncate>
-          {absence}
+      {(absence ?? closed) && (
+        <Text size="xs" c={absence ? 'red.8' : 'dimmed'} truncate title={absence ?? closed ?? ''}>
+          {absence ?? closed}
         </Text>
       )}
     </Box>
