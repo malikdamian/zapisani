@@ -10,6 +10,7 @@
  * * `privacy_notice` - Fill in the privacy notice.
  * * `services` - Choose at least one service with a length for online booking.
  * * `people` - Switch on online booking for at least one person.
+ * * `confirmation` - Fill in the salon data used in the SMS that confirms a visit.
  * * `people_services` - Nobody who can be booked online does any of the online services.
  */
 export type OnlineMissingEnum = (typeof OnlineMissingEnum)[keyof typeof OnlineMissingEnum]
@@ -19,5 +20,6 @@ export const OnlineMissingEnum = {
   privacy_notice: 'privacy_notice',
   services: 'services',
   people: 'people',
+  confirmation: 'confirmation',
   people_services: 'people_services',
 } as const

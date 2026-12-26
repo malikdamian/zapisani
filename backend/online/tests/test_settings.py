@@ -5,6 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
 from core.models import Perm, Role
+from messaging.models import MessagingSettings
 from online.models import OnlineBookingSettings
 from services.models import Service
 
@@ -30,6 +31,7 @@ def ready(salon):
     salon.manicure.save()
     salon.ania.bookable_online = True
     salon.ania.save()
+    MessagingSettings.objects.create(tenant=salon.tenant, salon_address="Polna 1, Warszawa")
     return salon
 
 
@@ -59,7 +61,7 @@ def test_a_new_business_starts_with_the_defaults(owner):
         "privacy_notice": "",
         "terms": "",
         "page_url": "http://umow.test/salon-a",
-        "missing": ["terms", "privacy_notice", "services", "people"],
+        "missing": ["terms", "privacy_notice", "services", "people", "confirmation"],
         "logo_version": "",
     }
 
@@ -110,6 +112,7 @@ def test_the_refusal_says_everything_that_is_missing(owner):
             "Uzupełnij informację o danych osobowych.",
             "Wybierz co najmniej jedną usługę z czasem trwania do rezerwacji online.",
             "Włącz rezerwację online co najmniej jednej osobie.",
+            "Uzupełnij dane salonu używane w SMS-ie z potwierdzeniem wizyty.",
         ]
     }
     assert owner.get(SETTINGS).json()["is_enabled"] is False
@@ -123,8 +126,16 @@ def test_the_refusal_says_everything_that_is_missing(owner):
         (lambda salon: type(salon.ania).objects.update(takes_bookings=False), "people"),
         (lambda salon: type(salon.ania).objects.update(is_active=False), "people"),
         (lambda salon: salon.ania.service_links.all().delete(), "people_services"),
+        (lambda salon: MessagingSettings.objects.update(salon_address=""), "confirmation"),
     ],
-    ids=["no length", "archived", "takes no bookings", "inactive", "does not do it"],
+    ids=[
+        "no length",
+        "archived",
+        "takes no bookings",
+        "inactive",
+        "does not do it",
+        "no address",
+    ],
 )
 def test_nothing_to_book_keeps_the_page_closed(owner, ready, break_it, missing):
     break_it(ready)
@@ -157,7 +168,11 @@ def test_another_business_does_not_count(owner, ready, api_client_for, tenant_b)
     upload(owner, PNG)
 
     assert other.get(SETTINGS).json()["welcome_text"] == ""
-    assert other.get(SETTINGS).json()["missing"][2:] == ["services", "people"]
+    assert other.get(SETTINGS).json()["missing"][2:] == [
+        "services",
+        "people",
+        "confirmation",
+    ]
     assert other.get(LOGO).status_code == 404
 
 

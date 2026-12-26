@@ -9,6 +9,7 @@ import {
   sendTime,
   type Settings,
   type Template,
+  variablesOf,
 } from './messaging'
 
 const QUIET = { start: '21:00:00', end: '08:00:00' }
@@ -95,6 +96,16 @@ describe('missingData', () => {
   it('is empty when the data is there', () => {
     const filled = settings({ salon_phone: '512 000 111', review_link: 'g.page/r/demo' })
     expect(missingData(templates, filled)).toEqual([])
+  })
+})
+
+describe('variablesOf', () => {
+  it('offers the link to the visit only in messages sent before it', () => {
+    const kinds = ['reminder', 'confirmation', 'after_visit', 'moved', 'cancelled', 'return_visit']
+    expect(kinds.filter((kind) => variablesOf(kind).includes('link_wizyty'))).toEqual([
+      'reminder',
+      'confirmation',
+    ])
   })
 })
 

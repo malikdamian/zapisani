@@ -219,7 +219,7 @@ def care_choice(booking: Booking, message: CareMessage, settings: MessagingSetti
         ChannelChoice.EMAIL.value: [Channel.EMAIL],
     }.get(rule, [Channel.SMS, Channel.EMAIL])
     texts = [text for text in care_texts(message) if text.channel in channels]
-    return choose_text(booking, texts)
+    return choose_text(booking, texts, MessageKind.CARE)
 
 
 def write_care(

@@ -35,7 +35,7 @@ from .models import (
     ReminderTiming,
 )
 from .providers import Sms, SmsError, SmsProvider, get_sms_provider, send_email
-from .recipients import Recipient, Skip, recipient_for
+from .recipients import Recipient, Skip, consent_implied, recipient_for
 from .rendering import (
     email_body,
     empty_variables,
@@ -160,15 +160,17 @@ def choose_channel(booking: Booking, kind: str, rule: str) -> Choice | None:
     templates = [template for template in templates if template.is_enabled]
     if not templates:
         return None
-    return choose_text(booking, [Text(t.channel, t.subject, t.text) for t in templates])
+    return choose_text(booking, [Text(t.channel, t.subject, t.text) for t in templates], kind)
 
 
-def choose_text(booking: Booking, texts: Sequence[Text]) -> Choice:
+def choose_text(booking: Booking, texts: Sequence[Text], kind: str) -> Choice:
     """The first of the texts that can go to the client, or why none can."""
     salon = salon_values(booking.tenant, messaging_settings(booking.tenant))
     reasons = []
     for text in texts:
-        recipient = recipient_for(booking.client, text.channel)
+        recipient = recipient_for(
+            booking.client, text.channel, implied=consent_implied(booking, kind)
+        )
         if isinstance(recipient, Recipient):
             empty = empty_variables(salon, text.subject, text.text)
             if not empty:
@@ -347,6 +349,11 @@ def check_before_sending(message: Message, now: dt.datetime) -> tuple[str, str] 
         )
         if not closed:
             return MessageStatus.CANCELLED, _("The visit is not closed any more.")
+    if booking is not None and message.kind == MessageKind.CONFIRMATION:
+        if booking.status not in VISIT_STATUSES_FOR_REMINDERS:
+            return MessageStatus.CANCELLED, _("The visit was cancelled.")
+        if visit_start(booking) != message.visit_starts_at:
+            return MessageStatus.CANCELLED, _("The visit was moved.")
     if booking is not None and message.kind == MessageKind.MOVED:
         if booking.status not in VISIT_STATUSES_FOR_REMINDERS:
             return MessageStatus.CANCELLED, _("The visit was cancelled.")
@@ -379,6 +386,7 @@ def check_before_sending(message: Message, now: dt.datetime) -> tuple[str, str] 
         message.channel,
         purpose=ConsentPurpose.MARKETING if is_promotion else ConsentPurpose.NOTIFICATIONS,
         ignore_consent=message.consent_overridden,
+        implied=consent_implied(booking, message.kind),
     )
     if isinstance(recipient, Skip):
         return MessageStatus.SKIPPED, recipient.reason
@@ -459,6 +467,30 @@ def retry_or_fail(message: Message, error: str, permanent: bool, now: dt.datetim
     finish(message, MessageStatus.SCHEDULED, error)
 
 
+def _send_claimed(message: Message, provider: SmsProvider, now: dt.datetime) -> None:
+    try:
+        send_message(message, provider, now)
+    except Exception as error:
+        # One broken row must not stop the others; it is tried again later.
+        logger.exception("Sending message %s failed", message.pk)
+        retry_or_fail(message, f"{type(error).__name__}: {error}", False, now)
+
+
+def send_one(pk: int) -> None:
+    """Sends a waiting row now, unless a worker has just taken it."""
+    with transaction.atomic():
+        message = (
+            Message.objects.select_for_update(skip_locked=True)
+            .filter(pk=pk, status=MessageStatus.SCHEDULED)
+            .first()
+        )
+        if message is None:
+            return
+        message.status = MessageStatus.SENDING
+        message.save(update_fields=["status", "updated_at"])
+    _send_claimed(message, get_sms_provider(), timezone.now())
+
+
 def send_due_messages(now: dt.datetime | None = None, provider: SmsProvider | None = None) -> int:
     """Sends every due row, batch after batch; returns how many rows were handled."""
     provider = provider or get_sms_provider()
@@ -466,13 +498,7 @@ def send_due_messages(now: dt.datetime | None = None, provider: SmsProvider | No
     # The clock is read again and again: a campaign can take many minutes.
     while batch := claim_due_messages(now or timezone.now()):
         for message in batch:
-            moment = now or timezone.now()
-            try:
-                send_message(message, provider, moment)
-            except Exception as error:
-                # One broken row must not stop the others; it is tried again later.
-                logger.exception("Sending message %s failed", message.pk)
-                retry_or_fail(message, f"{type(error).__name__}: {error}", False, moment)
+            _send_claimed(message, provider, now or timezone.now())
         handled += len(batch)
     return handled
 

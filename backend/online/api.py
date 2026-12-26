@@ -3,7 +3,6 @@
 from pathlib import PurePath
 from typing import Any
 
-from django.conf import settings as django_settings
 from django.core.files import File
 from django.http import FileResponse
 from django.utils.translation import gettext as _
@@ -20,6 +19,7 @@ from core.models import Perm
 from core.permissions import HasPerm, current_membership
 from finance.attachments import JPEG, PNG, WEBP, detect_file_type
 
+from .links import page_link
 from .models import OnlineBookingSettings
 from .offer import Missing, missing_offer, missing_texts, online_settings
 
@@ -62,7 +62,7 @@ class OnlineBookingSettingsSerializer(TenantScopedModelSerializer[OnlineBookingS
         }
 
     def get_page_url(self, settings: OnlineBookingSettings) -> str:
-        return f"{django_settings.BOOKING_PAGE_URL}/{settings.tenant.slug}"
+        return page_link(settings.tenant.slug)
 
     @extend_schema_field(serializers.ListField(child=serializers.ChoiceField(Missing.choices)))
     def get_missing(self, settings: OnlineBookingSettings) -> list[str]:

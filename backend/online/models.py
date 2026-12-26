@@ -6,6 +6,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from bookings.models import Booking
 from clients.models import Client
 from core.models import Tenant, TenantScopedModel, TimeStampedModel
 from finance.attachments import FILE_TYPES
@@ -102,6 +103,29 @@ class PhoneCheck(TimeStampedModel):
 
     def __str__(self) -> str:
         return str(self.pk)
+
+
+class OnlineRequest(TimeStampedModel):
+    """The key the page sends with a booking, so a double tap or a lost answer returns the same
+    visit. Deleted after 30 days, so it has no change history."""
+
+    tenant = models.ForeignKey(
+        Tenant, on_delete=models.PROTECT, related_name="+", verbose_name=_("tenant")
+    )
+    key = models.UUIDField(_("key"))
+    booking = models.ForeignKey(
+        Booking, on_delete=models.PROTECT, related_name="+", verbose_name=_("visit")
+    )
+
+    class Meta:
+        verbose_name = _("online booking request")
+        verbose_name_plural = _("online booking requests")
+        constraints = [
+            models.UniqueConstraint(fields=["tenant", "key"], name="online_request_unique_key"),
+        ]
+
+    def __str__(self) -> str:
+        return str(self.key)
 
 
 class RememberedPhone(TimeStampedModel):

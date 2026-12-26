@@ -4,6 +4,7 @@ from django.db.models import QuerySet, TextChoices
 from django.utils.translation import gettext_lazy as _
 
 from core.models import Tenant
+from messaging.confirmations import missing_in_confirmation
 from services.models import Service
 from staff.models import StaffMember, StaffService
 
@@ -15,6 +16,10 @@ class Missing(TextChoices):
     PRIVACY_NOTICE = "privacy_notice", _("Fill in the privacy notice.")
     SERVICES = "services", _("Choose at least one service with a length for online booking.")
     PEOPLE = "people", _("Switch on online booking for at least one person.")
+    CONFIRMATION = (
+        "confirmation",
+        _("Fill in the salon data used in the SMS that confirms a visit."),
+    )
     PEOPLE_SERVICES = (
         "people_services",
         _("Nobody who can be booked online does any of the online services."),
@@ -65,7 +70,7 @@ def missing_texts(terms: str, privacy_notice: str) -> list[Missing]:
 
 
 def missing_offer(tenant: Tenant) -> list[Missing]:
-    """Why nothing can be booked."""
+    """Why nothing can be booked, or confirmed."""
     services, people = online_services(tenant), online_people(tenant)
     missing = []
     if not services.exists():
@@ -74,4 +79,6 @@ def missing_offer(tenant: Tenant) -> list[Missing]:
         missing.append(Missing.PEOPLE)
     if not missing and not services.filter(staff_links__staff_member__in=people).exists():
         missing.append(Missing.PEOPLE_SERVICES)
+    if missing_in_confirmation(tenant):
+        missing.append(Missing.CONFIRMATION)
     return missing

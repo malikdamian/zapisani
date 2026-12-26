@@ -134,7 +134,8 @@
       "privacy_notice": "Informacja o danych osobowych",
       "services": "Co najmniej jedna usługa z czasem trwania, dostępna online",
       "people": "Co najmniej jedna osoba z włączoną rezerwacją online",
-      "people_services": "Osoba dostępna online, która wykonuje usługę dostępną online"
+      "people_services": "Osoba dostępna online, która wykonuje usługę dostępną online",
+      "confirmation": "Dane salonu, których używa SMS z potwierdzeniem wizyty (telefon, adres)"
     },
     "address": "Adres strony",
     "addressOn": "Wyślij go klientkom albo dodaj na Instagramie i w wizytówce Google.",
@@ -3531,7 +3532,7 @@
       "after_hours_after": "kilka godzin po wizycie, po rozliczeniu",
       "moved": "po przeniesieniu, jeśli było przypomnienie",
       "cancelled": "gdy salon odwołuje wizytę",
-      "confirmation": "tylko ręcznie z wizyty",
+      "confirmation": "od razu po rezerwacji online, poza tym ręcznie z wizyty",
       "freed_time": "tylko ręcznie, do klientki z listy oczekujących",
       "return_one": "{{count}} dzień przed terminem, o {{time}}",
       "return_few": "{{count}} dni przed terminem, o {{time}}",

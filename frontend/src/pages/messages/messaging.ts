@@ -25,7 +25,11 @@ export const CARE_VARIABLES = VARIABLES.filter((name) => name !== 'link_opinii')
 /** The invitation to the next visit names the service; that visit has no day or hour yet. */
 const RETURN_VARIABLES = ['imie', 'usluga', 'salon', 'telefon_salonu', 'adres_salonu'] as const
 
+/** The link to a visit works until the visit starts. */
+const LINK_VARIABLES = [...VARIABLES, 'link_wizyty'] as const
+
 export function variablesOf(kind: string): readonly string[] {
+  if (kind === 'reminder' || kind === 'confirmation') return LINK_VARIABLES
   return kind === 'return_visit' ? RETURN_VARIABLES : VARIABLES
 }
 
