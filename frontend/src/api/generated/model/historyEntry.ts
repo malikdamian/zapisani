@@ -14,5 +14,7 @@ export interface HistoryEntry {
   action: HistoryActionEnum
   /** Empty for changes made by the system. */
   user: HistoryUser | null
+  /** Made by the client on the public page. */
+  by_client: boolean
   changes: HistoryChange[]
 }

@@ -114,6 +114,7 @@ class HistoryEntrySerializer(serializers.Serializer[HistoryEntry]):
     date = serializers.DateTimeField()
     action = serializers.ChoiceField(choices=HistoryAction.choices)
     user = HistoryUserSerializer(allow_null=True, help_text="Empty for changes made by the system.")
+    by_client = serializers.BooleanField(help_text="Made by the client on the public page.")
     changes = HistoryChangeSerializer(many=True)
 
 

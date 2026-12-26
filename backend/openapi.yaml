@@ -14795,12 +14795,16 @@ components:
           - $ref: '#/components/schemas/HistoryUser'
           nullable: true
           description: Empty for changes made by the system.
+        by_client:
+          type: boolean
+          description: Made by the client on the public page.
         changes:
           type: array
           items:
             $ref: '#/components/schemas/HistoryChange'
       required:
       - action
+      - by_client
       - changes
       - date
       - id

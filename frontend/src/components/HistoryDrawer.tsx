@@ -71,7 +71,9 @@ export function HistoryTimeline({ history }: { history: HistoryQuery }) {
         <Timeline.Item key={entry.id} title={t(`history.action.${entry.action}`)}>
           <Text size="xs" c="dimmed">
             {formatDateTime(entry.date)} ·{' '}
-            {entry.user ? formatPersonName(entry.user) : t('history.system')}
+            {entry.user
+              ? formatPersonName(entry.user)
+              : t(entry.by_client ? 'history.client' : 'history.system')}
           </Text>
           <Stack gap={4} mt="xs">
             {entry.changes.map((change) => (

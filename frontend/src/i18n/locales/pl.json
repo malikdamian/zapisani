@@ -2847,6 +2847,7 @@
       "deleted": "Usunięto"
     },
     "system": "System",
+    "client": "Klientka (online)",
     "empty": "Brak zmian.",
     "loadFailed": "Nie udało się wczytać historii."
   },
