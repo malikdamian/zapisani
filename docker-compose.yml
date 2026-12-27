@@ -56,7 +56,7 @@ services:
 
   # Catches every e-mail sent in development; read them at http://localhost:8025.
   mailpit:
-    image: axllent/mailpit:v1.34
+    image: axllent/mailpit:v1.35
     ports:
       - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
 
