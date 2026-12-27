@@ -29,7 +29,7 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: '/src/(?!lib/format$|api/http$|baseTheme$|touch\\.css$)',
+              regex: '/src/(?!lib/format$|lib/errorReports$|api/http$|baseTheme$|touch\\.css$)',
               message: 'Only shared files without staff code can be used in booking/.',
             },
           ],

@@ -1,6 +1,7 @@
 # Two hosts, one backend (ADR 016). Caddy gets and renews the HTTPS certificates itself.
 # There is no access log: addresses of invitations and delivery reports carry secrets.
 
+# *.ingest.de.sentry.io takes the error reports; "de" is Sentry's EU region.
 (common) {
 	encode zstd gzip
 	header {
@@ -43,7 +44,7 @@
 	import common
 	header {
 		defer
-		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.ingest.de.sentry.io; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		Referrer-Policy "same-origin"
 	}
 
@@ -64,7 +65,7 @@
 	header {
 		defer
 		# challenges.cloudflare.com is Turnstile (ADR 017).
-		Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.ingest.de.sentry.io; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		Referrer-Policy "strict-origin-when-cross-origin"
 	}
 

@@ -94,8 +94,9 @@ To go back, revert the change on `main` and deploy again. A migration that has a
 Unexpected errors go to Sentry: the kind of error, the place in the code, the route or the task, and
 the version. Request data, variables, accounts and the log are never sent, e-mail addresses and long
 numbers in an error's text are masked, and the text of a database error is left out, because it quotes
-the row. `backend/core/error_reports.py` lists what may go; a new field there needs a thought about
-clients' health data. A name inside the text of another error cannot be recognised.
+the row. From the browser the page goes without ids and without what follows `?` or `#`.
+`backend/core/error_reports.py` and `frontend/src/lib/sentry.ts` list what may go; a new field there
+needs a thought about clients' health data. A name inside the text of another error cannot be recognised.
 
 In the Sentry project also switch on "Prevent Storing of IP Addresses" (Security & Privacy).
 

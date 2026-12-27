@@ -6,7 +6,8 @@ const LIMIT_KB = 230
 const folder = new URL('../dist-booking/assets/', import.meta.url)
 
 const files = readdirSync(folder)
-  .filter((name) => /\.(js|css)$/.test(name))
+  // Loaded only after an error (src/lib/errorReports.ts).
+  .filter((name) => /\.(js|css)$/.test(name) && !name.startsWith('sentry-'))
   .map((name) => ({ name, size: gzipSync(readFileSync(new URL(name, folder))).length / 1024 }))
 const total = files.reduce((sum, file) => sum + file.size, 0)
 

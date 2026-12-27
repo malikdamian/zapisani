@@ -14,6 +14,8 @@ CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
 
 FROM dev AS build
 
+ARG SENTRY_DSN="" RELEASE=""
+ENV VITE_SENTRY_DSN=$SENTRY_DSN VITE_RELEASE=$RELEASE
 RUN npm run build
 
 
