@@ -25,8 +25,11 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-proj
 RUN useradd --uid 1000 --create-home app && install -d -o app -g app /media
 COPY . .
 
+# The commit, shown in error reports. In the image, so that only a new version changes it.
+ARG RELEASE=""
 ENV DJANGO_SETTINGS_MODULE=config.settings.prod \
-    MEDIA_ROOT=/media
+    MEDIA_ROOT=/media \
+    RELEASE=$RELEASE
 USER app
 CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "3", "--threads", "4", \
      "--timeout", "60", "--worker-tmp-dir", "/dev/shm"]
