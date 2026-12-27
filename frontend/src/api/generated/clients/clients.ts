@@ -144,7 +144,12 @@ export const clientsList = async (
 }
 
 export const getClientsListQueryKey = (params?: ClientsListParams) => {
-  return [`/api/clients/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/clients/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsListQueryOptions = <
@@ -168,7 +173,7 @@ export const getClientsListQueryOptions = <
     Awaited<ReturnType<typeof clientsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsList>>, TError> }
 }
 
 export type ClientsListQueryResult = NonNullable<Awaited<ReturnType<typeof clientsList>>>
@@ -193,7 +198,9 @@ export function useClientsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsList>>, TError>
+}
 /** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
 export function useClientsList<
   TData = Awaited<ReturnType<typeof clientsList>>,
@@ -213,7 +220,9 @@ export function useClientsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsList>>, TError>
+}
 /** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
 export function useClientsList<
   TData = Awaited<ReturnType<typeof clientsList>>,
@@ -225,7 +234,9 @@ export function useClientsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsList>>, TError>
+}
 /** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
 export function useClientsList<
   TData = Awaited<ReturnType<typeof clientsList>>,
@@ -237,11 +248,13 @@ export function useClientsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsList>>, TError>
+} {
   const queryOptions = getClientsListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -335,6 +348,7 @@ export const getClientsRetrieveUrl = (id: number) => {
 
 /**
  * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsRetrieve = async (
   id: number,
@@ -347,7 +361,12 @@ export const clientsRetrieve = async (
 }
 
 export const getClientsRetrieveQueryKey = (id: number) => {
-  return [`/api/clients/${id}/`] as const
+  const queryKey = [`/api/clients/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsRetrieveQueryOptions = <
@@ -373,14 +392,17 @@ export const getClientsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsRetrieve>>, TError>
   }
 }
 
 export type ClientsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof clientsRetrieve>>>
 export type ClientsRetrieveQueryError = ErrorType<unknown>
 
-/** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
+/**
+ * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsRetrieve<
   TData = Awaited<ReturnType<typeof clientsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -399,8 +421,13 @@ export function useClientsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsRetrieve>>, TError>
+}
+/**
+ * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsRetrieve<
   TData = Awaited<ReturnType<typeof clientsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -419,8 +446,13 @@ export function useClientsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsRetrieve>>, TError>
+}
+/**
+ * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsRetrieve<
   TData = Awaited<ReturnType<typeof clientsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -431,8 +463,13 @@ export function useClientsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsRetrieve>>, TError>
+}
+/**
+ * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsRetrieve<
   TData = Awaited<ReturnType<typeof clientsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -443,11 +480,13 @@ export function useClientsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsRetrieve>>, TError>
+} {
   const queryOptions = getClientsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -459,6 +498,7 @@ export const getClientsPartialUpdateUrl = (id: number) => {
 
 /**
  * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsPartialUpdate = async (
   id: number,
@@ -516,7 +556,11 @@ export type ClientsPartialUpdateMutationResult = NonNullable<
 >
 export type ClientsPartialUpdateMutationBody = PatchedClientRequest | undefined
 export type ClientsPartialUpdateMutationError = ErrorType<unknown>
-export type ClientsPartialUpdateMutationVariables = { id: number; data?: PatchedClientRequest }
+export type ClientsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this client. */
+  id: number
+  data?: PatchedClientRequest
+}
 
 /** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
 export const useClientsPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -544,6 +588,7 @@ export const getClientsConsentHistoryListUrl = (id: number) => {
 
 /**
  * Every recorded answer of the client, newest first.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsConsentHistoryList = async (
   id: number,
@@ -556,7 +601,12 @@ export const clientsConsentHistoryList = async (
 }
 
 export const getClientsConsentHistoryListQueryKey = (id: number) => {
-  return [`/api/clients/${id}/consent-history/`] as const
+  const queryKey = [`/api/clients/${id}/consent-history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsConsentHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsConsentHistoryListQueryOptions = <
@@ -585,7 +635,7 @@ export const getClientsConsentHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError>
   }
 }
 
@@ -594,7 +644,10 @@ export type ClientsConsentHistoryListQueryResult = NonNullable<
 >
 export type ClientsConsentHistoryListQueryError = ErrorType<unknown>
 
-/** Every recorded answer of the client, newest first. */
+/**
+ * Every recorded answer of the client, newest first.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsConsentHistoryList<
   TData = Awaited<ReturnType<typeof clientsConsentHistoryList>>,
   TError = ErrorType<unknown>,
@@ -615,8 +668,13 @@ export function useClientsConsentHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Every recorded answer of the client, newest first. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError>
+}
+/**
+ * Every recorded answer of the client, newest first.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsConsentHistoryList<
   TData = Awaited<ReturnType<typeof clientsConsentHistoryList>>,
   TError = ErrorType<unknown>,
@@ -637,8 +695,13 @@ export function useClientsConsentHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Every recorded answer of the client, newest first. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError>
+}
+/**
+ * Every recorded answer of the client, newest first.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsConsentHistoryList<
   TData = Awaited<ReturnType<typeof clientsConsentHistoryList>>,
   TError = ErrorType<unknown>,
@@ -651,8 +714,13 @@ export function useClientsConsentHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Every recorded answer of the client, newest first. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError>
+}
+/**
+ * Every recorded answer of the client, newest first.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsConsentHistoryList<
   TData = Awaited<ReturnType<typeof clientsConsentHistoryList>>,
   TError = ErrorType<unknown>,
@@ -665,11 +733,13 @@ export function useClientsConsentHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError>
+} {
   const queryOptions = getClientsConsentHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsConsentHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -682,6 +752,7 @@ export const getClientsDataCopyRetrieveUrl = (id: number) => {
 /**
  * Everything the salon keeps about the client, as an XLSX file for her. With forms or
  * treatment records in it, it also needs ``treatment_records``.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsDataCopyRetrieve = async (
   id: number,
@@ -694,7 +765,12 @@ export const clientsDataCopyRetrieve = async (
 }
 
 export const getClientsDataCopyRetrieveQueryKey = (id: number) => {
-  return [`/api/clients/${id}/data-copy/`] as const
+  const queryKey = [`/api/clients/${id}/data-copy/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsDataCopyRetrieveQueryOptions = <
@@ -723,7 +799,7 @@ export const getClientsDataCopyRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError>
   }
 }
 
@@ -735,6 +811,7 @@ export type ClientsDataCopyRetrieveQueryError = ErrorType<unknown>
 /**
  * Everything the salon keeps about the client, as an XLSX file for her. With forms or
  * treatment records in it, it also needs ``treatment_records``.
+ * @param id A unique integer value identifying this client.
  */
 export function useClientsDataCopyRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
@@ -756,10 +833,13 @@ export function useClientsDataCopyRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError>
+}
 /**
  * Everything the salon keeps about the client, as an XLSX file for her. With forms or
  * treatment records in it, it also needs ``treatment_records``.
+ * @param id A unique integer value identifying this client.
  */
 export function useClientsDataCopyRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
@@ -781,10 +861,13 @@ export function useClientsDataCopyRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError>
+}
 /**
  * Everything the salon keeps about the client, as an XLSX file for her. With forms or
  * treatment records in it, it also needs ``treatment_records``.
+ * @param id A unique integer value identifying this client.
  */
 export function useClientsDataCopyRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
@@ -798,10 +881,13 @@ export function useClientsDataCopyRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError>
+}
 /**
  * Everything the salon keeps about the client, as an XLSX file for her. With forms or
  * treatment records in it, it also needs ``treatment_records``.
+ * @param id A unique integer value identifying this client.
  */
 export function useClientsDataCopyRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataCopyRetrieve>>,
@@ -815,11 +901,13 @@ export function useClientsDataCopyRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError>
+} {
   const queryOptions = getClientsDataCopyRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataCopyRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -831,6 +919,7 @@ export const getClientsDataRemovalRetrieveUrl = (id: number) => {
 
 /**
  * What stops removing the client's data, and what to know before it.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsDataRemovalRetrieve = async (
   id: number,
@@ -843,7 +932,12 @@ export const clientsDataRemovalRetrieve = async (
 }
 
 export const getClientsDataRemovalRetrieveQueryKey = (id: number) => {
-  return [`/api/clients/${id}/data-removal/`] as const
+  const queryKey = [`/api/clients/${id}/data-removal/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsDataRemovalRetrieveQueryOptions = <
@@ -872,7 +966,7 @@ export const getClientsDataRemovalRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError>
   }
 }
 
@@ -881,7 +975,10 @@ export type ClientsDataRemovalRetrieveQueryResult = NonNullable<
 >
 export type ClientsDataRemovalRetrieveQueryError = ErrorType<unknown>
 
-/** What stops removing the client's data, and what to know before it. */
+/**
+ * What stops removing the client's data, and what to know before it.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsDataRemovalRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
   TError = ErrorType<unknown>,
@@ -902,8 +999,13 @@ export function useClientsDataRemovalRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** What stops removing the client's data, and what to know before it. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError>
+}
+/**
+ * What stops removing the client's data, and what to know before it.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsDataRemovalRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
   TError = ErrorType<unknown>,
@@ -924,8 +1026,13 @@ export function useClientsDataRemovalRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** What stops removing the client's data, and what to know before it. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError>
+}
+/**
+ * What stops removing the client's data, and what to know before it.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsDataRemovalRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
   TError = ErrorType<unknown>,
@@ -938,8 +1045,13 @@ export function useClientsDataRemovalRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** What stops removing the client's data, and what to know before it. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError>
+}
+/**
+ * What stops removing the client's data, and what to know before it.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsDataRemovalRetrieve<
   TData = Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>,
   TError = ErrorType<unknown>,
@@ -952,11 +1064,13 @@ export function useClientsDataRemovalRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError>
+} {
   const queryOptions = getClientsDataRemovalRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDataRemovalRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -969,6 +1083,7 @@ export const getClientsDataRemovalCreateUrl = (id: number) => {
 /**
  * Removes her personal data for good, also from the change history and the records merged
  * into her. Visits, sales and payments stay without it.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsDataRemovalCreate = async (
   id: number,
@@ -1026,7 +1141,11 @@ export type ClientsDataRemovalCreateMutationResult = NonNullable<
 >
 export type ClientsDataRemovalCreateMutationBody = RemovalRequest
 export type ClientsDataRemovalCreateMutationError = ErrorType<unknown>
-export type ClientsDataRemovalCreateMutationVariables = { id: number; data: RemovalRequest }
+export type ClientsDataRemovalCreateMutationVariables = {
+  /** A unique integer value identifying this client. */
+  id: number
+  data: RemovalRequest
+}
 
 /**
  * Removes her personal data for good, also from the change history and the records merged
@@ -1069,7 +1188,12 @@ export const clientsHealthConsentRetrieve = async (
 }
 
 export const getClientsHealthConsentRetrieveQueryKey = (id: number) => {
-  return [`/api/clients/${id}/health-consent/`] as const
+  const queryKey = [`/api/clients/${id}/health-consent/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsHealthConsentRetrieveQueryOptions = <
@@ -1098,7 +1222,7 @@ export const getClientsHealthConsentRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError>
   }
 }
 
@@ -1128,7 +1252,9 @@ export function useClientsHealthConsentRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError>
+}
 /** ``clients/{id}/health-consent/``, next to her other consents. No health data. */
 export function useClientsHealthConsentRetrieve<
   TData = Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
@@ -1150,7 +1276,9 @@ export function useClientsHealthConsentRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError>
+}
 /** ``clients/{id}/health-consent/``, next to her other consents. No health data. */
 export function useClientsHealthConsentRetrieve<
   TData = Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
@@ -1164,7 +1292,9 @@ export function useClientsHealthConsentRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError>
+}
 /** ``clients/{id}/health-consent/``, next to her other consents. No health data. */
 export function useClientsHealthConsentRetrieve<
   TData = Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>,
@@ -1178,11 +1308,13 @@ export function useClientsHealthConsentRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError>
+} {
   const queryOptions = getClientsHealthConsentRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHealthConsentRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1280,6 +1412,7 @@ export const getClientsHistoryListUrl = (id: number) => {
 
 /**
  * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsHistoryList = async (
   id: number,
@@ -1292,7 +1425,12 @@ export const clientsHistoryList = async (
 }
 
 export const getClientsHistoryListQueryKey = (id: number) => {
-  return [`/api/clients/${id}/history/`] as const
+  const queryKey = [`/api/clients/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsHistoryListQueryOptions = <
@@ -1318,7 +1456,7 @@ export const getClientsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHistoryList>>, TError>
   }
 }
 
@@ -1327,7 +1465,10 @@ export type ClientsHistoryListQueryResult = NonNullable<
 >
 export type ClientsHistoryListQueryError = ErrorType<unknown>
 
-/** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
+/**
+ * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsHistoryList<
   TData = Awaited<ReturnType<typeof clientsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1346,8 +1487,13 @@ export function useClientsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHistoryList>>, TError>
+}
+/**
+ * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsHistoryList<
   TData = Awaited<ReturnType<typeof clientsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1368,8 +1514,13 @@ export function useClientsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHistoryList>>, TError>
+}
+/**
+ * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsHistoryList<
   TData = Awaited<ReturnType<typeof clientsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1380,8 +1531,13 @@ export function useClientsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Clients by last name. Archived, never deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHistoryList>>, TError>
+}
+/**
+ * Clients by last name. Archived, never deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this client.
+ */
 export function useClientsHistoryList<
   TData = Awaited<ReturnType<typeof clientsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1392,11 +1548,13 @@ export function useClientsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHistoryList>>, TError>
+} {
   const queryOptions = getClientsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1409,6 +1567,7 @@ export const getClientsMergeCreateUrl = (id: number) => {
 /**
  * Merges the other client into this one. The other one is archived with
  * ``merged_into``; tags and consents are combined, the chosen values come over.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsMergeCreate = async (
   id: number,
@@ -1466,7 +1625,11 @@ export type ClientsMergeCreateMutationResult = NonNullable<
 >
 export type ClientsMergeCreateMutationBody = MergeRequest
 export type ClientsMergeCreateMutationError = ErrorType<unknown>
-export type ClientsMergeCreateMutationVariables = { id: number; data: MergeRequest }
+export type ClientsMergeCreateMutationVariables = {
+  /** A unique integer value identifying this client. */
+  id: number
+  data: MergeRequest
+}
 
 /**
  * Merges the other client into this one. The other one is archived with
@@ -1497,6 +1660,7 @@ export const getClientsOnlineBlockCreateUrl = (id: number) => {
 
 /**
  * Blocks online booking for every client with this phone, or changes the reason.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsOnlineBlockCreate = async (
   id: number,
@@ -1554,7 +1718,11 @@ export type ClientsOnlineBlockCreateMutationResult = NonNullable<
 >
 export type ClientsOnlineBlockCreateMutationBody = OnlineBlockRequest
 export type ClientsOnlineBlockCreateMutationError = ErrorType<unknown>
-export type ClientsOnlineBlockCreateMutationVariables = { id: number; data: OnlineBlockRequest }
+export type ClientsOnlineBlockCreateMutationVariables = {
+  /** A unique integer value identifying this client. */
+  id: number
+  data: OnlineBlockRequest
+}
 
 /** Blocks online booking for every client with this phone, or changes the reason. */
 export const useClientsOnlineBlockCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -1582,6 +1750,7 @@ export const getClientsOnlineBlockDestroyUrl = (id: number) => {
 
 /**
  * Lets her book online again.
+ * @param id A unique integer value identifying this client.
  */
 export const clientsOnlineBlockDestroy = async (
   id: number,
@@ -1636,7 +1805,10 @@ export type ClientsOnlineBlockDestroyMutationResult = NonNullable<
 >
 
 export type ClientsOnlineBlockDestroyMutationError = ErrorType<unknown>
-export type ClientsOnlineBlockDestroyMutationVariables = { id: number }
+export type ClientsOnlineBlockDestroyMutationVariables = {
+  /** A unique integer value identifying this client. */
+  id: number
+}
 
 /** Lets her book online again. */
 export const useClientsOnlineBlockDestroy = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -1676,7 +1848,12 @@ export const clientsTreatmentsRetrieve = async (
 }
 
 export const getClientsTreatmentsRetrieveQueryKey = (id: number) => {
-  return [`/api/clients/${id}/treatments/`] as const
+  const queryKey = [`/api/clients/${id}/treatments/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsTreatmentsRetrieveQueryOptions = <
@@ -1705,7 +1882,7 @@ export const getClientsTreatmentsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError>
   }
 }
 
@@ -1735,7 +1912,9 @@ export function useClientsTreatmentsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError>
+}
 /** ``clients/{id}/treatments/``: every form and record, for whoever sees a visit of hers. */
 export function useClientsTreatmentsRetrieve<
   TData = Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
@@ -1757,7 +1936,9 @@ export function useClientsTreatmentsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError>
+}
 /** ``clients/{id}/treatments/``: every form and record, for whoever sees a visit of hers. */
 export function useClientsTreatmentsRetrieve<
   TData = Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
@@ -1771,7 +1952,9 @@ export function useClientsTreatmentsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError>
+}
 /** ``clients/{id}/treatments/``: every form and record, for whoever sees a visit of hers. */
 export function useClientsTreatmentsRetrieve<
   TData = Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>,
@@ -1785,11 +1968,13 @@ export function useClientsTreatmentsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError>
+} {
   const queryOptions = getClientsTreatmentsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1813,7 +1998,12 @@ export const clientsTreatmentsLogList = async (
 }
 
 export const getClientsTreatmentsLogListQueryKey = (id: number) => {
-  return [`/api/clients/${id}/treatments/log/`] as const
+  const queryKey = [`/api/clients/${id}/treatments/log/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsTreatmentsLogListQueryOptions = <
@@ -1842,7 +2032,7 @@ export const getClientsTreatmentsLogListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError>
   }
 }
 
@@ -1872,7 +2062,9 @@ export function useClientsTreatmentsLogList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError>
+}
 /** The last 200 openings, the newest first. */
 export function useClientsTreatmentsLogList<
   TData = Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
@@ -1894,7 +2086,9 @@ export function useClientsTreatmentsLogList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError>
+}
 /** The last 200 openings, the newest first. */
 export function useClientsTreatmentsLogList<
   TData = Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
@@ -1908,7 +2102,9 @@ export function useClientsTreatmentsLogList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError>
+}
 /** The last 200 openings, the newest first. */
 export function useClientsTreatmentsLogList<
   TData = Awaited<ReturnType<typeof clientsTreatmentsLogList>>,
@@ -1922,11 +2118,13 @@ export function useClientsTreatmentsLogList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError>
+} {
   const queryOptions = getClientsTreatmentsLogListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTreatmentsLogList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2034,7 +2232,12 @@ export const clientsDuplicatesList = async (
 }
 
 export const getClientsDuplicatesListQueryKey = () => {
-  return [`/api/clients/duplicates/`] as const
+  const queryKey = [`/api/clients/duplicates/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsDuplicatesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsDuplicatesListQueryOptions = <
@@ -2055,7 +2258,7 @@ export const getClientsDuplicatesListQueryOptions = <
     Awaited<ReturnType<typeof clientsDuplicatesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDuplicatesList>>, TError> }
 }
 
 export type ClientsDuplicatesListQueryResult = NonNullable<
@@ -2086,7 +2289,9 @@ export function useClientsDuplicatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDuplicatesList>>, TError>
+}
 /**
  * Pairs of active clients that may be one person: the same phone, or the same name and
  * a similar phone. Pairs marked as different people are left out.
@@ -2110,7 +2315,9 @@ export function useClientsDuplicatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDuplicatesList>>, TError>
+}
 /**
  * Pairs of active clients that may be one person: the same phone, or the same name and
  * a similar phone. Pairs marked as different people are left out.
@@ -2126,7 +2333,9 @@ export function useClientsDuplicatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDuplicatesList>>, TError>
+}
 /**
  * Pairs of active clients that may be one person: the same phone, or the same name and
  * a similar phone. Pairs marked as different people are left out.
@@ -2142,11 +2351,13 @@ export function useClientsDuplicatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDuplicatesList>>, TError>
+} {
   const queryOptions = getClientsDuplicatesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsDuplicatesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2278,7 +2489,12 @@ export const clientsExportRetrieve = async (
 }
 
 export const getClientsExportRetrieveQueryKey = (params?: ClientsExportRetrieveParams) => {
-  return [`/api/clients/export/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/clients/export/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsExportRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsExportRetrieveQueryOptions = <
@@ -2304,7 +2520,7 @@ export const getClientsExportRetrieveQueryOptions = <
     Awaited<ReturnType<typeof clientsExportRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsExportRetrieve>>, TError> }
 }
 
 export type ClientsExportRetrieveQueryResult = NonNullable<
@@ -2337,7 +2553,9 @@ export function useClientsExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsExportRetrieve>>, TError>
+}
 /**
  * The clients that the same filters return, as a CSV file for Excel.
  *
@@ -2363,7 +2581,9 @@ export function useClientsExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsExportRetrieve>>, TError>
+}
 /**
  * The clients that the same filters return, as a CSV file for Excel.
  *
@@ -2381,7 +2601,9 @@ export function useClientsExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsExportRetrieve>>, TError>
+}
 /**
  * The clients that the same filters return, as a CSV file for Excel.
  *
@@ -2399,11 +2621,13 @@ export function useClientsExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsExportRetrieve>>, TError>
+} {
   const queryOptions = getClientsExportRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsExportRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2686,7 +2910,12 @@ export const clientsSourcesList = async (
 }
 
 export const getClientsSourcesListQueryKey = () => {
-  return [`/api/clients/sources/`] as const
+  const queryKey = [`/api/clients/sources/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsSourcesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsSourcesListQueryOptions = <
@@ -2707,7 +2936,7 @@ export const getClientsSourcesListQueryOptions = <
     Awaited<ReturnType<typeof clientsSourcesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesList>>, TError> }
 }
 
 export type ClientsSourcesListQueryResult = NonNullable<
@@ -2733,7 +2962,9 @@ export function useClientsSourcesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesList>>, TError>
+}
 /** Where clients heard of the salon, in the order people set. Archived, never deleted. */
 export function useClientsSourcesList<
   TData = Awaited<ReturnType<typeof clientsSourcesList>>,
@@ -2754,7 +2985,9 @@ export function useClientsSourcesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesList>>, TError>
+}
 /** Where clients heard of the salon, in the order people set. Archived, never deleted. */
 export function useClientsSourcesList<
   TData = Awaited<ReturnType<typeof clientsSourcesList>>,
@@ -2765,7 +2998,9 @@ export function useClientsSourcesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesList>>, TError>
+}
 /** Where clients heard of the salon, in the order people set. Archived, never deleted. */
 export function useClientsSourcesList<
   TData = Awaited<ReturnType<typeof clientsSourcesList>>,
@@ -2776,11 +3011,13 @@ export function useClientsSourcesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesList>>, TError>
+} {
   const queryOptions = getClientsSourcesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2876,6 +3113,7 @@ export const getClientsSourcesRetrieveUrl = (id: number) => {
 
 /**
  * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
  */
 export const clientsSourcesRetrieve = async (
   id: number,
@@ -2888,7 +3126,12 @@ export const clientsSourcesRetrieve = async (
 }
 
 export const getClientsSourcesRetrieveQueryKey = (id: number) => {
-  return [`/api/clients/sources/${id}/`] as const
+  const queryKey = [`/api/clients/sources/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsSourcesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsSourcesRetrieveQueryOptions = <
@@ -2916,7 +3159,7 @@ export const getClientsSourcesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsSourcesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesRetrieve>>, TError>
   }
 }
 
@@ -2925,7 +3168,10 @@ export type ClientsSourcesRetrieveQueryResult = NonNullable<
 >
 export type ClientsSourcesRetrieveQueryError = ErrorType<unknown>
 
-/** Where clients heard of the salon, in the order people set. Archived, never deleted. */
+/**
+ * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
+ */
 export function useClientsSourcesRetrieve<
   TData = Awaited<ReturnType<typeof clientsSourcesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2946,8 +3192,13 @@ export function useClientsSourcesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Where clients heard of the salon, in the order people set. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesRetrieve>>, TError>
+}
+/**
+ * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
+ */
 export function useClientsSourcesRetrieve<
   TData = Awaited<ReturnType<typeof clientsSourcesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2968,8 +3219,13 @@ export function useClientsSourcesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Where clients heard of the salon, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesRetrieve>>, TError>
+}
+/**
+ * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
+ */
 export function useClientsSourcesRetrieve<
   TData = Awaited<ReturnType<typeof clientsSourcesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2982,8 +3238,13 @@ export function useClientsSourcesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Where clients heard of the salon, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesRetrieve>>, TError>
+}
+/**
+ * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
+ */
 export function useClientsSourcesRetrieve<
   TData = Awaited<ReturnType<typeof clientsSourcesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2996,11 +3257,13 @@ export function useClientsSourcesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesRetrieve>>, TError>
+} {
   const queryOptions = getClientsSourcesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3012,6 +3275,7 @@ export const getClientsSourcesPartialUpdateUrl = (id: number) => {
 
 /**
  * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
  */
 export const clientsSourcesPartialUpdate = async (
   id: number,
@@ -3071,6 +3335,7 @@ export type ClientsSourcesPartialUpdateMutationResult = NonNullable<
 export type ClientsSourcesPartialUpdateMutationBody = PatchedClientSourceRequest | undefined
 export type ClientsSourcesPartialUpdateMutationError = ErrorType<unknown>
 export type ClientsSourcesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this client source. */
   id: number
   data?: PatchedClientSourceRequest
 }
@@ -3101,6 +3366,7 @@ export const getClientsSourcesHistoryListUrl = (id: number) => {
 
 /**
  * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
  */
 export const clientsSourcesHistoryList = async (
   id: number,
@@ -3113,7 +3379,12 @@ export const clientsSourcesHistoryList = async (
 }
 
 export const getClientsSourcesHistoryListQueryKey = (id: number) => {
-  return [`/api/clients/sources/${id}/history/`] as const
+  const queryKey = [`/api/clients/sources/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsSourcesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsSourcesHistoryListQueryOptions = <
@@ -3142,7 +3413,7 @@ export const getClientsSourcesHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsSourcesHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesHistoryList>>, TError>
   }
 }
 
@@ -3151,7 +3422,10 @@ export type ClientsSourcesHistoryListQueryResult = NonNullable<
 >
 export type ClientsSourcesHistoryListQueryError = ErrorType<unknown>
 
-/** Where clients heard of the salon, in the order people set. Archived, never deleted. */
+/**
+ * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
+ */
 export function useClientsSourcesHistoryList<
   TData = Awaited<ReturnType<typeof clientsSourcesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3172,8 +3446,13 @@ export function useClientsSourcesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Where clients heard of the salon, in the order people set. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesHistoryList>>, TError>
+}
+/**
+ * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
+ */
 export function useClientsSourcesHistoryList<
   TData = Awaited<ReturnType<typeof clientsSourcesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3194,8 +3473,13 @@ export function useClientsSourcesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Where clients heard of the salon, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesHistoryList>>, TError>
+}
+/**
+ * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
+ */
 export function useClientsSourcesHistoryList<
   TData = Awaited<ReturnType<typeof clientsSourcesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3208,8 +3492,13 @@ export function useClientsSourcesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Where clients heard of the salon, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesHistoryList>>, TError>
+}
+/**
+ * Where clients heard of the salon, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this client source.
+ */
 export function useClientsSourcesHistoryList<
   TData = Awaited<ReturnType<typeof clientsSourcesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3222,11 +3511,13 @@ export function useClientsSourcesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesHistoryList>>, TError>
+} {
   const queryOptions = getClientsSourcesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsSourcesHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3238,6 +3529,7 @@ export const getClientsSourcesMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ * @param id A unique integer value identifying this client source.
  */
 export const clientsSourcesMoveCreate = async (
   id: number,
@@ -3295,7 +3587,11 @@ export type ClientsSourcesMoveCreateMutationResult = NonNullable<
 >
 export type ClientsSourcesMoveCreateMutationBody = MoveRequest
 export type ClientsSourcesMoveCreateMutationError = ErrorType<unknown>
-export type ClientsSourcesMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type ClientsSourcesMoveCreateMutationVariables = {
+  /** A unique integer value identifying this client source. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useClientsSourcesMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -3334,7 +3630,12 @@ export const clientsTagsList = async (
 }
 
 export const getClientsTagsListQueryKey = () => {
-  return [`/api/clients/tags/`] as const
+  const queryKey = [`/api/clients/tags/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsTagsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsTagsListQueryOptions = <
@@ -3355,7 +3656,7 @@ export const getClientsTagsListQueryOptions = <
     Awaited<ReturnType<typeof clientsTagsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsList>>, TError> }
 }
 
 export type ClientsTagsListQueryResult = NonNullable<Awaited<ReturnType<typeof clientsTagsList>>>
@@ -3379,7 +3680,9 @@ export function useClientsTagsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsList>>, TError>
+}
 /** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
 export function useClientsTagsList<
   TData = Awaited<ReturnType<typeof clientsTagsList>>,
@@ -3398,7 +3701,9 @@ export function useClientsTagsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsList>>, TError>
+}
 /** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
 export function useClientsTagsList<
   TData = Awaited<ReturnType<typeof clientsTagsList>>,
@@ -3409,7 +3714,9 @@ export function useClientsTagsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsList>>, TError>
+}
 /** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
 export function useClientsTagsList<
   TData = Awaited<ReturnType<typeof clientsTagsList>>,
@@ -3420,11 +3727,13 @@ export function useClientsTagsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsList>>, TError>
+} {
   const queryOptions = getClientsTagsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3520,6 +3829,7 @@ export const getClientsTagsRetrieveUrl = (id: number) => {
 
 /**
  * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
  */
 export const clientsTagsRetrieve = async (
   id: number,
@@ -3532,7 +3842,12 @@ export const clientsTagsRetrieve = async (
 }
 
 export const getClientsTagsRetrieveQueryKey = (id: number) => {
-  return [`/api/clients/tags/${id}/`] as const
+  const queryKey = [`/api/clients/tags/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsTagsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsTagsRetrieveQueryOptions = <
@@ -3558,7 +3873,7 @@ export const getClientsTagsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsTagsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsRetrieve>>, TError>
   }
 }
 
@@ -3567,7 +3882,10 @@ export type ClientsTagsRetrieveQueryResult = NonNullable<
 >
 export type ClientsTagsRetrieveQueryError = ErrorType<unknown>
 
-/** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
+/**
+ * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
+ */
 export function useClientsTagsRetrieve<
   TData = Awaited<ReturnType<typeof clientsTagsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3588,8 +3906,13 @@ export function useClientsTagsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsRetrieve>>, TError>
+}
+/**
+ * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
+ */
 export function useClientsTagsRetrieve<
   TData = Awaited<ReturnType<typeof clientsTagsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3610,8 +3933,13 @@ export function useClientsTagsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsRetrieve>>, TError>
+}
+/**
+ * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
+ */
 export function useClientsTagsRetrieve<
   TData = Awaited<ReturnType<typeof clientsTagsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3622,8 +3950,13 @@ export function useClientsTagsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsRetrieve>>, TError>
+}
+/**
+ * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
+ */
 export function useClientsTagsRetrieve<
   TData = Awaited<ReturnType<typeof clientsTagsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3634,11 +3967,13 @@ export function useClientsTagsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsRetrieve>>, TError>
+} {
   const queryOptions = getClientsTagsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3650,6 +3985,7 @@ export const getClientsTagsPartialUpdateUrl = (id: number) => {
 
 /**
  * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
  */
 export const clientsTagsPartialUpdate = async (
   id: number,
@@ -3708,6 +4044,7 @@ export type ClientsTagsPartialUpdateMutationResult = NonNullable<
 export type ClientsTagsPartialUpdateMutationBody = PatchedClientTagRequest | undefined
 export type ClientsTagsPartialUpdateMutationError = ErrorType<unknown>
 export type ClientsTagsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this tag. */
   id: number
   data?: PatchedClientTagRequest
 }
@@ -3738,6 +4075,7 @@ export const getClientsTagsHistoryListUrl = (id: number) => {
 
 /**
  * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
  */
 export const clientsTagsHistoryList = async (
   id: number,
@@ -3750,7 +4088,12 @@ export const clientsTagsHistoryList = async (
 }
 
 export const getClientsTagsHistoryListQueryKey = (id: number) => {
-  return [`/api/clients/tags/${id}/history/`] as const
+  const queryKey = [`/api/clients/tags/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof clientsTagsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getClientsTagsHistoryListQueryOptions = <
@@ -3778,7 +4121,7 @@ export const getClientsTagsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof clientsTagsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsHistoryList>>, TError>
   }
 }
 
@@ -3787,7 +4130,10 @@ export type ClientsTagsHistoryListQueryResult = NonNullable<
 >
 export type ClientsTagsHistoryListQueryError = ErrorType<unknown>
 
-/** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
+/**
+ * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
+ */
 export function useClientsTagsHistoryList<
   TData = Awaited<ReturnType<typeof clientsTagsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3808,8 +4154,13 @@ export function useClientsTagsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsHistoryList>>, TError>
+}
+/**
+ * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
+ */
 export function useClientsTagsHistoryList<
   TData = Awaited<ReturnType<typeof clientsTagsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3830,8 +4181,13 @@ export function useClientsTagsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsHistoryList>>, TError>
+}
+/**
+ * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
+ */
 export function useClientsTagsHistoryList<
   TData = Awaited<ReturnType<typeof clientsTagsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3844,8 +4200,13 @@ export function useClientsTagsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Client tags by name. Archived, never deleted; an archived tag stays on its clients. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsHistoryList>>, TError>
+}
+/**
+ * Client tags by name. Archived, never deleted; an archived tag stays on its clients.
+ * @param id A unique integer value identifying this tag.
+ */
 export function useClientsTagsHistoryList<
   TData = Awaited<ReturnType<typeof clientsTagsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3858,11 +4219,13 @@ export function useClientsTagsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsHistoryList>>, TError>
+} {
   const queryOptions = getClientsTagsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof clientsTagsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

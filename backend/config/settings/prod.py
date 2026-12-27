@@ -1,5 +1,7 @@
 """Production settings. The app runs behind Caddy, which terminates HTTPS."""
 
+from core import error_reports
+
 from .base import *  # noqa: F403
 from .base import REST_FRAMEWORK, env
 
@@ -22,6 +24,8 @@ REST_FRAMEWORK = {
 # Without the keys no booking code is sent: the test keys would let robots spend the salon's money.
 TURNSTILE_SITE_KEY = env("TURNSTILE_SITE_KEY", default="")
 TURNSTILE_SECRET_KEY = env("TURNSTILE_SECRET_KEY", default="")
+
+error_reports.start(env("SENTRY_DSN", default=""), release=env("RELEASE", default=""))
 
 LOGGING = {
     "version": 1,

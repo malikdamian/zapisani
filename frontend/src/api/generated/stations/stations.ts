@@ -103,7 +103,12 @@ export const stationsTypesList = async (
 }
 
 export const getStationsTypesListQueryKey = () => {
-  return [`/api/stations/types/`] as const
+  const queryKey = [`/api/stations/types/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof stationsTypesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStationsTypesListQueryOptions = <
@@ -124,7 +129,7 @@ export const getStationsTypesListQueryOptions = <
     Awaited<ReturnType<typeof stationsTypesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesList>>, TError> }
 }
 
 export type StationsTypesListQueryResult = NonNullable<
@@ -153,7 +158,9 @@ export function useStationsTypesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesList>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
@@ -175,7 +182,9 @@ export function useStationsTypesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesList>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
@@ -189,7 +198,9 @@ export function useStationsTypesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesList>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
@@ -203,11 +214,13 @@ export function useStationsTypesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesList>>, TError>
+} {
   const queryOptions = getStationsTypesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -308,6 +321,7 @@ export const getStationsTypesRetrieveUrl = (id: number) => {
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export const stationsTypesRetrieve = async (
   id: number,
@@ -320,7 +334,12 @@ export const stationsTypesRetrieve = async (
 }
 
 export const getStationsTypesRetrieveQueryKey = (id: number) => {
-  return [`/api/stations/types/${id}/`] as const
+  const queryKey = [`/api/stations/types/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof stationsTypesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStationsTypesRetrieveQueryOptions = <
@@ -348,7 +367,7 @@ export const getStationsTypesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof stationsTypesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesRetrieve>>, TError>
   }
 }
 
@@ -360,6 +379,7 @@ export type StationsTypesRetrieveQueryError = ErrorType<unknown>
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export function useStationsTypesRetrieve<
   TData = Awaited<ReturnType<typeof stationsTypesRetrieve>>,
@@ -381,10 +401,13 @@ export function useStationsTypesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesRetrieve>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export function useStationsTypesRetrieve<
   TData = Awaited<ReturnType<typeof stationsTypesRetrieve>>,
@@ -406,10 +429,13 @@ export function useStationsTypesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesRetrieve>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export function useStationsTypesRetrieve<
   TData = Awaited<ReturnType<typeof stationsTypesRetrieve>>,
@@ -423,10 +449,13 @@ export function useStationsTypesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesRetrieve>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export function useStationsTypesRetrieve<
   TData = Awaited<ReturnType<typeof stationsTypesRetrieve>>,
@@ -440,11 +469,13 @@ export function useStationsTypesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesRetrieve>>, TError>
+} {
   const queryOptions = getStationsTypesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -457,6 +488,7 @@ export const getStationsTypesPartialUpdateUrl = (id: number) => {
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export const stationsTypesPartialUpdate = async (
   id: number,
@@ -516,6 +548,7 @@ export type StationsTypesPartialUpdateMutationResult = NonNullable<
 export type StationsTypesPartialUpdateMutationBody = PatchedStationTypeRequest | undefined
 export type StationsTypesPartialUpdateMutationError = ErrorType<unknown>
 export type StationsTypesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this station type. */
   id: number
   data?: PatchedStationTypeRequest
 }
@@ -550,6 +583,7 @@ export const getStationsTypesHistoryListUrl = (id: number) => {
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export const stationsTypesHistoryList = async (
   id: number,
@@ -562,7 +596,12 @@ export const stationsTypesHistoryList = async (
 }
 
 export const getStationsTypesHistoryListQueryKey = (id: number) => {
-  return [`/api/stations/types/${id}/history/`] as const
+  const queryKey = [`/api/stations/types/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof stationsTypesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStationsTypesHistoryListQueryOptions = <
@@ -591,7 +630,7 @@ export const getStationsTypesHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof stationsTypesHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesHistoryList>>, TError>
   }
 }
 
@@ -603,6 +642,7 @@ export type StationsTypesHistoryListQueryError = ErrorType<unknown>
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export function useStationsTypesHistoryList<
   TData = Awaited<ReturnType<typeof stationsTypesHistoryList>>,
@@ -624,10 +664,13 @@ export function useStationsTypesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesHistoryList>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export function useStationsTypesHistoryList<
   TData = Awaited<ReturnType<typeof stationsTypesHistoryList>>,
@@ -649,10 +692,13 @@ export function useStationsTypesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesHistoryList>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export function useStationsTypesHistoryList<
   TData = Awaited<ReturnType<typeof stationsTypesHistoryList>>,
@@ -666,10 +712,13 @@ export function useStationsTypesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesHistoryList>>, TError>
+}
 /**
  * Station types with their active stations, in the order people set. Archived, never
  * deleted.
+ * @param id A unique integer value identifying this station type.
  */
 export function useStationsTypesHistoryList<
   TData = Awaited<ReturnType<typeof stationsTypesHistoryList>>,
@@ -683,11 +732,13 @@ export function useStationsTypesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesHistoryList>>, TError>
+} {
   const queryOptions = getStationsTypesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsTypesHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -699,6 +750,7 @@ export const getStationsTypesMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ * @param id A unique integer value identifying this station type.
  */
 export const stationsTypesMoveCreate = async (
   id: number,
@@ -756,7 +808,11 @@ export type StationsTypesMoveCreateMutationResult = NonNullable<
 >
 export type StationsTypesMoveCreateMutationBody = MoveRequest
 export type StationsTypesMoveCreateMutationError = ErrorType<unknown>
-export type StationsTypesMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type StationsTypesMoveCreateMutationVariables = {
+  /** A unique integer value identifying this station type. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useStationsTypesMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -795,7 +851,12 @@ export const stationsUnitsList = async (
 }
 
 export const getStationsUnitsListQueryKey = () => {
-  return [`/api/stations/units/`] as const
+  const queryKey = [`/api/stations/units/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof stationsUnitsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStationsUnitsListQueryOptions = <
@@ -816,7 +877,7 @@ export const getStationsUnitsListQueryOptions = <
     Awaited<ReturnType<typeof stationsUnitsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsList>>, TError> }
 }
 
 export type StationsUnitsListQueryResult = NonNullable<
@@ -842,7 +903,9 @@ export function useStationsUnitsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsList>>, TError>
+}
 /** Stations of every type. Their type's count adds and archives them; here they are renamed. */
 export function useStationsUnitsList<
   TData = Awaited<ReturnType<typeof stationsUnitsList>>,
@@ -861,7 +924,9 @@ export function useStationsUnitsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsList>>, TError>
+}
 /** Stations of every type. Their type's count adds and archives them; here they are renamed. */
 export function useStationsUnitsList<
   TData = Awaited<ReturnType<typeof stationsUnitsList>>,
@@ -872,7 +937,9 @@ export function useStationsUnitsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsList>>, TError>
+}
 /** Stations of every type. Their type's count adds and archives them; here they are renamed. */
 export function useStationsUnitsList<
   TData = Awaited<ReturnType<typeof stationsUnitsList>>,
@@ -883,11 +950,13 @@ export function useStationsUnitsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsList>>, TError>
+} {
   const queryOptions = getStationsUnitsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -899,6 +968,7 @@ export const getStationsUnitsRetrieveUrl = (id: number) => {
 
 /**
  * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
  */
 export const stationsUnitsRetrieve = async (
   id: number,
@@ -911,7 +981,12 @@ export const stationsUnitsRetrieve = async (
 }
 
 export const getStationsUnitsRetrieveQueryKey = (id: number) => {
-  return [`/api/stations/units/${id}/`] as const
+  const queryKey = [`/api/stations/units/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof stationsUnitsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStationsUnitsRetrieveQueryOptions = <
@@ -939,7 +1014,7 @@ export const getStationsUnitsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof stationsUnitsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsRetrieve>>, TError>
   }
 }
 
@@ -948,7 +1023,10 @@ export type StationsUnitsRetrieveQueryResult = NonNullable<
 >
 export type StationsUnitsRetrieveQueryError = ErrorType<unknown>
 
-/** Stations of every type. Their type's count adds and archives them; here they are renamed. */
+/**
+ * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
+ */
 export function useStationsUnitsRetrieve<
   TData = Awaited<ReturnType<typeof stationsUnitsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -969,8 +1047,13 @@ export function useStationsUnitsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Stations of every type. Their type's count adds and archives them; here they are renamed. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsRetrieve>>, TError>
+}
+/**
+ * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
+ */
 export function useStationsUnitsRetrieve<
   TData = Awaited<ReturnType<typeof stationsUnitsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -991,8 +1074,13 @@ export function useStationsUnitsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Stations of every type. Their type's count adds and archives them; here they are renamed. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsRetrieve>>, TError>
+}
+/**
+ * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
+ */
 export function useStationsUnitsRetrieve<
   TData = Awaited<ReturnType<typeof stationsUnitsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1005,8 +1093,13 @@ export function useStationsUnitsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Stations of every type. Their type's count adds and archives them; here they are renamed. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsRetrieve>>, TError>
+}
+/**
+ * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
+ */
 export function useStationsUnitsRetrieve<
   TData = Awaited<ReturnType<typeof stationsUnitsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1019,11 +1112,13 @@ export function useStationsUnitsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsRetrieve>>, TError>
+} {
   const queryOptions = getStationsUnitsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1035,6 +1130,7 @@ export const getStationsUnitsPartialUpdateUrl = (id: number) => {
 
 /**
  * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
  */
 export const stationsUnitsPartialUpdate = async (
   id: number,
@@ -1094,6 +1190,7 @@ export type StationsUnitsPartialUpdateMutationResult = NonNullable<
 export type StationsUnitsPartialUpdateMutationBody = PatchedStationRequest | undefined
 export type StationsUnitsPartialUpdateMutationError = ErrorType<unknown>
 export type StationsUnitsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this station. */
   id: number
   data?: PatchedStationRequest
 }
@@ -1124,6 +1221,7 @@ export const getStationsUnitsHistoryListUrl = (id: number) => {
 
 /**
  * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
  */
 export const stationsUnitsHistoryList = async (
   id: number,
@@ -1136,7 +1234,12 @@ export const stationsUnitsHistoryList = async (
 }
 
 export const getStationsUnitsHistoryListQueryKey = (id: number) => {
-  return [`/api/stations/units/${id}/history/`] as const
+  const queryKey = [`/api/stations/units/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof stationsUnitsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStationsUnitsHistoryListQueryOptions = <
@@ -1165,7 +1268,7 @@ export const getStationsUnitsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof stationsUnitsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsHistoryList>>, TError>
   }
 }
 
@@ -1174,7 +1277,10 @@ export type StationsUnitsHistoryListQueryResult = NonNullable<
 >
 export type StationsUnitsHistoryListQueryError = ErrorType<unknown>
 
-/** Stations of every type. Their type's count adds and archives them; here they are renamed. */
+/**
+ * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
+ */
 export function useStationsUnitsHistoryList<
   TData = Awaited<ReturnType<typeof stationsUnitsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1195,8 +1301,13 @@ export function useStationsUnitsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Stations of every type. Their type's count adds and archives them; here they are renamed. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsHistoryList>>, TError>
+}
+/**
+ * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
+ */
 export function useStationsUnitsHistoryList<
   TData = Awaited<ReturnType<typeof stationsUnitsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1217,8 +1328,13 @@ export function useStationsUnitsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Stations of every type. Their type's count adds and archives them; here they are renamed. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsHistoryList>>, TError>
+}
+/**
+ * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
+ */
 export function useStationsUnitsHistoryList<
   TData = Awaited<ReturnType<typeof stationsUnitsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1231,8 +1347,13 @@ export function useStationsUnitsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Stations of every type. Their type's count adds and archives them; here they are renamed. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsHistoryList>>, TError>
+}
+/**
+ * Stations of every type. Their type's count adds and archives them; here they are renamed.
+ * @param id A unique integer value identifying this station.
+ */
 export function useStationsUnitsHistoryList<
   TData = Awaited<ReturnType<typeof stationsUnitsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1245,11 +1366,13 @@ export function useStationsUnitsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsHistoryList>>, TError>
+} {
   const queryOptions = getStationsUnitsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof stationsUnitsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

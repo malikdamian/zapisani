@@ -117,7 +117,12 @@ export const packagesList = async (
 }
 
 export const getPackagesListQueryKey = (params?: PackagesListParams) => {
-  return [`/api/packages/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/packages/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof packagesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getPackagesListQueryOptions = <
@@ -141,7 +146,7 @@ export const getPackagesListQueryOptions = <
     Awaited<ReturnType<typeof packagesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesList>>, TError> }
 }
 
 export type PackagesListQueryResult = NonNullable<Awaited<ReturnType<typeof packagesList>>>
@@ -166,7 +171,9 @@ export function usePackagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesList>>, TError>
+}
 /** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesList<
   TData = Awaited<ReturnType<typeof packagesList>>,
@@ -186,7 +193,9 @@ export function usePackagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesList>>, TError>
+}
 /** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesList<
   TData = Awaited<ReturnType<typeof packagesList>>,
@@ -198,7 +207,9 @@ export function usePackagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesList>>, TError>
+}
 /** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
 export function usePackagesList<
   TData = Awaited<ReturnType<typeof packagesList>>,
@@ -210,11 +221,13 @@ export function usePackagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesList>>, TError>
+} {
   const queryOptions = getPackagesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -308,6 +321,7 @@ export const getPackagesRetrieveUrl = (id: number) => {
 
 /**
  * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
  */
 export const packagesRetrieve = async (
   id: number,
@@ -320,7 +334,12 @@ export const packagesRetrieve = async (
 }
 
 export const getPackagesRetrieveQueryKey = (id: number) => {
-  return [`/api/packages/${id}/`] as const
+  const queryKey = [`/api/packages/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof packagesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getPackagesRetrieveQueryOptions = <
@@ -346,14 +365,17 @@ export const getPackagesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof packagesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesRetrieve>>, TError>
   }
 }
 
 export type PackagesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof packagesRetrieve>>>
 export type PackagesRetrieveQueryError = ErrorType<unknown>
 
-/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
+/**
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
+ */
 export function usePackagesRetrieve<
   TData = Awaited<ReturnType<typeof packagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -372,8 +394,13 @@ export function usePackagesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesRetrieve>>, TError>
+}
+/**
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
+ */
 export function usePackagesRetrieve<
   TData = Awaited<ReturnType<typeof packagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -392,8 +419,13 @@ export function usePackagesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesRetrieve>>, TError>
+}
+/**
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
+ */
 export function usePackagesRetrieve<
   TData = Awaited<ReturnType<typeof packagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -404,8 +436,13 @@ export function usePackagesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesRetrieve>>, TError>
+}
+/**
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
+ */
 export function usePackagesRetrieve<
   TData = Awaited<ReturnType<typeof packagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -416,11 +453,13 @@ export function usePackagesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesRetrieve>>, TError>
+} {
   const queryOptions = getPackagesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -432,6 +471,7 @@ export const getPackagesPartialUpdateUrl = (id: number) => {
 
 /**
  * The "Przedłuż" button: a new end date.
+ * @param id A unique integer value identifying this karnet.
  */
 export const packagesPartialUpdate = async (
   id: number,
@@ -490,6 +530,7 @@ export type PackagesPartialUpdateMutationResult = NonNullable<
 export type PackagesPartialUpdateMutationBody = PatchedExtendPackageRequest | undefined
 export type PackagesPartialUpdateMutationError = ErrorType<unknown>
 export type PackagesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this karnet. */
   id: number
   data?: PatchedExtendPackageRequest
 }
@@ -520,6 +561,7 @@ export const getPackagesCorrectCreateUrl = (id: number) => {
 
 /**
  * The "Popraw liczbę" button: adds or takes off treatments.
+ * @param id A unique integer value identifying this karnet.
  */
 export const packagesCorrectCreate = async (
   id: number,
@@ -577,7 +619,11 @@ export type PackagesCorrectCreateMutationResult = NonNullable<
 >
 export type PackagesCorrectCreateMutationBody = CorrectPackageRequest
 export type PackagesCorrectCreateMutationError = ErrorType<unknown>
-export type PackagesCorrectCreateMutationVariables = { id: number; data: CorrectPackageRequest }
+export type PackagesCorrectCreateMutationVariables = {
+  /** A unique integer value identifying this karnet. */
+  id: number
+  data: CorrectPackageRequest
+}
 
 /** The "Popraw liczbę" button: adds or takes off treatments. */
 export const usePackagesCorrectCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -605,6 +651,7 @@ export const getPackagesEndCreateUrl = (id: number) => {
 
 /**
  * The "Zakończ" button: nothing is left, and a refund is an expense of today.
+ * @param id A unique integer value identifying this karnet.
  */
 export const packagesEndCreate = async (
   id: number,
@@ -662,7 +709,11 @@ export type PackagesEndCreateMutationResult = NonNullable<
 >
 export type PackagesEndCreateMutationBody = EndPackageRequest
 export type PackagesEndCreateMutationError = ErrorType<unknown>
-export type PackagesEndCreateMutationVariables = { id: number; data: EndPackageRequest }
+export type PackagesEndCreateMutationVariables = {
+  /** A unique integer value identifying this karnet. */
+  id: number
+  data: EndPackageRequest
+}
 
 /** The "Zakończ" button: nothing is left, and a refund is an expense of today. */
 export const usePackagesEndCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -690,6 +741,7 @@ export const getPackagesHistoryListUrl = (id: number) => {
 
 /**
  * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
  */
 export const packagesHistoryList = async (
   id: number,
@@ -702,7 +754,12 @@ export const packagesHistoryList = async (
 }
 
 export const getPackagesHistoryListQueryKey = (id: number) => {
-  return [`/api/packages/${id}/history/`] as const
+  const queryKey = [`/api/packages/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof packagesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getPackagesHistoryListQueryOptions = <
@@ -728,7 +785,7 @@ export const getPackagesHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof packagesHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesHistoryList>>, TError>
   }
 }
 
@@ -737,7 +794,10 @@ export type PackagesHistoryListQueryResult = NonNullable<
 >
 export type PackagesHistoryListQueryError = ErrorType<unknown>
 
-/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
+/**
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
+ */
 export function usePackagesHistoryList<
   TData = Awaited<ReturnType<typeof packagesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -758,8 +818,13 @@ export function usePackagesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesHistoryList>>, TError>
+}
+/**
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
+ */
 export function usePackagesHistoryList<
   TData = Awaited<ReturnType<typeof packagesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -780,8 +845,13 @@ export function usePackagesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesHistoryList>>, TError>
+}
+/**
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
+ */
 export function usePackagesHistoryList<
   TData = Awaited<ReturnType<typeof packagesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -792,8 +862,13 @@ export function usePackagesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesHistoryList>>, TError>
+}
+/**
+ * Karnety of the clients, newest first. ``POST`` enters one sold before the switch-over.
+ * @param id A unique integer value identifying this karnet.
+ */
 export function usePackagesHistoryList<
   TData = Awaited<ReturnType<typeof packagesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -804,11 +879,13 @@ export function usePackagesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesHistoryList>>, TError>
+} {
   const queryOptions = getPackagesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -844,7 +921,12 @@ export const packagesFittingList = async (
 }
 
 export const getPackagesFittingListQueryKey = (params?: PackagesFittingListParams) => {
-  return [`/api/packages/fitting/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/packages/fitting/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof packagesFittingList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getPackagesFittingListQueryOptions = <
@@ -868,7 +950,7 @@ export const getPackagesFittingListQueryOptions = <
     Awaited<ReturnType<typeof packagesFittingList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesFittingList>>, TError> }
 }
 
 export type PackagesFittingListQueryResult = NonNullable<
@@ -897,7 +979,9 @@ export function usePackagesFittingList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesFittingList>>, TError>
+}
 /** The client's karnety that can be used that day, the one ending first on top. */
 export function usePackagesFittingList<
   TData = Awaited<ReturnType<typeof packagesFittingList>>,
@@ -919,7 +1003,9 @@ export function usePackagesFittingList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesFittingList>>, TError>
+}
 /** The client's karnety that can be used that day, the one ending first on top. */
 export function usePackagesFittingList<
   TData = Awaited<ReturnType<typeof packagesFittingList>>,
@@ -931,7 +1017,9 @@ export function usePackagesFittingList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesFittingList>>, TError>
+}
 /** The client's karnety that can be used that day, the one ending first on top. */
 export function usePackagesFittingList<
   TData = Awaited<ReturnType<typeof packagesFittingList>>,
@@ -943,11 +1031,13 @@ export function usePackagesFittingList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesFittingList>>, TError>
+} {
   const queryOptions = getPackagesFittingListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesFittingList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -970,7 +1060,12 @@ export const packagesSummaryRetrieve = async (
 }
 
 export const getPackagesSummaryRetrieveQueryKey = () => {
-  return [`/api/packages/summary/`] as const
+  const queryKey = [`/api/packages/summary/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof packagesSummaryRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getPackagesSummaryRetrieveQueryOptions = <
@@ -994,7 +1089,7 @@ export const getPackagesSummaryRetrieveQueryOptions = <
     Awaited<ReturnType<typeof packagesSummaryRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesSummaryRetrieve>>, TError> }
 }
 
 export type PackagesSummaryRetrieveQueryResult = NonNullable<
@@ -1022,7 +1117,9 @@ export function usePackagesSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesSummaryRetrieve>>, TError>
+}
 /** The sums above the list. */
 export function usePackagesSummaryRetrieve<
   TData = Awaited<ReturnType<typeof packagesSummaryRetrieve>>,
@@ -1043,7 +1140,9 @@ export function usePackagesSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesSummaryRetrieve>>, TError>
+}
 /** The sums above the list. */
 export function usePackagesSummaryRetrieve<
   TData = Awaited<ReturnType<typeof packagesSummaryRetrieve>>,
@@ -1056,7 +1155,9 @@ export function usePackagesSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesSummaryRetrieve>>, TError>
+}
 /** The sums above the list. */
 export function usePackagesSummaryRetrieve<
   TData = Awaited<ReturnType<typeof packagesSummaryRetrieve>>,
@@ -1069,11 +1170,13 @@ export function usePackagesSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesSummaryRetrieve>>, TError>
+} {
   const queryOptions = getPackagesSummaryRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packagesSummaryRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

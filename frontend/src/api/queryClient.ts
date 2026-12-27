@@ -2,6 +2,7 @@ import { notifications } from '@mantine/notifications'
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 
 import i18n from '../i18n'
+import { reportError } from '../lib/errorReports'
 import { ApiError, apiErrorMessages } from './client'
 import { getAuthMeRetrieveQueryKey } from './generated/auth/auth'
 
@@ -18,6 +19,7 @@ declare module '@tanstack/react-query' {
 }
 
 function onRequestError(error: unknown, meta: RequestMeta | undefined, loading = false) {
+  reportError(error)
   if (meta?.errorHandledInline) return
   // The client's form replaces the whole app.
   if (error instanceof ApiError && error.status === 423) return

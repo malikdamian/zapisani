@@ -54,7 +54,12 @@ export const healthRetrieve = async (options?: Parameters<typeof apiFetch>[1]): 
 }
 
 export const getHealthRetrieveQueryKey = () => {
-  return [`/api/health/`] as const
+  const queryKey = [`/api/health/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof healthRetrieve>>,
+    ErrorType<Health>
+  >
 }
 
 export const getHealthRetrieveQueryOptions = <
@@ -75,7 +80,7 @@ export const getHealthRetrieveQueryOptions = <
     Awaited<ReturnType<typeof healthRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError> }
 }
 
 export type HealthRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof healthRetrieve>>>
@@ -99,7 +104,9 @@ export function useHealthRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError>
+}
 /** Liveness check for Docker, Caddy and uptime monitoring. Also checks the database. */
 export function useHealthRetrieve<
   TData = Awaited<ReturnType<typeof healthRetrieve>>,
@@ -118,7 +125,9 @@ export function useHealthRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError>
+}
 /** Liveness check for Docker, Caddy and uptime monitoring. Also checks the database. */
 export function useHealthRetrieve<
   TData = Awaited<ReturnType<typeof healthRetrieve>>,
@@ -129,7 +138,9 @@ export function useHealthRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError>
+}
 /** Liveness check for Docker, Caddy and uptime monitoring. Also checks the database. */
 export function useHealthRetrieve<
   TData = Awaited<ReturnType<typeof healthRetrieve>>,
@@ -140,11 +151,13 @@ export function useHealthRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError>
+} {
   const queryOptions = getHealthRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -18,10 +18,12 @@ import { RouterProvider } from 'react-router/dom'
 
 import { queryClient } from './api/queryClient'
 import { DeviceLockGate } from './auth/DeviceLockGate'
+import { reportError, watchErrors } from './lib/errorReports'
 import { watchKeyboard } from './lib/keyboard'
 import { router } from './router'
 import { cssVariablesResolver, theme } from './theme'
 
+watchErrors('staff')
 watchKeyboard()
 
 createRoot(document.getElementById('root')!).render(
@@ -31,7 +33,7 @@ createRoot(document.getElementById('root')!).render(
         <Notifications position="bottom-center" />
         <QueryClientProvider client={queryClient}>
           <DeviceLockGate>
-            <RouterProvider router={router} />
+            <RouterProvider router={router} onError={reportError} />
           </DeviceLockGate>
         </QueryClientProvider>
       </DatesProvider>

@@ -21,8 +21,9 @@ the backend, Celery, PostgreSQL, Redis and the backups. The files:
 - Brevo with the domain confirmed (SPF, DKIM), for e-mails.
 - SMSAPI (ADR 005) and Cloudflare Turnstile (ADR 017). The app works without them, but sends no SMS
   and no booking codes.
+- Sentry with its data in the EU region, for error reports. Optional.
 
-Hetzner, Brevo, SMSAPI, Cloudflare and the storage provider hold personal data of clients, so each
+Hetzner, Brevo, SMSAPI, Cloudflare, Sentry and the storage provider hold personal data of clients, so each
 needs a data processing agreement.
 
 ## First installation
@@ -87,6 +88,17 @@ To go back, revert the change on `main` and deploy again. A migration that has a
 - The Django admin is not reachable from the internet: its login has no limit of wrong passwords.
 - The API documentation (`/api/docs/`, `/api/schema/`) exists only in development.
 - Changed something in `.env`? `docker compose up -d`.
+
+## Error reports
+
+Unexpected errors go to Sentry: the kind of error, the place in the code, the route or the task, and
+the version. Request data, variables, accounts and the log are never sent, e-mail addresses and long
+numbers in an error's text are masked, and the text of a database error is left out, because it quotes
+the row. From the browser the page goes without ids and without what follows `?` or `#`.
+`backend/core/error_reports.py` and `frontend/src/lib/sentry.ts` list what may go; a new field there
+needs a thought about clients' health data. A name inside the text of another error cannot be recognised.
+
+In the Sentry project also switch on "Prevent Storing of IP Addresses" (Security & Privacy).
 
 ## Backups
 
