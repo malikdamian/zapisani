@@ -142,6 +142,10 @@ jobs:
           check https://app.localhost/api/health/ 200
           check https://app.localhost/calendar 200
           check https://app.localhost/api/public/salon/info/ 404
+          # The API documentation is for development only.
+          check https://app.localhost/api/docs/ 404
+          check https://app.localhost/api/schema/ 404
+          check https://umow.localhost/api/docs/ 404
           check https://umow.localhost/salon 200
           check https://umow.localhost/api/health/ 404
       - name: A backup works

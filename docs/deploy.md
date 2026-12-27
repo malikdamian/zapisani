@@ -85,6 +85,7 @@ To go back, revert the change on `main` and deploy again. A migration that has a
 - With `SMS_PROVIDER=console` the messages, with names and numbers, are written to the log. Do not
   use it with real clients.
 - The Django admin is not reachable from the internet: its login has no limit of wrong passwords.
+- The API documentation (`/api/docs/`, `/api/schema/`) exists only in development.
 - Changed something in `.env`? `docker compose up -d`.
 
 ## Backups
