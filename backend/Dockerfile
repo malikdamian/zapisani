@@ -1,6 +1,5 @@
 # syntax=docker/dockerfile:1
-# Development image. The production image is added with the deployment story (FND-8).
-FROM python:3.14-slim
+FROM python:3.14-slim AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -15,9 +14,27 @@ WORKDIR /app
 
 # The virtualenv lives outside /app, so the source bind mount in Compose does not hide it.
 COPY pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-project
+EXPOSE 8000
 
+
+FROM base AS production
+
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-project --no-dev
+
+# A new volume takes the owner of the folder it covers, so the app can write its files.
+RUN useradd --uid 1000 --create-home app && install -d -o app -g app /media
 COPY . .
 
-EXPOSE 8000
+ENV DJANGO_SETTINGS_MODULE=config.settings.prod \
+    MEDIA_ROOT=/media
+USER app
+CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--workers", "3", "--threads", "4", \
+     "--timeout", "60", "--worker-tmp-dir", "/dev/shm"]
+
+
+FROM base AS dev
+
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --frozen --no-install-project
+COPY . .
+
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]

@@ -181,6 +181,39 @@ def test_many_failures_from_one_address_lock_other_emails_too(owner, settings):
     assert login(APIClient(), owner.email).status_code == 429
 
 
+@pytest.fixture
+def behind_caddy(settings):
+    settings.REST_FRAMEWORK = {**settings.REST_FRAMEWORK, "NUM_PROXIES": 1}
+
+
+def visitor(address):
+    return APIClient(REMOTE_ADDR="172.18.0.2", HTTP_X_FORWARDED_FOR=address)
+
+
+def test_failures_of_one_visitor_behind_the_proxy_do_not_lock_the_others(
+    owner, settings, behind_caddy
+):
+    for number in range(settings.LOGIN_FAILURE_LIMIT_PER_IP):
+        login(visitor("203.0.113.5"), f"guess{number}@example.com", "wrong")
+
+    assert login(visitor("203.0.113.5"), owner.email).status_code == 429
+    assert login(visitor("203.0.113.6"), owner.email).status_code == 200
+
+
+def test_a_forged_address_does_not_avoid_the_lock(owner, settings, behind_caddy):
+    for number in range(settings.LOGIN_FAILURE_LIMIT_PER_IP):
+        login(visitor(f"8.8.8.{number}, 203.0.113.5"), f"guess{number}@example.com", "wrong")
+
+    assert login(visitor("8.8.8.99, 203.0.113.5"), owner.email).status_code == 429
+
+
+def test_without_a_proxy_the_header_is_ignored(owner, settings):
+    for number in range(settings.LOGIN_FAILURE_LIMIT_PER_IP):
+        login(visitor(f"8.8.8.{number}"), f"guess{number}@example.com", "wrong")
+
+    assert login(visitor("8.8.8.99"), owner.email).status_code == 429
+
+
 # --- Password reset ---------------------------------------------------------------------------
 
 

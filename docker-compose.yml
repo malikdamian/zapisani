@@ -2,7 +2,9 @@
 name: zapisani
 
 x-backend: &backend
-  build: ./backend
+  build:
+    context: ./backend
+    target: dev
   image: zapisani-backend:dev
   environment:
     DJANGO_SECRET_KEY: dev-only-not-a-secret
@@ -83,7 +85,9 @@ services:
     command: celery -A config beat --loglevel=info --schedule /tmp/celerybeat-schedule
 
   frontend: &frontend
-    build: ./frontend
+    build:
+      context: ./frontend
+      target: dev
     environment:
       VITE_API_PROXY_TARGET: http://backend:8000
     ports:

@@ -1,0 +1,168 @@
+# Production (ADR 004), described in docs/deploy.md. The values come from `.env` next to this
+# file on the server; deploy/env.example lists them.
+name: zapisani-prod
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    # The journal keeps the log when a deploy replaces the container; the ids of removed clients
+    # are read from it after a restore (docs/client-data-removal.md).
+    driver: ${LOG_DRIVER:-journald}
+
+x-backend: &backend
+  <<: *service
+  image: zapisani-backend:prod
+  build:
+    context: ./backend
+    target: production
+  security_opt: ["no-new-privileges:true"]
+  environment:
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
+    # localhost is for the health check.
+    DJANGO_ALLOWED_HOSTS: ${APP_DOMAIN:?},${BOOKING_DOMAIN:?},localhost
+    DATABASE_URL: postgres://zapisani:${POSTGRES_PASSWORD:?}@db:5432/zapisani
+    CELERY_BROKER_URL: redis://redis:6379/0
+    CACHE_URL: redis://redis:6379/1
+    TRUSTED_PROXIES: "1"
+    FRONTEND_URL: https://${APP_DOMAIN}
+    BOOKING_PAGE_URL: https://${BOOKING_DOMAIN}
+    DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:?}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMS_PROVIDER: ${SMS_PROVIDER:-console}
+    SMSAPI_TOKEN: ${SMSAPI_TOKEN:-}
+    SMSAPI_REPORT_SECRET: ${SMSAPI_REPORT_SECRET:-}
+    TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+    TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+  volumes:
+    - media:/media
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
+
+x-backup: &backup
+  <<: *service
+  image: zapisani-backup:prod
+  build: ./deploy/backup
+  environment:
+    PGHOST: db
+    PGUSER: zapisani
+    PGPASSWORD: ${POSTGRES_PASSWORD}
+    PGDATABASE: zapisani
+    RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:?}
+    RESTIC_PASSWORD: ${RESTIC_PASSWORD:?}
+    AWS_ACCESS_KEY_ID: ${BACKUP_ACCESS_KEY_ID:-}
+    AWS_SECRET_ACCESS_KEY: ${BACKUP_SECRET_ACCESS_KEY:-}
+    BACKUP_PING_URL: ${BACKUP_PING_URL:-}
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  web:
+    <<: *service
+    image: zapisani-web:prod
+    build:
+      context: ./frontend
+      target: production
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      BOOKING_DOMAIN: ${BOOKING_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # The certificates; without the volume every deploy would ask for new ones.
+      - caddy:/data
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  migrate:
+    <<: *backend
+    command: python manage.py migrate --noinput
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    <<: *backend
+    healthcheck:
+      # Without the header the app would redirect the check to HTTPS.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as r; r.urlopen(r.Request('http://localhost:8000/api/health/', headers={'X-Forwarded-Proto': 'https'}))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  worker:
+    <<: *backend
+    command: celery -A config worker --loglevel=info --concurrency=2
+
+  # Exactly one, or the scheduled jobs would run twice.
+  beat:
+    <<: *backend
+    command: celery -A config beat --loglevel=info --schedule /tmp/celerybeat-schedule
+
+  db:
+    <<: *service
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: zapisani
+      POSTGRES_USER: zapisani
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql/<version>.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zapisani -d zapisani"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Holds only the task queue and the counters of the limits; messages wait in the database.
+  redis:
+    <<: *service
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backup:
+    <<: *backup
+    init: true
+    volumes:
+      - &media-as-it-is
+        type: volume
+        source: media
+        target: /media
+        # A new volume takes its owner from the first image that mounts it. It has to be the
+        # backend's, or the app cannot write.
+        volume:
+          nocopy: true
+
+  # Started by hand: docker compose run --rm restore
+  restore:
+    <<: *backup
+    command: restore.sh
+    profiles: [restore]
+    restart: "no"
+    volumes:
+      - *media-as-it-is
+
+volumes:
+  pgdata:
+  media:
+  caddy:

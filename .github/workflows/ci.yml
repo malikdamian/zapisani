@@ -114,3 +114,48 @@ jobs:
           fi
       - name: Build (also checks the size of the booking page)
         run: npm run build
+
+  production:
+    name: Production images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LOG_DRIVER: json-file
+      RESTIC_REPOSITORY: /tmp/repository
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fill in the settings
+        run: |
+          sed -e 's/example\.com$/localhost/' deploy/env.example > .env
+          for name in DJANGO_SECRET_KEY POSTGRES_PASSWORD RESTIC_PASSWORD; do
+            sed -i "s/^$name=$/$name=$(openssl rand -hex 32)/" .env
+          done
+      - name: Build
+        run: docker compose build
+      - name: Start
+        # Docker 29 on GitHub's runners sometimes says that port 443 is taken when nothing uses it.
+        run: |
+          for try in 1 2 3; do
+            docker compose up --detach --wait && exit 0
+            sleep 20
+          done
+          exit 1
+      - name: Both hosts answer over HTTPS
+        # Caddy signs certificates for localhost itself, so curl cannot check them.
+        run: |
+          get() { curl --insecure --silent --show-error --output /dev/null --write-out '%{http_code}' "$1"; }
+          check() { code=$(get "$1"); echo "$1 $code"; [ "$code" = "$2" ]; }
+          check https://app.localhost/api/health/ 200
+          check https://app.localhost/calendar 200
+          check https://app.localhost/api/public/salon/info/ 404
+          # The API documentation is for development only.
+          check https://app.localhost/api/docs/ 404
+          check https://app.localhost/api/schema/ 404
+          check https://umow.localhost/api/docs/ 404
+          check https://umow.localhost/salon 200
+          check https://umow.localhost/api/health/ 404
+      - name: A backup works
+        run: docker compose run --rm backup backup.sh
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail 50
