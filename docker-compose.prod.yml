@@ -72,6 +72,9 @@ services:
     build:
       context: ./frontend
       target: production
+      args:
+        SENTRY_DSN: ${SENTRY_FRONTEND_DSN:-}
+        RELEASE: ${RELEASE:-}
     environment:
       APP_DOMAIN: ${APP_DOMAIN}
       BOOKING_DOMAIN: ${BOOKING_DOMAIN}
