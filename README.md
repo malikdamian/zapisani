@@ -41,6 +41,8 @@ Compose also starts PostgreSQL 18 (host port 5433), Redis, Mailpit, a Celery wor
 beat. Change host ports with `POSTGRES_PORT`, `REDIS_PORT`, `BACKEND_PORT`, `FRONTEND_PORT`,
 `BOOKING_PORT` or `MAILPIT_PORT`.
 
+The production server is described in [`docs/deploy.md`](docs/deploy.md).
+
 ### Open the app on a phone
 
 The QR code of a consent form needs an address that the phone can reach. On a network you trust,

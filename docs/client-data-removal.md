@@ -9,7 +9,7 @@ answer. Both are in the menu of the client card. What is removed and what stays:
 
 A backup made before the removal still holds her data, so:
 
-- Backups older than 30 days are deleted (part of the server setup, #9).
+- Backups older than 30 days are deleted (`deploy/backup/backup.sh`).
 - After a backup is restored, the removals made since that backup are repeated **before anyone
   uses the app**. The same goes for forms and records deleted after their retention time.
 
@@ -39,12 +39,12 @@ A backup made before the removal still holds her data, so:
    {"tenant": 1, "client": 5, "forms": [12], "records": [7, 9], "erased_at": "2027-01-12T09:30:00+01:00"}
    ```
 
-2. Restore the backup and run the migrations.
+2. Restore the backup and run the migrations (`docs/deploy.md`, "Restore"). Leave the app stopped.
 3. Repeat the removals:
 
    ```bash
-   docker compose cp removals.jsonl backend:/tmp/removals.jsonl
-   docker compose exec -T backend python manage.py client_removals repeat /tmp/removals.jsonl
+   docker compose run --rm -v ./removals.jsonl:/tmp/removals.jsonl:ro migrate \
+     python manage.py client_removals repeat /tmp/removals.jsonl
    ```
 
    This also deletes the files of the forms, if the backup brought them back. A form of a removed
