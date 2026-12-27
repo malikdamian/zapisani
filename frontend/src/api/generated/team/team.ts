@@ -100,7 +100,12 @@ export const teamMembershipsList = async (
 }
 
 export const getTeamMembershipsListQueryKey = () => {
-  return [`/api/team/memberships/`] as const
+  const queryKey = [`/api/team/memberships/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof teamMembershipsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTeamMembershipsListQueryOptions = <
@@ -121,7 +126,7 @@ export const getTeamMembershipsListQueryOptions = <
     Awaited<ReturnType<typeof teamMembershipsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsList>>, TError> }
 }
 
 export type TeamMembershipsListQueryResult = NonNullable<
@@ -149,7 +154,9 @@ export function useTeamMembershipsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsList>>, TError>
+}
 /** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
 export function useTeamMembershipsList<
   TData = Awaited<ReturnType<typeof teamMembershipsList>>,
@@ -170,7 +177,9 @@ export function useTeamMembershipsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsList>>, TError>
+}
 /** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
 export function useTeamMembershipsList<
   TData = Awaited<ReturnType<typeof teamMembershipsList>>,
@@ -181,7 +190,9 @@ export function useTeamMembershipsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsList>>, TError>
+}
 /** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
 export function useTeamMembershipsList<
   TData = Awaited<ReturnType<typeof teamMembershipsList>>,
@@ -192,11 +203,13 @@ export function useTeamMembershipsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsList>>, TError>
+} {
   const queryOptions = getTeamMembershipsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -292,6 +305,7 @@ export const getTeamMembershipsRetrieveUrl = (id: number) => {
 
 /**
  * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
  */
 export const teamMembershipsRetrieve = async (
   id: number,
@@ -304,7 +318,12 @@ export const teamMembershipsRetrieve = async (
 }
 
 export const getTeamMembershipsRetrieveQueryKey = (id: number) => {
-  return [`/api/team/memberships/${id}/`] as const
+  const queryKey = [`/api/team/memberships/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof teamMembershipsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTeamMembershipsRetrieveQueryOptions = <
@@ -333,7 +352,7 @@ export const getTeamMembershipsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof teamMembershipsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsRetrieve>>, TError>
   }
 }
 
@@ -342,7 +361,10 @@ export type TeamMembershipsRetrieveQueryResult = NonNullable<
 >
 export type TeamMembershipsRetrieveQueryError = ErrorType<unknown>
 
-/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
+ */
 export function useTeamMembershipsRetrieve<
   TData = Awaited<ReturnType<typeof teamMembershipsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -363,8 +385,13 @@ export function useTeamMembershipsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsRetrieve>>, TError>
+}
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
+ */
 export function useTeamMembershipsRetrieve<
   TData = Awaited<ReturnType<typeof teamMembershipsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -385,8 +412,13 @@ export function useTeamMembershipsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsRetrieve>>, TError>
+}
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
+ */
 export function useTeamMembershipsRetrieve<
   TData = Awaited<ReturnType<typeof teamMembershipsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -399,8 +431,13 @@ export function useTeamMembershipsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsRetrieve>>, TError>
+}
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
+ */
 export function useTeamMembershipsRetrieve<
   TData = Awaited<ReturnType<typeof teamMembershipsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -413,11 +450,13 @@ export function useTeamMembershipsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsRetrieve>>, TError>
+} {
   const queryOptions = getTeamMembershipsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -429,6 +468,7 @@ export const getTeamMembershipsPartialUpdateUrl = (id: number) => {
 
 /**
  * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
  */
 export const teamMembershipsPartialUpdate = async (
   id: number,
@@ -488,6 +528,7 @@ export type TeamMembershipsPartialUpdateMutationResult = NonNullable<
 export type TeamMembershipsPartialUpdateMutationBody = PatchedMembershipUpdateRequest | undefined
 export type TeamMembershipsPartialUpdateMutationError = ErrorType<unknown>
 export type TeamMembershipsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this membership. */
   id: number
   data?: PatchedMembershipUpdateRequest
 }
@@ -518,6 +559,7 @@ export const getTeamMembershipsActivateCreateUrl = (id: number) => {
 
 /**
  * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
  */
 export const teamMembershipsActivateCreate = async (
   id: number,
@@ -573,7 +615,10 @@ export type TeamMembershipsActivateCreateMutationResult = NonNullable<
 >
 
 export type TeamMembershipsActivateCreateMutationError = ErrorType<unknown>
-export type TeamMembershipsActivateCreateMutationVariables = { id: number }
+export type TeamMembershipsActivateCreateMutationVariables = {
+  /** A unique integer value identifying this membership. */
+  id: number
+}
 
 /** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
 export const useTeamMembershipsActivateCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -601,6 +646,7 @@ export const getTeamMembershipsDeactivateCreateUrl = (id: number) => {
 
 /**
  * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
  */
 export const teamMembershipsDeactivateCreate = async (
   id: number,
@@ -656,7 +702,10 @@ export type TeamMembershipsDeactivateCreateMutationResult = NonNullable<
 >
 
 export type TeamMembershipsDeactivateCreateMutationError = ErrorType<unknown>
-export type TeamMembershipsDeactivateCreateMutationVariables = { id: number }
+export type TeamMembershipsDeactivateCreateMutationVariables = {
+  /** A unique integer value identifying this membership. */
+  id: number
+}
 
 /** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
 export const useTeamMembershipsDeactivateCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -684,6 +733,7 @@ export const getTeamMembershipsHistoryListUrl = (id: number) => {
 
 /**
  * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
  */
 export const teamMembershipsHistoryList = async (
   id: number,
@@ -696,7 +746,12 @@ export const teamMembershipsHistoryList = async (
 }
 
 export const getTeamMembershipsHistoryListQueryKey = (id: number) => {
-  return [`/api/team/memberships/${id}/history/`] as const
+  const queryKey = [`/api/team/memberships/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTeamMembershipsHistoryListQueryOptions = <
@@ -725,7 +780,7 @@ export const getTeamMembershipsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError>
   }
 }
 
@@ -734,7 +789,10 @@ export type TeamMembershipsHistoryListQueryResult = NonNullable<
 >
 export type TeamMembershipsHistoryListQueryError = ErrorType<unknown>
 
-/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
+ */
 export function useTeamMembershipsHistoryList<
   TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -755,8 +813,13 @@ export function useTeamMembershipsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError>
+}
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
+ */
 export function useTeamMembershipsHistoryList<
   TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -777,8 +840,13 @@ export function useTeamMembershipsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError>
+}
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
+ */
 export function useTeamMembershipsHistoryList<
   TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -791,8 +859,13 @@ export function useTeamMembershipsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError>
+}
+/**
+ * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
+ */
 export function useTeamMembershipsHistoryList<
   TData = Awaited<ReturnType<typeof teamMembershipsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -805,11 +878,13 @@ export function useTeamMembershipsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError>
+} {
   const queryOptions = getTeamMembershipsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamMembershipsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -821,6 +896,7 @@ export const getTeamMembershipsResendInvitationCreateUrl = (id: number) => {
 
 /**
  * ``POST`` invites a person. Memberships are never deleted, only deactivated.
+ * @param id A unique integer value identifying this membership.
  */
 export const teamMembershipsResendInvitationCreate = async (
   id: number,
@@ -876,7 +952,10 @@ export type TeamMembershipsResendInvitationCreateMutationResult = NonNullable<
 >
 
 export type TeamMembershipsResendInvitationCreateMutationError = ErrorType<unknown>
-export type TeamMembershipsResendInvitationCreateMutationVariables = { id: number }
+export type TeamMembershipsResendInvitationCreateMutationVariables = {
+  /** A unique integer value identifying this membership. */
+  id: number
+}
 
 /** ``POST`` invites a person. Memberships are never deleted, only deactivated. */
 export const useTeamMembershipsResendInvitationCreate = <
@@ -920,7 +999,12 @@ export const teamRolesList = async (
 }
 
 export const getTeamRolesListQueryKey = () => {
-  return [`/api/team/roles/`] as const
+  const queryKey = [`/api/team/roles/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof teamRolesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTeamRolesListQueryOptions = <
@@ -941,7 +1025,7 @@ export const getTeamRolesListQueryOptions = <
     Awaited<ReturnType<typeof teamRolesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamRolesList>>, TError> }
 }
 
 export type TeamRolesListQueryResult = NonNullable<Awaited<ReturnType<typeof teamRolesList>>>
@@ -969,7 +1053,9 @@ export function useTeamRolesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamRolesList>>, TError>
+}
 /**
  * The roles a person can be given, with the permissions each role gives by default.
  *
@@ -992,7 +1078,9 @@ export function useTeamRolesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamRolesList>>, TError>
+}
 /**
  * The roles a person can be given, with the permissions each role gives by default.
  *
@@ -1007,7 +1095,9 @@ export function useTeamRolesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamRolesList>>, TError>
+}
 /**
  * The roles a person can be given, with the permissions each role gives by default.
  *
@@ -1022,11 +1112,13 @@ export function useTeamRolesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamRolesList>>, TError>
+} {
   const queryOptions = getTeamRolesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof teamRolesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

@@ -112,7 +112,12 @@ export const servicesList = async (
 }
 
 export const getServicesListQueryKey = () => {
-  return [`/api/services/`] as const
+  const queryKey = [`/api/services/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesListQueryOptions = <
@@ -133,7 +138,7 @@ export const getServicesListQueryOptions = <
     Awaited<ReturnType<typeof servicesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesList>>, TError> }
 }
 
 export type ServicesListQueryResult = NonNullable<Awaited<ReturnType<typeof servicesList>>>
@@ -157,7 +162,9 @@ export function useServicesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesList>>, TError>
+}
 /** Services of every category. A service moved to another category goes to its end. */
 export function useServicesList<
   TData = Awaited<ReturnType<typeof servicesList>>,
@@ -176,7 +183,9 @@ export function useServicesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesList>>, TError>
+}
 /** Services of every category. A service moved to another category goes to its end. */
 export function useServicesList<
   TData = Awaited<ReturnType<typeof servicesList>>,
@@ -187,7 +196,9 @@ export function useServicesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesList>>, TError>
+}
 /** Services of every category. A service moved to another category goes to its end. */
 export function useServicesList<
   TData = Awaited<ReturnType<typeof servicesList>>,
@@ -198,11 +209,13 @@ export function useServicesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesList>>, TError>
+} {
   const queryOptions = getServicesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -296,6 +309,7 @@ export const getServicesRetrieveUrl = (id: number) => {
 
 /**
  * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
  */
 export const servicesRetrieve = async (
   id: number,
@@ -308,7 +322,12 @@ export const servicesRetrieve = async (
 }
 
 export const getServicesRetrieveQueryKey = (id: number) => {
-  return [`/api/services/${id}/`] as const
+  const queryKey = [`/api/services/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesRetrieveQueryOptions = <
@@ -334,14 +353,17 @@ export const getServicesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof servicesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesRetrieve>>, TError>
   }
 }
 
 export type ServicesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof servicesRetrieve>>>
 export type ServicesRetrieveQueryError = ErrorType<unknown>
 
-/** Services of every category. A service moved to another category goes to its end. */
+/**
+ * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
+ */
 export function useServicesRetrieve<
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -360,8 +382,13 @@ export function useServicesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Services of every category. A service moved to another category goes to its end. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesRetrieve>>, TError>
+}
+/**
+ * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
+ */
 export function useServicesRetrieve<
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -380,8 +407,13 @@ export function useServicesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Services of every category. A service moved to another category goes to its end. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesRetrieve>>, TError>
+}
+/**
+ * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
+ */
 export function useServicesRetrieve<
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -392,8 +424,13 @@ export function useServicesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Services of every category. A service moved to another category goes to its end. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesRetrieve>>, TError>
+}
+/**
+ * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
+ */
 export function useServicesRetrieve<
   TData = Awaited<ReturnType<typeof servicesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -404,11 +441,13 @@ export function useServicesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesRetrieve>>, TError>
+} {
   const queryOptions = getServicesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -420,6 +459,7 @@ export const getServicesPartialUpdateUrl = (id: number) => {
 
 /**
  * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
  */
 export const servicesPartialUpdate = async (
   id: number,
@@ -477,7 +517,11 @@ export type ServicesPartialUpdateMutationResult = NonNullable<
 >
 export type ServicesPartialUpdateMutationBody = PatchedServiceRequest | undefined
 export type ServicesPartialUpdateMutationError = ErrorType<unknown>
-export type ServicesPartialUpdateMutationVariables = { id: number; data?: PatchedServiceRequest }
+export type ServicesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this service. */
+  id: number
+  data?: PatchedServiceRequest
+}
 
 /** Services of every category. A service moved to another category goes to its end. */
 export const useServicesPartialUpdate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -505,6 +549,7 @@ export const getServicesHistoryListUrl = (id: number) => {
 
 /**
  * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
  */
 export const servicesHistoryList = async (
   id: number,
@@ -517,7 +562,12 @@ export const servicesHistoryList = async (
 }
 
 export const getServicesHistoryListQueryKey = (id: number) => {
-  return [`/api/services/${id}/history/`] as const
+  const queryKey = [`/api/services/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesHistoryListQueryOptions = <
@@ -543,7 +593,7 @@ export const getServicesHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof servicesHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesHistoryList>>, TError>
   }
 }
 
@@ -552,7 +602,10 @@ export type ServicesHistoryListQueryResult = NonNullable<
 >
 export type ServicesHistoryListQueryError = ErrorType<unknown>
 
-/** Services of every category. A service moved to another category goes to its end. */
+/**
+ * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
+ */
 export function useServicesHistoryList<
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -573,8 +626,13 @@ export function useServicesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Services of every category. A service moved to another category goes to its end. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesHistoryList>>, TError>
+}
+/**
+ * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
+ */
 export function useServicesHistoryList<
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -595,8 +653,13 @@ export function useServicesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Services of every category. A service moved to another category goes to its end. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesHistoryList>>, TError>
+}
+/**
+ * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
+ */
 export function useServicesHistoryList<
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -607,8 +670,13 @@ export function useServicesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Services of every category. A service moved to another category goes to its end. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesHistoryList>>, TError>
+}
+/**
+ * Services of every category. A service moved to another category goes to its end.
+ * @param id A unique integer value identifying this service.
+ */
 export function useServicesHistoryList<
   TData = Awaited<ReturnType<typeof servicesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -619,11 +687,13 @@ export function useServicesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesHistoryList>>, TError>
+} {
   const queryOptions = getServicesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -635,6 +705,7 @@ export const getServicesMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ * @param id A unique integer value identifying this service.
  */
 export const servicesMoveCreate = async (
   id: number,
@@ -692,7 +763,11 @@ export type ServicesMoveCreateMutationResult = NonNullable<
 >
 export type ServicesMoveCreateMutationBody = MoveRequest
 export type ServicesMoveCreateMutationError = ErrorType<unknown>
-export type ServicesMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type ServicesMoveCreateMutationVariables = {
+  /** A unique integer value identifying this service. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useServicesMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -732,7 +807,12 @@ export const servicesAddOnsList = async (
 }
 
 export const getServicesAddOnsListQueryKey = () => {
-  return [`/api/services/add-ons/`] as const
+  const queryKey = [`/api/services/add-ons/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesAddOnsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesAddOnsListQueryOptions = <
@@ -753,7 +833,7 @@ export const getServicesAddOnsListQueryOptions = <
     Awaited<ReturnType<typeof servicesAddOnsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsList>>, TError> }
 }
 
 export type ServicesAddOnsListQueryResult = NonNullable<
@@ -782,7 +862,9 @@ export function useServicesAddOnsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsList>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
@@ -806,7 +888,9 @@ export function useServicesAddOnsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsList>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
@@ -820,7 +904,9 @@ export function useServicesAddOnsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsList>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
@@ -834,11 +920,13 @@ export function useServicesAddOnsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsList>>, TError>
+} {
   const queryOptions = getServicesAddOnsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -939,6 +1027,7 @@ export const getServicesAddOnsRetrieveUrl = (id: number) => {
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export const servicesAddOnsRetrieve = async (
   id: number,
@@ -951,7 +1040,12 @@ export const servicesAddOnsRetrieve = async (
 }
 
 export const getServicesAddOnsRetrieveQueryKey = (id: number) => {
-  return [`/api/services/add-ons/${id}/`] as const
+  const queryKey = [`/api/services/add-ons/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesAddOnsRetrieveQueryOptions = <
@@ -979,7 +1073,7 @@ export const getServicesAddOnsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError>
   }
 }
 
@@ -991,6 +1085,7 @@ export type ServicesAddOnsRetrieveQueryError = ErrorType<unknown>
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export function useServicesAddOnsRetrieve<
   TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
@@ -1012,10 +1107,13 @@ export function useServicesAddOnsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export function useServicesAddOnsRetrieve<
   TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
@@ -1037,10 +1135,13 @@ export function useServicesAddOnsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export function useServicesAddOnsRetrieve<
   TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
@@ -1054,10 +1155,13 @@ export function useServicesAddOnsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export function useServicesAddOnsRetrieve<
   TData = Awaited<ReturnType<typeof servicesAddOnsRetrieve>>,
@@ -1071,11 +1175,13 @@ export function useServicesAddOnsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError>
+} {
   const queryOptions = getServicesAddOnsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1088,6 +1194,7 @@ export const getServicesAddOnsPartialUpdateUrl = (id: number) => {
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export const servicesAddOnsPartialUpdate = async (
   id: number,
@@ -1147,6 +1254,7 @@ export type ServicesAddOnsPartialUpdateMutationResult = NonNullable<
 export type ServicesAddOnsPartialUpdateMutationBody = PatchedAddOnRequest | undefined
 export type ServicesAddOnsPartialUpdateMutationError = ErrorType<unknown>
 export type ServicesAddOnsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this add-on. */
   id: number
   data?: PatchedAddOnRequest
 }
@@ -1181,6 +1289,7 @@ export const getServicesAddOnsHistoryListUrl = (id: number) => {
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export const servicesAddOnsHistoryList = async (
   id: number,
@@ -1193,7 +1302,12 @@ export const servicesAddOnsHistoryList = async (
 }
 
 export const getServicesAddOnsHistoryListQueryKey = (id: number) => {
-  return [`/api/services/add-ons/${id}/history/`] as const
+  const queryKey = [`/api/services/add-ons/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesAddOnsHistoryListQueryOptions = <
@@ -1222,7 +1336,7 @@ export const getServicesAddOnsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError>
   }
 }
 
@@ -1234,6 +1348,7 @@ export type ServicesAddOnsHistoryListQueryError = ErrorType<unknown>
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export function useServicesAddOnsHistoryList<
   TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
@@ -1255,10 +1370,13 @@ export function useServicesAddOnsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export function useServicesAddOnsHistoryList<
   TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
@@ -1280,10 +1398,13 @@ export function useServicesAddOnsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export function useServicesAddOnsHistoryList<
   TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
@@ -1297,10 +1418,13 @@ export function useServicesAddOnsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError>
+}
 /**
  * The "Dodatki" tab of Usługi, archived ones too. A change does not touch visits already
  * booked: they keep the name, the price and the minutes.
+ * @param id A unique integer value identifying this add-on.
  */
 export function useServicesAddOnsHistoryList<
   TData = Awaited<ReturnType<typeof servicesAddOnsHistoryList>>,
@@ -1314,11 +1438,13 @@ export function useServicesAddOnsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError>
+} {
   const queryOptions = getServicesAddOnsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesAddOnsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1330,6 +1456,7 @@ export const getServicesAddOnsMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ * @param id A unique integer value identifying this add-on.
  */
 export const servicesAddOnsMoveCreate = async (
   id: number,
@@ -1387,7 +1514,11 @@ export type ServicesAddOnsMoveCreateMutationResult = NonNullable<
 >
 export type ServicesAddOnsMoveCreateMutationBody = MoveRequest
 export type ServicesAddOnsMoveCreateMutationError = ErrorType<unknown>
-export type ServicesAddOnsMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type ServicesAddOnsMoveCreateMutationVariables = {
+  /** A unique integer value identifying this add-on. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useServicesAddOnsMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -1516,7 +1647,12 @@ export const servicesCategoriesList = async (
 }
 
 export const getServicesCategoriesListQueryKey = () => {
-  return [`/api/services/categories/`] as const
+  const queryKey = [`/api/services/categories/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesCategoriesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesCategoriesListQueryOptions = <
@@ -1539,7 +1675,7 @@ export const getServicesCategoriesListQueryOptions = <
     Awaited<ReturnType<typeof servicesCategoriesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesList>>, TError> }
 }
 
 export type ServicesCategoriesListQueryResult = NonNullable<
@@ -1567,7 +1703,9 @@ export function useServicesCategoriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesList>>, TError>
+}
 /** Categories with their services, in the order people set. Archived, never deleted. */
 export function useServicesCategoriesList<
   TData = Awaited<ReturnType<typeof servicesCategoriesList>>,
@@ -1588,7 +1726,9 @@ export function useServicesCategoriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesList>>, TError>
+}
 /** Categories with their services, in the order people set. Archived, never deleted. */
 export function useServicesCategoriesList<
   TData = Awaited<ReturnType<typeof servicesCategoriesList>>,
@@ -1601,7 +1741,9 @@ export function useServicesCategoriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesList>>, TError>
+}
 /** Categories with their services, in the order people set. Archived, never deleted. */
 export function useServicesCategoriesList<
   TData = Awaited<ReturnType<typeof servicesCategoriesList>>,
@@ -1614,11 +1756,13 @@ export function useServicesCategoriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesList>>, TError>
+} {
   const queryOptions = getServicesCategoriesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1714,6 +1858,7 @@ export const getServicesCategoriesRetrieveUrl = (id: number) => {
 
 /**
  * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
  */
 export const servicesCategoriesRetrieve = async (
   id: number,
@@ -1726,7 +1871,12 @@ export const servicesCategoriesRetrieve = async (
 }
 
 export const getServicesCategoriesRetrieveQueryKey = (id: number) => {
-  return [`/api/services/categories/${id}/`] as const
+  const queryKey = [`/api/services/categories/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesCategoriesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesCategoriesRetrieveQueryOptions = <
@@ -1755,7 +1905,7 @@ export const getServicesCategoriesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof servicesCategoriesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesRetrieve>>, TError>
   }
 }
 
@@ -1764,7 +1914,10 @@ export type ServicesCategoriesRetrieveQueryResult = NonNullable<
 >
 export type ServicesCategoriesRetrieveQueryError = ErrorType<unknown>
 
-/** Categories with their services, in the order people set. Archived, never deleted. */
+/**
+ * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
+ */
 export function useServicesCategoriesRetrieve<
   TData = Awaited<ReturnType<typeof servicesCategoriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1785,8 +1938,13 @@ export function useServicesCategoriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Categories with their services, in the order people set. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesRetrieve>>, TError>
+}
+/**
+ * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
+ */
 export function useServicesCategoriesRetrieve<
   TData = Awaited<ReturnType<typeof servicesCategoriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1807,8 +1965,13 @@ export function useServicesCategoriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Categories with their services, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesRetrieve>>, TError>
+}
+/**
+ * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
+ */
 export function useServicesCategoriesRetrieve<
   TData = Awaited<ReturnType<typeof servicesCategoriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1821,8 +1984,13 @@ export function useServicesCategoriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Categories with their services, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesRetrieve>>, TError>
+}
+/**
+ * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
+ */
 export function useServicesCategoriesRetrieve<
   TData = Awaited<ReturnType<typeof servicesCategoriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1835,11 +2003,13 @@ export function useServicesCategoriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesRetrieve>>, TError>
+} {
   const queryOptions = getServicesCategoriesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1851,6 +2021,7 @@ export const getServicesCategoriesPartialUpdateUrl = (id: number) => {
 
 /**
  * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
  */
 export const servicesCategoriesPartialUpdate = async (
   id: number,
@@ -1910,6 +2081,7 @@ export type ServicesCategoriesPartialUpdateMutationResult = NonNullable<
 export type ServicesCategoriesPartialUpdateMutationBody = PatchedServiceCategoryRequest | undefined
 export type ServicesCategoriesPartialUpdateMutationError = ErrorType<unknown>
 export type ServicesCategoriesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this service category. */
   id: number
   data?: PatchedServiceCategoryRequest
 }
@@ -1941,6 +2113,7 @@ export const getServicesCategoriesArchiveCreateUrl = (id: number) => {
 /**
  * Archives the category with its active services, or moves them to another category
  * first (to its end, in their order).
+ * @param id A unique integer value identifying this service category.
  */
 export const servicesCategoriesArchiveCreate = async (
   id: number,
@@ -2000,6 +2173,7 @@ export type ServicesCategoriesArchiveCreateMutationResult = NonNullable<
 export type ServicesCategoriesArchiveCreateMutationBody = CategoryArchiveRequest
 export type ServicesCategoriesArchiveCreateMutationError = ErrorType<unknown>
 export type ServicesCategoriesArchiveCreateMutationVariables = {
+  /** A unique integer value identifying this service category. */
   id: number
   data: CategoryArchiveRequest
 }
@@ -2033,6 +2207,7 @@ export const getServicesCategoriesHistoryListUrl = (id: number) => {
 
 /**
  * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
  */
 export const servicesCategoriesHistoryList = async (
   id: number,
@@ -2045,7 +2220,12 @@ export const servicesCategoriesHistoryList = async (
 }
 
 export const getServicesCategoriesHistoryListQueryKey = (id: number) => {
-  return [`/api/services/categories/${id}/history/`] as const
+  const queryKey = [`/api/services/categories/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof servicesCategoriesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getServicesCategoriesHistoryListQueryOptions = <
@@ -2074,7 +2254,7 @@ export const getServicesCategoriesHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof servicesCategoriesHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesHistoryList>>, TError>
   }
 }
 
@@ -2083,7 +2263,10 @@ export type ServicesCategoriesHistoryListQueryResult = NonNullable<
 >
 export type ServicesCategoriesHistoryListQueryError = ErrorType<unknown>
 
-/** Categories with their services, in the order people set. Archived, never deleted. */
+/**
+ * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
+ */
 export function useServicesCategoriesHistoryList<
   TData = Awaited<ReturnType<typeof servicesCategoriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2104,8 +2287,13 @@ export function useServicesCategoriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Categories with their services, in the order people set. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesHistoryList>>, TError>
+}
+/**
+ * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
+ */
 export function useServicesCategoriesHistoryList<
   TData = Awaited<ReturnType<typeof servicesCategoriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2126,8 +2314,13 @@ export function useServicesCategoriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Categories with their services, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesHistoryList>>, TError>
+}
+/**
+ * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
+ */
 export function useServicesCategoriesHistoryList<
   TData = Awaited<ReturnType<typeof servicesCategoriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2140,8 +2333,13 @@ export function useServicesCategoriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Categories with their services, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesHistoryList>>, TError>
+}
+/**
+ * Categories with their services, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this service category.
+ */
 export function useServicesCategoriesHistoryList<
   TData = Awaited<ReturnType<typeof servicesCategoriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2154,11 +2352,13 @@ export function useServicesCategoriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesHistoryList>>, TError>
+} {
   const queryOptions = getServicesCategoriesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof servicesCategoriesHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2170,6 +2370,7 @@ export const getServicesCategoriesMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ * @param id A unique integer value identifying this service category.
  */
 export const servicesCategoriesMoveCreate = async (
   id: number,
@@ -2228,7 +2429,11 @@ export type ServicesCategoriesMoveCreateMutationResult = NonNullable<
 >
 export type ServicesCategoriesMoveCreateMutationBody = MoveRequest
 export type ServicesCategoriesMoveCreateMutationError = ErrorType<unknown>
-export type ServicesCategoriesMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type ServicesCategoriesMoveCreateMutationVariables = {
+  /** A unique integer value identifying this service category. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useServicesCategoriesMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(

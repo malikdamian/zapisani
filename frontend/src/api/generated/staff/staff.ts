@@ -118,7 +118,12 @@ export const staffCommissionRatesList = async (
 }
 
 export const getStaffCommissionRatesListQueryKey = (params?: StaffCommissionRatesListParams) => {
-  return [`/api/staff/commission-rates/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/staff/commission-rates/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof staffCommissionRatesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStaffCommissionRatesListQueryOptions = <
@@ -145,7 +150,7 @@ export const getStaffCommissionRatesListQueryOptions = <
     Awaited<ReturnType<typeof staffCommissionRatesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffCommissionRatesList>>, TError> }
 }
 
 export type StaffCommissionRatesListQueryResult = NonNullable<
@@ -177,7 +182,9 @@ export function useStaffCommissionRatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffCommissionRatesList>>, TError>
+}
 /**
  * Every rate row of the people, by person, target and date. Rows are added from a date and
  * never removed, so the past keeps its rates.
@@ -202,7 +209,9 @@ export function useStaffCommissionRatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffCommissionRatesList>>, TError>
+}
 /**
  * Every rate row of the people, by person, target and date. Rows are added from a date and
  * never removed, so the past keeps its rates.
@@ -219,7 +228,9 @@ export function useStaffCommissionRatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffCommissionRatesList>>, TError>
+}
 /**
  * Every rate row of the people, by person, target and date. Rows are added from a date and
  * never removed, so the past keeps its rates.
@@ -236,11 +247,13 @@ export function useStaffCommissionRatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffCommissionRatesList>>, TError>
+} {
   const queryOptions = getStaffCommissionRatesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffCommissionRatesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -352,7 +365,12 @@ export const staffMembersList = async (
 }
 
 export const getStaffMembersListQueryKey = () => {
-  return [`/api/staff/members/`] as const
+  const queryKey = [`/api/staff/members/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof staffMembersList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStaffMembersListQueryOptions = <
@@ -373,7 +391,7 @@ export const getStaffMembersListQueryOptions = <
     Awaited<ReturnType<typeof staffMembersList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersList>>, TError> }
 }
 
 export type StaffMembersListQueryResult = NonNullable<Awaited<ReturnType<typeof staffMembersList>>>
@@ -397,7 +415,9 @@ export function useStaffMembersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersList>>, TError>
+}
 /** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
 export function useStaffMembersList<
   TData = Awaited<ReturnType<typeof staffMembersList>>,
@@ -416,7 +436,9 @@ export function useStaffMembersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersList>>, TError>
+}
 /** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
 export function useStaffMembersList<
   TData = Awaited<ReturnType<typeof staffMembersList>>,
@@ -427,7 +449,9 @@ export function useStaffMembersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersList>>, TError>
+}
 /** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
 export function useStaffMembersList<
   TData = Awaited<ReturnType<typeof staffMembersList>>,
@@ -438,11 +462,13 @@ export function useStaffMembersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersList>>, TError>
+} {
   const queryOptions = getStaffMembersListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -538,6 +564,7 @@ export const getStaffMembersRetrieveUrl = (id: number) => {
 
 /**
  * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
  */
 export const staffMembersRetrieve = async (
   id: number,
@@ -550,7 +577,12 @@ export const staffMembersRetrieve = async (
 }
 
 export const getStaffMembersRetrieveQueryKey = (id: number) => {
-  return [`/api/staff/members/${id}/`] as const
+  const queryKey = [`/api/staff/members/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof staffMembersRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStaffMembersRetrieveQueryOptions = <
@@ -578,7 +610,7 @@ export const getStaffMembersRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof staffMembersRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersRetrieve>>, TError>
   }
 }
 
@@ -587,7 +619,10 @@ export type StaffMembersRetrieveQueryResult = NonNullable<
 >
 export type StaffMembersRetrieveQueryError = ErrorType<unknown>
 
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersRetrieve<
   TData = Awaited<ReturnType<typeof staffMembersRetrieve>>,
   TError = ErrorType<unknown>,
@@ -608,8 +643,13 @@ export function useStaffMembersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersRetrieve>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersRetrieve<
   TData = Awaited<ReturnType<typeof staffMembersRetrieve>>,
   TError = ErrorType<unknown>,
@@ -630,8 +670,13 @@ export function useStaffMembersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersRetrieve>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersRetrieve<
   TData = Awaited<ReturnType<typeof staffMembersRetrieve>>,
   TError = ErrorType<unknown>,
@@ -644,8 +689,13 @@ export function useStaffMembersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersRetrieve>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersRetrieve<
   TData = Awaited<ReturnType<typeof staffMembersRetrieve>>,
   TError = ErrorType<unknown>,
@@ -658,11 +708,13 @@ export function useStaffMembersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersRetrieve>>, TError>
+} {
   const queryOptions = getStaffMembersRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -674,6 +726,7 @@ export const getStaffMembersPartialUpdateUrl = (id: number) => {
 
 /**
  * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
  */
 export const staffMembersPartialUpdate = async (
   id: number,
@@ -732,6 +785,7 @@ export type StaffMembersPartialUpdateMutationResult = NonNullable<
 export type StaffMembersPartialUpdateMutationBody = PatchedStaffMemberRequest | undefined
 export type StaffMembersPartialUpdateMutationError = ErrorType<unknown>
 export type StaffMembersPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this staff member. */
   id: number
   data?: PatchedStaffMemberRequest
 }
@@ -762,6 +816,7 @@ export const getStaffMembersHistoryListUrl = (id: number) => {
 
 /**
  * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
  */
 export const staffMembersHistoryList = async (
   id: number,
@@ -774,7 +829,12 @@ export const staffMembersHistoryList = async (
 }
 
 export const getStaffMembersHistoryListQueryKey = (id: number) => {
-  return [`/api/staff/members/${id}/history/`] as const
+  const queryKey = [`/api/staff/members/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof staffMembersHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStaffMembersHistoryListQueryOptions = <
@@ -803,7 +863,7 @@ export const getStaffMembersHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof staffMembersHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersHistoryList>>, TError>
   }
 }
 
@@ -812,7 +872,10 @@ export type StaffMembersHistoryListQueryResult = NonNullable<
 >
 export type StaffMembersHistoryListQueryError = ErrorType<unknown>
 
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersHistoryList<
   TData = Awaited<ReturnType<typeof staffMembersHistoryList>>,
   TError = ErrorType<unknown>,
@@ -833,8 +896,13 @@ export function useStaffMembersHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersHistoryList>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersHistoryList<
   TData = Awaited<ReturnType<typeof staffMembersHistoryList>>,
   TError = ErrorType<unknown>,
@@ -855,8 +923,13 @@ export function useStaffMembersHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersHistoryList>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersHistoryList<
   TData = Awaited<ReturnType<typeof staffMembersHistoryList>>,
   TError = ErrorType<unknown>,
@@ -869,8 +942,13 @@ export function useStaffMembersHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersHistoryList>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersHistoryList<
   TData = Awaited<ReturnType<typeof staffMembersHistoryList>>,
   TError = ErrorType<unknown>,
@@ -883,11 +961,13 @@ export function useStaffMembersHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersHistoryList>>, TError>
+} {
   const queryOptions = getStaffMembersHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -899,6 +979,7 @@ export const getStaffMembersMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the person up or down in the calendar order.
+ * @param id A unique integer value identifying this staff member.
  */
 export const staffMembersMoveCreate = async (
   id: number,
@@ -956,7 +1037,11 @@ export type StaffMembersMoveCreateMutationResult = NonNullable<
 >
 export type StaffMembersMoveCreateMutationBody = MoveRequest
 export type StaffMembersMoveCreateMutationError = ErrorType<unknown>
-export type StaffMembersMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type StaffMembersMoveCreateMutationVariables = {
+  /** A unique integer value identifying this staff member. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the person up or down in the calendar order. */
 export const useStaffMembersMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -984,6 +1069,7 @@ export const getStaffMembersPhotoRetrieveUrl = (id: number) => {
 
 /**
  * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
  */
 export const staffMembersPhotoRetrieve = async (
   id: number,
@@ -996,7 +1082,12 @@ export const staffMembersPhotoRetrieve = async (
 }
 
 export const getStaffMembersPhotoRetrieveQueryKey = (id: number) => {
-  return [`/api/staff/members/${id}/photo/`] as const
+  const queryKey = [`/api/staff/members/${id}/photo/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getStaffMembersPhotoRetrieveQueryOptions = <
@@ -1025,7 +1116,7 @@ export const getStaffMembersPhotoRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError>
   }
 }
 
@@ -1034,7 +1125,10 @@ export type StaffMembersPhotoRetrieveQueryResult = NonNullable<
 >
 export type StaffMembersPhotoRetrieveQueryError = ErrorType<unknown>
 
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersPhotoRetrieve<
   TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1055,8 +1149,13 @@ export function useStaffMembersPhotoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersPhotoRetrieve<
   TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1077,8 +1176,13 @@ export function useStaffMembersPhotoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersPhotoRetrieve<
   TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1091,8 +1195,13 @@ export function useStaffMembersPhotoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``PATCH`` with ``is_active`` deactivates or reactivates a person. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError>
+}
+/**
+ * ``PATCH`` with ``is_active`` deactivates or reactivates a person.
+ * @param id A unique integer value identifying this staff member.
+ */
 export function useStaffMembersPhotoRetrieve<
   TData = Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1105,11 +1214,13 @@ export function useStaffMembersPhotoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError>
+} {
   const queryOptions = getStaffMembersPhotoRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffMembersPhotoRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1121,6 +1232,7 @@ export const getStaffMembersPhotoCreateUrl = (id: number) => {
 
 /**
  * Adds or replaces the photo clients see on the public page.
+ * @param id A unique integer value identifying this staff member.
  */
 export const staffMembersPhotoCreate = async (
   id: number,
@@ -1180,7 +1292,11 @@ export type StaffMembersPhotoCreateMutationResult = NonNullable<
 >
 export type StaffMembersPhotoCreateMutationBody = StaffPhotoRequest
 export type StaffMembersPhotoCreateMutationError = ErrorType<unknown>
-export type StaffMembersPhotoCreateMutationVariables = { id: number; data: StaffPhotoRequest }
+export type StaffMembersPhotoCreateMutationVariables = {
+  /** A unique integer value identifying this staff member. */
+  id: number
+  data: StaffPhotoRequest
+}
 
 /** Adds or replaces the photo clients see on the public page. */
 export const useStaffMembersPhotoCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -1208,6 +1324,7 @@ export const getStaffMembersPhotoDestroyUrl = (id: number) => {
 
 /**
  * The public page goes back to the person's initial.
+ * @param id A unique integer value identifying this staff member.
  */
 export const staffMembersPhotoDestroy = async (
   id: number,
@@ -1262,7 +1379,10 @@ export type StaffMembersPhotoDestroyMutationResult = NonNullable<
 >
 
 export type StaffMembersPhotoDestroyMutationError = ErrorType<unknown>
-export type StaffMembersPhotoDestroyMutationVariables = { id: number }
+export type StaffMembersPhotoDestroyMutationVariables = {
+  /** A unique integer value identifying this staff member. */
+  id: number
+}
 
 /** The public page goes back to the person's initial. */
 export const useStaffMembersPhotoDestroy = <TError = ErrorType<unknown>, TContext = unknown>(

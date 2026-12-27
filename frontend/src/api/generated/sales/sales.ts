@@ -120,7 +120,12 @@ export const salesList = async (
 }
 
 export const getSalesListQueryKey = (params?: SalesListParams) => {
-  return [`/api/sales/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/sales/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof salesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSalesListQueryOptions = <
@@ -144,7 +149,7 @@ export const getSalesListQueryOptions = <
     Awaited<ReturnType<typeof salesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesList>>, TError> }
 }
 
 export type SalesListQueryResult = NonNullable<Awaited<ReturnType<typeof salesList>>>
@@ -169,7 +174,9 @@ export function useSalesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesList>>, TError>
+}
 /** Sales, newest first. Never edited or deleted: a wrong one is voided and saved again. */
 export function useSalesList<
   TData = Awaited<ReturnType<typeof salesList>>,
@@ -189,7 +196,9 @@ export function useSalesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesList>>, TError>
+}
 /** Sales, newest first. Never edited or deleted: a wrong one is voided and saved again. */
 export function useSalesList<
   TData = Awaited<ReturnType<typeof salesList>>,
@@ -201,7 +210,9 @@ export function useSalesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesList>>, TError>
+}
 /** Sales, newest first. Never edited or deleted: a wrong one is voided and saved again. */
 export function useSalesList<
   TData = Awaited<ReturnType<typeof salesList>>,
@@ -213,11 +224,13 @@ export function useSalesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesList>>, TError>
+} {
   const queryOptions = getSalesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -319,6 +332,7 @@ export const getSalesRetrieveUrl = (id: number) => {
 
 /**
  * Sales, newest first. Never edited or deleted: a wrong one is voided and saved again.
+ * @param id A unique integer value identifying this sale.
  */
 export const salesRetrieve = async (
   id: number,
@@ -331,7 +345,12 @@ export const salesRetrieve = async (
 }
 
 export const getSalesRetrieveQueryKey = (id: number) => {
-  return [`/api/sales/${id}/`] as const
+  const queryKey = [`/api/sales/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof salesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSalesRetrieveQueryOptions = <
@@ -357,14 +376,17 @@ export const getSalesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof salesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesRetrieve>>, TError>
   }
 }
 
 export type SalesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof salesRetrieve>>>
 export type SalesRetrieveQueryError = ErrorType<unknown>
 
-/** Sales, newest first. Never edited or deleted: a wrong one is voided and saved again. */
+/**
+ * Sales, newest first. Never edited or deleted: a wrong one is voided and saved again.
+ * @param id A unique integer value identifying this sale.
+ */
 export function useSalesRetrieve<
   TData = Awaited<ReturnType<typeof salesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -383,8 +405,13 @@ export function useSalesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Sales, newest first. Never edited or deleted: a wrong one is voided and saved again. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesRetrieve>>, TError>
+}
+/**
+ * Sales, newest first. Never edited or deleted: a wrong one is voided and saved again.
+ * @param id A unique integer value identifying this sale.
+ */
 export function useSalesRetrieve<
   TData = Awaited<ReturnType<typeof salesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -403,8 +430,13 @@ export function useSalesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Sales, newest first. Never edited or deleted: a wrong one is voided and saved again. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesRetrieve>>, TError>
+}
+/**
+ * Sales, newest first. Never edited or deleted: a wrong one is voided and saved again.
+ * @param id A unique integer value identifying this sale.
+ */
 export function useSalesRetrieve<
   TData = Awaited<ReturnType<typeof salesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -415,8 +447,13 @@ export function useSalesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Sales, newest first. Never edited or deleted: a wrong one is voided and saved again. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesRetrieve>>, TError>
+}
+/**
+ * Sales, newest first. Never edited or deleted: a wrong one is voided and saved again.
+ * @param id A unique integer value identifying this sale.
+ */
 export function useSalesRetrieve<
   TData = Awaited<ReturnType<typeof salesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -427,11 +464,13 @@ export function useSalesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesRetrieve>>, TError>
+} {
   const queryOptions = getSalesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -443,6 +482,7 @@ export const getSalesVoidCreateUrl = (id: number) => {
 
 /**
  * Voids the sale: its revenue entries are archived and its visit is open again.
+ * @param id A unique integer value identifying this sale.
  */
 export const salesVoidCreate = async (
   id: number,
@@ -498,7 +538,11 @@ export const getSalesVoidCreateMutationOptions = <
 export type SalesVoidCreateMutationResult = NonNullable<Awaited<ReturnType<typeof salesVoidCreate>>>
 export type SalesVoidCreateMutationBody = VoidRequest
 export type SalesVoidCreateMutationError = ErrorType<unknown>
-export type SalesVoidCreateMutationVariables = { id: number; data: VoidRequest }
+export type SalesVoidCreateMutationVariables = {
+  /** A unique integer value identifying this sale. */
+  id: number
+  data: VoidRequest
+}
 
 /** Voids the sale: its revenue entries are archived and its visit is open again. */
 export const useSalesVoidCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -724,7 +768,12 @@ export const salesDraftRetrieve = async (
 }
 
 export const getSalesDraftRetrieveQueryKey = (params?: SalesDraftRetrieveParams) => {
-  return [`/api/sales/draft/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/sales/draft/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof salesDraftRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSalesDraftRetrieveQueryOptions = <
@@ -748,7 +797,7 @@ export const getSalesDraftRetrieveQueryOptions = <
     Awaited<ReturnType<typeof salesDraftRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesDraftRetrieve>>, TError> }
 }
 
 export type SalesDraftRetrieveQueryResult = NonNullable<
@@ -775,7 +824,9 @@ export function useSalesDraftRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesDraftRetrieve>>, TError>
+}
 /** What the checkout of a visit starts with: its services and the client's discounts. */
 export function useSalesDraftRetrieve<
   TData = Awaited<ReturnType<typeof salesDraftRetrieve>>,
@@ -797,7 +848,9 @@ export function useSalesDraftRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesDraftRetrieve>>, TError>
+}
 /** What the checkout of a visit starts with: its services and the client's discounts. */
 export function useSalesDraftRetrieve<
   TData = Awaited<ReturnType<typeof salesDraftRetrieve>>,
@@ -809,7 +862,9 @@ export function useSalesDraftRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesDraftRetrieve>>, TError>
+}
 /** What the checkout of a visit starts with: its services and the client's discounts. */
 export function useSalesDraftRetrieve<
   TData = Awaited<ReturnType<typeof salesDraftRetrieve>>,
@@ -821,11 +876,13 @@ export function useSalesDraftRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesDraftRetrieve>>, TError>
+} {
   const queryOptions = getSalesDraftRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesDraftRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -848,7 +905,12 @@ export const salesSettingsRetrieve = async (
 }
 
 export const getSalesSettingsRetrieveQueryKey = () => {
-  return [`/api/sales/settings/`] as const
+  const queryKey = [`/api/sales/settings/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof salesSettingsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSalesSettingsRetrieveQueryOptions = <
@@ -869,7 +931,7 @@ export const getSalesSettingsRetrieveQueryOptions = <
     Awaited<ReturnType<typeof salesSettingsRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesSettingsRetrieve>>, TError> }
 }
 
 export type SalesSettingsRetrieveQueryResult = NonNullable<
@@ -897,7 +959,9 @@ export function useSalesSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesSettingsRetrieve>>, TError>
+}
 /** The salon's checkout settings; everyone reads them, ``manage_settings`` changes. */
 export function useSalesSettingsRetrieve<
   TData = Awaited<ReturnType<typeof salesSettingsRetrieve>>,
@@ -918,7 +982,9 @@ export function useSalesSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesSettingsRetrieve>>, TError>
+}
 /** The salon's checkout settings; everyone reads them, ``manage_settings`` changes. */
 export function useSalesSettingsRetrieve<
   TData = Awaited<ReturnType<typeof salesSettingsRetrieve>>,
@@ -931,7 +997,9 @@ export function useSalesSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesSettingsRetrieve>>, TError>
+}
 /** The salon's checkout settings; everyone reads them, ``manage_settings`` changes. */
 export function useSalesSettingsRetrieve<
   TData = Awaited<ReturnType<typeof salesSettingsRetrieve>>,
@@ -944,11 +1012,13 @@ export function useSalesSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesSettingsRetrieve>>, TError>
+} {
   const queryOptions = getSalesSettingsRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesSettingsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1069,7 +1139,12 @@ export const salesToCloseList = async (
 }
 
 export const getSalesToCloseListQueryKey = (params?: SalesToCloseListParams) => {
-  return [`/api/sales/to-close/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/sales/to-close/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof salesToCloseList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSalesToCloseListQueryOptions = <
@@ -1093,7 +1168,7 @@ export const getSalesToCloseListQueryOptions = <
     Awaited<ReturnType<typeof salesToCloseList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesToCloseList>>, TError> }
 }
 
 export type SalesToCloseListQueryResult = NonNullable<Awaited<ReturnType<typeof salesToCloseList>>>
@@ -1118,7 +1193,9 @@ export function useSalesToCloseList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesToCloseList>>, TError>
+}
 /** Do rozliczenia: past visits still scheduled or confirmed, oldest first. */
 export function useSalesToCloseList<
   TData = Awaited<ReturnType<typeof salesToCloseList>>,
@@ -1138,7 +1215,9 @@ export function useSalesToCloseList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesToCloseList>>, TError>
+}
 /** Do rozliczenia: past visits still scheduled or confirmed, oldest first. */
 export function useSalesToCloseList<
   TData = Awaited<ReturnType<typeof salesToCloseList>>,
@@ -1150,7 +1229,9 @@ export function useSalesToCloseList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesToCloseList>>, TError>
+}
 /** Do rozliczenia: past visits still scheduled or confirmed, oldest first. */
 export function useSalesToCloseList<
   TData = Awaited<ReturnType<typeof salesToCloseList>>,
@@ -1162,11 +1243,13 @@ export function useSalesToCloseList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesToCloseList>>, TError>
+} {
   const queryOptions = getSalesToCloseListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof salesToCloseList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

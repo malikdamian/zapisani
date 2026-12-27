@@ -99,7 +99,12 @@ export const formTemplatesList = async (
 }
 
 export const getFormTemplatesListQueryKey = () => {
-  return [`/api/form-templates/`] as const
+  const queryKey = [`/api/form-templates/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof formTemplatesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFormTemplatesListQueryOptions = <
@@ -120,7 +125,7 @@ export const getFormTemplatesListQueryOptions = <
     Awaited<ReturnType<typeof formTemplatesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesList>>, TError> }
 }
 
 export type FormTemplatesListQueryResult = NonNullable<
@@ -146,7 +151,9 @@ export function useFormTemplatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesList>>, TError>
+}
 /** Forms of every kind, archived ones too, each with the version in use and the draft. */
 export function useFormTemplatesList<
   TData = Awaited<ReturnType<typeof formTemplatesList>>,
@@ -165,7 +172,9 @@ export function useFormTemplatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesList>>, TError>
+}
 /** Forms of every kind, archived ones too, each with the version in use and the draft. */
 export function useFormTemplatesList<
   TData = Awaited<ReturnType<typeof formTemplatesList>>,
@@ -176,7 +185,9 @@ export function useFormTemplatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesList>>, TError>
+}
 /** Forms of every kind, archived ones too, each with the version in use and the draft. */
 export function useFormTemplatesList<
   TData = Awaited<ReturnType<typeof formTemplatesList>>,
@@ -187,11 +198,13 @@ export function useFormTemplatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesList>>, TError>
+} {
   const queryOptions = getFormTemplatesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -287,6 +300,7 @@ export const getFormTemplatesRetrieveUrl = (id: number) => {
 
 /**
  * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
  */
 export const formTemplatesRetrieve = async (
   id: number,
@@ -299,7 +313,12 @@ export const formTemplatesRetrieve = async (
 }
 
 export const getFormTemplatesRetrieveQueryKey = (id: number) => {
-  return [`/api/form-templates/${id}/`] as const
+  const queryKey = [`/api/form-templates/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof formTemplatesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFormTemplatesRetrieveQueryOptions = <
@@ -327,7 +346,7 @@ export const getFormTemplatesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof formTemplatesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesRetrieve>>, TError>
   }
 }
 
@@ -336,7 +355,10 @@ export type FormTemplatesRetrieveQueryResult = NonNullable<
 >
 export type FormTemplatesRetrieveQueryError = ErrorType<unknown>
 
-/** Forms of every kind, archived ones too, each with the version in use and the draft. */
+/**
+ * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
+ */
 export function useFormTemplatesRetrieve<
   TData = Awaited<ReturnType<typeof formTemplatesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -357,8 +379,13 @@ export function useFormTemplatesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Forms of every kind, archived ones too, each with the version in use and the draft. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesRetrieve>>, TError>
+}
+/**
+ * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
+ */
 export function useFormTemplatesRetrieve<
   TData = Awaited<ReturnType<typeof formTemplatesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -379,8 +406,13 @@ export function useFormTemplatesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Forms of every kind, archived ones too, each with the version in use and the draft. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesRetrieve>>, TError>
+}
+/**
+ * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
+ */
 export function useFormTemplatesRetrieve<
   TData = Awaited<ReturnType<typeof formTemplatesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -393,8 +425,13 @@ export function useFormTemplatesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Forms of every kind, archived ones too, each with the version in use and the draft. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesRetrieve>>, TError>
+}
+/**
+ * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
+ */
 export function useFormTemplatesRetrieve<
   TData = Awaited<ReturnType<typeof formTemplatesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -407,11 +444,13 @@ export function useFormTemplatesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesRetrieve>>, TError>
+} {
   const queryOptions = getFormTemplatesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -423,6 +462,7 @@ export const getFormTemplatesPartialUpdateUrl = (id: number) => {
 
 /**
  * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
  */
 export const formTemplatesPartialUpdate = async (
   id: number,
@@ -482,6 +522,7 @@ export type FormTemplatesPartialUpdateMutationResult = NonNullable<
 export type FormTemplatesPartialUpdateMutationBody = PatchedFormTemplateRequest | undefined
 export type FormTemplatesPartialUpdateMutationError = ErrorType<unknown>
 export type FormTemplatesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this form template. */
   id: number
   data?: PatchedFormTemplateRequest
 }
@@ -512,6 +553,7 @@ export const getFormTemplatesHistoryListUrl = (id: number) => {
 
 /**
  * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
  */
 export const formTemplatesHistoryList = async (
   id: number,
@@ -524,7 +566,12 @@ export const formTemplatesHistoryList = async (
 }
 
 export const getFormTemplatesHistoryListQueryKey = (id: number) => {
-  return [`/api/form-templates/${id}/history/`] as const
+  const queryKey = [`/api/form-templates/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof formTemplatesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFormTemplatesHistoryListQueryOptions = <
@@ -553,7 +600,7 @@ export const getFormTemplatesHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof formTemplatesHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesHistoryList>>, TError>
   }
 }
 
@@ -562,7 +609,10 @@ export type FormTemplatesHistoryListQueryResult = NonNullable<
 >
 export type FormTemplatesHistoryListQueryError = ErrorType<unknown>
 
-/** Forms of every kind, archived ones too, each with the version in use and the draft. */
+/**
+ * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
+ */
 export function useFormTemplatesHistoryList<
   TData = Awaited<ReturnType<typeof formTemplatesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -583,8 +633,13 @@ export function useFormTemplatesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Forms of every kind, archived ones too, each with the version in use and the draft. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesHistoryList>>, TError>
+}
+/**
+ * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
+ */
 export function useFormTemplatesHistoryList<
   TData = Awaited<ReturnType<typeof formTemplatesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -605,8 +660,13 @@ export function useFormTemplatesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Forms of every kind, archived ones too, each with the version in use and the draft. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesHistoryList>>, TError>
+}
+/**
+ * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
+ */
 export function useFormTemplatesHistoryList<
   TData = Awaited<ReturnType<typeof formTemplatesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -619,8 +679,13 @@ export function useFormTemplatesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Forms of every kind, archived ones too, each with the version in use and the draft. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesHistoryList>>, TError>
+}
+/**
+ * Forms of every kind, archived ones too, each with the version in use and the draft.
+ * @param id A unique integer value identifying this form template.
+ */
 export function useFormTemplatesHistoryList<
   TData = Awaited<ReturnType<typeof formTemplatesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -633,11 +698,13 @@ export function useFormTemplatesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesHistoryList>>, TError>
+} {
   const queryOptions = getFormTemplatesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof formTemplatesHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -649,6 +716,7 @@ export const getFormTemplatesPublishCreateUrl = (id: number) => {
 
 /**
  * Approves the draft: it becomes the next version, used from now on.
+ * @param id A unique integer value identifying this form template.
  */
 export const formTemplatesPublishCreate = async (
   id: number,
@@ -704,7 +772,10 @@ export type FormTemplatesPublishCreateMutationResult = NonNullable<
 >
 
 export type FormTemplatesPublishCreateMutationError = ErrorType<unknown>
-export type FormTemplatesPublishCreateMutationVariables = { id: number }
+export type FormTemplatesPublishCreateMutationVariables = {
+  /** A unique integer value identifying this form template. */
+  id: number
+}
 
 /** Approves the draft: it becomes the next version, used from now on. */
 export const useFormTemplatesPublishCreate = <TError = ErrorType<unknown>, TContext = unknown>(

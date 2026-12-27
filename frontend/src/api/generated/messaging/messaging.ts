@@ -136,7 +136,12 @@ export const messagingCampaignsList = async (
 }
 
 export const getMessagingCampaignsListQueryKey = () => {
-  return [`/api/messaging/campaigns/`] as const
+  const queryKey = [`/api/messaging/campaigns/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingCampaignsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingCampaignsListQueryOptions = <
@@ -159,7 +164,7 @@ export const getMessagingCampaignsListQueryOptions = <
     Awaited<ReturnType<typeof messagingCampaignsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsList>>, TError> }
 }
 
 export type MessagingCampaignsListQueryResult = NonNullable<
@@ -187,7 +192,9 @@ export function useMessagingCampaignsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsList>>, TError>
+}
 /** SMS campaigns, newest first. Only a draft can be changed or deleted. */
 export function useMessagingCampaignsList<
   TData = Awaited<ReturnType<typeof messagingCampaignsList>>,
@@ -208,7 +215,9 @@ export function useMessagingCampaignsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsList>>, TError>
+}
 /** SMS campaigns, newest first. Only a draft can be changed or deleted. */
 export function useMessagingCampaignsList<
   TData = Awaited<ReturnType<typeof messagingCampaignsList>>,
@@ -221,7 +230,9 @@ export function useMessagingCampaignsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsList>>, TError>
+}
 /** SMS campaigns, newest first. Only a draft can be changed or deleted. */
 export function useMessagingCampaignsList<
   TData = Awaited<ReturnType<typeof messagingCampaignsList>>,
@@ -234,11 +245,13 @@ export function useMessagingCampaignsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsList>>, TError>
+} {
   const queryOptions = getMessagingCampaignsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -334,6 +347,7 @@ export const getMessagingCampaignsRetrieveUrl = (id: number) => {
 
 /**
  * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsRetrieve = async (
   id: number,
@@ -346,7 +360,12 @@ export const messagingCampaignsRetrieve = async (
 }
 
 export const getMessagingCampaignsRetrieveQueryKey = (id: number) => {
-  return [`/api/messaging/campaigns/${id}/`] as const
+  const queryKey = [`/api/messaging/campaigns/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingCampaignsRetrieveQueryOptions = <
@@ -375,7 +394,7 @@ export const getMessagingCampaignsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError>
   }
 }
 
@@ -384,7 +403,10 @@ export type MessagingCampaignsRetrieveQueryResult = NonNullable<
 >
 export type MessagingCampaignsRetrieveQueryError = ErrorType<unknown>
 
-/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsRetrieve<
   TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -405,8 +427,13 @@ export function useMessagingCampaignsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError>
+}
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsRetrieve<
   TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -427,8 +454,13 @@ export function useMessagingCampaignsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError>
+}
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsRetrieve<
   TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -441,8 +473,13 @@ export function useMessagingCampaignsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError>
+}
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsRetrieve<
   TData = Awaited<ReturnType<typeof messagingCampaignsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -455,11 +492,13 @@ export function useMessagingCampaignsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError>
+} {
   const queryOptions = getMessagingCampaignsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -471,6 +510,7 @@ export const getMessagingCampaignsPartialUpdateUrl = (id: number) => {
 
 /**
  * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsPartialUpdate = async (
   id: number,
@@ -530,6 +570,7 @@ export type MessagingCampaignsPartialUpdateMutationResult = NonNullable<
 export type MessagingCampaignsPartialUpdateMutationBody = PatchedCampaignRequest | undefined
 export type MessagingCampaignsPartialUpdateMutationError = ErrorType<unknown>
 export type MessagingCampaignsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this promotion. */
   id: number
   data?: PatchedCampaignRequest
 }
@@ -560,6 +601,7 @@ export const getMessagingCampaignsDestroyUrl = (id: number) => {
 
 /**
  * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsDestroy = async (
   id: number,
@@ -614,7 +656,10 @@ export type MessagingCampaignsDestroyMutationResult = NonNullable<
 >
 
 export type MessagingCampaignsDestroyMutationError = ErrorType<unknown>
-export type MessagingCampaignsDestroyMutationVariables = { id: number }
+export type MessagingCampaignsDestroyMutationVariables = {
+  /** A unique integer value identifying this promotion. */
+  id: number
+}
 
 /** SMS campaigns, newest first. Only a draft can be changed or deleted. */
 export const useMessagingCampaignsDestroy = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -643,6 +688,7 @@ export const getMessagingCampaignsConfirmCreateUrl = (id: number) => {
 /**
  * Creates one message per client, which the outbox sends. 409 with the new numbers when
  * the recipients are not as many as the person saw.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsConfirmCreate = async (
   id: number,
@@ -701,7 +747,11 @@ export type MessagingCampaignsConfirmCreateMutationResult = NonNullable<
 >
 export type MessagingCampaignsConfirmCreateMutationBody = ConfirmRequest
 export type MessagingCampaignsConfirmCreateMutationError = ErrorType<CampaignPreview>
-export type MessagingCampaignsConfirmCreateMutationVariables = { id: number; data: ConfirmRequest }
+export type MessagingCampaignsConfirmCreateMutationVariables = {
+  /** A unique integer value identifying this promotion. */
+  id: number
+  data: ConfirmRequest
+}
 
 /**
  * Creates one message per client, which the outbox sends. 409 with the new numbers when
@@ -735,6 +785,7 @@ export const getMessagingCampaignsHistoryListUrl = (id: number) => {
 
 /**
  * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsHistoryList = async (
   id: number,
@@ -747,7 +798,12 @@ export const messagingCampaignsHistoryList = async (
 }
 
 export const getMessagingCampaignsHistoryListQueryKey = (id: number) => {
-  return [`/api/messaging/campaigns/${id}/history/`] as const
+  const queryKey = [`/api/messaging/campaigns/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingCampaignsHistoryListQueryOptions = <
@@ -776,7 +832,7 @@ export const getMessagingCampaignsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError>
   }
 }
 
@@ -785,7 +841,10 @@ export type MessagingCampaignsHistoryListQueryResult = NonNullable<
 >
 export type MessagingCampaignsHistoryListQueryError = ErrorType<unknown>
 
-/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsHistoryList<
   TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -806,8 +865,13 @@ export function useMessagingCampaignsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError>
+}
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsHistoryList<
   TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -828,8 +892,13 @@ export function useMessagingCampaignsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError>
+}
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsHistoryList<
   TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -842,8 +911,13 @@ export function useMessagingCampaignsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** SMS campaigns, newest first. Only a draft can be changed or deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError>
+}
+/**
+ * SMS campaigns, newest first. Only a draft can be changed or deleted.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsHistoryList<
   TData = Awaited<ReturnType<typeof messagingCampaignsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -856,11 +930,13 @@ export function useMessagingCampaignsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError>
+} {
   const queryOptions = getMessagingCampaignsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -887,6 +963,7 @@ export const getMessagingCampaignsMessagesListUrl = (
 
 /**
  * What happened to the SMS of each client of a confirmed campaign, by name.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsMessagesList = async (
   id: number,
@@ -903,7 +980,15 @@ export const getMessagingCampaignsMessagesListQueryKey = (
   id: number,
   params?: MessagingCampaignsMessagesListParams,
 ) => {
-  return [`/api/messaging/campaigns/${id}/messages/`, ...(params ? [params] : [])] as const
+  const queryKey = [
+    `/api/messaging/campaigns/${id}/messages/`,
+    ...(params ? [params] : []),
+  ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingCampaignsMessagesListQueryOptions = <
@@ -936,7 +1021,9 @@ export const getMessagingCampaignsMessagesListQueryOptions = <
     Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError>
+  }
 }
 
 export type MessagingCampaignsMessagesListQueryResult = NonNullable<
@@ -944,7 +1031,10 @@ export type MessagingCampaignsMessagesListQueryResult = NonNullable<
 >
 export type MessagingCampaignsMessagesListQueryError = ErrorType<unknown>
 
-/** What happened to the SMS of each client of a confirmed campaign, by name. */
+/**
+ * What happened to the SMS of each client of a confirmed campaign, by name.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsMessagesList<
   TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
   TError = ErrorType<unknown>,
@@ -966,8 +1056,13 @@ export function useMessagingCampaignsMessagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** What happened to the SMS of each client of a confirmed campaign, by name. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError>
+}
+/**
+ * What happened to the SMS of each client of a confirmed campaign, by name.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsMessagesList<
   TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
   TError = ErrorType<unknown>,
@@ -989,8 +1084,13 @@ export function useMessagingCampaignsMessagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** What happened to the SMS of each client of a confirmed campaign, by name. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError>
+}
+/**
+ * What happened to the SMS of each client of a confirmed campaign, by name.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsMessagesList<
   TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
   TError = ErrorType<unknown>,
@@ -1004,8 +1104,13 @@ export function useMessagingCampaignsMessagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** What happened to the SMS of each client of a confirmed campaign, by name. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError>
+}
+/**
+ * What happened to the SMS of each client of a confirmed campaign, by name.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsMessagesList<
   TData = Awaited<ReturnType<typeof messagingCampaignsMessagesList>>,
   TError = ErrorType<unknown>,
@@ -1019,11 +1124,13 @@ export function useMessagingCampaignsMessagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError>
+} {
   const queryOptions = getMessagingCampaignsMessagesListQueryOptions(id, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsMessagesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1050,6 +1157,7 @@ export const getMessagingCampaignsRecipientsListUrl = (
 
 /**
  * The clients a draft is for, by name, each with the reason when she is left out.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsRecipientsList = async (
   id: number,
@@ -1069,7 +1177,15 @@ export const getMessagingCampaignsRecipientsListQueryKey = (
   id: number,
   params?: MessagingCampaignsRecipientsListParams,
 ) => {
-  return [`/api/messaging/campaigns/${id}/recipients/`, ...(params ? [params] : [])] as const
+  const queryKey = [
+    `/api/messaging/campaigns/${id}/recipients/`,
+    ...(params ? [params] : []),
+  ] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingCampaignsRecipientsListQueryOptions = <
@@ -1102,7 +1218,13 @@ export const getMessagingCampaignsRecipientsListQueryOptions = <
     Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+      TError
+    >
+  }
 }
 
 export type MessagingCampaignsRecipientsListQueryResult = NonNullable<
@@ -1110,7 +1232,10 @@ export type MessagingCampaignsRecipientsListQueryResult = NonNullable<
 >
 export type MessagingCampaignsRecipientsListQueryError = ErrorType<unknown>
 
-/** The clients a draft is for, by name, each with the reason when she is left out. */
+/**
+ * The clients a draft is for, by name, each with the reason when she is left out.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsRecipientsList<
   TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
   TError = ErrorType<unknown>,
@@ -1132,8 +1257,13 @@ export function useMessagingCampaignsRecipientsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The clients a draft is for, by name, each with the reason when she is left out. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError>
+}
+/**
+ * The clients a draft is for, by name, each with the reason when she is left out.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsRecipientsList<
   TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
   TError = ErrorType<unknown>,
@@ -1155,8 +1285,13 @@ export function useMessagingCampaignsRecipientsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The clients a draft is for, by name, each with the reason when she is left out. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError>
+}
+/**
+ * The clients a draft is for, by name, each with the reason when she is left out.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsRecipientsList<
   TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
   TError = ErrorType<unknown>,
@@ -1170,8 +1305,13 @@ export function useMessagingCampaignsRecipientsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The clients a draft is for, by name, each with the reason when she is left out. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError>
+}
+/**
+ * The clients a draft is for, by name, each with the reason when she is left out.
+ * @param id A unique integer value identifying this promotion.
+ */
 export function useMessagingCampaignsRecipientsList<
   TData = Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
   TError = ErrorType<unknown>,
@@ -1185,11 +1325,17 @@ export function useMessagingCampaignsRecipientsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>, TError>
+} {
   const queryOptions = getMessagingCampaignsRecipientsListQueryOptions(id, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof messagingCampaignsRecipientsList>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1201,6 +1347,7 @@ export const getMessagingCampaignsStopCreateUrl = (id: number) => {
 
 /**
  * Cancels the messages that have not gone yet; the sent ones stay.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsStopCreate = async (
   id: number,
@@ -1256,7 +1403,10 @@ export type MessagingCampaignsStopCreateMutationResult = NonNullable<
 >
 
 export type MessagingCampaignsStopCreateMutationError = ErrorType<unknown>
-export type MessagingCampaignsStopCreateMutationVariables = { id: number }
+export type MessagingCampaignsStopCreateMutationVariables = {
+  /** A unique integer value identifying this promotion. */
+  id: number
+}
 
 /** Cancels the messages that have not gone yet; the sent ones stay. */
 export const useMessagingCampaignsStopCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -1284,6 +1434,7 @@ export const getMessagingCampaignsTestCreateUrl = (id: number) => {
 
 /**
  * Sends the text to one number, now, marked as a test. It is not in the results.
+ * @param id A unique integer value identifying this promotion.
  */
 export const messagingCampaignsTestCreate = async (
   id: number,
@@ -1343,6 +1494,7 @@ export type MessagingCampaignsTestCreateMutationResult = NonNullable<
 export type MessagingCampaignsTestCreateMutationBody = CampaignTestRequest
 export type MessagingCampaignsTestCreateMutationError = ErrorType<unknown>
 export type MessagingCampaignsTestCreateMutationVariables = {
+  /** A unique integer value identifying this promotion. */
   id: number
   data: CampaignTestRequest
 }
@@ -1469,7 +1621,12 @@ export const messagingCareSetsList = async (
 }
 
 export const getMessagingCareSetsListQueryKey = () => {
-  return [`/api/messaging/care-sets/`] as const
+  const queryKey = [`/api/messaging/care-sets/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingCareSetsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingCareSetsListQueryOptions = <
@@ -1490,7 +1647,7 @@ export const getMessagingCareSetsListQueryOptions = <
     Awaited<ReturnType<typeof messagingCareSetsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsList>>, TError> }
 }
 
 export type MessagingCareSetsListQueryResult = NonNullable<
@@ -1518,7 +1675,9 @@ export function useMessagingCareSetsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsList>>, TError>
+}
 /** The salon's advice for its treatments, with the messages of every set. */
 export function useMessagingCareSetsList<
   TData = Awaited<ReturnType<typeof messagingCareSetsList>>,
@@ -1539,7 +1698,9 @@ export function useMessagingCareSetsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsList>>, TError>
+}
 /** The salon's advice for its treatments, with the messages of every set. */
 export function useMessagingCareSetsList<
   TData = Awaited<ReturnType<typeof messagingCareSetsList>>,
@@ -1552,7 +1713,9 @@ export function useMessagingCareSetsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsList>>, TError>
+}
 /** The salon's advice for its treatments, with the messages of every set. */
 export function useMessagingCareSetsList<
   TData = Awaited<ReturnType<typeof messagingCareSetsList>>,
@@ -1565,11 +1728,13 @@ export function useMessagingCareSetsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsList>>, TError>
+} {
   const queryOptions = getMessagingCareSetsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1665,6 +1830,7 @@ export const getMessagingCareSetsRetrieveUrl = (id: number) => {
 
 /**
  * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
  */
 export const messagingCareSetsRetrieve = async (
   id: number,
@@ -1677,7 +1843,12 @@ export const messagingCareSetsRetrieve = async (
 }
 
 export const getMessagingCareSetsRetrieveQueryKey = (id: number) => {
-  return [`/api/messaging/care-sets/${id}/`] as const
+  const queryKey = [`/api/messaging/care-sets/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingCareSetsRetrieveQueryOptions = <
@@ -1706,7 +1877,7 @@ export const getMessagingCareSetsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError>
   }
 }
 
@@ -1715,7 +1886,10 @@ export type MessagingCareSetsRetrieveQueryResult = NonNullable<
 >
 export type MessagingCareSetsRetrieveQueryError = ErrorType<unknown>
 
-/** The salon's advice for its treatments, with the messages of every set. */
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
+ */
 export function useMessagingCareSetsRetrieve<
   TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1736,8 +1910,13 @@ export function useMessagingCareSetsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The salon's advice for its treatments, with the messages of every set. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError>
+}
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
+ */
 export function useMessagingCareSetsRetrieve<
   TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1758,8 +1937,13 @@ export function useMessagingCareSetsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The salon's advice for its treatments, with the messages of every set. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError>
+}
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
+ */
 export function useMessagingCareSetsRetrieve<
   TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1772,8 +1956,13 @@ export function useMessagingCareSetsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The salon's advice for its treatments, with the messages of every set. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError>
+}
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
+ */
 export function useMessagingCareSetsRetrieve<
   TData = Awaited<ReturnType<typeof messagingCareSetsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1786,11 +1975,13 @@ export function useMessagingCareSetsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError>
+} {
   const queryOptions = getMessagingCareSetsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1802,6 +1993,7 @@ export const getMessagingCareSetsPartialUpdateUrl = (id: number) => {
 
 /**
  * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
  */
 export const messagingCareSetsPartialUpdate = async (
   id: number,
@@ -1861,6 +2053,7 @@ export type MessagingCareSetsPartialUpdateMutationResult = NonNullable<
 export type MessagingCareSetsPartialUpdateMutationBody = PatchedCareSetWriteRequest | undefined
 export type MessagingCareSetsPartialUpdateMutationError = ErrorType<unknown>
 export type MessagingCareSetsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this care set. */
   id: number
   data?: PatchedCareSetWriteRequest
 }
@@ -1891,6 +2084,7 @@ export const getMessagingCareSetsApproveCreateUrl = (id: number) => {
 
 /**
  * The content is checked: from now on the set's messages go to clients.
+ * @param id A unique integer value identifying this care set.
  */
 export const messagingCareSetsApproveCreate = async (
   id: number,
@@ -1946,7 +2140,10 @@ export type MessagingCareSetsApproveCreateMutationResult = NonNullable<
 >
 
 export type MessagingCareSetsApproveCreateMutationError = ErrorType<unknown>
-export type MessagingCareSetsApproveCreateMutationVariables = { id: number }
+export type MessagingCareSetsApproveCreateMutationVariables = {
+  /** A unique integer value identifying this care set. */
+  id: number
+}
 
 /** The content is checked: from now on the set's messages go to clients. */
 export const useMessagingCareSetsApproveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -1974,6 +2171,7 @@ export const getMessagingCareSetsHistoryListUrl = (id: number) => {
 
 /**
  * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
  */
 export const messagingCareSetsHistoryList = async (
   id: number,
@@ -1986,7 +2184,12 @@ export const messagingCareSetsHistoryList = async (
 }
 
 export const getMessagingCareSetsHistoryListQueryKey = (id: number) => {
-  return [`/api/messaging/care-sets/${id}/history/`] as const
+  const queryKey = [`/api/messaging/care-sets/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingCareSetsHistoryListQueryOptions = <
@@ -2015,7 +2218,7 @@ export const getMessagingCareSetsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError>
   }
 }
 
@@ -2024,7 +2227,10 @@ export type MessagingCareSetsHistoryListQueryResult = NonNullable<
 >
 export type MessagingCareSetsHistoryListQueryError = ErrorType<unknown>
 
-/** The salon's advice for its treatments, with the messages of every set. */
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
+ */
 export function useMessagingCareSetsHistoryList<
   TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2045,8 +2251,13 @@ export function useMessagingCareSetsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The salon's advice for its treatments, with the messages of every set. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError>
+}
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
+ */
 export function useMessagingCareSetsHistoryList<
   TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2067,8 +2278,13 @@ export function useMessagingCareSetsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The salon's advice for its treatments, with the messages of every set. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError>
+}
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
+ */
 export function useMessagingCareSetsHistoryList<
   TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2081,8 +2297,13 @@ export function useMessagingCareSetsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The salon's advice for its treatments, with the messages of every set. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError>
+}
+/**
+ * The salon's advice for its treatments, with the messages of every set.
+ * @param id A unique integer value identifying this care set.
+ */
 export function useMessagingCareSetsHistoryList<
   TData = Awaited<ReturnType<typeof messagingCareSetsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2095,11 +2316,13 @@ export function useMessagingCareSetsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError>
+} {
   const queryOptions = getMessagingCareSetsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingCareSetsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2294,7 +2517,12 @@ export const messagingClientsRetrieve = async (
 }
 
 export const getMessagingClientsRetrieveQueryKey = (clientId: number) => {
-  return [`/api/messaging/clients/${clientId}/`] as const
+  const queryKey = [`/api/messaging/clients/${clientId}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingClientsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingClientsRetrieveQueryOptions = <
@@ -2323,7 +2551,7 @@ export const getMessagingClientsRetrieveQueryOptions = <
     enabled: clientId !== null && clientId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError>
   }
 }
 
@@ -2353,7 +2581,9 @@ export function useMessagingClientsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError>
+}
 /** A client's messages, newest first, and her consents to notifications. */
 export function useMessagingClientsRetrieve<
   TData = Awaited<ReturnType<typeof messagingClientsRetrieve>>,
@@ -2375,7 +2605,9 @@ export function useMessagingClientsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError>
+}
 /** A client's messages, newest first, and her consents to notifications. */
 export function useMessagingClientsRetrieve<
   TData = Awaited<ReturnType<typeof messagingClientsRetrieve>>,
@@ -2389,7 +2621,9 @@ export function useMessagingClientsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError>
+}
 /** A client's messages, newest first, and her consents to notifications. */
 export function useMessagingClientsRetrieve<
   TData = Awaited<ReturnType<typeof messagingClientsRetrieve>>,
@@ -2403,11 +2637,13 @@ export function useMessagingClientsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError>
+} {
   const queryOptions = getMessagingClientsRetrieveQueryOptions(clientId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingClientsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2452,7 +2688,12 @@ export const messagingMessagesList = async (
 }
 
 export const getMessagingMessagesListQueryKey = (params?: MessagingMessagesListParams) => {
-  return [`/api/messaging/messages/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/messaging/messages/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingMessagesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingMessagesListQueryOptions = <
@@ -2478,7 +2719,7 @@ export const getMessagingMessagesListQueryOptions = <
     Awaited<ReturnType<typeof messagingMessagesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesList>>, TError> }
 }
 
 export type MessagingMessagesListQueryResult = NonNullable<
@@ -2507,7 +2748,9 @@ export function useMessagingMessagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesList>>, TError>
+}
 /** Every message in time order. A failed one can be sent again and a planned one cancelled. */
 export function useMessagingMessagesList<
   TData = Awaited<ReturnType<typeof messagingMessagesList>>,
@@ -2529,7 +2772,9 @@ export function useMessagingMessagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesList>>, TError>
+}
 /** Every message in time order. A failed one can be sent again and a planned one cancelled. */
 export function useMessagingMessagesList<
   TData = Awaited<ReturnType<typeof messagingMessagesList>>,
@@ -2543,7 +2788,9 @@ export function useMessagingMessagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesList>>, TError>
+}
 /** Every message in time order. A failed one can be sent again and a planned one cancelled. */
 export function useMessagingMessagesList<
   TData = Awaited<ReturnType<typeof messagingMessagesList>>,
@@ -2557,11 +2804,13 @@ export function useMessagingMessagesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesList>>, TError>
+} {
   const queryOptions = getMessagingMessagesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2573,6 +2822,7 @@ export const getMessagingMessagesRetrieveUrl = (id: number) => {
 
 /**
  * Every message in time order. A failed one can be sent again and a planned one cancelled.
+ * @param id A unique integer value identifying this message.
  */
 export const messagingMessagesRetrieve = async (
   id: number,
@@ -2585,7 +2835,12 @@ export const messagingMessagesRetrieve = async (
 }
 
 export const getMessagingMessagesRetrieveQueryKey = (id: number) => {
-  return [`/api/messaging/messages/${id}/`] as const
+  const queryKey = [`/api/messaging/messages/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingMessagesRetrieveQueryOptions = <
@@ -2614,7 +2869,7 @@ export const getMessagingMessagesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError>
   }
 }
 
@@ -2623,7 +2878,10 @@ export type MessagingMessagesRetrieveQueryResult = NonNullable<
 >
 export type MessagingMessagesRetrieveQueryError = ErrorType<unknown>
 
-/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+/**
+ * Every message in time order. A failed one can be sent again and a planned one cancelled.
+ * @param id A unique integer value identifying this message.
+ */
 export function useMessagingMessagesRetrieve<
   TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2644,8 +2902,13 @@ export function useMessagingMessagesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError>
+}
+/**
+ * Every message in time order. A failed one can be sent again and a planned one cancelled.
+ * @param id A unique integer value identifying this message.
+ */
 export function useMessagingMessagesRetrieve<
   TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2666,8 +2929,13 @@ export function useMessagingMessagesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError>
+}
+/**
+ * Every message in time order. A failed one can be sent again and a planned one cancelled.
+ * @param id A unique integer value identifying this message.
+ */
 export function useMessagingMessagesRetrieve<
   TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2680,8 +2948,13 @@ export function useMessagingMessagesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Every message in time order. A failed one can be sent again and a planned one cancelled. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError>
+}
+/**
+ * Every message in time order. A failed one can be sent again and a planned one cancelled.
+ * @param id A unique integer value identifying this message.
+ */
 export function useMessagingMessagesRetrieve<
   TData = Awaited<ReturnType<typeof messagingMessagesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2694,11 +2967,13 @@ export function useMessagingMessagesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError>
+} {
   const queryOptions = getMessagingMessagesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingMessagesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2710,6 +2985,7 @@ export const getMessagingMessagesCancelCreateUrl = (id: number) => {
 
 /**
  * Stops a planned message. One that is being sent or went cannot be stopped.
+ * @param id A unique integer value identifying this message.
  */
 export const messagingMessagesCancelCreate = async (
   id: number,
@@ -2765,7 +3041,10 @@ export type MessagingMessagesCancelCreateMutationResult = NonNullable<
 >
 
 export type MessagingMessagesCancelCreateMutationError = ErrorType<unknown>
-export type MessagingMessagesCancelCreateMutationVariables = { id: number }
+export type MessagingMessagesCancelCreateMutationVariables = {
+  /** A unique integer value identifying this message. */
+  id: number
+}
 
 /** Stops a planned message. One that is being sent or went cannot be stopped. */
 export const useMessagingMessagesCancelCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -2794,6 +3073,7 @@ export const getMessagingMessagesResendCreateUrl = (id: number) => {
 /**
  * Sends a failed message again, or a planned one now. It is checked again first: a
  * phone fixed on the client card is used, and one for a cancelled visit does not go.
+ * @param id A unique integer value identifying this message.
  */
 export const messagingMessagesResendCreate = async (
   id: number,
@@ -2849,7 +3129,10 @@ export type MessagingMessagesResendCreateMutationResult = NonNullable<
 >
 
 export type MessagingMessagesResendCreateMutationError = ErrorType<unknown>
-export type MessagingMessagesResendCreateMutationVariables = { id: number }
+export type MessagingMessagesResendCreateMutationVariables = {
+  /** A unique integer value identifying this message. */
+  id: number
+}
 
 /**
  * Sends a failed message again, or a planned one now. It is checked again first: a
@@ -2892,7 +3175,12 @@ export const messagingReturnsRetrieve = async (
 }
 
 export const getMessagingReturnsRetrieveQueryKey = (clientId: number) => {
-  return [`/api/messaging/returns/${clientId}/`] as const
+  const queryKey = [`/api/messaging/returns/${clientId}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingReturnsRetrieveQueryOptions = <
@@ -2921,7 +3209,7 @@ export const getMessagingReturnsRetrieveQueryOptions = <
     enabled: clientId !== null && clientId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError>
   }
 }
 
@@ -2951,7 +3239,9 @@ export function useMessagingReturnsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError>
+}
 /** The SMS that would go to a client of the list. */
 export function useMessagingReturnsRetrieve<
   TData = Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
@@ -2973,7 +3263,9 @@ export function useMessagingReturnsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError>
+}
 /** The SMS that would go to a client of the list. */
 export function useMessagingReturnsRetrieve<
   TData = Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
@@ -2987,7 +3279,9 @@ export function useMessagingReturnsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError>
+}
 /** The SMS that would go to a client of the list. */
 export function useMessagingReturnsRetrieve<
   TData = Awaited<ReturnType<typeof messagingReturnsRetrieve>>,
@@ -3001,11 +3295,13 @@ export function useMessagingReturnsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError>
+} {
   const queryOptions = getMessagingReturnsRetrieveQueryOptions(clientId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3110,7 +3406,12 @@ export const messagingReturnsSummaryRetrieve = async (
 }
 
 export const getMessagingReturnsSummaryRetrieveQueryKey = () => {
-  return [`/api/messaging/returns/summary/`] as const
+  const queryKey = [`/api/messaging/returns/summary/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingReturnsSummaryRetrieveQueryOptions = <
@@ -3134,7 +3435,9 @@ export const getMessagingReturnsSummaryRetrieveQueryOptions = <
     Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError>
+  }
 }
 
 export type MessagingReturnsSummaryRetrieveQueryResult = NonNullable<
@@ -3162,7 +3465,9 @@ export function useMessagingReturnsSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError>
+}
 /** The invitations of the last 30 days and the clients who booked after them. */
 export function useMessagingReturnsSummaryRetrieve<
   TData = Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
@@ -3183,7 +3488,9 @@ export function useMessagingReturnsSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError>
+}
 /** The invitations of the last 30 days and the clients who booked after them. */
 export function useMessagingReturnsSummaryRetrieve<
   TData = Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
@@ -3196,7 +3503,9 @@ export function useMessagingReturnsSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError>
+}
 /** The invitations of the last 30 days and the clients who booked after them. */
 export function useMessagingReturnsSummaryRetrieve<
   TData = Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>,
@@ -3209,11 +3518,13 @@ export function useMessagingReturnsSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError>
+} {
   const queryOptions = getMessagingReturnsSummaryRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingReturnsSummaryRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3409,7 +3720,12 @@ export const messagingSettingsRetrieve = async (
 }
 
 export const getMessagingSettingsRetrieveQueryKey = () => {
-  return [`/api/messaging/settings/`] as const
+  const queryKey = [`/api/messaging/settings/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingSettingsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingSettingsRetrieveQueryOptions = <
@@ -3433,7 +3749,7 @@ export const getMessagingSettingsRetrieveQueryOptions = <
     Awaited<ReturnType<typeof messagingSettingsRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSettingsRetrieve>>, TError> }
 }
 
 export type MessagingSettingsRetrieveQueryResult = NonNullable<
@@ -3461,7 +3777,9 @@ export function useMessagingSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSettingsRetrieve>>, TError>
+}
 /** The salon's message settings; ``messaging/settings/`` without an id, one per business. */
 export function useMessagingSettingsRetrieve<
   TData = Awaited<ReturnType<typeof messagingSettingsRetrieve>>,
@@ -3482,7 +3800,9 @@ export function useMessagingSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSettingsRetrieve>>, TError>
+}
 /** The salon's message settings; ``messaging/settings/`` without an id, one per business. */
 export function useMessagingSettingsRetrieve<
   TData = Awaited<ReturnType<typeof messagingSettingsRetrieve>>,
@@ -3495,7 +3815,9 @@ export function useMessagingSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSettingsRetrieve>>, TError>
+}
 /** The salon's message settings; ``messaging/settings/`` without an id, one per business. */
 export function useMessagingSettingsRetrieve<
   TData = Awaited<ReturnType<typeof messagingSettingsRetrieve>>,
@@ -3508,11 +3830,13 @@ export function useMessagingSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSettingsRetrieve>>, TError>
+} {
   const queryOptions = getMessagingSettingsRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSettingsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3622,7 +3946,12 @@ export const messagingStatusRetrieve = async (
 }
 
 export const getMessagingStatusRetrieveQueryKey = () => {
-  return [`/api/messaging/status/`] as const
+  const queryKey = [`/api/messaging/status/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingStatusRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingStatusRetrieveQueryOptions = <
@@ -3646,7 +3975,7 @@ export const getMessagingStatusRetrieveQueryOptions = <
     Awaited<ReturnType<typeof messagingStatusRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError> }
 }
 
 export type MessagingStatusRetrieveQueryResult = NonNullable<
@@ -3674,7 +4003,9 @@ export function useMessagingStatusRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError>
+}
 /** SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up. */
 export function useMessagingStatusRetrieve<
   TData = Awaited<ReturnType<typeof messagingStatusRetrieve>>,
@@ -3695,7 +4026,9 @@ export function useMessagingStatusRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError>
+}
 /** SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up. */
 export function useMessagingStatusRetrieve<
   TData = Awaited<ReturnType<typeof messagingStatusRetrieve>>,
@@ -3708,7 +4041,9 @@ export function useMessagingStatusRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError>
+}
 /** SMS i e-mail > Ustawienia > Połączenia: whether SMSAPI and e-mail are set up. */
 export function useMessagingStatusRetrieve<
   TData = Awaited<ReturnType<typeof messagingStatusRetrieve>>,
@@ -3721,11 +4056,13 @@ export function useMessagingStatusRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError>
+} {
   const queryOptions = getMessagingStatusRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingStatusRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3761,7 +4098,12 @@ export const messagingSummaryRetrieve = async (
 }
 
 export const getMessagingSummaryRetrieveQueryKey = (params?: MessagingSummaryRetrieveParams) => {
-  return [`/api/messaging/summary/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/messaging/summary/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingSummaryRetrieveQueryOptions = <
@@ -3788,7 +4130,7 @@ export const getMessagingSummaryRetrieveQueryOptions = <
     Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError> }
 }
 
 export type MessagingSummaryRetrieveQueryResult = NonNullable<
@@ -3817,7 +4159,9 @@ export function useMessagingSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError>
+}
 /** The cards above the log: this month's SMS and e-mails, the cost and the SMSAPI balance. */
 export function useMessagingSummaryRetrieve<
   TData = Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
@@ -3839,7 +4183,9 @@ export function useMessagingSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError>
+}
 /** The cards above the log: this month's SMS and e-mails, the cost and the SMSAPI balance. */
 export function useMessagingSummaryRetrieve<
   TData = Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
@@ -3853,7 +4199,9 @@ export function useMessagingSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError>
+}
 /** The cards above the log: this month's SMS and e-mails, the cost and the SMSAPI balance. */
 export function useMessagingSummaryRetrieve<
   TData = Awaited<ReturnType<typeof messagingSummaryRetrieve>>,
@@ -3867,11 +4215,13 @@ export function useMessagingSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError>
+} {
   const queryOptions = getMessagingSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingSummaryRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3894,7 +4244,12 @@ export const messagingTemplatesList = async (
 }
 
 export const getMessagingTemplatesListQueryKey = () => {
-  return [`/api/messaging/templates/`] as const
+  const queryKey = [`/api/messaging/templates/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingTemplatesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingTemplatesListQueryOptions = <
@@ -3917,7 +4272,7 @@ export const getMessagingTemplatesListQueryOptions = <
     Awaited<ReturnType<typeof messagingTemplatesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesList>>, TError> }
 }
 
 export type MessagingTemplatesListQueryResult = NonNullable<
@@ -3945,7 +4300,9 @@ export function useMessagingTemplatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesList>>, TError>
+}
 /** One template per kind and channel; they come with the business, so none are added. */
 export function useMessagingTemplatesList<
   TData = Awaited<ReturnType<typeof messagingTemplatesList>>,
@@ -3966,7 +4323,9 @@ export function useMessagingTemplatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesList>>, TError>
+}
 /** One template per kind and channel; they come with the business, so none are added. */
 export function useMessagingTemplatesList<
   TData = Awaited<ReturnType<typeof messagingTemplatesList>>,
@@ -3979,7 +4338,9 @@ export function useMessagingTemplatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesList>>, TError>
+}
 /** One template per kind and channel; they come with the business, so none are added. */
 export function useMessagingTemplatesList<
   TData = Awaited<ReturnType<typeof messagingTemplatesList>>,
@@ -3992,11 +4353,13 @@ export function useMessagingTemplatesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesList>>, TError>
+} {
   const queryOptions = getMessagingTemplatesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4008,6 +4371,7 @@ export const getMessagingTemplatesRetrieveUrl = (id: number) => {
 
 /**
  * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
  */
 export const messagingTemplatesRetrieve = async (
   id: number,
@@ -4020,7 +4384,12 @@ export const messagingTemplatesRetrieve = async (
 }
 
 export const getMessagingTemplatesRetrieveQueryKey = (id: number) => {
-  return [`/api/messaging/templates/${id}/`] as const
+  const queryKey = [`/api/messaging/templates/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingTemplatesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingTemplatesRetrieveQueryOptions = <
@@ -4049,7 +4418,7 @@ export const getMessagingTemplatesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingTemplatesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesRetrieve>>, TError>
   }
 }
 
@@ -4058,7 +4427,10 @@ export type MessagingTemplatesRetrieveQueryResult = NonNullable<
 >
 export type MessagingTemplatesRetrieveQueryError = ErrorType<unknown>
 
-/** One template per kind and channel; they come with the business, so none are added. */
+/**
+ * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
+ */
 export function useMessagingTemplatesRetrieve<
   TData = Awaited<ReturnType<typeof messagingTemplatesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -4079,8 +4451,13 @@ export function useMessagingTemplatesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** One template per kind and channel; they come with the business, so none are added. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesRetrieve>>, TError>
+}
+/**
+ * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
+ */
 export function useMessagingTemplatesRetrieve<
   TData = Awaited<ReturnType<typeof messagingTemplatesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -4101,8 +4478,13 @@ export function useMessagingTemplatesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** One template per kind and channel; they come with the business, so none are added. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesRetrieve>>, TError>
+}
+/**
+ * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
+ */
 export function useMessagingTemplatesRetrieve<
   TData = Awaited<ReturnType<typeof messagingTemplatesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -4115,8 +4497,13 @@ export function useMessagingTemplatesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** One template per kind and channel; they come with the business, so none are added. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesRetrieve>>, TError>
+}
+/**
+ * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
+ */
 export function useMessagingTemplatesRetrieve<
   TData = Awaited<ReturnType<typeof messagingTemplatesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -4129,11 +4516,13 @@ export function useMessagingTemplatesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesRetrieve>>, TError>
+} {
   const queryOptions = getMessagingTemplatesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4145,6 +4534,7 @@ export const getMessagingTemplatesPartialUpdateUrl = (id: number) => {
 
 /**
  * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
  */
 export const messagingTemplatesPartialUpdate = async (
   id: number,
@@ -4204,6 +4594,7 @@ export type MessagingTemplatesPartialUpdateMutationResult = NonNullable<
 export type MessagingTemplatesPartialUpdateMutationBody = PatchedMessageTemplateRequest | undefined
 export type MessagingTemplatesPartialUpdateMutationError = ErrorType<unknown>
 export type MessagingTemplatesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this message template. */
   id: number
   data?: PatchedMessageTemplateRequest
 }
@@ -4234,6 +4625,7 @@ export const getMessagingTemplatesHistoryListUrl = (id: number) => {
 
 /**
  * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
  */
 export const messagingTemplatesHistoryList = async (
   id: number,
@@ -4246,7 +4638,12 @@ export const messagingTemplatesHistoryList = async (
 }
 
 export const getMessagingTemplatesHistoryListQueryKey = (id: number) => {
-  return [`/api/messaging/templates/${id}/history/`] as const
+  const queryKey = [`/api/messaging/templates/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingTemplatesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingTemplatesHistoryListQueryOptions = <
@@ -4275,7 +4672,7 @@ export const getMessagingTemplatesHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingTemplatesHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesHistoryList>>, TError>
   }
 }
 
@@ -4284,7 +4681,10 @@ export type MessagingTemplatesHistoryListQueryResult = NonNullable<
 >
 export type MessagingTemplatesHistoryListQueryError = ErrorType<unknown>
 
-/** One template per kind and channel; they come with the business, so none are added. */
+/**
+ * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
+ */
 export function useMessagingTemplatesHistoryList<
   TData = Awaited<ReturnType<typeof messagingTemplatesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -4305,8 +4705,13 @@ export function useMessagingTemplatesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** One template per kind and channel; they come with the business, so none are added. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesHistoryList>>, TError>
+}
+/**
+ * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
+ */
 export function useMessagingTemplatesHistoryList<
   TData = Awaited<ReturnType<typeof messagingTemplatesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -4327,8 +4732,13 @@ export function useMessagingTemplatesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** One template per kind and channel; they come with the business, so none are added. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesHistoryList>>, TError>
+}
+/**
+ * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
+ */
 export function useMessagingTemplatesHistoryList<
   TData = Awaited<ReturnType<typeof messagingTemplatesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -4341,8 +4751,13 @@ export function useMessagingTemplatesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** One template per kind and channel; they come with the business, so none are added. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesHistoryList>>, TError>
+}
+/**
+ * One template per kind and channel; they come with the business, so none are added.
+ * @param id A unique integer value identifying this message template.
+ */
 export function useMessagingTemplatesHistoryList<
   TData = Awaited<ReturnType<typeof messagingTemplatesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -4355,11 +4770,13 @@ export function useMessagingTemplatesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesHistoryList>>, TError>
+} {
   const queryOptions = getMessagingTemplatesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingTemplatesHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4560,7 +4977,12 @@ export const messagingVisitsRetrieve = async (
 }
 
 export const getMessagingVisitsRetrieveQueryKey = (bookingId: number) => {
-  return [`/api/messaging/visits/${bookingId}/`] as const
+  const queryKey = [`/api/messaging/visits/${bookingId}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getMessagingVisitsRetrieveQueryOptions = <
@@ -4589,7 +5011,7 @@ export const getMessagingVisitsRetrieveQueryOptions = <
     enabled: bookingId !== null && bookingId !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError>
   }
 }
 
@@ -4619,7 +5041,9 @@ export function useMessagingVisitsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError>
+}
 /** The visit's messages, oldest first, and the message after the visit still to come. */
 export function useMessagingVisitsRetrieve<
   TData = Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
@@ -4641,7 +5065,9 @@ export function useMessagingVisitsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError>
+}
 /** The visit's messages, oldest first, and the message after the visit still to come. */
 export function useMessagingVisitsRetrieve<
   TData = Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
@@ -4655,7 +5081,9 @@ export function useMessagingVisitsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError>
+}
 /** The visit's messages, oldest first, and the message after the visit still to come. */
 export function useMessagingVisitsRetrieve<
   TData = Awaited<ReturnType<typeof messagingVisitsRetrieve>>,
@@ -4669,11 +5097,13 @@ export function useMessagingVisitsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError>
+} {
   const queryOptions = getMessagingVisitsRetrieveQueryOptions(bookingId, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof messagingVisitsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

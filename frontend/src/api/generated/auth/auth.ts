@@ -98,7 +98,12 @@ export const authCsrfRetrieve = async (options?: Parameters<typeof apiFetch>[1])
 }
 
 export const getAuthCsrfRetrieveQueryKey = () => {
-  return [`/api/auth/csrf/`] as const
+  const queryKey = [`/api/auth/csrf/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof authCsrfRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getAuthCsrfRetrieveQueryOptions = <
@@ -119,7 +124,7 @@ export const getAuthCsrfRetrieveQueryOptions = <
     Awaited<ReturnType<typeof authCsrfRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authCsrfRetrieve>>, TError> }
 }
 
 export type AuthCsrfRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authCsrfRetrieve>>>
@@ -143,7 +148,9 @@ export function useAuthCsrfRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authCsrfRetrieve>>, TError>
+}
 /** Sets the ``csrftoken`` cookie. The SPA sends it back in the ``X-CSRFToken`` header. */
 export function useAuthCsrfRetrieve<
   TData = Awaited<ReturnType<typeof authCsrfRetrieve>>,
@@ -162,7 +169,9 @@ export function useAuthCsrfRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authCsrfRetrieve>>, TError>
+}
 /** Sets the ``csrftoken`` cookie. The SPA sends it back in the ``X-CSRFToken`` header. */
 export function useAuthCsrfRetrieve<
   TData = Awaited<ReturnType<typeof authCsrfRetrieve>>,
@@ -173,7 +182,9 @@ export function useAuthCsrfRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authCsrfRetrieve>>, TError>
+}
 /** Sets the ``csrftoken`` cookie. The SPA sends it back in the ``X-CSRFToken`` header. */
 export function useAuthCsrfRetrieve<
   TData = Awaited<ReturnType<typeof authCsrfRetrieve>>,
@@ -184,11 +195,13 @@ export function useAuthCsrfRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authCsrfRetrieve>>, TError>
+} {
   const queryOptions = getAuthCsrfRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authCsrfRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -346,7 +359,12 @@ export const authMeRetrieve = async (options?: Parameters<typeof apiFetch>[1]): 
 }
 
 export const getAuthMeRetrieveQueryKey = () => {
-  return [`/api/auth/me/`] as const
+  const queryKey = [`/api/auth/me/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof authMeRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getAuthMeRetrieveQueryOptions = <
@@ -367,7 +385,7 @@ export const getAuthMeRetrieveQueryOptions = <
     Awaited<ReturnType<typeof authMeRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMeRetrieve>>, TError> }
 }
 
 export type AuthMeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof authMeRetrieve>>>
@@ -391,7 +409,9 @@ export function useAuthMeRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMeRetrieve>>, TError>
+}
 /** The person logged in; ``PATCH`` changes their own name. */
 export function useAuthMeRetrieve<
   TData = Awaited<ReturnType<typeof authMeRetrieve>>,
@@ -410,7 +430,9 @@ export function useAuthMeRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMeRetrieve>>, TError>
+}
 /** The person logged in; ``PATCH`` changes their own name. */
 export function useAuthMeRetrieve<
   TData = Awaited<ReturnType<typeof authMeRetrieve>>,
@@ -421,7 +443,9 @@ export function useAuthMeRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMeRetrieve>>, TError>
+}
 /** The person logged in; ``PATCH`` changes their own name. */
 export function useAuthMeRetrieve<
   TData = Awaited<ReturnType<typeof authMeRetrieve>>,
@@ -432,11 +456,13 @@ export function useAuthMeRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMeRetrieve>>, TError>
+} {
   const queryOptions = getAuthMeRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof authMeRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

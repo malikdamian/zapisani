@@ -95,7 +95,12 @@ export const signingCurrent = async (
 }
 
 export const getSigningCurrentQueryKey = () => {
-  return [`/api/signing/current/`] as const
+  const queryKey = [`/api/signing/current/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof signingCurrent>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSigningCurrentQueryOptions = <
@@ -116,7 +121,7 @@ export const getSigningCurrentQueryOptions = <
     Awaited<ReturnType<typeof signingCurrent>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signingCurrent>>, TError> }
 }
 
 export type SigningCurrentQueryResult = NonNullable<Awaited<ReturnType<typeof signingCurrent>>>
@@ -143,7 +148,9 @@ export function useSigningCurrent<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signingCurrent>>, TError>
+}
 /**
  * No permission flags here: a locked login has only the form, whoever it belongs to, and the
  * client's own phone has no login at all.
@@ -165,7 +172,9 @@ export function useSigningCurrent<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signingCurrent>>, TError>
+}
 /**
  * No permission flags here: a locked login has only the form, whoever it belongs to, and the
  * client's own phone has no login at all.
@@ -179,7 +188,9 @@ export function useSigningCurrent<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signingCurrent>>, TError>
+}
 /**
  * No permission flags here: a locked login has only the form, whoever it belongs to, and the
  * client's own phone has no login at all.
@@ -193,11 +204,13 @@ export function useSigningCurrent<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signingCurrent>>, TError>
+} {
   const queryOptions = getSigningCurrentQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signingCurrent>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

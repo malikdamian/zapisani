@@ -100,7 +100,12 @@ export const packageOffersList = async (
 }
 
 export const getPackageOffersListQueryKey = () => {
-  return [`/api/package-offers/`] as const
+  const queryKey = [`/api/package-offers/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof packageOffersList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getPackageOffersListQueryOptions = <
@@ -121,7 +126,7 @@ export const getPackageOffersListQueryOptions = <
     Awaited<ReturnType<typeof packageOffersList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersList>>, TError> }
 }
 
 export type PackageOffersListQueryResult = NonNullable<
@@ -150,7 +155,9 @@ export function usePackageOffersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersList>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
@@ -172,7 +179,9 @@ export function usePackageOffersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersList>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
@@ -186,7 +195,9 @@ export function usePackageOffersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersList>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
@@ -200,11 +211,13 @@ export function usePackageOffersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersList>>, TError>
+} {
   const queryOptions = getPackageOffersListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -305,6 +318,7 @@ export const getPackageOffersRetrieveUrl = (id: number) => {
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export const packageOffersRetrieve = async (
   id: number,
@@ -317,7 +331,12 @@ export const packageOffersRetrieve = async (
 }
 
 export const getPackageOffersRetrieveQueryKey = (id: number) => {
-  return [`/api/package-offers/${id}/`] as const
+  const queryKey = [`/api/package-offers/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof packageOffersRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getPackageOffersRetrieveQueryOptions = <
@@ -345,7 +364,7 @@ export const getPackageOffersRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof packageOffersRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersRetrieve>>, TError>
   }
 }
 
@@ -357,6 +376,7 @@ export type PackageOffersRetrieveQueryError = ErrorType<unknown>
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export function usePackageOffersRetrieve<
   TData = Awaited<ReturnType<typeof packageOffersRetrieve>>,
@@ -378,10 +398,13 @@ export function usePackageOffersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersRetrieve>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export function usePackageOffersRetrieve<
   TData = Awaited<ReturnType<typeof packageOffersRetrieve>>,
@@ -403,10 +426,13 @@ export function usePackageOffersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersRetrieve>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export function usePackageOffersRetrieve<
   TData = Awaited<ReturnType<typeof packageOffersRetrieve>>,
@@ -420,10 +446,13 @@ export function usePackageOffersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersRetrieve>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export function usePackageOffersRetrieve<
   TData = Awaited<ReturnType<typeof packageOffersRetrieve>>,
@@ -437,11 +466,13 @@ export function usePackageOffersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersRetrieve>>, TError>
+} {
   const queryOptions = getPackageOffersRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -454,6 +485,7 @@ export const getPackageOffersPartialUpdateUrl = (id: number) => {
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export const packageOffersPartialUpdate = async (
   id: number,
@@ -513,6 +545,7 @@ export type PackageOffersPartialUpdateMutationResult = NonNullable<
 export type PackageOffersPartialUpdateMutationBody = PatchedPackageOfferRequest | undefined
 export type PackageOffersPartialUpdateMutationError = ErrorType<unknown>
 export type PackageOffersPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this kind of karnet. */
   id: number
   data?: PatchedPackageOfferRequest
 }
@@ -547,6 +580,7 @@ export const getPackageOffersHistoryListUrl = (id: number) => {
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export const packageOffersHistoryList = async (
   id: number,
@@ -559,7 +593,12 @@ export const packageOffersHistoryList = async (
 }
 
 export const getPackageOffersHistoryListQueryKey = (id: number) => {
-  return [`/api/package-offers/${id}/history/`] as const
+  const queryKey = [`/api/package-offers/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof packageOffersHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getPackageOffersHistoryListQueryOptions = <
@@ -588,7 +627,7 @@ export const getPackageOffersHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof packageOffersHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersHistoryList>>, TError>
   }
 }
 
@@ -600,6 +639,7 @@ export type PackageOffersHistoryListQueryError = ErrorType<unknown>
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export function usePackageOffersHistoryList<
   TData = Awaited<ReturnType<typeof packageOffersHistoryList>>,
@@ -621,10 +661,13 @@ export function usePackageOffersHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersHistoryList>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export function usePackageOffersHistoryList<
   TData = Awaited<ReturnType<typeof packageOffersHistoryList>>,
@@ -646,10 +689,13 @@ export function usePackageOffersHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersHistoryList>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export function usePackageOffersHistoryList<
   TData = Awaited<ReturnType<typeof packageOffersHistoryList>>,
@@ -663,10 +709,13 @@ export function usePackageOffersHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersHistoryList>>, TError>
+}
 /**
  * The "Karnety" tab of Usługi: the kinds of karnety, archived ones too. A change does not
  * touch karnety already sold.
+ * @param id A unique integer value identifying this kind of karnet.
  */
 export function usePackageOffersHistoryList<
   TData = Awaited<ReturnType<typeof packageOffersHistoryList>>,
@@ -680,11 +729,13 @@ export function usePackageOffersHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersHistoryList>>, TError>
+} {
   const queryOptions = getPackageOffersHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof packageOffersHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

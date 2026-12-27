@@ -67,7 +67,12 @@ export const returnsList = async (
 }
 
 export const getReturnsListQueryKey = (params?: ReturnsListParams) => {
-  return [`/api/returns/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/returns/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof returnsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getReturnsListQueryOptions = <
@@ -91,7 +96,7 @@ export const getReturnsListQueryOptions = <
     Awaited<ReturnType<typeof returnsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof returnsList>>, TError> }
 }
 
 export type ReturnsListQueryResult = NonNullable<Awaited<ReturnType<typeof returnsList>>>
@@ -116,7 +121,9 @@ export function useReturnsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof returnsList>>, TError>
+}
 /** Clients whose next visit is due and who have nothing booked, the earliest date first. */
 export function useReturnsList<
   TData = Awaited<ReturnType<typeof returnsList>>,
@@ -136,7 +143,9 @@ export function useReturnsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof returnsList>>, TError>
+}
 /** Clients whose next visit is due and who have nothing booked, the earliest date first. */
 export function useReturnsList<
   TData = Awaited<ReturnType<typeof returnsList>>,
@@ -148,7 +157,9 @@ export function useReturnsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof returnsList>>, TError>
+}
 /** Clients whose next visit is due and who have nothing booked, the earliest date first. */
 export function useReturnsList<
   TData = Awaited<ReturnType<typeof returnsList>>,
@@ -160,11 +171,13 @@ export function useReturnsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof returnsList>>, TError>
+} {
   const queryOptions = getReturnsListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof returnsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

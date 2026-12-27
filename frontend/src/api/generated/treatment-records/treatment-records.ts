@@ -174,6 +174,7 @@ export const getTreatmentRecordsRetrieveUrl = (id: number) => {
 
 /**
  * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
  */
 export const treatmentRecordsRetrieve = async (
   id: number,
@@ -186,7 +187,12 @@ export const treatmentRecordsRetrieve = async (
 }
 
 export const getTreatmentRecordsRetrieveQueryKey = (id: number) => {
-  return [`/api/treatment-records/${id}/`] as const
+  const queryKey = [`/api/treatment-records/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTreatmentRecordsRetrieveQueryOptions = <
@@ -215,7 +221,7 @@ export const getTreatmentRecordsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError>
   }
 }
 
@@ -224,7 +230,10 @@ export type TreatmentRecordsRetrieveQueryResult = NonNullable<
 >
 export type TreatmentRecordsRetrieveQueryError = ErrorType<unknown>
 
-/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
+ */
 export function useTreatmentRecordsRetrieve<
   TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -245,8 +254,13 @@ export function useTreatmentRecordsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError>
+}
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
+ */
 export function useTreatmentRecordsRetrieve<
   TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -267,8 +281,13 @@ export function useTreatmentRecordsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError>
+}
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
+ */
 export function useTreatmentRecordsRetrieve<
   TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -281,8 +300,13 @@ export function useTreatmentRecordsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError>
+}
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
+ */
 export function useTreatmentRecordsRetrieve<
   TData = Awaited<ReturnType<typeof treatmentRecordsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -295,11 +319,13 @@ export function useTreatmentRecordsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError>
+} {
   const queryOptions = getTreatmentRecordsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -311,6 +337,7 @@ export const getTreatmentRecordsPartialUpdateUrl = (id: number) => {
 
 /**
  * Corrects the record. 409 with the current one when it changed after ``version``.
+ * @param id A unique integer value identifying this treatment record.
  */
 export const treatmentRecordsPartialUpdate = async (
   id: number,
@@ -370,6 +397,7 @@ export type TreatmentRecordsPartialUpdateMutationResult = NonNullable<
 export type TreatmentRecordsPartialUpdateMutationBody = PatchedRecordChangeRequest | undefined
 export type TreatmentRecordsPartialUpdateMutationError = ErrorType<TreatmentRecord>
 export type TreatmentRecordsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this treatment record. */
   id: number
   data?: PatchedRecordChangeRequest
 }
@@ -403,6 +431,7 @@ export const getTreatmentRecordsHistoryListUrl = (id: number) => {
 
 /**
  * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
  */
 export const treatmentRecordsHistoryList = async (
   id: number,
@@ -415,7 +444,12 @@ export const treatmentRecordsHistoryList = async (
 }
 
 export const getTreatmentRecordsHistoryListQueryKey = (id: number) => {
-  return [`/api/treatment-records/${id}/history/`] as const
+  const queryKey = [`/api/treatment-records/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof treatmentRecordsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTreatmentRecordsHistoryListQueryOptions = <
@@ -444,7 +478,7 @@ export const getTreatmentRecordsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof treatmentRecordsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsHistoryList>>, TError>
   }
 }
 
@@ -453,7 +487,10 @@ export type TreatmentRecordsHistoryListQueryResult = NonNullable<
 >
 export type TreatmentRecordsHistoryListQueryError = ErrorType<unknown>
 
-/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
+ */
 export function useTreatmentRecordsHistoryList<
   TData = Awaited<ReturnType<typeof treatmentRecordsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -474,8 +511,13 @@ export function useTreatmentRecordsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsHistoryList>>, TError>
+}
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
+ */
 export function useTreatmentRecordsHistoryList<
   TData = Awaited<ReturnType<typeof treatmentRecordsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -496,8 +538,13 @@ export function useTreatmentRecordsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsHistoryList>>, TError>
+}
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
+ */
 export function useTreatmentRecordsHistoryList<
   TData = Awaited<ReturnType<typeof treatmentRecordsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -510,8 +557,13 @@ export function useTreatmentRecordsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Limits a DRF view to the tenant of the request. Put it before the DRF base class. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsHistoryList>>, TError>
+}
+/**
+ * Limits a DRF view to the tenant of the request. Put it before the DRF base class.
+ * @param id A unique integer value identifying this treatment record.
+ */
 export function useTreatmentRecordsHistoryList<
   TData = Awaited<ReturnType<typeof treatmentRecordsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -524,11 +576,13 @@ export function useTreatmentRecordsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsHistoryList>>, TError>
+} {
   const queryOptions = getTreatmentRecordsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -551,7 +605,12 @@ export const treatmentRecordsProductsList = async (
 }
 
 export const getTreatmentRecordsProductsListQueryKey = () => {
-  return [`/api/treatment-records/products/`] as const
+  const queryKey = [`/api/treatment-records/products/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof treatmentRecordsProductsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTreatmentRecordsProductsListQueryOptions = <
@@ -575,7 +634,9 @@ export const getTreatmentRecordsProductsListQueryOptions = <
     Awaited<ReturnType<typeof treatmentRecordsProductsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsProductsList>>, TError>
+  }
 }
 
 export type TreatmentRecordsProductsListQueryResult = NonNullable<
@@ -603,7 +664,9 @@ export function useTreatmentRecordsProductsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsProductsList>>, TError>
+}
 /** Products typed before, the most used first. */
 export function useTreatmentRecordsProductsList<
   TData = Awaited<ReturnType<typeof treatmentRecordsProductsList>>,
@@ -624,7 +687,9 @@ export function useTreatmentRecordsProductsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsProductsList>>, TError>
+}
 /** Products typed before, the most used first. */
 export function useTreatmentRecordsProductsList<
   TData = Awaited<ReturnType<typeof treatmentRecordsProductsList>>,
@@ -637,7 +702,9 @@ export function useTreatmentRecordsProductsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsProductsList>>, TError>
+}
 /** Products typed before, the most used first. */
 export function useTreatmentRecordsProductsList<
   TData = Awaited<ReturnType<typeof treatmentRecordsProductsList>>,
@@ -650,11 +717,13 @@ export function useTreatmentRecordsProductsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsProductsList>>, TError>
+} {
   const queryOptions = getTreatmentRecordsProductsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsProductsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -690,7 +759,12 @@ export const treatmentRecordsVisitList = async (
 }
 
 export const getTreatmentRecordsVisitListQueryKey = (params?: TreatmentRecordsVisitListParams) => {
-  return [`/api/treatment-records/visit/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/treatment-records/visit/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof treatmentRecordsVisitList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTreatmentRecordsVisitListQueryOptions = <
@@ -717,7 +791,7 @@ export const getTreatmentRecordsVisitListQueryOptions = <
     Awaited<ReturnType<typeof treatmentRecordsVisitList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsVisitList>>, TError> }
 }
 
 export type TreatmentRecordsVisitListQueryResult = NonNullable<
@@ -746,7 +820,9 @@ export function useTreatmentRecordsVisitList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsVisitList>>, TError>
+}
 /** Every service of a visit with its fields, its record and the client's earlier ones. */
 export function useTreatmentRecordsVisitList<
   TData = Awaited<ReturnType<typeof treatmentRecordsVisitList>>,
@@ -768,7 +844,9 @@ export function useTreatmentRecordsVisitList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsVisitList>>, TError>
+}
 /** Every service of a visit with its fields, its record and the client's earlier ones. */
 export function useTreatmentRecordsVisitList<
   TData = Awaited<ReturnType<typeof treatmentRecordsVisitList>>,
@@ -782,7 +860,9 @@ export function useTreatmentRecordsVisitList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsVisitList>>, TError>
+}
 /** Every service of a visit with its fields, its record and the client's earlier ones. */
 export function useTreatmentRecordsVisitList<
   TData = Awaited<ReturnType<typeof treatmentRecordsVisitList>>,
@@ -796,11 +876,13 @@ export function useTreatmentRecordsVisitList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsVisitList>>, TError>
+} {
   const queryOptions = getTreatmentRecordsVisitListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentRecordsVisitList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

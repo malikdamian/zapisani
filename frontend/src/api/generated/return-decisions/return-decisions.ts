@@ -144,6 +144,7 @@ export const getReturnDecisionsUndoCreateUrl = (id: number) => {
 
 /**
  * Hiding a client from the list, and taking it back.
+ * @param id A unique integer value identifying this return decision.
  */
 export const returnDecisionsUndoCreate = async (
   id: number,
@@ -198,7 +199,10 @@ export type ReturnDecisionsUndoCreateMutationResult = NonNullable<
 >
 
 export type ReturnDecisionsUndoCreateMutationError = ErrorType<unknown>
-export type ReturnDecisionsUndoCreateMutationVariables = { id: number }
+export type ReturnDecisionsUndoCreateMutationVariables = {
+  /** A unique integer value identifying this return decision. */
+  id: number
+}
 
 /** Hiding a client from the list, and taking it back. */
 export const useReturnDecisionsUndoCreate = <TError = ErrorType<unknown>, TContext = unknown>(
