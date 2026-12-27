@@ -85,6 +85,7 @@ export const getSignedFormsRetrieveUrl = (id: number) => {
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export const signedFormsRetrieve = async (
   id: number,
@@ -97,7 +98,12 @@ export const signedFormsRetrieve = async (
 }
 
 export const getSignedFormsRetrieveQueryKey = (id: number) => {
-  return [`/api/signed-forms/${id}/`] as const
+  const queryKey = [`/api/signed-forms/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof signedFormsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSignedFormsRetrieveQueryOptions = <
@@ -123,7 +129,7 @@ export const getSignedFormsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof signedFormsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsRetrieve>>, TError>
   }
 }
 
@@ -136,6 +142,7 @@ export type SignedFormsRetrieveQueryError = ErrorType<unknown>
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export function useSignedFormsRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsRetrieve>>,
@@ -157,11 +164,14 @@ export function useSignedFormsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsRetrieve>>, TError>
+}
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export function useSignedFormsRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsRetrieve>>,
@@ -183,11 +193,14 @@ export function useSignedFormsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsRetrieve>>, TError>
+}
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export function useSignedFormsRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsRetrieve>>,
@@ -199,11 +212,14 @@ export function useSignedFormsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsRetrieve>>, TError>
+}
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export function useSignedFormsRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsRetrieve>>,
@@ -215,11 +231,13 @@ export function useSignedFormsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsRetrieve>>, TError>
+} {
   const queryOptions = getSignedFormsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -231,6 +249,7 @@ export const getSignedFormsDecisionCreateUrl = (id: number) => {
 
 /**
  * After reading the answers: the treatment can be done, or it is not done and why.
+ * @param id A unique integer value identifying this signed form.
  */
 export const signedFormsDecisionCreate = async (
   id: number,
@@ -288,7 +307,11 @@ export type SignedFormsDecisionCreateMutationResult = NonNullable<
 >
 export type SignedFormsDecisionCreateMutationBody = DecisionRequest
 export type SignedFormsDecisionCreateMutationError = ErrorType<unknown>
-export type SignedFormsDecisionCreateMutationVariables = { id: number; data: DecisionRequest }
+export type SignedFormsDecisionCreateMutationVariables = {
+  /** A unique integer value identifying this signed form. */
+  id: number
+  data: DecisionRequest
+}
 
 /** After reading the answers: the treatment can be done, or it is not done and why. */
 export const useSignedFormsDecisionCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -318,6 +341,7 @@ export const getSignedFormsHistoryListUrl = (id: number) => {
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export const signedFormsHistoryList = async (
   id: number,
@@ -330,7 +354,12 @@ export const signedFormsHistoryList = async (
 }
 
 export const getSignedFormsHistoryListQueryKey = (id: number) => {
-  return [`/api/signed-forms/${id}/history/`] as const
+  const queryKey = [`/api/signed-forms/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof signedFormsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSignedFormsHistoryListQueryOptions = <
@@ -358,7 +387,7 @@ export const getSignedFormsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof signedFormsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsHistoryList>>, TError>
   }
 }
 
@@ -371,6 +400,7 @@ export type SignedFormsHistoryListQueryError = ErrorType<unknown>
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export function useSignedFormsHistoryList<
   TData = Awaited<ReturnType<typeof signedFormsHistoryList>>,
@@ -392,11 +422,14 @@ export function useSignedFormsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsHistoryList>>, TError>
+}
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export function useSignedFormsHistoryList<
   TData = Awaited<ReturnType<typeof signedFormsHistoryList>>,
@@ -418,11 +451,14 @@ export function useSignedFormsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsHistoryList>>, TError>
+}
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export function useSignedFormsHistoryList<
   TData = Awaited<ReturnType<typeof signedFormsHistoryList>>,
@@ -436,11 +472,14 @@ export function useSignedFormsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsHistoryList>>, TError>
+}
 /**
  * Reading covers the visits a person sees and earlier forms of the same clients; deciding
  * and voiding only the visits themselves. A sealed form is only for reading, and only for whoever
  * may remove a client's data.
+ * @param id A unique integer value identifying this signed form.
  */
 export function useSignedFormsHistoryList<
   TData = Awaited<ReturnType<typeof signedFormsHistoryList>>,
@@ -454,11 +493,13 @@ export function useSignedFormsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsHistoryList>>, TError>
+} {
   const queryOptions = getSignedFormsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -470,6 +511,7 @@ export const getSignedFormsPdfRetrieveUrl = (id: number) => {
 
 /**
  * The signed form as a PDF, shown in the browser.
+ * @param id A unique integer value identifying this signed form.
  */
 export const signedFormsPdfRetrieve = async (
   id: number,
@@ -482,7 +524,12 @@ export const signedFormsPdfRetrieve = async (
 }
 
 export const getSignedFormsPdfRetrieveQueryKey = (id: number) => {
-  return [`/api/signed-forms/${id}/pdf/`] as const
+  const queryKey = [`/api/signed-forms/${id}/pdf/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSignedFormsPdfRetrieveQueryOptions = <
@@ -510,7 +557,7 @@ export const getSignedFormsPdfRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError>
   }
 }
 
@@ -519,7 +566,10 @@ export type SignedFormsPdfRetrieveQueryResult = NonNullable<
 >
 export type SignedFormsPdfRetrieveQueryError = ErrorType<unknown>
 
-/** The signed form as a PDF, shown in the browser. */
+/**
+ * The signed form as a PDF, shown in the browser.
+ * @param id A unique integer value identifying this signed form.
+ */
 export function useSignedFormsPdfRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
   TError = ErrorType<unknown>,
@@ -540,8 +590,13 @@ export function useSignedFormsPdfRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The signed form as a PDF, shown in the browser. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError>
+}
+/**
+ * The signed form as a PDF, shown in the browser.
+ * @param id A unique integer value identifying this signed form.
+ */
 export function useSignedFormsPdfRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
   TError = ErrorType<unknown>,
@@ -562,8 +617,13 @@ export function useSignedFormsPdfRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The signed form as a PDF, shown in the browser. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError>
+}
+/**
+ * The signed form as a PDF, shown in the browser.
+ * @param id A unique integer value identifying this signed form.
+ */
 export function useSignedFormsPdfRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
   TError = ErrorType<unknown>,
@@ -576,8 +636,13 @@ export function useSignedFormsPdfRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The signed form as a PDF, shown in the browser. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError>
+}
+/**
+ * The signed form as a PDF, shown in the browser.
+ * @param id A unique integer value identifying this signed form.
+ */
 export function useSignedFormsPdfRetrieve<
   TData = Awaited<ReturnType<typeof signedFormsPdfRetrieve>>,
   TError = ErrorType<unknown>,
@@ -590,11 +655,13 @@ export function useSignedFormsPdfRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError>
+} {
   const queryOptions = getSignedFormsPdfRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof signedFormsPdfRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -606,6 +673,7 @@ export const getSignedFormsVoidCreateUrl = (id: number) => {
 
 /**
  * A form signed by mistake. It stays readable; the client signs a new one.
+ * @param id A unique integer value identifying this signed form.
  */
 export const signedFormsVoidCreate = async (
   id: number,
@@ -663,7 +731,11 @@ export type SignedFormsVoidCreateMutationResult = NonNullable<
 >
 export type SignedFormsVoidCreateMutationBody = VoidFormRequest
 export type SignedFormsVoidCreateMutationError = ErrorType<unknown>
-export type SignedFormsVoidCreateMutationVariables = { id: number; data: VoidFormRequest }
+export type SignedFormsVoidCreateMutationVariables = {
+  /** A unique integer value identifying this signed form. */
+  id: number
+  data: VoidFormRequest
+}
 
 /** A form signed by mistake. It stays readable; the client signs a new one. */
 export const useSignedFormsVoidCreate = <TError = ErrorType<unknown>, TContext = unknown>(

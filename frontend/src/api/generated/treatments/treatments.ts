@@ -99,7 +99,12 @@ export const treatmentsRetentionRetrieve = async (
 }
 
 export const getTreatmentsRetentionRetrieveQueryKey = () => {
-  return [`/api/treatments/retention/`] as const
+  const queryKey = [`/api/treatments/retention/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTreatmentsRetentionRetrieveQueryOptions = <
@@ -123,7 +128,9 @@ export const getTreatmentsRetentionRetrieveQueryOptions = <
     Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError>
+  }
 }
 
 export type TreatmentsRetentionRetrieveQueryResult = NonNullable<
@@ -151,7 +158,9 @@ export function useTreatmentsRetentionRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError>
+}
 /** ``treatments/retention/``. */
 export function useTreatmentsRetentionRetrieve<
   TData = Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
@@ -172,7 +181,9 @@ export function useTreatmentsRetentionRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError>
+}
 /** ``treatments/retention/``. */
 export function useTreatmentsRetentionRetrieve<
   TData = Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
@@ -185,7 +196,9 @@ export function useTreatmentsRetentionRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError>
+}
 /** ``treatments/retention/``. */
 export function useTreatmentsRetentionRetrieve<
   TData = Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>,
@@ -198,11 +211,13 @@ export function useTreatmentsRetentionRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError>
+} {
   const queryOptions = getTreatmentsRetentionRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentsRetentionRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -313,7 +328,12 @@ export const treatmentSettingsRetrieve = async (
 }
 
 export const getTreatmentSettingsRetrieveQueryKey = () => {
-  return [`/api/treatments/settings/`] as const
+  const queryKey = [`/api/treatments/settings/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof treatmentSettingsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getTreatmentSettingsRetrieveQueryOptions = <
@@ -337,7 +357,7 @@ export const getTreatmentSettingsRetrieveQueryOptions = <
     Awaited<ReturnType<typeof treatmentSettingsRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentSettingsRetrieve>>, TError> }
 }
 
 export type TreatmentSettingsRetrieveQueryResult = NonNullable<
@@ -365,7 +385,9 @@ export function useTreatmentSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentSettingsRetrieve>>, TError>
+}
 /** ``treatments/settings/`` without an id, one per business. */
 export function useTreatmentSettingsRetrieve<
   TData = Awaited<ReturnType<typeof treatmentSettingsRetrieve>>,
@@ -386,7 +408,9 @@ export function useTreatmentSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentSettingsRetrieve>>, TError>
+}
 /** ``treatments/settings/`` without an id, one per business. */
 export function useTreatmentSettingsRetrieve<
   TData = Awaited<ReturnType<typeof treatmentSettingsRetrieve>>,
@@ -399,7 +423,9 @@ export function useTreatmentSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentSettingsRetrieve>>, TError>
+}
 /** ``treatments/settings/`` without an id, one per business. */
 export function useTreatmentSettingsRetrieve<
   TData = Awaited<ReturnType<typeof treatmentSettingsRetrieve>>,
@@ -412,11 +438,13 @@ export function useTreatmentSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentSettingsRetrieve>>, TError>
+} {
   const queryOptions = getTreatmentSettingsRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof treatmentSettingsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

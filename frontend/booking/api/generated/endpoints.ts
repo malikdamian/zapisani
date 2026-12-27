@@ -193,7 +193,12 @@ export const onlineSalonRetrieve = async (
 }
 
 export const getOnlineSalonRetrieveQueryKey = (salon: string) => {
-  return [`/api/public/${salon}/info/`] as const
+  const queryKey = [`/api/public/${salon}/info/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlineSalonRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getOnlineSalonRetrieveQueryOptions = <
@@ -219,7 +224,7 @@ export const getOnlineSalonRetrieveQueryOptions = <
     enabled: salon !== null && salon !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof onlineSalonRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSalonRetrieve>>, TError>
   }
 }
 
@@ -249,7 +254,9 @@ export function useOnlineSalonRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSalonRetrieve>>, TError>
+}
 /** The salon, its services and the people a client can choose. */
 export function useOnlineSalonRetrieve<
   TData = Awaited<ReturnType<typeof onlineSalonRetrieve>>,
@@ -271,7 +278,9 @@ export function useOnlineSalonRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSalonRetrieve>>, TError>
+}
 /** The salon, its services and the people a client can choose. */
 export function useOnlineSalonRetrieve<
   TData = Awaited<ReturnType<typeof onlineSalonRetrieve>>,
@@ -283,7 +292,9 @@ export function useOnlineSalonRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSalonRetrieve>>, TError>
+}
 /** The salon, its services and the people a client can choose. */
 export function useOnlineSalonRetrieve<
   TData = Awaited<ReturnType<typeof onlineSalonRetrieve>>,
@@ -295,11 +306,13 @@ export function useOnlineSalonRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSalonRetrieve>>, TError>
+} {
   const queryOptions = getOnlineSalonRetrieveQueryOptions(salon, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSalonRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -323,7 +336,12 @@ export const onlineLogoRetrieve = async (
 }
 
 export const getOnlineLogoRetrieveQueryKey = (salon: string) => {
-  return [`/api/public/${salon}/logo/`] as const
+  const queryKey = [`/api/public/${salon}/logo/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlineLogoRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getOnlineLogoRetrieveQueryOptions = <
@@ -349,7 +367,7 @@ export const getOnlineLogoRetrieveQueryOptions = <
     enabled: salon !== null && salon !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof onlineLogoRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineLogoRetrieve>>, TError>
   }
 }
 
@@ -377,7 +395,9 @@ export function useOnlineLogoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineLogoRetrieve>>, TError>
+}
 /** This and the photos below are the only files that need no login (ADR 006). */
 export function useOnlineLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineLogoRetrieve>>,
@@ -399,7 +419,9 @@ export function useOnlineLogoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineLogoRetrieve>>, TError>
+}
 /** This and the photos below are the only files that need no login (ADR 006). */
 export function useOnlineLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineLogoRetrieve>>,
@@ -411,7 +433,9 @@ export function useOnlineLogoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineLogoRetrieve>>, TError>
+}
 /** This and the photos below are the only files that need no login (ADR 006). */
 export function useOnlineLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineLogoRetrieve>>,
@@ -423,11 +447,13 @@ export function useOnlineLogoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineLogoRetrieve>>, TError>
+} {
   const queryOptions = getOnlineLogoRetrieveQueryOptions(salon, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineLogoRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -534,7 +560,12 @@ export const onlineMeRetrieve = async (
 }
 
 export const getOnlineMeRetrieveQueryKey = (salon: string) => {
-  return [`/api/public/${salon}/me/`] as const
+  const queryKey = [`/api/public/${salon}/me/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlineMeRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getOnlineMeRetrieveQueryOptions = <
@@ -560,7 +591,7 @@ export const getOnlineMeRetrieveQueryOptions = <
     enabled: salon !== null && salon !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof onlineMeRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineMeRetrieve>>, TError>
   }
 }
 
@@ -586,7 +617,9 @@ export function useOnlineMeRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineMeRetrieve>>, TError>
+}
 /** Who this browser is remembered as; the six months start again. */
 export function useOnlineMeRetrieve<
   TData = Awaited<ReturnType<typeof onlineMeRetrieve>>,
@@ -606,7 +639,9 @@ export function useOnlineMeRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineMeRetrieve>>, TError>
+}
 /** Who this browser is remembered as; the six months start again. */
 export function useOnlineMeRetrieve<
   TData = Awaited<ReturnType<typeof onlineMeRetrieve>>,
@@ -618,7 +653,9 @@ export function useOnlineMeRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineMeRetrieve>>, TError>
+}
 /** Who this browser is remembered as; the six months start again. */
 export function useOnlineMeRetrieve<
   TData = Awaited<ReturnType<typeof onlineMeRetrieve>>,
@@ -630,11 +667,13 @@ export function useOnlineMeRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineMeRetrieve>>, TError>
+} {
   const queryOptions = getOnlineMeRetrieveQueryOptions(salon, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineMeRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -659,7 +698,12 @@ export const onlinePhotoRetrieve = async (
 }
 
 export const getOnlinePhotoRetrieveQueryKey = (salon: string, person: number) => {
-  return [`/api/public/${salon}/people/${person}/photo/`] as const
+  const queryKey = [`/api/public/${salon}/people/${person}/photo/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getOnlinePhotoRetrieveQueryOptions = <
@@ -686,7 +730,7 @@ export const getOnlinePhotoRetrieveQueryOptions = <
     enabled: salon !== null && salon !== undefined && person !== null && person !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError>
   }
 }
 
@@ -717,7 +761,9 @@ export function useOnlinePhotoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError>
+}
 /** The photo of somebody who can be booked online; for anybody else a 404. */
 export function useOnlinePhotoRetrieve<
   TData = Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
@@ -740,7 +786,9 @@ export function useOnlinePhotoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError>
+}
 /** The photo of somebody who can be booked online; for anybody else a 404. */
 export function useOnlinePhotoRetrieve<
   TData = Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
@@ -753,7 +801,9 @@ export function useOnlinePhotoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError>
+}
 /** The photo of somebody who can be booked online; for anybody else a 404. */
 export function useOnlinePhotoRetrieve<
   TData = Awaited<ReturnType<typeof onlinePhotoRetrieve>>,
@@ -766,11 +816,13 @@ export function useOnlinePhotoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError>
+} {
   const queryOptions = getOnlinePhotoRetrieveQueryOptions(salon, person, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlinePhotoRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -999,7 +1051,12 @@ export const getOnlineTimesRetrieveQueryKey = (
   salon: string,
   params?: OnlineTimesRetrieveParams,
 ) => {
-  return [`/api/public/${salon}/times/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/public/${salon}/times/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlineTimesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getOnlineTimesRetrieveQueryOptions = <
@@ -1026,7 +1083,7 @@ export const getOnlineTimesRetrieveQueryOptions = <
     enabled: salon !== null && salon !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof onlineTimesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineTimesRetrieve>>, TError>
   }
 }
 
@@ -1057,7 +1114,9 @@ export function useOnlineTimesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineTimesRetrieve>>, TError>
+}
 /** Free hours for one or several services in a row, done by one person. */
 export function useOnlineTimesRetrieve<
   TData = Awaited<ReturnType<typeof onlineTimesRetrieve>>,
@@ -1080,7 +1139,9 @@ export function useOnlineTimesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineTimesRetrieve>>, TError>
+}
 /** Free hours for one or several services in a row, done by one person. */
 export function useOnlineTimesRetrieve<
   TData = Awaited<ReturnType<typeof onlineTimesRetrieve>>,
@@ -1093,7 +1154,9 @@ export function useOnlineTimesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineTimesRetrieve>>, TError>
+}
 /** Free hours for one or several services in a row, done by one person. */
 export function useOnlineTimesRetrieve<
   TData = Awaited<ReturnType<typeof onlineTimesRetrieve>>,
@@ -1106,11 +1169,13 @@ export function useOnlineTimesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineTimesRetrieve>>, TError>
+} {
   const queryOptions = getOnlineTimesRetrieveQueryOptions(salon, params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineTimesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1134,7 +1199,12 @@ export const onlineVisitRetrieve = async (
 }
 
 export const getOnlineVisitRetrieveQueryKey = (salon: string) => {
-  return [`/api/public/${salon}/visit/`] as const
+  const queryKey = [`/api/public/${salon}/visit/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlineVisitRetrieve>>,
+    ErrorType<VisitRefusal>
+  >
 }
 
 export const getOnlineVisitRetrieveQueryOptions = <
@@ -1160,7 +1230,7 @@ export const getOnlineVisitRetrieveQueryOptions = <
     enabled: salon !== null && salon !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof onlineVisitRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitRetrieve>>, TError>
   }
 }
 
@@ -1190,7 +1260,9 @@ export function useOnlineVisitRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitRetrieve>>, TError>
+}
 /** Only shows the visit, so a preview of the link cannot cancel anything. */
 export function useOnlineVisitRetrieve<
   TData = Awaited<ReturnType<typeof onlineVisitRetrieve>>,
@@ -1212,7 +1284,9 @@ export function useOnlineVisitRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitRetrieve>>, TError>
+}
 /** Only shows the visit, so a preview of the link cannot cancel anything. */
 export function useOnlineVisitRetrieve<
   TData = Awaited<ReturnType<typeof onlineVisitRetrieve>>,
@@ -1224,7 +1298,9 @@ export function useOnlineVisitRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitRetrieve>>, TError>
+}
 /** Only shows the visit, so a preview of the link cannot cancel anything. */
 export function useOnlineVisitRetrieve<
   TData = Awaited<ReturnType<typeof onlineVisitRetrieve>>,
@@ -1236,11 +1312,13 @@ export function useOnlineVisitRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitRetrieve>>, TError>
+} {
   const queryOptions = getOnlineVisitRetrieveQueryOptions(salon, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1347,7 +1425,12 @@ export const onlineVisitsList = async (
 }
 
 export const getOnlineVisitsListQueryKey = (salon: string) => {
-  return [`/api/public/${salon}/visits/`] as const
+  const queryKey = [`/api/public/${salon}/visits/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlineVisitsList>>,
+    ErrorType<VisitRefusal>
+  >
 }
 
 export const getOnlineVisitsListQueryOptions = <
@@ -1373,7 +1456,7 @@ export const getOnlineVisitsListQueryOptions = <
     enabled: salon !== null && salon !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof onlineVisitsList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitsList>>, TError>
   }
 }
 
@@ -1399,7 +1482,9 @@ export function useOnlineVisitsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitsList>>, TError>
+}
 /** "Twoje wizyty": those ahead, the next one first, and then the last ten. */
 export function useOnlineVisitsList<
   TData = Awaited<ReturnType<typeof onlineVisitsList>>,
@@ -1419,7 +1504,9 @@ export function useOnlineVisitsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitsList>>, TError>
+}
 /** "Twoje wizyty": those ahead, the next one first, and then the last ten. */
 export function useOnlineVisitsList<
   TData = Awaited<ReturnType<typeof onlineVisitsList>>,
@@ -1431,7 +1518,9 @@ export function useOnlineVisitsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitsList>>, TError>
+}
 /** "Twoje wizyty": those ahead, the next one first, and then the last ten. */
 export function useOnlineVisitsList<
   TData = Awaited<ReturnType<typeof onlineVisitsList>>,
@@ -1443,11 +1532,13 @@ export function useOnlineVisitsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitsList>>, TError>
+} {
   const queryOptions = getOnlineVisitsListQueryOptions(salon, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineVisitsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

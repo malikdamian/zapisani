@@ -117,7 +117,12 @@ export const waitlistList = async (
 }
 
 export const getWaitlistListQueryKey = (params?: WaitlistListParams) => {
-  return [`/api/waitlist/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/waitlist/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof waitlistList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getWaitlistListQueryOptions = <
@@ -141,7 +146,7 @@ export const getWaitlistListQueryOptions = <
     Awaited<ReturnType<typeof waitlistList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistList>>, TError> }
 }
 
 export type WaitlistListQueryResult = NonNullable<Awaited<ReturnType<typeof waitlistList>>>
@@ -169,7 +174,9 @@ export function useWaitlistList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistList>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
@@ -192,7 +199,9 @@ export function useWaitlistList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistList>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
@@ -207,7 +216,9 @@ export function useWaitlistList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistList>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
@@ -222,11 +233,13 @@ export function useWaitlistList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistList>>, TError>
+} {
   const queryOptions = getWaitlistListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -325,6 +338,7 @@ export const getWaitlistRetrieveUrl = (id: number) => {
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export const waitlistRetrieve = async (
   id: number,
@@ -337,7 +351,12 @@ export const waitlistRetrieve = async (
 }
 
 export const getWaitlistRetrieveQueryKey = (id: number) => {
-  return [`/api/waitlist/${id}/`] as const
+  const queryKey = [`/api/waitlist/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof waitlistRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getWaitlistRetrieveQueryOptions = <
@@ -363,7 +382,7 @@ export const getWaitlistRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof waitlistRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistRetrieve>>, TError>
   }
 }
 
@@ -373,6 +392,7 @@ export type WaitlistRetrieveQueryError = ErrorType<unknown>
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export function useWaitlistRetrieve<
   TData = Awaited<ReturnType<typeof waitlistRetrieve>>,
@@ -392,10 +412,13 @@ export function useWaitlistRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistRetrieve>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export function useWaitlistRetrieve<
   TData = Awaited<ReturnType<typeof waitlistRetrieve>>,
@@ -415,10 +438,13 @@ export function useWaitlistRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistRetrieve>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export function useWaitlistRetrieve<
   TData = Awaited<ReturnType<typeof waitlistRetrieve>>,
@@ -430,10 +456,13 @@ export function useWaitlistRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistRetrieve>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export function useWaitlistRetrieve<
   TData = Awaited<ReturnType<typeof waitlistRetrieve>>,
@@ -445,11 +474,13 @@ export function useWaitlistRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistRetrieve>>, TError>
+} {
   const queryOptions = getWaitlistRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -461,6 +492,7 @@ export const getWaitlistPartialUpdateUrl = (id: number) => {
 
 /**
  * Changes an entry still on the list, e.g. prolongs it with ``date_to``.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export const waitlistPartialUpdate = async (
   id: number,
@@ -519,6 +551,7 @@ export type WaitlistPartialUpdateMutationResult = NonNullable<
 export type WaitlistPartialUpdateMutationBody = PatchedWaitlistEntryRequest | undefined
 export type WaitlistPartialUpdateMutationError = ErrorType<unknown>
 export type WaitlistPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this waitlist entry. */
   id: number
   data?: PatchedWaitlistEntryRequest
 }
@@ -549,6 +582,7 @@ export const getWaitlistCloseCreateUrl = (id: number) => {
 
 /**
  * Takes the client off the list without a visit.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export const waitlistCloseCreate = async (
   id: number,
@@ -603,7 +637,10 @@ export type WaitlistCloseCreateMutationResult = NonNullable<
 >
 
 export type WaitlistCloseCreateMutationError = ErrorType<unknown>
-export type WaitlistCloseCreateMutationVariables = { id: number }
+export type WaitlistCloseCreateMutationVariables = {
+  /** A unique integer value identifying this waitlist entry. */
+  id: number
+}
 
 /** Takes the client off the list without a visit. */
 export const useWaitlistCloseCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -631,6 +668,7 @@ export const getWaitlistContactsCreateUrl = (id: number) => {
 
 /**
  * Notes a call and its result; answers with the entry.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export const waitlistContactsCreate = async (
   id: number,
@@ -688,7 +726,11 @@ export type WaitlistContactsCreateMutationResult = NonNullable<
 >
 export type WaitlistContactsCreateMutationBody = WaitlistContactRequest
 export type WaitlistContactsCreateMutationError = ErrorType<unknown>
-export type WaitlistContactsCreateMutationVariables = { id: number; data: WaitlistContactRequest }
+export type WaitlistContactsCreateMutationVariables = {
+  /** A unique integer value identifying this waitlist entry. */
+  id: number
+  data: WaitlistContactRequest
+}
 
 /** Notes a call and its result; answers with the entry. */
 export const useWaitlistContactsCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -717,6 +759,7 @@ export const getWaitlistHistoryListUrl = (id: number) => {
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export const waitlistHistoryList = async (
   id: number,
@@ -729,7 +772,12 @@ export const waitlistHistoryList = async (
 }
 
 export const getWaitlistHistoryListQueryKey = (id: number) => {
-  return [`/api/waitlist/${id}/history/`] as const
+  const queryKey = [`/api/waitlist/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof waitlistHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getWaitlistHistoryListQueryOptions = <
@@ -755,7 +803,7 @@ export const getWaitlistHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof waitlistHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistHistoryList>>, TError>
   }
 }
 
@@ -767,6 +815,7 @@ export type WaitlistHistoryListQueryError = ErrorType<unknown>
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export function useWaitlistHistoryList<
   TData = Awaited<ReturnType<typeof waitlistHistoryList>>,
@@ -788,10 +837,13 @@ export function useWaitlistHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistHistoryList>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export function useWaitlistHistoryList<
   TData = Awaited<ReturnType<typeof waitlistHistoryList>>,
@@ -813,10 +865,13 @@ export function useWaitlistHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistHistoryList>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export function useWaitlistHistoryList<
   TData = Awaited<ReturnType<typeof waitlistHistoryList>>,
@@ -828,10 +883,13 @@ export function useWaitlistHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistHistoryList>>, TError>
+}
 /**
  * Clients waiting for a time, the longest waiting first. The list has only those still
  * waiting; a booked or closed entry can be read by its id.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export function useWaitlistHistoryList<
   TData = Awaited<ReturnType<typeof waitlistHistoryList>>,
@@ -843,11 +901,13 @@ export function useWaitlistHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistHistoryList>>, TError>
+} {
   const queryOptions = getWaitlistHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -859,6 +919,7 @@ export const getWaitlistSlotsListUrl = (id: number) => {
 
 /**
  * "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day.
+ * @param id A unique integer value identifying this waitlist entry.
  */
 export const waitlistSlotsList = async (
   id: number,
@@ -871,7 +932,12 @@ export const waitlistSlotsList = async (
 }
 
 export const getWaitlistSlotsListQueryKey = (id: number) => {
-  return [`/api/waitlist/${id}/slots/`] as const
+  const queryKey = [`/api/waitlist/${id}/slots/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof waitlistSlotsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getWaitlistSlotsListQueryOptions = <
@@ -897,7 +963,7 @@ export const getWaitlistSlotsListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof waitlistSlotsList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistSlotsList>>, TError>
   }
 }
 
@@ -906,7 +972,10 @@ export type WaitlistSlotsListQueryResult = NonNullable<
 >
 export type WaitlistSlotsListQueryError = ErrorType<unknown>
 
-/** "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day. */
+/**
+ * "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day.
+ * @param id A unique integer value identifying this waitlist entry.
+ */
 export function useWaitlistSlotsList<
   TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
   TError = ErrorType<unknown>,
@@ -925,8 +994,13 @@ export function useWaitlistSlotsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistSlotsList>>, TError>
+}
+/**
+ * "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day.
+ * @param id A unique integer value identifying this waitlist entry.
+ */
 export function useWaitlistSlotsList<
   TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
   TError = ErrorType<unknown>,
@@ -945,8 +1019,13 @@ export function useWaitlistSlotsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistSlotsList>>, TError>
+}
+/**
+ * "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day.
+ * @param id A unique integer value identifying this waitlist entry.
+ */
 export function useWaitlistSlotsList<
   TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
   TError = ErrorType<unknown>,
@@ -957,8 +1036,13 @@ export function useWaitlistSlotsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistSlotsList>>, TError>
+}
+/**
+ * "Sprawdź terminy": her first 5 free starts in 14 days, one per person and day.
+ * @param id A unique integer value identifying this waitlist entry.
+ */
 export function useWaitlistSlotsList<
   TData = Awaited<ReturnType<typeof waitlistSlotsList>>,
   TError = ErrorType<unknown>,
@@ -969,11 +1053,13 @@ export function useWaitlistSlotsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistSlotsList>>, TError>
+} {
   const queryOptions = getWaitlistSlotsListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistSlotsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1093,7 +1179,12 @@ export const waitlistMatchesList = async (
 }
 
 export const getWaitlistMatchesListQueryKey = (params?: WaitlistMatchesListParams) => {
-  return [`/api/waitlist/matches/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/waitlist/matches/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof waitlistMatchesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getWaitlistMatchesListQueryOptions = <
@@ -1117,7 +1208,7 @@ export const getWaitlistMatchesListQueryOptions = <
     Awaited<ReturnType<typeof waitlistMatchesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistMatchesList>>, TError> }
 }
 
 export type WaitlistMatchesListQueryResult = NonNullable<
@@ -1146,7 +1237,9 @@ export function useWaitlistMatchesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistMatchesList>>, TError>
+}
 /** Who is waiting for a time that has just been freed, the longest waiting first. */
 export function useWaitlistMatchesList<
   TData = Awaited<ReturnType<typeof waitlistMatchesList>>,
@@ -1168,7 +1261,9 @@ export function useWaitlistMatchesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistMatchesList>>, TError>
+}
 /** Who is waiting for a time that has just been freed, the longest waiting first. */
 export function useWaitlistMatchesList<
   TData = Awaited<ReturnType<typeof waitlistMatchesList>>,
@@ -1180,7 +1275,9 @@ export function useWaitlistMatchesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistMatchesList>>, TError>
+}
 /** Who is waiting for a time that has just been freed, the longest waiting first. */
 export function useWaitlistMatchesList<
   TData = Awaited<ReturnType<typeof waitlistMatchesList>>,
@@ -1192,11 +1289,13 @@ export function useWaitlistMatchesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistMatchesList>>, TError>
+} {
   const queryOptions = getWaitlistMatchesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof waitlistMatchesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

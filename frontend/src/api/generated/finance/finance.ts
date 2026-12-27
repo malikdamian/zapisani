@@ -173,7 +173,12 @@ export const financeCashDeskClosesList = async (
 }
 
 export const getFinanceCashDeskClosesListQueryKey = (params?: FinanceCashDeskClosesListParams) => {
-  return [`/api/finance/cash-desk/closes/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/cash-desk/closes/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeCashDeskClosesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceCashDeskClosesListQueryOptions = <
@@ -200,7 +205,7 @@ export const getFinanceCashDeskClosesListQueryOptions = <
     Awaited<ReturnType<typeof financeCashDeskClosesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError> }
 }
 
 export type FinanceCashDeskClosesListQueryResult = NonNullable<
@@ -232,7 +237,9 @@ export function useFinanceCashDeskClosesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError>
+}
 /**
  * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
  * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
@@ -257,7 +264,9 @@ export function useFinanceCashDeskClosesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError>
+}
 /**
  * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
  * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
@@ -274,7 +283,9 @@ export function useFinanceCashDeskClosesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError>
+}
 /**
  * Closes of cash desk days, newest first. ``POST`` closes a day (``cash_desk``); the
  * list needs ``view_finance``; ``reopen`` needs ``manage_finance``.
@@ -291,11 +302,13 @@ export function useFinanceCashDeskClosesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError>
+} {
   const queryOptions = getFinanceCashDeskClosesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskClosesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -396,6 +409,7 @@ export const getFinanceCashDeskClosesReopenCreateUrl = (id: number) => {
 
 /**
  * Reopens the day: the close is archived and the day's entries can change again.
+ * @param id A unique integer value identifying this cash day close.
  */
 export const financeCashDeskClosesReopenCreate = async (
   id: number,
@@ -451,7 +465,10 @@ export type FinanceCashDeskClosesReopenCreateMutationResult = NonNullable<
 >
 
 export type FinanceCashDeskClosesReopenCreateMutationError = ErrorType<unknown>
-export type FinanceCashDeskClosesReopenCreateMutationVariables = { id: number }
+export type FinanceCashDeskClosesReopenCreateMutationVariables = {
+  /** A unique integer value identifying this cash day close. */
+  id: number
+}
 
 /** Reopens the day: the close is archived and the day's entries can change again. */
 export const useFinanceCashDeskClosesReopenCreate = <
@@ -508,7 +525,12 @@ export const financeCashDeskDayRetrieve = async (
 export const getFinanceCashDeskDayRetrieveQueryKey = (
   params?: FinanceCashDeskDayRetrieveParams,
 ) => {
-  return [`/api/finance/cash-desk/day/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/cash-desk/day/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceCashDeskDayRetrieveQueryOptions = <
@@ -535,7 +557,9 @@ export const getFinanceCashDeskDayRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError>
+  }
 }
 
 export type FinanceCashDeskDayRetrieveQueryResult = NonNullable<
@@ -564,7 +588,9 @@ export function useFinanceCashDeskDayRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError>
+}
 /** The payments and cash box expenses of one day, with their totals. */
 export function useFinanceCashDeskDayRetrieve<
   TData = Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
@@ -586,7 +612,9 @@ export function useFinanceCashDeskDayRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError>
+}
 /** The payments and cash box expenses of one day, with their totals. */
 export function useFinanceCashDeskDayRetrieve<
   TData = Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
@@ -600,7 +628,9 @@ export function useFinanceCashDeskDayRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError>
+}
 /** The payments and cash box expenses of one day, with their totals. */
 export function useFinanceCashDeskDayRetrieve<
   TData = Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>,
@@ -614,11 +644,13 @@ export function useFinanceCashDeskDayRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError>
+} {
   const queryOptions = getFinanceCashDeskDayRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeCashDeskDayRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -715,6 +747,7 @@ export const getFinanceCashDeskExpensesPartialUpdateUrl = (id: number) => {
 
 /**
  * Expenses paid in cash from the cash box.
+ * @param id A unique integer value identifying this expense.
  */
 export const financeCashDeskExpensesPartialUpdate = async (
   id: number,
@@ -775,6 +808,7 @@ export type FinanceCashDeskExpensesPartialUpdateMutationBody =
   PatchedCashDeskExpenseRequest | undefined
 export type FinanceCashDeskExpensesPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceCashDeskExpensesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this expense. */
   id: number
   data?: PatchedCashDeskExpenseRequest
 }
@@ -808,6 +842,7 @@ export const getFinanceCashDeskExpensesAttachmentsCreateUrl = (id: number) => {
 
 /**
  * Adds a photo or scan of the receipt.
+ * @param id A unique integer value identifying this expense.
  */
 export const financeCashDeskExpensesAttachmentsCreate = async (
   id: number,
@@ -869,6 +904,7 @@ export type FinanceCashDeskExpensesAttachmentsCreateMutationResult = NonNullable
 export type FinanceCashDeskExpensesAttachmentsCreateMutationBody = ReceiptUploadRequest
 export type FinanceCashDeskExpensesAttachmentsCreateMutationError = ErrorType<unknown>
 export type FinanceCashDeskExpensesAttachmentsCreateMutationVariables = {
+  /** A unique integer value identifying this expense. */
   id: number
   data: ReceiptUploadRequest
 }
@@ -916,7 +952,12 @@ export const financeCashDeskFormOptionsRetrieve = async (
 }
 
 export const getFinanceCashDeskFormOptionsRetrieveQueryKey = () => {
-  return [`/api/finance/cash-desk/form-options/`] as const
+  const queryKey = [`/api/finance/cash-desk/form-options/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceCashDeskFormOptionsRetrieveQueryOptions = <
@@ -940,7 +981,13 @@ export const getFinanceCashDeskFormOptionsRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+      TError
+    >
+  }
 }
 
 export type FinanceCashDeskFormOptionsRetrieveQueryResult = NonNullable<
@@ -968,7 +1015,13 @@ export function useFinanceCashDeskFormOptionsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+    TError
+  >
+}
 /** What the cash desk forms offer to choose from. */
 export function useFinanceCashDeskFormOptionsRetrieve<
   TData = Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
@@ -989,7 +1042,13 @@ export function useFinanceCashDeskFormOptionsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+    TError
+  >
+}
 /** What the cash desk forms offer to choose from. */
 export function useFinanceCashDeskFormOptionsRetrieve<
   TData = Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
@@ -1002,7 +1061,13 @@ export function useFinanceCashDeskFormOptionsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+    TError
+  >
+}
 /** What the cash desk forms offer to choose from. */
 export function useFinanceCashDeskFormOptionsRetrieve<
   TData = Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
@@ -1015,11 +1080,21 @@ export function useFinanceCashDeskFormOptionsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceCashDeskFormOptionsRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeCashDeskFormOptionsRetrieve>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1116,6 +1191,7 @@ export const getFinanceCashDeskPaymentsPartialUpdateUrl = (id: number) => {
 
 /**
  * Payments for services and sales of the day: revenue entries of one day.
+ * @param id A unique integer value identifying this revenue.
  */
 export const financeCashDeskPaymentsPartialUpdate = async (
   id: number,
@@ -1176,6 +1252,7 @@ export type FinanceCashDeskPaymentsPartialUpdateMutationBody =
   PatchedCashDeskPaymentRequest | undefined
 export type FinanceCashDeskPaymentsPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceCashDeskPaymentsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this revenue. */
   id: number
   data?: PatchedCashDeskPaymentRequest
 }
@@ -1237,7 +1314,12 @@ export const financeDashboardMonthlyRetrieve = async (
 export const getFinanceDashboardMonthlyRetrieveQueryKey = (
   params?: FinanceDashboardMonthlyRetrieveParams,
 ) => {
-  return [`/api/finance/dashboard/monthly/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/dashboard/monthly/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceDashboardMonthlyRetrieveQueryOptions = <
@@ -1264,7 +1346,9 @@ export const getFinanceDashboardMonthlyRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError>
+  }
 }
 
 export type FinanceDashboardMonthlyRetrieveQueryResult = NonNullable<
@@ -1293,7 +1377,9 @@ export function useFinanceDashboardMonthlyRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError>
+}
 /** Each month of the period, with the same month a year earlier, for the chart. */
 export function useFinanceDashboardMonthlyRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
@@ -1315,7 +1401,9 @@ export function useFinanceDashboardMonthlyRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError>
+}
 /** Each month of the period, with the same month a year earlier, for the chart. */
 export function useFinanceDashboardMonthlyRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
@@ -1329,7 +1417,9 @@ export function useFinanceDashboardMonthlyRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError>
+}
 /** Each month of the period, with the same month a year earlier, for the chart. */
 export function useFinanceDashboardMonthlyRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>,
@@ -1343,11 +1433,13 @@ export function useFinanceDashboardMonthlyRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError>
+} {
   const queryOptions = getFinanceDashboardMonthlyRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardMonthlyRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1387,7 +1479,12 @@ export const financeDashboardSummaryRetrieve = async (
 export const getFinanceDashboardSummaryRetrieveQueryKey = (
   params?: FinanceDashboardSummaryRetrieveParams,
 ) => {
-  return [`/api/finance/dashboard/summary/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/dashboard/summary/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceDashboardSummaryRetrieveQueryOptions = <
@@ -1414,7 +1511,9 @@ export const getFinanceDashboardSummaryRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError>
+  }
 }
 
 export type FinanceDashboardSummaryRetrieveQueryResult = NonNullable<
@@ -1443,7 +1542,9 @@ export function useFinanceDashboardSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError>
+}
 /** Totals, the comparison period, expenses by group and revenue by source. */
 export function useFinanceDashboardSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
@@ -1465,7 +1566,9 @@ export function useFinanceDashboardSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError>
+}
 /** Totals, the comparison period, expenses by group and revenue by source. */
 export function useFinanceDashboardSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
@@ -1479,7 +1582,9 @@ export function useFinanceDashboardSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError>
+}
 /** Totals, the comparison period, expenses by group and revenue by source. */
 export function useFinanceDashboardSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>,
@@ -1493,11 +1598,13 @@ export function useFinanceDashboardSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError>
+} {
   const queryOptions = getFinanceDashboardSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeDashboardSummaryRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1537,7 +1644,12 @@ export const financeDashboardYearSummaryRetrieve = async (
 export const getFinanceDashboardYearSummaryRetrieveQueryKey = (
   params?: FinanceDashboardYearSummaryRetrieveParams,
 ) => {
-  return [`/api/finance/dashboard/year-summary/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/dashboard/year-summary/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceDashboardYearSummaryRetrieveQueryOptions = <
@@ -1568,7 +1680,13 @@ export const getFinanceDashboardYearSummaryRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+      TError
+    >
+  }
 }
 
 export type FinanceDashboardYearSummaryRetrieveQueryResult = NonNullable<
@@ -1601,7 +1719,13 @@ export function useFinanceDashboardYearSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+    TError
+  >
+}
 /** The year as an XLSX sheet: months in columns, sources, groups and categories in rows. */
 export function useFinanceDashboardYearSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
@@ -1627,7 +1751,13 @@ export function useFinanceDashboardYearSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+    TError
+  >
+}
 /** The year as an XLSX sheet: months in columns, sources, groups and categories in rows. */
 export function useFinanceDashboardYearSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
@@ -1645,7 +1775,13 @@ export function useFinanceDashboardYearSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+    TError
+  >
+}
 /** The year as an XLSX sheet: months in columns, sources, groups and categories in rows. */
 export function useFinanceDashboardYearSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
@@ -1663,11 +1799,21 @@ export function useFinanceDashboardYearSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceDashboardYearSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeDashboardYearSummaryRetrieve>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1769,6 +1915,7 @@ export const getFinanceExpenseAttachmentsRetrieveUrl = (id: number) => {
 
 /**
  * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
  */
 export const financeExpenseAttachmentsRetrieve = async (
   id: number,
@@ -1781,7 +1928,12 @@ export const financeExpenseAttachmentsRetrieve = async (
 }
 
 export const getFinanceExpenseAttachmentsRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/expense-attachments/${id}/`] as const
+  const queryKey = [`/api/finance/expense-attachments/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseAttachmentsRetrieveQueryOptions = <
@@ -1813,7 +1965,13 @@ export const getFinanceExpenseAttachmentsRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>,
+      TError
+    >
+  }
 }
 
 export type FinanceExpenseAttachmentsRetrieveQueryResult = NonNullable<
@@ -1821,7 +1979,10 @@ export type FinanceExpenseAttachmentsRetrieveQueryResult = NonNullable<
 >
 export type FinanceExpenseAttachmentsRetrieveQueryError = ErrorType<unknown>
 
-/** ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it. */
+/**
+ * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1842,8 +2003,13 @@ export function useFinanceExpenseAttachmentsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>, TError>
+}
+/**
+ * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1864,8 +2030,13 @@ export function useFinanceExpenseAttachmentsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>, TError>
+}
+/**
+ * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1878,8 +2049,13 @@ export function useFinanceExpenseAttachmentsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>, TError>
+}
+/**
+ * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -1892,11 +2068,17 @@ export function useFinanceExpenseAttachmentsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>, TError>
+} {
   const queryOptions = getFinanceExpenseAttachmentsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseAttachmentsRetrieve>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1908,6 +2090,7 @@ export const getFinanceExpenseAttachmentsPartialUpdateUrl = (id: number) => {
 
 /**
  * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
  */
 export const financeExpenseAttachmentsPartialUpdate = async (
   id: number,
@@ -1968,6 +2151,7 @@ export type FinanceExpenseAttachmentsPartialUpdateMutationBody =
   PatchedExpenseAttachmentRequest | undefined
 export type FinanceExpenseAttachmentsPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceExpenseAttachmentsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this expense attachment. */
   id: number
   data?: PatchedExpenseAttachmentRequest
 }
@@ -2001,6 +2185,7 @@ export const getFinanceExpenseAttachmentsFileRetrieveUrl = (id: number) => {
 
 /**
  * The file itself, shown in the browser (inline).
+ * @param id A unique integer value identifying this expense attachment.
  */
 export const financeExpenseAttachmentsFileRetrieve = async (
   id: number,
@@ -2013,7 +2198,12 @@ export const financeExpenseAttachmentsFileRetrieve = async (
 }
 
 export const getFinanceExpenseAttachmentsFileRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/expense-attachments/${id}/file/`] as const
+  const queryKey = [`/api/finance/expense-attachments/${id}/file/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseAttachmentsFileRetrieveQueryOptions = <
@@ -2049,7 +2239,13 @@ export const getFinanceExpenseAttachmentsFileRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
+      TError
+    >
+  }
 }
 
 export type FinanceExpenseAttachmentsFileRetrieveQueryResult = NonNullable<
@@ -2057,7 +2253,10 @@ export type FinanceExpenseAttachmentsFileRetrieveQueryResult = NonNullable<
 >
 export type FinanceExpenseAttachmentsFileRetrieveQueryError = ErrorType<unknown>
 
-/** The file itself, shown in the browser (inline). */
+/**
+ * The file itself, shown in the browser (inline).
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsFileRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2082,8 +2281,17 @@ export function useFinanceExpenseAttachmentsFileRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The file itself, shown in the browser (inline). */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
+    TError
+  >
+}
+/**
+ * The file itself, shown in the browser (inline).
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsFileRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2108,8 +2316,17 @@ export function useFinanceExpenseAttachmentsFileRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The file itself, shown in the browser (inline). */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
+    TError
+  >
+}
+/**
+ * The file itself, shown in the browser (inline).
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsFileRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2126,8 +2343,17 @@ export function useFinanceExpenseAttachmentsFileRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The file itself, shown in the browser (inline). */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
+    TError
+  >
+}
+/**
+ * The file itself, shown in the browser (inline).
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsFileRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2144,11 +2370,21 @@ export function useFinanceExpenseAttachmentsFileRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceExpenseAttachmentsFileRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseAttachmentsFileRetrieve>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2160,6 +2396,7 @@ export const getFinanceExpenseAttachmentsHistoryListUrl = (id: number) => {
 
 /**
  * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
  */
 export const financeExpenseAttachmentsHistoryList = async (
   id: number,
@@ -2172,7 +2409,12 @@ export const financeExpenseAttachmentsHistoryList = async (
 }
 
 export const getFinanceExpenseAttachmentsHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/expense-attachments/${id}/history/`] as const
+  const queryKey = [`/api/finance/expense-attachments/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseAttachmentsHistoryListQueryOptions = <
@@ -2208,7 +2450,13 @@ export const getFinanceExpenseAttachmentsHistoryListQueryOptions = <
     Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
+      TError
+    >
+  }
 }
 
 export type FinanceExpenseAttachmentsHistoryListQueryResult = NonNullable<
@@ -2216,7 +2464,10 @@ export type FinanceExpenseAttachmentsHistoryListQueryResult = NonNullable<
 >
 export type FinanceExpenseAttachmentsHistoryListQueryError = ErrorType<unknown>
 
-/** ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it. */
+/**
+ * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2241,8 +2492,17 @@ export function useFinanceExpenseAttachmentsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
+    TError
+  >
+}
+/**
+ * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2267,8 +2527,17 @@ export function useFinanceExpenseAttachmentsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
+    TError
+  >
+}
+/**
+ * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2285,8 +2554,17 @@ export function useFinanceExpenseAttachmentsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
+    TError
+  >
+}
+/**
+ * ``POST`` uploads one file; ``PATCH`` with ``is_archived`` removes or restores it.
+ * @param id A unique integer value identifying this expense attachment.
+ */
 export function useFinanceExpenseAttachmentsHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2303,11 +2581,21 @@ export function useFinanceExpenseAttachmentsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceExpenseAttachmentsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseAttachmentsHistoryList>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2330,7 +2618,12 @@ export const financeExpenseCategoriesList = async (
 }
 
 export const getFinanceExpenseCategoriesListQueryKey = () => {
-  return [`/api/finance/expense-categories/`] as const
+  const queryKey = [`/api/finance/expense-categories/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseCategoriesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseCategoriesListQueryOptions = <
@@ -2354,7 +2647,9 @@ export const getFinanceExpenseCategoriesListQueryOptions = <
     Awaited<ReturnType<typeof financeExpenseCategoriesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesList>>, TError>
+  }
 }
 
 export type FinanceExpenseCategoriesListQueryResult = NonNullable<
@@ -2382,7 +2677,9 @@ export function useFinanceExpenseCategoriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesList>>, TError>
+}
 /** A category moved to another group goes to the end of that group. */
 export function useFinanceExpenseCategoriesList<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesList>>,
@@ -2403,7 +2700,9 @@ export function useFinanceExpenseCategoriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesList>>, TError>
+}
 /** A category moved to another group goes to the end of that group. */
 export function useFinanceExpenseCategoriesList<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesList>>,
@@ -2416,7 +2715,9 @@ export function useFinanceExpenseCategoriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesList>>, TError>
+}
 /** A category moved to another group goes to the end of that group. */
 export function useFinanceExpenseCategoriesList<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesList>>,
@@ -2429,11 +2730,13 @@ export function useFinanceExpenseCategoriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesList>>, TError>
+} {
   const queryOptions = getFinanceExpenseCategoriesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2530,6 +2833,7 @@ export const getFinanceExpenseCategoriesRetrieveUrl = (id: number) => {
 
 /**
  * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
  */
 export const financeExpenseCategoriesRetrieve = async (
   id: number,
@@ -2542,7 +2846,12 @@ export const financeExpenseCategoriesRetrieve = async (
 }
 
 export const getFinanceExpenseCategoriesRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/expense-categories/${id}/`] as const
+  const queryKey = [`/api/finance/expense-categories/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseCategoriesRetrieveQueryOptions = <
@@ -2574,7 +2883,13 @@ export const getFinanceExpenseCategoriesRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>,
+      TError
+    >
+  }
 }
 
 export type FinanceExpenseCategoriesRetrieveQueryResult = NonNullable<
@@ -2582,7 +2897,10 @@ export type FinanceExpenseCategoriesRetrieveQueryResult = NonNullable<
 >
 export type FinanceExpenseCategoriesRetrieveQueryError = ErrorType<unknown>
 
-/** A category moved to another group goes to the end of that group. */
+/**
+ * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
+ */
 export function useFinanceExpenseCategoriesRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2603,8 +2921,13 @@ export function useFinanceExpenseCategoriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** A category moved to another group goes to the end of that group. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>, TError>
+}
+/**
+ * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
+ */
 export function useFinanceExpenseCategoriesRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2625,8 +2948,13 @@ export function useFinanceExpenseCategoriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** A category moved to another group goes to the end of that group. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>, TError>
+}
+/**
+ * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
+ */
 export function useFinanceExpenseCategoriesRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2639,8 +2967,13 @@ export function useFinanceExpenseCategoriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** A category moved to another group goes to the end of that group. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>, TError>
+}
+/**
+ * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
+ */
 export function useFinanceExpenseCategoriesRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -2653,11 +2986,17 @@ export function useFinanceExpenseCategoriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>, TError>
+} {
   const queryOptions = getFinanceExpenseCategoriesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseCategoriesRetrieve>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2669,6 +3008,7 @@ export const getFinanceExpenseCategoriesPartialUpdateUrl = (id: number) => {
 
 /**
  * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
  */
 export const financeExpenseCategoriesPartialUpdate = async (
   id: number,
@@ -2729,6 +3069,7 @@ export type FinanceExpenseCategoriesPartialUpdateMutationBody =
   PatchedExpenseCategoryRequest | undefined
 export type FinanceExpenseCategoriesPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceExpenseCategoriesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this expense category. */
   id: number
   data?: PatchedExpenseCategoryRequest
 }
@@ -2762,6 +3103,7 @@ export const getFinanceExpenseCategoriesHistoryListUrl = (id: number) => {
 
 /**
  * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
  */
 export const financeExpenseCategoriesHistoryList = async (
   id: number,
@@ -2774,7 +3116,12 @@ export const financeExpenseCategoriesHistoryList = async (
 }
 
 export const getFinanceExpenseCategoriesHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/expense-categories/${id}/history/`] as const
+  const queryKey = [`/api/finance/expense-categories/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseCategoriesHistoryListQueryOptions = <
@@ -2810,7 +3157,13 @@ export const getFinanceExpenseCategoriesHistoryListQueryOptions = <
     Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
+      TError
+    >
+  }
 }
 
 export type FinanceExpenseCategoriesHistoryListQueryResult = NonNullable<
@@ -2818,7 +3171,10 @@ export type FinanceExpenseCategoriesHistoryListQueryResult = NonNullable<
 >
 export type FinanceExpenseCategoriesHistoryListQueryError = ErrorType<unknown>
 
-/** A category moved to another group goes to the end of that group. */
+/**
+ * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
+ */
 export function useFinanceExpenseCategoriesHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2843,8 +3199,17 @@ export function useFinanceExpenseCategoriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** A category moved to another group goes to the end of that group. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
+    TError
+  >
+}
+/**
+ * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
+ */
 export function useFinanceExpenseCategoriesHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2869,8 +3234,17 @@ export function useFinanceExpenseCategoriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** A category moved to another group goes to the end of that group. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
+    TError
+  >
+}
+/**
+ * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
+ */
 export function useFinanceExpenseCategoriesHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2887,8 +3261,17 @@ export function useFinanceExpenseCategoriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** A category moved to another group goes to the end of that group. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
+    TError
+  >
+}
+/**
+ * A category moved to another group goes to the end of that group.
+ * @param id A unique integer value identifying this expense category.
+ */
 export function useFinanceExpenseCategoriesHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2905,11 +3288,21 @@ export function useFinanceExpenseCategoriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceExpenseCategoriesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpenseCategoriesHistoryList>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2921,6 +3314,7 @@ export const getFinanceExpenseCategoriesMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ * @param id A unique integer value identifying this expense category.
  */
 export const financeExpenseCategoriesMoveCreate = async (
   id: number,
@@ -2979,7 +3373,11 @@ export type FinanceExpenseCategoriesMoveCreateMutationResult = NonNullable<
 >
 export type FinanceExpenseCategoriesMoveCreateMutationBody = MoveRequest
 export type FinanceExpenseCategoriesMoveCreateMutationError = ErrorType<unknown>
-export type FinanceExpenseCategoriesMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type FinanceExpenseCategoriesMoveCreateMutationVariables = {
+  /** A unique integer value identifying this expense category. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useFinanceExpenseCategoriesMoveCreate = <
@@ -3021,7 +3419,12 @@ export const financeExpenseGroupsList = async (
 }
 
 export const getFinanceExpenseGroupsListQueryKey = () => {
-  return [`/api/finance/expense-groups/`] as const
+  const queryKey = [`/api/finance/expense-groups/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseGroupsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseGroupsListQueryOptions = <
@@ -3045,7 +3448,7 @@ export const getFinanceExpenseGroupsListQueryOptions = <
     Awaited<ReturnType<typeof financeExpenseGroupsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsList>>, TError> }
 }
 
 export type FinanceExpenseGroupsListQueryResult = NonNullable<
@@ -3073,7 +3476,9 @@ export function useFinanceExpenseGroupsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsList>>, TError>
+}
 /** Groups with their categories, in the order people set. Archived, never deleted. */
 export function useFinanceExpenseGroupsList<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsList>>,
@@ -3094,7 +3499,9 @@ export function useFinanceExpenseGroupsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsList>>, TError>
+}
 /** Groups with their categories, in the order people set. Archived, never deleted. */
 export function useFinanceExpenseGroupsList<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsList>>,
@@ -3107,7 +3514,9 @@ export function useFinanceExpenseGroupsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsList>>, TError>
+}
 /** Groups with their categories, in the order people set. Archived, never deleted. */
 export function useFinanceExpenseGroupsList<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsList>>,
@@ -3120,11 +3529,13 @@ export function useFinanceExpenseGroupsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsList>>, TError>
+} {
   const queryOptions = getFinanceExpenseGroupsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3221,6 +3632,7 @@ export const getFinanceExpenseGroupsRetrieveUrl = (id: number) => {
 
 /**
  * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
  */
 export const financeExpenseGroupsRetrieve = async (
   id: number,
@@ -3233,7 +3645,12 @@ export const financeExpenseGroupsRetrieve = async (
 }
 
 export const getFinanceExpenseGroupsRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/expense-groups/${id}/`] as const
+  const queryKey = [`/api/finance/expense-groups/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseGroupsRetrieveQueryOptions = <
@@ -3262,7 +3679,7 @@ export const getFinanceExpenseGroupsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>, TError>
   }
 }
 
@@ -3271,7 +3688,10 @@ export type FinanceExpenseGroupsRetrieveQueryResult = NonNullable<
 >
 export type FinanceExpenseGroupsRetrieveQueryError = ErrorType<unknown>
 
-/** Groups with their categories, in the order people set. Archived, never deleted. */
+/**
+ * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
+ */
 export function useFinanceExpenseGroupsRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3292,8 +3712,13 @@ export function useFinanceExpenseGroupsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Groups with their categories, in the order people set. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>, TError>
+}
+/**
+ * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
+ */
 export function useFinanceExpenseGroupsRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3314,8 +3739,13 @@ export function useFinanceExpenseGroupsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Groups with their categories, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>, TError>
+}
+/**
+ * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
+ */
 export function useFinanceExpenseGroupsRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3328,8 +3758,13 @@ export function useFinanceExpenseGroupsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Groups with their categories, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>, TError>
+}
+/**
+ * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
+ */
 export function useFinanceExpenseGroupsRetrieve<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3342,11 +3777,13 @@ export function useFinanceExpenseGroupsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>, TError>
+} {
   const queryOptions = getFinanceExpenseGroupsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3358,6 +3795,7 @@ export const getFinanceExpenseGroupsPartialUpdateUrl = (id: number) => {
 
 /**
  * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
  */
 export const financeExpenseGroupsPartialUpdate = async (
   id: number,
@@ -3417,6 +3855,7 @@ export type FinanceExpenseGroupsPartialUpdateMutationResult = NonNullable<
 export type FinanceExpenseGroupsPartialUpdateMutationBody = PatchedExpenseGroupRequest | undefined
 export type FinanceExpenseGroupsPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceExpenseGroupsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this expense group. */
   id: number
   data?: PatchedExpenseGroupRequest
 }
@@ -3450,6 +3889,7 @@ export const getFinanceExpenseGroupsHistoryListUrl = (id: number) => {
 
 /**
  * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
  */
 export const financeExpenseGroupsHistoryList = async (
   id: number,
@@ -3462,7 +3902,12 @@ export const financeExpenseGroupsHistoryList = async (
 }
 
 export const getFinanceExpenseGroupsHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/expense-groups/${id}/history/`] as const
+  const queryKey = [`/api/finance/expense-groups/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpenseGroupsHistoryListQueryOptions = <
@@ -3494,7 +3939,9 @@ export const getFinanceExpenseGroupsHistoryListQueryOptions = <
     Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>, TError>
+  }
 }
 
 export type FinanceExpenseGroupsHistoryListQueryResult = NonNullable<
@@ -3502,7 +3949,10 @@ export type FinanceExpenseGroupsHistoryListQueryResult = NonNullable<
 >
 export type FinanceExpenseGroupsHistoryListQueryError = ErrorType<unknown>
 
-/** Groups with their categories, in the order people set. Archived, never deleted. */
+/**
+ * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
+ */
 export function useFinanceExpenseGroupsHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3523,8 +3973,13 @@ export function useFinanceExpenseGroupsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Groups with their categories, in the order people set. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>, TError>
+}
+/**
+ * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
+ */
 export function useFinanceExpenseGroupsHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3545,8 +4000,13 @@ export function useFinanceExpenseGroupsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Groups with their categories, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>, TError>
+}
+/**
+ * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
+ */
 export function useFinanceExpenseGroupsHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3559,8 +4019,13 @@ export function useFinanceExpenseGroupsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Groups with their categories, in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>, TError>
+}
+/**
+ * Groups with their categories, in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this expense group.
+ */
 export function useFinanceExpenseGroupsHistoryList<
   TData = Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3573,11 +4038,13 @@ export function useFinanceExpenseGroupsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>, TError>
+} {
   const queryOptions = getFinanceExpenseGroupsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpenseGroupsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3589,6 +4056,7 @@ export const getFinanceExpenseGroupsMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ * @param id A unique integer value identifying this expense group.
  */
 export const financeExpenseGroupsMoveCreate = async (
   id: number,
@@ -3647,7 +4115,11 @@ export type FinanceExpenseGroupsMoveCreateMutationResult = NonNullable<
 >
 export type FinanceExpenseGroupsMoveCreateMutationBody = MoveRequest
 export type FinanceExpenseGroupsMoveCreateMutationError = ErrorType<unknown>
-export type FinanceExpenseGroupsMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type FinanceExpenseGroupsMoveCreateMutationVariables = {
+  /** A unique integer value identifying this expense group. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useFinanceExpenseGroupsMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -3699,7 +4171,12 @@ export const financeExpensesList = async (
 }
 
 export const getFinanceExpensesListQueryKey = (params?: FinanceExpensesListParams) => {
-  return [`/api/finance/expenses/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/expenses/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpensesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpensesListQueryOptions = <
@@ -3723,7 +4200,7 @@ export const getFinanceExpensesListQueryOptions = <
     Awaited<ReturnType<typeof financeExpensesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesList>>, TError> }
 }
 
 export type FinanceExpensesListQueryResult = NonNullable<
@@ -3752,7 +4229,9 @@ export function useFinanceExpensesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesList>>, TError>
+}
 /** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
 export function useFinanceExpensesList<
   TData = Awaited<ReturnType<typeof financeExpensesList>>,
@@ -3774,7 +4253,9 @@ export function useFinanceExpensesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesList>>, TError>
+}
 /** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
 export function useFinanceExpensesList<
   TData = Awaited<ReturnType<typeof financeExpensesList>>,
@@ -3786,7 +4267,9 @@ export function useFinanceExpensesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesList>>, TError>
+}
 /** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
 export function useFinanceExpensesList<
   TData = Awaited<ReturnType<typeof financeExpensesList>>,
@@ -3798,11 +4281,13 @@ export function useFinanceExpensesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesList>>, TError>
+} {
   const queryOptions = getFinanceExpensesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3898,6 +4383,7 @@ export const getFinanceExpensesRetrieveUrl = (id: number) => {
 
 /**
  * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
  */
 export const financeExpensesRetrieve = async (
   id: number,
@@ -3910,7 +4396,12 @@ export const financeExpensesRetrieve = async (
 }
 
 export const getFinanceExpensesRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/expenses/${id}/`] as const
+  const queryKey = [`/api/finance/expenses/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpensesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpensesRetrieveQueryOptions = <
@@ -3939,7 +4430,7 @@ export const getFinanceExpensesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof financeExpensesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesRetrieve>>, TError>
   }
 }
 
@@ -3948,7 +4439,10 @@ export type FinanceExpensesRetrieveQueryResult = NonNullable<
 >
 export type FinanceExpensesRetrieveQueryError = ErrorType<unknown>
 
-/** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+/**
+ * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
+ */
 export function useFinanceExpensesRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3969,8 +4463,13 @@ export function useFinanceExpensesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesRetrieve>>, TError>
+}
+/**
+ * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
+ */
 export function useFinanceExpensesRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -3991,8 +4490,13 @@ export function useFinanceExpensesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesRetrieve>>, TError>
+}
+/**
+ * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
+ */
 export function useFinanceExpensesRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -4005,8 +4509,13 @@ export function useFinanceExpensesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesRetrieve>>, TError>
+}
+/**
+ * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
+ */
 export function useFinanceExpensesRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -4019,11 +4528,13 @@ export function useFinanceExpensesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesRetrieve>>, TError>
+} {
   const queryOptions = getFinanceExpensesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4035,6 +4546,7 @@ export const getFinanceExpensesPartialUpdateUrl = (id: number) => {
 
 /**
  * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
  */
 export const financeExpensesPartialUpdate = async (
   id: number,
@@ -4094,6 +4606,7 @@ export type FinanceExpensesPartialUpdateMutationResult = NonNullable<
 export type FinanceExpensesPartialUpdateMutationBody = PatchedExpenseRequest | undefined
 export type FinanceExpensesPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceExpensesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this expense. */
   id: number
   data?: PatchedExpenseRequest
 }
@@ -4124,6 +4637,7 @@ export const getFinanceExpensesHistoryListUrl = (id: number) => {
 
 /**
  * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
  */
 export const financeExpensesHistoryList = async (
   id: number,
@@ -4136,7 +4650,12 @@ export const financeExpensesHistoryList = async (
 }
 
 export const getFinanceExpensesHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/expenses/${id}/history/`] as const
+  const queryKey = [`/api/finance/expenses/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpensesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpensesHistoryListQueryOptions = <
@@ -4165,7 +4684,7 @@ export const getFinanceExpensesHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof financeExpensesHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesHistoryList>>, TError>
   }
 }
 
@@ -4174,7 +4693,10 @@ export type FinanceExpensesHistoryListQueryResult = NonNullable<
 >
 export type FinanceExpensesHistoryListQueryError = ErrorType<unknown>
 
-/** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+/**
+ * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
+ */
 export function useFinanceExpensesHistoryList<
   TData = Awaited<ReturnType<typeof financeExpensesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -4195,8 +4717,13 @@ export function useFinanceExpensesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesHistoryList>>, TError>
+}
+/**
+ * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
+ */
 export function useFinanceExpensesHistoryList<
   TData = Awaited<ReturnType<typeof financeExpensesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -4217,8 +4744,13 @@ export function useFinanceExpensesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesHistoryList>>, TError>
+}
+/**
+ * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
+ */
 export function useFinanceExpensesHistoryList<
   TData = Awaited<ReturnType<typeof financeExpensesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -4231,8 +4763,13 @@ export function useFinanceExpensesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesHistoryList>>, TError>
+}
+/**
+ * Expenses, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this expense.
+ */
 export function useFinanceExpensesHistoryList<
   TData = Awaited<ReturnType<typeof financeExpensesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -4245,11 +4782,13 @@ export function useFinanceExpensesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesHistoryList>>, TError>
+} {
   const queryOptions = getFinanceExpensesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4373,7 +4912,12 @@ export const financeExpensesExportRetrieve = async (
 export const getFinanceExpensesExportRetrieveQueryKey = (
   params?: FinanceExpensesExportRetrieveParams,
 ) => {
-  return [`/api/finance/expenses/export/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/expenses/export/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpensesExportRetrieveQueryOptions = <
@@ -4400,7 +4944,9 @@ export const getFinanceExpensesExportRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError>
+  }
 }
 
 export type FinanceExpensesExportRetrieveQueryResult = NonNullable<
@@ -4429,7 +4975,9 @@ export function useFinanceExpensesExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError>
+}
 /** The expenses that the same filters return, as an XLSX or CSV file. */
 export function useFinanceExpensesExportRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
@@ -4451,7 +4999,9 @@ export function useFinanceExpensesExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError>
+}
 /** The expenses that the same filters return, as an XLSX or CSV file. */
 export function useFinanceExpensesExportRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
@@ -4465,7 +5015,9 @@ export function useFinanceExpensesExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError>
+}
 /** The expenses that the same filters return, as an XLSX or CSV file. */
 export function useFinanceExpensesExportRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesExportRetrieve>>,
@@ -4479,11 +5031,13 @@ export function useFinanceExpensesExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError>
+} {
   const queryOptions = getFinanceExpensesExportRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesExportRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4507,7 +5061,12 @@ export const financeExpensesFormDefaultsRetrieve = async (
 }
 
 export const getFinanceExpensesFormDefaultsRetrieveQueryKey = () => {
-  return [`/api/finance/expenses/form-defaults/`] as const
+  const queryKey = [`/api/finance/expenses/form-defaults/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpensesFormDefaultsRetrieveQueryOptions = <
@@ -4531,7 +5090,13 @@ export const getFinanceExpensesFormDefaultsRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+      TError
+    >
+  }
 }
 
 export type FinanceExpensesFormDefaultsRetrieveQueryResult = NonNullable<
@@ -4566,7 +5131,13 @@ export function useFinanceExpensesFormDefaultsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+    TError
+  >
+}
 /**
  * What the form for a new expense starts with. Expenses from recurring entries are
  * left out, so the rent does not decide the VAT rate of the next receipt.
@@ -4594,7 +5165,13 @@ export function useFinanceExpensesFormDefaultsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+    TError
+  >
+}
 /**
  * What the form for a new expense starts with. Expenses from recurring entries are
  * left out, so the rent does not decide the VAT rate of the next receipt.
@@ -4614,7 +5191,13 @@ export function useFinanceExpensesFormDefaultsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+    TError
+  >
+}
 /**
  * What the form for a new expense starts with. Expenses from recurring entries are
  * left out, so the rent does not decide the VAT rate of the next receipt.
@@ -4634,11 +5217,21 @@ export function useFinanceExpensesFormDefaultsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceExpensesFormDefaultsRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeExpensesFormDefaultsRetrieve>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4678,7 +5271,12 @@ export const financeExpensesSummaryRetrieve = async (
 export const getFinanceExpensesSummaryRetrieveQueryKey = (
   params?: FinanceExpensesSummaryRetrieveParams,
 ) => {
-  return [`/api/finance/expenses/summary/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/expenses/summary/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpensesSummaryRetrieveQueryOptions = <
@@ -4705,7 +5303,9 @@ export const getFinanceExpensesSummaryRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>, TError>
+  }
 }
 
 export type FinanceExpensesSummaryRetrieveQueryResult = NonNullable<
@@ -4734,7 +5334,9 @@ export function useFinanceExpensesSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>, TError>
+}
 /** Totals of the expenses that the same filters return. */
 export function useFinanceExpensesSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>,
@@ -4756,7 +5358,9 @@ export function useFinanceExpensesSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>, TError>
+}
 /** Totals of the expenses that the same filters return. */
 export function useFinanceExpensesSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>,
@@ -4770,7 +5374,9 @@ export function useFinanceExpensesSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>, TError>
+}
 /** Totals of the expenses that the same filters return. */
 export function useFinanceExpensesSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>,
@@ -4784,11 +5390,13 @@ export function useFinanceExpensesSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>, TError>
+} {
   const queryOptions = getFinanceExpensesSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSummaryRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4827,7 +5435,12 @@ export const financeExpensesSuppliersList = async (
 export const getFinanceExpensesSuppliersListQueryKey = (
   params?: FinanceExpensesSuppliersListParams,
 ) => {
-  return [`/api/finance/expenses/suppliers/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/expenses/suppliers/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeExpensesSuppliersList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceExpensesSuppliersListQueryOptions = <
@@ -4854,7 +5467,9 @@ export const getFinanceExpensesSuppliersListQueryOptions = <
     Awaited<ReturnType<typeof financeExpensesSuppliersList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSuppliersList>>, TError>
+  }
 }
 
 export type FinanceExpensesSuppliersListQueryResult = NonNullable<
@@ -4886,7 +5501,9 @@ export function useFinanceExpensesSuppliersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSuppliersList>>, TError>
+}
 /**
  * Suppliers of earlier expenses, most recent first, with the category and payment
  * method of their last expense, so the form can fill them in.
@@ -4911,7 +5528,9 @@ export function useFinanceExpensesSuppliersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSuppliersList>>, TError>
+}
 /**
  * Suppliers of earlier expenses, most recent first, with the category and payment
  * method of their last expense, so the form can fill them in.
@@ -4928,7 +5547,9 @@ export function useFinanceExpensesSuppliersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSuppliersList>>, TError>
+}
 /**
  * Suppliers of earlier expenses, most recent first, with the category and payment
  * method of their last expense, so the form can fill them in.
@@ -4945,11 +5566,13 @@ export function useFinanceExpensesSuppliersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSuppliersList>>, TError>
+} {
   const queryOptions = getFinanceExpensesSuppliersListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeExpensesSuppliersList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -4989,7 +5612,12 @@ export const financeRecurringExpenseEntriesList = async (
 export const getFinanceRecurringExpenseEntriesListQueryKey = (
   params?: FinanceRecurringExpenseEntriesListParams,
 ) => {
-  return [`/api/finance/recurring-expense-entries/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/recurring-expense-entries/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRecurringExpenseEntriesListQueryOptions = <
@@ -5016,7 +5644,13 @@ export const getFinanceRecurringExpenseEntriesListQueryOptions = <
     Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+      TError
+    >
+  }
 }
 
 export type FinanceRecurringExpenseEntriesListQueryResult = NonNullable<
@@ -5045,7 +5679,13 @@ export function useFinanceRecurringExpenseEntriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+    TError
+  >
+}
 /** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
 export function useFinanceRecurringExpenseEntriesList<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
@@ -5067,7 +5707,13 @@ export function useFinanceRecurringExpenseEntriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+    TError
+  >
+}
 /** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
 export function useFinanceRecurringExpenseEntriesList<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
@@ -5081,7 +5727,13 @@ export function useFinanceRecurringExpenseEntriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+    TError
+  >
+}
 /** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
 export function useFinanceRecurringExpenseEntriesList<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
@@ -5095,11 +5747,21 @@ export function useFinanceRecurringExpenseEntriesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceRecurringExpenseEntriesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesList>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -5111,6 +5773,7 @@ export const getFinanceRecurringExpenseEntriesRetrieveUrl = (id: number) => {
 
 /**
  * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
  */
 export const financeRecurringExpenseEntriesRetrieve = async (
   id: number,
@@ -5123,7 +5786,12 @@ export const financeRecurringExpenseEntriesRetrieve = async (
 }
 
 export const getFinanceRecurringExpenseEntriesRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/recurring-expense-entries/${id}/`] as const
+  const queryKey = [`/api/finance/recurring-expense-entries/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRecurringExpenseEntriesRetrieveQueryOptions = <
@@ -5159,7 +5827,13 @@ export const getFinanceRecurringExpenseEntriesRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+      TError
+    >
+  }
 }
 
 export type FinanceRecurringExpenseEntriesRetrieveQueryResult = NonNullable<
@@ -5167,7 +5841,10 @@ export type FinanceRecurringExpenseEntriesRetrieveQueryResult = NonNullable<
 >
 export type FinanceRecurringExpenseEntriesRetrieveQueryError = ErrorType<unknown>
 
-/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
+ */
 export function useFinanceRecurringExpenseEntriesRetrieve<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -5192,8 +5869,17 @@ export function useFinanceRecurringExpenseEntriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+    TError
+  >
+}
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
+ */
 export function useFinanceRecurringExpenseEntriesRetrieve<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -5218,8 +5904,17 @@ export function useFinanceRecurringExpenseEntriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+    TError
+  >
+}
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
+ */
 export function useFinanceRecurringExpenseEntriesRetrieve<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -5236,8 +5931,17 @@ export function useFinanceRecurringExpenseEntriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+    TError
+  >
+}
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
+ */
 export function useFinanceRecurringExpenseEntriesRetrieve<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -5254,11 +5958,21 @@ export function useFinanceRecurringExpenseEntriesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceRecurringExpenseEntriesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesRetrieve>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -5270,6 +5984,7 @@ export const getFinanceRecurringExpenseEntriesConfirmCreateUrl = (id: number) =>
 
 /**
  * Add the expense, with a changed amount or date if they are sent.
+ * @param id A unique integer value identifying this recurring expense entry.
  */
 export const financeRecurringExpenseEntriesConfirmCreate = async (
   id: number,
@@ -5333,6 +6048,7 @@ export type FinanceRecurringExpenseEntriesConfirmCreateMutationBody =
   OccurrenceConfirmRequest | undefined
 export type FinanceRecurringExpenseEntriesConfirmCreateMutationError = ErrorType<unknown>
 export type FinanceRecurringExpenseEntriesConfirmCreateMutationVariables = {
+  /** A unique integer value identifying this recurring expense entry. */
   id: number
   data?: OccurrenceConfirmRequest
 }
@@ -5369,6 +6085,7 @@ export const getFinanceRecurringExpenseEntriesHistoryListUrl = (id: number) => {
 
 /**
  * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
  */
 export const financeRecurringExpenseEntriesHistoryList = async (
   id: number,
@@ -5381,7 +6098,12 @@ export const financeRecurringExpenseEntriesHistoryList = async (
 }
 
 export const getFinanceRecurringExpenseEntriesHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/recurring-expense-entries/${id}/history/`] as const
+  const queryKey = [`/api/finance/recurring-expense-entries/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRecurringExpenseEntriesHistoryListQueryOptions = <
@@ -5418,7 +6140,13 @@ export const getFinanceRecurringExpenseEntriesHistoryListQueryOptions = <
     Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+      TError
+    >
+  }
 }
 
 export type FinanceRecurringExpenseEntriesHistoryListQueryResult = NonNullable<
@@ -5426,7 +6154,10 @@ export type FinanceRecurringExpenseEntriesHistoryListQueryResult = NonNullable<
 >
 export type FinanceRecurringExpenseEntriesHistoryListQueryError = ErrorType<unknown>
 
-/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
+ */
 export function useFinanceRecurringExpenseEntriesHistoryList<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -5451,8 +6182,17 @@ export function useFinanceRecurringExpenseEntriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+    TError
+  >
+}
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
+ */
 export function useFinanceRecurringExpenseEntriesHistoryList<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -5477,8 +6217,17 @@ export function useFinanceRecurringExpenseEntriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+    TError
+  >
+}
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
+ */
 export function useFinanceRecurringExpenseEntriesHistoryList<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -5495,8 +6244,17 @@ export function useFinanceRecurringExpenseEntriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+    TError
+  >
+}
+/**
+ * Due dates of recurring expenses. Filter with ``status=pending`` for the ones to confirm.
+ * @param id A unique integer value identifying this recurring expense entry.
+ */
 export function useFinanceRecurringExpenseEntriesHistoryList<
   TData = Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -5513,11 +6271,21 @@ export function useFinanceRecurringExpenseEntriesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceRecurringExpenseEntriesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpenseEntriesHistoryList>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -5529,6 +6297,7 @@ export const getFinanceRecurringExpenseEntriesSkipCreateUrl = (id: number) => {
 
 /**
  * Mark the entry as skipped: it never becomes an expense.
+ * @param id A unique integer value identifying this recurring expense entry.
  */
 export const financeRecurringExpenseEntriesSkipCreate = async (
   id: number,
@@ -5584,7 +6353,10 @@ export type FinanceRecurringExpenseEntriesSkipCreateMutationResult = NonNullable
 >
 
 export type FinanceRecurringExpenseEntriesSkipCreateMutationError = ErrorType<unknown>
-export type FinanceRecurringExpenseEntriesSkipCreateMutationVariables = { id: number }
+export type FinanceRecurringExpenseEntriesSkipCreateMutationVariables = {
+  /** A unique integer value identifying this recurring expense entry. */
+  id: number
+}
 
 /** Mark the entry as skipped: it never becomes an expense. */
 export const useFinanceRecurringExpenseEntriesSkipCreate = <
@@ -5725,7 +6497,12 @@ export const financeRecurringExpensesList = async (
 }
 
 export const getFinanceRecurringExpensesListQueryKey = () => {
-  return [`/api/finance/recurring-expenses/`] as const
+  const queryKey = [`/api/finance/recurring-expenses/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRecurringExpensesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRecurringExpensesListQueryOptions = <
@@ -5749,7 +6526,9 @@ export const getFinanceRecurringExpensesListQueryOptions = <
     Awaited<ReturnType<typeof financeRecurringExpensesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError>
+  }
 }
 
 export type FinanceRecurringExpensesListQueryResult = NonNullable<
@@ -5777,7 +6556,9 @@ export function useFinanceRecurringExpensesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError>
+}
 /** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
 export function useFinanceRecurringExpensesList<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesList>>,
@@ -5798,7 +6579,9 @@ export function useFinanceRecurringExpensesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError>
+}
 /** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
 export function useFinanceRecurringExpensesList<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesList>>,
@@ -5811,7 +6594,9 @@ export function useFinanceRecurringExpensesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError>
+}
 /** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
 export function useFinanceRecurringExpensesList<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesList>>,
@@ -5824,11 +6609,13 @@ export function useFinanceRecurringExpensesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError>
+} {
   const queryOptions = getFinanceRecurringExpensesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -5925,6 +6712,7 @@ export const getFinanceRecurringExpensesRetrieveUrl = (id: number) => {
 
 /**
  * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
  */
 export const financeRecurringExpensesRetrieve = async (
   id: number,
@@ -5937,7 +6725,12 @@ export const financeRecurringExpensesRetrieve = async (
 }
 
 export const getFinanceRecurringExpensesRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/recurring-expenses/${id}/`] as const
+  const queryKey = [`/api/finance/recurring-expenses/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRecurringExpensesRetrieveQueryOptions = <
@@ -5969,7 +6762,13 @@ export const getFinanceRecurringExpensesRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+      TError
+    >
+  }
 }
 
 export type FinanceRecurringExpensesRetrieveQueryResult = NonNullable<
@@ -5977,7 +6776,10 @@ export type FinanceRecurringExpensesRetrieveQueryResult = NonNullable<
 >
 export type FinanceRecurringExpensesRetrieveQueryError = ErrorType<unknown>
 
-/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
+ */
 export function useFinanceRecurringExpensesRetrieve<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -5998,8 +6800,13 @@ export function useFinanceRecurringExpensesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError>
+}
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
+ */
 export function useFinanceRecurringExpensesRetrieve<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -6020,8 +6827,13 @@ export function useFinanceRecurringExpensesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError>
+}
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
+ */
 export function useFinanceRecurringExpensesRetrieve<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -6034,8 +6846,13 @@ export function useFinanceRecurringExpensesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError>
+}
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
+ */
 export function useFinanceRecurringExpensesRetrieve<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -6048,11 +6865,17 @@ export function useFinanceRecurringExpensesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>, TError>
+} {
   const queryOptions = getFinanceRecurringExpensesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpensesRetrieve>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -6064,6 +6887,7 @@ export const getFinanceRecurringExpensesPartialUpdateUrl = (id: number) => {
 
 /**
  * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
  */
 export const financeRecurringExpensesPartialUpdate = async (
   id: number,
@@ -6124,6 +6948,7 @@ export type FinanceRecurringExpensesPartialUpdateMutationBody =
   PatchedRecurringExpenseRequest | undefined
 export type FinanceRecurringExpensesPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceRecurringExpensesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this recurring expense. */
   id: number
   data?: PatchedRecurringExpenseRequest
 }
@@ -6157,6 +6982,7 @@ export const getFinanceRecurringExpensesHistoryListUrl = (id: number) => {
 
 /**
  * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
  */
 export const financeRecurringExpensesHistoryList = async (
   id: number,
@@ -6169,7 +6995,12 @@ export const financeRecurringExpensesHistoryList = async (
 }
 
 export const getFinanceRecurringExpensesHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/recurring-expenses/${id}/history/`] as const
+  const queryKey = [`/api/finance/recurring-expenses/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRecurringExpensesHistoryListQueryOptions = <
@@ -6205,7 +7036,13 @@ export const getFinanceRecurringExpensesHistoryListQueryOptions = <
     Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+      TError
+    >
+  }
 }
 
 export type FinanceRecurringExpensesHistoryListQueryResult = NonNullable<
@@ -6213,7 +7050,10 @@ export type FinanceRecurringExpensesHistoryListQueryResult = NonNullable<
 >
 export type FinanceRecurringExpensesHistoryListQueryError = ErrorType<unknown>
 
-/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
+ */
 export function useFinanceRecurringExpensesHistoryList<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -6238,8 +7078,17 @@ export function useFinanceRecurringExpensesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+    TError
+  >
+}
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
+ */
 export function useFinanceRecurringExpensesHistoryList<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -6264,8 +7113,17 @@ export function useFinanceRecurringExpensesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+    TError
+  >
+}
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
+ */
 export function useFinanceRecurringExpensesHistoryList<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -6282,8 +7140,17 @@ export function useFinanceRecurringExpensesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Fixed costs, archived instead of deleted. Saving one creates its entries already due. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+    TError
+  >
+}
+/**
+ * Fixed costs, archived instead of deleted. Saving one creates its entries already due.
+ * @param id A unique integer value identifying this recurring expense.
+ */
 export function useFinanceRecurringExpensesHistoryList<
   TData = Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -6300,11 +7167,21 @@ export function useFinanceRecurringExpensesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+    TError
+  >
+} {
   const queryOptions = getFinanceRecurringExpensesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRecurringExpensesHistoryList>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -6340,7 +7217,12 @@ export const financeRevenueList = async (
 }
 
 export const getFinanceRevenueListQueryKey = (params?: FinanceRevenueListParams) => {
-  return [`/api/finance/revenue/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/revenue/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRevenueList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRevenueListQueryOptions = <
@@ -6364,7 +7246,7 @@ export const getFinanceRevenueListQueryOptions = <
     Awaited<ReturnType<typeof financeRevenueList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueList>>, TError> }
 }
 
 export type FinanceRevenueListQueryResult = NonNullable<
@@ -6391,7 +7273,9 @@ export function useFinanceRevenueList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueList>>, TError>
+}
 /** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
 export function useFinanceRevenueList<
   TData = Awaited<ReturnType<typeof financeRevenueList>>,
@@ -6413,7 +7297,9 @@ export function useFinanceRevenueList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueList>>, TError>
+}
 /** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
 export function useFinanceRevenueList<
   TData = Awaited<ReturnType<typeof financeRevenueList>>,
@@ -6425,7 +7311,9 @@ export function useFinanceRevenueList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueList>>, TError>
+}
 /** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
 export function useFinanceRevenueList<
   TData = Awaited<ReturnType<typeof financeRevenueList>>,
@@ -6437,11 +7325,13 @@ export function useFinanceRevenueList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueList>>, TError>
+} {
   const queryOptions = getFinanceRevenueListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -6548,7 +7438,12 @@ export const financeRevenueSourcesList = async (
 }
 
 export const getFinanceRevenueSourcesListQueryKey = () => {
-  return [`/api/finance/revenue-sources/`] as const
+  const queryKey = [`/api/finance/revenue-sources/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRevenueSourcesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRevenueSourcesListQueryOptions = <
@@ -6572,7 +7467,7 @@ export const getFinanceRevenueSourcesListQueryOptions = <
     Awaited<ReturnType<typeof financeRevenueSourcesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError> }
 }
 
 export type FinanceRevenueSourcesListQueryResult = NonNullable<
@@ -6600,7 +7495,9 @@ export function useFinanceRevenueSourcesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError>
+}
 /** Revenue sources in the order people set. Archived, never deleted. */
 export function useFinanceRevenueSourcesList<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesList>>,
@@ -6621,7 +7518,9 @@ export function useFinanceRevenueSourcesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError>
+}
 /** Revenue sources in the order people set. Archived, never deleted. */
 export function useFinanceRevenueSourcesList<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesList>>,
@@ -6634,7 +7533,9 @@ export function useFinanceRevenueSourcesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError>
+}
 /** Revenue sources in the order people set. Archived, never deleted. */
 export function useFinanceRevenueSourcesList<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesList>>,
@@ -6647,11 +7548,13 @@ export function useFinanceRevenueSourcesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError>
+} {
   const queryOptions = getFinanceRevenueSourcesListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -6748,6 +7651,7 @@ export const getFinanceRevenueSourcesRetrieveUrl = (id: number) => {
 
 /**
  * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
  */
 export const financeRevenueSourcesRetrieve = async (
   id: number,
@@ -6760,7 +7664,12 @@ export const financeRevenueSourcesRetrieve = async (
 }
 
 export const getFinanceRevenueSourcesRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/revenue-sources/${id}/`] as const
+  const queryKey = [`/api/finance/revenue-sources/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRevenueSourcesRetrieveQueryOptions = <
@@ -6789,7 +7698,7 @@ export const getFinanceRevenueSourcesRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError>
   }
 }
 
@@ -6798,7 +7707,10 @@ export type FinanceRevenueSourcesRetrieveQueryResult = NonNullable<
 >
 export type FinanceRevenueSourcesRetrieveQueryError = ErrorType<unknown>
 
-/** Revenue sources in the order people set. Archived, never deleted. */
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
+ */
 export function useFinanceRevenueSourcesRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -6819,8 +7731,13 @@ export function useFinanceRevenueSourcesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue sources in the order people set. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError>
+}
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
+ */
 export function useFinanceRevenueSourcesRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -6841,8 +7758,13 @@ export function useFinanceRevenueSourcesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue sources in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError>
+}
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
+ */
 export function useFinanceRevenueSourcesRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -6855,8 +7777,13 @@ export function useFinanceRevenueSourcesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue sources in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError>
+}
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
+ */
 export function useFinanceRevenueSourcesRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>,
   TError = ErrorType<unknown>,
@@ -6869,11 +7796,13 @@ export function useFinanceRevenueSourcesRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError>
+} {
   const queryOptions = getFinanceRevenueSourcesRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -6885,6 +7814,7 @@ export const getFinanceRevenueSourcesPartialUpdateUrl = (id: number) => {
 
 /**
  * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
  */
 export const financeRevenueSourcesPartialUpdate = async (
   id: number,
@@ -6944,6 +7874,7 @@ export type FinanceRevenueSourcesPartialUpdateMutationResult = NonNullable<
 export type FinanceRevenueSourcesPartialUpdateMutationBody = PatchedRevenueSourceRequest | undefined
 export type FinanceRevenueSourcesPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceRevenueSourcesPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this revenue source. */
   id: number
   data?: PatchedRevenueSourceRequest
 }
@@ -6977,6 +7908,7 @@ export const getFinanceRevenueSourcesHistoryListUrl = (id: number) => {
 
 /**
  * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
  */
 export const financeRevenueSourcesHistoryList = async (
   id: number,
@@ -6989,7 +7921,12 @@ export const financeRevenueSourcesHistoryList = async (
 }
 
 export const getFinanceRevenueSourcesHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/revenue-sources/${id}/history/`] as const
+  const queryKey = [`/api/finance/revenue-sources/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRevenueSourcesHistoryListQueryOptions = <
@@ -7021,7 +7958,13 @@ export const getFinanceRevenueSourcesHistoryListQueryOptions = <
     Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+      TError
+    >
+  }
 }
 
 export type FinanceRevenueSourcesHistoryListQueryResult = NonNullable<
@@ -7029,7 +7972,10 @@ export type FinanceRevenueSourcesHistoryListQueryResult = NonNullable<
 >
 export type FinanceRevenueSourcesHistoryListQueryError = ErrorType<unknown>
 
-/** Revenue sources in the order people set. Archived, never deleted. */
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
+ */
 export function useFinanceRevenueSourcesHistoryList<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -7050,8 +7996,13 @@ export function useFinanceRevenueSourcesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue sources in the order people set. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError>
+}
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
+ */
 export function useFinanceRevenueSourcesHistoryList<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -7072,8 +8023,13 @@ export function useFinanceRevenueSourcesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue sources in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError>
+}
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
+ */
 export function useFinanceRevenueSourcesHistoryList<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -7086,8 +8042,13 @@ export function useFinanceRevenueSourcesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue sources in the order people set. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError>
+}
+/**
+ * Revenue sources in the order people set. Archived, never deleted.
+ * @param id A unique integer value identifying this revenue source.
+ */
 export function useFinanceRevenueSourcesHistoryList<
   TData = Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
   TError = ErrorType<unknown>,
@@ -7100,11 +8061,17 @@ export function useFinanceRevenueSourcesHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>, TError>
+} {
   const queryOptions = getFinanceRevenueSourcesHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof financeRevenueSourcesHistoryList>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -7116,6 +8083,7 @@ export const getFinanceRevenueSourcesMoveCreateUrl = (id: number) => {
 
 /**
  * Moves the item up or down among the items shown with it (see ``ordering.move``).
+ * @param id A unique integer value identifying this revenue source.
  */
 export const financeRevenueSourcesMoveCreate = async (
   id: number,
@@ -7174,7 +8142,11 @@ export type FinanceRevenueSourcesMoveCreateMutationResult = NonNullable<
 >
 export type FinanceRevenueSourcesMoveCreateMutationBody = MoveRequest
 export type FinanceRevenueSourcesMoveCreateMutationError = ErrorType<unknown>
-export type FinanceRevenueSourcesMoveCreateMutationVariables = { id: number; data: MoveRequest }
+export type FinanceRevenueSourcesMoveCreateMutationVariables = {
+  /** A unique integer value identifying this revenue source. */
+  id: number
+  data: MoveRequest
+}
 
 /** Moves the item up or down among the items shown with it (see ``ordering.move``). */
 export const useFinanceRevenueSourcesMoveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -7202,6 +8174,7 @@ export const getFinanceRevenueRetrieveUrl = (id: number) => {
 
 /**
  * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
  */
 export const financeRevenueRetrieve = async (
   id: number,
@@ -7214,7 +8187,12 @@ export const financeRevenueRetrieve = async (
 }
 
 export const getFinanceRevenueRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/revenue/${id}/`] as const
+  const queryKey = [`/api/finance/revenue/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRevenueRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRevenueRetrieveQueryOptions = <
@@ -7242,7 +8220,7 @@ export const getFinanceRevenueRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError>
   }
 }
 
@@ -7251,7 +8229,10 @@ export type FinanceRevenueRetrieveQueryResult = NonNullable<
 >
 export type FinanceRevenueRetrieveQueryError = ErrorType<unknown>
 
-/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
+ */
 export function useFinanceRevenueRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
   TError = ErrorType<unknown>,
@@ -7272,8 +8253,13 @@ export function useFinanceRevenueRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError>
+}
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
+ */
 export function useFinanceRevenueRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
   TError = ErrorType<unknown>,
@@ -7294,8 +8280,13 @@ export function useFinanceRevenueRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError>
+}
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
+ */
 export function useFinanceRevenueRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
   TError = ErrorType<unknown>,
@@ -7308,8 +8299,13 @@ export function useFinanceRevenueRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError>
+}
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
+ */
 export function useFinanceRevenueRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueRetrieve>>,
   TError = ErrorType<unknown>,
@@ -7322,11 +8318,13 @@ export function useFinanceRevenueRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError>
+} {
   const queryOptions = getFinanceRevenueRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -7338,6 +8336,7 @@ export const getFinanceRevenuePartialUpdateUrl = (id: number) => {
 
 /**
  * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
  */
 export const financeRevenuePartialUpdate = async (
   id: number,
@@ -7397,6 +8396,7 @@ export type FinanceRevenuePartialUpdateMutationResult = NonNullable<
 export type FinanceRevenuePartialUpdateMutationBody = PatchedRevenueRequest | undefined
 export type FinanceRevenuePartialUpdateMutationError = ErrorType<unknown>
 export type FinanceRevenuePartialUpdateMutationVariables = {
+  /** A unique integer value identifying this revenue. */
   id: number
   data?: PatchedRevenueRequest
 }
@@ -7427,6 +8427,7 @@ export const getFinanceRevenueHistoryListUrl = (id: number) => {
 
 /**
  * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
  */
 export const financeRevenueHistoryList = async (
   id: number,
@@ -7439,7 +8440,12 @@ export const financeRevenueHistoryList = async (
 }
 
 export const getFinanceRevenueHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/revenue/${id}/history/`] as const
+  const queryKey = [`/api/finance/revenue/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRevenueHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRevenueHistoryListQueryOptions = <
@@ -7468,7 +8474,7 @@ export const getFinanceRevenueHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError>
   }
 }
 
@@ -7477,7 +8483,10 @@ export type FinanceRevenueHistoryListQueryResult = NonNullable<
 >
 export type FinanceRevenueHistoryListQueryError = ErrorType<unknown>
 
-/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
+ */
 export function useFinanceRevenueHistoryList<
   TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
   TError = ErrorType<unknown>,
@@ -7498,8 +8507,13 @@ export function useFinanceRevenueHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError>
+}
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
+ */
 export function useFinanceRevenueHistoryList<
   TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
   TError = ErrorType<unknown>,
@@ -7520,8 +8534,13 @@ export function useFinanceRevenueHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError>
+}
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
+ */
 export function useFinanceRevenueHistoryList<
   TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
   TError = ErrorType<unknown>,
@@ -7534,8 +8553,13 @@ export function useFinanceRevenueHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError>
+}
+/**
+ * Revenue, newest first. Archived instead of deleted; filter with ``is_archived=false``.
+ * @param id A unique integer value identifying this revenue.
+ */
 export function useFinanceRevenueHistoryList<
   TData = Awaited<ReturnType<typeof financeRevenueHistoryList>>,
   TError = ErrorType<unknown>,
@@ -7548,11 +8572,13 @@ export function useFinanceRevenueHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError>
+} {
   const queryOptions = getFinanceRevenueHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -7590,7 +8616,12 @@ export const financeRevenueExportRetrieve = async (
 export const getFinanceRevenueExportRetrieveQueryKey = (
   params?: FinanceRevenueExportRetrieveParams,
 ) => {
-  return [`/api/finance/revenue/export/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/revenue/export/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRevenueExportRetrieveQueryOptions = <
@@ -7617,7 +8648,9 @@ export const getFinanceRevenueExportRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError>
+  }
 }
 
 export type FinanceRevenueExportRetrieveQueryResult = NonNullable<
@@ -7646,7 +8679,9 @@ export function useFinanceRevenueExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError>
+}
 /** The revenue that the same filters return, as an XLSX or CSV file. */
 export function useFinanceRevenueExportRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
@@ -7668,7 +8703,9 @@ export function useFinanceRevenueExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError>
+}
 /** The revenue that the same filters return, as an XLSX or CSV file. */
 export function useFinanceRevenueExportRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
@@ -7682,7 +8719,9 @@ export function useFinanceRevenueExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError>
+}
 /** The revenue that the same filters return, as an XLSX or CSV file. */
 export function useFinanceRevenueExportRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueExportRetrieve>>,
@@ -7696,11 +8735,13 @@ export function useFinanceRevenueExportRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError>
+} {
   const queryOptions = getFinanceRevenueExportRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueExportRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -7740,7 +8781,12 @@ export const financeRevenueSummaryRetrieve = async (
 export const getFinanceRevenueSummaryRetrieveQueryKey = (
   params?: FinanceRevenueSummaryRetrieveParams,
 ) => {
-  return [`/api/finance/revenue/summary/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/revenue/summary/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceRevenueSummaryRetrieveQueryOptions = <
@@ -7767,7 +8813,9 @@ export const getFinanceRevenueSummaryRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError>
+  }
 }
 
 export type FinanceRevenueSummaryRetrieveQueryResult = NonNullable<
@@ -7796,7 +8844,9 @@ export function useFinanceRevenueSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError>
+}
 /** Totals of the revenue that the same filters return, also for each source. */
 export function useFinanceRevenueSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
@@ -7818,7 +8868,9 @@ export function useFinanceRevenueSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError>
+}
 /** Totals of the revenue that the same filters return, also for each source. */
 export function useFinanceRevenueSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
@@ -7832,7 +8884,9 @@ export function useFinanceRevenueSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError>
+}
 /** Totals of the revenue that the same filters return, also for each source. */
 export function useFinanceRevenueSummaryRetrieve<
   TData = Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>,
@@ -7846,11 +8900,13 @@ export function useFinanceRevenueSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError>
+} {
   const queryOptions = getFinanceRevenueSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeRevenueSummaryRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -7946,6 +9002,7 @@ export const getFinanceStaffCostsRetrieveUrl = (id: number) => {
 
 /**
  * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
  */
 export const financeStaffCostsRetrieve = async (
   id: number,
@@ -7958,7 +9015,12 @@ export const financeStaffCostsRetrieve = async (
 }
 
 export const getFinanceStaffCostsRetrieveQueryKey = (id: number) => {
-  return [`/api/finance/staff-costs/${id}/`] as const
+  const queryKey = [`/api/finance/staff-costs/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceStaffCostsRetrieveQueryOptions = <
@@ -7987,7 +9049,7 @@ export const getFinanceStaffCostsRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError>
   }
 }
 
@@ -7996,7 +9058,10 @@ export type FinanceStaffCostsRetrieveQueryResult = NonNullable<
 >
 export type FinanceStaffCostsRetrieveQueryError = ErrorType<unknown>
 
-/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
+ */
 export function useFinanceStaffCostsRetrieve<
   TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -8017,8 +9082,13 @@ export function useFinanceStaffCostsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError>
+}
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
+ */
 export function useFinanceStaffCostsRetrieve<
   TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -8039,8 +9109,13 @@ export function useFinanceStaffCostsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError>
+}
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
+ */
 export function useFinanceStaffCostsRetrieve<
   TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -8053,8 +9128,13 @@ export function useFinanceStaffCostsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError>
+}
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
+ */
 export function useFinanceStaffCostsRetrieve<
   TData = Awaited<ReturnType<typeof financeStaffCostsRetrieve>>,
   TError = ErrorType<unknown>,
@@ -8067,11 +9147,13 @@ export function useFinanceStaffCostsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError>
+} {
   const queryOptions = getFinanceStaffCostsRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -8083,6 +9165,7 @@ export const getFinanceStaffCostsPartialUpdateUrl = (id: number) => {
 
 /**
  * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
  */
 export const financeStaffCostsPartialUpdate = async (
   id: number,
@@ -8142,6 +9225,7 @@ export type FinanceStaffCostsPartialUpdateMutationResult = NonNullable<
 export type FinanceStaffCostsPartialUpdateMutationBody = PatchedStaffCostRequest | undefined
 export type FinanceStaffCostsPartialUpdateMutationError = ErrorType<unknown>
 export type FinanceStaffCostsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this staff cost. */
   id: number
   data?: PatchedStaffCostRequest
 }
@@ -8172,6 +9256,7 @@ export const getFinanceStaffCostsHistoryListUrl = (id: number) => {
 
 /**
  * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
  */
 export const financeStaffCostsHistoryList = async (
   id: number,
@@ -8184,7 +9269,12 @@ export const financeStaffCostsHistoryList = async (
 }
 
 export const getFinanceStaffCostsHistoryListQueryKey = (id: number) => {
-  return [`/api/finance/staff-costs/${id}/history/`] as const
+  const queryKey = [`/api/finance/staff-costs/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceStaffCostsHistoryListQueryOptions = <
@@ -8213,7 +9303,7 @@ export const getFinanceStaffCostsHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError>
   }
 }
 
@@ -8222,7 +9312,10 @@ export type FinanceStaffCostsHistoryListQueryResult = NonNullable<
 >
 export type FinanceStaffCostsHistoryListQueryError = ErrorType<unknown>
 
-/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
+ */
 export function useFinanceStaffCostsHistoryList<
   TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -8243,8 +9336,13 @@ export function useFinanceStaffCostsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError>
+}
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
+ */
 export function useFinanceStaffCostsHistoryList<
   TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -8265,8 +9363,13 @@ export function useFinanceStaffCostsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError>
+}
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
+ */
 export function useFinanceStaffCostsHistoryList<
   TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -8279,8 +9382,13 @@ export function useFinanceStaffCostsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError>
+}
+/**
+ * Costs of one person in one month. ``POST`` adds the first amounts, ``PATCH`` changes them.
+ * @param id A unique integer value identifying this staff cost.
+ */
 export function useFinanceStaffCostsHistoryList<
   TData = Awaited<ReturnType<typeof financeStaffCostsHistoryList>>,
   TError = ErrorType<unknown>,
@@ -8293,11 +9401,13 @@ export function useFinanceStaffCostsHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError>
+} {
   const queryOptions = getFinanceStaffCostsHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -8430,7 +9540,12 @@ export const financeStaffCostsMonthRetrieve = async (
 export const getFinanceStaffCostsMonthRetrieveQueryKey = (
   params?: FinanceStaffCostsMonthRetrieveParams,
 ) => {
-  return [`/api/finance/staff-costs/month/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/finance/staff-costs/month/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getFinanceStaffCostsMonthRetrieveQueryOptions = <
@@ -8457,7 +9572,9 @@ export const getFinanceStaffCostsMonthRetrieveQueryOptions = <
     Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError>
+  }
 }
 
 export type FinanceStaffCostsMonthRetrieveQueryResult = NonNullable<
@@ -8486,7 +9603,9 @@ export function useFinanceStaffCostsMonthRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError>
+}
 /** One row per active person, and per inactive person with costs in the month. */
 export function useFinanceStaffCostsMonthRetrieve<
   TData = Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
@@ -8508,7 +9627,9 @@ export function useFinanceStaffCostsMonthRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError>
+}
 /** One row per active person, and per inactive person with costs in the month. */
 export function useFinanceStaffCostsMonthRetrieve<
   TData = Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
@@ -8522,7 +9643,9 @@ export function useFinanceStaffCostsMonthRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError>
+}
 /** One row per active person, and per inactive person with costs in the month. */
 export function useFinanceStaffCostsMonthRetrieve<
   TData = Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>,
@@ -8536,11 +9659,13 @@ export function useFinanceStaffCostsMonthRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError>
+} {
   const queryOptions = getFinanceStaffCostsMonthRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof financeStaffCostsMonthRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

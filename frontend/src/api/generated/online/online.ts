@@ -98,7 +98,12 @@ export const onlineSettingsRetrieve = async (
 }
 
 export const getOnlineSettingsRetrieveQueryKey = () => {
-  return [`/api/online/settings/`] as const
+  const queryKey = [`/api/online/settings/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlineSettingsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getOnlineSettingsRetrieveQueryOptions = <
@@ -121,7 +126,7 @@ export const getOnlineSettingsRetrieveQueryOptions = <
     Awaited<ReturnType<typeof onlineSettingsRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsRetrieve>>, TError> }
 }
 
 export type OnlineSettingsRetrieveQueryResult = NonNullable<
@@ -149,7 +154,9 @@ export function useOnlineSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsRetrieve>>, TError>
+}
 /** ``online/settings/`` without an id, one per business. */
 export function useOnlineSettingsRetrieve<
   TData = Awaited<ReturnType<typeof onlineSettingsRetrieve>>,
@@ -170,7 +177,9 @@ export function useOnlineSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsRetrieve>>, TError>
+}
 /** ``online/settings/`` without an id, one per business. */
 export function useOnlineSettingsRetrieve<
   TData = Awaited<ReturnType<typeof onlineSettingsRetrieve>>,
@@ -183,7 +192,9 @@ export function useOnlineSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsRetrieve>>, TError>
+}
 /** ``online/settings/`` without an id, one per business. */
 export function useOnlineSettingsRetrieve<
   TData = Awaited<ReturnType<typeof onlineSettingsRetrieve>>,
@@ -196,11 +207,13 @@ export function useOnlineSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsRetrieve>>, TError>
+} {
   const queryOptions = getOnlineSettingsRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -311,7 +324,12 @@ export const onlineSettingsLogoRetrieve = async (
 }
 
 export const getOnlineSettingsLogoRetrieveQueryKey = () => {
-  return [`/api/online/settings/logo/`] as const
+  const queryKey = [`/api/online/settings/logo/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getOnlineSettingsLogoRetrieveQueryOptions = <
@@ -335,7 +353,9 @@ export const getOnlineSettingsLogoRetrieveQueryOptions = <
     Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>, TError>
+  }
 }
 
 export type OnlineSettingsLogoRetrieveQueryResult = NonNullable<
@@ -363,7 +383,9 @@ export function useOnlineSettingsLogoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>, TError>
+}
 /** ``online/settings/`` without an id, one per business. */
 export function useOnlineSettingsLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>,
@@ -384,7 +406,9 @@ export function useOnlineSettingsLogoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>, TError>
+}
 /** ``online/settings/`` without an id, one per business. */
 export function useOnlineSettingsLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>,
@@ -397,7 +421,9 @@ export function useOnlineSettingsLogoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>, TError>
+}
 /** ``online/settings/`` without an id, one per business. */
 export function useOnlineSettingsLogoRetrieve<
   TData = Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>,
@@ -410,11 +436,13 @@ export function useOnlineSettingsLogoRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>, TError>
+} {
   const queryOptions = getOnlineSettingsLogoRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof onlineSettingsLogoRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

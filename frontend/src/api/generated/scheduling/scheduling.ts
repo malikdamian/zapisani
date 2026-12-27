@@ -125,7 +125,12 @@ export const schedulingBlockKindsList = async (
 }
 
 export const getSchedulingBlockKindsListQueryKey = () => {
-  return [`/api/scheduling/block-kinds/`] as const
+  const queryKey = [`/api/scheduling/block-kinds/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingBlockKindsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingBlockKindsListQueryOptions = <
@@ -149,7 +154,7 @@ export const getSchedulingBlockKindsListQueryOptions = <
     Awaited<ReturnType<typeof schedulingBlockKindsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError> }
 }
 
 export type SchedulingBlockKindsListQueryResult = NonNullable<
@@ -177,7 +182,9 @@ export function useSchedulingBlockKindsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError>
+}
 /** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
 export function useSchedulingBlockKindsList<
   TData = Awaited<ReturnType<typeof schedulingBlockKindsList>>,
@@ -198,7 +205,9 @@ export function useSchedulingBlockKindsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError>
+}
 /** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
 export function useSchedulingBlockKindsList<
   TData = Awaited<ReturnType<typeof schedulingBlockKindsList>>,
@@ -211,7 +220,9 @@ export function useSchedulingBlockKindsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError>
+}
 /** Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order. */
 export function useSchedulingBlockKindsList<
   TData = Awaited<ReturnType<typeof schedulingBlockKindsList>>,
@@ -224,11 +235,13 @@ export function useSchedulingBlockKindsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError>
+} {
   const queryOptions = getSchedulingBlockKindsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlockKindsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -325,6 +338,7 @@ export const getSchedulingBlockKindsPartialUpdateUrl = (id: number) => {
 
 /**
  * Kinds of calendar blocks ("Rodzaje blokad"), archived ones too, in their order.
+ * @param id A unique integer value identifying this block kind.
  */
 export const schedulingBlockKindsPartialUpdate = async (
   id: number,
@@ -384,6 +398,7 @@ export type SchedulingBlockKindsPartialUpdateMutationResult = NonNullable<
 export type SchedulingBlockKindsPartialUpdateMutationBody = PatchedBlockKindRequest | undefined
 export type SchedulingBlockKindsPartialUpdateMutationError = ErrorType<unknown>
 export type SchedulingBlockKindsPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this block kind. */
   id: number
   data?: PatchedBlockKindRequest
 }
@@ -417,6 +432,7 @@ export const getSchedulingBlockKindsDestroyUrl = (id: number) => {
 
 /**
  * Deletes a kind no block uses; a used kind is archived instead (PATCH).
+ * @param id A unique integer value identifying this block kind.
  */
 export const schedulingBlockKindsDestroy = async (
   id: number,
@@ -472,7 +488,10 @@ export type SchedulingBlockKindsDestroyMutationResult = NonNullable<
 >
 
 export type SchedulingBlockKindsDestroyMutationError = ErrorType<unknown>
-export type SchedulingBlockKindsDestroyMutationVariables = { id: number }
+export type SchedulingBlockKindsDestroyMutationVariables = {
+  /** A unique integer value identifying this block kind. */
+  id: number
+}
 
 /** Deletes a kind no block uses; a used kind is archived instead (PATCH). */
 export const useSchedulingBlockKindsDestroy = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -512,7 +531,12 @@ export const schedulingBlocksList = async (
 }
 
 export const getSchedulingBlocksListQueryKey = () => {
-  return [`/api/scheduling/blocks/`] as const
+  const queryKey = [`/api/scheduling/blocks/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingBlocksList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingBlocksListQueryOptions = <
@@ -533,7 +557,7 @@ export const getSchedulingBlocksListQueryOptions = <
     Awaited<ReturnType<typeof schedulingBlocksList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksList>>, TError> }
 }
 
 export type SchedulingBlocksListQueryResult = NonNullable<
@@ -564,7 +588,9 @@ export function useSchedulingBlocksList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksList>>, TError>
+}
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
@@ -588,7 +614,9 @@ export function useSchedulingBlocksList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksList>>, TError>
+}
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
@@ -604,7 +632,9 @@ export function useSchedulingBlocksList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksList>>, TError>
+}
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
@@ -620,11 +650,13 @@ export function useSchedulingBlocksList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksList>>, TError>
+} {
   const queryOptions = getSchedulingBlocksListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -725,6 +757,7 @@ export const getSchedulingBlocksRetrieveUrl = (id: number) => {
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
+ * @param id A unique integer value identifying this calendar block.
  */
 export const schedulingBlocksRetrieve = async (
   id: number,
@@ -737,7 +770,12 @@ export const schedulingBlocksRetrieve = async (
 }
 
 export const getSchedulingBlocksRetrieveQueryKey = (id: number) => {
-  return [`/api/scheduling/blocks/${id}/`] as const
+  const queryKey = [`/api/scheduling/blocks/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingBlocksRetrieveQueryOptions = <
@@ -766,7 +804,7 @@ export const getSchedulingBlocksRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError>
   }
 }
 
@@ -778,6 +816,7 @@ export type SchedulingBlocksRetrieveQueryError = ErrorType<unknown>
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
+ * @param id A unique integer value identifying this calendar block.
  */
 export function useSchedulingBlocksRetrieve<
   TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
@@ -799,10 +838,13 @@ export function useSchedulingBlocksRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError>
+}
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
+ * @param id A unique integer value identifying this calendar block.
  */
 export function useSchedulingBlocksRetrieve<
   TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
@@ -824,10 +866,13 @@ export function useSchedulingBlocksRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError>
+}
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
+ * @param id A unique integer value identifying this calendar block.
  */
 export function useSchedulingBlocksRetrieve<
   TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
@@ -841,10 +886,13 @@ export function useSchedulingBlocksRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError>
+}
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
+ * @param id A unique integer value identifying this calendar block.
  */
 export function useSchedulingBlocksRetrieve<
   TData = Awaited<ReturnType<typeof schedulingBlocksRetrieve>>,
@@ -858,11 +906,13 @@ export function useSchedulingBlocksRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError>
+} {
   const queryOptions = getSchedulingBlocksRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingBlocksRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -891,6 +941,7 @@ export const getSchedulingBlocksPartialUpdateUrl = (
  * Changes the block; for a repeating one, ``scope`` says which occurrences. The times
  * sent are those of the occurrence. Answers with the block that holds the change (a new
  * one for "following", or for "this" when more than the time changes).
+ * @param id A unique integer value identifying this calendar block.
  */
 export const schedulingBlocksPartialUpdate = async (
   id: number,
@@ -951,6 +1002,7 @@ export type SchedulingBlocksPartialUpdateMutationResult = NonNullable<
 export type SchedulingBlocksPartialUpdateMutationBody = PatchedCalendarBlockRequest | undefined
 export type SchedulingBlocksPartialUpdateMutationError = ErrorType<unknown>
 export type SchedulingBlocksPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this calendar block. */
   id: number
   data?: PatchedCalendarBlockRequest
   params?: SchedulingBlocksPartialUpdateParams
@@ -1002,6 +1054,7 @@ export const getSchedulingBlocksDestroyUrl = (
 /**
  * Calendar blocks as stored, with their repeat rules; ``scheduling/calendar/`` gives the
  * occurrences of a range.
+ * @param id A unique integer value identifying this calendar block.
  */
 export const schedulingBlocksDestroy = async (
   id: number,
@@ -1058,6 +1111,7 @@ export type SchedulingBlocksDestroyMutationResult = NonNullable<
 
 export type SchedulingBlocksDestroyMutationError = ErrorType<unknown>
 export type SchedulingBlocksDestroyMutationVariables = {
+  /** A unique integer value identifying this calendar block. */
   id: number
   params?: SchedulingBlocksDestroyParams
 }
@@ -1119,7 +1173,12 @@ export const schedulingCalendarRetrieve = async (
 export const getSchedulingCalendarRetrieveQueryKey = (
   params?: SchedulingCalendarRetrieveParams,
 ) => {
-  return [`/api/scheduling/calendar/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/scheduling/calendar/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingCalendarRetrieveQueryOptions = <
@@ -1146,7 +1205,9 @@ export const getSchedulingCalendarRetrieveQueryOptions = <
     Awaited<ReturnType<typeof schedulingCalendarRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError>
+  }
 }
 
 export type SchedulingCalendarRetrieveQueryResult = NonNullable<
@@ -1179,7 +1240,9 @@ export function useSchedulingCalendarRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError>
+}
 /**
  * Opening hours, the shifts, approved absences and block occurrences of the days
  * (everyone's or one's own), for the calendar's columns and shading; with
@@ -1205,7 +1268,9 @@ export function useSchedulingCalendarRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError>
+}
 /**
  * Opening hours, the shifts, approved absences and block occurrences of the days
  * (everyone's or one's own), for the calendar's columns and shading; with
@@ -1223,7 +1288,9 @@ export function useSchedulingCalendarRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError>
+}
 /**
  * Opening hours, the shifts, approved absences and block occurrences of the days
  * (everyone's or one's own), for the calendar's columns and shading; with
@@ -1241,11 +1308,13 @@ export function useSchedulingCalendarRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError>
+} {
   const queryOptions = getSchedulingCalendarRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingCalendarRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1268,7 +1337,12 @@ export const schedulingClosedDaysList = async (
 }
 
 export const getSchedulingClosedDaysListQueryKey = () => {
-  return [`/api/scheduling/closed-days/`] as const
+  const queryKey = [`/api/scheduling/closed-days/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingClosedDaysList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingClosedDaysListQueryOptions = <
@@ -1292,7 +1366,7 @@ export const getSchedulingClosedDaysListQueryOptions = <
     Awaited<ReturnType<typeof schedulingClosedDaysList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysList>>, TError> }
 }
 
 export type SchedulingClosedDaysListQueryResult = NonNullable<
@@ -1320,7 +1394,9 @@ export function useSchedulingClosedDaysList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysList>>, TError>
+}
 /** Dates the salon is closed, by date. Archived, never deleted. */
 export function useSchedulingClosedDaysList<
   TData = Awaited<ReturnType<typeof schedulingClosedDaysList>>,
@@ -1341,7 +1417,9 @@ export function useSchedulingClosedDaysList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysList>>, TError>
+}
 /** Dates the salon is closed, by date. Archived, never deleted. */
 export function useSchedulingClosedDaysList<
   TData = Awaited<ReturnType<typeof schedulingClosedDaysList>>,
@@ -1354,7 +1432,9 @@ export function useSchedulingClosedDaysList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysList>>, TError>
+}
 /** Dates the salon is closed, by date. Archived, never deleted. */
 export function useSchedulingClosedDaysList<
   TData = Awaited<ReturnType<typeof schedulingClosedDaysList>>,
@@ -1367,11 +1447,13 @@ export function useSchedulingClosedDaysList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysList>>, TError>
+} {
   const queryOptions = getSchedulingClosedDaysListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1468,6 +1550,7 @@ export const getSchedulingClosedDaysPartialUpdateUrl = (id: number) => {
 
 /**
  * Dates the salon is closed, by date. Archived, never deleted.
+ * @param id A unique integer value identifying this closed day.
  */
 export const schedulingClosedDaysPartialUpdate = async (
   id: number,
@@ -1527,6 +1610,7 @@ export type SchedulingClosedDaysPartialUpdateMutationResult = NonNullable<
 export type SchedulingClosedDaysPartialUpdateMutationBody = PatchedClosedDayRequest | undefined
 export type SchedulingClosedDaysPartialUpdateMutationError = ErrorType<unknown>
 export type SchedulingClosedDaysPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this closed day. */
   id: number
   data?: PatchedClosedDayRequest
 }
@@ -1560,6 +1644,7 @@ export const getSchedulingClosedDaysHistoryListUrl = (id: number) => {
 
 /**
  * Dates the salon is closed, by date. Archived, never deleted.
+ * @param id A unique integer value identifying this closed day.
  */
 export const schedulingClosedDaysHistoryList = async (
   id: number,
@@ -1572,7 +1657,12 @@ export const schedulingClosedDaysHistoryList = async (
 }
 
 export const getSchedulingClosedDaysHistoryListQueryKey = (id: number) => {
-  return [`/api/scheduling/closed-days/${id}/history/`] as const
+  const queryKey = [`/api/scheduling/closed-days/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingClosedDaysHistoryListQueryOptions = <
@@ -1604,7 +1694,9 @@ export const getSchedulingClosedDaysHistoryListQueryOptions = <
     Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>, TError>
+  }
 }
 
 export type SchedulingClosedDaysHistoryListQueryResult = NonNullable<
@@ -1612,7 +1704,10 @@ export type SchedulingClosedDaysHistoryListQueryResult = NonNullable<
 >
 export type SchedulingClosedDaysHistoryListQueryError = ErrorType<unknown>
 
-/** Dates the salon is closed, by date. Archived, never deleted. */
+/**
+ * Dates the salon is closed, by date. Archived, never deleted.
+ * @param id A unique integer value identifying this closed day.
+ */
 export function useSchedulingClosedDaysHistoryList<
   TData = Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1633,8 +1728,13 @@ export function useSchedulingClosedDaysHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Dates the salon is closed, by date. Archived, never deleted. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>, TError>
+}
+/**
+ * Dates the salon is closed, by date. Archived, never deleted.
+ * @param id A unique integer value identifying this closed day.
+ */
 export function useSchedulingClosedDaysHistoryList<
   TData = Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1655,8 +1755,13 @@ export function useSchedulingClosedDaysHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Dates the salon is closed, by date. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>, TError>
+}
+/**
+ * Dates the salon is closed, by date. Archived, never deleted.
+ * @param id A unique integer value identifying this closed day.
+ */
 export function useSchedulingClosedDaysHistoryList<
   TData = Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1669,8 +1774,13 @@ export function useSchedulingClosedDaysHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Dates the salon is closed, by date. Archived, never deleted. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>, TError>
+}
+/**
+ * Dates the salon is closed, by date. Archived, never deleted.
+ * @param id A unique integer value identifying this closed day.
+ */
 export function useSchedulingClosedDaysHistoryList<
   TData = Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>,
   TError = ErrorType<unknown>,
@@ -1683,11 +1793,13 @@ export function useSchedulingClosedDaysHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>, TError>
+} {
   const queryOptions = getSchedulingClosedDaysHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingClosedDaysHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1804,7 +1916,12 @@ export const schedulingOpeningHoursList = async (
 }
 
 export const getSchedulingOpeningHoursListQueryKey = () => {
-  return [`/api/scheduling/opening-hours/`] as const
+  const queryKey = [`/api/scheduling/opening-hours/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingOpeningHoursList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingOpeningHoursListQueryOptions = <
@@ -1828,7 +1945,9 @@ export const getSchedulingOpeningHoursListQueryOptions = <
     Awaited<ReturnType<typeof schedulingOpeningHoursList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursList>>, TError>
+  }
 }
 
 export type SchedulingOpeningHoursListQueryResult = NonNullable<
@@ -1856,7 +1975,9 @@ export function useSchedulingOpeningHoursList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursList>>, TError>
+}
 /** The seven weekdays, Monday first. Days are changed, never added or removed. */
 export function useSchedulingOpeningHoursList<
   TData = Awaited<ReturnType<typeof schedulingOpeningHoursList>>,
@@ -1877,7 +1998,9 @@ export function useSchedulingOpeningHoursList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursList>>, TError>
+}
 /** The seven weekdays, Monday first. Days are changed, never added or removed. */
 export function useSchedulingOpeningHoursList<
   TData = Awaited<ReturnType<typeof schedulingOpeningHoursList>>,
@@ -1890,7 +2013,9 @@ export function useSchedulingOpeningHoursList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursList>>, TError>
+}
 /** The seven weekdays, Monday first. Days are changed, never added or removed. */
 export function useSchedulingOpeningHoursList<
   TData = Awaited<ReturnType<typeof schedulingOpeningHoursList>>,
@@ -1903,11 +2028,13 @@ export function useSchedulingOpeningHoursList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursList>>, TError>
+} {
   const queryOptions = getSchedulingOpeningHoursListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -1919,6 +2046,7 @@ export const getSchedulingOpeningHoursPartialUpdateUrl = (id: number) => {
 
 /**
  * The seven weekdays, Monday first. Days are changed, never added or removed.
+ * @param id A unique integer value identifying this opening hours.
  */
 export const schedulingOpeningHoursPartialUpdate = async (
   id: number,
@@ -1978,6 +2106,7 @@ export type SchedulingOpeningHoursPartialUpdateMutationResult = NonNullable<
 export type SchedulingOpeningHoursPartialUpdateMutationBody = PatchedOpeningHoursRequest | undefined
 export type SchedulingOpeningHoursPartialUpdateMutationError = ErrorType<unknown>
 export type SchedulingOpeningHoursPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this opening hours. */
   id: number
   data?: PatchedOpeningHoursRequest
 }
@@ -2011,6 +2140,7 @@ export const getSchedulingOpeningHoursHistoryListUrl = (id: number) => {
 
 /**
  * The seven weekdays, Monday first. Days are changed, never added or removed.
+ * @param id A unique integer value identifying this opening hours.
  */
 export const schedulingOpeningHoursHistoryList = async (
   id: number,
@@ -2023,7 +2153,12 @@ export const schedulingOpeningHoursHistoryList = async (
 }
 
 export const getSchedulingOpeningHoursHistoryListQueryKey = (id: number) => {
-  return [`/api/scheduling/opening-hours/${id}/history/`] as const
+  const queryKey = [`/api/scheduling/opening-hours/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingOpeningHoursHistoryListQueryOptions = <
@@ -2055,7 +2190,13 @@ export const getSchedulingOpeningHoursHistoryListQueryOptions = <
     Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>,
+      TError
+    >
+  }
 }
 
 export type SchedulingOpeningHoursHistoryListQueryResult = NonNullable<
@@ -2063,7 +2204,10 @@ export type SchedulingOpeningHoursHistoryListQueryResult = NonNullable<
 >
 export type SchedulingOpeningHoursHistoryListQueryError = ErrorType<unknown>
 
-/** The seven weekdays, Monday first. Days are changed, never added or removed. */
+/**
+ * The seven weekdays, Monday first. Days are changed, never added or removed.
+ * @param id A unique integer value identifying this opening hours.
+ */
 export function useSchedulingOpeningHoursHistoryList<
   TData = Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2084,8 +2228,13 @@ export function useSchedulingOpeningHoursHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The seven weekdays, Monday first. Days are changed, never added or removed. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>, TError>
+}
+/**
+ * The seven weekdays, Monday first. Days are changed, never added or removed.
+ * @param id A unique integer value identifying this opening hours.
+ */
 export function useSchedulingOpeningHoursHistoryList<
   TData = Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2106,8 +2255,13 @@ export function useSchedulingOpeningHoursHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The seven weekdays, Monday first. Days are changed, never added or removed. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>, TError>
+}
+/**
+ * The seven weekdays, Monday first. Days are changed, never added or removed.
+ * @param id A unique integer value identifying this opening hours.
+ */
 export function useSchedulingOpeningHoursHistoryList<
   TData = Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2120,8 +2274,13 @@ export function useSchedulingOpeningHoursHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** The seven weekdays, Monday first. Days are changed, never added or removed. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>, TError>
+}
+/**
+ * The seven weekdays, Monday first. Days are changed, never added or removed.
+ * @param id A unique integer value identifying this opening hours.
+ */
 export function useSchedulingOpeningHoursHistoryList<
   TData = Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>,
   TError = ErrorType<unknown>,
@@ -2134,11 +2293,17 @@ export function useSchedulingOpeningHoursHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>, TError>
+} {
   const queryOptions = getSchedulingOpeningHoursHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof schedulingOpeningHoursHistoryList>>,
+      TError
+    >
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2161,7 +2326,12 @@ export const schedulingSettingsRetrieve = async (
 }
 
 export const getSchedulingSettingsRetrieveQueryKey = () => {
-  return [`/api/scheduling/settings/`] as const
+  const queryKey = [`/api/scheduling/settings/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingSettingsRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingSettingsRetrieveQueryOptions = <
@@ -2185,7 +2355,9 @@ export const getSchedulingSettingsRetrieveQueryOptions = <
     Awaited<ReturnType<typeof schedulingSettingsRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingSettingsRetrieve>>, TError>
+  }
 }
 
 export type SchedulingSettingsRetrieveQueryResult = NonNullable<
@@ -2213,7 +2385,9 @@ export function useSchedulingSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingSettingsRetrieve>>, TError>
+}
 /** The business's schedule settings; there is one set per business. */
 export function useSchedulingSettingsRetrieve<
   TData = Awaited<ReturnType<typeof schedulingSettingsRetrieve>>,
@@ -2234,7 +2408,9 @@ export function useSchedulingSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingSettingsRetrieve>>, TError>
+}
 /** The business's schedule settings; there is one set per business. */
 export function useSchedulingSettingsRetrieve<
   TData = Awaited<ReturnType<typeof schedulingSettingsRetrieve>>,
@@ -2247,7 +2423,9 @@ export function useSchedulingSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingSettingsRetrieve>>, TError>
+}
 /** The business's schedule settings; there is one set per business. */
 export function useSchedulingSettingsRetrieve<
   TData = Awaited<ReturnType<typeof schedulingSettingsRetrieve>>,
@@ -2260,11 +2438,13 @@ export function useSchedulingSettingsRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingSettingsRetrieve>>, TError>
+} {
   const queryOptions = getSchedulingSettingsRetrieveQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingSettingsRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2387,7 +2567,12 @@ export const schedulingShiftsList = async (
 }
 
 export const getSchedulingShiftsListQueryKey = (params?: SchedulingShiftsListParams) => {
-  return [`/api/scheduling/shifts/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/scheduling/shifts/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingShiftsList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingShiftsListQueryOptions = <
@@ -2413,7 +2598,7 @@ export const getSchedulingShiftsListQueryOptions = <
     Awaited<ReturnType<typeof schedulingShiftsList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingShiftsList>>, TError> }
 }
 
 export type SchedulingShiftsListQueryResult = NonNullable<
@@ -2442,7 +2627,9 @@ export function useSchedulingShiftsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingShiftsList>>, TError>
+}
 /** Shifts by date. Changed in bulk: ``changes/`` sets whole days of people. */
 export function useSchedulingShiftsList<
   TData = Awaited<ReturnType<typeof schedulingShiftsList>>,
@@ -2464,7 +2651,9 @@ export function useSchedulingShiftsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingShiftsList>>, TError>
+}
 /** Shifts by date. Changed in bulk: ``changes/`` sets whole days of people. */
 export function useSchedulingShiftsList<
   TData = Awaited<ReturnType<typeof schedulingShiftsList>>,
@@ -2478,7 +2667,9 @@ export function useSchedulingShiftsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingShiftsList>>, TError>
+}
 /** Shifts by date. Changed in bulk: ``changes/`` sets whole days of people. */
 export function useSchedulingShiftsList<
   TData = Awaited<ReturnType<typeof schedulingShiftsList>>,
@@ -2492,11 +2683,13 @@ export function useSchedulingShiftsList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingShiftsList>>, TError>
+} {
   const queryOptions = getSchedulingShiftsListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingShiftsList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -2793,7 +2986,12 @@ export const schedulingTimeOffList = async (
 }
 
 export const getSchedulingTimeOffListQueryKey = (params?: SchedulingTimeOffListParams) => {
-  return [`/api/scheduling/time-off/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/scheduling/time-off/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingTimeOffList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingTimeOffListQueryOptions = <
@@ -2819,7 +3017,7 @@ export const getSchedulingTimeOffListQueryOptions = <
     Awaited<ReturnType<typeof schedulingTimeOffList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffList>>, TError> }
 }
 
 export type SchedulingTimeOffListQueryResult = NonNullable<
@@ -2848,7 +3046,9 @@ export function useSchedulingTimeOffList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffList>>, TError>
+}
 /** Time off, the latest first. Changed only by approve, reject and cancel. */
 export function useSchedulingTimeOffList<
   TData = Awaited<ReturnType<typeof schedulingTimeOffList>>,
@@ -2870,7 +3070,9 @@ export function useSchedulingTimeOffList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffList>>, TError>
+}
 /** Time off, the latest first. Changed only by approve, reject and cancel. */
 export function useSchedulingTimeOffList<
   TData = Awaited<ReturnType<typeof schedulingTimeOffList>>,
@@ -2884,7 +3086,9 @@ export function useSchedulingTimeOffList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffList>>, TError>
+}
 /** Time off, the latest first. Changed only by approve, reject and cancel. */
 export function useSchedulingTimeOffList<
   TData = Awaited<ReturnType<typeof schedulingTimeOffList>>,
@@ -2898,11 +3102,13 @@ export function useSchedulingTimeOffList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffList>>, TError>
+} {
   const queryOptions = getSchedulingTimeOffListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3002,6 +3208,7 @@ export const getSchedulingTimeOffApproveCreateUrl = (id: number) => {
 
 /**
  * Time off, the latest first. Changed only by approve, reject and cancel.
+ * @param id A unique integer value identifying this time off.
  */
 export const schedulingTimeOffApproveCreate = async (
   id: number,
@@ -3057,7 +3264,10 @@ export type SchedulingTimeOffApproveCreateMutationResult = NonNullable<
 >
 
 export type SchedulingTimeOffApproveCreateMutationError = ErrorType<unknown>
-export type SchedulingTimeOffApproveCreateMutationVariables = { id: number }
+export type SchedulingTimeOffApproveCreateMutationVariables = {
+  /** A unique integer value identifying this time off. */
+  id: number
+}
 
 /** Time off, the latest first. Changed only by approve, reject and cancel. */
 export const useSchedulingTimeOffApproveCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -3087,6 +3297,7 @@ export const getSchedulingTimeOffCancelCreateUrl = (id: number) => {
  * Cancels a waiting or approved time off; the person's shifts count again.
  *
  * The person cancels her own only until it starts.
+ * @param id A unique integer value identifying this time off.
  */
 export const schedulingTimeOffCancelCreate = async (
   id: number,
@@ -3142,7 +3353,10 @@ export type SchedulingTimeOffCancelCreateMutationResult = NonNullable<
 >
 
 export type SchedulingTimeOffCancelCreateMutationError = ErrorType<unknown>
-export type SchedulingTimeOffCancelCreateMutationVariables = { id: number }
+export type SchedulingTimeOffCancelCreateMutationVariables = {
+  /** A unique integer value identifying this time off. */
+  id: number
+}
 
 /**
  * Cancels a waiting or approved time off; the person's shifts count again.
@@ -3174,6 +3388,7 @@ export const getSchedulingTimeOffHistoryListUrl = (id: number) => {
 
 /**
  * Time off, the latest first. Changed only by approve, reject and cancel.
+ * @param id A unique integer value identifying this time off.
  */
 export const schedulingTimeOffHistoryList = async (
   id: number,
@@ -3186,7 +3401,12 @@ export const schedulingTimeOffHistoryList = async (
 }
 
 export const getSchedulingTimeOffHistoryListQueryKey = (id: number) => {
-  return [`/api/scheduling/time-off/${id}/history/`] as const
+  const queryKey = [`/api/scheduling/time-off/${id}/history/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingTimeOffHistoryListQueryOptions = <
@@ -3215,7 +3435,7 @@ export const getSchedulingTimeOffHistoryListQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError>
   }
 }
 
@@ -3224,7 +3444,10 @@ export type SchedulingTimeOffHistoryListQueryResult = NonNullable<
 >
 export type SchedulingTimeOffHistoryListQueryError = ErrorType<unknown>
 
-/** Time off, the latest first. Changed only by approve, reject and cancel. */
+/**
+ * Time off, the latest first. Changed only by approve, reject and cancel.
+ * @param id A unique integer value identifying this time off.
+ */
 export function useSchedulingTimeOffHistoryList<
   TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3245,8 +3468,13 @@ export function useSchedulingTimeOffHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Time off, the latest first. Changed only by approve, reject and cancel. */
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError>
+}
+/**
+ * Time off, the latest first. Changed only by approve, reject and cancel.
+ * @param id A unique integer value identifying this time off.
+ */
 export function useSchedulingTimeOffHistoryList<
   TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3267,8 +3495,13 @@ export function useSchedulingTimeOffHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Time off, the latest first. Changed only by approve, reject and cancel. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError>
+}
+/**
+ * Time off, the latest first. Changed only by approve, reject and cancel.
+ * @param id A unique integer value identifying this time off.
+ */
 export function useSchedulingTimeOffHistoryList<
   TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3281,8 +3514,13 @@ export function useSchedulingTimeOffHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** Time off, the latest first. Changed only by approve, reject and cancel. */
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError>
+}
+/**
+ * Time off, the latest first. Changed only by approve, reject and cancel.
+ * @param id A unique integer value identifying this time off.
+ */
 export function useSchedulingTimeOffHistoryList<
   TData = Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>,
   TError = ErrorType<unknown>,
@@ -3295,11 +3533,13 @@ export function useSchedulingTimeOffHistoryList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError>
+} {
   const queryOptions = getSchedulingTimeOffHistoryListQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffHistoryList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -3311,6 +3551,7 @@ export const getSchedulingTimeOffRejectCreateUrl = (id: number) => {
 
 /**
  * Time off, the latest first. Changed only by approve, reject and cancel.
+ * @param id A unique integer value identifying this time off.
  */
 export const schedulingTimeOffRejectCreate = async (
   id: number,
@@ -3366,7 +3607,10 @@ export type SchedulingTimeOffRejectCreateMutationResult = NonNullable<
 >
 
 export type SchedulingTimeOffRejectCreateMutationError = ErrorType<unknown>
-export type SchedulingTimeOffRejectCreateMutationVariables = { id: number }
+export type SchedulingTimeOffRejectCreateMutationVariables = {
+  /** A unique integer value identifying this time off. */
+  id: number
+}
 
 /** Time off, the latest first. Changed only by approve, reject and cancel. */
 export const useSchedulingTimeOffRejectCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -3423,7 +3667,12 @@ export const schedulingTimeOffAbsencesList = async (
 export const getSchedulingTimeOffAbsencesListQueryKey = (
   params?: SchedulingTimeOffAbsencesListParams,
 ) => {
-  return [`/api/scheduling/time-off/absences/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/scheduling/time-off/absences/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getSchedulingTimeOffAbsencesListQueryOptions = <
@@ -3450,7 +3699,9 @@ export const getSchedulingTimeOffAbsencesListQueryOptions = <
     Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError>
+  }
 }
 
 export type SchedulingTimeOffAbsencesListQueryResult = NonNullable<
@@ -3482,7 +3733,9 @@ export function useSchedulingTimeOffAbsencesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError>
+}
 /**
  * Approved days off with a day in the month, for the schedule grid: everyone's with
  * ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
@@ -3507,7 +3760,9 @@ export function useSchedulingTimeOffAbsencesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError>
+}
 /**
  * Approved days off with a day in the month, for the schedule grid: everyone's with
  * ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
@@ -3524,7 +3779,9 @@ export function useSchedulingTimeOffAbsencesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError>
+}
 /**
  * Approved days off with a day in the month, for the schedule grid: everyone's with
  * ``view_all_schedules`` or ``edit_all_schedules``, otherwise one's own.
@@ -3541,11 +3798,13 @@ export function useSchedulingTimeOffAbsencesList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError>
+} {
   const queryOptions = getSchedulingTimeOffAbsencesListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof schedulingTimeOffAbsencesList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)

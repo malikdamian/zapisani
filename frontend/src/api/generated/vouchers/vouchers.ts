@@ -117,7 +117,12 @@ export const vouchersList = async (
 }
 
 export const getVouchersListQueryKey = (params?: VouchersListParams) => {
-  return [`/api/vouchers/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/vouchers/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof vouchersList>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getVouchersListQueryOptions = <
@@ -141,7 +146,7 @@ export const getVouchersListQueryOptions = <
     Awaited<ReturnType<typeof vouchersList>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersList>>, TError> }
 }
 
 export type VouchersListQueryResult = NonNullable<Awaited<ReturnType<typeof vouchersList>>>
@@ -169,7 +174,9 @@ export function useVouchersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersList>>, TError>
+}
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
@@ -192,7 +199,9 @@ export function useVouchersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersList>>, TError>
+}
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
@@ -207,7 +216,9 @@ export function useVouchersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersList>>, TError>
+}
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
@@ -222,11 +233,13 @@ export function useVouchersList<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersList>>, TError>
+} {
   const queryOptions = getVouchersListQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersList>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -325,6 +338,7 @@ export const getVouchersRetrieveUrl = (id: number) => {
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
+ * @param id A unique integer value identifying this voucher.
  */
 export const vouchersRetrieve = async (
   id: number,
@@ -337,7 +351,12 @@ export const vouchersRetrieve = async (
 }
 
 export const getVouchersRetrieveQueryKey = (id: number) => {
-  return [`/api/vouchers/${id}/`] as const
+  const queryKey = [`/api/vouchers/${id}/`] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof vouchersRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getVouchersRetrieveQueryOptions = <
@@ -363,7 +382,7 @@ export const getVouchersRetrieveQueryOptions = <
     enabled: id !== null && id !== undefined,
     ...queryOptions,
   } as UseQueryOptions<Awaited<ReturnType<typeof vouchersRetrieve>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersRetrieve>>, TError>
   }
 }
 
@@ -373,6 +392,7 @@ export type VouchersRetrieveQueryError = ErrorType<unknown>
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
+ * @param id A unique integer value identifying this voucher.
  */
 export function useVouchersRetrieve<
   TData = Awaited<ReturnType<typeof vouchersRetrieve>>,
@@ -392,10 +412,13 @@ export function useVouchersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersRetrieve>>, TError>
+}
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
+ * @param id A unique integer value identifying this voucher.
  */
 export function useVouchersRetrieve<
   TData = Awaited<ReturnType<typeof vouchersRetrieve>>,
@@ -415,10 +438,13 @@ export function useVouchersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersRetrieve>>, TError>
+}
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
+ * @param id A unique integer value identifying this voucher.
  */
 export function useVouchersRetrieve<
   TData = Awaited<ReturnType<typeof vouchersRetrieve>>,
@@ -430,10 +456,13 @@ export function useVouchersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersRetrieve>>, TError>
+}
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
+ * @param id A unique integer value identifying this voucher.
  */
 export function useVouchersRetrieve<
   TData = Awaited<ReturnType<typeof vouchersRetrieve>>,
@@ -445,11 +474,13 @@ export function useVouchersRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersRetrieve>>, TError>
+} {
   const queryOptions = getVouchersRetrieveQueryOptions(id, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -462,6 +493,7 @@ export const getVouchersPartialUpdateUrl = (id: number) => {
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
  * recipient; never deleted, voided instead.
+ * @param id A unique integer value identifying this voucher.
  */
 export const vouchersPartialUpdate = async (
   id: number,
@@ -519,7 +551,11 @@ export type VouchersPartialUpdateMutationResult = NonNullable<
 >
 export type VouchersPartialUpdateMutationBody = PatchedVoucherRequest | undefined
 export type VouchersPartialUpdateMutationError = ErrorType<unknown>
-export type VouchersPartialUpdateMutationVariables = { id: number; data?: PatchedVoucherRequest }
+export type VouchersPartialUpdateMutationVariables = {
+  /** A unique integer value identifying this voucher. */
+  id: number
+  data?: PatchedVoucherRequest
+}
 
 /**
  * Vouchers, newest first. ``PATCH`` extends (``valid_until``) or changes the buyer and the
@@ -550,6 +586,7 @@ export const getVouchersVoidCreateUrl = (id: number) => {
 
 /**
  * Voids the voucher: it can no longer pay. Its revenue, if sold here, stays.
+ * @param id A unique integer value identifying this voucher.
  */
 export const vouchersVoidCreate = async (
   id: number,
@@ -607,7 +644,11 @@ export type VouchersVoidCreateMutationResult = NonNullable<
 >
 export type VouchersVoidCreateMutationBody = VoidRequest
 export type VouchersVoidCreateMutationError = ErrorType<unknown>
-export type VouchersVoidCreateMutationVariables = { id: number; data: VoidRequest }
+export type VouchersVoidCreateMutationVariables = {
+  /** A unique integer value identifying this voucher. */
+  id: number
+  data: VoidRequest
+}
 
 /** Voids the voucher: it can no longer pay. Its revenue, if sold here, stays. */
 export const useVouchersVoidCreate = <TError = ErrorType<unknown>, TContext = unknown>(
@@ -659,7 +700,12 @@ export const vouchersLookupRetrieve = async (
 }
 
 export const getVouchersLookupRetrieveQueryKey = (params?: VouchersLookupRetrieveParams) => {
-  return [`/api/vouchers/lookup/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/vouchers/lookup/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof vouchersLookupRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getVouchersLookupRetrieveQueryOptions = <
@@ -685,7 +731,7 @@ export const getVouchersLookupRetrieveQueryOptions = <
     Awaited<ReturnType<typeof vouchersLookupRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersLookupRetrieve>>, TError> }
 }
 
 export type VouchersLookupRetrieveQueryResult = NonNullable<
@@ -714,7 +760,9 @@ export function useVouchersLookupRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersLookupRetrieve>>, TError>
+}
 /** The voucher with this code, for paying at checkout. */
 export function useVouchersLookupRetrieve<
   TData = Awaited<ReturnType<typeof vouchersLookupRetrieve>>,
@@ -736,7 +784,9 @@ export function useVouchersLookupRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersLookupRetrieve>>, TError>
+}
 /** The voucher with this code, for paying at checkout. */
 export function useVouchersLookupRetrieve<
   TData = Awaited<ReturnType<typeof vouchersLookupRetrieve>>,
@@ -750,7 +800,9 @@ export function useVouchersLookupRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersLookupRetrieve>>, TError>
+}
 /** The voucher with this code, for paying at checkout. */
 export function useVouchersLookupRetrieve<
   TData = Awaited<ReturnType<typeof vouchersLookupRetrieve>>,
@@ -764,11 +816,13 @@ export function useVouchersLookupRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersLookupRetrieve>>, TError>
+} {
   const queryOptions = getVouchersLookupRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersLookupRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
@@ -804,7 +858,12 @@ export const vouchersSummaryRetrieve = async (
 }
 
 export const getVouchersSummaryRetrieveQueryKey = (params?: VouchersSummaryRetrieveParams) => {
-  return [`/api/vouchers/summary/`, ...(params ? [params] : [])] as const
+  const queryKey = [`/api/vouchers/summary/`, ...(params ? [params] : [])] as const
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof vouchersSummaryRetrieve>>,
+    ErrorType<unknown>
+  >
 }
 
 export const getVouchersSummaryRetrieveQueryOptions = <
@@ -831,7 +890,7 @@ export const getVouchersSummaryRetrieveQueryOptions = <
     Awaited<ReturnType<typeof vouchersSummaryRetrieve>>,
     TError,
     TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  > & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersSummaryRetrieve>>, TError> }
 }
 
 export type VouchersSummaryRetrieveQueryResult = NonNullable<
@@ -860,7 +919,9 @@ export function useVouchersSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersSummaryRetrieve>>, TError>
+}
 /** The totals at the top of Vouchery. */
 export function useVouchersSummaryRetrieve<
   TData = Awaited<ReturnType<typeof vouchersSummaryRetrieve>>,
@@ -882,7 +943,9 @@ export function useVouchersSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersSummaryRetrieve>>, TError>
+}
 /** The totals at the top of Vouchery. */
 export function useVouchersSummaryRetrieve<
   TData = Awaited<ReturnType<typeof vouchersSummaryRetrieve>>,
@@ -896,7 +959,9 @@ export function useVouchersSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersSummaryRetrieve>>, TError>
+}
 /** The totals at the top of Vouchery. */
 export function useVouchersSummaryRetrieve<
   TData = Awaited<ReturnType<typeof vouchersSummaryRetrieve>>,
@@ -910,11 +975,13 @@ export function useVouchersSummaryRetrieve<
     request?: SecondParameter<typeof apiFetch>
   },
   queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersSummaryRetrieve>>, TError>
+} {
   const queryOptions = getVouchersSummaryRetrieveQueryOptions(params, options)
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
-    queryKey: DataTag<QueryKey, TData, TError>
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof vouchersSummaryRetrieve>>, TError>
   }
 
   return withQueryKey(query, queryOptions.queryKey)
