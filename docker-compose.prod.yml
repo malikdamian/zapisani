@@ -15,6 +15,8 @@ x-backend: &backend
   build:
     context: ./backend
     target: production
+    args:
+      RELEASE: ${RELEASE:-}
   security_opt: ["no-new-privileges:true"]
   environment:
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?}
@@ -34,6 +36,7 @@ x-backend: &backend
     SMSAPI_REPORT_SECRET: ${SMSAPI_REPORT_SECRET:-}
     TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
     TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+    SENTRY_DSN: ${SENTRY_BACKEND_DSN:-}
   volumes:
     - media:/media
   depends_on:
