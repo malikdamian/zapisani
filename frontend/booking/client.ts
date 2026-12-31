@@ -76,6 +76,11 @@ export function useSendCode(getToken: () => Promise<string>) {
   }
 }
 
+/** Told once, on the way back to the hours: somebody else has just taken the chosen hour, or the
+ * client has another visit then. Kept with the entry in the browser's history, so it is gone after
+ * the next choice. */
+export type RefusedHour = { time: string; reason: 'taken' | 'overlapping' }
+
 const BY_PHONE_ONLY = ['blocked', 'too_many_visits', 'same_service']
 
 /** Books the chosen visit and opens what comes next. */
@@ -117,10 +122,11 @@ export function useBook() {
       void navigate(`/${slug}/done#${booked.key}`, { replace: true })
     } catch (error) {
       const refusal = refusalOf(error)
-      if (refusal?.code === 'taken') {
-        updateDraft({ takenTime: choice.time, request: null })
+      if (refusal?.code === 'taken' || refusal?.code === 'overlapping') {
+        const refusedHour: RefusedHour = { time: choice.time, reason: refusal.code }
+        updateDraft({ request: null })
         void cache.invalidateQueries({ queryKey: [`/api/public/${slug}/times/`] })
-        void navigate(link('time', { time: null }))
+        void navigate(link('time', { time: null }), { state: { refusedHour } })
       } else if (refusal && BY_PHONE_ONLY.includes(refusal.code)) {
         updateDraft({ refusal })
         goTo('call')

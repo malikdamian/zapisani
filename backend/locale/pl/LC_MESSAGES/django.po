@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 13:25+0100\n"
+"POT-Creation-Date: 2026-12-31 18:11+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -2961,11 +2961,11 @@ msgstr "Pominięte ręcznie."
 msgid "Online booking is on, so this text cannot be empty."
 msgstr "Rezerwacja online jest włączona, więc ten tekst nie może być pusty."
 
-#: online/api.py:102 staff/photos.py:31
+#: online/api.py:102 staff/photos.py:28
 msgid "The file is larger than 2 MB."
 msgstr "Plik jest większy niż 2 MB."
 
-#: online/api.py:108 staff/photos.py:33
+#: online/api.py:108 staff/photos.py:30
 msgid "Add a JPEG, PNG or WebP file."
 msgstr "Dodaj plik JPEG, PNG lub WebP."
 
@@ -3140,15 +3140,15 @@ msgstr "Wybierz usługi jeszcze raz."
 msgid "Choose another person."
 msgstr "Wybierz inną osobę."
 
-#: online/visits_api.py:38
+#: online/visits_api.py:39
 msgid "Confirm your phone number with a code."
 msgstr "Potwierdź numer telefonu kodem."
 
-#: online/visits_api.py:39
+#: online/visits_api.py:40
 msgid "Call the salon to book this visit."
 msgstr "Umów tę wizytę telefonicznie."
 
-#: online/visits_api.py:41
+#: online/visits_api.py:42
 msgid ""
 "You already have the most visits that can be booked online. Call the salon "
 "to book another one."
@@ -3156,22 +3156,26 @@ msgstr ""
 "Masz już tyle wizyt, ile można umówić przez internet. Kolejną umów "
 "telefonicznie."
 
-#: online/visits_api.py:45
+#: online/visits_api.py:46
 msgid ""
 "You already have a visit with this service around this day. Call the salon "
 "to book another one."
 msgstr ""
 "Masz już wizytę z tą usługą w podobnym terminie. Kolejną umów telefonicznie."
 
-#: online/visits_api.py:48
+#: online/visits_api.py:49
+msgid "You already have a visit at this time. Choose another hour."
+msgstr "Masz już wizytę o tej porze. Wybierz inną godzinę."
+
+#: online/visits_api.py:50
 msgid "Somebody has just taken this hour. Choose another one."
 msgstr "Ktoś właśnie zajął tę godzinę. Wybierz inną."
 
-#: online/visits_api.py:49
+#: online/visits_api.py:51
 msgid "This link no longer works."
 msgstr "Ten link już nie działa."
 
-#: online/visits_api.py:51
+#: online/visits_api.py:53
 msgid "It is too late to cancel online. Call the salon to cancel the visit."
 msgstr ""
 "Jest już za późno na odwołanie przez internet. Zadzwoń do salonu, żeby "
@@ -5036,12 +5040,12 @@ msgstr "stawka prowizji"
 msgid "commission rates"
 msgstr "stawki prowizji"
 
-#: staff/photos.py:37
+#: staff/photos.py:34
 msgid "The photo has too many pixels. Choose a smaller one."
 msgstr "Zdjęcie ma za dużo pikseli. Wybierz mniejsze."
 
 #
-#: staff/photos.py:40
+#: staff/photos.py:37
 msgid "The photo could not be read. Choose another one."
 msgstr "Nie udało się odczytać zdjęcia. Wybierz inne."
 

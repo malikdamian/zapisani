@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from bookings.models import ACTIVE_STATUSES, Booking, BookingItem, BookingSource, BookingStatus
 from bookings.online import OnlineRefused, book_online, cancel_online
-from bookings.rules import ItemRequest
+from bookings.rules import ItemRequest, overlapping
 from bookings.visits import VisitData
 from clients.consents import record_consents
 from clients.models import Client, ConsentChannel, ConsentPurpose, ConsentSource
@@ -39,6 +39,7 @@ class VisitProblem(StrEnum):
     BLOCKED = "blocked"
     TOO_MANY_VISITS = "too_many_visits"
     SAME_SERVICE = "same_service"
+    OVERLAPPING = "overlapping"
     TAKEN = "taken"
     LINK_ENDED = "link_ended"
     TOO_LATE = "too_late"
@@ -116,6 +117,17 @@ def _check_client(online: OnlineBookingSettings, phone: str, visit: OnlineVisit)
     )
     if near and same.exists():
         raise VisitNotPossible(VisitProblem.SAME_SERVICE)
+    # Last, because another hour helps only here. Only visits booked online count: the answer must
+    # not reveal those booked in the salon. A family with one number may come at the same time.
+    length = dt.timedelta(minutes=sum(service.duration_minutes or 0 for service in visit.services))
+    planned = BookingItem.objects.filter(
+        booking__in=visits.filter(status__in=OPEN_STATUSES).values("pk")
+    )
+    names = overlapping(planned, visit.starts_at, visit.starts_at + length).values_list(
+        "booking__client__first_name", "booking__client__last_name"
+    )
+    if _name(visit.first_name, visit.last_name) in {_name(*name) for name in names}:
+        raise VisitNotPossible(VisitProblem.OVERLAPPING)
 
 
 def _free_people(online: OnlineBookingSettings, visit: OnlineVisit) -> list[StaffMember]:

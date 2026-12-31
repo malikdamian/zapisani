@@ -27,6 +27,8 @@ from online.models import OnlineBookingSettings, OnlineRequest, PhoneCheck, Reme
 from online.phone_checks import remember
 from online.tasks import delete_old_phone_checks
 from scheduling.opening import opening_hours
+from services.models import ServiceCategory
+from staff.models import StaffMember
 
 pytestmark = pytest.mark.django_db
 
@@ -93,10 +95,10 @@ def book(shop, browser, django_capture_on_commit_callbacks):
 def staff_visit(salon, person, start, service=None, client=None, source=BookingSource.STAFF):
     service = service or salon.manicure
     booking = Booking.objects.create(
-        tenant=salon.tenant, client=client or salon.iwona, source=source
+        tenant=person.tenant, client=client or salon.iwona, source=source
     )
     booking.items.create(
-        tenant=salon.tenant,
+        tenant=person.tenant,
         service=service,
         staff_member=person,
         starts_at=start,
@@ -415,6 +417,83 @@ def test_the_same_service_waits_a_week(shop, book):
 
     assert book(starts_at=friday).json()["code"] == "same_service"
     assert book(starts_at=friday, services=[shop.pedicure.pk]).status_code == 201
+
+
+@pytest.fixture
+def busy(shop, book):
+    """Natalia has a pedicure with Ania, 12:00-13:30, and may book two more visits. Ola is free."""
+    shop.online.max_open_visits = 3
+    shop.online.save()
+    assert book(services=[shop.pedicure.pk]).status_code == 201
+    return shop
+
+
+@pytest.mark.parametrize(("hour", "minute"), [(11, 15), (12, 0), (12, 30), (13, 15)])
+def test_a_client_cannot_be_in_two_places_at_once(busy, book, sent, hour, minute):
+    sent.clear()
+
+    response = book(
+        person=busy.ola.pk,
+        starts_at=at(hour, minute, date=NEXT_WEEK).isoformat(),
+        first_name=" natalia",
+        last_name="SOWA",
+    )
+
+    assert (response.status_code, response.json()["code"]) == (409, "overlapping")
+    assert response.json()["detail"] == "Masz już wizytę o tej porze. Wybierz inną godzinę."
+    assert Booking.objects.count() == 1
+    assert not sent
+
+
+def test_every_service_of_the_new_visit_counts(busy, book):
+    # 10:00-11:00 alone would be fine; with the second service it lasts until 12:30.
+    both = [busy.manicure.pk, busy.pedicure.pk]
+    busy.online.same_service_days = 0
+    busy.online.save()
+
+    response = book(services=both, starts_at=at(10, date=NEXT_WEEK).isoformat())
+
+    assert response.json()["code"] == "overlapping"
+
+
+@pytest.mark.parametrize(("hour", "minute"), [(11, 0), (13, 30)])
+def test_visits_that_only_touch_do_not_overlap(busy, book, hour, minute):
+    starts_at = at(hour, minute, date=NEXT_WEEK).isoformat()
+
+    assert book(person=busy.ola.pk, starts_at=starts_at).status_code == 201
+
+
+def test_a_family_with_one_number_may_come_at_the_same_time(busy, book):
+    assert book(person=busy.ola.pk, first_name="Hanna").status_code == 201
+
+
+def test_a_cancelled_visit_does_not_overlap(busy, book):
+    booking = Booking.objects.get()
+    booking.status = BookingStatus.CANCELLED_CLIENT
+    booking.save()
+
+    assert book(person=busy.ola.pk).status_code == 201
+
+
+def test_a_visit_booked_in_the_salon_is_not_revealed(shop, book):
+    natalia = Client.objects.create(
+        tenant=shop.tenant, first_name="Natalia", last_name="Sowa", phone=PHONE
+    )
+    staff_visit(shop, shop.ania, at(12, date=NEXT_WEEK), shop.pedicure, natalia)
+
+    assert book(person=shop.ola.pk).status_code == 201
+
+
+def test_a_visit_in_another_salon_does_not_overlap(shop, book, tenant_b):
+    natalia = Client.objects.create(
+        tenant=tenant_b, first_name="Natalia", last_name="Sowa", phone=PHONE
+    )
+    category = ServiceCategory.objects.create(tenant=tenant_b, name="Brwi")
+    henna = category.services.create(tenant=tenant_b, name="Henna", duration_minutes=60, price=50)
+    ewa = StaffMember.objects.create(tenant=tenant_b, first_name="Ewa", last_name="Lis")
+    staff_visit(shop, ewa, at(12, date=NEXT_WEEK), henna, natalia, BookingSource.ONLINE)
+
+    assert book().status_code == 201
 
 
 # Several requests at once

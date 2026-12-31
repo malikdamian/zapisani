@@ -64,6 +64,9 @@ setUpPage((url, options) => {
         )
       : json(401, { detail: 'Potwierdź numer kodem.', code: 'phone_needed' })
   }
+  if (url.endsWith('/bookings/')) {
+    return json(409, { detail: 'Masz już wizytę.', code: 'overlapping' })
+  }
   if (url.endsWith('/visit/')) {
     return found ? json(200, found) : json(404, { detail: 'Nie działa.', code: 'link_ended' })
   }
@@ -137,6 +140,23 @@ describe('"Twoje wizyty"', () => {
     await follow('Twoje wizyty')
     await shows('Wcześniejsze')
     expect(document.querySelectorAll('article')).toHaveLength(2)
+  })
+
+  it('cancels the visit that was in the way of another one', async () => {
+    await open('/salon/details?services=1&person=7&week=2027-01-04&day=2027-01-05&time=10:15')
+    await shows('Umawiasz się jako')
+    await click('Umów wizytę')
+    await shows('Masz już wizytę o tej porze.')
+    await act(async () => document.querySelector<HTMLElement>('a[aria-label="Wstecz"]')?.click())
+    await follow('Twoje wizyty')
+    await shows('Wcześniejsze')
+    await follow('Odwołaj wizytę')
+    await shows('Odwołać tę wizytę?')
+    await click('Tak, odwołaj')
+    await shows('Zwolniliśmy termin')
+    await follow('Wybierz inny termin')
+    await shows('Przed południem')
+    expect(text()).not.toContain('Masz już wizytę o tej porze.')
   })
 
   it('keeps the visit when the client changes her mind', async () => {

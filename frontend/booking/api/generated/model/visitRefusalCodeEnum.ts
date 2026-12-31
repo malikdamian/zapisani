@@ -10,6 +10,7 @@
  * * `blocked` - blocked
  * * `too_many_visits` - too_many_visits
  * * `same_service` - same_service
+ * * `overlapping` - overlapping
  * * `taken` - taken
  * * `link_ended` - link_ended
  * * `too_late` - too_late
@@ -21,6 +22,7 @@ export const VisitRefusalCodeEnum = {
   blocked: 'blocked',
   too_many_visits: 'too_many_visits',
   same_service: 'same_service',
+  overlapping: 'overlapping',
   taken: 'taken',
   link_ended: 'link_ended',
   too_late: 'too_late',

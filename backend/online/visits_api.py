@@ -29,6 +29,7 @@ STATUSES = {
     VisitProblem.PHONE_NEEDED: status.HTTP_401_UNAUTHORIZED,
     VisitProblem.BLOCKED: status.HTTP_403_FORBIDDEN,
     VisitProblem.TAKEN: status.HTTP_409_CONFLICT,
+    VisitProblem.OVERLAPPING: status.HTTP_409_CONFLICT,
     VisitProblem.LINK_ENDED: status.HTTP_404_NOT_FOUND,
 }
 
@@ -45,6 +46,7 @@ def refused(problem: VisitProblem) -> PublicRefused:
             "You already have a visit with this service around this day. Call the salon to book "
             "another one."
         ),
+        VisitProblem.OVERLAPPING: _("You already have a visit at this time. Choose another hour."),
         VisitProblem.TAKEN: _("Somebody has just taken this hour. Choose another one."),
         VisitProblem.LINK_ENDED: _("This link no longer works."),
         VisitProblem.TOO_LATE: _(
