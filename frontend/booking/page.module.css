@@ -41,14 +41,17 @@
   font-weight: 700;
 }
 
+/* The box takes the shape of the logo, so no white strips show next to it. */
 .logo[data-image] {
+  width: auto;
+  height: auto;
   background: white;
 }
 
 .logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  display: block;
+  max-width: 112px;
+  max-height: 64px;
 }
 
 .columns {
