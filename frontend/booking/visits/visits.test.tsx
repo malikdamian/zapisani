@@ -121,7 +121,7 @@ describe('"Twoje wizyty"', () => {
     await open('/salon/visits')
     await shows('Wcześniejsze')
     await click('Wyloguj')
-    await shows('Ten telefon już Cię nie pamięta.')
+    await shows('Wylogowano')
     expect(text()).not.toContain('Manicure')
     await open('/salon/visits')
     await shows('Podaj numer')
@@ -185,7 +185,7 @@ describe('the link from an SMS', () => {
     await click('Tak, odwołaj')
     await shows('Zwolniliśmy termin')
     await open('/salon/w#1-abc')
-    await shows('Ta wizyta jest już odwołana')
+    await shows('Termin: poniedziałek, 5 stycznia 2099')
   })
 
   it('gives the phone when it is too late', async () => {

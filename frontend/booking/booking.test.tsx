@@ -119,14 +119,17 @@ describe('the whole booking', () => {
     await click('Manicure hybrydowy')
     await click('Wybierz termin')
     await shows('Przed południem')
+    expect(text()).toContain('krok 2 z 4')
     await click('10:15')
     await click('Dalej')
     await fillIn()
+    expect(text()).toContain('krok 3 z 4')
     await click('Dodaj wiadomość dla salonu')
     await type('Wiadomość dla salonu', 'mam starą hybrydę')
     await click('Wyślij kod SMS')
     expect(sent('/phone-checks/')).toEqual([{ phone: '+48500555123', turnstile_token: 'token-1' }])
     expect(text()).toContain('+48 500 555 123')
+    await shows('krok 4 z 4')
     await enterCode()
     await shows('Do zobaczenia!')
     expect(sent('/confirm/')).toEqual([{ code: '123456', remember: true }])
@@ -145,8 +148,12 @@ describe('the whole booking', () => {
     expect(address()).toBe('/salon/done#5-abc')
     expect(text()).toContain('do 24 godzin przed terminem')
 
-    await open(`/salon/details?${HOUR}`)
+    await open(`/salon/time?${HOUR}`)
+    await shows('krok 2 z 3')
+    await shows('Przed południem')
+    await click('Dalej')
     await shows('Umawiasz się jako')
+    expect(text()).toContain('krok 3 z 3')
     expect(text()).toContain('Natalia Sowa')
     await click('Umów wizytę')
     await shows('Do zobaczenia!')
@@ -189,6 +196,7 @@ describe('the details', () => {
     await shows('Umawiasz się jako')
     await click('To nie ja, wyloguj')
     await shows('Numer telefonu')
+    expect(text()).toContain('krok 3 z 4')
     expect(text()).not.toContain('Natalia')
     expect(api.me).toBe(NOBODY)
   })
@@ -270,7 +278,7 @@ describe('a refused booking', () => {
   })
 
   it.each([
-    [403, 'blocked', 'Nie możemy zapisać tej wizyty przez internet.'],
+    [403, 'blocked', 'Zadzwoń do nas, znajdziemy termin razem.'],
     [400, 'too_many_visits', 'Masz już najwięcej wizyt.'],
     [400, 'same_service', 'Masz już najwięcej wizyt.'],
   ])('asks to call: %i %s', async (status, code, message) => {

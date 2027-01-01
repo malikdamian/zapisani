@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { describe, expect, it } from 'vitest'
 
+import texts from './locales/pl.json'
 import { salonApi } from './testApi'
 import {
   address,
@@ -82,7 +83,7 @@ describe('the booking page', () => {
 
   it('says that a person has no free hours and gives the phone', async () => {
     await open('/salon/time?services=1&person=8')
-    await shows('Przez internet nie ma teraz wolnych godzin.')
+    await shows('Nie ma teraz wolnych godzin.')
     expect(document.querySelector('a[href="tel:225550123"]')).not.toBeNull()
   })
 
@@ -91,6 +92,10 @@ describe('the booking page', () => {
     await shows('W tym tygodniu nie ma wolnych godzin.')
     await click('Pokaż najbliższy wolny dzień: wt 5.01')
     await shows('Przed południem')
+  })
+
+  it('does not say that booking online is online', () => {
+    expect(JSON.stringify(texts)).not.toMatch(/przez internet/i)
   })
 
   it('needs a service before the time and a time before the details', async () => {

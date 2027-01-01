@@ -38,20 +38,12 @@ def refused(problem: VisitProblem) -> PublicRefused:
     detail = {
         VisitProblem.PHONE_NEEDED: _("Confirm your phone number with a code."),
         VisitProblem.BLOCKED: _("Call the salon to book this visit."),
-        VisitProblem.TOO_MANY_VISITS: _(
-            "You already have the most visits that can be booked online. Call the salon to book "
-            "another one."
-        ),
-        VisitProblem.SAME_SERVICE: _(
-            "You already have a visit with this service around this day. Call the salon to book "
-            "another one."
-        ),
+        VisitProblem.TOO_MANY_VISITS: _("You already have the most visits you can book here."),
+        VisitProblem.SAME_SERVICE: _("You already have a visit with this service around this day."),
         VisitProblem.OVERLAPPING: _("You already have a visit at this time. Choose another hour."),
         VisitProblem.TAKEN: _("Somebody has just taken this hour. Choose another one."),
         VisitProblem.LINK_ENDED: _("This link no longer works."),
-        VisitProblem.TOO_LATE: _(
-            "It is too late to cancel online. Call the salon to cancel the visit."
-        ),
+        VisitProblem.TOO_LATE: _("It is too late to cancel the visit here. Call the salon."),
     }[problem]
     return PublicRefused(problem, detail, STATUSES.get(problem, status.HTTP_400_BAD_REQUEST))
 
