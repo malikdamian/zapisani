@@ -54,8 +54,11 @@
     "showFirst": "Pokaż najbliższy wolny dzień: {{day}}",
     "choose": "Wybierz godzinę",
     "next": "Dalej",
-    "takenTitle": "Ktoś właśnie zajął {{time}}.",
-    "taken": "Wybierz inną godzinę. Twoje dane zostały zapisane w formularzu."
+    "refused": {
+      "taken": "Ktoś właśnie zajął {{time}}.",
+      "overlapping": "Masz już wizytę o tej porze.",
+      "chooseAnother": "Wybierz inną godzinę. Twoje dane zostały zapisane w formularzu."
+    }
   },
   "summary": {
     "title": "Twoja wizyta",

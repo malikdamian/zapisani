@@ -11,8 +11,6 @@ export type Draft = {
   wantsPromotions: boolean
   /** The code on its way. ``sentAt`` is in milliseconds, for the countdown. */
   check: { id: string; phone: string; sentAt: number } | null
-  /** The hour somebody else has just taken. */
-  takenTime: string | null
   /** Why this visit can only be booked by phone. */
   refusal: (Pick<VisitRefusal, 'detail'> & { code: string }) | null
   /** One key for one visit: a repeated request returns the same visit. */
@@ -26,7 +24,6 @@ export const EMPTY_DRAFT: Draft = {
   note: null,
   wantsPromotions: false,
   check: null,
-  takenTime: null,
   refusal: null,
   request: null,
 }

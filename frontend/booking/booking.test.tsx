@@ -259,6 +259,16 @@ describe('a refused booking', () => {
     expect(api.booked[1].request_key).not.toBe(api.booked[0].request_key)
   })
 
+  it('goes back to the hours when the client has another visit then', async () => {
+    api.me = { phone: '+48500555123', first_name: 'Natalia', last_name: 'Sowa' }
+    api.refusals = [[409, { detail: 'Masz już wizytę.', code: 'overlapping' }]]
+    await open(`/salon/details?${HOUR}`)
+    await shows('Umawiasz się jako')
+    await click('Umów wizytę')
+    await shows('Masz już wizytę o tej porze. Wybierz inną godzinę.')
+    expect(text()).not.toContain('Ktoś właśnie zajął')
+  })
+
   it.each([
     [403, 'blocked', 'Nie możemy zapisać tej wizyty przez internet.'],
     [400, 'too_many_visits', 'Masz już najwięcej wizyt.'],

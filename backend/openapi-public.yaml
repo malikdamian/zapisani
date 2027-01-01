@@ -799,6 +799,7 @@ components:
       - blocked
       - too_many_visits
       - same_service
+      - overlapping
       - taken
       - link_ended
       - too_late
@@ -808,6 +809,7 @@ components:
         * `blocked` - blocked
         * `too_many_visits` - too_many_visits
         * `same_service` - same_service
+        * `overlapping` - overlapping
         * `taken` - taken
         * `link_ended` - link_ended
         * `too_late` - too_late

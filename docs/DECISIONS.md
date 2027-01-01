@@ -871,6 +871,9 @@ architecture plan".
   makes one booking, so a double tap returns the same visit.
 - Limits per phone number: at most 2 open online visits and one of the same service in 7 days (to
   confirm); the salon can change both.
+- A client cannot book a visit that overlaps an open one she booked online. The same client means the
+  same phone and name, because a mother and a daughter with one number may come together. Visits
+  booked in the salon do not count, so the page does not reveal them.
 - The message for the salon is optional, up to 200 characters and folded. The page asks not to write
   about health. It becomes the visit's note.
 

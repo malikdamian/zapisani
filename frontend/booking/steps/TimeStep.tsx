@@ -13,7 +13,7 @@ import {
 
 import { IconChevronLeft, IconChevronRight, IconUsers } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
-import { Navigate } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
 
 import {
   formatDayHeading,
@@ -25,6 +25,7 @@ import {
 } from '../../src/lib/format'
 import { getOnlinePhotoRetrieveUrl, useOnlineTimesRetrieve } from '../api/generated/endpoints'
 import { chosenServices, peopleFor } from '../choice'
+import type { RefusedHour } from '../client'
 import { Face } from '../components/Face'
 import { LoadError } from '../components/Message'
 import { Notice } from '../components/Notice'
@@ -37,7 +38,8 @@ const FACES = ['#f1d9c9', '#d5e3d8', '#dcd9ec', '#f3e3b8', '#cfe3ec', '#f0d3dc']
 
 export function TimeStep() {
   const { t } = useTranslation()
-  const { slug, salon, reload, draft, updateDraft } = useSalon()
+  const { slug, salon, reload } = useSalon()
+  const refused = (useLocation().state as { refusedHour?: RefusedHour } | null)?.refusedHour
   const [choice, change] = useChoice()
   const link = useStepLink()
   const people = peopleFor(salon, chosenServices(salon, choice))
@@ -93,9 +95,10 @@ export function TimeStep() {
         disabled: !isFree,
       }}
     >
-      {draft.takenTime && (
+      {refused && (
         <Notice color="orange">
-          <strong>{t('time.takenTitle', { time: draft.takenTime })}</strong> {t('time.taken')}
+          <strong>{t(`time.refused.${refused.reason}`, { time: refused.time })}</strong>{' '}
+          {t('time.refused.chooseAnother')}
         </Notice>
       )}
       {failed ? (
@@ -208,10 +211,7 @@ export function TimeStep() {
                       key={hour}
                       className={classes.hour}
                       aria-pressed={isFree && hour === choice.time}
-                      onClick={() => {
-                        change({ week: monday, day: day.date, time: hour })
-                        updateDraft({ takenTime: null })
-                      }}
+                      onClick={() => change({ week: monday, day: day.date, time: hour })}
                     >
                       {hour}
                     </UnstyledButton>
