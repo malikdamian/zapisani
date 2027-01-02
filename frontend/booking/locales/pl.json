@@ -6,7 +6,7 @@
     "offTitle": "Ta strona rezerwacji nie działa",
     "off": "Sprawdź adres albo zadzwoń do salonu, żeby umówić wizytę.",
     "connectionTitle": "Nie udało się wczytać strony",
-    "connection": "Sprawdź połączenie z internetem i spróbuj jeszcze raz.",
+    "connection": "Sprawdź połączenie z internetem.",
     "changedTitle": "Oferta salonu właśnie się zmieniła",
     "changed": "Odśwież stronę i wybierz usługi jeszcze raz.",
     "refresh": "Odśwież",
@@ -17,22 +17,18 @@
   "header": {
     "reviews": "Opinie w Google"
   },
-  "steps": {
-    "time": "krok 2 z 3",
-    "details": "krok 3 z 3",
-    "code": "ostatni krok"
-  },
+  "step": "krok {{number}} z {{all}}",
   "services": {
     "title": "Na co chcesz się umówić?",
     "all": "Wszystkie",
     "categories": "Kategorie usług",
     "otherPerson": "Wykonuje inna osoba, umów osobno",
-    "tooMany_one": "Przez internet umówisz {{count}} usługę naraz",
-    "tooMany_few": "Przez internet umówisz najwyżej {{count}} usługi naraz",
-    "tooMany_many": "Przez internet umówisz najwyżej {{count}} usług naraz",
-    "tooMany_other": "Przez internet umówisz najwyżej {{count}} usługi naraz",
+    "tooMany_one": "Możesz wybrać {{count}} usługę",
+    "tooMany_few": "Możesz wybrać najwyżej {{count}} usługi",
+    "tooMany_many": "Możesz wybrać najwyżej {{count}} usług",
+    "tooMany_other": "Możesz wybrać najwyżej {{count}} usługi",
     "next": "Wybierz termin",
-    "emptyTitle": "Teraz nie można umówić się przez internet",
+    "emptyTitle": "Teraz nie można zarezerwować wizyty",
     "empty": "Zadzwoń do salonu, znajdziemy termin razem."
   },
   "time": {
@@ -49,7 +45,7 @@
     "afternoon": "Po południu",
     "evening": "Wieczorem",
     "noneInWeek": "W tym tygodniu nie ma wolnych godzin.",
-    "none": "Przez internet nie ma teraz wolnych godzin.",
+    "none": "Nie ma teraz wolnych godzin.",
     "call": "Zadzwoń, a dopiszemy Cię do oczekujących:",
     "showFirst": "Pokaż najbliższy wolny dzień: {{day}}",
     "choose": "Wybierz godzinę",
@@ -105,7 +101,7 @@
   },
   "call": {
     "title": "Umów tę wizytę telefonicznie",
-    "blocked": "Nie możemy zapisać tej wizyty przez internet. Zadzwoń do nas, znajdziemy termin razem.",
+    "blocked": "Zadzwoń do nas, znajdziemy termin razem.",
     "hours": "Salon jest otwarty: {{hours}}.",
     "button": "Zadzwoń: {{phone}}"
   },
@@ -117,11 +113,11 @@
     "calendarTitle": "{{services}} – {{salon}}",
     "calendarText": "Telefon do salonu: {{phone}}",
     "fileName": "wizyta.ics",
-    "cancel_zero": "Możesz odwołać wizytę z linku w SMS-ie, zanim się zacznie.",
-    "cancel_one": "Możesz odwołać wizytę z linku w SMS-ie do {{count}} godziny przed terminem. Później zadzwoń do salonu.",
-    "cancel_few": "Możesz odwołać wizytę z linku w SMS-ie do {{count}} godzin przed terminem. Później zadzwoń do salonu.",
-    "cancel_many": "Możesz odwołać wizytę z linku w SMS-ie do {{count}} godzin przed terminem. Później zadzwoń do salonu.",
-    "cancel_other": "Możesz odwołać wizytę z linku w SMS-ie do {{count}} godziny przed terminem. Później zadzwoń do salonu.",
+    "cancel_zero": "Wizytę odwołasz z linku w SMS-ie, zanim się zacznie.",
+    "cancel_one": "Wizytę odwołasz z linku w SMS-ie, do {{count}} godziny przed terminem.",
+    "cancel_few": "Wizytę odwołasz z linku w SMS-ie, do {{count}} godzin przed terminem.",
+    "cancel_many": "Wizytę odwołasz z linku w SMS-ie, do {{count}} godzin przed terminem.",
+    "cancel_other": "Wizytę odwołasz z linku w SMS-ie, do {{count}} godziny przed terminem.",
     "callToCancel": "Żeby odwołać tę wizytę, zadzwoń do salonu.",
     "another": "Umów kolejną wizytę"
   },
@@ -132,17 +128,17 @@
   },
   "visits": {
     "title": "Twoje wizyty",
-    "login": "Podaj numer, z którego umawiasz się przez internet. Wyślemy kod SMS.",
+    "login": "Podaj numer telefonu użyty przy rezerwacji.",
     "show": "Pokaż wizyty",
-    "empty": "Nie masz teraz żadnej wizyty umówionej przez internet.",
+    "empty": "Nie masz teraz żadnych wizyt.",
     "cancel": "Odwołaj wizytę",
     "earlier": "Wcześniejsze",
     "again": "Umów ponownie",
-    "which": "Widzisz tu wizyty umówione przez internet z numeru {{phone}}. O pozostałe zapytaj w salonie.",
+    "which": "Tu są wizyty zarezerwowane na tej stronie z numeru {{phone}}. O pozostałe zapytaj w salonie.",
     "new": "Umów nową wizytę",
     "logout": "Wyloguj",
     "loggedOutTitle": "Wylogowano",
-    "loggedOut": "Ten telefon już Cię nie pamięta. Żeby zobaczyć swoje wizyty, podaj numer i kod z SMS-a.",
+    "loggedOut": "Żeby zobaczyć swoje wizyty, podaj numer i kod z SMS-a.",
     "bookFirst": "Umów wizytę"
   },
   "visit": {
@@ -153,9 +149,9 @@
     "no": "Zostaw wizytę",
     "cancelledTitle": "Wizyta odwołana",
     "cancelledNow": "Zwolniliśmy termin: {{when}}. Dziękujemy, że dajesz znać wcześniej.",
-    "cancelled": "Ta wizyta jest już odwołana: {{when}}.",
+    "cancelled": "Termin: {{when}}.",
     "anotherTime": "Wybierz inny termin",
     "endedTitle": "Ten link już nie działa",
-    "ended": "Wizyta już się odbyła albo salon ją usunął. Możesz umówić się na nową."
+    "ended": "Wizyta już się odbyła albo salon ją usunął."
   }
 }

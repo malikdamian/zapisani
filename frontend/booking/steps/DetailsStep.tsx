@@ -16,7 +16,14 @@ import { Navigate } from 'react-router'
 
 import { formatPhone } from '../../src/lib/format'
 import { onlineLogoutCreate } from '../api/generated/endpoints'
-import { refusalOf, useAction, useBook, useRememberedClient, useSendCode } from '../client'
+import {
+  refusalOf,
+  useAction,
+  useBook,
+  useRememberedClient,
+  useSendCode,
+  useStepCounter,
+} from '../client'
 import { ChosenVisit } from '../components/ChosenVisit'
 import { Notice } from '../components/Notice'
 import { StepPage } from '../components/StepPage'
@@ -37,6 +44,7 @@ export function DetailsStep() {
   const link = useStepLink()
   const goTo = useGoTo()
   const summary = useSummary()
+  const counter = useStepCounter(3)
   const { client, isPending, forget } = useRememberedClient()
   const { box, getToken } = usePersonCheck(salon.turnstile_site_key)
   const sendCode = useSendCode(getToken)
@@ -93,7 +101,7 @@ export function DetailsStep() {
   return (
     <StepPage
       title={t('details.title')}
-      back={{ step: 'time', label: t('steps.details') }}
+      back={{ step: 'time', label: counter }}
       next={{
         form: FORM,
         label: client.phone ? t('details.book') : t('details.sendCode'),

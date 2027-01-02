@@ -24,7 +24,7 @@ export function CodeStep() {
   return (
     <StepPage
       title={t('code.title')}
-      back={{ step: 'details', label: t('steps.code') }}
+      back={{ step: 'details', label: t('step', { number: 4, all: 4 }) }}
       next={{ form: FORM, label: t('details.book'), isLoading: action.isRunning }}
     >
       <CodeForm

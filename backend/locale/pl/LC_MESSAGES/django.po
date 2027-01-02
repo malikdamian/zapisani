@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: zapisani\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 18:11+0100\n"
+"POT-Creation-Date: 2027-01-01 22:41+0100\n"
 "PO-Revision-Date: 2026-12-07 22:10+0100\n"
 "Last-Translator: \n"
 "Language-Team: Polish\n"
@@ -3148,38 +3148,29 @@ msgstr "Potwierdź numer telefonu kodem."
 msgid "Call the salon to book this visit."
 msgstr "Umów tę wizytę telefonicznie."
 
+#: online/visits_api.py:41
+msgid "You already have the most visits you can book here."
+msgstr "Masz już maksymalną liczbę zarezerwowanych wizyt."
+
 #: online/visits_api.py:42
-msgid ""
-"You already have the most visits that can be booked online. Call the salon "
-"to book another one."
-msgstr ""
-"Masz już tyle wizyt, ile można umówić przez internet. Kolejną umów "
-"telefonicznie."
+msgid "You already have a visit with this service around this day."
+msgstr "Masz już wizytę z tą usługą w podobnym terminie."
 
-#: online/visits_api.py:46
-msgid ""
-"You already have a visit with this service around this day. Call the salon "
-"to book another one."
-msgstr ""
-"Masz już wizytę z tą usługą w podobnym terminie. Kolejną umów telefonicznie."
-
-#: online/visits_api.py:49
+#: online/visits_api.py:43
 msgid "You already have a visit at this time. Choose another hour."
 msgstr "Masz już wizytę o tej porze. Wybierz inną godzinę."
 
-#: online/visits_api.py:50
+#: online/visits_api.py:44
 msgid "Somebody has just taken this hour. Choose another one."
 msgstr "Ktoś właśnie zajął tę godzinę. Wybierz inną."
 
-#: online/visits_api.py:51
+#: online/visits_api.py:45
 msgid "This link no longer works."
 msgstr "Ten link już nie działa."
 
-#: online/visits_api.py:53
-msgid "It is too late to cancel online. Call the salon to cancel the visit."
-msgstr ""
-"Jest już za późno na odwołanie przez internet. Zadzwoń do salonu, żeby "
-"odwołać wizytę."
+#: online/visits_api.py:46
+msgid "It is too late to cancel the visit here. Call the salon."
+msgstr "Jest już za późno, żeby odwołać wizytę tutaj. Zadzwoń do salonu."
 
 #: payroll/api.py:192
 msgid "This person has no contract on the month's first day."

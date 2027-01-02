@@ -27,6 +27,13 @@ export function useRememberedClient() {
   return { client: data ?? NOBODY, isPending, remember, forget: () => remember(NOBODY) }
 }
 
+/** "krok 2 z 4". Only a phone that is not remembered needs the step with the code. */
+export function useStepCounter(number: 2 | 3): string {
+  const { t } = useTranslation()
+  const { client, isPending } = useRememberedClient()
+  return isPending ? '' : t('step', { number, all: client.phone ? 3 : 4 })
+}
+
 export function refusalOf(error: unknown): { code: string; detail: string } | null {
   if (!(error instanceof ApiError) || typeof error.data !== 'object' || !error.data) return null
   const { code, detail } = error.data as Record<string, unknown>

@@ -25,7 +25,7 @@ import {
 } from '../../src/lib/format'
 import { getOnlinePhotoRetrieveUrl, useOnlineTimesRetrieve } from '../api/generated/endpoints'
 import { chosenServices, peopleFor } from '../choice'
-import type { RefusedHour } from '../client'
+import { type RefusedHour, useStepCounter } from '../client'
 import { Face } from '../components/Face'
 import { LoadError } from '../components/Message'
 import { Notice } from '../components/Notice'
@@ -42,6 +42,7 @@ export function TimeStep() {
   const refused = (useLocation().state as { refusedHour?: RefusedHour } | null)?.refusedHour
   const [choice, change] = useChoice()
   const link = useStepLink()
+  const counter = useStepCounter(2)
   const people = peopleFor(salon, chosenServices(salon, choice))
   const anyone = { id: null, name: t('time.anyone'), photo_version: '' }
   const hasServices = choice.services.length > 0
@@ -88,7 +89,7 @@ export function TimeStep() {
     <StepPage
       title={t('time.title')}
       hideTime={!isFree}
-      back={{ step: 'services', label: t('steps.time') }}
+      back={{ step: 'services', label: counter }}
       next={{
         step: 'details',
         label: isFree ? t('time.next') : t('time.choose'),

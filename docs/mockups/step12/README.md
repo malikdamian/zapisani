@@ -25,6 +25,10 @@ desktop layout, with the summary on the right (1180 px).
 The circles with initials are for people without a photo; a photo replaces the initial (ONL-13).
 "SD" stands for the salon's logo. The colour comes from the salon's settings.
 
+The texts in `frontend/booking/locales/pl.json` are newer than those in the mockups: shorter and
+without "przez internet" (#465). The step counter is "krok 2 z 4" for a new client and "krok 2 z 3"
+on a remembered phone.
+
 Without a mockup: Ustawienia › Rezerwacja online (ONL-3), "Nowe z internetu" (ONL-11) and logging in
 to "Twoje wizyty" on a new phone, which uses the phone field and the `code` screen.
 
